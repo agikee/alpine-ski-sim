@@ -614,8 +614,12 @@ test('Heavenly day plans honor published lift hours and show verified pilot pick
   await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=8&crowd=80');
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-legs li').first()).toContainText('published lift hours');
-  await page.locator('#forecast-pilot summary').click();
-  await expect(page.locator('#pilot-evidence')).toContainText('model 1/4 (25%)');
+  const accuracy = page.locator('#forecast-pilot summary');
+  await expect(accuracy).toBeVisible();
+  await accuracy.press('Enter');
+  const evidence = page.locator('#pilot-evidence');
+  await expect(evidence).toBeVisible();
+  await expect(evidence).toContainText('model 1/4 (25%)');
 });
 
 test('Epic and Ikon filters show destination weather without switching to unrelated terrain', async ({ page }) => {
