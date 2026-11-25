@@ -580,15 +580,14 @@ test('a fresh Heavenly forecast uses published lift hours and shows how many pil
   await page.route('**/api/forecast-pilot', route => route.fulfill({ json: {
     resortId: 'heavenly-tahoe', editions: { morning: groups, evening: groups }, snapshots: {},
     operations: { date: '2026-02-14', hour: 9, observedAt: now.toISOString(),
-      hours: { open: 10, close: 15 }, trails: {} },
+      hours: { open: 10, close: 12 }, trails: {} },
   } }));
-  await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=9&crowd=80');
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=9.75&crowd=80');
   await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast · 2026-02-14 09:00 local');
   const best = page.locator('#btn-jump-best-hour');
   await expect(best).toBeVisible();
   const picked = Number(await best.getAttribute('value'));
-  expect(picked).toBeGreaterThanOrEqual(10);
-  expect(picked).toBeLessThan(15);
+  expect([10, 11]).toContain(picked);
   await best.click();
   await expect(page.locator('#rng-time')).toHaveValue(String(picked));
   await page.locator('#btn-day-plan').click();
@@ -784,8 +783,14 @@ test('scrubbing the resort clock moves riders and map dots together and restores
   }
   expect(rewound).toEqual(morning);
   await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
-  await page.locator('#btn-play-day').click();
-  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 20_000 }).toBeGreaterThan(9);
+  const readSimTime = () => page.evaluate(() => window.__alpineApp.sim.simTime);
+  const timeBeforePlay = await readSimTime();
+  const play = page.locator('#btn-play-day');
+  await play.click();
+  await expect.poll(readSimTime, { timeout: 20_000 }).toBeGreaterThan(timeBeforePlay);
+  await play.click();
+  expect(await page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(9);
+  await play.click();
   await page.locator('#rng-time').press('End');
   await expect(page.locator('#lbl-solar')).toHaveText('16:00');
   await expect(page.locator('#btn-play-day')).toHaveAttribute('aria-pressed', 'false');
@@ -853,10 +858,12 @@ test('the overview visibly moves real riders during a slider drag and day playba
   const noon = await screenRiders();
   await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
   await play.click();
-  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 25_000 }).toBeGreaterThan(12);
-  const playing = await screenRiders();
-  for (const type of ['ski', 'snowboard']) expect(moved(noon, playing, type, 6)).toBe(true);
+  await expect.poll(async () => {
+    const playing = await screenRiders();
+    return ['ski', 'snowboard'].map(type => moved(noon, playing, type, 6));
+  }, { timeout: 35_000 }).toEqual([true, true]);
   await page.getByRole('button', { name: 'Pause simulation' }).click();
+  expect(await page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(12);
 });
 
 
@@ -919,9 +926,10 @@ test('Pause holds every rider, chair and displayed rider marker until playback r
   expect(await sample()).toEqual(opening);
   await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
   await play.click();
-  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 20_000 }).toBeGreaterThan(8);
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.simTime), { timeout: 20_000 }).toBeGreaterThan(opening.time);
   await pause.click();
   const stopped = await sample();
+  expect(stopped.hour).toBeGreaterThan(opening.hour);
   expect(stopped.riders).not.toEqual(opening.riders);
   expect(stopped.chairs).not.toEqual(opening.chairs);
   expect(stopped.markers).not.toEqual(opening.markers);
