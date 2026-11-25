@@ -334,7 +334,7 @@ test('comparison shows the requested region and keeps resort browsing one click 
   await expect(chooser.locator('#picker-compare')).toBeHidden();
 });
 
-test('live links preserve the displayed hour and edited weather reopens without the weather service', async ({ page }) => {
+async function mockHistoricalWeatherShare(page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -346,31 +346,43 @@ test('live links preserve the displayed hour and edited weather reopens without 
     current: { time: '2026-02-14T15:00', temperature_2m: temp, snow_depth: 1 },
     hourly: { time, temperature_2m: time.map(() => temp) },
   })));
+}
 
+test('live links preserve the displayed hour', async ({ page }) => {
+  await mockHistoricalWeatherShare(page);
   await openMountain(page, presetUrl.replace('bluebird_corn', 'live'));
   await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.dataSource)).toBe('live_api');
   await expect(page.locator('#rng-time')).toHaveValue('8');
-  await page.locator('[data-jump-hour="12"]').click();
+  await page.locator('#rng-time').press('ArrowRight');
   await page.locator('#btn-resort-picker').click();
   await page.locator('#resort-options summary').click();
   await page.locator('#btn-share-scenario').click();
   await expect.poll(() => page.evaluate(() => window.copiedScenarioUrl)).toEqual(expect.any(String));
   const sharedUrl = await page.evaluate(() => window.copiedScenarioUrl);
-  expect(new URL(sharedUrl).searchParams.get('hour')).toBe('12');
+  expect(new URL(sharedUrl).searchParams.get('hour')).toBe('8.25');
 
   await openMountain(page, sharedUrl);
   await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.dataSource)).toBe('live_api');
-  await expect(page.locator('#rng-time')).toHaveValue('12');
+  await expect(page.locator('#rng-time')).toHaveValue('8.25');
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-source')).toContainText('Stale weather · 2026-02-14 15:00 local');
-  await page.locator('#plan-start').click();
-  await expect(page.locator('.plan-time').first()).toHaveText('12:00–14:00');
+  const planStart = page.locator('#plan-start');
+  await expect(planStart).toHaveText('From 08:15');
+  await planStart.click();
+  await expect(planStart).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.plan-time').first()).toHaveText('08:15–10:00');
   const conditions = page.getByRole('button', { name: 'Conditions', exact: true });
   await conditions.click();
   await expect(page.locator('#lbl-simple-source')).toHaveText('Stale weather');
-  await expect(page.locator('#lbl-report-time')).toHaveText('Simulation · 12:00 local');
+  await expect(page.locator('#lbl-report-time')).toHaveText('Simulation · 08:15 local');
   await expect(page.locator('#report-weather-observed')).toHaveText('Weather forecast for 2026-02-14 15:00 resort time');
+});
 
+test('edited weather saved from the forecast cache reopens without the weather service', async ({ page }) => {
+  await mockHistoricalWeatherShare(page);
+  const liveUrl = presetUrl.replace('bluebird_corn', 'live');
+  await openMountain(page, liveUrl);
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.dataSource)).toBe('live_api');
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage).filter(k => k.startsWith('alpine.publication.'))) {
       const item = JSON.parse(localStorage.getItem(key));
@@ -380,9 +392,10 @@ test('live links preserve the displayed hour and edited weather reopens without 
   });
   await page.unroute('**/forecasts/*/latest.json');
   await page.route('**/forecasts/*/latest.json', route => route.abort());
-  await openMountain(page, sharedUrl);
+  await openMountain(page, liveUrl);
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-source')).toContainText('Stale weather · 2026-02-14 15:00 local');
+  const conditions = page.getByRole('button', { name: 'Conditions', exact: true });
   await conditions.click();
   await expect(page.locator('#lbl-simple-source')).toHaveText('Stale weather');
   await expect(page.locator('#report-weather-observed')).toHaveText('Weather forecast for 2026-02-14 15:00 resort time');
@@ -565,7 +578,7 @@ test('the map colors the runs by current conditions and names the rating on keyb
   await expect(map.locator('.trail-chip-rating').first()).toHaveText('Poor');
 });
 
-test('a fresh Heavenly forecast uses published lift hours and shows how many pilot picks were verified', async ({ page }) => {
+async function mockFreshHeavenlyPlan(page) {
   const now = new Date('2026-02-14T17:10:00Z');
   await page.clock.setFixedTime(now);
   const time = ['2026-02-13', '2026-02-14'].flatMap(day => Array.from({ length: 24 },
@@ -582,6 +595,10 @@ test('a fresh Heavenly forecast uses published lift hours and shows how many pil
     operations: { date: '2026-02-14', hour: 9, observedAt: now.toISOString(),
       hours: { open: 10, close: 12 }, trails: {} },
   } }));
+}
+
+test('a fresh Heavenly forecast recommends an hour within published lift hours', async ({ page }) => {
+  await mockFreshHeavenlyPlan(page);
   await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=9.75&crowd=80');
   await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast · 2026-02-14 09:00 local');
   const best = page.locator('#btn-jump-best-hour');
@@ -590,6 +607,11 @@ test('a fresh Heavenly forecast uses published lift hours and shows how many pil
   expect([10, 11]).toContain(picked);
   await best.click();
   await expect(page.locator('#rng-time')).toHaveValue(String(picked));
+});
+
+test('Heavenly day plans honor published lift hours and show verified pilot picks', async ({ page }) => {
+  await mockFreshHeavenlyPlan(page);
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=8&crowd=80');
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-legs li').first()).toContainText('published lift hours');
   await page.locator('#forecast-pilot summary').click();
