@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "map": {
+    "capturedAt": "2026-11-23",
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/"
+  },
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  }
+}

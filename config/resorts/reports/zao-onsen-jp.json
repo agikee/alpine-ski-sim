@@ -1,0 +1,194 @@
+{
+  "id": "zao-onsen-jp",
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "capability": "playable",
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/488305112"
+    ],
+    "sha256": {
+      "areas": "a48509cf2dc6628a87401eea9b202ff6acd489dc1da3053e403e11bb1a2f9fa2",
+      "runs": "36a7e05097328e561441afb1cb7b09d3e00f1c40521d651e3893efa839f43406",
+      "lifts": "65b4a234b78e666eaf93f714bf396c767c6a02f593cc37e67bb7b6bd8f8fa48b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 130,
+    "ratedRunLines": 91,
+    "liftLines": 35
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-23",
+    "stepM": 32,
+    "sha256": "a9565ef75fd3b484d58c9b85b136bb7045223c323ad02068a53c3fff5c8b12ca",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "zao-onsen-jp-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.185Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.073Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.zao-spa.or.jp/english/ski/",
+      "https://zaomountainresort.com/area/area-uwanodai/",
+      "https://zaomountainresort.com/area/area-chuo/",
+      "https://zaomountainresort.com/area/area-paradise/",
+      "https://zaomountainresort.com/area/area-juhyosancho/",
+      "https://zaomountainresort.com/area/area-utopia/",
+      "https://zaomountainresort.com/area/area-yokokuraoomori/",
+      "https://zaomountainresort.com/area-information/"
+    ],
+    "capturedAt": "2026-11-23",
+    "listings": 49,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "横倉ペア",
+        "zones": [
+          "Yokokura & Omori"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "温泉第３パラレルＡＢ",
+        "zones": [
+          "Uwanodai"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "菖蒲沼第２ペア",
+        "zones": [
+          "Paradise"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "サンライズゲレンデ",
+        "zones": [
+          "Uwanodai"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "ダイヤモンドバレー",
+        "zones": [
+          "Chuo"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "ハーネンカムＡ・Ｂコース",
+        "zones": [
+          "Uwanodai"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "パラダイスゲレンデ",
+        "zones": [
+          "Paradise"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "ユートピアゲレンデ",
+        "zones": [
+          "Utopia"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "上の台ゲレンデ",
+        "zones": [
+          "Uwanodai"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "中森ゲレンデ",
+        "zones": [
+          "Uwanodai"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "大平コース",
+        "zones": [
+          "Paradise"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "大森ゲレンデ",
+        "zones": [
+          "Yokokura & Omori"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "横倉ゲレンデ",
+        "zones": [
+          "Yokokura & Omori"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "百万人ゲレンデ",
+        "zones": [
+          "Utopia"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "黒姫ゲレンデ",
+        "zones": [
+          "Utopia"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "JMA",
+    "id": "35426",
+    "name": "Yamagata",
+    "elevationM": 153,
+    "temperature": true
+  },
+  "issues": []
+}

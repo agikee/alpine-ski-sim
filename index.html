@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Snow on the Slopes — Ski Conditions by Trail &amp; Hour</title>
+    <meta
+      name="description"
+      content="Explore forecast snow conditions by trail and hour, plan your ski day, and ride real resort terrain in 3D."
+    />
+    <meta name="theme-color" content="#17182b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Snow on the Slopes" />
+    <meta property="og:title" content="Snow on the Slopes — Ski Conditions by Trail &amp; Hour" />
+    <meta
+      property="og:description"
+      content="Explore forecast snow conditions by trail and hour, plan your ski day, and ride real resort terrain in 3D."
+    />
+    <meta property="og:image" content="/og-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Snow on the Slopes — Ski Conditions by Trail &amp; Hour" />
+    <meta
+      name="twitter:description"
+      content="Explore forecast snow conditions by trail and hour, plan your ski day, and ride real resort terrain in 3D."
+    />
+    <meta name="twitter:image" content="/og-preview.png" />
+    <style>
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #17182b;
+        color: #f7f7fc;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif;
+        transition: opacity 280ms ease, visibility 280ms ease;
+      }
+      #boot-splash.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .boot-logo {
+        width: 52px;
+        height: 52px;
+      }
+      .boot-title {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+      .boot-status {
+        font-size: 13px;
+        color: #d4d3e7;
+      }
+      .boot-bar {
+        width: 180px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        overflow: hidden;
+      }
+      .boot-bar-fill {
+        width: 42%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7979ff, #d6f765);
+        animation: bootSlide 1.1s ease-in-out infinite;
+      }
+      @keyframes bootSlide {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(300%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-splash { transition: none; }
+        .boot-bar-fill { width: 100%; animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="boot-splash" role="status" aria-live="polite">
+      <img class="boot-logo" src="/favicon.svg" alt="" width="52" height="52" />
+      <div class="boot-title">Snow on the Slopes</div>
+      <div id="boot-status" class="boot-status">Loading 3D mountain terrain &amp; lifts…</div>
+      <div class="boot-bar"><div class="boot-bar-fill"></div></div>
+    </div>
+    <canvas id="alpine-canvas" tabindex="0" aria-label="3D mountain. Press N to select the next skier."></canvas>
+    <div id="hud-root"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

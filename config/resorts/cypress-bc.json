@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "id": "cypress-bc",
+  "name": "Cypress Mountain",
+  "shortName": "CYPRESS BC",
+  "location": "North Vancouver, BC",
+  "region": {
+    "id": "bc_coast",
+    "name": "BC Coast",
+    "subLabel": "British Columbia",
+    "timeZone": "America/Vancouver"
+  },
+  "catalog": {
+    "place": "Vancouver, BC",
+    "country": "Canada",
+    "subdivision": "British Columbia",
+    "passes": [
+      "Ikon"
+    ]
+  },
+  "officialTrailMapUrl": "https://www.cypressmountain.com/trail-maps-and-stats",
+  "base": {
+    "lat": 49.39729,
+    "lon": -123.20361,
+    "elevationM": 910
+  },
+  "summit": {
+    "lat": 49.41018,
+    "lon": -123.19641,
+    "elevationM": 1440
+  },
+  "map": {
+    "areaIds": [
+      "relation/15317924"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "3A30P",
+    "name": "Mount Strachan",
+    "elevationM": 1215,
+    "depth": true
+  },
+  "simulation": {
+    "characterTag": "North Shore · Quick City Access",
+    "lapseRateCPerKm": 6,
+    "ridgeExposure": 1.04,
+    "downhillCompassBearingDeg": 220,
+    "westTrailName": "Horizon (W)",
+    "eastTrailName": "Lower Bowen (E)",
+    "steepPitchName": "Top Gun",
+    "summitZoneName": "Mt. Strachan",
+    "baseZoneName": "Cypress Base",
+    "hasDistantLakeVista": false,
+    "vistaType": "coast_glaciers",
+    "modeledPodLabel": "Sky Chair · Mt. Strachan",
+    "midElevationM": 1180,
+    "scenarios": {
+      "cold_powder": {
+        "defaults": {
+          "basePeakTempC": -0.6,
+          "cloudCover": 0.45,
+          "snowfallCmHr": 2.2,
+          "summitWindKmh": 24
+        },
+        "overnightFreshCm": 24
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": 0.2,
+          "cloudCover": 0.9,
+          "snowfallCmHr": 0.8,
+          "summitWindKmh": 50
+        }
+      }
+    }
+  },
+  "pickerOrder": 7,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true",
+    "liftAliases": {
+      "Lions Express Quad": "Lions Express"
+    }
+  }
+}

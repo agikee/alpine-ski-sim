@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "id": "whistler-bc",
+  "name": "Whistler Blackcomb",
+  "shortName": "WHISTLER BC",
+  "location": "Coast Mountains, BC",
+  "region": {
+    "id": "bc_coast",
+    "name": "BC Coast",
+    "subLabel": "British Columbia",
+    "timeZone": "America/Vancouver"
+  },
+  "catalog": {
+    "place": "Whistler, British Columbia, Canada",
+    "country": "Canada",
+    "subdivision": "British Columbia",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "19291bcc85a3b6bda5a0817e6a20bf8b8b71a5c0",
+    "point": {
+      "lat": 50.08655,
+      "lon": -122.92848
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.whistlerblackcomb.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 50.059,
+    "lon": -122.957,
+    "elevationM": 675
+  },
+  "summit": {
+    "lat": 50.059,
+    "lon": -122.957,
+    "elevationM": 2182
+  },
+  "map": {
+    "areaIds": [
+      "way/474288286"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "3A20P",
+    "name": "Callaghan Creek",
+    "elevationM": 1017,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Sea-to-Sky · Alpine Glaciers",
+    "lapseRateCPerKm": 5.8,
+    "ridgeExposure": 1.15,
+    "midElevationM": 1520,
+    "downhillCompassBearingDeg": 335,
+    "westTrailName": "Harmony Bowl (W)",
+    "eastTrailName": "Peak Glades (E)",
+    "steepPitchName": "Dave Murray Chute",
+    "summitZoneName": "Whistler Peak",
+    "baseZoneName": "Whistler Village",
+    "hasDistantLakeVista": false,
+    "vistaType": "coast_glaciers",
+    "modeledPodLabel": "Harmony Express · Whistler Bowl",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 7.2,
+          "cloudCover": 0.16,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 24
+        },
+        "morningTempDropC": 7.5
+      },
+      "cold_powder": {
+        "label": "Coast Alpine Storm Pow",
+        "defaults": {
+          "basePeakTempC": 0.5,
+          "cloudCover": 0.48,
+          "snowfallCmHr": 2.8,
+          "summitWindKmh": 34
+        },
+        "overnightFreshCm": 30
+      },
+      "sierra_cement": {
+        "label": "Pineapple Express Storm",
+        "defaults": {
+          "basePeakTempC": 5.2,
+          "cloudCover": 0.92,
+          "snowfallCmHr": 3.6,
+          "summitWindKmh": 50
+        },
+        "overnightFreshCm": 20
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": 1.5,
+          "cloudCover": 0.28,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 38
+        },
+        "initialCrust": 0.58
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": 1.2,
+          "cloudCover": 0.98,
+          "snowfallCmHr": 0.9,
+          "summitWindKmh": 82
+        }
+      }
+    }
+  },
+  "pickerOrder": 6,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "capturedAt": "2026-11-23",
+  "sources": [
+    "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Eagle Express",
+      "Eagle Express"
+    ],
+    [
+      "lift",
+      "Easy Rider",
+      "Easy Rider"
+    ],
+    [
+      "lift",
+      "Lions Express",
+      "Lions Express"
+    ],
+    [
+      "lift",
+      "Midway Chair",
+      "Midway Chair"
+    ],
+    [
+      "lift",
+      "Raven Ridge",
+      "Raven Ridge"
+    ],
+    [
+      "lift",
+      "Sky Quad",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "3 Bears",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "B-Hip",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Benny's",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Bilodeau's Gold",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Black Fly",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Black on Black",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Blaster",
+      "Midway Chair"
+    ],
+    [
+      "run",
+      "Blow-By",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Bowen Face",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Bowen West",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Bowen West Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Cascade",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Cat Track (lower)",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Cat Track (upper)",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Collins",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Crater Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Crazy Raven",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Darkside Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Detention Glades",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Elevator Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "First Sun",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Fork",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Gibson Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Gibsons",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Glades",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Horizon",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Horizon By-Pass",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Horsefly Canyon",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Hose Side",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Humpty Dumpty",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Hut Run",
+      "Midway Chair"
+    ],
+    [
+      "run",
+      "Hutch",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "L.T.D. Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Lower Bowen",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Lower Coyote 7",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Lower Fork",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Lower Trumpeter",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Meteor",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Moons",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "PGS",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Panorama",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Primary Power",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Rainbow",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Rideout",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Ripcord",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Runway",
+      "Easy Rider"
+    ],
+    [
+      "run",
+      "Shore Glades",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Shore Line",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Shuttle",
+      "Midway Chair"
+    ],
+    [
+      "run",
+      "Slash",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "T-33",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Tomcat",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Top Gun",
+      "Sky Quad"
+    ],
+    [
+      "run",
+      "Trumpeter",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Under the Volcano Glades",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Unrun",
+      "Eagle Express"
+    ],
+    [
+      "run",
+      "Upper Bowen",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Upper Coyote 7",
+      "Raven Ridge"
+    ],
+    [
+      "run",
+      "Upper Rainbow",
+      "Lions Express"
+    ],
+    [
+      "run",
+      "Webb-Site",
+      "Midway Chair"
+    ],
+    [
+      "run",
+      "Windjammer",
+      "Eagle Express"
+    ]
+  ]
+}

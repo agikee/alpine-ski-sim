@@ -1,0 +1,1096 @@
+{
+  "id": "whistler-bc",
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "capability": "playable",
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/474288286"
+    ],
+    "sha256": {
+      "areas": "a48509cf2dc6628a87401eea9b202ff6acd489dc1da3053e403e11bb1a2f9fa2",
+      "runs": "36a7e05097328e561441afb1cb7b09d3e00f1c40521d651e3893efa839f43406",
+      "lifts": "65b4a234b78e666eaf93f714bf396c767c6a02f593cc37e67bb7b6bd8f8fa48b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 683,
+    "ratedRunLines": 607,
+    "liftLines": 36
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-23",
+    "stepM": 32,
+    "sha256": "5b16dd77058a92dbd312bae67342786de53d8ddcb31732fec4182b2f8e26ad6c",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "whistler-harmony",
+    "source": "authored-sector",
+    "sha256": "599e74fbadd03456d10acdeb08f8e93a1486274e6a46ccfe8fcc300c321293d8"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.185Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.073Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-23",
+    "listings": 323,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Admin Carpet - Blackcomb",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Adult Mini Carpet - Whistler - Olympic Zone",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Base 2 - Blackcomb - Ski and Ride School Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Chateau Carpet - Blackcomb",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "CLC Mini Carpet - Whistler - CLC - Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Creekside Carpet - Whistler - Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Fantastic Carpet - Whistler - Olympic Zone",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Scampland Carpet - Whistler - CLC -Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Snowboard Carpet - Whistler - Olympic Zone",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Super Carpet - Whistler - Olympic Zone",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "18' Half Pipe",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Adagio Mid",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Adult Learning | Super Carpet",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Animal Adventure Trail",
+        "zones": [
+          "Excalibur / Blackcomb Gondola - Lower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bean Bowl",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blackcomb Base Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blackcomb Race Centre",
+        "zones": [
+          "Jersey Cream"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bobcat Park",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brownlie Basin",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Burnt Stew Trail Lower",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Burnt Stew Trail Upper",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Camel Humps",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chipmunk Park",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Choker",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "CLC Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cloud Nine Lower",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cloud Nine Upper",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cockalorum",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cougar Chutes",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crabapple Mid",
+        "zones": [
+          "Fitzsimmons / Whistler Village Gondola - Lower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Creekside Base Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cruiser Bypass",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cruiser Grub",
+        "zones": [
+          "Excalibur / Blackcomb Gondola - Lower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cruiser Rolls",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cruiser Snoozer",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cruiser Upper",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dave Murray Downhill Fallaway",
+        "zones": [
+          "Creekside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dave Murray Downhill Weasel",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ego Bowl Lower",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ego Bowl Upper",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ego Park",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Emerald Forest Lower Entrance",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Emerald Forest Upper Entrance",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Enchanted Forest Adventure Trail",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Entrance to Blackcomb Glacier",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Entrance to Grey Zone",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fisheye Lower",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fisheye Upper",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flute Bowl",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flute Road",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Franz's Lower",
+        "zones": [
+          "Creekside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Franz's Mid",
+        "zones": [
+          "Creekside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Franz's Upper",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G.S. - Lower",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glacier Drive Lower",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glacier Drive Upper",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glacier Road Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glacier Road Mid",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glacier Road Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glissando",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Finale",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Green Acres Main",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Green Acres Right",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Greenline Lower",
+        "zones": [
+          "Excalibur / Blackcomb Gondola - Lower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Greenline Mid",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Greenline Upper",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grey Line",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grey Zone",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "GS - Upper",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Harmony Horseshoes",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highest Level",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highway 86 Lower",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highway 86 Mid",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highway 86 Upper",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Honeycomb Lower",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Honeycomb Upper",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horstman Face",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hugh's Heaven Lower",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hugh's Heaven Upper",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jeff's Ode to Joy Lower",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jeff's Ode to Joy Upper",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jersey Cream Bowl",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jersey Cream Lower",
+        "zones": [
+          "Jersey Cream"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jersey Cream Upper",
+        "zones": [
+          "Jersey Cream"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kadenwood Trail",
+        "zones": [
+          "Creekside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Krummholz",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Red Run Lower",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Red Run Upper",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magic Castle",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magic Castle Blue",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magic Castle Green",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mathews' Traverse",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "McConkey's - Lower",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "McKonkey's - Upper",
+        "zones": [
+          "Harmony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mini Pipe",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Monday's",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Flute Bowl",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northern Lights Lower",
+        "zones": [
+          "Fitzsimmons / Whistler Village Gondola - Lower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Outer Limits",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Panorama Lower",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Panorama Mid",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Panorama Upper",
+        "zones": [
+          "7th Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Piccolo Face",
+        "zones": [
+          "Symphony"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Trail Bypass",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Trail Cat Track",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Trail Mid",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ptarmigan Upper",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ratfink - Lower",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Runner Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Runner Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock & Roll Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock & Roll Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ross' Gold",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sapphire Bowl",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Scampland Whistler Kids Only",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sea to Sky Railway",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Secret Bassin",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Secret Bowl",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Seppo's",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slingshot Connector",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snowboard Carpet",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spankys Ladder",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stephan's Chute",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stoker Rolls",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Straight Shot Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Straight Shot Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Super Carpet",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Surprise",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sylvain",
+        "zones": [
+          "Glacier / Showcase T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T-Bar Bowl",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Cirque",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Couloir",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trapline Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trapline Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tree Fort",
+        "zones": [
+          "Big Red / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Twist & Shout",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Cirque",
+        "zones": [
+          "Peak / T-bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiskey Jack Lower",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiskey Jack Upper",
+        "zones": [
+          "Emerald / Garbanzo / Village Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "White Light Lower",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "White Light Upper",
+        "zones": [
+          "Crystal Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zig Zag Foon Alley",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zig Zag Lower",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zig Zag Upper",
+        "zones": [
+          "Excelerator / Catskinner / Blackcomb Gondola - Upper"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "3A20P",
+    "name": "Callaghan Creek",
+    "elevationM": 1017,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "issues": []
+}

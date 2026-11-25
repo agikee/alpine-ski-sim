@@ -1,0 +1,1386 @@
+import { fetchPublishedRegion } from './sim/publishedWeather.ts';
+import './style.css';
+import './ui/mountain-atlas.css';
+import * as THREE from 'three';
+import { IS_SITES_DEMO, liveWeatherAvailable } from './deployment.ts';
+import { AlpineAudio } from './audio/AlpineAudio.ts';
+import { AlpineAtmosphere } from './render/AlpineAtmosphere.ts';
+import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
+import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
+import { InstancedMountainRenderer } from './render/InstancedMountainRenderer.ts';
+import { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
+import { exportSnapshotCard } from './render/SnapshotCardExporter.ts';
+import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
+import {
+  LIVE_CACHE_TTL_MS,
+  type LiveResortWeatherPayload,
+} from './sim/liveResortFeed.ts';
+import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
+import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.ts';
+import { loadNetwork, loadNetworkTerrain, unavailableItinerary } from './sim/resorts/resortNetwork.ts';
+import { buildNetworkSector, buildNetworkTransfer } from './sim/resorts/networkSector.ts';
+import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
+import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
+import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
+import type { ClickTool, GroomingMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
+import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
+import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
+import { AlpineHud } from './ui/AlpineHud.ts';
+
+async function bootstrap(): Promise<void> {
+  const canvas = document.getElementById('alpine-canvas') as HTMLCanvasElement;
+  const hudRoot = document.getElementById('hud-root') as HTMLElement;
+  const bootSplash = document.getElementById('boot-splash');
+  const bootStatusEl = document.getElementById('boot-status');
+  const urlInit = parseSimUrlState(window.location.search);
+  let followLiveClock = urlInit.hour === undefined;
+  const setBootStatus = (msg: string): void => {
+    if (bootStatusEl) bootStatusEl.textContent = msg;
+  };
+  const dismissBootSplash = (): void => {
+    if (!bootSplash || bootSplash.classList.contains('is-hidden')) return;
+    bootSplash.classList.add('is-hidden');
+    window.setTimeout(() => bootSplash.remove(), 340);
+  };
+
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
+  } catch (err) {
+    dismissBootSplash();
+    const fallback = document.createElement('div');
+    fallback.className = 'webgl-recovery-overlay';
+    fallback.setAttribute('role', 'alert');
+    fallback.innerHTML = `
+      <div class="webgl-recovery-card glass-panel">
+        <div class="webgl-recovery-title">3D Graphics Unavailable</div>
+        <p class="webgl-recovery-copy">Snow on the Slopes requires WebGL to render the 3D mountain. Enable hardware acceleration in your browser settings or try a modern browser.</p>
+        <p class="webgl-recovery-err">${err instanceof Error ? err.message : 'WebGL initialization failed'}</p>
+        <button type="button" class="hud-btn active" id="btn-webgl-retry">Retry 3D View</button>
+      </div>
+    `;
+    document.body.appendChild(fallback);
+    fallback.querySelector('#btn-webgl-retry')?.addEventListener('click', () => window.location.reload());
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+  let viewportWidth = hudRoot.clientWidth;
+  let viewportHeight = hudRoot.clientHeight;
+  renderer.setSize(viewportWidth, viewportHeight, false);
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = 1.02;
+
+  setBootStatus('Initializing snow physics & chairlifts…');
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(48, viewportWidth / viewportHeight, 0.8, 2200);
+  const postPipeline = new PostProcessingPipeline(renderer, scene, camera);
+
+  const atmosphere = new AlpineAtmosphere(scene, renderer);
+  const sim = new SkierSimulation();
+  // Pre-warm 6 seconds so chairlift, Y-junction, and tracks start in lively steady-state motion!
+  for (let w = 0; w < 180; w++) {
+    sim.step(1 / 30);
+  }
+
+  const terrain = new BowlTerrainMesh(sim.snowField, sim.conditions);
+  scene.add(terrain.mesh);
+
+  const mountainRenderer = new InstancedMountainRenderer(scene);
+  await mountainRenderer.loadAssets();
+
+  const cameraRig = new AlpineCameraRig(camera, canvas);
+  const audio = new AlpineAudio();
+
+  let clickTool: ClickTool = 'inspect';
+  let activeUnits: UnitSystem = 'metric';
+  let activePerformanceMode: PerformanceMode = 'balanced';
+  let activeMaxDpr = 1.6;
+  let frameCounter = 0;
+  let isNight = false;
+  type PlaybackMode = 'paused' | 'day' | 'ride';
+  let playback: PlaybackMode = 'paused';
+  let elapsedPlaySeconds = 0;
+  let renderEnabled = true;
+  let selectedTrailIdx = -1;
+  let fpsSmoothed = 60;
+  let rafId = 0;
+  let lastTime = performance.now();
+  let animateFrame: FrameRequestCallback | null = null;
+  let liveModeActive = !IS_SITES_DEMO;
+  let liveRequestSeq = 0;
+  let pendingActiveLiveSeq: number | null = null;
+  const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
+  const liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
+  let hud!: AlpineHud;
+  let urlSyncReady = false;
+
+  const getShareUrl = (): URL => {
+    const url = new URL(window.location.href);
+    const snap = sim.conditions.snapshot;
+    url.search = buildSimUrlSearch(
+      {
+        resort: sim.conditions.resort.id,
+        area: sim.sectorTerrain && isExploredArea(sim.sectorTerrain.spec) ? sim.sectorTerrain.spec.podId.slice(8) : undefined,
+        profile: hud.getRiderProfile(),
+        hour: sim.conditions.selectedHour,
+        wx: liveModeActive && liveWeatherAvailable(snap.resort.id) && !snap.weatherEdited ? 'live' : snap.scenarioId,
+        crowd: Math.round(sim.conditions.crowdFactor * 280),
+        mix: sim.skillMix,
+        weather: snap.weatherEdited
+          ? { inputs: snap.overrides, season: snap.season, observation: snap.weatherObservation }
+          : undefined,
+      },
+      window.location.search,
+    );
+    return url;
+  };
+
+  const syncUrlToHistory = (): void => {
+    if (!urlSyncReady) return;
+    const url = getShareUrl();
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  };
+
+  const rideTrailIndex = (): number => selectedTrailIdx >= 0 ? selectedTrailIdx : sim.getStarterTrailIndex();
+
+  const refreshTrailMapHud = (): void => {
+    hud.setRideTrail(sim.sectorTerrain?.trailSummaries[rideTrailIndex()]?.name);
+    const focus = cameraRig.getLookFocusXZ(sim);
+    const activeIdx = selectedTrailIdx >= 0 ? selectedTrailIdx : focus.trailIdx;
+    const tele = activeIdx >= 0 ? sim.getTrailTelemetry(activeIdx) : null;
+    hud.updateTrailMapFocus(
+      selectedTrailIdx,
+      focus.trailIdx,
+      focus.x,
+      focus.z,
+      tele,
+      sim.agents,
+      sim.selectedSkierId,
+      focus.camX,
+      focus.camZ,
+    );
+  };
+
+  const syncAllConditionsToRender = (snap: MountainConditionsSnapshot): void => {
+    if (renderEnabled) {
+      atmosphere.applyConditions(snap, isNight);
+      terrain.setSunDirection(atmosphere.sunDirection);
+      const windRelRad =
+        (((snap.currentPoint.windDirectionDeg ?? 235) - snap.resort.downhillCompassBearingDeg) * Math.PI) / 180;
+      terrain.setWindVector(Math.sin(windRelRad), -Math.cos(windRelRad), snap.currentPoint.summitWindKmh);
+      terrain.setNightFactor(isNight ? 1.0 : 0.0);
+      terrain.setWeatherUniforms(snap.freezingLevelLocalY, snap.currentPoint.cloudCover, snap.baseDepthCm);
+      terrain.setElevationUniforms(
+        snap.resort.baseElevationM,
+        snap.resort.summitElevationM,
+        activeUnits === 'imperial',
+      );
+      postPipeline.setCloudGrade(snap.currentPoint.cloudCover, isNight);
+      terrain.syncTextures(0, true);
+    }
+    hud.applyConditions(snap);
+    sim.snowField.recomputeStats();
+    hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+    hud.syncTrailMapGrooming((idx) => sim.conditions.isTrailGroomed(idx));
+    hud.updateTrailConditionDots(sim.getAllTrailConditionTiers());
+    refreshTrailMapHud();
+  };
+
+  const seekResortTime = (hour: number, realign = false): void => {
+    if (realign || hour !== sim.conditions.selectedHour) mountainRenderer.clearRiderEffects();
+    syncAllConditionsToRender(sim.seekTimeOfDay(hour, isNight, realign));
+  };
+
+  const flushDayClock = (): void => {
+    if (elapsedPlaySeconds === 0) return;
+    const hour = Math.min(16, sim.conditions.selectedHour + elapsedPlaySeconds / SECONDS_PER_RESORT_HOUR);
+    elapsedPlaySeconds = 0;
+    const keepWear = hour < 16 && sim.conditions.snapshot.currentPoint.snowfallCmHr < 1.5;
+    syncAllConditionsToRender(sim.setTimeOfDay(hour, isNight, keepWear));
+  };
+
+  const setPlayback = (mode: PlaybackMode): void => {
+    if (playback !== 'paused' && playback !== mode) flushDayClock();
+    if (mode !== 'paused') {
+      followLiveClock = false;
+      if (playback === 'paused') lastTime = performance.now();
+    }
+    playback = mode;
+    sim.setTimelinePaused(mode === 'paused');
+    hud.setPlayingDay(mode !== 'paused');
+    audio.setRenderPaused(!renderEnabled || mode === 'paused');
+    if (mode !== 'paused' && animateFrame && rafId === 0) rafId = requestAnimationFrame(animateFrame);
+  };
+
+  const renderSceneFrame = (): void => {
+    if (activePerformanceMode === 'fast') {
+      renderer.render(scene, camera);
+    } else {
+      postPipeline.render(sim.simTime);
+    }
+  };
+
+  const applyPerformanceMode = (mode: PerformanceMode): void => {
+    activePerformanceMode = mode;
+    activeMaxDpr = mode === 'fast' ? 1.0 : mode === 'balanced' ? 1.6 : 2.0;
+    const dpr = Math.min(window.devicePixelRatio || 1, activeMaxDpr);
+    renderer.setPixelRatio(dpr);
+    postPipeline.setPixelRatio(dpr);
+    atmosphere.setPerformanceQuality(mode);
+    mountainRenderer.setRiderCastShadows(mode === 'high');
+    (terrain.mesh.material as THREE.Material).needsUpdate = true;
+    if (mode === 'fast' && sim.targetSkierCount > 160) {
+      if (sim.isPlayerRiding()) exitRideSelfMode(true);
+      // Graphics quality limits animated riders without changing the published crowd forecast.
+      sim.spawnPopulation(160, sim.skillMix);
+      hud.setCrowdCountUi(160);
+    }
+    hud.setPerformanceModeUi(mode);
+    if (renderEnabled && urlSyncReady) renderSceneFrame();
+  };
+
+  const setRenderActive = (enabled: boolean): void => {
+    if (renderEnabled === enabled) return;
+    renderEnabled = enabled;
+    hud.setRenderEnabled(enabled);
+    canvas.style.display = enabled ? 'block' : 'none';
+    if (!enabled) {
+      if (sim.isPlayerRiding()) exitRideSelfMode(true);
+      setPlayback('paused');
+      if (rafId !== 0) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      return;
+    }
+
+    audio.setRenderPaused(playback === 'paused');
+    syncAllConditionsToRender(sim.conditions.snapshot);
+    renderSceneFrame();
+    lastTime = performance.now();
+    if (rafId === 0 && animateFrame) {
+      rafId = requestAnimationFrame(animateFrame);
+    }
+  };
+
+  const updateLiveFeeds = (feeds: Record<string, LiveResortWeatherPayload>): void => {
+    let changed = false;
+    for (const [id, feed] of Object.entries(feeds)) {
+      const previous = liveFeedsMap[id];
+      if (previous &&
+          (previous.fetchedAtMs > feed.fetchedAtMs ||
+            (previous.fetchedAtMs === feed.fetchedAtMs && previous.isStaleFallback === feed.isStaleFallback))) {
+        continue;
+      }
+      liveFeedsMap[id] = feed;
+      changed = true;
+    }
+    if (changed) hud.setLiveFeedsMap({ ...liveFeedsMap });
+  };
+
+  const loadRegionLiveFeeds = (regionId: RegionId, forceRefresh: boolean) => {
+    const resorts = getResortsByRegion(regionId).filter(resort => liveWeatherAvailable(resort.id));
+    if (forceRefresh) return fetchPublishedRegion(resorts, true);
+    const pending = pendingRegionalFeeds.get(regionId);
+    if (pending) return pending;
+    const request = fetchPublishedRegion(resorts)
+      .finally(() => pendingRegionalFeeds.delete(regionId));
+    pendingRegionalFeeds.set(regionId, request);
+    return request;
+  };
+
+  const applyCurrentLiveFeed = (feed: LiveResortWeatherPayload): void => {
+    const currentFeed = sim.conditions.liveFeed;
+    if (currentFeed?.fetchedAtMs === feed.fetchedAtMs && currentFeed.isStaleFallback === feed.isStaleFallback) return;
+    // The first live observation can set the hour. Refreshes keep the current timeline position.
+    const hour = followLiveClock && !currentFeed ? undefined : sim.conditions.selectedHour;
+    const previousHour = sim.conditions.selectedHour;
+    const snap = sim.setLiveFeed(feed, hour);
+    if (snap.selectedHour !== previousHour) seekResortTime(snap.selectedHour, true);
+    else syncAllConditionsToRender(snap);
+    syncUrlToHistory();
+  };
+
+  const ensureRegionLiveFeed = async (regionId: RegionId): Promise<void> => {
+    if (!liveModeActive) return;
+    try {
+      updateLiveFeeds(await loadRegionLiveFeeds(regionId, false));
+    } catch {
+      // Unavailable comparison feeds fall back to preset conditions.
+    }
+  };
+
+  const applyLiveForActiveResort = async (forceRefresh = false): Promise<void> => {
+    const reqSeq = ++liveRequestSeq;
+    const targetResort = sim.conditions.resort;
+    if (!liveWeatherAvailable(targetResort.id)) {
+      pendingActiveLiveSeq = null;
+      hud.setLiveStatusMessage(null);
+      return;
+    }
+    pendingActiveLiveSeq = reqSeq;
+    const regionId = targetResort.regionId ?? 'lake_tahoe';
+    const stillCurrent = () => liveModeActive && reqSeq === liveRequestSeq && sim.conditions.resort.id === targetResort.id;
+    const showLoading = forceRefresh || !liveFeedsMap[targetResort.id];
+    if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}...`, true);
+
+    try {
+      const regionFeeds = await loadRegionLiveFeeds(regionId, forceRefresh);
+      updateLiveFeeds(regionFeeds);
+      if (!regionFeeds[targetResort.id]) throw new Error('No published weather for this resort');
+      if (!stillCurrent()) return;
+      const feed = liveFeedsMap[targetResort.id];
+      hud.setLiveStatusMessage(null);
+      applyCurrentLiveFeed(feed);
+    } catch {
+      if (!stillCurrent()) return;
+      hud.setLiveStatusMessage('Live forecast unavailable · showing preset');
+      syncAllConditionsToRender(sim.setLiveFeed(null));
+      syncUrlToHistory();
+    } finally {
+      if (pendingActiveLiveSeq === reqSeq) pendingActiveLiveSeq = null;
+    }
+  };
+
+  const selectSkier = (agentId: number, openInspector = true): void => {
+    sim.selectedSkierId = agentId;
+    if (openInspector) hud.setInspectorVisible(true);
+  };
+
+  const selectTrail = (trailIdx: number, moveCamera = true): void => {
+    const sector = sim.sectorTerrain;
+    const valid = sector && trailIdx >= 0 && trailIdx < sector.compiledTrails.length ? trailIdx : -1;
+    selectedTrailIdx = valid;
+    mountainRenderer.setHighlightedTrail(sector, valid);
+    hud.setSelectedTrail(valid);
+    if (moveCamera && sector) {
+      hud.setActiveCamera('drone');
+      if (valid >= 0) {
+        cameraRig.focusOnTrail(sector, valid, !renderEnabled);
+      } else if (renderEnabled) {
+        cameraRig.smoothResetDroneView(sim);
+      } else {
+        cameraRig.resetDroneView(sim);
+      }
+    }
+    refreshTrailMapHud();
+  };
+
+  const syncSkierCountsHud = (): void => {
+    const active = sim.selectedSkierId >= 0 ? sim.agents[sim.selectedSkierId] ?? null : null;
+    const cm = cameraRig.getMode();
+    const activeCat = (cm === 'follow' || cm === 'ski_pov') && active ? getSkierCategory(active.archetype) : null;
+    hud.setSkierTypeCounts(sim.getArchetypeCounts(), activeCat);
+  };
+
+  const applyGroomingMode = (mode: GroomingMode): void => {
+    const snap = sim.setGroomingMode(mode);
+    hud.setGroomingMode(mode);
+    syncAllConditionsToRender(snap);
+    hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+    refreshTrailMapHud();
+  };
+
+  const applyRegroomNow = (): void => {
+    const snap = sim.groomAllNow();
+    mountainRenderer.clearSnowTracks();
+    syncAllConditionsToRender(snap);
+    hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+    refreshTrailMapHud();
+  };
+
+  let resortSwitchSeq = 0;
+
+  const applyResortSector = async (resortId: string, spec?: BakedSectorSpec, preserveWeather = false): Promise<MountainConditionsSnapshot | null> => {
+    const seq = ++resortSwitchSeq;
+    const profile = getResortProfile(resortId);
+    let sector;
+    try {
+      sector = spec ? new ResortSectorTerrain(spec) : await loadResortSectorTerrain(resortId);
+    } catch (error) {
+      if (seq !== resortSwitchSeq) return null;
+      throw error;
+    }
+    if (seq !== resortSwitchSeq) return null;
+    if (sim.isPlayerRiding()) exitRideSelfMode(true);
+    flushDayClock();
+    hud.setInspectorVisible(false);
+    selectedTrailIdx = -1;
+    let snap = sim.setResortWithSector(profile, sector, preserveWeather);
+    if (urlSyncReady && !sector.spec.mappedTransfer) snap = sim.seekTimeOfDay(snap.selectedHour, isNight, true);
+    terrain.setTerrainProvider(sector);
+    mountainRenderer.rebuildSectorProps(sector);
+    mountainRenderer.clearSnowTracks();
+    atmosphere.rebuildFloodlights(sector);
+    atmosphere.fitShadowBounds(sector.snowBounds);
+    hud.setTrailMapSector(sector);
+    hud.setTrailCallouts(sector.trailCallouts);
+    const camMode = cameraRig.getMode();
+    if (camMode === 'drone' || camMode === 'crest_cctv') {
+      cameraRig.setMode(camMode, sim);
+    }
+    syncAllConditionsToRender(snap);
+    sim.snowField.recomputeStats();
+    syncSkierCountsHud();
+    hud.updateTelemetry(sim.getTelemetry(), 60, sim.lift.singlesLineOpen);
+    refreshTrailMapHud();
+    if (renderEnabled && urlSyncReady) renderSceneFrame();
+    return snap;
+  };
+
+  const heldPlayKeys = new Set<string>();
+  const isPlayControlKey = (code: string): boolean =>
+    code === 'KeyA' ||
+    code === 'ArrowLeft' ||
+    code === 'KeyD' ||
+    code === 'ArrowRight' ||
+    code === 'KeyW' ||
+    code === 'ArrowUp' ||
+    code === 'KeyS' ||
+    code === 'ArrowDown' ||
+    code === 'Space';
+
+  let lastReportedPlayerLapSeq = 0;
+
+  const syncPlayerControlInput = (): void => {
+    const left = heldPlayKeys.has('KeyA') || heldPlayKeys.has('ArrowLeft') || heldPlayKeys.has('TouchLeft');
+    const right = heldPlayKeys.has('KeyD') || heldPlayKeys.has('ArrowRight') || heldPlayKeys.has('TouchRight');
+    const tuck = heldPlayKeys.has('KeyW') || heldPlayKeys.has('ArrowUp') || heldPlayKeys.has('TouchTuck');
+    const brake = heldPlayKeys.has('KeyS') || heldPlayKeys.has('ArrowDown') || heldPlayKeys.has('TouchBrake');
+    const jump = heldPlayKeys.has('Space') || heldPlayKeys.has('TouchJump');
+    sim.setPlayerInput({
+      steer: (right ? 1 : 0) - (left ? 1 : 0),
+      tuck,
+      brake,
+      jump,
+    });
+  };
+
+  const exitRideSelfMode = (resetCam = true): void => {
+    heldPlayKeys.clear();
+    sim.stopPlayerRide();
+    if (playback === 'ride') setPlayback('paused');
+    hud.setRideSelfActive(false);
+    if (resetCam && (cameraRig.getMode() === 'follow' || cameraRig.getMode() === 'ski_pov')) {
+      hud.setActiveCamera('drone');
+      cameraRig.setMode('drone', sim);
+      refreshTrailMapHud();
+    }
+  };
+
+  const returnToOverview = (): void => {
+    exitRideSelfMode(!renderEnabled);
+    selectTrail(-1, true);
+  };
+
+  const enterRideSelfMode = (trailIdx = rideTrailIndex()): void => {
+    if (!renderEnabled) setRenderActive(true);
+    const pAgent = sim.startPlayerRide(sim.selectedSkierId, trailIdx);
+    if (!pAgent) return;
+    setPlayback('ride');
+    lastReportedPlayerLapSeq = sim.playerLapSeq;
+    heldPlayKeys.clear();
+    selectSkier(pAgent.id, false);
+    if (cameraRig.getMode() !== 'follow' && cameraRig.getMode() !== 'ski_pov') {
+      hud.setActiveCamera('follow');
+      cameraRig.setMode('follow', sim);
+    } else if (cameraRig.getMode() === 'ski_pov') {
+      cameraRig.setMode('ski_pov', sim);
+    }
+    hud.setRideSelfActive(true, sim.getPlayerRunName());
+    canvas.focus({ preventScroll: true });
+    hud.updateRideSelfBanner(pAgent, cameraRig.getMode());
+    refreshTrailMapHud();
+  };
+
+  hud = new AlpineHud(hudRoot, {
+    onNetworkAreaChange: async (spec) => {
+      const id = sim.conditions.resort.id;
+      if (spec && spec.resortId !== id) return;
+      const snap = await applyResortSector(id, spec, true);
+      if (snap && spec && spec.podId === `network-${spec.trails[0].id}`) selectTrail(0, true);
+      if (snap) syncUrlToHistory();
+    },
+    onResortChange: (resortId) => {
+      hud.cancelTimeScrub();
+      hud.showResortLoadError(null);
+      if (resortId === sim.conditions.resort.id) {
+        resortSwitchSeq++;
+        hud.setResortLoading(null);
+        hud.setDayPlanOpen(true);
+        return;
+      }
+      const profile = getResortProfile(resortId);
+      const switchRequest = applyResortSector(resortId);
+      const seq = resortSwitchSeq;
+      const showOpening = window.setTimeout(() => {
+        if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
+      }, 180);
+      void switchRequest.then((applied) => {
+        if (!applied) return;
+        hud.setDayPlanOpen(true);
+        syncUrlToHistory();
+        if (liveModeActive) void applyLiveForActiveResort();
+      }).catch((error: unknown) => {
+        console.error('Resort switch failed', error);
+        const retryUrl = getShareUrl();
+        retryUrl.searchParams.set('resort', resortId);
+        retryUrl.searchParams.delete('weather');
+        if (seq === resortSwitchSeq) hud.showResortLoadError(`Could not load ${profile.name}.`, retryUrl.href);
+      }).finally(() => {
+        window.clearTimeout(showOpening);
+        if (seq === resortSwitchSeq) hud.setResortLoading(null);
+      });
+    },
+    onPlanPreview: (trailIdx, hour) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      setPlayback('paused');
+      followLiveClock = false;
+      seekResortTime(hour);
+      selectTrail(trailIdx, true);
+      syncUrlToHistory();
+    },
+    onUnitChange: (units) => {
+      activeUnits = units;
+      saveUserPreferencesPatch({ units });
+      const r = sim.conditions.resort;
+      terrain.setElevationUniforms(r.baseElevationM, r.summitElevationM, units === 'imperial');
+      refreshTrailMapHud();
+    },
+    onTimeChange: (hour, settled = true) => {
+      followLiveClock = false;
+      seekResortTime(hour);
+      if (settled) syncUrlToHistory();
+    },
+    onNightToggle: (night) => {
+      isNight = night;
+      syncAllConditionsToRender(sim.setTimeOfDay(sim.conditions.selectedHour, isNight));
+    },
+    onPlayDayToggle: (playing) => {
+      followLiveClock = false;
+      if (playing && !sim.isPlayerRiding()) {
+        if (sim.conditions.selectedHour >= 16) seekResortTime(8, true);
+        sim.rememberTimelinePosition();
+        setPlayback('day');
+      } else if (playing) {
+        setPlayback('ride');
+      } else {
+        setPlayback('paused');
+        syncUrlToHistory();
+      }
+    },
+    onMogulsToggle: (visible) => terrain.setMogulsVisible(visible),
+    onScenarioChange: (scenario, resetBase) => {
+      liveModeActive = false;
+      liveRequestSeq++;
+      hud.setLiveStatusMessage(null, false);
+      syncAllConditionsToRender(sim.setScenario(scenario, resetBase));
+      syncUrlToHistory();
+    },
+    onRefreshLive: () => {
+      if (!liveWeatherAvailable(sim.conditions.resort.id)) return;
+      liveModeActive = true;
+      void applyLiveForActiveResort(true);
+    },
+    onWeatherChange: (patch) => {
+      liveRequestSeq++;
+      hud.setLiveStatusMessage(null);
+      syncAllConditionsToRender(sim.setWeatherOverrides(patch));
+      syncUrlToHistory();
+    },
+    onOverlayChange: (mode) => {
+      terrain.setOverlayMode(mode);
+    },
+    onPinsToggle: () => {
+      // Handled via AlpineHud internal visibility flag + per-frame projection loop
+    },
+    onGazeConesToggle: (enabled) => {
+      mountainRenderer.setGazeConesVisible(enabled);
+    },
+    onCameraChange: (mode) => {
+      if (sim.isPlayerRiding() && mode !== 'follow' && mode !== 'ski_pov') {
+        exitRideSelfMode(false);
+      }
+      if (mode === 'drone' && selectedTrailIdx >= 0) {
+        selectedTrailIdx = -1;
+        mountainRenderer.setHighlightedTrail(null, -1);
+        hud.setSelectedTrail(-1);
+      }
+      cameraRig.setMode(mode, sim);
+      if ((mode === 'follow' || mode === 'ski_pov') && sim.selectedSkierId >= 0) {
+        hud.setInspectorVisible(true);
+      }
+      if (sim.isPlayerRiding()) {
+        hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, mode);
+      }
+      refreshTrailMapHud();
+    },
+    onEquipmentModeChange: (mode) => {
+      syncAllConditionsToRender(sim.setEquipmentMode(mode, true));
+      mountainRenderer.clearSnowTracks();
+    },
+    onSkierCountChange: (count) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(true);
+      sim.setSkierCount(count);
+      mountainRenderer.clearSnowTracks();
+      syncSkierCountsHud();
+      syncUrlToHistory();
+    },
+    onSkillMixChange: (mix) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(true);
+      sim.setSkillMix(mix);
+      mountainRenderer.clearSnowTracks();
+      syncSkierCountsHud();
+      syncUrlToHistory();
+    },
+    onSinglesLineToggle: (enabled) => {
+      sim.setSinglesLineOpen(enabled);
+    },
+    onGroomingModeChange: (mode) => {
+      applyGroomingMode(mode);
+    },
+    onRegroomNow: () => {
+      applyRegroomNow();
+    },
+    onSelectSkierCategory: (category) => {
+      const agent = sim.findNextSkierByCategory(category, sim.selectedSkierId);
+      if (agent) {
+        selectSkier(agent.id, true);
+        hud.setActiveCamera('follow');
+        cameraRig.setMode('follow', sim);
+        syncSkierCountsHud();
+        refreshTrailMapHud();
+      }
+    },
+    onTrailGroomToggle: (trailIdx) => {
+      const snap = sim.toggleTrailGroomed(trailIdx);
+      syncAllConditionsToRender(snap);
+      hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+      refreshTrailMapHud();
+    },
+    onTrailSelect: (trailIdx) => {
+      selectTrail(trailIdx, true);
+    },
+    onDropInTrail: (trailIdx) => {
+      selectTrail(trailIdx, false);
+      enterRideSelfMode(trailIdx);
+    },
+    onDispatchWatchableSnowcat: () => {
+      sim.dispatchWatchableSnowcat(selectedTrailIdx >= 0 ? selectedTrailIdx : undefined);
+      hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+    },
+    onMapNavigate: (worldX, worldZ, immediate) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      if (selectedTrailIdx >= 0) {
+        selectedTrailIdx = -1;
+        mountainRenderer.setHighlightedTrail(null, -1);
+        hud.setSelectedTrail(-1);
+      }
+      hud.setActiveCamera('drone');
+      cameraRig.flyToWorldPoint(sim, worldX, worldZ, undefined, immediate);
+      refreshTrailMapHud();
+    },
+    onZoneJump: (zone) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      if (selectedTrailIdx >= 0) {
+        selectedTrailIdx = -1;
+        mountainRenderer.setHighlightedTrail(null, -1);
+        hud.setSelectedTrail(-1);
+      }
+      hud.setActiveCamera('drone');
+      cameraRig.flyToZone(sim, zone);
+      refreshTrailMapHud();
+    },
+    onClickToolChange: (tool) => {
+      clickTool = tool;
+    },
+    onClearObstacles: () => {
+      sim.clearObstacles();
+    },
+    onMuteToggle: () => {
+      hud.setMuted(audio.toggleMute());
+    },
+    onRenderToggle: (enabled) => {
+      setRenderActive(enabled);
+    },
+    onFollowSelected: () => {
+      hud.setActiveCamera('follow');
+      cameraRig.setMode('follow', sim);
+    },
+    onNextSkier: () => {
+      if (sim.isPlayerRiding()) return;
+      const next = cameraRig.cycleFollowSkier(sim);
+      if (next) selectSkier(next.id, true);
+    },
+    onCloseInspector: () => {
+      if (sim.isPlayerRiding()) {
+        exitRideSelfMode(true);
+        return;
+      }
+      const m = cameraRig.getMode();
+      if (m === 'follow' || m === 'ski_pov') {
+        hud.setActiveCamera('drone');
+        cameraRig.setMode('drone', sim);
+      }
+    },
+    onSimFactorsChange: (patch) => {
+      hud.setSimulationFactorsUi(sim.setSimulationFactors(patch));
+    },
+    onResetSimFactors: () => {
+      hud.setSimulationFactorsUi(sim.resetSimulationFactors());
+    },
+    onPerformanceModeChange: (mode) => {
+      saveUserPreferencesPatch({ performanceMode: mode });
+      applyPerformanceMode(mode);
+    },
+    onRegionSelect: (regionId) => {
+      void ensureRegionLiveFeed(regionId);
+    },
+    onRiderProfileChange: (profile: RiderProfile) => {
+      saveUserPreferencesPatch({ riderProfile: profile });
+      hud.setBestTrailHighlight(sim.getBestTrailForProfile(profile));
+      syncUrlToHistory();
+    },
+    onToggleRideSelf: () => {
+      if (sim.isPlayerRiding()) {
+        exitRideSelfMode(true);
+      } else {
+        enterRideSelfMode();
+      }
+    },
+    onTogglePlayerEquip: () => {
+      if (!sim.isPlayerRiding()) return;
+      sim.togglePlayerEquipment();
+      hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, cameraRig.getMode());
+    },
+    onRestartPlayerRun: () => {
+      const pAgent = sim.retryPlayerRun();
+      if (!pAgent) return;
+      setPlayback('ride');
+      heldPlayKeys.clear();
+      if (cameraRig.getMode() === 'ski_pov') {
+        cameraRig.setMode('ski_pov', sim);
+      }
+      hud.setRideSelfActive(true, sim.getPlayerRunName());
+      hud.updateRideSelfBanner(pAgent, cameraRig.getMode(), sim.getCurrentPlayerLapVertM());
+      canvas.focus({ preventScroll: true });
+    },
+    onPickAnotherRun: () => {
+      returnToOverview();
+      hud.openTrailPicker();
+    },
+    onReturnToOverview: returnToOverview,
+    onTakeOverSelectedSkier: () => {
+      if (sim.selectedSkierId < 0) return;
+      const pAgent = sim.takeOverSkierInPlace(sim.selectedSkierId);
+      if (!pAgent) return;
+      setPlayback('ride');
+      lastReportedPlayerLapSeq = sim.playerLapSeq;
+      heldPlayKeys.clear();
+      selectSkier(pAgent.id, false);
+      if (cameraRig.getMode() !== 'follow' && cameraRig.getMode() !== 'ski_pov') {
+        hud.setActiveCamera('follow');
+        cameraRig.setMode('follow', sim);
+      }
+      hud.setRideSelfActive(true, sim.getPlayerRunName());
+      canvas.focus({ preventScroll: true });
+      hud.updateRideSelfBanner(pAgent, cameraRig.getMode(), sim.getCurrentPlayerLapVertM());
+      refreshTrailMapHud();
+    },
+    onTriggerPlayerOllie: () => {
+      if (!sim.isPlayerRiding()) return;
+      sim.setPlayerInput({ jump: true });
+      setTimeout(() => {
+        if (!heldPlayKeys.has('Space')) {
+          sim.setPlayerInput({ jump: false });
+        }
+      }, 120);
+    },
+    onSelectBestRun: () => {
+      const best = sim.getBestTrailForProfile(hud.getRiderProfile());
+      if (best) {
+        selectTrail(best.trailIdx, true);
+      }
+    },
+    onTouchRideControl: (ctrl, pressed) => {
+      const map: Record<typeof ctrl, string> = {
+        left: 'TouchLeft',
+        right: 'TouchRight',
+        tuck: 'TouchTuck',
+        brake: 'TouchBrake',
+        jump: 'TouchJump',
+      };
+      if (pressed) {
+        heldPlayKeys.add(map[ctrl]);
+      } else {
+        heldPlayKeys.delete(map[ctrl]);
+      }
+      if (sim.isPlayerRiding()) {
+        syncPlayerControlInput();
+      }
+    },
+    onHomeResortChange: (resortId) => {
+      saveUserPreferencesPatch({ homeResortId: resortId });
+    },
+    onShareScenario: () => getShareUrl().href,
+    onExportSnapshot: async () => {
+      if (renderEnabled) {
+        renderSceneFrame();
+      }
+      const focus = cameraRig.getLookFocusXZ(sim);
+      const activeIdx = selectedTrailIdx >= 0 ? selectedTrailIdx : focus.trailIdx;
+      const activeTrailName =
+        activeIdx >= 0 ? sim.sectorTerrain?.trailSummaries[activeIdx]?.name ?? null : null;
+      const res = await exportSnapshotCard(canvas, {
+        snap: sim.conditions.snapshot,
+        units: activeUnits,
+        riderProfile: hud.getRiderProfile(),
+        activeTrailName,
+        experience: hud.getDisplayedExperience() ?? undefined,
+      });
+      return res.ok;
+    },
+  });
+
+  // WebGL context-loss recovery overlay (mobile / low-VRAM resilience)
+  let webglLostOverlay: HTMLDivElement | null = null;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (rafId !== 0) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (!webglLostOverlay) {
+      webglLostOverlay = document.createElement('div');
+      webglLostOverlay.className = 'webgl-recovery-overlay';
+      webglLostOverlay.setAttribute('role', 'alert');
+      webglLostOverlay.innerHTML = `
+        <div class="webgl-recovery-card glass-panel">
+          <div class="webgl-recovery-title">3D Graphics Context Paused</div>
+          <p class="webgl-recovery-copy">Your GPU temporarily released the WebGL context. You can reload the 3D mountain or switch to lightweight 2D Report Mode.</p>
+          <div class="webgl-recovery-actions">
+            <button type="button" class="hud-btn active" id="btn-ctx-reload">Reload 3D View</button>
+            <button type="button" class="hud-btn" id="btn-ctx-2d">Use 2D Report Mode</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(webglLostOverlay);
+      webglLostOverlay.querySelector('#btn-ctx-reload')?.addEventListener('click', () => window.location.reload());
+      webglLostOverlay.querySelector('#btn-ctx-2d')?.addEventListener('click', () => {
+        webglLostOverlay?.classList.add('hidden');
+        setRenderActive(false);
+      });
+    } else {
+      webglLostOverlay.classList.remove('hidden');
+    }
+  });
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    webglLostOverlay?.classList.add('hidden');
+    if (renderEnabled && rafId === 0 && animateFrame) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(animateFrame);
+    }
+  });
+
+  // Sync initial default-muted audio button, persisted user prefs & shareable URL state (URL overrides prefs)
+  setBootStatus('Loading resort DEM & trail network…');
+  const savedPrefs = loadUserPreferences();
+  setPlayback('paused');
+  hud.setMuted(audio.isMuted());
+  hud.setGroomingMode(sim.groomingMode);
+  hud.setSimulationFactorsUi(sim.factors);
+  if (savedPrefs.units) {
+    activeUnits = savedPrefs.units;
+    hud.setUnits(savedPrefs.units, true);
+  }
+  if (savedPrefs.homeResortId) {
+    hud.setHomeResortId(savedPrefs.homeResortId);
+  }
+  const initialProfile = urlInit.profile ?? savedPrefs.riderProfile;
+  if (initialProfile) {
+    hud.setRiderProfile(initialProfile, true);
+  }
+  applyPerformanceMode(savedPrefs.performanceMode ?? activePerformanceMode);
+  const initialResortId = urlInit.resort ?? savedPrefs.homeResortId ?? HEAVENLY_TAHOE_PROFILE.id;
+  try {
+    let sharedArea: BakedSectorSpec | undefined;
+    if (urlInit.area) {
+      try {
+        const map = await loadNetwork(initialResortId);
+        const unavailable = unavailableItinerary(map, urlInit.area);
+        if (unavailable) {
+          hud.showResortLoadError(unavailable.text + ' The default area is open.');
+        } else {
+          const feature = map.features.find(f => f.id === urlInit.area);
+          const transfer = map.transfers?.find(item => item.id === urlInit.area);
+          if (!feature && !transfer) throw new Error('Unknown mapped area');
+          const relief = await loadNetworkTerrain(map);
+          sharedArea = transfer ? buildNetworkTransfer(map, relief, transfer) : buildNetworkSector(map, relief, feature!);
+        }
+      } catch {
+        hud.showResortLoadError('This mapped area is unavailable. The original lift area is open.', window.location.href);
+      }
+    }
+    await applyResortSector(initialResortId, sharedArea);
+    if (sharedArea && sharedArea.trails[0].id === urlInit.area) selectTrail(0, true);
+  } catch (error) {
+    if (initialResortId === HEAVENLY_TAHOE_PROFILE.id) throw error;
+    await applyResortSector(HEAVENLY_TAHOE_PROFILE.id);
+    const retryUrl = new URL(window.location.href);
+    retryUrl.searchParams.set('resort', initialResortId);
+    hud.showResortLoadError(`Could not load ${getResortProfile(initialResortId).name}. The default mountain is open.`, retryUrl.href);
+    console.error('Initial resort load failed', error);
+  }
+  if (urlInit.crowd !== undefined && urlInit.crowd !== Math.round(sim.conditions.crowdFactor * 280)) {
+    sim.setSkierCount(urlInit.crowd);
+    hud.setCrowdCountUi(sim.targetSkierCount);
+  }
+  if (urlInit.mix && urlInit.mix !== sim.skillMix) {
+    sim.setSkillMix(urlInit.mix);
+    hud.setSkillMixUi(sim.skillMix);
+  }
+  if (urlInit.wx && urlInit.wx !== 'live') {
+    liveModeActive = false;
+    syncAllConditionsToRender(sim.setScenario(urlInit.wx));
+  }
+  if (urlInit.weather && sim.conditions.resort.id === initialResortId) {
+    liveModeActive = false;
+    syncAllConditionsToRender(sim.setWeatherOverrides(urlInit.weather.inputs, urlInit.weather));
+  }
+  const initialHour = urlInit.hour ?? sim.conditions.selectedHour;
+  if (sim.sectorTerrain?.spec.mappedTransfer) {
+    syncAllConditionsToRender(sim.setTimeOfDay(initialHour, isNight));
+    sim.restartTransfer();
+  } else seekResortTime(initialHour, true);
+  syncSkierCountsHud();
+  urlSyncReady = true;
+  syncUrlToHistory();
+  dismissBootSplash();
+  if (liveModeActive) void applyLiveForActiveResort();
+  const checkLiveWeatherAge = (): void => {
+    if (!document.hidden) hud.refreshForecastTrust();
+    const feed = sim.conditions.liveFeed;
+    if (!document.hidden && liveModeActive && liveWeatherAvailable(sim.conditions.resort.id) && pendingActiveLiveSeq === null &&
+      (!feed || Date.now() - feed.fetchedAtMs >= LIVE_CACHE_TTL_MS)) {
+      void applyLiveForActiveResort();
+    }
+  };
+  window.setInterval(checkLiveWeatherAge, 60_000);
+  document.addEventListener('visibilitychange', checkLiveWeatherAge);
+
+  // Keyboard shortcuts: 1-5 Camera views, P Ride Yourself, A/D/W/S/Space Playable carve/tuck/brake, E Swap ski/board, [/] Speed, G Groom, M Mute, R Render, Esc Exit/Clear
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
+      (e.key !== 'Escape' && e.target instanceof Element &&
+        e.target.closest('input, textarea, select, button, a, [contenteditable], [role=button], [role=dialog]'))) {
+      return;
+    }
+    if (sim.isPlayerRiding() && isPlayControlKey(e.code)) {
+      if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+      heldPlayKeys.add(e.code);
+      syncPlayerControlInput();
+      return;
+    }
+    if (e.key === 'p' || e.key === 'P') {
+      if (sim.isPlayerRiding()) {
+        exitRideSelfMode(true);
+      } else {
+        enterRideSelfMode();
+      }
+    } else if ((e.key === 'e' || e.key === 'E') && sim.isPlayerRiding()) {
+      sim.togglePlayerEquipment();
+      hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, cameraRig.getMode());
+    } else if (e.key === '1') {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      selectedTrailIdx = -1;
+      mountainRenderer.setHighlightedTrail(null, -1);
+      hud.setSelectedTrail(-1);
+      hud.setActiveCamera('drone');
+      cameraRig.setMode('drone', sim);
+      refreshTrailMapHud();
+    } else if (e.key === '2') {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      hud.setActiveCamera('lift_pov');
+      cameraRig.setMode('lift_pov', sim);
+      refreshTrailMapHud();
+    } else if (e.key === '3') {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      hud.setActiveCamera('crest_cctv');
+      cameraRig.setMode('crest_cctv', sim);
+      refreshTrailMapHud();
+    } else if (e.key === '4') {
+      hud.setActiveCamera('follow');
+      cameraRig.setMode('follow', sim);
+      hud.setInspectorVisible(true);
+      if (sim.isPlayerRiding()) {
+        hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, 'follow');
+      }
+      refreshTrailMapHud();
+    } else if (e.key === '5') {
+      hud.setActiveCamera('ski_pov');
+      cameraRig.setMode('ski_pov', sim);
+      hud.setInspectorVisible(true);
+      if (sim.isPlayerRiding()) {
+        hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, 'ski_pov');
+      }
+      refreshTrailMapHud();
+    } else if (e.key === 'g' || e.key === 'G') {
+      applyRegroomNow();
+    } else if (e.key === 'h' || e.key === 'H') {
+      hud.toggleZenMode();
+    } else if (e.code === 'Space' && !sim.isPlayerRiding() && !(e.target instanceof HTMLButtonElement)) {
+      e.preventDefault();
+      hud.togglePlayDay();
+    } else if (e.key === 'm' || e.key === 'M') {
+      hud.setMuted(audio.toggleMute());
+    } else if (e.key === 'r' || e.key === 'R') {
+      setRenderActive(!renderEnabled);
+    } else if (e.key === 'Escape' && hud.isZenMode()) {
+      hud.setZenMode(false);
+    } else if (e.key === 'Escape' && sim.isPlayerRiding()) {
+      exitRideSelfMode(true);
+    } else if (e.key === 'Escape' && !e.defaultPrevented && selectedTrailIdx >= 0) {
+      selectTrail(-1, true);
+    } else if (e.key === '[' || e.key === ']') {
+      const steps = SIMULATION_SPEEDS;
+      const curIdx = steps.reduce<number>(
+        (best, v, i) => (Math.abs(v - sim.factors.simSpeed) < Math.abs(steps[best] - sim.factors.simSpeed) ? i : best),
+        1,
+      );
+      const nextIdx = Math.max(0, Math.min(steps.length - 1, curIdx + (e.key === ']' ? 1 : -1)));
+      hud.setSimulationFactorsUi(sim.setSimulationFactors({ simSpeed: steps[nextIdx] }));
+    } else if (e.code === 'KeyN' && e.target === canvas) {
+      if (sim.isPlayerRiding()) return;
+      const next = cameraRig.cycleFollowSkier(sim);
+      if (next) selectSkier(next.id, true);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (heldPlayKeys.delete(e.code)) {
+      syncPlayerControlInput();
+    }
+  });
+
+  window.addEventListener('blur', () => {
+    if (heldPlayKeys.size > 0) {
+      heldPlayKeys.clear();
+      syncPlayerControlInput();
+    }
+  });
+
+  // Canvas Click Raycasting for Rider Inspect & Obstacle Placement
+  let downX = 0;
+  let downY = 0;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const pinProj = new THREE.Vector3();
+
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.focus({ preventScroll: true });
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    if (sim.isPlayerRiding()) return;
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+    if (clickTool === 'inspect') {
+      const hitSkier = mountainRenderer.pickSkierAtNdc(ndc.x, ndc.y, camera, sim.agents);
+      if (hitSkier) {
+        selectSkier(hitSkier.id, true);
+        return;
+      }
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(terrain.mesh, false);
+      if (hits.length > 0 && sim.sectorTerrain) {
+        const pt = hits[0].point;
+        const nearIdx = sim.sectorTerrain.findNearestTrail(pt.x, pt.z, 18);
+        if (nearIdx >= 0) {
+          selectTrail(nearIdx === selectedTrailIdx ? -1 : nearIdx, true);
+        }
+      }
+      return;
+    }
+
+    if (clickTool === 'slow_sign' || clickTool === 'safety_net') {
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(terrain.mesh, false);
+      if (hits.length > 0) {
+        const pt = hits[0].point;
+        sim.addObstacle(clickTool, pt.x, pt.z, 0);
+      }
+    }
+  });
+
+  canvas.addEventListener('dblclick', (e) => {
+    if (sim.isPlayerRiding() || clickTool !== 'inspect') return;
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObject(terrain.mesh, false);
+    if (hits.length > 0) {
+      const pt = hits[0].point;
+      if (selectedTrailIdx >= 0) {
+        selectedTrailIdx = -1;
+        mountainRenderer.setHighlightedTrail(null, -1);
+        hud.setSelectedTrail(-1);
+      }
+      hud.setActiveCamera('drone');
+      cameraRig.flyToWorldPoint(sim, pt.x, pt.z, 72);
+      refreshTrailMapHud();
+    }
+  });
+
+  const resizeViewport = (): void => {
+    const width = hudRoot.clientWidth;
+    const height = hudRoot.clientHeight;
+    const dpr = Math.min(window.devicePixelRatio || 1, activeMaxDpr);
+    if (!width || !height || (width === viewportWidth && height === viewportHeight && renderer.getPixelRatio() === dpr)) return;
+    viewportWidth = width;
+    viewportHeight = height;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width, height, false);
+    postPipeline.setPixelRatio(dpr);
+    postPipeline.resize(width, height);
+  };
+  new ResizeObserver(resizeViewport).observe(hudRoot);
+  window.addEventListener('resize', resizeViewport);
+
+  // Expose debug handle for automated checks
+  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio };
+
+  let hudTimer = 0;
+  const occZoneX = new Float32Array(16);
+  const occZoneY = new Float32Array(16);
+  const occTrailX = new Float32Array(32);
+  const occTrailY = new Float32Array(32);
+  const trailOrder: number[] = [];
+  const camRightXZ = { x: 1, z: 0 };
+
+  const animate = (now: number): void => {
+    if (!renderEnabled && playback === 'paused') {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(animate);
+    if (document.hidden) {
+      lastTime = now;
+      return;
+    }
+    frameCounter++;
+    const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    fpsSmoothed += (1 / rawDt - fpsSmoothed) * 0.08;
+
+    const seconds = playback === 'paused' ? 0 : sim.stepFixed(rawDt, playback === 'day').seconds;
+    const alpha = sim.getRenderAlpha();
+    if (playback !== 'paused' && sim.conditions.selectedHour < 16) {
+      // One physics second is one resort second, regardless of the playback speed.
+      elapsedPlaySeconds += seconds;
+      const nextHour = sim.conditions.selectedHour + elapsedPlaySeconds / SECONDS_PER_RESORT_HOUR;
+      if (nextHour >= 16 || Math.floor(nextHour * 60) > Math.floor(sim.conditions.selectedHour * 60)) {
+        flushDayClock();
+        if (sim.conditions.selectedHour >= 16 && playback === 'day') {
+          setPlayback('paused');
+          syncUrlToHistory();
+        }
+      }
+    }
+
+    if (sim.isPlayerRiding() && sim.playerLapSeq !== lastReportedPlayerLapSeq) {
+      lastReportedPlayerLapSeq = sim.playerLapSeq;
+      heldPlayKeys.clear();
+      const summary = sim.getLastPlayerLapSummary();
+      if (summary) hud.showPlayerLapSummary(summary);
+    }
+    if (!renderEnabled) {
+      sim.sprayQueue.length = 0;
+      return;
+    }
+    terrain.syncTextures(seconds);
+    const camModeNow = cameraRig.getMode();
+    const isRiderCam = camModeNow === 'follow' || camModeNow === 'ski_pov';
+    const povAgentId = camModeNow === 'ski_pov' ? cameraRig.getActiveFollowAgentId(sim) : -1;
+    const showRing = hud.isInspectorVisible() && !isRiderCam;
+    const overview = camModeNow === 'drone' || camModeNow === 'crest_cctv';
+    mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview);
+    cameraRig.update(sim, rawDt, alpha);
+    atmosphere.updateWeatherParticles(seconds, camera.position);
+    const rx = camera.matrixWorld.elements[0];
+    const rz = camera.matrixWorld.elements[2];
+    const rLen = Math.hypot(rx, rz) || 1;
+    camRightXZ.x = rx / rLen;
+    camRightXZ.z = rz / rLen;
+    audio.update(sim, camModeNow, camera.position, camRightXZ, rawDt);
+    if (activePerformanceMode === 'balanced' && (frameCounter & 3) === 0) {
+      renderer.shadowMap.needsUpdate = true;
+    }
+
+    // Project 3D Elevation Zone & Trail Pins cleanly inside the open viewport (zero-GC typed arrays)
+    const showPins = hud.arePinsVisible() && !isRiderCam && !hud.isZenMode();
+    const vw = viewportWidth;
+    const vh = viewportHeight;
+    const rightPinPad = hud.isDrawerOpen() && vw >= 900 ? 404 : vw < 640 ? 64 : 108;
+    const mapAvoid = hud.getTrailMapAvoidRect();
+    let occZoneCount = 0;
+    for (const zc of sim.conditions.snapshot.zones) {
+      if (!showPins) {
+        hud.updateZonePinPosition(zc.id, 0, 0, false);
+        continue;
+      }
+      pinProj.set(zc.worldX, zc.worldY, zc.worldZ).project(camera);
+      const inFront = pinProj.z >= -1 && pinProj.z <= 1;
+      const sx = (pinProj.x * 0.5 + 0.5) * vw;
+      const sy = (-pinProj.y * 0.5 + 0.5) * vh;
+      let clampedX = Math.min(Math.max(sx, 108), Math.max(115, vw - rightPinPad));
+      let clampedY = Math.min(Math.max(sy, 92), Math.max(110, vh - 135));
+      if (clampedX < mapAvoid.right + 110 && clampedY < mapAvoid.bottom + 84) {
+        clampedX = Math.max(clampedX, Math.min(vw - rightPinPad, mapAvoid.right + 114));
+      }
+      for (let zi = 0; zi < occZoneCount; zi++) {
+        if (Math.abs(clampedX - occZoneX[zi]) < 210 && Math.abs(clampedY - occZoneY[zi]) < 34) {
+          clampedY = occZoneY[zi] + 34 <= vh - 135 ? occZoneY[zi] + 34 : Math.max(92, occZoneY[zi] - 36);
+        }
+      }
+      const onScreen = inFront && sx > -120 && sx < vw + 80 && sy > -40 && sy < vh + 80;
+      hud.updateZonePinPosition(zc.id, clampedX, clampedY, onScreen);
+      if (onScreen && occZoneCount < occZoneX.length) {
+        occZoneX[occZoneCount] = clampedX;
+        occZoneY[occZoneCount++] = clampedY;
+      }
+    }
+    const peak = sim.snowField.strongestMogul;
+    let occTrailCount = 0;
+    if (peak && showPins) {
+      pinProj.set(peak.x, sim.getElevationAt(peak.x, peak.z) + peak.heightM, peak.z).project(camera);
+      const inFront = pinProj.z >= -1 && pinProj.z <= 1;
+      const sx = (pinProj.x + 1) * vw * 0.5;
+      const sy = (1 - pinProj.y) * vh * 0.5;
+      let mx = Math.min(Math.max(sx, 108), Math.max(115, vw - rightPinPad));
+      let my = Math.min(Math.max(sy, 112), Math.max(130, vh - 148));
+      if (mx < mapAvoid.right + 75 && my < mapAvoid.bottom + 20) {
+        mx = Math.max(mx, Math.min(vw - rightPinPad, mapAvoid.right + 80));
+      }
+      for (let zi = 0; zi < occZoneCount; zi++) {
+        if (Math.abs(mx - occZoneX[zi]) < 135 && Math.abs(my - occZoneY[zi]) < 58) {
+          my = occZoneY[zi] + 42 <= vh - 148 ? occZoneY[zi] + 42 : Math.max(112, occZoneY[zi] - 54);
+        }
+      }
+      const onScreen = inFront && sx > 0 && sx < vw && sy > 0 && sy < vh;
+      hud.updateMogulPin(mx, my, onScreen, peak.heightM);
+      if (onScreen && occZoneCount < occZoneX.length) {
+        occZoneX[occZoneCount] = mx;
+        occZoneY[occZoneCount++] = my;
+      }
+    } else {
+      hud.updateMogulPin(0, 0, false, 0);
+    }
+
+    const trailCallouts = sim.sectorTerrain?.trailCallouts ?? [];
+    trailOrder.length = trailCallouts.length;
+    for (let idx = 0; idx < trailCallouts.length; idx++) trailOrder[idx] = idx;
+    if (selectedTrailIdx >= 0) {
+      let selCalloutPos = -1;
+      for (let idx = 0; idx < trailCallouts.length; idx++) {
+        if (trailCallouts[idx].trailIdx === selectedTrailIdx) {
+          selCalloutPos = idx;
+          break;
+        }
+      }
+      if (selCalloutPos > 0) {
+        for (let idx = selCalloutPos; idx > 0; idx--) {
+          trailOrder[idx] = trailOrder[idx - 1];
+        }
+        trailOrder[0] = selCalloutPos;
+      }
+    }
+    for (let ti = 0; ti < trailOrder.length; ti++) {
+      const i = trailOrder[ti];
+      if (!showPins) {
+        hud.updateTrailPinPosition(i, 0, 0, false);
+        continue;
+      }
+      const tc = trailCallouts[i];
+      pinProj.set(tc.worldX, tc.worldY + 4.5, tc.worldZ).project(camera);
+      const inFront = pinProj.z >= -1 && pinProj.z <= 1;
+      const sx = (pinProj.x * 0.5 + 0.5) * vw;
+      const sy = (-pinProj.y * 0.5 + 0.5) * vh;
+      const inMapBox = sx < mapAvoid.right + 72 && sy < mapAvoid.bottom + 20;
+      const inBounds = inFront && !inMapBox && sx >= 108 && sx <= vw - rightPinPad && sy >= 112 && sy <= vh - 152;
+      let overlaps = false;
+      if (inBounds) {
+        for (let zi = 0; zi < occZoneCount; zi++) {
+          if (Math.abs(sx - occZoneX[zi]) < 172 && Math.abs(sy - occZoneY[zi]) < 56) {
+            overlaps = true;
+            break;
+          }
+        }
+        if (!overlaps) {
+          for (let ri = 0; ri < occTrailCount; ri++) {
+            if (Math.abs(sx - occTrailX[ri]) < 132 && Math.abs(sy - occTrailY[ri]) < 34) {
+              overlaps = true;
+              break;
+            }
+          }
+        }
+      }
+      if (inBounds && !overlaps) {
+        hud.updateTrailPinPosition(i, sx, sy, true);
+        if (occTrailCount < occTrailX.length) {
+          occTrailX[occTrailCount] = sx;
+          occTrailY[occTrailCount++] = sy;
+        }
+      } else {
+        hud.updateTrailPinPosition(i, 0, 0, false);
+      }
+    }
+
+    hudTimer += rawDt;
+    if (hudTimer >= 0.14) {
+      hudTimer = 0;
+      hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
+      hud.updateAudioActivity(audio.getDiagnostics());
+      const activeSkier = sim.selectedSkierId >= 0 ? sim.agents[sim.selectedSkierId] ?? null : null;
+      hud.updateInspector(activeSkier);
+      if (sim.isPlayerRiding()) {
+        hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, camModeNow, sim.getCurrentPlayerLapVertM());
+      }
+      hud.setBestTrailHighlight(sim.getBestTrailForProfile(hud.getRiderProfile()));
+      hud.updateTrailConditionDots(sim.getAllTrailConditionTiers());
+      syncSkierCountsHud();
+      refreshTrailMapHud();
+    }
+
+    renderSceneFrame();
+  };
+
+  animateFrame = animate;
+  rafId = requestAnimationFrame(animate);
+}
+
+void bootstrap().catch((error: unknown) => {
+  console.error('Snow on the Slopes startup failed', error);
+  const status = document.getElementById('boot-status');
+  if (!status) return;
+  status.textContent = 'The mountain could not load.';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'hud-btn';
+  retry.textContent = 'Retry';
+  retry.addEventListener('click', () => window.location.reload());
+  status.after(retry);
+});

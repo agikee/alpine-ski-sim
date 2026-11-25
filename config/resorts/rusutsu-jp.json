@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "id": "rusutsu-jp",
+  "name": "Rusutsu Resort",
+  "shortName": "RUSUTSU JP",
+  "location": "Hokkaido, Japan",
+  "region": {
+    "id": "hokkaido",
+    "name": "Hokkaido",
+    "subLabel": "Japan",
+    "timeZone": "Asia/Tokyo"
+  },
+  "catalog": {
+    "place": "Rusutsu, Hokkaido Prefecture, Japan",
+    "country": "Japan",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "24ee51415a84a991406320a88bd1bd2e7aa81030",
+    "point": {
+      "lat": 42.72917,
+      "lon": 140.91705
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://rusutsu.com/en/trail-map/",
+  "base": {
+    "lat": 42.735,
+    "lon": 140.916,
+    "elevationM": 400
+  },
+  "summit": {
+    "lat": 42.735,
+    "lon": 140.916,
+    "elevationM": 994
+  },
+  "map": {
+    "areaIds": [
+      "way/1081650975"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "JMA",
+    "id": "16281",
+    "name": "Makkari",
+    "elevationM": 440,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Mt. Isola · Sheltered Birch Pow",
+    "lapseRateCPerKm": 6.4,
+    "ridgeExposure": 0.84,
+    "midElevationM": 700,
+    "downhillCompassBearingDeg": 9,
+    "westTrailName": "Isola Grand (W)",
+    "eastTrailName": "East Tignes (E)",
+    "steepPitchName": "Steamboat-A",
+    "summitZoneName": "Mt. Isola",
+    "baseZoneName": "Isola Base",
+    "hasDistantLakeVista": false,
+    "vistaType": "mt_yotei",
+    "modeledPodLabel": "Mt. Isola · Isola Gondola",
+    "scenarios": {
+      "cold_powder": {
+        "label": "Rusutsu Birch JaPow",
+        "defaults": {
+          "basePeakTempC": -3.5,
+          "cloudCover": 0.38,
+          "snowfallCmHr": 3,
+          "summitWindKmh": 16
+        },
+        "overnightFreshCm": 34
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -2.2,
+          "cloudCover": 0.88,
+          "snowfallCmHr": 1.2,
+          "summitWindKmh": 44
+        }
+      }
+    }
+  },
+  "pickerOrder": 9
+}

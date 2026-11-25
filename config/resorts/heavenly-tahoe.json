@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "id": "heavenly-tahoe",
+  "name": "Heavenly Mountain Resort",
+  "shortName": "HEAVENLY TAHOE",
+  "location": "Lake Tahoe, CA/NV",
+  "region": {
+    "id": "lake_tahoe",
+    "name": "Lake Tahoe",
+    "subLabel": "CA / NV",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Kingsbury, Nevada, United States",
+    "country": "United States",
+    "subdivision": "Nevada",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "3f61859b47be735a77df9b1b9e102edbeb529286",
+    "name": "Heavenly",
+    "point": {
+      "lat": 38.93352,
+      "lon": -119.90788
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.skiheavenly.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 38.935,
+    "lon": -119.94,
+    "elevationM": 1993
+  },
+  "summit": {
+    "lat": 38.935,
+    "lon": -119.94,
+    "elevationM": 3068
+  },
+  "map": {
+    "areaIds": [
+      "relation/12152028"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "518:CA:SNTL",
+    "name": "Heavenly Valley SNOTEL",
+    "elevationM": 2603,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "South Shore · Lake Views & Sun",
+    "lapseRateCPerKm": 6.5,
+    "ridgeExposure": 1.18,
+    "midElevationM": 2540,
+    "downhillCompassBearingDeg": 355,
+    "westTrailName": "Ridge Run (W)",
+    "eastTrailName": "Sky Canyon (E)",
+    "steepPitchName": "Pinnacle Pitch",
+    "summitZoneName": "Sky Summit",
+    "baseZoneName": "Cal Base",
+    "hasDistantLakeVista": true,
+    "vistaType": "lake_tahoe",
+    "modeledPodLabel": "Canyon & Sky Express · CA Side",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 5.5,
+          "cloudCover": 0.1,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 22
+        },
+        "initialCrust": 0.18,
+        "morningTempDropC": 8.8,
+        "afternoonWindDelta": 8
+      },
+      "cold_powder": {
+        "label": "Cold Tahoe Blower Pow",
+        "defaults": {
+          "basePeakTempC": -2.5,
+          "cloudCover": 0.35,
+          "snowfallCmHr": 2.2,
+          "summitWindKmh": 30
+        },
+        "morningTempDropC": 5.6,
+        "afternoonCloudDelta": -0.18,
+        "afternoonWindDelta": -6,
+        "afternoonSnowDelta": -1.6
+      },
+      "sierra_cement": {
+        "label": "Warm Storm / Sierra Cement",
+        "shortLabel": "Sierra Wet",
+        "defaults": {
+          "basePeakTempC": 3.5,
+          "cloudCover": 0.88,
+          "snowfallCmHr": 3.4,
+          "summitWindKmh": 44
+        },
+        "morningTempDropC": 3.4,
+        "afternoonSnowDelta": -0.9
+      }
+    }
+  },
+  "pickerOrder": 0,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Canyon Express": "Canyon"
+    },
+    "area": "California",
+    "trailAliases": {
+      "Ridge Run": [
+        "Ridge Run Lower",
+        "Ridge Run Upper"
+      ]
+    }
+  }
+}

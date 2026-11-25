@@ -1,0 +1,91 @@
+import type { CompiledTrail, PodLiftSpec, TrailJunction } from './ResortSectorTerrain.ts';
+import { queueFrontPosition } from './SlopeContacts.ts';
+
+export const STATION_APPROACH_M = { horizontal: 50, vertical: 20 };
+
+type Point = { x: number; z: number };
+type Segment = { x: number; z: number; dx: number; dz: number; length: number; start: number };
+const cross = (ax: number, az: number, bx: number, bz: number) => ax * bz - az * bx;
+const EPS = 1e-6;
+
+function segments(trail: CompiledTrail, coreOnly: boolean): Segment[] {
+  const out: Segment[] = [];
+  const { points } = trail.spec;
+  const start = coreOnly ? trail.coreStartIdx : 0;
+  const end = coreOnly ? trail.coreEndIdx : points.length - 1;
+  for (let i = start; i < end; i++) {
+    const { x, z } = points[i], dx = points[i + 1].x - x, dz = points[i + 1].z - z;
+    const length = Math.hypot(dx, dz);
+    if (length > EPS) out.push({ x, z, dx, dz, length, start: trail.cumDist[i] });
+  }
+  return out;
+}
+
+function intersection(a: Segment, b: Segment) {
+  const denom = cross(a.dx, a.dz, b.dx, b.dz);
+  if (Math.abs(denom) <= EPS || a.dx * b.dx + a.dz * b.dz < -0.15 * a.length * b.length) return;
+  const dx = b.x - a.x, dz = b.z - a.z;
+  const u = cross(dx, dz, b.dx, b.dz) / denom;
+  const v = cross(dx, dz, a.dx, a.dz) / denom;
+  if (u < -EPS || u > 1 + EPS || v < -EPS || v > 1 + EPS) return;
+  return { x: a.x + a.dx * u, z: a.z + a.dz * u, from: a.start + a.length * u, to: b.start + b.length * v };
+}
+
+// Crossings of mapped cores can create a switch. Modeled access ramps and near misses cannot.
+export function buildDirectedJunctions(trails: readonly CompiledTrail[], scale: number): TrailJunction[] {
+  const graph: TrailJunction[] = [];
+  const cores = trails.map(trail => segments(trail, true));
+  for (let left = 0; left < trails.length; left++) {
+    for (let right = left + 1; right < trails.length; right++) {
+      for (const a of cores[left]) {
+        for (const b of cores[right]) {
+          const hit = intersection(a, b);
+          if (!hit) continue;
+          const connection = graph.find(j => Math.hypot(hit.x - j.worldX, hit.z - j.worldZ) < 0.5 * scale);
+          const node = connection ?? { id: graph.length + 1, worldX: hit.x, worldZ: hit.z, radius: 5 * scale, branches: [], exits: [] };
+          if (!connection) graph.push(node);
+          const from = hit.from / trails[left].totalLen, to = hit.to / trails[right].totalLen;
+          for (const [trailIdx, progress01] of [[left, from], [right, to]]) {
+            if (!node.branches.some(branch => branch.trailIdx === trailIdx)) node.branches.push({ trailIdx, progress01 });
+          }
+          if (hit.from > 1 * scale && trails[right].totalLen - hit.to >= 8 * scale &&
+              !node.exits.some(exit => exit.fromTrailIdx === left && exit.trailIdx === right)) {
+            node.exits.push({ fromTrailIdx: left, trailIdx: right, progress01: to });
+          }
+          if (hit.to > 1 * scale && trails[left].totalLen - hit.from >= 8 * scale &&
+              !node.exits.some(exit => exit.fromTrailIdx === right && exit.trailIdx === left)) {
+            node.exits.push({ fromTrailIdx: right, trailIdx: left, progress01: from });
+          }
+        }
+      }
+    }
+  }
+  return graph.filter(node => node.exits.length > 0);
+}
+
+export interface LiftTrailAccess { trailIdx: number; progress01: number; distanceM: number }
+
+export function liftTrailAccess(
+  trails: readonly CompiledTrail[], lift: PodLiftSpec, scale: number, elevation: (x: number, z: number) => number, exit: boolean,
+  terminalScale = 1,
+): LiftTrailAccess[] {
+  const terminal: Point = exit ? { x: lift.summitX, z: lift.summitZ }
+    : queueFrontPosition(lift.baseX, lift.baseZ, lift.summitX, lift.summitZ, terminalScale, lift.index);
+  const terminalY = elevation(terminal.x, terminal.z);
+  return trails.flatMap((trail, trailIdx) => {
+    let best: LiftTrailAccess | undefined;
+    // A short station approach needs a continuation in the correct direction.
+    // Baked feeders are eligible for access, but never introduce branching junctions.
+    for (const s of segments(trail, false)) {
+      const u = Math.max(0, Math.min(1, ((terminal.x - s.x) * s.dx + (terminal.z - s.z) * s.dz) / (s.length * s.length)));
+      const progress = s.start + s.length * u;
+      if (exit ? trail.totalLen - progress < 12 * scale : progress < 12 * scale) continue;
+      const x = s.x + s.dx * u, z = s.z + s.dz * u;
+      const distanceM = Math.hypot(x - terminal.x, z - terminal.z) / scale;
+      if (distanceM > STATION_APPROACH_M.horizontal || (best && distanceM >= best.distanceM)) continue;
+      if (Math.abs(elevation(x, z) - terminalY) / scale > STATION_APPROACH_M.vertical) continue;
+      best = { trailIdx, progress01: progress / trail.totalLen, distanceM };
+    }
+    return best ? [best] : [];
+  });
+}

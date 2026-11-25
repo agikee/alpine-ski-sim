@@ -1,0 +1,962 @@
+import { RESORT_LIST } from '../../src/sim/resorts/resortRegistry.ts';
+import { parseOpenMeteoResortPayload } from '../../src/sim/liveResortFeed.ts';
+import destinations from '../../src/sim/resorts/destinations.mjs';
+import { expect, test } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'alpineski_user_prefs_v1';
+    const preferences = JSON.parse(localStorage.getItem(key) ?? '{}');
+    localStorage.setItem(key, JSON.stringify({ ...preferences, performanceMode: 'fast' }));
+  });
+});
+
+const presetUrl = '/?resort=kirkwood-tahoe&wx=bluebird_corn&hour=8&crowd=80';
+
+async function mockPublishedWeather(page, pair, fetchedAtMs = Date.now()) {
+  await page.route('**/forecasts/*/latest.json', route => {
+    const id = new URL(route.request().url()).pathname.split('/')[2];
+    const resort = RESORT_LIST.find(r => r.id === id);
+    const feed = parseOpenMeteoResortPayload(resort, pair);
+    return route.fulfill({ json: { ...feed, fetchedAtMs, publication: { revision: 'test', trails: [], hourly: [] } } });
+  });
+}
+
+async function openMountain(page, url = presetUrl) {
+  await page.goto(url);
+  await expect(page.locator('#boot-splash')).toBeHidden();
+  await expect(page.locator('#btn-resort-picker')).toBeVisible();
+}
+
+async function finishRun(page) {
+  await page.evaluate(() => {
+    const { sim } = window.__alpineApp;
+    const player = sim.agents[sim.playerAgentId];
+    player.x = sim.lift.baseX;
+    player.z = sim.lift.baseZ + 2;
+  });
+  const results = page.getByRole('dialog', { name: 'Run complete' });
+  await expect(results).toBeVisible();
+  return results;
+}
+
+test('Tab reaches the simulator and moves through the resort chooser', async ({ page }) => {
+  await openMountain(page);
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#alpine-canvas')).toBeFocused();
+
+  const picker = page.locator('#btn-resort-picker');
+  await picker.focus();
+  await page.keyboard.press('Enter');
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  await expect(chooser).toBeVisible();
+  const search = chooser.getByRole('searchbox', { name: 'Search all resorts' });
+  await expect(search).toBeFocused();
+  expect(await chooser.evaluate(dialog => dialog.matches(':modal'))).toBe(true);
+  await picker.evaluate(button => button.focus());
+  await expect(search).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(chooser.getByRole('combobox', { name: 'Season pass' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(search).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(chooser.getByRole('button', { name: /Heavenly Mountain Resort/ })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(picker).toBeFocused();
+  await picker.click();
+  await page.mouse.click(3, 3);
+  await expect(chooser).toBeHidden();
+  await expect(picker).toBeFocused();
+});
+
+test('the mountain atlas shares the camera, map and clock with the active resort', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=bluebird_corn&hour=8');
+  const canvas = page.locator('#alpine-canvas');
+  const viewport = await canvas.boundingBox();
+  expect(viewport.x).toBeGreaterThan(200);
+  expect(await page.evaluate(() => window.__alpineApp.cameraRig.camera.aspect)).toBeCloseTo(viewport.width / viewport.height);
+  const terrain = page.getByRole('button', { name: 'Open the modeled sector on the trail map' });
+  await expect(terrain.locator('polyline').first()).toBeAttached();
+  await terrain.click();
+  await expect(page.locator('#trail-map-card')).toBeVisible();
+  await page.locator('#btn-close-trail-map').click();
+  await expect(terrain).toBeFocused();
+
+  const viewpoint = page.getByRole('combobox', { name: 'Mountain viewpoint' });
+  await viewpoint.selectOption('lift_pov');
+  expect(await page.evaluate(() => window.__alpineApp.cameraRig.getMode())).toBe('lift_pov');
+  await canvas.focus();
+  await page.keyboard.press('1');
+  await expect(viewpoint).toHaveValue('drone');
+  await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+  const currentWindow = page.locator('#plan-legs li[aria-current="time"] .plan-time');
+  await expect(currentWindow).toHaveText('08:00–10:00');
+  await expect(page.locator('#plan-legs')).toContainText(/~\d+ min skiing/);
+  await page.locator('[data-jump-hour="12"]').click();
+  await expect(currentWindow).toHaveText('12:00–14:00');
+  await page.locator('#btn-close-plan').click();
+
+  await page.locator('#btn-ride-self').click();
+  await expect(page.locator('.atlas-mast')).toBeHidden();
+  await expect(page.locator('#skier-inspector')).toBeHidden();
+  await expect.poll(async () => (await canvas.boundingBox()).x).toBe(0);
+  await page.locator('#btn-ride-exit').click();
+  await expect(page.locator('.atlas-mast')).toBeVisible();
+  await expect.poll(async () => (await canvas.boundingBox()).x).toBe(viewport.x);
+});
+
+test('the default view keeps controls on demand and the Lab edits the weather at the selected hour', async ({ page }) => {
+  await openMountain(page);
+  await expect(page.locator('#lab-drawer')).toBeHidden();
+  await expect(page.locator('#trail-map-card')).toBeHidden();
+  await expect(page.locator('#view-settings')).toBeHidden();
+  await expect(page.locator('#hourly-strip')).toBeHidden();
+  await expect(page.getByRole('slider', { name: 'Time of day' })).toHaveAttribute('aria-valuetext', /^08:00 · .* at base$/);
+
+  await page.getByRole('button', { name: '12:00', exact: true }).click();
+  await page.getByRole('button', { name: 'Conditions', exact: true }).click();
+  await expect(page.locator('#lbl-report-time')).toHaveText('Simulation · 12:00 local');
+  await expect(page.locator('#lbl-simple-source')).toHaveText('Modeled weather');
+  await expect(page.locator('#report-weather-observed')).toBeHidden();
+  await expect(page.getByText('Base / summit temperature', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Afternoon high at base')).toBeHidden();
+  await page.getByRole('button', { name: 'What-if Lab' }).click();
+  await page.getByLabel('Weather preset').selectOption('cold_powder');
+  const high = page.getByRole('slider', { name: 'Afternoon high at base' });
+  const original = await high.inputValue();
+  await high.press('ArrowUp');
+  await expect(high).not.toHaveValue(original);
+  const depth = page.getByRole('slider', { name: 'Base snow depth' });
+  const initialDepth = await depth.inputValue();
+  await depth.press('ArrowRight');
+  await expect(depth).not.toHaveValue(initialDepth);
+  await page.getByRole('button', { name: 'Report', exact: true }).click();
+  await expect(page.locator('#lbl-simple-source')).toHaveText('Edited weather');
+  await expect(page.locator('#report-weather-observed')).toBeHidden();
+  await page.getByRole('button', { name: 'What-if Lab' }).click();
+  await page.getByRole('button', { name: 'Reset weather' }).click();
+  await expect(high).toHaveValue(original);
+  await expect(depth).toHaveValue(initialDepth);
+  await expect(page.locator('#rng-time')).toHaveValue('12');
+
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await expect(page.locator('#trail-map-card')).toBeVisible();
+  await expect(page.locator('#lab-drawer')).toBeHidden();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.locator('#trail-map-card')).toBeHidden();
+  await page.getByRole('button', { name: 'Snow quality', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Snow quality', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Natural', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#view-settings')).toBeHidden();
+
+  await page.getByRole('button', { name: 'Hourly forecast', exact: true }).click();
+  await expect(page.locator('#hourly-strip')).toBeVisible();
+  await page.locator('[data-hour="13"]').click();
+  await expect(page.locator('#rng-time')).toHaveValue('13');
+});
+
+test('snow quality opens on the terrain and the forecast follows the selected resort time', async ({ page }) => {
+  await openMountain(page);
+  const key = page.getByRole('region', { name: 'Snow quality color key' });
+  const clock = page.locator('#lbl-solar');
+  const slider = page.getByRole('slider', { name: 'Resort time of day' });
+  const terrainLayer = () => page.evaluate(() => window.__alpineApp.terrain.uniforms.uOverlayMode.value);
+  await expect(key).toBeVisible();
+  await expect(key.getByRole('listitem')).toHaveText(['Powder', 'Groomed', 'Spring corn', 'Slush', 'Firm / icy', 'Mixed snow']);
+  await expect(key.getByText('Freezing level')).toBeVisible();
+  expect(await terrainLayer()).toBe(4);
+
+  await slider.press('ArrowRight');
+  await expect(clock).toHaveText('08:15');
+  const dock = page.locator('#forecast-dock');
+  await expect(dock).toHaveAttribute('data-daypart', 'morning');
+  await page.getByRole('button', { name: '12:00', exact: true }).click();
+  await expect(dock).toHaveAttribute('data-daypart', 'midday');
+  await page.getByRole('button', { name: '16:00', exact: true }).click();
+  await expect(dock).toHaveAttribute('data-daypart', 'afternoon');
+  await expect(page.locator('#btn-jump-best-hour')).toBeHidden();
+  await expect(page.locator('#forecast-provenance')).toHaveText('Weather preset · simulated day');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Snow quality', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#btn-unit-toggle').click();
+  await expect(page.locator('#forecast-base-temp')).toHaveText(/°F$/);
+  await expect(page.locator('#forecast-summit-wind')).toHaveText(/mph$/);
+
+  await page.getByRole('button', { name: 'Report-only view' }).click();
+  await expect(key).toBeHidden();
+  await page.locator('#btn-resume-render').click();
+  await expect(key).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Natural', exact: true }).click();
+  await expect(key).toBeHidden();
+  expect(await terrainLayer()).toBe(0);
+  await page.getByRole('button', { name: 'Snow quality', exact: true }).click();
+  await expect(key).toBeVisible();
+  expect(await terrainLayer()).toBe(4);
+});
+
+test('Ski a run starts on the previewed trail and the finish offers replay or a new run', async ({ page }) => {
+  await openMountain(page);
+  const startButton = page.locator('#btn-ride-self');
+  const preview = page.locator('#ride-entry-trail');
+  const starter = await preview.textContent();
+  expect(starter).toBeTruthy();
+  await startButton.click();
+  await expect(page.locator('#ride-active-trail')).toHaveText(starter);
+  const firstResults = await finishRun(page);
+  await firstResults.getByRole('button', { name: 'Pick another run' }).click();
+  const runs = page.locator('#trail-runs-disclosure');
+  await expect(runs).toHaveAttribute('open', '');
+
+  const trail = runs.locator('[data-trail-idx]').filter({ hasNotText: starter }).first();
+  const trailName = await trail.locator('.trail-chip-name').textContent();
+  const trailIdx = Number(await trail.getAttribute('data-trail-idx'));
+  await trail.click();
+  await expect(preview).toHaveText(trailName);
+  await startButton.click();
+  await expect(page.locator('#ride-active-trail')).toHaveText(trailName);
+  const currentTrail = () => page.evaluate(() => {
+    const { sim } = window.__alpineApp;
+    return sim.agents[sim.playerAgentId]?.assignedTrailIdx;
+  });
+  expect(await currentTrail()).toBe(trailIdx);
+
+  const results = await finishRun(page);
+  await expect(results.locator('#ride-lap-title')).toHaveText(trailName);
+  await expect(results.locator('#ride-lap-stats dt')).toContainText(['Run time', 'Vertical', 'Top speed']);
+  const retry = results.getByRole('button', { name: 'One more lap', exact: true });
+  await expect(retry).toBeFocused();
+  await retry.press('Enter');
+  await expect(results).toBeHidden();
+  expect(await currentTrail()).toBe(trailIdx);
+  expect(await page.evaluate(() => {
+    const { sim } = window.__alpineApp;
+    return sim.agents[sim.playerAgentId].speed;
+  })).toBeGreaterThan(0);
+
+  await finishRun(page);
+  await results.getByRole('button', { name: 'Return to overview' }).click();
+  await expect(results).toBeHidden();
+  await expect(startButton).toBeFocused();
+  await expect(preview).toHaveText(starter);
+});
+
+test('browse filters, global search, and a saved home resort work together', async ({ page }) => {
+  await openMountain(page);
+  await page.getByRole('button', { name: /Change resort/ }).click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  const search = chooser.getByRole('searchbox');
+  const results = chooser.locator('#resort-browse-results');
+
+  await expect(chooser.getByRole('heading', { name: 'Lake Tahoe' })).toBeVisible();
+  await expect(results.getByRole('region', { name: 'Playable in 3D' })).toBeVisible();
+  await expect(results.locator('[data-open-resort]:visible')).toHaveCount(4);
+  await expect(chooser.getByLabel('Season pass')).toBeVisible();
+  await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(0);
+  await expect(chooser.locator('[data-open-resort="kirkwood-tahoe"][aria-current="true"]')).toBeVisible();
+  await chooser.getByRole('button', { name: 'All regions' }).click();
+  await expect(results.locator('[data-open-resort]:visible')).toHaveCount(RESORT_LIST.length);
+  await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(0);
+  await results.locator('#pass-weather-group summary').click();
+  await expect(results.locator('[data-open-resort]:visible, [data-weather-resort]:visible')).toHaveCount(destinations.length);
+  await search.fill('Tahoe');
+  await expect(chooser.getByRole('status')).toContainText(/4 playable · \d+ forecast only/);
+  await expect(results.getByRole('button', { name: /Palisades Tahoe.*Play in 3D/ })).toBeVisible();
+  await expect(results.getByRole('button', { name: /Sierra-at-Tahoe.*View forecast/ })).toBeVisible();
+  await chooser.getByRole('button', { name: 'BC Coast', exact: true }).click();
+  await expect(results.locator('[data-open-resort]:visible')).toHaveCount(2);
+
+  await search.fill('does not exist');
+  await expect(results.getByText('No resorts match your search.')).toBeVisible();
+  await chooser.getByRole('button', { name: 'Clear resort search' }).click();
+  await expect(results.getByRole('button')).toHaveCount(2);
+  await search.fill('rusutsu');
+  await expect(results.getByRole('button')).toHaveCount(1);
+  await search.press('Enter');
+  await expect(page).toHaveURL(/resort=rusutsu-jp/);
+  await expect(chooser).toBeHidden();
+
+  await page.getByRole('button', { name: /Change resort/ }).click();
+  await chooser.locator('#resort-options summary').click();
+  await chooser.getByRole('button', { name: 'Set as home' }).click();
+  await expect(chooser.getByRole('button', { name: /Rusutsu Resort.*Home.*Viewing/ })).toHaveAttribute('aria-current', 'true');
+
+  await openMountain(page, '/?wx=cold_powder&crowd=80');
+  await expect(page).toHaveURL(/resort=rusutsu-jp/);
+  await openMountain(page, presetUrl);
+  await expect(page).toHaveURL(/resort=kirkwood-tahoe/);
+});
+
+test('browsing by state, province and country keeps the chosen region when returning from weather', async ({ page }) => {
+  await openMountain(page);
+  await page.locator('#btn-resort-picker').click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  const region = chooser.getByRole('combobox', { name: 'More regions' });
+  const results = chooser.locator('#resort-browse-results');
+  for (const area of ['Italy', 'Alberta', 'Colorado']) {
+    await region.selectOption(area);
+    await expect(chooser.getByRole('heading', { name: area, exact: true })).toBeVisible();
+    await expect(results.locator('[data-open-resort]:visible')).toHaveCount(0);
+    await expect(chooser.getByRole('button', { name: 'Compare conditions' })).toBeHidden();
+    await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(
+      destinations.filter(d => d.country === area || d.subdivision === area).length);
+  }
+  await expect(results.getByRole('region', { name: 'Playable in 3D' })).toBeHidden();
+  await expect(results.locator('#pass-weather-group summary')).toContainText('Forecast only');
+  const vail = results.getByRole('button', { name: /Vail.*View forecast/ });
+  await vail.click();
+  await expect(chooser.locator('#picker-weather h3')).toHaveText('Vail');
+  await chooser.getByRole('button', { name: 'Back to resorts' }).click();
+  await expect(region).toHaveValue('Colorado');
+  await expect(vail).toBeFocused();
+  await region.selectOption('British Columbia');
+  await expect(results.getByRole('button', { name: /Whistler Blackcomb/ })).toBeVisible();
+  await chooser.getByRole('button', { name: 'Compare conditions' }).click();
+  await expect(chooser.getByRole('button', { name: 'BC Coast' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('comparison shows the requested region and keeps resort browsing one click away', async ({ page }) => {
+  await openMountain(page);
+  await page.getByRole('button', { name: /Change resort/ }).click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  await expect(chooser.locator('#picker-compare')).toBeHidden();
+  await chooser.getByRole('button', { name: 'Compare conditions' }).click();
+  await chooser.getByRole('button', { name: 'Eastern Sierra' }).click();
+  await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(2);
+  const june = chooser.locator('[data-resort="june-ca"]');
+  await expect(june).toBeVisible();
+  await june.getByRole('button', { name: 'Compare', exact: true }).click();
+  await expect(chooser.getByLabel('Compare resort B', { exact: true })).toHaveValue('june-ca');
+  await chooser.getByRole('button', { name: 'Browse resorts' }).click();
+  await expect(chooser.getByRole('searchbox')).toBeVisible();
+  await expect(chooser.locator('#picker-compare')).toBeHidden();
+});
+
+test('live links preserve the displayed hour and edited weather reopens without the weather service', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (url) => { window.copiedScenarioUrl = url; } },
+    });
+  });
+  const time = Array.from({ length: 24 }, (_, hour) => `2026-02-14T${String(hour).padStart(2, '0')}:00`);
+  await mockPublishedWeather(page, [-2, -8].map(temp => ({
+    current: { time: '2026-02-14T15:00', temperature_2m: temp, snow_depth: 1 },
+    hourly: { time, temperature_2m: time.map(() => temp) },
+  })));
+
+  await openMountain(page, presetUrl.replace('bluebird_corn', 'live'));
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.dataSource)).toBe('live_api');
+  await expect(page.locator('#rng-time')).toHaveValue('8');
+  await page.locator('[data-jump-hour="12"]').click();
+  await page.locator('#btn-resort-picker').click();
+  await page.locator('#resort-options summary').click();
+  await page.locator('#btn-share-scenario').click();
+  await expect(page.locator('#btn-share-scenario')).toHaveText('✓ Copied');
+  const sharedUrl = await page.evaluate(() => window.copiedScenarioUrl);
+  expect(new URL(sharedUrl).searchParams.get('hour')).toBe('12');
+
+  await openMountain(page, sharedUrl);
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.dataSource)).toBe('live_api');
+  await expect(page.locator('#rng-time')).toHaveValue('12');
+  await page.locator('#btn-day-plan').click();
+  await expect(page.locator('#plan-source')).toContainText('Stale weather · 2026-02-14 15:00 local');
+  await page.locator('#plan-start').click();
+  await expect(page.locator('.plan-time').first()).toHaveText('12:00–14:00');
+  const conditions = page.getByRole('button', { name: 'Conditions', exact: true });
+  await conditions.click();
+  await expect(page.locator('#lbl-simple-source')).toHaveText('Stale weather');
+  await expect(page.locator('#lbl-report-time')).toHaveText('Simulation · 12:00 local');
+  await expect(page.locator('#report-weather-observed')).toHaveText('Weather forecast for 2026-02-14 15:00 resort time');
+
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage).filter(k => k.startsWith('alpine.publication.'))) {
+      const item = JSON.parse(localStorage.getItem(key));
+      item.fetchedAtMs -= 60 * 60 * 1000;
+      localStorage.setItem(key, JSON.stringify(item));
+    }
+  });
+  await page.unroute('**/forecasts/*/latest.json');
+  await page.route('**/forecasts/*/latest.json', route => route.abort());
+  await openMountain(page, sharedUrl);
+  await page.locator('#btn-day-plan').click();
+  await expect(page.locator('#plan-source')).toContainText('Stale weather · 2026-02-14 15:00 local');
+  await conditions.click();
+  await expect(page.locator('#lbl-simple-source')).toHaveText('Stale weather');
+  await expect(page.locator('#report-weather-observed')).toHaveText('Weather forecast for 2026-02-14 15:00 resort time');
+
+  await page.getByRole('button', { name: 'What-if Lab' }).click();
+  await page.getByText('More weather controls', { exact: true }).click();
+  for (const id of ['rng-temp', 'rng-depth', 'rng-wind']) await page.locator('#' + id).press('ArrowRight');
+  const editedState = () => page.evaluate(() => {
+    const { overrides, currentPoint, baseDepthCm, selectedHour, weatherObservation } = window.__alpineApp.sim.conditions.snapshot;
+    return { overrides, baseTempC: currentPoint.baseTempC, baseDepthCm, selectedHour, weatherObservation };
+  });
+  const expected = await editedState();
+  await page.locator('#btn-resort-picker').click();
+  await page.locator('#resort-options summary').click();
+  await page.locator('#btn-share-scenario').click();
+  await expect(page.locator('#btn-share-scenario')).toHaveText('✓ Copied');
+  const editedUrl = await page.evaluate(() => window.copiedScenarioUrl);
+  expect(new URL(editedUrl).searchParams.get('wx')).not.toBe('live');
+
+  await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('alpine.publication.')).forEach(k => localStorage.removeItem(k)));
+  await openMountain(page, editedUrl);
+  expect(await editedState()).toEqual(expected);
+  await conditions.click();
+  await expect(page.locator('#lbl-simple-source')).toHaveText('Edited weather');
+  await expect(page.locator('#report-weather-observed')).toHaveText('Based on cached weather from 2026-02-14 15:00 resort time');
+});
+
+test('a failed startup sector falls back to Heavenly and failed switches keep the active mountain', async ({ page }) => {
+  await page.route('**/src/sim/resorts/sectors/june-ca.ts*', (route) => route.abort());
+  await openMountain(page, '/?resort=june-ca&wx=bluebird_corn&crowd=80');
+  await expect(page.getByRole('alert')).toContainText('The default mountain is open');
+  await expect(page.locator('#lbl-resort-title')).toHaveText('Heavenly');
+  await expect(page).toHaveURL(/resort=heavenly-tahoe/);
+
+  await page.route('**/src/sim/resorts/sectors/kirkwood-tahoe.ts*', (route) => route.abort());
+  await page.locator('#btn-resort-picker').click();
+  await page.getByRole('button', { name: /Kirkwood Mountain.*Play in 3D/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Could not load Kirkwood');
+  await expect(page.locator('#lbl-resort-title')).toHaveText('Heavenly');
+});
+
+test.describe('touch riding', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test('the touch resort picker opens a resort without focusing the search keyboard', async ({ page }) => {
+    await openMountain(page);
+    await page.getByRole('button', { name: /Change resort/ }).tap();
+    const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+    await expect(chooser.getByRole('searchbox')).not.toBeFocused();
+    await chooser.getByRole('button', { name: 'Hokkaido', exact: true }).tap();
+    await expect(chooser.getByRole('heading', { name: 'Hokkaido' })).toBeVisible();
+    await expect(chooser.getByRole('searchbox')).not.toBeFocused();
+    await chooser.getByRole('button', { name: /Niseko United.*Play in 3D/ }).tap();
+    await expect(page).toHaveURL(/resort=niseko-jp/);
+  });
+
+  test('a compact phone keeps time controls accessible while the lab is open', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await openMountain(page);
+    const conditions = page.getByRole('button', { name: 'Conditions', exact: true });
+    await conditions.tap();
+    await page.getByRole('button', { name: 'What-if Lab' }).tap();
+    const lab = page.locator('#lab-drawer');
+    const forecast = page.locator('#forecast-dock');
+    const labBox = await lab.boundingBox();
+    const forecastBox = await forecast.boundingBox();
+    expect(labBox.y + labBox.height).toBeLessThanOrEqual(forecastBox.y);
+    await page.getByRole('button', { name: '12:00', exact: true }).tap();
+    await expect(page.locator('#rng-time')).toHaveValue('12');
+    await page.getByRole('button', { name: 'Hourly forecast', exact: true }).tap();
+    await expect(lab).toBeHidden();
+    await expect(page.locator('#hourly-strip')).toBeVisible();
+    await page.setViewportSize({ width: 640, height: 360 });
+    await conditions.tap();
+    const landscapeLab = await lab.boundingBox();
+    const landscapeForecast = await forecast.boundingBox();
+    expect(landscapeLab.height).toBeGreaterThan(200);
+    expect(landscapeForecast.x + landscapeForecast.width).toBeLessThanOrEqual(landscapeLab.x);
+  });
+
+  test('touch controls get their own space and the forecast returns after exiting', async ({ page }) => {
+    await openMountain(page);
+    const forecast = page.locator('#forecast-dock');
+    await expect(forecast).toBeVisible();
+    await page.locator('#btn-ride-self').tap();
+    await expect(page.getByRole('button', { name: 'Carve left' })).toBeVisible();
+    await expect(forecast).toBeHidden();
+    await expect(page.locator('#skier-inspector')).toBeHidden();
+    const results = await finishRun(page);
+    await expect(page.getByRole('button', { name: 'Carve left' })).toBeHidden();
+    await results.getByRole('button', { name: 'Return to overview' }).tap();
+    await expect(forecast).toBeVisible();
+  });
+});
+
+test('resort selection opens its day plan and previews the suggested run at its planned hour', async ({ page }) => {
+  await openMountain(page);
+  await page.locator('#btn-resort-picker').click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  await chooser.getByRole('searchbox').fill('Heavenly');
+  await chooser.getByRole('searchbox').press('Enter');
+  const panel = page.locator('#day-plan');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('#plan-resort')).toContainText('Heavenly');
+  await expect(panel.locator('#plan-source')).toHaveText('Weather preset · simulated day');
+  const why = panel.getByText('Why this plan?', { exact: true });
+  const reason = panel.locator('.plan-reason').first();
+  await expect(reason).toBeHidden();
+  await why.focus();
+  await page.keyboard.press('Enter');
+  await expect(reason).toBeVisible();
+  await expect(panel.locator('#plan-strategy')).toContainText('For carving');
+  await panel.getByLabel('Hardest run').selectOption('easy');
+  await panel.getByLabel('Riding style').selectOption('family_beginner');
+  await expect(panel.locator('#plan-strategy')).toContainText('For a family day');
+  await expect(reason).toContainText('only run');
+  await why.click();
+  await expect(reason).toBeHidden();
+  const leg = panel.getByRole('button', { name: /at 14:00/ });
+  const name = await leg.locator('strong').textContent();
+  await leg.click();
+  await expect(page.locator('#day-plan')).toBeHidden();
+  await expect(page.locator('#trail-map-card')).toBeVisible();
+  await expect(page.locator('#rng-time')).toHaveValue('14');
+  await expect(page.locator('#ride-entry-trail')).toHaveText(name);
+  await page.locator('#btn-ride-self').click();
+  await expect(page.locator('#ride-active-trail')).toHaveText(name);
+});
+
+test('reports firsthand snow for the selected resort and retries an unconfirmed delivery', async ({ page }) => {
+  const reports = [];
+  await page.route('**/api/trail-reports', async (route) => {
+    reports.push(route.request().postDataJSON());
+    if (reports.length === 1) await route.abort();
+    else await route.fulfill({ status: 201, json: { received: true } });
+  });
+  await openMountain(page);
+  await page.locator('#btn-day-plan').click();
+  const report = page.locator('#trail-report');
+  await report.locator('summary').click();
+  await expect(report.locator('[data-report-resort]')).toContainText('Kirkwood');
+  await report.getByRole('combobox', { name: 'Trail', exact: true }).selectOption({ index: 1 });
+  await report.getByLabel('Date skied').fill('2025-01-01');
+  await report.getByRole('combobox', { name: 'Hour at resort' }).selectOption('11');
+  await report.getByRole('combobox', { name: 'Snow you found' }).selectOption('firm');
+  await report.getByRole('button', { name: 'Share my report' }).click();
+  await expect(report.getByRole('status')).toContainText('retry');
+  await expect(report.getByRole('combobox', { name: 'Snow you found' })).toHaveValue('firm');
+  await report.getByRole('button', { name: 'Share my report' }).click();
+  await expect(report.getByRole('status')).toContainText('Report received');
+  expect(reports[1]).toEqual(reports[0]);
+  expect(reports[1]).toMatchObject({ resortId: 'kirkwood-tahoe', date: '2025-01-01', hour: 11, surface: 'firm' });
+});
+
+test('the map colors the runs by current conditions and names the rating on keyboard selection', async ({ page }) => {
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=bluebird_corn&hour=8&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await page.getByRole('button', { name: 'Simulation area', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await expect(map.locator('#trail-rating-time')).toContainText('08:00');
+  const runs = map.locator('[data-map-trail]');
+  const count = await runs.count();
+  expect(count).toBeGreaterThan(1);
+  await expect(map.locator('[data-count="good"]')).not.toHaveText('0');
+  await page.getByRole('button', { name: 'Conditions', exact: true }).click();
+  await page.getByRole('button', { name: 'What-if Lab' }).click();
+  await page.getByLabel('Weather preset').selectOption('flat_light_wind');
+  await page.getByRole('button', { name: '12:00', exact: true }).click();
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await page.getByRole('button', { name: 'Simulation area', exact: true }).click();
+  await expect(map.locator('#trail-rating-time')).toContainText('12:00');
+  await expect(map.locator('[data-count="low"]')).toHaveText(String(count));
+  await expect(map.locator('[data-map-trail][data-tier="low"]')).toHaveCount(count);
+  await expect(runs.first().locator('.map-trail-stroke')).toHaveCSS('stroke', 'rgb(255, 130, 126)');
+  await runs.first().focus();
+  await page.keyboard.press('Enter');
+  await expect(map.locator('#trail-active-rating')).toHaveText('Poor · Wind Hold');
+  await expect(runs.first()).toHaveAttribute('aria-label', /Poor.*Wind Hold/);
+  await map.locator('#trail-runs-disclosure summary').click();
+  await expect(map.locator('.trail-chip-rating').first()).toHaveText('Poor');
+});
+
+test('a fresh Heavenly forecast uses published lift hours and shows how many pilot picks were verified', async ({ page }) => {
+  const now = new Date('2026-02-14T17:10:00Z');
+  await page.clock.setFixedTime(now);
+  const time = ['2026-02-13', '2026-02-14'].flatMap(day => Array.from({ length: 24 },
+    (_, hour) => day + 'T' + String(hour).padStart(2, '0') + ':00'));
+  const hourly = { time, temperature_2m: time.map(() => -4), rain: time.map(() => 0),
+    snowfall: time.map(() => 0), snow_depth: time.map(() => 1), wind_speed_10m: time.map(() => 12) };
+  const block = { current: { time: '2026-02-14T09:00' }, hourly };
+  await mockPublishedWeather(page, [block, block], +now);
+  const score = { good: 5, assessed: 4, misses: 1, closed: 1, operationsChecked: 4, surfaceChecked: 3, firmOrWet: 0 };
+  const bucket = { reported: 3, surfaceMatches: 2, baselineMatches: 1, model: score, baseline: score };
+  const groups = { all: bucket, storm: bucket, freezeThaw: bucket };
+  await page.route('**/api/forecast-pilot', route => route.fulfill({ json: {
+    resortId: 'heavenly-tahoe', editions: { morning: groups, evening: groups }, snapshots: {},
+    operations: { date: '2026-02-14', hour: 9, observedAt: now.toISOString(),
+      hours: { open: 10, close: 15 }, trails: {} },
+  } }));
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=9&crowd=80');
+  await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast · 2026-02-14 09:00 local');
+  const best = page.locator('#btn-jump-best-hour');
+  await expect(best).toBeVisible();
+  const picked = Number(await best.getAttribute('value'));
+  expect(picked).toBeGreaterThanOrEqual(10);
+  expect(picked).toBeLessThan(15);
+  await best.click();
+  await expect(page.locator('#rng-time')).toHaveValue(String(picked));
+  await page.locator('#btn-day-plan').click();
+  await expect(page.locator('#plan-legs li').first()).toContainText('published lift hours');
+  await page.locator('#forecast-pilot summary').click();
+  await expect(page.locator('#pilot-evidence')).toContainText('model 1/4 (25%)');
+});
+
+test('Epic and Ikon filters show destination weather without switching to unrelated terrain', async ({ page }) => {
+  await page.route('**/forecasts/weather/epic-vail-co.json', route => route.fulfill({ json: {
+    id: 'epic-vail-co', time: '2026-02-14T09:00', fetchedAtMs: 1, tempC: -5, elevationM: 3200,
+    days: [{ date: '2026-02-14', lowC: -8, highC: 0, snowfallCm: 2 }],
+  } }));
+  await openMountain(page);
+  await page.locator('#btn-resort-picker').click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  const pass = chooser.getByRole('combobox', { name: 'Season pass' });
+  await pass.selectOption('Ikon');
+  await chooser.getByRole('searchbox').fill('Vail');
+  await expect(chooser.locator('#resort-search-empty')).toBeVisible();
+  await pass.selectOption('Epic');
+  await chooser.getByRole('searchbox').press('Enter');
+  await expect(chooser.locator('#picker-weather')).toContainText('Last available forecast');
+  await expect(chooser.locator('#picker-weather')).toContainText('2 cm snow');
+  await expect(chooser.locator('#btn-pin-home')).toBeHidden();
+  await chooser.getByRole('button', { name: 'Back to resorts' }).click();
+  await expect(chooser.getByRole('button', { name: /Vail.*View forecast/ })).toBeFocused();
+  await expect(page).toHaveURL(/resort=kirkwood-tahoe/);
+});
+
+test('opens the new Japan resorts from the Ikon picker and can share a named area', async ({ page }) => {
+  await openMountain(page);
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  const map = page.locator('#trail-map-card');
+  const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
+  for (const [name, region, id, defaultArea] of [
+    ['Furano Ski Resort', 'Hokkaido', 'furano-jp', 'Furano Zone'],
+    ['Zao Onsen Ski Resort', 'Tohoku', 'zao-onsen-jp', 'Uwanodai'],
+  ]) {
+    await page.locator('#btn-resort-picker').click();
+    await chooser.getByRole('combobox', { name: 'Season pass' }).selectOption('Ikon');
+    await chooser.getByRole('button', { name: region, exact: true }).click();
+    await chooser.getByRole('button', { name: new RegExp(name + '.*Play in 3D') }).click();
+    await expect(page).toHaveURL(new RegExp('resort=' + id));
+    await expect(page.locator('#plan-resort')).toHaveText(name);
+    await page.locator('#btn-close-plan').click();
+    await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+    await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+    await expect(areas.getByRole('button', { name: defaultArea, exact: true })).toBeVisible();
+    await areas.getByRole('button', { name: defaultArea, exact: true }).click();
+    await expect(map.locator('#trail-map-lift')).toHaveText(defaultArea);
+    await page.locator('#btn-day-plan').click();
+    await expect(page.locator('#plan-resort')).toHaveText(name);
+    await page.locator('#btn-close-plan').click();
+  }
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  await areas.getByRole('button', { name: 'Juhyo Summit', exact: true }).click();
+  await expect(map.locator('#trail-map-lift')).toHaveText('Juhyo Summit');
+  await expect(page).toHaveURL(/[?&]area=/);
+  await page.reload();
+  await expect(page.locator('#boot-splash')).toBeHidden();
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await map.getByRole('button', { name: 'Simulation area', exact: true }).click();
+  await expect(map.locator('#trail-map-lift')).toHaveText('Juhyo Summit');
+});
+
+test('imported Cypress is available in the regional picker and downloads its atlas', async ({ page }) => {
+  await openMountain(page);
+  await page.locator('#btn-resort-picker').click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  await chooser.getByRole('button', { name: 'BC Coast', exact: true }).click();
+  await chooser.getByRole('button', { name: /Cypress Mountain.*Play in 3D/ }).click();
+  await expect(page).toHaveURL(/resort=cypress-bc/);
+  await expect(page.locator('#plan-resort')).toHaveText('Cypress Mountain');
+  await page.locator('#btn-close-plan').click();
+  const map = page.locator('#trail-map-card');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  await expect(map.locator('.network-summary')).toContainText('7 lift lines');
+  await expect(map.locator('#resort-network-map svg [data-feature]').first()).toBeVisible();
+});
+
+test('each registered mountain opens from its shared resort URL', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const { id } of RESORT_LIST) {
+    await openMountain(page, `/?resort=${id}&wx=bluebird_corn&hour=9&crowd=80`);
+    await expect(page).toHaveURL(new RegExp(`[?&]resort=${id}(&|$)`));
+    expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.resortId)).toBe(id);
+  }
+});
+
+test('Niseko atlas opens all four mountain areas', async ({ page }) => {
+  await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
+  for (const name of ['Grand Hirafu', 'Hanazono', 'Niseko Village', 'Annupuri']) {
+    await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+    await areas.getByRole('button', { name, exact: true }).click();
+    await expect(map.locator('#trail-map-lift')).toHaveText(name);
+    await expect(map.getByRole('button', { name: 'Simulation area', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
+test('the atlas opens a verified transfer and reloads it at the selected hour', async ({ page }) => {
+  await openMountain(page, '/?resort=zao-onsen-jp&wx=bluebird_corn&hour=12&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  const choices = map.getByRole('group', { name: 'Simulate a lift transfer' });
+  await expect(choices).toContainText('The full Chuo–Juhyo route has unmapped links');
+  await choices.getByText('Missing connector details').click();
+  await expect(choices.getByText('Chuo to Paradise Pair', { exact: true })).toBeVisible();
+  await expect(choices.getByText('Utopia to Juhyo Kogen station', { exact: true })).toBeVisible();
+  const route = 'Chuo Ropeway to Chuo No. 1 Pair';
+  await choices.getByRole('button', { name: route }).click();
+  await expect(map.locator('#trail-map-lift')).toHaveText(route);
+  await expect(page).toHaveURL(/area=transfer-chuo/);
+  await expect(page.locator('#rng-time')).toHaveValue('12');
+  await page.reload();
+  await expect(page.locator('#boot-splash')).toBeHidden();
+  expect(await page.evaluate(() => {
+    const { sim } = window.__alpineApp;
+    return { id: sim.sectorTerrain.spec.podId, departing: sim.agents.every(a => a.state === 'queued' && a.assignedLiftIdx === 0) };
+  })).toEqual({ id: 'network-transfer-chuo', departing: true });
+});
+
+test('an unresolved Zao itinerary link falls back to the default lift area', async ({ page }) => {
+  await openMountain(page, '/?resort=zao-onsen-jp&area=transfer-chuo-juhyo&wx=bluebird_corn&hour=12&crowd=80');
+  await expect(page.locator('#resort-load-error')).toContainText('The full Chuo–Juhyo route has unmapped links');
+  await expect(page).not.toHaveURL(/[?&]area=/);
+  expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.podId)).toBe('zao-onsen-jp-default');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const choices = page.getByRole('group', { name: 'Simulate a lift transfer' });
+  await expect(choices.getByRole('button')).toHaveCount(2);
+  await expect(choices.getByRole('button', { name: /Chuo–Juhyo/ })).toHaveCount(0);
+});
+test('fast graphics reuses the published forecast until a user changes the simulation', async ({ page }) => {
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { gunzipSync } = await import('node:zlib');
+  const { publishResort } = await import('../../server/publish-forecasts.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'alpine-browser-'));
+  try {
+    const resort = RESORT_LIST.find(r => r.id === 'heavenly-tahoe');
+    const fixture = JSON.parse(gunzipSync(await readFile('tests/fixtures/heavenlyConditionsValidation.json.gz')));
+    const record = await publishResort(root, resort, parseOpenMeteoResortPayload(resort, fixture.days[0].archivePair));
+    await page.route('**/forecasts/*/latest.json', route =>
+      route.request().url().includes('/heavenly-tahoe/') ? route.fulfill({ json: record }) : route.fulfill({ status: 503 }));
+    await openMountain(page, '/?resort=heavenly-tahoe&wx=live');
+    await expect(page.getByRole('link', { name: 'Forecast record' })).toHaveAttribute('href',
+      `/forecasts/heavenly-tahoe/${record.publication.revision}.json`);
+    expect(await page.evaluate(() => window.__alpineApp.sim.targetSkierCount)).toBe(160);
+    await page.reload();
+    await expect(page.getByRole('link', { name: 'Forecast record' })).toBeVisible();
+    const edited = await page.evaluate(() => {
+      const { sim } = window.__alpineApp;
+      sim.setSkierCount(160);
+      return sim.conditions.snapshot.publicationRevision;
+    });
+    expect(edited).toBeUndefined();
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('scrubbing the resort clock moves riders and map dots together and restores them on rewind', async ({ page }) => {
+  await openMountain(page);
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  await page.getByRole('button', { name: 'Simulation area', exact: true }).click();
+  // Compare within one browser event so idle animation cannot account for movement.
+  const views = await page.locator('#rng-time').evaluate(slider => {
+    const sim = window.__alpineApp.sim;
+    return [9, 12, 9].map(hour => {
+      slider.value = String(hour);
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      return {
+        time: document.querySelector('#lbl-solar').textContent,
+        dots: [...document.querySelectorAll('.map-rider-dot[visibility="visible"]')]
+          .map(dot => [dot.getAttribute('cx'), dot.getAttribute('cy')]),
+        riders: sim.agents.map(a => [a.equipment, a.x, a.z]),
+        chair: sim.lift.chairs[0].s,
+      };
+    });
+  });
+  const [morning, noon, rewound] = views;
+  expect(morning.time).toBe('09:00');
+  expect(noon.time).toBe('12:00');
+  expect(morning.dots.length).toBeGreaterThan(1);
+  expect(noon.dots).not.toEqual(morning.dots);
+  expect(noon.chair).not.toEqual(morning.chair);
+  for (const type of ['ski', 'snowboard']) {
+    expect(noon.riders.filter(r => r[0] === type)).not.toEqual(morning.riders.filter(r => r[0] === type));
+  }
+  expect(rewound).toEqual(morning);
+  await page.locator('#btn-play-day').click();
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(9);
+  await page.locator('#rng-time').press('End');
+  await expect(page.locator('#lbl-solar')).toHaveText('16:00');
+  await expect(page.locator('#btn-play-day')).toHaveAttribute('aria-pressed', 'false');
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await page.getByRole('button', { name: 'Report-only view' }).click();
+  await page.locator('#btn-play-day').click();
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour))
+    .toBeGreaterThan(8);
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
+  await page.locator('#btn-play-day').click();
+  const paused = await page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour);
+  expect(paused).toBeLessThan(16);
+  await expect(page.locator('#btn-play-day')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('the overview visibly moves real riders during a slider drag and day playback', async ({ page }) => {
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=bluebird_corn&hour=8&crowd=100');
+  const play = page.getByRole('button', { name: 'Play simulation', exact: true });
+  const hourly = page.getByRole('button', { name: 'Hourly forecast', exact: true });
+  const clock = page.locator('#lbl-solar');
+  const slider = page.getByRole('slider', { name: 'Resort time of day' });
+  await hourly.click();
+  await expect(page.getByText('Select an hour to view it on the mountain.')).toBeVisible();
+  await expect(clock).toHaveText('08:00');
+  await expect(play).toHaveAttribute('aria-pressed', 'false');
+  await hourly.click();
+
+  // Project the positions actually uploaded to the 3D marker geometry into CSS pixels.
+  const screenRiders = () => page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const { terrain, cameraRig, sim } = window.__alpineApp;
+    const object = terrain.mesh.parent.getObjectByName('Overview rider positions');
+    if (!object?.visible) return [];
+    const geometry = object.geometry;
+    const camera = cameraRig.camera;
+    const rect = document.querySelector('#alpine-canvas').getBoundingClientRect();
+    return Array.from({ length: geometry.drawRange.count }, (_, slot) => {
+      const position = camera.position.clone().fromBufferAttribute(geometry.attributes.position, slot).project(camera);
+      const agent = sim.agents[Math.floor((slot + 0.5) * sim.agents.length / geometry.drawRange.count)];
+      return { slot, equipment: agent.equipment, x: rect.left + (position.x + 1) * rect.width / 2,
+        y: rect.top + (1 - position.y) * rect.height / 2, visible: Math.abs(position.x) < 1 && Math.abs(position.y) < 0.8 && Math.abs(position.z) < 1 };
+    });
+  });
+  const moved = (before, after, type, pixels) => before.some((r, i) => r.visible && after[i]?.visible
+    && r.equipment === type && Math.hypot(r.x - after[i].x, r.y - after[i].y) >= pixels);
+  const opening = await screenRiders();
+  await slider.press('ArrowRight');
+  await expect(clock).toHaveText('08:15');
+  const quarterHour = await screenRiders();
+  for (const type of ['ski', 'snowboard']) expect(moved(opening, quarterHour, type, 6)).toBe(true);
+
+  await clock.evaluate(el => {
+    window.dragHours = [];
+    new MutationObserver(() => window.dragHours.push(el.textContent)).observe(el, { childList: true });
+  });
+  const bar = await slider.boundingBox();
+  const y = bar.y + bar.height / 2;
+  await page.mouse.move(bar.x + 8 + (bar.width - 16) / 32, y);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + bar.width / 2, y);
+  await page.mouse.up();
+  await expect(clock).toHaveText('12:00');
+  expect(await page.evaluate(() => window.dragHours.some(time => time > '08:15' && time < '12:00'))).toBe(true);
+  const noon = await screenRiders();
+  await play.click();
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 25_000 }).toBeGreaterThan(12);
+  const playing = await screenRiders();
+  for (const type of ['ski', 'snowboard']) expect(moved(noon, playing, type, 6)).toBe(true);
+  await page.getByRole('button', { name: 'Pause simulation' }).click();
+});
+
+
+test('the speed control advances rider time and resort time together', async ({ page }) => {
+  await openMountain(page);
+  const speed = page.getByRole('combobox', { name: 'Simulation speed' });
+  await expect(speed).toHaveValue('1');
+  await speed.selectOption('4');
+  const { travel, hours } = await page.evaluate(async () => {
+    const sim = window.__alpineApp.sim;
+    const before = sim.simTime;
+    const start = sim.conditions.selectedHour;
+    const play = document.querySelector('#btn-play-day');
+    play.click();
+    for (let frame = 0; frame < 10; frame++) await new Promise(resolve => requestAnimationFrame(resolve));
+    play.click();
+    return { travel: sim.simTime - before, hours: sim.conditions.selectedHour - start };
+  });
+  expect(travel).toBeGreaterThan(0);
+  expect(hours * 3600).toBeCloseTo(travel, 7);
+  await page.locator('#alpine-canvas').focus();
+  await page.keyboard.press('[');
+  await expect(speed).toHaveValue('2');
+
+  const player = await page.evaluate(async () => {
+    const { sim } = window.__alpineApp;
+    const startTime = sim.simTime;
+    const startHour = sim.conditions.selectedHour;
+    document.querySelector('#btn-ride-self').click();
+    for (let frame = 0; frame < 10; frame++) await new Promise(resolve => requestAnimationFrame(resolve));
+    const riding = sim.isPlayerRiding();
+    document.querySelector('#btn-play-day').click();
+    return { riding, elapsed: sim.simTime - startTime, resortSeconds: (sim.conditions.selectedHour - startHour) * 3600 };
+  });
+  expect(player.riding).toBe(true);
+  expect(player.elapsed).toBeGreaterThan(0);
+  expect(player.resortSeconds).toBeCloseTo(player.elapsed, 7);
+});
+
+test('Pause holds every rider, chair and displayed rider marker until playback resumes', async ({ page }) => {
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=bluebird_corn&hour=8&crowd=100');
+  const play = page.getByRole('button', { name: 'Play simulation', exact: true });
+  const pause = page.getByRole('button', { name: 'Pause simulation', exact: true });
+  const sample = () => page.evaluate(async () => {
+    for (let i = 0; i < 3; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+    const { sim, terrain } = window.__alpineApp;
+    const scene = terrain.mesh.parent;
+    const markers = scene.getObjectByName('Overview rider positions').geometry;
+    return {
+      time: sim.simTime,
+      hour: sim.conditions.selectedHour,
+      riders: sim.agents.map(a => [a.state, a.x, a.y, a.z, a.yaw]),
+      chairs: sim.getAllLifts().flatMap(lift => lift.chairs.map(chair => chair.s)),
+      wheel: scene.getObjectByName('LiftBullwheel')?.rotation.y,
+      markers: Array.from(markers.attributes.position.array.slice(0, 3 * markers.drawRange.count)),
+    };
+  });
+  const opening = await sample();
+  expect(opening.markers.length).toBeGreaterThan(0);
+  expect(await sample()).toEqual(opening);
+  await play.click();
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(8);
+  await pause.click();
+  const stopped = await sample();
+  expect(stopped.riders).not.toEqual(opening.riders);
+  expect(stopped.chairs).not.toEqual(opening.chairs);
+  expect(stopped.markers).not.toEqual(opening.markers);
+  await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('2');
+  expect(await sample()).toEqual(stopped);
+  await play.click();
+  expect((await sample()).time).toBeGreaterThan(stopped.time);
+  await page.getByRole('slider', { name: 'Resort time of day' }).press('End');
+  await expect(play).toBeVisible();
+  const scrubbed = await sample();
+  expect(scrubbed.hour).toBe(16);
+  expect(await sample()).toEqual(scrubbed);
+});
+
+test('explores the full mountain, simulates a mapped run and reopens a shared area', async ({ page }) => {
+  await openMountain(page, '/?resort=heavenly-tahoe&wx=bluebird_corn&hour=12&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#resort-network-map');
+  await expect(map.locator('.network-summary')).toContainText('27 lift lines');
+  await expect(map.locator('svg path')).toHaveCount(170);
+  const search = map.getByRole('searchbox');
+  await search.fill('Mott Canyon');
+  await map.getByRole('button', { name: 'Mott Canyon Resort list', exact: true }).click();
+  await expect(map.locator('.network-detail')).toContainText('no matched map line');
+  await expect(map.getByText('Simulate this area')).toHaveCount(0);
+  await map.getByRole('button', { name: 'Mott Canyon Trail Run', exact: true }).click();
+  await map.getByRole('button', { name: 'Locate', exact: true }).click();
+  await map.getByRole('button', { name: 'Simulate this area', exact: true }).click();
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Mott Canyon Trail');
+  await expect(page.locator('#trail-map-body')).toBeVisible();
+  await expect(page.locator('#lbl-solar')).toHaveText('12:00');
+  await expect(page).toHaveURL(/[?&]area=[a-f0-9]{40}/);
+  await page.reload();
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Mott Canyon Trail');
+  await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+  await page.getByRole('button', { name: 'Open planning area' }).click();
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Canyon & Ridge Sector');
+  await expect(page.locator('#plan-lift')).toContainText('Canyon');
+  await expect(page).not.toHaveURL(/[?&]area=/);
+});

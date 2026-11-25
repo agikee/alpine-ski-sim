@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "id": "kirkwood-tahoe",
+  "name": "Kirkwood Mountain",
+  "shortName": "KIRKWOOD",
+  "location": "Carson Pass, CA",
+  "region": {
+    "id": "lake_tahoe",
+    "name": "Lake Tahoe",
+    "subLabel": "CA / NV",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Kirkwood, California, United States",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "718db266e6e9ec76a5003a404aec69a657b3ab33",
+    "name": "Kirkwood",
+    "point": {
+      "lat": 38.67736,
+      "lon": -120.06484
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.kirkwood.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 38.684,
+    "lon": -120.065,
+    "elevationM": 2377
+  },
+  "summit": {
+    "lat": 38.684,
+    "lon": -120.065,
+    "elevationM": 2987
+  },
+  "map": {
+    "areaIds": [
+      "way/319472357"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1067:CA:SNTL",
+    "name": "Carson Pass SNOTEL",
+    "elevationM": 2548,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "High Base · Deep Cold Snow",
+    "lapseRateCPerKm": 6.6,
+    "ridgeExposure": 1.16,
+    "midElevationM": 2680,
+    "downhillCompassBearingDeg": 43,
+    "westTrailName": "Olympic (W)",
+    "eastTrailName": "Look Out Janek (E)",
+    "steepPitchName": "Zachary",
+    "summitZoneName": "Cornice Top",
+    "baseZoneName": "Timber Creek",
+    "hasDistantLakeVista": false,
+    "vistaType": "high_sierra",
+    "modeledPodLabel": "Cornice Express · Chair 6",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 3.8,
+          "cloudCover": 0.1,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 20
+        },
+        "morningTempDropC": 8.6
+      },
+      "cold_powder": {
+        "label": "K-Factor Deep Sierra Pow",
+        "defaults": {
+          "basePeakTempC": -4.2,
+          "cloudCover": 0.34,
+          "snowfallCmHr": 2.8,
+          "summitWindKmh": 26
+        },
+        "overnightFreshCm": 38
+      },
+      "sierra_cement": {
+        "defaults": {
+          "basePeakTempC": 1.8,
+          "cloudCover": 0.88,
+          "snowfallCmHr": 3.8,
+          "summitWindKmh": 42
+        },
+        "overnightFreshCm": 28
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": -2.6,
+          "cloudCover": 0.2,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 30
+        },
+        "initialCrust": 0.5
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -2.2,
+          "cloudCover": 0.94,
+          "snowfallCmHr": 1.2,
+          "summitWindKmh": 76
+        }
+      }
+    }
+  },
+  "pickerOrder": 2,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Cornice Express": "#6 Cornice Express"
+    }
+  }
+}

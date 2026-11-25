@@ -1,0 +1,47 @@
+[
+  {
+    "resortId": "mammoth-ca",
+    "date": "2024-04-30",
+    "trail": "Stump Alley",
+    "window": [9, 9.25],
+    "surface": "firm",
+    "source": "https://www.firsttracksonline.com/boards/threads/mammoth-ca-april-30-may-1-2024.14976/",
+    "note": "Reported a notably icy first lap after a 09:00 start."
+  },
+  {
+    "resortId": "mammoth-ca",
+    "date": "2024-05-01",
+    "trail": "Stump Alley",
+    "window": [9.75, 10.25],
+    "surface": "soft",
+    "source": "https://www.firsttracksonline.com/boards/threads/mammoth-ca-april-30-may-1-2024.14976/",
+    "note": "Reported corn on two runs around 10:00."
+  },
+  {
+    "resortId": "heavenly-tahoe",
+    "date": "2023-12-04",
+    "trail": "Ridge Run",
+    "window": [12, 16],
+    "surface": "firm",
+    "source": "https://www.firsttracksonline.com/boards/threads/heavenly-ca-and-nv-1-19-24.14866/",
+    "note": "Retrospective firsthand report calls Ridge Run icy after switching from Kirkwood. No clock time. Afternoon window is inferred from the two-resort itinerary."
+  },
+  {
+    "resortId": "mammoth-ca",
+    "date": "2026-04-17",
+    "trail": "Stump Alley",
+    "window": [9.25, 9.75],
+    "surface": "firm",
+    "source": "https://www.firsttracksonline.com/boards/threads/mammoth-april-15-17-2026.15553/",
+    "note": "Reported that Stump Alley was still firm at 09:30."
+  },
+  {
+    "resortId": "mammoth-ca",
+    "date": "2026-05-07",
+    "trail": "Stump Alley",
+    "window": [8.75, 9.25],
+    "surface": "soft",
+    "source": "https://www.firsttracksonline.com/boards/threads/mammoth-may-5-7-2026.15567/",
+    "note": "Reported corn on Stump Alley after getting on the hill at 08:50."
+  }
+]

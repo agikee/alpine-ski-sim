@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "id": "palisades-tahoe",
+  "name": "Palisades Tahoe",
+  "shortName": "PALISADES TAHOE",
+  "location": "Olympic Valley, CA",
+  "region": {
+    "id": "lake_tahoe",
+    "name": "Lake Tahoe",
+    "subLabel": "CA / NV",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Olympic Valley, CA",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 39.196064,
+      "lon": -120.236282
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.palisadestahoe.com/mountain-information/trail-maps",
+  "base": {
+    "lat": 39.191,
+    "lon": -120.24,
+    "elevationM": 1890
+  },
+  "summit": {
+    "lat": 39.191,
+    "lon": -120.24,
+    "elevationM": 2499
+  },
+  "map": {
+    "areaIds": [
+      "relation/13336421",
+      "relation/6704136"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "784:CA:SNTL",
+    "name": "Palisades Tahoe SNOTEL",
+    "elevationM": 2441,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Olympic Valley · Steep Bowls",
+    "lapseRateCPerKm": 6.5,
+    "ridgeExposure": 1.22,
+    "midElevationM": 2210,
+    "downhillCompassBearingDeg": 20,
+    "westTrailName": "Red Dog Ridge (E)",
+    "eastTrailName": "Mountain Run (W)",
+    "steepPitchName": "Moseley's",
+    "summitZoneName": "KT-22 Peak",
+    "baseZoneName": "Olympic Village",
+    "hasDistantLakeVista": true,
+    "vistaType": "lake_tahoe",
+    "modeledPodLabel": "KT-22 & Red Dog · Olympic Valley",
+    "scenarios": {
+      "bluebird_corn": {
+        "label": "Spring Skiing Capital Corn",
+        "defaults": {
+          "basePeakTempC": 5.2,
+          "cloudCover": 0.1,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 24
+        },
+        "morningTempDropC": 8.4
+      },
+      "cold_powder": {
+        "label": "KT-22 Sierra Blower Pow",
+        "defaults": {
+          "basePeakTempC": -2.8,
+          "cloudCover": 0.36,
+          "snowfallCmHr": 2.5,
+          "summitWindKmh": 30
+        },
+        "overnightFreshCm": 34
+      },
+      "sierra_cement": {
+        "label": "Atmospheric River Sierra Wet",
+        "defaults": {
+          "basePeakTempC": 3.4,
+          "cloudCover": 0.9,
+          "snowfallCmHr": 3.6,
+          "summitWindKmh": 48
+        },
+        "overnightFreshCm": 22
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": -1.6,
+          "cloudCover": 0.22,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 36
+        },
+        "initialCrust": 0.6
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -1.2,
+          "cloudCover": 0.96,
+          "snowfallCmHr": 1,
+          "summitWindKmh": 82
+        }
+      }
+    }
+  },
+  "pickerOrder": 1,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=61"
+  }
+}

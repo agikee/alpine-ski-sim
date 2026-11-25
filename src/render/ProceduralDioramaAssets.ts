@@ -1,0 +1,715 @@
+import * as THREE from 'three';
+import { STATION_DECK } from '../sim/SlopeContacts.ts';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+export interface ProceduralDioramaKit {
+  pineMeshGeo: THREE.BufferGeometry;
+  pineMeshMat: THREE.MeshStandardMaterial;
+  birchMeshGeo: THREE.BufferGeometry;
+  birchMeshMat: THREE.MeshStandardMaterial;
+  firMeshGeo: THREE.BufferGeometry;
+  firMeshMat: THREE.MeshStandardMaterial;
+  rockMeshGeo: THREE.BufferGeometry;
+  rockMeshMat: THREE.MeshStandardMaterial;
+  skierTorso: THREE.Mesh[];
+  skierPantsBoots: THREE.Mesh[];
+  skierHelmetGoggles: THREE.Mesh[];
+  skierPoles: THREE.Mesh[];
+  skiBlade: THREE.Mesh[];
+  patrolCross: THREE.Mesh[];
+  boarderTorso: THREE.Mesh[];
+  boarderLegsBoots: THREE.Mesh[];
+  snowboardDeck: THREE.Mesh[];
+  liftTerminal: THREE.Group;
+  liftPylon: THREE.Mesh[];
+  chair6Pack: THREE.Mesh[];
+  gondolaCabin: THREE.Mesh[];
+  gondolaWindowMat: THREE.MeshLambertMaterial;
+  chalet: THREE.Group;
+  chaletWindowMats: THREE.MeshLambertMaterial[];
+  rfidGate: THREE.Mesh[];
+  rfidArm: THREE.Mesh[];
+  pisteMarker: THREE.Mesh[];
+  safetyNet: THREE.Mesh[];
+  slowSign: THREE.Mesh[];
+  snowGun: THREE.Mesh[];
+  trailSignpost: THREE.Mesh[];
+  skiRack: THREE.Mesh[];
+  snowcat: THREE.Group;
+  snowcatBeaconMat: THREE.MeshLambertMaterial;
+}
+
+/** Ensures uniform non-indexed BufferGeometry attributes (position, normal, color) before merging. */
+function prepPart(geo: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (g.attributes.uv) g.deleteAttribute('uv');
+  const count = g.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  const c = new THREE.Color(hex);
+  for (let i = 0; i < count; i++) {
+    colors[i * 3] = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const merged = mergeGeometries(parts, false);
+  for (const p of parts) p.dispose();
+  if (!merged) {
+    throw new Error('Failed to merge procedural diorama geometry parts');
+  }
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+function makeTransformedPart(
+  geo: THREE.BufferGeometry,
+  hex: number,
+  tx = 0,
+  ty = 0,
+  tz = 0,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+): THREE.BufferGeometry {
+  if (rx !== 0) geo.rotateX(rx);
+  if (ry !== 0) geo.rotateY(ry);
+  if (rz !== 0) geo.rotateZ(rz);
+  if (tx !== 0 || ty !== 0 || tz !== 0) geo.translate(tx, ty, tz);
+  return prepPart(geo, hex);
+}
+
+function prepPartVerticalAO(
+  geo: THREE.BufferGeometry,
+  bottomHex: number,
+  topHex: number,
+  minY: number,
+  maxY: number,
+): THREE.BufferGeometry {
+  const g = geo.index ? geo.toNonIndexed() : geo.clone();
+  if (!g.attributes.normal) g.computeVertexNormals();
+  if (g.attributes.uv) g.deleteAttribute('uv');
+  const pos = g.attributes.position;
+  const count = pos.count;
+  const colors = new Float32Array(count * 3);
+  const cBot = new THREE.Color(bottomHex);
+  const cTop = new THREE.Color(topHex);
+  const cOut = new THREE.Color();
+  const span = Math.max(1e-4, maxY - minY);
+  for (let i = 0; i < count; i++) {
+    const t = Math.max(0, Math.min(1, (pos.getY(i) - minY) / span));
+    cOut.copy(cBot).lerp(cTop, t);
+    colors[i * 3] = cOut.r;
+    colors[i * 3 + 1] = cOut.g;
+    colors[i * 3 + 2] = cOut.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  return g;
+}
+
+function makeTransformedAoPart(
+  geo: THREE.BufferGeometry,
+  bottomHex: number,
+  topHex: number,
+  minY: number,
+  maxY: number,
+  tx = 0,
+  ty = 0,
+  tz = 0,
+  rx = 0,
+  ry = 0,
+  rz = 0,
+): THREE.BufferGeometry {
+  if (rx !== 0) geo.rotateX(rx);
+  if (ry !== 0) geo.rotateY(ry);
+  if (rz !== 0) geo.rotateZ(rz);
+  if (tx !== 0 || ty !== 0 || tz !== 0) geo.translate(tx, ty, tz);
+  return prepPartVerticalAO(geo, bottomHex, topHex, minY, maxY);
+}
+
+/**
+ * 5-tier ambient-occluded subalpine spruce with snow-drift base skirt (~280 tris, zero alpha overdraw).
+ */
+export function buildLowPolyPineAsset(): {
+  geometry: THREE.BufferGeometry;
+  material: THREE.MeshStandardMaterial;
+} {
+  const parts: THREE.BufferGeometry[] = [];
+
+  // 1. Flared snow-drift collar + recessed tapered trunk
+  parts.push(
+    makeTransformedAoPart(new THREE.ConeGeometry(1.18, 0.50, 8), 0xd5e2f0, 0xf2f7fc, 0.0, 0.50, 0, 0.25, 0),
+  );
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.25, 1.85, 6), 0x3f2718, 0, 0.98, 0));
+
+  // 2. Five staggered 8-sided bough cones with baked vertical AO + rime snow caps
+  const tiers = [
+    { baseY: 1.25, radius: 1.88, height: 2.15, botHex: 0x0d261d, topHex: 0x22543d, snowY: 2.38, snowR: 1.26, snowH: 1.25 },
+    { baseY: 2.35, radius: 1.56, height: 1.98, botHex: 0x102e23, topHex: 0x275d44, snowY: 3.42, snowR: 1.04, snowH: 1.15 },
+    { baseY: 3.42, radius: 1.26, height: 1.82, botHex: 0x133629, topHex: 0x2d684c, snowY: 4.44, snowR: 0.86, snowH: 1.06 },
+    { baseY: 4.45, radius: 0.94, height: 1.66, botHex: 0x163d2e, topHex: 0x347455, snowY: 5.42, snowR: 0.68, snowH: 0.98 },
+    { baseY: 5.40, radius: 0.64, height: 1.50, botHex: 0x1a4735, topHex: 0x3c8160, snowY: 6.32, snowR: 0.50, snowH: 0.95 },
+  ];
+
+  for (let i = 0; i < tiers.length; i++) {
+    const t = tiers[i];
+    const rotY = i * 0.72;
+    const cone = new THREE.ConeGeometry(t.radius, t.height, 8);
+    parts.push(
+      makeTransformedAoPart(
+        cone,
+        t.botHex,
+        t.topHex,
+        t.baseY,
+        t.baseY + t.height,
+        0,
+        t.baseY + t.height * 0.5,
+        0,
+        0,
+        rotY,
+        0,
+      ),
+    );
+
+    const cap = new THREE.ConeGeometry(t.snowR, t.snowH, 8);
+    parts.push(
+      makeTransformedAoPart(
+        cap,
+        0xd9e6f4,
+        0xf6fafe,
+        t.snowY - t.snowH * 0.45,
+        t.snowY + t.snowH * 0.55,
+        0.04 * (i % 2 === 0 ? 1 : -1),
+        t.snowY + 0.08,
+        0.06,
+        0.03,
+        rotY,
+        0,
+      ),
+    );
+  }
+
+  return {
+    geometry: mergeParts(parts),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0.0 }),
+  };
+}
+
+/**
+ * Pale Hokkaido Shirakaba silver birch with snow-drift base mound, dark bark rings, forked limbs & frosted pillows.
+ */
+export function buildSnowBirchAsset(): {
+  geometry: THREE.BufferGeometry;
+  material: THREE.MeshStandardMaterial;
+} {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(
+    makeTransformedAoPart(new THREE.ConeGeometry(0.95, 0.42, 8), 0xd5e2f0, 0xf2f7fc, 0.0, 0.42, 0, 0.21, 0),
+  );
+  // White birch lower/upper trunk & subtle bark rings
+  parts.push(makeTransformedAoPart(new THREE.CylinderGeometry(0.11, 0.21, 3.6, 6), 0xcbd5e1, 0xe8eff7, 0.1, 3.7, 0, 1.8, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.175, 0.185, 0.16, 6), 0x1e293b, 0, 1.05, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.145, 0.155, 0.14, 6), 0x1e293b, 0, 2.15, 0));
+  // Forked upper white birch branches
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.095, 2.3, 5), 0xe2e8f0, 0.42, 4.1, 0.16, 0.12, 0, -0.38));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.095, 2.2, 5), 0xe2e8f0, -0.38, 4.0, -0.18, -0.14, 0, 0.34));
+  // Frosted winter canopy pillows (shaded mauve-slate undersides -> snow crown)
+  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.96, 0), 0x7c8ca1, 0xdbe6f2, 4.2, 6.1, 0.56, 5.15, 0.24));
+  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.86, 0), 0xdce7f4, 0xf8fbff, 4.6, 6.2, 0.54, 5.38, 0.24));
+  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.90, 0), 0x7c8ca1, 0xdbe6f2, 4.0, 5.9, -0.48, 4.95, -0.22));
+  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.80, 0), 0xe2ecf7, 0xf8fbff, 4.4, 5.9, -0.46, 5.16, -0.22));
+  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.76, 0), 0xcbd8e6, 0xf8fbff, 5.1, 6.6, 0.02, 5.86, 0.02));
+  return {
+    geometry: mergeParts(parts),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0.0 }),
+  };
+}
+
+/**
+ * Narrow high-altitude Subalpine Spire Fir (7 dense wind-sculpted needle whorls + rime crust).
+ */
+export function buildSubalpineFirAsset(): {
+  geometry: THREE.BufferGeometry;
+  material: THREE.MeshStandardMaterial;
+} {
+  const parts: THREE.BufferGeometry[] = [];
+  parts.push(
+    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.45, 7), 0xd4e1ef, 0xf2f7fc, 0.0, 0.45, 0, 0.22, 0),
+  );
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.20, 2.1, 6), 0x3b2416, 0, 1.05, 0));
+
+  for (let i = 0; i < 7; i++) {
+    const frac = i / 6;
+    const baseY = 1.45 + frac * 5.1;
+    const h = 1.55 - frac * 0.42;
+    const r = 1.18 - frac * 0.86;
+    const rotY = i * 0.91;
+    parts.push(
+      makeTransformedAoPart(
+        new THREE.ConeGeometry(r, h, 7),
+        0x0b221a,
+        0x1d4d3a,
+        baseY,
+        baseY + h,
+        0,
+        baseY + h * 0.5,
+        0,
+        0,
+        rotY,
+        0,
+      ),
+    );
+    parts.push(
+      makeTransformedAoPart(
+        new THREE.ConeGeometry(r * 0.72, h * 0.62, 7),
+        0xd9e7f5,
+        0xf8fbff,
+        baseY + h * 0.35,
+        baseY + h * 1.02,
+        0.03 * (i % 2 === 0 ? 1 : -1),
+        baseY + h * 0.7,
+        0.04,
+        0.02,
+        rotY,
+        0,
+      ),
+    );
+  }
+
+  return {
+    geometry: mergeParts(parts),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.0 }),
+  };
+}
+
+/**
+ * Faceted craggy granite outcrop cluster with wind-drifted snow mantle on upper faces.
+ */
+export function buildAlpineRockAsset(): {
+  geometry: THREE.BufferGeometry;
+  material: THREE.MeshStandardMaterial;
+} {
+  const parts: THREE.BufferGeometry[] = [];
+
+  const mainSlab = new THREE.DodecahedronGeometry(1.35, 0);
+  mainSlab.scale(1.25, 0.82, 0.95);
+  parts.push(makeTransformedPart(mainSlab, 0x3b4452, 0, 0.48, 0, 0.14, 0.35, -0.10));
+
+  const shoulder = new THREE.IcosahedronGeometry(0.92, 0);
+  shoulder.scale(1.1, 0.72, 0.88);
+  parts.push(makeTransformedPart(shoulder, 0x4b5563, 0.85, 0.32, 0.36, -0.18, 0.9, 0.22));
+
+  const buttress = new THREE.DodecahedronGeometry(0.84, 0);
+  buttress.scale(0.85, 1.05, 0.92);
+  parts.push(makeTransformedPart(buttress, 0x2c3440, -0.78, 0.42, -0.32, 0.22, -0.65, 0.16));
+
+  const snowCap = new THREE.DodecahedronGeometry(0.95, 0);
+  snowCap.scale(1.02, 0.28, 0.78);
+  parts.push(makeTransformedPart(snowCap, 0xeaf2fa, -0.05, 1.02, 0.04, 0.10, 0.35, -0.06));
+
+  return {
+    geometry: mergeParts(parts),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.04 }),
+  };
+}
+
+function buildSingleLambertMesh(geometry: THREE.BufferGeometry): THREE.Mesh[] {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  return [new THREE.Mesh(geometry, mat)];
+}
+
+/** Minimalist expressive alpine skier (+Z forward, y=0 at snow contact). */
+function buildSkierMeshes() {
+  // Torso (neutral light base so instanceColor jackets remain vivid & crisp)
+  const torsoParts = [
+    // Shell jacket core (hips around y=0.88, shoulders y=1.34)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.18, 0.36, 4, 8), 0xffffff, 0, 1.12, -0.02, 0.14, 0, 0),
+    // Broad shoulder cap
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.14, 0.22), 0xf8fafc, 0, 1.32, 0.02, 0.12, 0, 0),
+    // Compact avalanche pack shading slightly darker than jacket
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.30, 0.11), 0xb8c4d4, 0, 1.16, -0.17, 0.14, 0, 0),
+    // Left & Right upper/forearms held naturally ahead
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.30, 3, 6), 0xf1f5f9, 0.26, 1.12, 0.12, -0.62, 0, -0.12),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.30, 3, 6), 0xf1f5f9, -0.26, 1.12, 0.12, -0.62, 0, 0.12),
+    // Mittens
+    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, 0.30, 0.96, 0.28),
+    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, -0.30, 0.96, 0.28),
+  ];
+
+  // Pants & alpine boots (grounded around x = ±0.14)
+  const pantsParts = [
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, 0.14, 0.64, -0.02, -0.18, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, -0.14, 0.64, -0.02, -0.18, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.075, 0.30, 3, 6), 0x1e293b, 0.14, 0.34, 0.04, 0.16, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.075, 0.30, 3, 6), 0x1e293b, -0.14, 0.34, 0.04, 0.16, 0, 0),
+    // Molded ski boots
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 0.15, 0.28), 0x0f172a, 0.14, 0.11, 0.04),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 0.15, 0.28), 0x0f172a, -0.14, 0.11, 0.04),
+    makeTransformedPart(new THREE.BoxGeometry(0.115, 0.04, 0.08), 0x38bdf8, 0.14, 0.15, 0.10),
+    makeTransformedPart(new THREE.BoxGeometry(0.115, 0.04, 0.08), 0x38bdf8, -0.14, 0.15, 0.10),
+  ];
+
+  // Shared Helmet + Mirrored Amber Goggles (y=1.56, facing +Z)
+  const helmetParts = [
+    makeTransformedPart(new THREE.SphereGeometry(0.145, 10, 8), 0xf8fafc, 0, 1.56, 0.04),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.075, 0.09), 0xf59e0b, 0, 1.56, 0.14),
+    makeTransformedPart(new THREE.BoxGeometry(0.26, 0.055, 0.22), 0x1e293b, 0, 1.56, 0.02),
+  ];
+
+  // Poles pair swept cleanly back from hands
+  const poleParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, 0.33, 0.56, -0.05, -0.62, 0, 0.05),
+    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, -0.33, 0.56, -0.05, -0.62, 0, -0.05),
+    makeTransformedPart(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 6), 0x0f172a, 0.35, 0.21, -0.30, -0.62, 0, 0.05),
+    makeTransformedPart(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 6), 0x0f172a, -0.35, 0.21, -0.30, -0.62, 0, -0.05),
+  ];
+
+  // Single SkiBlade (centered X=0, stretched along +Z/-Z, cobalt tip flare at +Z)
+  const skiParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.105, 0.032, 1.54), 0x0f172a, 0, 0.022, 0.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.108, 0.028, 0.20), 0x38bdf8, 0, 0.062, 0.80, -0.38, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.095, 0.042, 0.24), 0x475569, 0, 0.045, -0.04),
+  ];
+
+  // Signature Ski Patrol crisp white chest & backpack medical cross emblem
+  const patrolCrossParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.062, 0.19, 0.028), 0xffffff, 0, 1.15, 0.186),
+    makeTransformedPart(new THREE.BoxGeometry(0.19, 0.062, 0.028), 0xffffff, 0, 1.15, 0.186),
+    makeTransformedPart(new THREE.BoxGeometry(0.072, 0.21, 0.028), 0xffffff, 0, 1.17, -0.226, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.21, 0.072, 0.028), 0xffffff, 0, 1.17, -0.226, 0.14, 0, 0),
+  ];
+
+  return {
+    skierTorso: buildSingleLambertMesh(mergeParts(torsoParts)),
+    skierPantsBoots: buildSingleLambertMesh(mergeParts(pantsParts)),
+    skierHelmetGoggles: buildSingleLambertMesh(mergeParts(helmetParts)),
+    skierPoles: buildSingleLambertMesh(mergeParts(poleParts)),
+    skiBlade: buildSingleLambertMesh(mergeParts(skiParts)),
+    patrolCross: buildSingleLambertMesh(mergeParts(patrolCrossParts)),
+  };
+}
+
+/**
+ * Expressive sideways snowboarder: +Z is board nose/downslope, -X is toeside chest facing direction.
+ * Zero poles; wider twin-tip deck + angled duck-stance boots + balanced front/rear arms.
+ */
+function buildBoarderMeshes() {
+  const torsoParts = [
+    // Relaxed freeride shell aligned side-on (torso oriented toward -X toeside)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.185, 0.36, 4, 8), 0xffffff, 0, 1.12, 0.0, 0, 0, -0.10),
+    // Broad shoulder yoke spanning along +Z (lead shoulder) to -Z (back shoulder)
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.14, 0.44), 0xf8fafc, -0.02, 1.32, 0.0),
+    // Lead arm reaching toward +Z nose; trailing arm toward -Z tail
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, -0.08, 1.18, 0.32, 0.72, 0, -0.12),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, 0.04, 1.15, -0.32, -0.72, 0, 0.12),
+    // Dark snow mittens out wide for balance
+    makeTransformedPart(new THREE.SphereGeometry(0.068, 6, 5), 0x94a3b8, -0.12, 1.04, 0.50),
+    makeTransformedPart(new THREE.SphereGeometry(0.068, 6, 5), 0x94a3b8, 0.08, 1.01, -0.50),
+  ];
+
+  const legsParts = [
+    // Wide sideways freeride stance over z = +0.26 (lead) and z = -0.26 (rear)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.086, 0.34, 3, 6), 0x1e293b, -0.02, 0.64, 0.19, 0.18, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.086, 0.34, 3, 6), 0x1e293b, 0.02, 0.64, -0.19, -0.18, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, -0.04, 0.34, 0.25, 0.06, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, 0.04, 0.34, -0.25, -0.06, 0, 0),
+    // Boots mounted orthogonally across board width (toes pointing toward -X)
+    makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, 0.27, 0, 0.22, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, -0.27, 0, -0.18, 0),
+  ];
+
+  // Unmistakable wide twin-tip snowboard with vibrant orange rail & dual highbacks
+  const deckParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.032, 1.32), 0x1e293b, 0, 0.024, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.29, 0.026, 0.22), 0xf97316, 0, 0.056, 0.71, -0.34, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.29, 0.026, 0.22), 0xf97316, 0, 0.056, -0.71, 0.34, 0, 0),
+    // Binding discs & heelside highbacks at +X edge
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, 0.27),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, -0.27),
+    makeTransformedPart(new THREE.BoxGeometry(0.035, 0.17, 0.14), 0x0f172a, 0.10, 0.12, 0.27),
+    makeTransformedPart(new THREE.BoxGeometry(0.035, 0.17, 0.14), 0x0f172a, 0.10, 0.12, -0.27),
+  ];
+
+  return {
+    boarderTorso: buildSingleLambertMesh(mergeParts(torsoParts)),
+    boarderLegsBoots: buildSingleLambertMesh(mergeParts(legsParts)),
+    snowboardDeck: buildSingleLambertMesh(mergeParts(deckParts)),
+  };
+}
+
+/** Crisp architectural lift terminal, pylons, 6-pack chairs, chalets, props & snowcat. */
+function buildStructures() {
+  // 1. Lift Station Terminal (bullwheel guide frame at y=3.45 + operator booth & drive housing)
+  const termGroup = new THREE.Group();
+  const termMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const termParts = [
+    makeTransformedPart(new THREE.BoxGeometry(STATION_DECK.width, 0.95, STATION_DECK.depth), 0x94a3b8, 0, 0.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, -3.2, 2.25, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, 3.2, 2.25, 0),
+    // Cantilevered lift-operator booth + blue smoked glass window band
+    makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x334155, 4.9, 1.85, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x38bdf8, 4.9, 2.25, 2.4),
+    // Entry/exit loading guide rails
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, -3.85, 1.25, 1.2),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, 3.85, 1.25, 1.2),
+    makeTransformedPart(new THREE.CylinderGeometry(1.1, 1.25, 1.2, 10), 0x334155, 0, 4.05, -2.6),
+    // Architectural overhang roof + snow cornice
+    makeTransformedPart(new THREE.BoxGeometry(9.4, 1.32, 12.2), 0x1e293b, 0, 4.55, 0),
+    makeTransformedPart(new THREE.BoxGeometry(9.7, 0.28, 12.5), 0xf8fafc, 0, 5.32, 0),
+  ];
+  const termMesh = new THREE.Mesh(mergeParts(termParts), termMat);
+  termMesh.castShadow = true;
+  termMesh.receiveShadow = true;
+  termGroup.add(termMesh);
+
+  // Separate spinning bullwheel + radial spokes child mesh animated live with lift haul speed
+  const bullwheelParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(2.85, 2.85, 0.35, 16), 0xf59e0b, 0, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(5.5, 0.22, 0.38), 0x475569, 0, 0.17, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.38, 0.22, 5.5), 0x475569, 0, 0.17, 0),
+  ];
+  const bullwheelMesh = new THREE.Mesh(mergeParts(bullwheelParts), termMat);
+  bullwheelMesh.name = 'LiftBullwheel';
+  bullwheelMesh.position.set(0, 3.45, 0);
+  bullwheelMesh.castShadow = true;
+  termGroup.add(bullwheelMesh);
+
+  // 2. Lift Tower Pylon (sheave beam right at y=12.75 matching getLiftCordHeightAtT)
+  const pylonParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.08, 1.25, 8), 0x94a3b8, 0, 0.62, 0),
+    // Bright orange impact tower pad around base
+    makeTransformedPart(new THREE.CylinderGeometry(0.64, 0.72, 2.1, 8), 0xf97316, 0, 1.95, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.56, 10.6, 8), 0x475569, 0, 7.4, 0),
+    // Maintenance service ladder on uphill face
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 11.4, 0.12), 0x94a3b8, 0, 6.8, 0.46),
+    // Cross-arm beam + diagonal steel knee braces
+    makeTransformedPart(new THREE.BoxGeometry(6.9, 0.46, 0.52), 0x334155, 0, 12.75, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, -1.65, 11.75, 0, 0, 0, -0.78),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, 1.65, 11.75, 0, 0, 0, 0.78),
+    // Yellow catwalk bar + 6-wheel sheave train rocker beams
+    makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, -2.9, 12.75, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, 2.9, 12.75, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, -0.85, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, 0.0, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, 0.85, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, -0.85, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, 0.0, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, 0.85, 0, 0, Math.PI * 0.5),
+  ];
+
+  // 3. Six-Pack Detachable Chair (y=0 = cable grip, y=-2.32 = bench seat matching ChairliftSystem)
+  const chairParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.058, 0.058, 2.32, 6), 0x334155, 0, -1.16, -0.20),
+    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.14, 0.54), 0x0f172a, 0, -2.32, 0.0),
+    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.48, 0.12), 0x1e293b, 0, -2.02, -0.24),
+    // Seat cushion dividers + lowered safety bar & dual vertical footrest hangers
+    makeTransformedPart(new THREE.BoxGeometry(3.16, 0.06, 0.44), 0x1e293b, 0, -2.23, 0.02),
+    makeTransformedPart(new THREE.BoxGeometry(3.22, 0.055, 0.055), 0x475569, 0, -1.78, 0.28),
+    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x64748b, -1.05, -2.31, 0.26),
+    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x64748b, 1.05, -2.31, 0.26),
+    makeTransformedPart(new THREE.BoxGeometry(3.15, 0.065, 0.09), 0x94a3b8, 0, -2.84, 0.25),
+    makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x334155, 0, -1.68, -0.10, -0.25, 0, 0),
+  ];
+
+  // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (y=0 grip -> y=-2.45 cabin floor)
+  const gondolaParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.45, 6), 0x334155, 0, -0.72, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.15, 0.24, 2.55), 0xf8fafc, 0, -1.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.18, 0.55, 2.58), 0xb91c1c, 0, -2.55, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.05, 0.14, 2.45), 0x1e293b, 0, -2.86, 0),
+  ];
+  const gondolaWinGeo = new THREE.BoxGeometry(1.94, 0.84, 2.38);
+  gondolaWinGeo.translate(0, -2.02, 0);
+  const gondolaWindowMat = new THREE.MeshLambertMaterial({
+    color: 0xbfe3ff,
+    emissive: 0xffc778,
+    emissiveIntensity: 0.28,
+  });
+  const gondolaCabin = [
+    ...buildSingleLambertMesh(mergeParts(gondolaParts)),
+    new THREE.Mesh(gondolaWinGeo, gondolaWindowMat),
+  ];
+
+  // 4. Multi-Gable Timber & Stone Alpine Day Lodge with Sun Deck, Railings & Chimney
+  const chalet = new THREE.Group();
+  const chaletWindowMats: THREE.MeshLambertMaterial[] = [];
+  const chaletStructParts = [
+    // Granite foundation + chimney stack
+    makeTransformedPart(new THREE.BoxGeometry(15.6, 1.55, 11.8), 0x64748b, 0, 0.78, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.5, 10.6, 1.5), 0x475569, -4.6, 5.3, -2.6),
+    makeTransformedPart(new THREE.BoxGeometry(1.72, 0.28, 1.72), 0xf8fafc, -4.6, 10.68, -2.6),
+    // Wrap-around timber sun deck + railing
+    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0x92400e, 0, 1.60, 6.8),
+    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.12, 0.14), 0x78350f, 0, 2.52, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -7.8, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -3.9, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 0.0, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 3.9, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 7.8, 2.08, 9.0),
+    // Main timber great-room + side dining wing
+    makeTransformedPart(new THREE.BoxGeometry(14.0, 4.4, 9.8), 0xb45309, 0, 3.75, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(6.8, 3.4, 6.4), 0x9a3412, 6.2, 3.25, 1.6),
+    // Steep main gable slate roof + thick frosted snow blanket + wing roof
+    makeTransformedPart(new THREE.ConeGeometry(11.6, 4.0, 4), 0x334155, 0, 7.85, -0.2, 0, Math.PI * 0.25, 0),
+    makeTransformedPart(new THREE.ConeGeometry(11.4, 3.8, 4), 0xf8fafc, 0, 8.12, -0.2, 0, Math.PI * 0.25, 0),
+    makeTransformedPart(new THREE.ConeGeometry(5.6, 2.5, 4), 0x334155, 6.2, 6.1, 1.6, 0, Math.PI * 0.25, 0),
+    makeTransformedPart(new THREE.ConeGeometry(5.45, 2.35, 4), 0xf8fafc, 6.2, 6.32, 1.6, 0, Math.PI * 0.25, 0),
+  ];
+  const chaletBody = new THREE.Mesh(mergeParts(chaletStructParts), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  chaletBody.castShadow = true;
+  chaletBody.receiveShadow = true;
+  chalet.add(chaletBody);
+
+  const windowMat = new THREE.MeshLambertMaterial({
+    color: 0xffd28a,
+    emissive: 0xffb347,
+    emissiveIntensity: 0.35,
+  });
+  chaletWindowMats.push(windowMat);
+  const winGeo = new THREE.BoxGeometry(10.6, 2.4, 10.05);
+  const winMesh = new THREE.Mesh(winGeo, windowMat);
+  winMesh.position.set(0, 3.55, -0.15);
+  chalet.add(winMesh);
+
+  // 5. RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
+  const rfidParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.4, 0.9), 0x334155, -0.45, 0.7, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.4, 0.9), 0x334155, 0.45, 0.7, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.04, 0.16, 0.35), 0xf59e0b, 0, 1.42, 0),
+  ];
+  // Hinged RFID wicket barrier paddle pivoted at local origin (x=0, z=0) extending -X across lane
+  const rfidArmParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.76, 0.14, 0.05), 0x38bdf8, -0.38, 0.88, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.16, 0.06), 0xfbbf24, -0.70, 0.88, 0),
+  ];
+  const markerShaftParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.065, 2.55, 6), 0xf1f5f9, 0, 1.28, 0),
+  ];
+  const markerBadgeParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.072, 0.072, 0.68, 6), 0xffffff, 0, 2.18, 0),
+    makeTransformedPart(new THREE.SphereGeometry(0.115, 6, 5), 0xffffff, 0, 2.58, 0),
+  ];
+  const pisteMarker = [
+    ...buildSingleLambertMesh(mergeParts(markerShaftParts)),
+    ...buildSingleLambertMesh(mergeParts(markerBadgeParts)),
+  ];
+  const netParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, -2.0, 0.8, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, 0.0, 0.8, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, 2.0, 0.8, 0),
+    makeTransformedPart(new THREE.BoxGeometry(4.1, 0.95, 0.08), 0xf97316, 0, 0.88, 0),
+  ];
+  const slowParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), 0x475569, -0.75, 1.1, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), 0x475569, 0.75, 1.1, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.75, 0.82, 0.10), 0xf59e0b, 0, 1.65, 0),
+  ];
+
+  // Articulated Tower Fan Snowmaking Gun
+  const snowGunParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.75, 0.35, 0.75), 0x475569, 0, 0.18, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 6), 0x334155, 0, 1.9, -0.35, 0.18, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 10), 0xf59e0b, 0, 3.72, 0.12, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.16, 10), 0xe2e8f0, 0, 3.92, 0.62, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.28, 0.28), 0x1e293b, 0, 3.55, -0.2),
+  ];
+
+  // Junction Timber Trail Signpost (3 colored directional trail arrow blades)
+  const signpostParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.4, 6), 0x78350f, 0, 1.7, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.32, 0.32, 6), 0xf8fafc, 0, 3.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.45, 0.28, 0.10), 0x22c55e, 0.55, 2.85, 0, 0, 0.22, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.55, 0.28, 0.10), 0x38bdf8, -0.52, 2.42, 0, 0, -0.18, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.38, 0.28, 0.10), 0x1e293b, 0.45, 1.98, 0, 0, -0.30, 0),
+  ];
+
+  // Base Plaza A-Frame Timber Ski Rack loaded with parked skis & boards
+  const rackParts = [
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.45, 5), 0x78350f, -1.35, 0.72, 0, 0, 0, 0.15),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.45, 5), 0x78350f, 1.35, 0.72, 0, 0, 0, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(2.9, 0.10, 0.12), 0x92400e, 0, 1.25, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.95, 0.78, 0.10, 0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.78, 0.78, 0.10, 0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 1.62, 0.05), 0x38bdf8, -0.25, 0.81, -0.10, -0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 1.62, 0.05), 0x38bdf8, -0.08, 0.81, -0.10, -0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 1.42, 0.05), 0xf97316, 0.55, 0.71, 0.10, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 1.58, 0.05), 0x22c55e, 1.02, 0.79, -0.10, -0.11, 0, 0),
+  ];
+
+  // 6. Crimson Snowcat Groomer (facing +Z with wide front plow & rear AlpinFlex tiller bar)
+  const snowcat = new THREE.Group();
+  const catParts = [
+    makeTransformedPart(new THREE.BoxGeometry(3.1, 0.95, 5.2), 0x111827, 0, 0.50, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.3, 1.45, 2.6), 0xdc2626, 0, 1.55, 0.55),
+    makeTransformedPart(new THREE.BoxGeometry(2.15, 0.78, 1.2), 0x38bdf8, 0, 1.78, 1.32),
+    makeTransformedPart(new THREE.BoxGeometry(2.2, 0.65, 2.0), 0x991b1b, 0, 1.28, -1.55),
+    makeTransformedPart(new THREE.BoxGeometry(4.6, 0.75, 0.35), 0x475569, 0, 0.52, 3.15),
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.38, 0.95), 0xf8fafc, 0, 0.28, -3.15),
+    makeTransformedPart(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), 0xf59e0b, 0, 2.40, 0.95),
+  ];
+  const catMesh = new THREE.Mesh(mergeParts(catParts), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  catMesh.castShadow = true;
+  catMesh.receiveShadow = true;
+  snowcat.add(catMesh);
+
+  // Flashing amber roof strobe beacon for live watchable grooming passes
+  const snowcatBeaconMat = new THREE.MeshLambertMaterial({
+    color: 0xfbbf24,
+    emissive: 0xff9f0a,
+    emissiveIntensity: 0.4,
+  });
+  const beaconMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.30, 8), snowcatBeaconMat);
+  beaconMesh.position.set(0, 2.48, 0.95);
+  snowcat.add(beaconMesh);
+
+  return {
+    liftTerminal: termGroup,
+    liftPylon: buildSingleLambertMesh(mergeParts(pylonParts)),
+    chair6Pack: buildSingleLambertMesh(mergeParts(chairParts)),
+    gondolaCabin,
+    gondolaWindowMat,
+    chalet,
+    chaletWindowMats,
+    rfidGate: buildSingleLambertMesh(mergeParts(rfidParts)),
+    rfidArm: buildSingleLambertMesh(mergeParts(rfidArmParts)),
+    pisteMarker,
+    safetyNet: buildSingleLambertMesh(mergeParts(netParts)),
+    slowSign: buildSingleLambertMesh(mergeParts(slowParts)),
+    snowGun: buildSingleLambertMesh(mergeParts(snowGunParts)),
+    trailSignpost: buildSingleLambertMesh(mergeParts(signpostParts)),
+    skiRack: buildSingleLambertMesh(mergeParts(rackParts)),
+    snowcat,
+    snowcatBeaconMat,
+  };
+}
+
+/** Builds all lightweight procedural diorama assets cleanly with zero external .glb fetches. */
+export function buildProceduralDioramaKit(): ProceduralDioramaKit {
+  const pine = buildLowPolyPineAsset();
+  const birch = buildSnowBirchAsset();
+  const fir = buildSubalpineFirAsset();
+  const rock = buildAlpineRockAsset();
+  const skier = buildSkierMeshes();
+  const boarder = buildBoarderMeshes();
+  const structures = buildStructures();
+
+  return {
+    pineMeshGeo: pine.geometry,
+    pineMeshMat: pine.material,
+    birchMeshGeo: birch.geometry,
+    birchMeshMat: birch.material,
+    firMeshGeo: fir.geometry,
+    firMeshMat: fir.material,
+    rockMeshGeo: rock.geometry,
+    rockMeshMat: rock.material,
+    ...skier,
+    ...boarder,
+    ...structures,
+  };
+}

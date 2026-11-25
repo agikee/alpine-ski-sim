@@ -1,0 +1,598 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { getBaseElevation } from '../sim/BowlTerrain.ts';
+import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
+import type { InterpolatedAgentPose, SkierSimulation } from '../sim/SkierSimulation.ts';
+import type { CameraMode, SkierAgent } from '../sim/types.ts';
+
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+export class AlpineCameraRig {
+  public readonly controls: OrbitControls;
+  private mode: CameraMode = 'drone';
+  private followPos = new THREE.Vector3(-45, 95, 110);
+  private followLook = new THREE.Vector3(0, 58, 10);
+  private liftPovChairIdx = 4;
+  private tweenActive = false;
+  private readonly tweenCamGoal = new THREE.Vector3();
+  private readonly tweenTargetGoal = new THREE.Vector3();
+  private readonly pressedKeys = new Set<string>();
+  private readonly onKeyDownBound: (e: KeyboardEvent) => void;
+  private readonly onKeyUpBound: (e: KeyboardEvent) => void;
+  private readonly onWindowBlurBound: () => void;
+  private readonly poseScratch: InterpolatedAgentPose = {
+    x: 0,
+    y: 0,
+    z: 0,
+    yaw: 0,
+    carveLean: 0,
+    headYaw: 0,
+    boardSlideAngle: 0,
+  };
+  private readonly povWorldUp = new THREE.Vector3(0, 1, 0);
+  private readonly povUpVec = new THREE.Vector3(0, 1, 0);
+  private readonly povNormVec = new THREE.Vector3(0, 1, 0);
+  private readonly povFwdVec = new THREE.Vector3(0, 0, 1);
+  private readonly povRightVec = new THREE.Vector3(1, 0, 0);
+  private readonly povTargetPos = new THREE.Vector3();
+  private readonly povLookGoal = new THREE.Vector3();
+  private readonly povNScratch = { x: 0, y: 1, z: 0 };
+  private lastPovAgentId = -1;
+  private lastPovRumbleAmp = 0;
+
+  constructor(
+    public readonly camera: THREE.PerspectiveCamera,
+    domElement: HTMLElement,
+  ) {
+    this.controls = new OrbitControls(camera, domElement);
+    this.controls.enableDamping = true;
+    this.controls.dampingFactor = 0.065;
+    this.controls.screenSpacePanning = false;
+    this.controls.panSpeed = 1.15;
+    this.controls.maxPolarAngle = Math.PI * 0.485;
+    this.controls.minDistance = 16;
+    this.controls.maxDistance = 490;
+    this.controls.addEventListener('start', () => {
+      this.tweenActive = false;
+    });
+
+    const isNavKey = (code: string): boolean =>
+      code === 'KeyW' ||
+      code === 'KeyA' ||
+      code === 'KeyS' ||
+      code === 'KeyD' ||
+      code === 'KeyQ' ||
+      code === 'KeyE' ||
+      code === 'ArrowUp' ||
+      code === 'ArrowDown' ||
+      code === 'ArrowLeft' ||
+      code === 'ArrowRight';
+
+    this.onKeyDownBound = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const tgt = e.target as Element | null;
+      if (tgt && tgt.closest('input, textarea, select, button, a')) return;
+      if (isNavKey(e.code)) {
+        if (e.code.startsWith('Arrow')) e.preventDefault();
+        this.pressedKeys.add(e.code);
+      }
+    };
+    this.onKeyUpBound = (e: KeyboardEvent) => {
+      if (isNavKey(e.code)) this.pressedKeys.delete(e.code);
+    };
+    this.onWindowBlurBound = () => {
+      this.pressedKeys.clear();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this.onKeyDownBound);
+      window.addEventListener('keyup', this.onKeyUpBound);
+      window.addEventListener('blur', this.onWindowBlurBound);
+    }
+
+    this.resetDroneView();
+  }
+
+  public dispose(): void {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this.onKeyDownBound);
+      window.removeEventListener('keyup', this.onKeyUpBound);
+      window.removeEventListener('blur', this.onWindowBlurBound);
+    }
+    this.controls.dispose();
+  }
+
+  public getMode(): CameraMode {
+    return this.mode;
+  }
+
+  public setMode(mode: CameraMode, sim?: SkierSimulation): void {
+    this.tweenActive = false;
+    this.mode = mode;
+    this.controls.enabled = mode === 'drone' || mode === 'crest_cctv';
+    if (mode !== 'ski_pov') {
+      this.camera.up.set(0, 1, 0);
+      this.lastPovAgentId = -1;
+    }
+
+    if (mode === 'drone') {
+      this.resetDroneView(sim);
+    } else if (mode === 'crest_cctv') {
+      const sp = sim?.sectorTerrain?.steepPitchFocus;
+      const tx = sp ? sp.x : -2;
+      const tz = sp ? sp.z : -12;
+      const cx = tx + 56;
+      const cz = tz + 76;
+      const cy = (sim ? sim.getElevationAt(cx, cz) : getBaseElevation(52, 62)) + 48;
+      this.camera.position.set(cx, cy, cz);
+      this.controls.target.set(tx, (sim ? sim.getElevationAt(tx, tz) : getBaseElevation(-2, -12)) + 2, tz);
+      this.controls.update();
+    } else if (mode === 'follow' && sim) {
+      const target = this.resolveFollowSkier(sim);
+      if (target) {
+        this.followPos.set(target.x - Math.sin(target.yaw) * 8, target.y + 3.4, target.z - Math.cos(target.yaw) * 8);
+        this.followLook.set(target.x + Math.sin(target.yaw) * 10, target.y + 0.8, target.z + Math.cos(target.yaw) * 10);
+      }
+    } else if (mode === 'ski_pov' && sim) {
+      const target = this.resolveFollowSkier(sim);
+      if (target) {
+        this.lastPovAgentId = target.id;
+        this.computePovGoals(sim, target, 1);
+        this.followPos.copy(this.povTargetPos);
+        this.followLook.copy(this.povLookGoal);
+        this.camera.up.copy(this.povUpVec);
+        this.camera.position.copy(this.followPos);
+        this.camera.lookAt(this.followLook);
+      }
+    } else if (mode === 'lift_pov' && sim) {
+      const ascending = sim.lift.chairs.find((c) => c.ascending && c.s > 0.06 && c.s < 0.36);
+      if (ascending) this.liftPovChairIdx = ascending.index;
+    }
+  }
+
+  public getActiveFollowAgentId(sim: SkierSimulation): number {
+    return this.resolveFollowSkier(sim)?.id ?? -1;
+  }
+
+  public getLastPovRumbleForTest(): number {
+    return this.lastPovRumbleAmp;
+  }
+
+  private computePovGoals(
+    sim: SkierSimulation,
+    target: SkierAgent,
+    interpAlpha: number,
+  ): void {
+    const agentIdx =
+      target.id >= 0 && sim.agents[target.id] === target ? target.id : sim.agents.indexOf(target);
+    const pose =
+      agentIdx >= 0 ? sim.getInterpolatedAgentPoseInto(agentIdx, interpAlpha, this.poseScratch) : target;
+    const n = sim.getNormalAtInto(pose.x, pose.z, this.povNScratch);
+    this.povNormVec.set(n.x, n.y, n.z).normalize();
+
+    const aimYaw = pose.yaw + pose.headYaw * 0.35;
+    const hx = Math.sin(aimYaw);
+    const hz = Math.cos(aimYaw);
+    const dotHN = hx * this.povNormVec.x + hz * this.povNormVec.z;
+    this.povFwdVec
+      .set(hx - this.povNormVec.x * dotHN, -this.povNormVec.y * dotHN, hz - this.povNormVec.z * dotHN)
+      .normalize();
+    this.povRightVec.crossVectors(this.povFwdVec, this.povNormVec).normalize();
+
+    // Tactile helmet-cam micro-rumble over mogul troughs and glare-ice chatter (weightless 0 while airborne)
+    let rumbleVert = 0;
+    let rumbleLat = 0;
+    let rumbleRoll = 0;
+    this.lastPovRumbleAmp = 0;
+    if (!target.airborne && target.speed > 3.0 && (target.state === 'skiing' || target.state === 'hockey_stop')) {
+      const speedNorm = clamp((target.speed - 3.0) / 14.0, 0, 1);
+      const mogulAbs = Math.abs(sim.snowField.sampleMogulHeightFast(pose.x, pose.z));
+      const mogulIntensity = clamp((mogulAbs - 0.04) / 0.24, 0, 1) * speedNorm;
+      const iceVal = target.snowIce ?? 0;
+      const edgeLoad = clamp(Math.abs(pose.carveLean) * 1.1 + (target.slipIntensity ?? 0) * 0.75, 0.2, 1.35);
+      const iceIntensity = clamp((iceVal - 0.22) / 0.58, 0, 1) * edgeLoad * speedNorm;
+      const t = sim.simTime;
+      const mogulJolt = (Math.sin(t * 17.5 + target.id) * 0.65 + Math.sin(t * 27.3) * 0.35) * mogulIntensity * 0.068;
+      const iceChatter = Math.sin(t * 34.0 + target.id * 2.1) * iceIntensity * 0.036;
+      rumbleVert = mogulJolt + Math.abs(iceChatter) * 0.35;
+      rumbleLat = iceChatter + Math.cos(t * 14.2) * mogulIntensity * 0.028;
+      rumbleRoll = iceChatter * 0.55 + Math.sin(t * 19.0) * mogulIntensity * 0.025;
+      this.lastPovRumbleAmp = mogulIntensity * 0.068 + iceIntensity * 0.036;
+    }
+
+    const eyeH =
+      (target.archetype === 'snake_kid' ? 1.18 : 1.54) *
+      (target.archetype === 'tucker' ? 0.78 : target.archetype === 'mogulist' ? 0.90 : 0.95);
+    this.povTargetPos.set(
+      pose.x + this.povNormVec.x * (eyeH + rumbleVert) + this.povFwdVec.x * 0.22 + this.povRightVec.x * rumbleLat,
+      pose.y + this.povNormVec.y * (eyeH + rumbleVert) + this.povFwdVec.y * 0.22 + this.povRightVec.y * rumbleLat,
+      pose.z + this.povNormVec.z * (eyeH + rumbleVert) + this.povFwdVec.z * 0.22 + this.povRightVec.z * rumbleLat,
+    );
+    const lookDist = 18.0;
+    this.povLookGoal.set(
+      this.povTargetPos.x + this.povFwdVec.x * lookDist - this.povNormVec.x * (2.1 - rumbleVert * 2.4),
+      this.povTargetPos.y + this.povFwdVec.y * lookDist - this.povNormVec.y * (2.1 - rumbleVert * 2.4),
+      this.povTargetPos.z + this.povFwdVec.z * lookDist - this.povNormVec.z * (2.1 - rumbleVert * 2.4),
+    );
+
+    const bank = clamp(pose.carveLean * 0.24 + rumbleRoll, -0.25, 0.25);
+    this.povUpVec
+      .copy(this.povNormVec)
+      .multiplyScalar(0.65)
+      .addScaledVector(this.povWorldUp, 0.35)
+      .addScaledVector(this.povRightVec, -bank)
+      .normalize();
+  }
+
+  private computeOverviewPose(sim?: SkierSimulation): { camX: number; camY: number; camZ: number; targetY: number } {
+    const sector = sim?.sectorTerrain;
+    const targetY = sector ? sector.localBaseY + (sector.localSummitY - sector.localBaseY) * 0.36 : 54;
+    const camY = targetY + 68;
+    const camX = sector && sector.spec.lift.baseX < -20 ? 86 : -86;
+    return { camX, camY, camZ: 232, targetY };
+  }
+
+  public resetDroneView(sim?: SkierSimulation): void {
+    this.tweenActive = false;
+    const pose = this.computeOverviewPose(sim);
+    this.camera.position.set(pose.camX, pose.camY, pose.camZ);
+    this.controls.target.set(8, pose.targetY, -8);
+    this.controls.update();
+  }
+
+  /** Smoothly ease back to the panoramic sector overview without snapping. */
+  public smoothResetDroneView(sim?: SkierSimulation): void {
+    this.mode = 'drone';
+    this.controls.enabled = true;
+    const pose = this.computeOverviewPose(sim);
+    this.tweenCamGoal.set(pose.camX, pose.camY, pose.camZ);
+    this.tweenTargetGoal.set(8, pose.targetY, -8);
+    this.tweenActive = true;
+  }
+
+  /** Frame a chosen sector trail from its downhill/inward flank, interruptible by pointer orbit. */
+  public focusOnTrail(sector: ResortSectorTerrain, trailIdx: number, immediate = false): void {
+    if (trailIdx < 0 || trailIdx >= sector.compiledTrails.length) return;
+    this.mode = 'drone';
+    this.controls.enabled = true;
+
+    const ct = sector.compiledTrails[trailIdx];
+    const pSpan = Math.max(0.12, ct.coreEndP - ct.coreStartP);
+    const top = sector.samplePointAtProgress(trailIdx, ct.coreStartP + pSpan * 0.14);
+    const mid = sector.samplePointAtProgress(trailIdx, ct.coreStartP + pSpan * 0.48);
+    const bot = sector.samplePointAtProgress(trailIdx, ct.coreStartP + pSpan * 0.84);
+    const midY = sector.getElevation(mid.x, mid.z);
+
+    let dx = bot.x - top.x;
+    let dz = bot.z - top.z;
+    const len = Math.hypot(dx, dz);
+    if (len > 1e-3) {
+      dx /= len;
+      dz /= len;
+    } else {
+      dx = 0;
+      dz = 1;
+    }
+
+    const sideSign = mid.x >= 0 ? -1 : 1;
+    const perpX = -dz * sideSign;
+    const perpZ = dx * sideSign;
+
+    const camX = clamp(mid.x + dx * 118 + perpX * 44, -192, 192);
+    const camZ = clamp(mid.z + dz * 118 + perpZ * 44, -220, 290);
+    const camY = Math.max(midY + 58, sector.getElevation(camX, camZ) + 36);
+
+    this.tweenCamGoal.set(camX, camY, camZ);
+    this.tweenTargetGoal.set(mid.x, midY + 3, mid.z);
+
+    if (immediate) {
+      this.tweenActive = false;
+      this.camera.position.copy(this.tweenCamGoal);
+      this.controls.target.copy(this.tweenTargetGoal);
+      this.controls.update();
+    } else {
+      this.tweenActive = true;
+    }
+  }
+
+  /** Smoothly fly or scrub the 3D overview camera to any world (x, z) point on the mountain. */
+  public flyToWorldPoint(
+    sim: SkierSimulation,
+    worldX: number,
+    worldZ: number,
+    distance?: number,
+    immediate = false,
+  ): void {
+    this.mode = 'drone';
+    this.controls.enabled = true;
+    const sb = sim.sectorTerrain
+      ? sim.sectorTerrain.snowBounds
+      : { minX: -170, maxX: 170, minZ: -280, maxZ: 270 };
+    const tx = clamp(worldX, sb.minX + 4, sb.maxX - 4);
+    const tz = clamp(worldZ, sb.minZ + 4, sb.maxZ - 4);
+    const groundY = sim.getElevationAt(tx, tz);
+
+    const curDx = this.camera.position.x - this.controls.target.x;
+    const curDz = this.camera.position.z - this.controls.target.z;
+    const curHoriz = Math.hypot(curDx, curDz);
+    const dist = clamp(distance ?? (curHoriz > 12 ? curHoriz : 115), 62, 165);
+    const dirX = curHoriz > 8 ? curDx / curHoriz : -0.4;
+    const dirZ = curHoriz > 8 ? curDz / curHoriz : 0.916;
+
+    const wb = sim.sectorTerrain
+      ? sim.sectorTerrain.worldBounds
+      : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
+    const camX = clamp(tx + dirX * dist, wb.minX + 6, wb.maxX - 6);
+    const camZ = clamp(tz + dirZ * dist, wb.minZ + 6, wb.maxZ - 6);
+    const camY = Math.max(groundY + dist * 0.52, sim.getElevationAt(camX, camZ) + 28);
+
+    this.tweenCamGoal.set(camX, camY, camZ);
+    this.tweenTargetGoal.set(tx, groundY + 3, tz);
+
+    if (immediate) {
+      this.tweenActive = false;
+      this.camera.position.copy(this.tweenCamGoal);
+      this.controls.target.copy(this.tweenTargetGoal);
+      this.controls.update();
+    } else {
+      this.tweenActive = true;
+    }
+  }
+
+  /** Jump cleanly to the modeled sector's Summit, Mid Steep/Focus, or Base Plaza zone. */
+  public flyToZone(sim: SkierSimulation, zone: 'summit' | 'mid' | 'base'): void {
+    const zMatch = sim.conditions.snapshot.zones.find((z) => z.id === zone);
+    const sector = sim.sectorTerrain;
+    let zx = zMatch?.worldX ?? 0;
+    let zz = zMatch?.worldZ ?? 0;
+    if (!zMatch) {
+      if (zone === 'summit') {
+        zx = sim.lift.summitX;
+        zz = sim.lift.summitZ;
+      } else if (zone === 'base') {
+        zx = sim.lift.baseX;
+        zz = sim.lift.baseZ;
+      } else if (sector) {
+        zx = sector.steepPitchFocus.x;
+        zz = sector.steepPitchFocus.z;
+      }
+    }
+    this.flyToWorldPoint(sim, zx, zz, zone === 'mid' ? 92 : 112);
+  }
+
+  /** Identify where the active camera is looking in world (x, z) and its nearest sector trail. */
+  public getLookFocusXZ(sim: SkierSimulation): { x: number; z: number; camX: number; camZ: number; trailIdx: number } {
+    const sector = sim.sectorTerrain;
+    const camX = this.camera.position.x;
+    const camZ = this.camera.position.z;
+    if (!sector) {
+      return { x: this.controls.target.x, z: this.controls.target.z, camX, camZ, trailIdx: -1 };
+    }
+    if (this.mode === 'follow' || this.mode === 'ski_pov') {
+      const target = this.resolveFollowSkier(sim);
+      if (target) {
+        const trailIdx =
+          target.assignedTrailIdx !== undefined
+            ? target.assignedTrailIdx
+            : sector.findNearestTrail(target.x, target.z, 65);
+        return { x: target.x, z: target.z, camX, camZ, trailIdx };
+      }
+    }
+    if (this.mode === 'lift_pov') {
+      const chair = sim.lift.chairs[this.liftPovChairIdx] ?? sim.lift.chairs[0];
+      if (chair) {
+        return {
+          x: chair.x,
+          z: chair.z,
+          camX,
+          camZ,
+          trailIdx: sector.findNearestTrail(chair.x, chair.z, 85),
+        };
+      }
+    }
+    const tx = this.controls.target.x;
+    const tz = this.controls.target.z;
+    return {
+      x: tx,
+      z: tz,
+      camX,
+      camZ,
+      trailIdx: sector.findNearestTrail(tx, tz, 85),
+    };
+  }
+
+  public cycleFollowSkier(sim: SkierSimulation): SkierAgent | null {
+    const clearPiste = sim.agents.filter((a) => {
+      if (a.state !== 'skiing' && a.state !== 'hockey_stop') return false;
+      const tr = sim.getTrailInfoAt(a.x, a.z);
+      return (tr.outsidePisteDist ?? 0) < -5.0 && a.z > -180 && a.z < 205;
+    });
+    const pool = clearPiste.length > 0 ? clearPiste : sim.agents.filter((a) => a.state === 'skiing');
+    if (pool.length === 0) return null;
+    const curIdx = pool.findIndex((a) => a.id === sim.selectedSkierId);
+    const next = pool[(curIdx + 1) % pool.length];
+    sim.selectedSkierId = next.id;
+    return next;
+  }
+
+  private resolveFollowSkier(sim: SkierSimulation): SkierAgent | null {
+    if (sim.isPlayerRiding()) {
+      return sim.agents[sim.playerAgentId];
+    }
+    if (sim.selectedSkierId >= 0 && sim.selectedSkierId < sim.agents.length) {
+      const candidate = sim.agents[sim.selectedSkierId];
+      if (candidate && candidate.state !== 'queued' && candidate.state !== 'riding_lift') {
+        return candidate;
+      }
+    }
+    const fallback =
+      sim.agents.find((a) => {
+        if (a.state !== 'skiing' || a.z < -160 || a.z > 190) return false;
+        return (sim.getTrailInfoAt(a.x, a.z).outsidePisteDist ?? 0) < -6.0;
+      }) ??
+      sim.agents.find((a) => a.state === 'skiing') ??
+      sim.agents[0] ??
+      null;
+    if (fallback) sim.selectedSkierId = fallback.id;
+    return fallback;
+  }
+
+  public update(sim: SkierSimulation, dt: number, interpAlpha = 1): void {
+    const smooth = 1 - Math.exp(-dt * 5.2);
+
+    if (this.mode === 'drone' || this.mode === 'crest_cctv') {
+      if (this.pressedKeys.size > 0 && !sim.isPlayerRiding()) {
+        this.tweenActive = false;
+        let moveFwd = 0;
+        let moveRight = 0;
+        let zoomDelta = 0;
+        if (this.pressedKeys.has('KeyW') || this.pressedKeys.has('ArrowUp')) moveFwd += 1;
+        if (this.pressedKeys.has('KeyS') || this.pressedKeys.has('ArrowDown')) moveFwd -= 1;
+        if (this.pressedKeys.has('KeyD') || this.pressedKeys.has('ArrowRight')) moveRight += 1;
+        if (this.pressedKeys.has('KeyA') || this.pressedKeys.has('ArrowLeft')) moveRight -= 1;
+        if (this.pressedKeys.has('KeyQ')) zoomDelta += 1;
+        if (this.pressedKeys.has('KeyE')) zoomDelta -= 1;
+
+        const offset = this.camera.position.clone().sub(this.controls.target);
+        const camDist = offset.length();
+        const panSpd = clamp(camDist * 0.85, 38, 195) * dt;
+        const hLen = Math.hypot(offset.x, offset.z) || 1;
+        const fwdX = -offset.x / hLen;
+        const fwdZ = -offset.z / hLen;
+        const rightX = -fwdZ;
+        const rightZ = fwdX;
+
+        if (moveFwd !== 0 || moveRight !== 0) {
+          const mvLen = Math.hypot(moveFwd, moveRight) || 1;
+          const stepX = ((fwdX * moveFwd + rightX * moveRight) / mvLen) * panSpd;
+          const stepZ = ((fwdZ * moveFwd + rightZ * moveRight) / mvLen) * panSpd;
+          const wb = sim.sectorTerrain
+            ? sim.sectorTerrain.worldBounds
+            : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
+          const prevTargetY = sim.getElevationAt(this.controls.target.x, this.controls.target.z);
+          this.controls.target.x = clamp(this.controls.target.x + stepX, wb.minX + 12, wb.maxX - 12);
+          this.controls.target.z = clamp(this.controls.target.z + stepZ, wb.minZ + 12, wb.maxZ - 12);
+          const nextTargetY = sim.getElevationAt(this.controls.target.x, this.controls.target.z);
+          const dElev = nextTargetY - prevTargetY;
+          this.controls.target.y += dElev * 0.65;
+          this.camera.position.x = clamp(this.camera.position.x + stepX, wb.minX - 40, wb.maxX + 40);
+          this.camera.position.z = clamp(this.camera.position.z + stepZ, wb.minZ - 40, wb.maxZ + 40);
+          this.camera.position.y += dElev * 0.65;
+        }
+        if (zoomDelta !== 0 && camDist > 1) {
+          const curOffset = this.camera.position.clone().sub(this.controls.target);
+          const nextDist = clamp(camDist * (1 + zoomDelta * dt * 1.15), this.controls.minDistance, this.controls.maxDistance);
+          curOffset.setLength(nextDist);
+          this.camera.position.copy(this.controls.target).add(curOffset);
+        }
+      } else if (this.tweenActive) {
+        const alpha = 1 - Math.exp(-dt * 6.8);
+        this.camera.position.lerp(this.tweenCamGoal, alpha);
+        this.controls.target.lerp(this.tweenTargetGoal, alpha);
+        if (
+          this.camera.position.distanceToSquared(this.tweenCamGoal) < 0.12 &&
+          this.controls.target.distanceToSquared(this.tweenTargetGoal) < 0.12
+        ) {
+          this.tweenActive = false;
+        }
+      }
+      this.controls.update();
+      // Keep camera comfortably above snow surface
+      const groundY = sim.getElevationAt(this.camera.position.x, this.camera.position.z);
+      if (this.camera.position.y < groundY + 4.0) {
+        this.camera.position.y = groundY + 4.0;
+      }
+      return;
+    }
+
+    if (this.mode === 'lift_pov') {
+      let chair = sim.lift.chairs[this.liftPovChairIdx];
+      if (!chair || !chair.ascending || chair.s > 0.40 || chair.s < 0.05) {
+        const nextAsc =
+          sim.lift.chairs.find((c) => c.ascending && c.s >= 0.07 && c.s <= 0.25) ?? sim.lift.chairs[0];
+        this.liftPovChairIdx = nextAsc.index;
+        chair = nextAsc;
+      }
+      // Rigid GoPro-style mount at open front-left passenger edge forward of seat/bar (zero lag & zero chair occlusion)
+      const fx = Math.sin(chair.yaw);
+      const fz = Math.cos(chair.yaw);
+      const lx = Math.cos(chair.yaw);  // Left (-X toward center bowl)
+      const lz = -Math.sin(chair.yaw);
+      this.camera.position.set(
+        chair.x + lx * 2.1 + fx * 1.15,
+        chair.y - 1.92,
+        chair.z + lz * 2.1 + fz * 1.15,
+      );
+
+      // Look uphill & diagonally across center bowl aligned to chair yaw/pitch bearing
+      this.camera.lookAt(
+        chair.x + fx * 68 + lx * 18,
+        chair.y + Math.sin(chair.pitch) * 52 - 3.5,
+        chair.z + fz * 68 + lz * 18,
+      );
+      return;
+    }
+
+    if (this.mode === 'follow') {
+      const target = this.resolveFollowSkier(sim);
+      if (!target) return;
+      const agentIdx =
+        target.id >= 0 && sim.agents[target.id] === target ? target.id : sim.agents.indexOf(target);
+      const pose =
+        agentIdx >= 0
+          ? sim.getInterpolatedAgentPoseInto(agentIdx, interpAlpha, this.poseScratch)
+          : target;
+
+      const fx = Math.sin(pose.yaw);
+      const fz = Math.cos(pose.yaw);
+      const camBack = 8.2 * (sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0);
+      let desiredCamX = pose.x - fx * camBack;
+      const desiredCamZ = pose.z - fz * camBack;
+      // Keep Follow Cam safely out of treeline & central island trunks!
+      const camTrail = sim.getTrailInfoAt(desiredCamX, desiredCamZ);
+      let treeLiftY = 0;
+      if ((camTrail.outsidePisteDist ?? 0) > -3.5) {
+        const pull = Math.min(1, ((camTrail.outsidePisteDist ?? 0) + 3.5) / 10.0);
+        desiredCamX += (camTrail.nearestCenterX - desiredCamX) * pull * 0.72;
+        treeLiftY = pull * 2.4;
+      }
+      const groundAtCam = sim.getElevationAt(desiredCamX, desiredCamZ);
+      const desiredCamY = Math.max(pose.y + 3.5 + treeLiftY, groundAtCam + 2.5);
+
+      this.followPos.x += (desiredCamX - this.followPos.x) * smooth;
+      this.followPos.y += (desiredCamY - this.followPos.y) * smooth;
+      this.followPos.z += (desiredCamZ - this.followPos.z) * smooth;
+      const postGroundY = sim.getElevationAt(this.followPos.x, this.followPos.z);
+      if (this.followPos.y < postGroundY + 2.2) {
+        this.followPos.y = postGroundY + 2.2;
+      }
+
+      const lookX = pose.x + fx * 11.5;
+      const lookZ = pose.z + fz * 11.5;
+      const lookY = pose.y + 1.05;
+      this.followLook.x += (lookX - this.followLook.x) * smooth * 1.4;
+      this.followLook.y += (lookY - this.followLook.y) * smooth * 1.4;
+      this.followLook.z += (lookZ - this.followLook.z) * smooth * 1.4;
+
+      this.camera.position.copy(this.followPos);
+      this.camera.lookAt(this.followLook);
+    } else if (this.mode === 'ski_pov') {
+      const target = this.resolveFollowSkier(sim);
+      if (!target) return;
+      this.computePovGoals(sim, target, interpAlpha);
+      const switchedAgent = target.id !== this.lastPovAgentId;
+      this.lastPovAgentId = target.id;
+      const helmSmooth = switchedAgent ? 1.0 : 1 - Math.exp(-dt * 14.0);
+      this.followPos.lerp(this.povTargetPos, helmSmooth);
+      this.followLook.lerp(this.povLookGoal, helmSmooth);
+      const postGroundY = sim.getElevationAt(this.followPos.x, this.followPos.z);
+      if (this.followPos.y < postGroundY + 0.95) {
+        this.followPos.y = postGroundY + 0.95;
+      }
+      this.camera.up.lerp(this.povUpVec, switchedAgent ? 1.0 : 1 - Math.exp(-dt * 10.0)).normalize();
+      this.camera.position.copy(this.followPos);
+      this.camera.lookAt(this.followLook);
+    }
+  }
+}

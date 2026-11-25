@@ -1,0 +1,139 @@
+[
+  {
+    "source": "https://ridewithgps.com/trips/256041893",
+    "date": "2025-02-24",
+    "role": "calibration",
+    "cableSec": [
+      222,
+      222,
+      223,
+      223
+    ],
+    "sectionsSec": {
+      "High Five": [
+        69,
+        64
+      ],
+      "Lower Ridge Run": [
+        53
+      ],
+      "Double Down": []
+    },
+    "sectionSlowProgressSec": {
+      "High Five": [
+        2,
+        0
+      ],
+      "Lower Ridge Run": [
+        5
+      ],
+      "Double Down": []
+    },
+    "successiveAscentsSec": [
+      652,
+      777,
+      648
+    ]
+  },
+  {
+    "source": "https://ridewithgps.com/trips/256231181",
+    "date": "2025-02-25",
+    "role": "calibration",
+    "cableSec": [
+      246
+    ],
+    "sectionsSec": {
+      "High Five": [
+        81
+      ],
+      "Lower Ridge Run": [
+        43
+      ],
+      "Double Down": []
+    },
+    "sectionSlowProgressSec": {
+      "High Five": [
+        10
+      ],
+      "Lower Ridge Run": [
+        1
+      ],
+      "Double Down": []
+    },
+    "successiveAscentsSec": []
+  },
+  {
+    "source": "https://ridewithgps.com/trips/256413773",
+    "date": "2025-02-26",
+    "role": "calibration",
+    "cableSec": [
+      214,
+      214
+    ],
+    "sectionsSec": {
+      "High Five": [
+        52
+      ],
+      "Lower Ridge Run": [
+        29,
+        34
+      ],
+      "Double Down": []
+    },
+    "sectionSlowProgressSec": {
+      "High Five": [
+        1
+      ],
+      "Lower Ridge Run": [
+        0,
+        0
+      ],
+      "Double Down": []
+    },
+    "successiveAscentsSec": []
+  },
+  {
+    "source": "https://ridewithgps.com/trips/256689872",
+    "date": "2025-02-27",
+    "role": "calibration",
+    "cableSec": [],
+    "sectionsSec": {
+      "High Five": [
+        68
+      ],
+      "Lower Ridge Run": [],
+      "Double Down": []
+    },
+    "sectionSlowProgressSec": {
+      "High Five": [
+        0
+      ],
+      "Lower Ridge Run": [],
+      "Double Down": []
+    },
+    "successiveAscentsSec": []
+  },
+  {
+    "source": "https://ridewithgps.com/trips/257337676",
+    "date": "2025-03-01",
+    "role": "holdout",
+    "cableSec": [
+      214
+    ],
+    "sectionsSec": {
+      "High Five": [],
+      "Lower Ridge Run": [
+        49
+      ],
+      "Double Down": []
+    },
+    "sectionSlowProgressSec": {
+      "High Five": [],
+      "Lower Ridge Run": [
+        1
+      ],
+      "Double Down": []
+    },
+    "successiveAscentsSec": []
+  }
+]

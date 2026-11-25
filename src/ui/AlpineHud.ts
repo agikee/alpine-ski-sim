@@ -1,0 +1,5177 @@
+import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable } from '../deployment.ts';
+import { liftTiming } from '../sim/liftTiming.ts';
+import { ResortNetworkMap } from './ResortNetworkMap.ts';
+import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
+import { terrainRelief } from './terrainRelief.ts';
+import { addDirectoryRegions, addWeatherRows, passDestinations, searchText, showPointWeather } from './PassDirectory.ts';
+import { TrailReportForm, trailReportMarkup } from './TrailReportForm.ts';
+import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES } from '../render/terrainLayers.ts';
+import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
+import { currentOperations, forecastSource, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
+import { REGION_TIME_ZONES } from '../sim/trailReports.ts';
+import { recommendedTripHour, buildDayPlan, explainDayPlan, planTiming, TRAIL_LEVELS } from '../sim/dayPlan.ts';
+import {
+  classifyMogulScale,
+  classifyWindImpact,
+  compassSector,
+  computeConditionOutlook,
+  computeElevationSnowProfile,
+  computeExperienceReport,
+  computeHeadToHeadComparison,
+  formatDepth,
+  formatElev,
+  formatHourLabel,
+  formatPrecipRain,
+  formatSnowRate,
+  formatTemp,
+  formatVisibility,
+  formatWind,
+  type MountainConditionsSnapshot,
+} from '../sim/MountainConditionsEngine.ts';
+import { scheduleRegionalPhysicsRecommendation } from '../sim/ResortPhysicsBenchmark.ts';
+import type { CarveAudioDiagnostics } from '../audio/AlpineAudio.ts';
+import type { LiveResortWeatherPayload } from '../sim/liveResortFeed.ts';
+import {
+  type ResortSectorTerrain,
+  type TrailCallout,
+  type TrailSummary,
+} from '../sim/ResortSectorTerrain.ts';
+import {
+  DEFAULT_FORECAST_SCENARIOS,
+  REGION_LIST,
+  RESORT_LIST,
+  getResortsByRegion,
+  getRegionSpec,
+  getResortProfile,
+} from '../sim/resorts/resortRegistry.ts';
+import { DEFAULT_SIMULATION_FACTORS, SIMULATION_SPEEDS, type TrailLiveSummary, type TrailRideCondition } from '../sim/SkierSimulation.ts';
+import { MOGUL_RELIEF_M } from '../sim/SnowField.ts';
+import type {
+  CameraMode,
+  ClickTool,
+  EquipmentMode,
+  EquipmentType,
+  ExperienceFactorId,
+  ExperienceReport,
+  GroomingMode,
+  OverlayMode,
+  PerformanceMode,
+  PlayerLapSummary,
+  RegionId,
+  RegionalRecommendation,
+  RiderProfile,
+  ScenarioId,
+  SimulationFactors,
+  SimulationTelemetry,
+  SkillMixPreset,
+  SkierAgent,
+  SkierArchetype,
+  SkierState,
+  SkierTypeCategory,
+  TrailDifficulty,
+  UnitSystem,
+  WeatherOverrides,
+} from '../sim/types.ts';
+
+interface ExpRowRef {
+  rowEl: HTMLElement;
+  detailEl: HTMLElement;
+  scoreEl: HTMLElement;
+  barEl: HTMLElement;
+}
+
+const EXP_FACTOR_DEFS: ReadonlyArray<{ id: ExperienceFactorId; label: string }> = [
+  { id: 'powder_base', label: 'Snow & Base' },
+  { id: 'smoothness', label: 'Bump Comfort' },
+  { id: 'grip', label: 'Snow Grip' },
+  { id: 'weather', label: 'Sky & Wind' },
+  { id: 'flow', label: 'Crowds & Lifts' },
+];
+
+const EXP_SHORT_LABELS: Record<ExperienceFactorId, string> = {
+  powder_base: 'Snow',
+  smoothness: 'Bump',
+  grip: 'Grip',
+  weather: 'Sky',
+  flow: 'Flow',
+};
+
+const RIDER_PROFILE_TABS: ReadonlyArray<{ id: RiderProfile; label: string; title: string }> = [
+  { id: 'family_beginner', label: 'Family', title: 'Family & Beginner: favors smooth corduroy, mild temps & low crowds' },
+  { id: 'frontside_carver', label: 'Carver', title: 'Frontside Carver: favors high-grip groomers & sustained edge hold' },
+  { id: 'powder_freeride', label: 'Powder', title: 'Powder & Freeride: favors deep base, overnight storm & wind-loaded bowls' },
+  { id: 'mogul_expert', label: 'Moguls', title: 'Moguls & Steep: rewards 20–35 cm bumps, steep pitch & vertical flow' },
+];
+
+const SPARKLINE_COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#c084fc'];
+
+function buildPersonaButtonsHtml(active: RiderProfile = 'frontside_carver'): string {
+  return RIDER_PROFILE_TABS.map(
+    (p) =>
+      `<button type="button" class="hud-btn persona-btn${p.id === active ? ' active' : ''}" data-rider-profile="${p.id}" aria-pressed="${p.id === active}" title="${p.title}">${p.label}</button>`,
+  ).join('');
+}
+
+function renderComparisonFactorMiniBarsHtml(
+  factors: ReadonlyArray<{ id: ExperienceFactorId; score: number; tier: 'good' | 'warn' | 'low' }>,
+  bestWindow?: string,
+  windHoldActive?: boolean,
+): string {
+  const bars = factors
+    .map((f) => {
+      const pct = Math.round(clampHud(f.score * 10, 10, 100));
+      return `<span class="mini-f-col" title="${EXP_SHORT_LABELS[f.id]} ${f.score.toFixed(1)}/10"><span class="mini-f-lbl">${EXP_SHORT_LABELS[f.id]}</span><span class="mini-f-track"><span class="mini-f-fill ${f.tier}" style="width:${pct}%"></span></span></span>`;
+    })
+    .join('');
+  const metaWin = bestWindow ? `<span class="mini-f-win">Modeled window ${bestWindow}</span>` : '';
+  const holdPill = windHoldActive ? `<span class="wind-hold-pill" title="Simulated wind hold">⚑ Hold</span>` : '';
+  return `<div class="card-factor-grid">${bars}</div><div class="card-factor-tags">${metaWin}${holdPill}</div>`;
+}
+
+function buildExpFactorRows(
+  container: HTMLElement,
+  target: Map<ExperienceFactorId, ExpRowRef>,
+  onFactorClick?: (id: ExperienceFactorId) => void,
+): void {
+  container.innerHTML = EXP_FACTOR_DEFS.map(
+    (f) => `
+      <div class="exp-factor-row${onFactorClick ? ' is-clickable' : ''}" data-exp-id="${f.id}"${onFactorClick ? ` role="button" tabindex="0" aria-expanded="false" title="Click to see why ${f.label} scored this way"` : ''}>
+        <div class="exp-f-top">
+          <span class="exp-f-label">${f.label}</span>
+          <span class="exp-f-right">
+            <span class="exp-f-detail">--</span>
+            <span class="exp-f-score good">--</span>
+          </span>
+        </div>
+        <div class="exp-f-bar-track"><div class="exp-f-bar-fill good" style="width:75%"></div></div>
+      </div>`,
+  ).join('');
+  target.clear();
+  container.querySelectorAll<HTMLElement>('[data-exp-id]').forEach((row) => {
+    const id = row.dataset.expId as ExperienceFactorId;
+    target.set(id, {
+      rowEl: row,
+      detailEl: row.querySelector<HTMLElement>('.exp-f-detail')!,
+      scoreEl: row.querySelector<HTMLElement>('.exp-f-score')!,
+      barEl: row.querySelector<HTMLElement>('.exp-f-bar-fill')!,
+    });
+    if (onFactorClick) {
+      row.addEventListener('click', () => onFactorClick(id));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onFactorClick(id);
+        }
+      });
+    }
+  });
+}
+
+function escapeMapLabel(name: string) {
+  return name.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+export interface HudCallbacks {
+  onNetworkAreaChange: (spec?: BakedSectorSpec) => Promise<void>;
+  onResortChange: (resortId: string) => void;
+  onPlanPreview: (trailIdx: number, hour: number) => void;
+  onUnitChange: (units: UnitSystem) => void;
+  onTimeChange: (hour: number, settled?: boolean) => void;
+  onNightToggle: (isNight: boolean) => void;
+  onPlayDayToggle: (playing: boolean) => void;
+  onMogulsToggle: (visible: boolean) => void;
+  onScenarioChange: (scenario: ScenarioId, resetBase?: boolean) => void;
+  onRefreshLive: () => void;
+  onWeatherChange: (patch: Partial<WeatherOverrides>) => void;
+  onOverlayChange: (mode: OverlayMode) => void;
+  onPinsToggle: (visible: boolean) => void;
+  onEquipmentModeChange: (mode: EquipmentMode) => void;
+  onGazeConesToggle: (enabled: boolean) => void;
+  onCameraChange: (mode: CameraMode) => void;
+  onSkierCountChange: (count: number) => void;
+  onSkillMixChange: (mix: SkillMixPreset) => void;
+  onSinglesLineToggle: (enabled: boolean) => void;
+  onGroomingModeChange: (mode: GroomingMode) => void;
+  onRegroomNow: () => void;
+  onDispatchWatchableSnowcat?: () => void;
+  onSelectSkierCategory?: (category: SkierTypeCategory) => void;
+  onTrailGroomToggle: (trailIdx: number) => void;
+  onTrailSelect: (trailIdx: number) => void;
+  onDropInTrail?: (trailIdx: number) => void;
+  onMapNavigate?: (worldX: number, worldZ: number, immediate?: boolean) => void;
+  onZoneJump?: (zone: 'summit' | 'mid' | 'base') => void;
+  onClickToolChange: (tool: ClickTool) => void;
+  onClearObstacles: () => void;
+  onMuteToggle: () => void;
+  onRenderToggle: (enabled: boolean) => void;
+  onFollowSelected: () => void;
+  onNextSkier: () => void;
+  onCloseInspector: () => void;
+  onSimFactorsChange?: (patch: Partial<SimulationFactors>) => void;
+  onResetSimFactors?: () => void;
+  onPerformanceModeChange?: (mode: PerformanceMode) => void;
+  onRegionSelect?: (regionId: RegionId) => void;
+  onRiderProfileChange?: (profile: RiderProfile) => void;
+  onToggleRideSelf?: () => void;
+  onTogglePlayerEquip?: () => void;
+  onRestartPlayerRun?: () => void;
+  onPickAnotherRun?: () => void;
+  onReturnToOverview?: () => void;
+  onTakeOverSelectedSkier?: () => void;
+  onTriggerPlayerOllie?: () => void;
+  onSelectBestRun?: () => void;
+  onTouchRideControl?: (control: 'left' | 'right' | 'tuck' | 'brake' | 'jump', pressed: boolean) => void;
+  onExportSnapshot?: () => Promise<boolean> | boolean;
+  onShareScenario?: () => string;
+  onHomeResortChange?: (resortId: string | undefined) => void;
+}
+
+const WEATHER_ICONS: Record<'sun' | 'partly' | 'cloud' | 'snow' | 'wind', string> = {
+  sun: '☀',
+  partly: '⛅',
+  cloud: '☁',
+  snow: '❄',
+  wind: '⚑',
+};
+
+const HUD_ICON_PATHS = {
+  plan: '<path d="M4 17c-2 0-2-4 1-4h6c3 0 3-4 0-4H8"/><circle cx="5" cy="17" r="1.5"/><path d="M8 10V3l6 2-6 2"/>',
+  map: '<path d="m2 5 5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12m6-10v12"/>',
+  snow: '<path d="M10 2v16M3 6l14 8M3 14l14-8M8 4l2 2 2-2m-4 12 2-2 2 2M3 9l3-1V5m8 10v-3l3-1M3 11l3 1v3m8-10v3l3 1"/>',
+  settings: '<path d="M3 6h6m4 0h4M3 14h2m4 0h8"/><circle cx="11" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>',
+  ski: '<circle cx="12.5" cy="3.5" r="1.5"/><path d="m6 9 4-4 2 4 4 1m-6-3-3 4 4 2-2 3M4 8l2 8m-4-2 13 4q2 .5 3-1"/>',
+  flag: '<path d="m4 17 2-14c4-2 7 3 12 0l-1 8c-4 3-8-2-12 0"/><path d="m8.5 4-.5 4m5-3-.6 4M6 7c4-1 7 3 11 0"/>',
+} as const;
+
+function hudIcon(name: keyof typeof HUD_ICON_PATHS): string {
+  return `<svg class="hud-icon" aria-hidden="true" focusable="false" viewBox="0 0 20 20"
+    fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${HUD_ICON_PATHS[name]}</svg>`;
+}
+
+const TRAIL_DIFF_SYM: Record<TrailDifficulty, string> = {
+  easy: '●',
+  intermediate: '■',
+  advanced: '◆',
+  expert: '◆◆',
+};
+
+const RIDE_CONDITION = { good: 'Good', warn: 'Caution', low: 'Poor' } as const;
+
+function clampHud(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
+}
+
+const HYPSO_BAND_COLORS = [
+  'rgba(18, 30, 50, 0.55)',
+  'rgba(24, 41, 66, 0.52)',
+  'rgba(32, 54, 84, 0.50)',
+  'rgba(44, 71, 108, 0.50)',
+  'rgba(62, 95, 138, 0.50)',
+  'rgba(92, 128, 174, 0.50)',
+];
+
+function buildSectorContourPaths(
+  sector: ResortSectorTerrain,
+  toSvgX: (x: number) => number,
+  toSvgY: (z: number) => number,
+): { minor: string; major: string; bands: string[]; glades: string } {
+  const cols = 24;
+  const rows = 16;
+  const sb = sector.snowBounds;
+  const elevs = new Float32Array((cols + 1) * (rows + 1));
+  const xs = new Float32Array(cols + 1);
+  const zs = new Float32Array(rows + 1);
+  for (let c = 0; c <= cols; c++) {
+    xs[c] = sb.minX + (c / cols) * (sb.maxX - sb.minX);
+  }
+  for (let r = 0; r <= rows; r++) {
+    zs[r] = sb.minZ + (r / rows) * (sb.maxZ - sb.minZ);
+    for (let c = 0; c <= cols; c++) {
+      elevs[r * (cols + 1) + c] = sector.getElevation(xs[c], zs[r]);
+    }
+  }
+  const ySpan = Math.max(10, sector.localSummitY - sector.localBaseY);
+  const bands = HYPSO_BAND_COLORS.map(() => [] as string[]);
+  const gladeSegs: string[] = [];
+
+  for (let r = 0; r < rows; r++) {
+    const sy0 = toSvgY(zs[r]);
+    const sy1 = toSvgY(zs[r + 1]);
+    const sh = Math.max(1, sy1 - sy0 + 0.35).toFixed(1);
+    const midZ = 0.5 * (zs[r] + zs[r + 1]);
+    for (let c = 0; c < cols; c++) {
+      const i00 = r * (cols + 1) + c;
+      const i10 = i00 + 1;
+      const i01 = i00 + cols + 1;
+      const i11 = i01 + 1;
+      const avgE = 0.25 * (elevs[i00] + elevs[i10] + elevs[i01] + elevs[i11]);
+      const dxE = (elevs[i10] - elevs[i00] + elevs[i11] - elevs[i01]) * 0.5;
+      const dzE = (elevs[i01] - elevs[i00] + elevs[i11] - elevs[i10]) * 0.5;
+      const hill = clampHud(((-dxE * 0.65 - dzE * 0.35) / Math.max(1, ySpan * 0.08)) * 0.14, -0.14, 0.14);
+      const t = clampHud((avgE - sector.localBaseY) / ySpan + hill, 0, 0.999);
+      const bin = Math.min(bands.length - 1, Math.floor(t * bands.length));
+      const sx0 = toSvgX(xs[c]);
+      const sx1 = toSvgX(xs[c + 1]);
+      const sw = Math.max(1, sx1 - sx0 + 0.35).toFixed(1);
+      bands[bin].push(`M${sx0.toFixed(1)},${sy0.toFixed(1)}h${sw}v${sh}h-${sw}z`);
+
+      if (t < 0.78 && ((r * 7 + c * 13) % 5 === 0 || (r + c) % 4 === 1)) {
+        const midX = 0.5 * (xs[c] + xs[c + 1]);
+        const ti = sector.getTrailInfo(midX, midZ);
+        if (ti.pisteMask < 0.22 && t > 0.04) {
+          const cx = (0.5 * (sx0 + sx1)).toFixed(1);
+          const cy = (0.5 * (sy0 + sy1)).toFixed(1);
+          gladeSegs.push(`M${cx},${cy}l-1.9,3.2h3.8z`);
+        }
+      }
+    }
+  }
+
+  const edges: Array<[number, number]> = [
+    [0, 1],
+    [1, 2],
+    [2, 3],
+    [3, 0],
+  ];
+  const traceLevels = (levels: number[]): string => {
+    const segs: string[] = [];
+    for (const frac of levels) {
+      const lv = sector.localBaseY + ySpan * frac;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const idx0 = r * (cols + 1) + c;
+          const cornerVal = [elevs[idx0], elevs[idx0 + 1], elevs[idx0 + cols + 2], elevs[idx0 + cols + 1]];
+          const cornerX = [xs[c], xs[c + 1], xs[c + 1], xs[c]];
+          const cornerZ = [zs[r], zs[r], zs[r + 1], zs[r + 1]];
+          const pts: Array<[number, number]> = [];
+          for (const [a, b] of edges) {
+            const va = cornerVal[a];
+            const vb = cornerVal[b];
+            if ((va < lv) !== (vb < lv)) {
+              const t = (lv - va) / (vb - va + 1e-9);
+              const wx = cornerX[a] + (cornerX[b] - cornerX[a]) * t;
+              const wz = cornerZ[a] + (cornerZ[b] - cornerZ[a]) * t;
+              pts.push([toSvgX(wx), toSvgY(wz)]);
+            }
+          }
+          if (pts.length >= 2) {
+            segs.push(`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)},${pts[1][1].toFixed(1)}`);
+          }
+          if (pts.length >= 4) {
+            segs.push(`M${pts[2][0].toFixed(1)},${pts[2][1].toFixed(1)}L${pts[3][0].toFixed(1)},${pts[3][1].toFixed(1)}`);
+          }
+        }
+      }
+    }
+    return segs.join('');
+  };
+
+  return {
+    minor: traceLevels([0.14, 0.28, 0.42, 0.56, 0.70, 0.84]),
+    major: traceLevels([0.21, 0.49, 0.77]),
+    bands: bands.map((arr) => arr.join('')),
+    glades: gladeSegs.join(''),
+  };
+}
+
+function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
+  if (equip === 'snowboard') {
+    switch (a) {
+      case 'beginner': return 'Falling-Leaf Beginner';
+      case 'carver': return 'Freeride Carver';
+      case 'mogulist': return 'Bump Slasher';
+      case 'freestyler': return 'Freestyle / Park';
+      case 'tucker': return 'Bomber Rider';
+      case 'snake_leader': return 'Ride School Instructor';
+      case 'snake_kid': return 'Ride School Student';
+      case 'group_member': return 'Bonded Friend Group';
+      case 'patrol': return 'Mountain Ski Patrol';
+    }
+  }
+  switch (a) {
+    case 'beginner': return 'Snowplow Beginner';
+    case 'carver': return 'Parallel Carver';
+    case 'mogulist': return 'Bump Zipper';
+    case 'freestyler': return 'All-Mountain Freestyle';
+    case 'tucker': return 'Speed Tucker';
+    case 'snake_leader': return 'Ski School Instructor';
+    case 'snake_kid': return 'Ski School Student';
+    case 'group_member': return 'Bonded Friend Group';
+    case 'patrol': return 'Mountain Ski Patrol';
+  }
+}
+
+function formatState(s: SkierState): { text: string; cls: string } {
+  switch (s) {
+    case 'skiing': return { text: 'Carving', cls: '' };
+    case 'hesitating': return { text: 'Crest Freeze', cls: 'warn' };
+    case 'hockey_stop': return { text: 'Hockey Stop', cls: 'danger' };
+    case 'fallen': return { text: 'Wipeout', cls: 'danger' };
+    case 'waiting_friend': return { text: 'Waiting Friend', cls: 'warn' };
+    case 'resting': return { text: 'Catching Breath', cls: 'warn' };
+    case 'strapping_in': return { text: 'Binding Strap-In', cls: '' };
+    case 'queued': return { text: 'Lift Corral', cls: '' };
+    case 'riding_lift': return { text: 'Riding lift', cls: '' };
+    case 'unloading': return { text: 'Summit Unload', cls: '' };
+    case 'route_complete': return { text: 'Transfer complete', cls: '' };
+  }
+}
+
+export class AlpineHud {
+  private units: UnitSystem = 'metric';
+  private pinsVisible = false;
+  private isPlayingDay = false;
+  private scrubTarget: number | null = null;
+  private scrubFrame = 0;
+  private lastSnap: MountainConditionsSnapshot | null = null;
+  private displayedExperience: ExperienceReport | null = null;
+  private pickerReturnFocus: HTMLElement | null = null;
+  private riderNoun = 'riding';
+  private activeTool: ClickTool = 'inspect';
+
+  private readonly resortTitleEl: HTMLElement;
+  private readonly pickerTriggerBtn: HTMLButtonElement;
+  private readonly pickerCurrentEl: HTMLElement;
+  private readonly pickerSearch: HTMLInputElement;
+  private readonly pickerBrowse: HTMLElement;
+  private readonly pickerCompare: HTMLElement;
+  private readonly pickerCompareStatus: HTMLElement;
+  private readonly pickerViewButton: HTMLButtonElement;
+  private readonly directoryRegion: HTMLSelectElement;
+  private readonly regionButtons: HTMLButtonElement[];
+  private readonly passFilter: HTMLSelectElement;
+  private browseRegion = 'all';
+  private browseComparisonRegion?: RegionId;
+  private pickerMode: 'browse' | 'compare' = 'browse';
+  private readonly pickerPopoverEl: HTMLDialogElement;
+  private readonly pickerRegionBtns = new Map<RegionId, HTMLButtonElement>();
+  private readonly heroRegionBtns = new Map<RegionId, HTMLButtonElement>();
+  private readonly pickerWinnerBadgeEl: HTMLElement;
+  private readonly pickerWinnerTitleEl: HTMLElement;
+  private readonly pickerWinnerScoreEl: HTMLElement;
+  private readonly pickerWinnerReasonEl: HTMLElement;
+  private readonly pickerWinnerGoBtn: HTMLButtonElement;
+  private readonly pickerHourlySvgEl: SVGSVGElement;
+  private readonly pickerHourlyLegendEl: HTMLElement;
+  private readonly pickerH2hCardEl: HTMLElement;
+  private readonly pickerH2hSelA: HTMLSelectElement;
+  private readonly pickerH2hSelB: HTMLSelectElement;
+  private readonly pickerH2hDeltasEl: HTMLElement;
+  private readonly pickerH2hVerdictEl: HTMLElement;
+  private readonly pickerResortListEl: HTMLElement;
+  private h2hResortAId = '';
+  private h2hResortBId = '';
+  private lastPickerRecRendered: RegionalRecommendation | null = null;
+  private readonly heroWinnerTitleEl: HTMLElement;
+  private readonly heroWinnerReasonEl: HTMLElement;
+  private readonly heroRegionListEl: HTMLElement;
+  private pickerOpen = false;
+  private selectedRegionId: RegionId = 'lake_tahoe';
+  private riderProfile: RiderProfile = 'frontside_carver';
+  private readonly profileButtons: HTMLButtonElement[] = [];
+  private lastWinnerResortId = '';
+  private lastActiveRec: RegionalRecommendation | null = null;
+  private readonly lastPickerRecByRegion = new Map<RegionId, RegionalRecommendation>();
+  private readonly unitToggleBtn: HTMLButtonElement;
+  private readonly freezeKeyEl: HTMLElement | null;
+  private readonly valLiftWait: HTMLElement;
+  private readonly valSkiers: HTMLElement;
+
+  private readonly viewpoint: HTMLSelectElement;
+  private readonly camButtons = new Map<CameraMode, HTMLButtonElement>();
+  private readonly resortButtons = new Map<string, HTMLElement>();
+  private readonly resortScoreEls = new Map<string, HTMLElement>();
+  private readonly labModeButtons = new Map<'simple' | 'pro', HTMLButtonElement>();
+  private readonly simplePanelEl: HTMLElement;
+  private readonly proPanelEl: HTMLElement;
+
+  private readonly simpleVerdictBadgeEl: HTMLElement;
+  private readonly simpleHeadlineEl: HTMLElement;
+  private readonly proSimPhysEl: HTMLElement;
+  private simSkierCount = 280;
+  private simSkillMix: SkillMixPreset = 'balanced';
+  private simSinglesOpen = true;
+  private simFactors: SimulationFactors = { ...DEFAULT_SIMULATION_FACTORS };
+  private lastRecBenchmarkAt = 0;
+  private readonly simpleSourceLblEl: HTMLElement;
+  private readonly reportWeatherObservationEl: HTMLElement;
+  private readonly weatherPreset: HTMLSelectElement;
+  private readonly reportTime: HTMLElement;
+  private readonly simpleMogulValueEl: HTMLElement;
+  private readonly regroomButtons: HTMLButtonElement[] = [];
+  private readonly skierCatButtons = new Map<SkierTypeCategory, HTMLButtonElement>();
+  private readonly skierCatCountEls = new Map<SkierTypeCategory, HTMLElement>();
+  private lastSkierCountsKey = '';
+  private readonly perfButtons = new Map<PerformanceMode, HTMLButtonElement>();
+  private readonly drawerFpsEl: HTMLElement;
+  private lastTelemetryScore = -1;
+  private lastSimpleMogulKey = '';
+  private readonly pinPosCache = new Map<string, string>();
+
+  private readonly condTempMain: HTMLElement;
+  private readonly condTempSub: HTMLElement;
+  private readonly condSnowMain: HTMLElement;
+  private readonly condSnowSub: HTMLElement;
+  private readonly condWindMain: HTMLElement;
+  private readonly condWindSub: HTMLElement;
+  private readonly condVisMain: HTMLElement;
+  private readonly condVisSub: HTMLElement;
+
+  private readonly depthSlider: HTMLInputElement;
+  private readonly freshSlider: HTMLInputElement;
+  private readonly depthLabel: HTMLElement;
+  private readonly freshLabel: HTMLElement;
+  private readonly pinsBtn: HTMLButtonElement;
+  private readonly mogulBtn: HTMLButtonElement;
+  private readonly mogulPin: HTMLElement;
+  private showMoguls = true;
+  private readonly mixButtons: HTMLButtonElement[] = [];
+  private readonly toolButtons = new Map<ClickTool, HTMLButtonElement>();
+  private readonly hourButtons = new Map<number, HTMLButtonElement>();
+  private readonly advBadgeEl: HTMLElement;
+  private readonly resetWeatherBtn: HTMLButtonElement;
+
+  private readonly drawerEl: HTMLElement;
+  private readonly drawerToggleBtn: HTMLButtonElement;
+  private readonly guideBtn: HTMLButtonElement;
+  private readonly guidePopoverEl: HTMLElement;
+  private readonly guideBodyEl: HTMLElement;
+  private readonly guideUnitBadgeEl: HTMLElement;
+  private readonly muteBtn: HTMLButtonElement;
+  private readonly renderBtn: HTMLButtonElement;
+  private readonly resumeRenderBtn: HTMLButtonElement;
+  private readonly renderOffBackdrop: HTMLElement;
+  private renderEnabled = true;
+  private guideOpen = false;
+  private lastPeakMogulCm = 0;
+  private readonly playDayBtn: HTMLButtonElement;
+  private readonly resortTimeEl: HTMLTimeElement;
+  private readonly forecastBaseTempEl: HTMLElement;
+  private readonly forecastWindEl: HTMLElement;
+  private readonly pilot = new ForecastPilot();
+  private readonly forecastProvenance: HTMLElement;
+  private readonly bestHourTimeEl: HTMLElement;
+  private readonly jumpHourButtons: NodeListOf<HTMLButtonElement>;
+  private readonly speedSelect: HTMLSelectElement;
+  private readonly chartToggleBtn: HTMLButtonElement;
+  private readonly forecastGraphWrapEl: HTMLElement;
+  private readonly timeSlider: HTMLInputElement;
+  private readonly nightCheck: HTMLInputElement;
+  private readonly forecastGraphReadoutEl: HTMLElement;
+  private readonly forecastGraphSvgEl: SVGSVGElement;
+  private readonly hourlyStripEl: HTMLElement;
+  private lastForecastGraphKey = '';
+  private forecastChartOpen = false;
+  private readonly wearRateSlider: HTMLInputElement;
+  private readonly wearRateLabel: HTMLElement;
+  private readonly recklessSlider: HTMLInputElement;
+  private readonly recklessLabel: HTMLElement;
+  private readonly powAffinitySlider: HTMLInputElement;
+  private readonly powAffinityLabel: HTMLElement;
+  private readonly liftSpeedSlider: HTMLInputElement;
+  private readonly liftSpeedLabel: HTMLElement;
+  private readonly resetPhysicsBtn: HTMLButtonElement;
+  private readonly physValSpeed: HTMLElement;
+  private readonly physValIce: HTMLElement;
+  private readonly physValNearMiss: HTMLElement;
+  private readonly physValWipeout: HTMLElement;
+  private customPhysicsDirty = false;
+
+  private readonly syncLiveBtn: HTMLButtonElement;
+  private readonly liveMetaLabel: HTMLElement;
+  private readonly tempSlider: HTMLInputElement;
+  private readonly tempLabel: HTMLElement;
+  private readonly humiditySlider: HTMLInputElement;
+  private readonly humidityLabel: HTMLElement;
+  private readonly cloudSlider: HTMLInputElement;
+  private readonly cloudLabel: HTMLElement;
+  private readonly snowRateSlider: HTMLInputElement;
+  private readonly snowRateLabel: HTMLElement;
+  private readonly rainSlider: HTMLInputElement;
+  private readonly rainLabel: HTMLElement;
+  private readonly windSlider: HTMLInputElement;
+  private readonly windLabel: HTMLElement;
+  private readonly gustSlider: HTMLInputElement;
+  private readonly gustLabel: HTMLElement;
+  private liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
+  private liveStatusOverride: string | null = null;
+
+  private readonly verdictWindowEl: HTMLElement;
+  private readonly verdictZoneEl: HTMLElement;
+  private readonly verdictTipEl: HTMLElement;
+  private readonly simpleExpRows = new Map<ExperienceFactorId, ExpRowRef>();
+  private lastTelemetry: SimulationTelemetry | null = null;
+  private lastResortId = '';
+
+  private readonly skierSlider: HTMLInputElement;
+  private readonly skierCountLabel: HTMLElement;
+  private readonly gazeCheck: HTMLInputElement;
+  private readonly singlesCheck: HTMLInputElement;
+  private readonly singlesBadge: HTMLElement;
+
+  private readonly zonePinsLayer: HTMLElement;
+  private readonly zonePinEls = new Map<'summit' | 'mid' | 'base', HTMLElement>();
+  private readonly trailPinsLayer: HTMLElement;
+  private trailPinEls: HTMLElement[] = [];
+  private trailPinTrailIdx: number[] = [];
+
+  private readonly networkMap: ResortNetworkMap;
+  private mapScope: 'resort' | 'sector' = 'resort';
+  private readonly trailMapCardEl: HTMLElement;
+  private readonly trailMapLiftEl: HTMLElement;
+  private readonly trailOfficialLinkEl: HTMLAnchorElement;
+  private readonly trailAllBtn: HTMLButtonElement;
+  private readonly trailExpandBtn: HTMLButtonElement;
+  private readonly trailCollapseBtn: HTMLButtonElement;
+  private readonly trailMapSvgWrap: HTMLElement;
+  private readonly trailZoneJumpBtns: HTMLButtonElement[] = [];
+  private readonly trailFocusKEl: HTMLElement;
+  private readonly trailFocusTitleEl: HTMLElement;
+  private readonly trailGroomBtn: HTMLButtonElement;
+  private readonly trailDropInBtn: HTMLButtonElement;
+  private readonly trailFocusMetaEl: HTMLElement;
+  private readonly trailMapListEl: HTMLElement;
+  private readonly trailRunsCountEl: HTMLElement;
+  private readonly simpleSnowLayersEl: HTMLElement;
+  private readonly watchSnowcatBtns: HTMLButtonElement[] = [];
+  private readonly rideResultsEl: HTMLElement;
+  private readonly rideLapTitleEl: HTMLElement;
+  private readonly rideLapStatsEl: HTMLElement;
+  private readonly rideRetryBtn: HTMLButtonElement;
+  private lastPersonaMogulCm = 0;
+  private trailMapFovEl: SVGPolygonElement | null = null;
+  private trailMapReticleEl: SVGGElement | null = null;
+  private trailRiderDotEls: SVGCircleElement[] = [];
+  private lastFovPoints = '';
+  private lastReticleTransform = '';
+  private lastDotKeys: string[] = [];
+  private trailMapSvgPaths = new Map<number, SVGGElement>();
+  private trailMapChipBtns = new Map<number, HTMLButtonElement>();
+  private readonly ungroomedTrails = new Set<number>();
+  private activeSector: ResortSectorTerrain | null = null;
+  private activeTrailSummaries: TrailSummary[] = [];
+  private selectedTrailIdx = -1;
+  private lastFocusedTrailIdx = -1;
+  private trailActiveIdx = -1;
+  private trailRatings: ReadonlyArray<TrailRideCondition> = [];
+  private readonly trailRatingEl: HTMLElement;
+  private readonly trailRatingTime: HTMLElement;
+  private mapOpener: HTMLElement | null = null;
+  private trailMapCollapsed = true;
+  private trailMapExpanded = false;
+
+  private readonly inspectorEl: HTMLElement;
+  private readonly inspSwatch: HTMLElement;
+  private readonly inspName: HTMLElement;
+  private readonly inspState: HTMLElement;
+  private readonly inspSpeed: HTMLElement;
+  private readonly inspLean: HTMLElement;
+  private readonly inspSurface: HTMLElement;
+  private readonly inspTtc: HTMLElement;
+  private readonly inspFearBar: HTMLElement;
+  private readonly inspFatigueBar: HTMLElement;
+  private readonly inspSessionEl: HTMLElement;
+  private readonly inspAudioBtn: HTMLButtonElement;
+  private readonly rideSelfBtn: HTMLButtonElement;
+  private readonly rideEntryLabelEl: HTMLElement;
+  private readonly rideEntryTrailEl: HTMLElement;
+  private readonly rideActiveTrailEl: HTMLElement;
+  private readonly rideBannerEl: HTMLElement;
+  private readonly rideStatsEl: HTMLElement;
+  private readonly rideLeanThumbEl: HTMLElement;
+  private readonly rideEquipBtn: HTMLButtonElement;
+  private readonly rideCamBtn: HTMLButtonElement;
+  private readonly rideRedropBtn: HTMLButtonElement;
+  private readonly rideExitBtn: HTMLButtonElement;
+  private readonly exitZenBtn: HTMLButtonElement;
+  private readonly topbarEl: HTMLElement;
+  private readonly forecastDockEl: HTMLElement;
+  private readonly simpleFactorTipEl: HTMLElement;
+  private readonly zenModeBtn: HTMLButtonElement;
+  private readonly bestHourBtn: HTMLButtonElement;
+  private readonly trailBestRunBtn: HTMLButtonElement;
+  private readonly shareScenarioBtn: HTMLButtonElement;
+  private readonly pickerH2hDetailsEl: HTMLDetailsElement;
+  private readonly rideOllieBtn: HTMLButtonElement;
+  private readonly rideAirBadgeEl: HTMLElement;
+  private readonly mobileRideControlsEl: HTMLElement;
+  private readonly pinHomeBtn: HTMLButtonElement;
+  private readonly topbarSnapBtn: HTMLButtonElement;
+  private readonly qualityLensLegendEl: HTMLElement;
+  private readonly simpleTrendPillEl: HTMLElement;
+  private homeResortId: string | undefined;
+  private readonly inspRideBtn: HTMLButtonElement;
+  private activeFactorTipId: ExperienceFactorId | null = null;
+  private activeOverlay: OverlayMode = DEFAULT_TERRAIN_LAYER;
+  private bestTrailIdx = -1;
+  private zenMode = false;
+  private hoveredTrailIdx = -1;
+  private lastExpReport: ExperienceReport | null = null;
+
+  private drawerOpen = false;
+  private readonly planPanel: HTMLElement;
+  private readonly reportForm?: TrailReportForm;
+  private readonly planButton: HTMLButtonElement;
+  private readonly planLevel: HTMLSelectElement;
+  private readonly planProfile: HTMLSelectElement;
+  private planLastHour?: MountainConditionsSnapshot['hourly'][number];
+  private planLastFilter = '';
+  private planFromSelectedTime = false;
+  private readonly settingsPanel: HTMLElement;
+  private readonly settingsButton: HTMLButtonElement;
+  private inspectorOpen = false;
+
+  constructor(private readonly root: HTMLElement, private readonly cb: HudCallbacks) {
+    const regionTabsHtml = REGION_LIST.map((reg) =>
+      `<button type="button" class="hud-btn region-tab-btn" data-region="${reg.id}" aria-pressed="false">${reg.name}</button>`,
+    ).join('');
+
+    const browseGroupsHtml = REGION_LIST.map((region) => {
+      const resorts = getResortsByRegion(region.id);
+      return `
+        <section class="resort-browse-group" data-browse-group="${region.id}">
+          <h5>${region.name}</h5>
+          ${resorts.map((resort) => `
+            <button type="button" class="resort-browse-row" data-open-resort="${resort.id}">
+              <span class="resort-browse-text">
+                <span class="resort-browse-name">${resort.name}</span>
+              </span>
+              <span class="resort-browse-home" hidden>Home</span>
+              <span class="resort-browse-action">Play in 3D</span>
+            </button>`).join('')}
+        </section>`;
+    }).join('');
+
+    const heroRegionTabsHtml = REGION_LIST.map((reg, idx) => {
+      return `<button type="button" class="hud-btn hero-region-btn${idx === 0 ? ' active' : ''}" data-hero-region="${reg.id}">${reg.name}</button>`;
+    }).join('');
+
+    const resortTilesHtml = RESORT_LIST.map((r, idx) => {
+      const regionId = r.regionId ?? 'lake_tahoe';
+      const mapHref = r.officialTrailMapUrl ?? '#';
+      return `
+        <article class="picker-resort-card${idx === 0 ? ' active' : ''}" data-resort="${r.id}" data-resort-region="${regionId}" hidden>
+          <div class="picker-card-left">
+            <div class="picker-card-title-row">
+              <span class="picker-rank-badge" data-resort-rank="${r.id}">#${idx + 1}</span>
+              <span class="picker-card-name">${r.name}</span>
+              <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
+            </div>
+            <div class="picker-card-sub" data-resort-meta="${r.id}">${r.characterTag ?? r.region}</div>
+            <div class="picker-card-pod-row">
+              <span class="picker-card-pod">${r.modeledPodLabel ?? r.region}</span>
+              <div class="picker-card-links">
+                <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${r.name} head-to-head with active resort">Compare</button>
+                <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
+                <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${r.name}">Open</button>
+              </div>
+            </div>
+            <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
+            <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
+          </div>
+          <span class="resort-score" data-resort-score="${r.id}">--</span>
+        </article>`;
+    }).join('');
+
+    const scenarioOptionsHtml = Object.values(DEFAULT_FORECAST_SCENARIOS)
+      .map((scenario) => `<option value="${scenario.id}">${scenario.label}</option>`)
+      .join('');
+
+    root.innerHTML = `
+      <div class="resort-load-error glass-panel" id="resort-load-error" role="alert" hidden>
+        <span></span>
+        <a class="hud-btn" hidden>Reload to retry</a>
+        <button type="button" class="hud-btn" aria-label="Dismiss resort message">✕</button>
+      </div>
+      <div class="render-off-backdrop hidden" id="render-off-backdrop">
+        <div class="render-off-card glass-panel">
+          <div class="render-off-pill">● 3D PAUSED (ZERO-GPU) · MORNING SKI ADVISOR</div>
+          <div class="hero-region-tabs" role="tablist" aria-label="Ski Region">${heroRegionTabsHtml}</div>
+          <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
+          <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
+          <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice...</div>
+          <div class="hero-region-list" id="hero-region-list"></div>
+          <button class="hud-btn icon-btn active hud-interactive hero-resume-btn" id="btn-resume-render">Ski in 3D [R]</button>
+        </div>
+      </div>
+      <div class="trail-pins-layer" id="trail-pins-layer"></div>
+      <div class="zone-pins-layer" id="zone-pins-layer">
+        <div class="zone-pin" id="pin-summit"></div>
+        <div class="zone-pin" id="pin-mid"></div>
+        <div class="zone-pin" id="pin-base"></div>
+      </div>
+      <div class="mogul-pin" id="mogul-pin" hidden>Moguls</div>
+
+      <header class="hud-topbar glass-panel hud-interactive">
+        <div class="atlas-mast"><img src="/favicon.svg" alt="" width="30" height="30"><span>Snow on the Slopes</span></div>
+        <div class="brand-group">
+          <span class="visually-hidden" id="resort-loading-status" role="status"></span>
+          <button type="button" class="hud-btn resort-picker-trigger" id="btn-resort-picker" aria-expanded="false" aria-haspopup="dialog" aria-controls="resort-picker-popover" aria-label="Change resort, currently Heavenly" title="Change resort">
+            <span class="resort-nameplate"><span class="atlas-region" id="atlas-region"></span>
+              <span class="brand-title" id="lbl-resort-title">Heavenly</span></span>
+            <span class="picker-region-tag">Change<span class="resort-word"> resort</span> <span aria-hidden="true">▾</span></span>
+          </button>
+        </div>
+
+        <button type="button" class="atlas-terrain" id="atlas-terrain" aria-label="Open the modeled sector on the trail map" aria-controls="trail-map-card">
+          <svg viewBox="0 0 250 124" aria-hidden="true" focusable="false"><g id="atlas-relief"></g></svg>
+          <span class="atlas-sector"><strong id="atlas-sector-name"></strong><span id="atlas-sector-size"></span></span>
+        </button>
+        <button type="button" class="hud-btn ride-self-btn" id="btn-ride-self" aria-pressed="false" title="Ski a run [P]">
+          ${hudIcon('ski')}
+          <span id="ride-entry-label">Ski a run</span>
+          <span id="ride-entry-trail" hidden></span>
+        </button>
+        <nav class="mountain-nav" aria-label="Mountain controls">
+          <button type="button" class="hud-btn" id="btn-day-plan" aria-expanded="false" aria-controls="day-plan">${hudIcon('plan')}<span>Day plan</span></button>
+          <button type="button" class="hud-btn" id="btn-trail-collapse" aria-expanded="false" aria-controls="trail-map-card">${hudIcon('map')}<span>Trail map</span></button>
+          <button type="button" class="hud-btn" id="btn-drawer" aria-expanded="false" aria-controls="lab-drawer">${hudIcon('snow')}<span>Conditions</span></button>
+          <button type="button" class="hud-btn" id="btn-settings" aria-expanded="false" aria-controls="view-settings">${hudIcon('settings')}<span>Settings</span></button>
+        </nav>
+        <div class="atlas-key-slot" id="atlas-key-slot"></div>
+      </header>
+
+      <label class="atlas-viewpoint hud-interactive">
+        <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
+      </label>
+
+      <aside class="view-settings day-plan glass-panel hud-interactive" id="day-plan" aria-labelledby="day-plan-title" hidden>
+        <header class="hud-panel-heading"><h2 id="day-plan-title">Day plan</h2><button type="button" class="hud-btn" id="btn-close-plan" aria-label="Close day plan">✕</button></header>
+        <div id="network-plan" hidden><p>Day plans and trail reports are available in the resort’s original lift area.</p><button type="button" class="network-return">Open planning area</button></div>
+        <div class="plan-default"><div class="plan-location"><h3 id="plan-resort"></h3><p id="plan-source"></p></div>
+        <div class="plan-filters">
+          <label>Riding style<select id="plan-profile">${RIDER_PROFILE_TABS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}</select></label>
+          <label>Hardest run<select id="plan-level">${TRAIL_LEVELS.map(level => `<option value="${level}"${level === 'intermediate' ? ' selected' : ''}>${level[0].toUpperCase() + level.slice(1)}</option>`).join('')}</select></label>
+        </div>
+        <div class="plan-course"><div><h3 id="plan-lift"></h3><p id="plan-context"></p></div>
+          <button type="button" class="hud-btn" id="plan-start" aria-pressed="false">Full day</button></div>
+        <details id="plan-why" class="plan-explanation">
+          <summary aria-controls="plan-strategy plan-legs">Why this plan?</summary>
+          <p id="plan-strategy"></p>
+        </details>
+        <ol id="plan-legs" aria-label="Recommended runs"></ol>
+        ${pilotMarkup}
+        ${IS_SITES_DEMO ? '' : trailReportMarkup}
+        <footer class="plan-footer">Routes are simulated. Check current lift and trail status with the resort. <a id="plan-official-map" target="_blank" rel="noopener noreferrer">Official trail map ↗</a></footer></div>
+      </aside>
+
+      <aside class="view-settings glass-panel hud-interactive" id="view-settings" aria-labelledby="settings-heading" hidden>
+        <header class="hud-panel-heading"><h2 id="settings-heading">Settings</h2><button type="button" class="hud-btn" id="btn-close-settings" aria-label="Close settings">✕</button></header>
+        <section class="settings-section">
+          <h3>Camera</h3>
+          <div class="settings-cameras" role="group" aria-label="Camera views">
+            <button class="hud-btn active" aria-pressed="true" data-cam="drone" title="Mountain Overview [1]">Overview</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="lift_pov" title="Chairlift Ride [2]">Lift</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="crest_cctv" title="Steep Pitch View [3]">Steep slope</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="follow" title="Follow Selected Rider [4]">Follow</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="ski_pov" title="1st-Person Helmet POV [5]">First person</button>
+          </div>
+        </section>
+        <section class="settings-section">
+          <h3>Map layers</h3>
+          <div class="seg-grid-3" role="group" aria-label="Terrain color">
+            <button class="hud-btn" data-overlay="realism">Natural</button>
+            <button class="hud-btn" aria-pressed="false" data-overlay="sun_aspect">Sun &amp; Melt</button>
+            <button class="hud-btn" data-overlay="snow_quality">Snow quality</button>
+          </div>
+          <div class="topo-key" id="settings-map-key" aria-label="Snow surface key" hidden>
+            <span class="key-item"><span class="key-dot" style="background:#f8fafc;"></span>Powder</span>
+            <span class="key-item"><span class="key-dot" style="background:#facc15;"></span>Corn</span>
+            <span class="key-item"><span class="key-dot" style="background:#b89c7d;"></span>Slush</span>
+            <span class="key-item"><span class="key-dot" style="background:#38bdf8;"></span>Ice</span>
+            <span class="key-item"><span class="key-dash"></span><span id="lbl-freeze-key">0°C</span></span>
+          </div>
+          <div class="settings-actions">
+            <button class="hud-btn" id="btn-pins" aria-pressed="false">Mountain labels</button>
+            <button class="hud-btn active" id="btn-moguls" aria-pressed="true">Mogul relief</button>
+          </div>
+          <details class="hud-disclosure">
+            <summary>Diagnostic layers</summary>
+            <div class="hud-disclosure-body settings-actions">
+              <button type="button" class="hud-btn" data-overlay="stigmergy" aria-pressed="false">Snow wear</button>
+              <button type="button" class="hud-btn" data-overlay="ttc" aria-pressed="false">Collision risk</button>
+            </div>
+          </details>
+        </section>
+        <section class="settings-section">
+          <h3>Display &amp; sound</h3>
+          <div class="settings-actions">
+            <button type="button" class="hud-btn" id="btn-unit-toggle" title="Change temperature, distance and speed units">Metric · °C</button>
+            <button type="button" class="hud-btn active-amber" id="btn-mute">Sound off</button>
+            <button type="button" class="hud-btn" id="btn-render" aria-pressed="false">Report-only view</button>
+            <button type="button" class="hud-btn" id="btn-zen-mode">Hide controls</button>
+            <button type="button" class="hud-btn" id="btn-topbar-snap">Save snapshot</button>
+            <button type="button" class="hud-btn" id="btn-guide" aria-expanded="false">Units &amp; scoring guide</button>
+          </div>
+          <label class="row-between toggle-switch">
+            <span class="control-label">Night lighting</span>
+            <input type="checkbox" id="chk-night" />
+          </label>
+          <div class="perf-footer-bar">
+            <div class="perf-footer-left">
+              <span class="perf-footer-lbl">Graphics</span>
+              <span class="perf-fps-pill good" id="lbl-drawer-fps">60 fps</span>
+            </div>
+            <div class="perf-seg" role="group" aria-label="Performance mode">
+              <button type="button" class="hud-btn" data-perf-mode="fast" title="Fastest FPS: 1.0x render scale, shadows off, 160 riders">Fast</button>
+              <button type="button" class="hud-btn active" data-perf-mode="balanced" title="Balanced: 1.25x render scale, cached diorama shadows">Balanced</button>
+              <button type="button" class="hud-btn" data-perf-mode="high" title="High visuals: 1.5x render scale, full dynamic shadows">High</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <div class="ride-self-banner glass-panel hud-interactive hidden" id="ride-self-banner" role="status" aria-live="polite">
+        <span class="ride-pill-live" id="ride-active-trail"></span>
+        <div class="ride-lean-bar" id="ride-lean-bar" title="Live edge carve angle"><span class="ride-lean-thumb" id="ride-lean-thumb"></span></div>
+        <span class="ride-telemetry" id="ride-self-stats">0 km/h · 1.0G · Corduroy</span>
+        <span class="ride-air-badge hidden" id="ride-air-badge">AIR</span>
+        <span class="ride-keys-hint"><b>A/D</b> Carve · <b>W</b> Tuck · <b>S</b> Brake · <b>Space</b> Ollie</span>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-ollie" title="Pop an ollie [Space]">▲ Ollie</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-redrop" title="Restart this run from the top">↻ Top</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-equip" title="Switch Ski / Snowboard [E]">Ski [E]</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-cam" title="Toggle Follow [4] / 1st-Person POV [5]">POV [5]</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-exit" title="Return to AI Simulation [Esc]">Exit</button>
+      </div>
+
+      <div class="mobile-ride-controls hidden" id="mobile-ride-controls" aria-label="Touch ski controls">
+        <div class="mobile-ride-pad mobile-ride-left">
+          <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="left" aria-label="Carve left">◀</button>
+          <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="right" aria-label="Carve right">▶</button>
+        </div>
+        <div class="mobile-ride-pad mobile-ride-right">
+          <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="brake" aria-label="Brake">Brake</button>
+          <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="tuck" aria-label="Tuck faster">Tuck</button>
+          <button type="button" class="hud-btn mobile-touch-btn is-ollie" data-touch-ctrl="jump" aria-label="Ollie jump">▲</button>
+        </div>
+      </div>
+
+      <button type="button" class="hud-btn zen-exit-pill glass-panel hud-interactive hidden" id="btn-exit-zen" title="Restore HUD panels [H]">Show HUD [H]</button>
+
+      <section class="ride-results glass-panel hud-interactive" id="ride-results" role="dialog" aria-labelledby="ride-results-heading" aria-describedby="ride-lap-title ride-lap-stats" hidden>
+        <h2 id="ride-results-heading">
+          ${hudIcon('flag')} Run complete
+        </h2>
+        <p id="ride-lap-title"></p>
+        <dl id="ride-lap-stats"></dl>
+        <div class="ride-run-actions">
+          <button type="button" class="hud-btn active" id="btn-ride-retry">One more lap</button>
+          <button type="button" class="hud-btn" id="btn-pick-another-run">Pick another run</button>
+          <button type="button" class="hud-btn" id="btn-return-overview">Return to overview</button>
+        </div>
+      </section>
+
+      <dialog class="resort-picker-dialog glass-panel hud-interactive" id="resort-picker-popover" role="dialog" aria-modal="true" aria-labelledby="resort-picker-title">
+        <header class="picker-head">
+          <div>
+            <h2 class="picker-head-title" id="resort-picker-title" tabindex="-1">Choose a resort</h2>
+          </div>
+          <button type="button" class="hud-btn guide-close-btn" id="btn-close-picker" aria-label="Close resort chooser">✕</button>
+        </header>
+        <div id="picker-browse" class="picker-browse">
+          <div class="resort-search-tools">
+            <div class="resort-search-field">
+              <span class="resort-search-icon" aria-hidden="true"></span>
+              <input type="search" id="resort-search" placeholder="Search resorts" aria-label="Search all resorts" autocomplete="off" spellcheck="false">
+              <button type="button" id="btn-clear-resort-search" class="hud-btn" aria-label="Clear resort search" hidden>✕</button>
+            </div>
+            <label class="picker-pass"><span class="visually-hidden">Season pass</span>
+              <select id="resort-pass" aria-label="Season pass"><option value="">All passes</option><option>Ikon</option><option>Epic</option></select>
+            </label>
+          </div>
+          <div class="picker-geography">
+            <div class="picker-regions" role="group" aria-labelledby="picker-region-title">
+              <h3 id="picker-region-title">Region</h3>
+              <div class="region-choices">
+                <button type="button" data-browse-region="all" aria-pressed="false">All regions</button>
+                ${REGION_LIST.map(region => `<button type="button" data-browse-region="${region.id}" aria-pressed="false">${region.name}</button>`).join('')}
+                <select id="directory-region" aria-label="More regions"${IS_SITES_DEMO || IS_HEAVENLY_BETA ? ' hidden' : ''}><option value="">More regions</option></select>
+              </div>
+            </div>
+            <section class="picker-region-content" aria-labelledby="browse-region-heading">
+              <header class="atlas-results-heading"><h3 id="browse-region-heading"></h3><span id="resort-search-status" role="status"></span></header>
+              <div class="resort-browse-results" id="resort-browse-results">
+                <section class="resort-browse-group" id="playable-resorts" aria-labelledby="modeled-resort-heading" hidden>
+                  <h4 id="modeled-resort-heading">Playable in 3D</h4>
+                  ${browseGroupsHtml}
+                </section>
+                <details class="resort-browse-group" id="pass-weather-group" hidden>
+                  <summary>Forecast only <span id="weather-result-count"></span></summary>
+                  <div id="pass-weather-rows"></div>
+                </details>
+                <div id="resort-search-empty" class="resort-search-empty" hidden>
+                  <p>No resorts match your search.</p>
+                  <button type="button" class="hud-btn" id="reset-resort-filters" hidden>Clear filters</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+        </div>
+        <section id="picker-weather" class="pass-weather-detail" hidden>
+          <button type="button" class="hud-btn" id="back-to-resorts">← Back to resorts</button>
+          <h3></h3><p data-place></p><div data-weather-output role="status"></div>
+          <span data-pass-links></span> · <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo weather ↗</a>
+          <p class="resort-browse-pod">Locations from Ikon Pass, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> and <a href="https://openskistats.org/ski-areas/" target="_blank" rel="noopener">OpenSkiStats / OpenSkiMap</a>, © OpenStreetMap contributors.</p>
+        </section>
+        <div id="picker-compare" class="picker-compare" hidden>
+          <div class="region-tabs" role="group" aria-label="Comparison region">${regionTabsHtml}</div>
+          <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
+          <div id="picker-compare-content" class="picker-compare-content" hidden>
+            <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
+            <div class="picker-winner-banner" id="picker-winner-banner">
+              <div class="picker-winner-top">
+                <span class="picker-winner-kicker" id="picker-winner-kicker">★ BEST PICK IN LAKE TAHOE TODAY</span>
+                <span class="verdict-score-pill" id="picker-winner-score">--</span>
+              </div>
+              <div class="picker-winner-row">
+                <div class="picker-winner-text">
+                  <div class="picker-winner-name" id="picker-winner-title"></div>
+                  <div class="picker-winner-reason" id="picker-winner-reason"></div>
+                </div>
+                <button type="button" class="hud-btn active picker-go-btn" id="btn-pick-winner">Go</button>
+              </div>
+            </div>
+            <div class="picker-hourly-card">
+              <div class="picker-hourly-head">
+                <span class="picker-hourly-k">08:00–16:00 REGIONAL SCORE CURVES</span>
+                <span class="picker-hourly-legend" id="picker-hourly-legend"></span>
+              </div>
+              <svg class="picker-hourly-svg" id="picker-hourly-svg" viewBox="0 0 380 56" role="img" aria-label="Regional 08:00 to 16:00 ride score comparison"></svg>
+            </div>
+            <details class="picker-h2h-details" id="picker-h2h-details">
+              <summary class="picker-h2h-summary"><span>Compare two resorts</span><span class="trail-runs-chev">▾</span></summary>
+              <div class="picker-h2h-card" id="picker-h2h-card">
+                <div class="picker-h2h-head">
+                  <div class="picker-h2h-sels">
+                    <select class="h2h-select" id="sel-h2h-a" aria-label="Compare resort A"></select>
+                    <span class="h2h-vs">vs</span>
+                    <select class="h2h-select" id="sel-h2h-b" aria-label="Compare resort B"></select>
+                  </div>
+                </div>
+                <div class="picker-h2h-deltas" id="picker-h2h-deltas"></div>
+                <div class="picker-h2h-verdict" id="picker-h2h-verdict">Select two regional resorts to inspect simulated deltas.</div>
+              </div>
+            </details>
+            <div class="picker-resort-list" id="picker-resort-list">
+              ${resortTilesHtml}
+            </div>
+          </div>
+        </div>
+        <footer class="picker-footer">
+          <button type="button" class="hud-btn share-link-btn" id="btn-picker-view" aria-controls="picker-compare">Compare conditions</button>
+          <details id="resort-options">
+            <summary>Resort options</summary>
+            <p id="picker-current-resort" class="picker-current-resort"></p>
+            <div class="resort-option-actions">
+              <button type="button" class="hud-btn share-link-btn" id="btn-pin-home" aria-pressed="false">Set as home</button>
+              <button type="button" class="hud-btn share-link-btn" id="btn-share-scenario" title="Copy shareable scenario link">Share resort</button>
+            </div>
+            <input id="manual-share-url" class="manual-share-url" type="url" readonly hidden aria-label="Copy this scenario link" aria-describedby="share-status">
+            <div id="share-status" class="visually-hidden" role="status"></div>
+            <div class="picker-legal-note">
+              Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · DEM &copy; Mapzen · Weather &copy; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Modeled simulation only — always check official ski patrol &amp; avalanche forecasts.
+            </div>
+          </details>
+        </footer>
+      </dialog>
+
+      <aside class="scale-guide-popover glass-panel hud-interactive hidden" id="scale-guide-popover" role="dialog" aria-label="Mountain Numbers &amp; Comfort Guide" hidden>
+        <div class="guide-header">
+          <div class="guide-title-wrap">
+            <span class="guide-title">Mountain Number Guide</span>
+            <span class="guide-unit-badge" id="lbl-guide-units">cm · °C</span>
+          </div>
+          <button class="hud-btn guide-close-btn" id="btn-close-guide" aria-label="Close guide">✕</button>
+        </div>
+        <div class="guide-body" id="scale-guide-body"></div>
+      </aside>
+
+      <aside class="trail-map-card glass-panel hud-interactive" id="trail-map-card" aria-label="Trail map" hidden>
+        <div class="trail-map-head">
+          <div class="trail-map-title-wrap">
+            <span class="trail-map-title">Trail Map</span>
+            <span class="control-sub trail-map-lift" id="trail-map-lift">Canyon Express</span>
+          </div>
+          <div class="trail-map-head-actions">
+            <a class="official-map-link" id="trail-official-map-link" href="#" target="_blank" rel="noopener noreferrer" title="Open resort official trail map (new tab)">↗</a>
+            <button type="button" class="hud-btn trail-all-btn" id="btn-trail-all" hidden title="Return to full mountain overview">All</button>
+            <button type="button" class="hud-btn" id="btn-close-trail-map" aria-label="Close trail map">✕</button>
+            <button type="button" class="hud-btn trail-expand-btn" id="btn-trail-expand" aria-pressed="false" title="Expand or compact trail map">⤢</button>
+          </div>
+        </div>
+        <div class="network-scopes" role="group" aria-label="Trail map coverage">
+          <button type="button" data-map-scope="resort" aria-pressed="true">Whole resort</button>
+          <button type="button" data-map-scope="sector" aria-pressed="false">Simulation area</button>
+        </div>
+        <div id="resort-network-map"></div>
+        <div class="trail-map-body" id="trail-map-body" hidden>
+          <button type="button" class="network-return" id="network-return" hidden>Return to original lift area</button>
+          <div class="trail-condition-key" aria-label="Modeled ride conditions by run">
+            <div class="trail-key-heading">Ride conditions <span id="trail-rating-time"></span></div>
+            <div class="trail-key-values">${Object.entries(RIDE_CONDITION).map(([tier, label]) =>
+              `<span data-tier="${tier}"><i aria-hidden="true"></i>${label} <b data-count="${tier}">–</b></span>`).join('')}</div>
+          </div>
+          <div class="trail-map-svg-wrap" id="trail-map-svg-wrap"></div>
+          <div class="trail-nav-strip">
+            <div class="trail-zone-jumps" role="group" aria-label="Jump to elevation zone">
+              <button type="button" class="hud-btn trail-zone-btn" data-zone-jump="summit" title="Fly camera to Summit zone">Summit</button>
+              <button type="button" class="hud-btn trail-zone-btn" data-zone-jump="mid" title="Fly camera to Mid-Mountain junction">Mid</button>
+              <button type="button" class="hud-btn trail-zone-btn" data-zone-jump="base" title="Fly camera to Base lodge &amp; lift">Base</button>
+              <button type="button" class="hud-btn trail-best-btn" id="btn-trail-best-run" title="Focus the best trail right now for your rider persona">★ Best</button>
+            </div>
+          </div>
+          <div class="trail-map-active-bar" id="trail-map-active-bar">
+            <div class="trail-active-top">
+              <span class="trail-focus-k" id="trail-focus-k">Viewing</span>
+              <span class="trail-focus-title" id="trail-focus-title">Sector Overview</span>
+              <div class="trail-active-controls">
+                <button type="button" class="trail-dropin-pill" id="btn-trail-dropin" hidden title="Drop in and ski/ride this run yourself">⛷ Ride</button>
+                <button type="button" class="trail-groom-pill" id="btn-trail-groom" hidden title="Toggle grooming for this run">Groomed</button>
+              </div>
+            </div>
+            <div id="trail-active-rating" hidden></div>
+            <div class="trail-focus-meta" id="trail-focus-meta">Click any run on the map or pick below</div>
+          </div>
+          <details class="trail-runs-disclosure" id="trail-runs-disclosure">
+            <summary class="trail-runs-summary"><span>Runs (<span id="trail-runs-count">8</span>)</span><span class="trail-runs-chev">▾</span></summary>
+            <div class="trail-map-list" id="trail-map-list"></div>
+          </details>
+        </div>
+      </aside>
+
+      <aside class="lab-drawer glass-panel hud-interactive" id="lab-drawer" aria-labelledby="conditions-heading" hidden>
+        <header class="hud-panel-heading"><h2 id="conditions-heading">Conditions</h2><button type="button" class="hud-btn" id="btn-close-drawer" aria-label="Close conditions">✕</button></header>
+        <div class="seg-grid-2 lab-mode-switch" role="group" aria-label="Conditions panel view">
+          <button type="button" class="hud-btn active" data-lab-mode="simple" aria-pressed="true" aria-controls="mode-panel-simple">Report</button>
+          <button type="button" class="hud-btn" data-lab-mode="pro" aria-pressed="false" aria-controls="mode-panel-pro">What-if Lab</button>
+        </div>
+
+        <div class="mode-panel" id="mode-panel-simple">
+          <section class="verdict-card simple-verdict" id="simple-verdict-card">
+            <div class="card-zone-kicker">
+              <span id="lbl-report-time"></span>
+              <span id="lbl-simple-source"></span>
+            </div>
+            <p id="report-weather-observed" hidden></p>
+            <div class="verdict-top"><span class="verdict-score-pill" id="simple-verdict-badge"></span></div>
+            <p id="simple-headline" class="verdict-headline"></p>
+            <div class="conditions-grid">
+              <div class="condition-card">
+                <div class="cond-k">Base / summit temperature</div>
+                <div class="cond-v" id="cond-temp-main">-7° / +1°C</div>
+                <div class="cond-s" id="cond-temp-sub">Freeze 2,140 m</div>
+              </div>
+              <div class="condition-card">
+                <div class="cond-k">Snowpack</div>
+                <div class="cond-v" id="cond-snow-main">110–145 cm</div>
+                <div class="cond-s" id="cond-snow-sub">24h 12 cm · 0.0 cm/h</div>
+              </div>
+              <div class="condition-card">
+                <div class="cond-k">Summit Wind</div>
+                <div class="cond-v" id="cond-wind-main">22 km/h SSW</div>
+                <div class="cond-s" id="cond-wind-sub">Gusts 30 km/h</div>
+              </div>
+              <div class="condition-card">
+                <div class="cond-k">Visibility</div>
+                <div class="cond-v" id="cond-vis-main">18 km</div>
+                <div class="cond-s" id="cond-vis-sub">Wet-bulb -2°C · 55% RH</div>
+              </div>
+            </div>
+            <p class="report-traffic"><span id="m-skiers"></span><span id="m-wait"></span></p>
+            <details class="hud-disclosure">
+              <summary>Ride score details</summary>
+              <div class="hud-disclosure-body">
+                <span class="trend-outlook-pill steady" id="simple-trend-pill"></span>
+                <div class="persona-seg-row compact" role="group" aria-label="Rider profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
+                <div class="elev-snow-strip" id="simple-snow-layers" aria-label="Snow by elevation"></div>
+                <div class="exp-factors-list" id="simple-exp-factors"></div>
+                <div class="factor-tip-box hidden" id="simple-factor-tip" role="note"></div>
+            <div class="verdict-grid">
+              <div class="verdict-kv"><div class="verdict-k">Estimated hour</div><div class="verdict-v" id="verdict-window">08:00–12:00</div></div>
+              <div class="verdict-kv"><div class="verdict-k">Best Zone</div><div class="verdict-v" id="verdict-zone">Sky Canyon (E)</div></div>
+            </div>
+            <div class="verdict-tip" id="verdict-tip">Clear morning corduroy ahead.</div>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="mode-panel" id="mode-panel-pro" hidden>
+          <section class="lab-weather">
+            <div class="row-between lab-weather-heading">
+              <h3>Weather</h3>
+              <button type="button" class="hud-btn" id="btn-reset-weather">Reset weather</button>
+            </div>
+            <div class="row-between lab-source-row">
+              <span class="live-source-meta" id="lbl-live-meta"></span>
+              <button type="button" class="hud-btn" id="btn-sync-live"${IS_SITES_DEMO ? ' hidden' : ''}>Use live weather</button>
+            </div>
+            <div class="lab-preset-field">
+              <label for="sel-weather-preset">Weather preset</label>
+              <select id="sel-weather-preset" class="h2h-select">
+                <option value="" disabled>Choose a preset</option>
+                ${scenarioOptionsHtml}
+              </select>
+            </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-depth" class="control-label">Base snow depth</label><span class="control-sub" id="lbl-depth">100 cm</span></div>
+                  <input type="range" min="0" max="500" step="5" class="alpine-slider" id="rng-depth" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-fresh" class="control-label">Fresh snow in 24 hours</label><span class="control-sub" id="lbl-fresh">0 cm</span></div>
+                  <input type="range" min="0" max="120" step="1" class="alpine-slider" id="rng-fresh" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-temp" class="control-label">Afternoon high at base</label><span class="control-sub" id="lbl-temp">+6°C</span></div>
+                  <input type="range" min="-22" max="16" step="0.5" value="5.5" class="alpine-slider" id="rng-temp" />
+                </div>
+            <details class="hud-disclosure">
+              <summary>More weather controls</summary>
+              <div class="hud-disclosure-body">
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-snow-rate" class="control-label">Snowfall Rate</label><span class="control-sub" id="lbl-snow-rate">0.0 cm/h</span></div>
+                  <input type="range" min="0" max="10" step="0.2" value="0" class="alpine-slider" id="rng-snow-rate" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-rain" class="control-label">Base Rain</label><span class="control-sub" id="lbl-rain">0.0 mm/h</span></div>
+                  <input type="range" min="0" max="15" step="0.2" value="0" class="alpine-slider" id="rng-rain" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-wind" class="control-label">Sustained Wind</label><span class="control-sub" id="lbl-wind">22 km/h</span></div>
+                  <input type="range" min="0" max="120" step="1" value="22" class="alpine-slider" id="rng-wind" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-gust" class="control-label">Wind Gusts</label><span class="control-sub" id="lbl-gust">30 km/h</span></div>
+                  <input type="range" min="0" max="160" step="1" value="30" class="alpine-slider" id="rng-gust" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-humidity" class="control-label">Relative Humidity</label><span class="control-sub" id="lbl-humidity">55%</span></div>
+                  <input type="range" min="10" max="100" step="1" value="55" class="alpine-slider" id="rng-humidity" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-clouds" class="control-label">Cloud Cover &amp; Visibility</label><span class="control-sub" id="lbl-clouds">10% · 24 km</span></div>
+                  <input type="range" min="0" max="100" step="2" value="10" class="alpine-slider" id="rng-clouds" />
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <details class="hud-disclosure">
+            <summary>Crowd &amp; grooming</summary>
+            <div class="hud-disclosure-body">
+                <div class="slider-pair">
+                  <div class="row-between">
+                    <label for="rng-skiers" class="control-label">Number of riders</label>
+                    <span class="control-sub" id="lbl-skier-count">280</span>
+                  </div>
+                  <input type="range" min="80" max="350" step="10" value="280" class="alpine-slider" id="rng-skiers" />
+                </div>
+                <div class="slider-pair">
+                  <span class="control-label">Rider skill</span>
+                  <div class="seg-grid-3">
+                    <button class="hud-btn" data-mix="beginner_holiday">Beginner-heavy</button>
+                    <button class="hud-btn active" data-mix="balanced">Balanced</button>
+                    <button class="hud-btn" data-mix="expert_day">Expert</button>
+                  </div>
+                </div>
+                <div class="row-between">
+                  <span class="control-label">Singles Line</span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="efficiency-badge on" id="badge-singles">Singles +28%</span>
+                    <label class="toggle-switch">
+                      <input type="checkbox" id="chk-singles" checked />
+                    </label>
+                  </div>
+                </div>
+            <div class="seg-grid-3">
+              <button class="hud-btn" data-equip="ski_only">Skiers</button>
+              <button class="hud-btn active" data-equip="both">Mixed</button>
+              <button class="hud-btn" data-equip="snowboard_only">Snowboard</button>
+            </div>
+            <div class="groom-action-row compact-groom-row">
+              <span class="mogul-tier-pill smooth" id="lbl-simple-moguls" title="Typical bump height for the selected rider profile">0 cm · Smooth</span>
+              <div class="groom-btn-pair">
+                <button type="button" class="hud-btn regroom-btn" id="btn-simple-regroom" data-regroom-now="true" title="Re-groom every slope into fresh corduroy right now [G]">Groom runs</button>
+                <button type="button" class="hud-btn snowcat-btn" id="btn-watch-snowcat" data-watch-snowcat="true" title="Watch live 3D Snowcat sweep fresh corduroy down the mountain">Send snowcat</button>
+              </div>
+            </div>
+
+              <details class="hud-disclosure">
+                <summary>Find a rider to follow</summary>
+                <div class="hud-disclosure-body">
+                <div class="skier-type-grid" role="group" aria-label="Spot skier or rider type">
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="beginner" title="Spot a Snowplow Beginner / Novice on easy green cruisers"><span class="type-dot beginner"></span><span>Novice</span><strong data-cat-count="beginner">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="carver" title="Spot a Parallel Carver or Freeride Carver"><span class="type-dot carver"></span><span>Carver</span><strong data-cat-count="carver">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="mogulist" title="Spot a Bump Zipper hunting mogul runs"><span class="type-dot mogulist"></span><span>Moguls</span><strong data-cat-count="mogulist">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="freestyler" title="Spot a Freestyle / Park rider popping rollers &amp; lips"><span class="type-dot freestyler"></span><span>Park</span><strong data-cat-count="freestyler">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="tucker" title="Spot a high-speed Speed Tucker"><span class="type-dot tucker"></span><span>Tucker</span><strong data-cat-count="tucker">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="school" title="Spot a Ski/Ride School instructor snake"><span class="type-dot school"></span><span>School</span><strong data-cat-count="school">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="group" title="Spot a Bonded Friend Group"><span class="type-dot group"></span><span>Group</span><strong data-cat-count="group">0</strong></button>
+                  <button type="button" class="hud-btn type-spot-btn" data-skier-cat="patrol" title="Spot crimson Mountain Ski Patrol sweeping the runs"><span class="type-dot patrol"></span><span>Patrol</span><strong data-cat-count="patrol">0</strong></button>
+                </div>
+                </div>
+              </details>
+            </div>
+          </details>
+
+          <details class="hud-disclosure">
+            <summary>Simulation physics <span class="adv-badge" id="adv-badge" hidden>Custom</span></summary>
+            <div class="hud-disclosure-body">
+                <div class="row-between">
+                  <span class="adv-sub-title">Simulation Factors</span>
+                  <button class="hud-btn reset-mini-btn" id="btn-reset-physics" title="Reset physics factors to 1× defaults">Reset</button>
+                </div>
+                <div class="phys-live-strip" id="phys-live-strip">
+                  <span><strong id="phys-v-speed">0</strong> km/h</span>
+                  <span>Ice <strong id="phys-v-ice">0%</strong></span>
+                  <span>Near <strong id="phys-v-nearmiss">0</strong>/m</span>
+                  <span>Falls <strong id="phys-v-wipeout">0</strong></span>
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-wear-rate" class="control-label">Snow Wear Rate</label><span class="control-sub" id="lbl-wear-rate">1.0×</span></div>
+                  <input type="range" min="0" max="3" step="0.1" value="1" class="alpine-slider" id="rng-wear-rate" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-reckless" class="control-label">Rider Aggression</label><span class="control-sub" id="lbl-reckless">1.0×</span></div>
+                  <input type="range" min="0.5" max="1.5" step="0.05" value="1" class="alpine-slider" id="rng-reckless" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-pow-affinity" class="control-label">Powder Affinity</label><span class="control-sub" id="lbl-pow-affinity">55%</span></div>
+                  <input type="range" min="0" max="1" step="0.05" value="0.55" class="alpine-slider" id="rng-pow-affinity" />
+                </div>
+                <div class="slider-pair">
+                  <div class="row-between"><label for="rng-lift-speed" class="control-label">Lift Haul Speed</label><span class="control-sub" id="lbl-lift-speed">1.0×</span></div>
+                  <input type="range" min="0.5" max="2" step="0.05" value="1" class="alpine-slider" id="rng-lift-speed" />
+                </div>
+              <div class="sim-pro-line" id="lbl-pro-sim-phys"></div>
+            </div>
+          </details>
+
+          <details class="hud-disclosure">
+            <summary>Diagnostics &amp; slope tools</summary>
+            <div class="hud-disclosure-body">
+                <label class="row-between toggle-switch">
+                  <span class="control-label">110° Vision Cones</span>
+                  <input type="checkbox" id="chk-gaze" />
+                </label>
+                <div class="slider-pair">
+                  <span class="control-label">Slope Click Tool</span>
+                  <div class="tool-row">
+                    <button class="hud-btn active" data-tool="inspect">Inspect</button>
+                    <button class="hud-btn" data-tool="slow_sign">Slow sign</button>
+                    <button class="hud-btn" data-tool="safety_net">Safety net</button>
+                    <button class="hud-btn" id="btn-clear-obs">Clear obstacles</button>
+                  </div>
+                </div>
+            </div>
+          </details>
+        </div>
+      </aside>
+
+      <section class="forecast-dock glass-panel hud-interactive" id="forecast-dock" aria-label="Time of day">
+        <div class="forecast-header">
+          <div class="forecast-clock">
+            <label for="rng-time">Resort time <span id="atlas-daypart"></span></label>
+            <time id="lbl-solar"></time>
+          </div>
+          <dl class="forecast-weather">
+            <div><dt>Base temp</dt><dd id="forecast-base-temp"></dd></div>
+            <div><dt>Summit wind</dt><dd id="forecast-summit-wind"></dd></div>
+          </dl>
+          <button type="button" class="hud-btn best-hour-btn" id="btn-jump-best-hour" title="Jump to the estimated hour within published lift hours">
+            <span>Estimated best</span><strong id="best-hour-time"></strong>
+          </button>
+        </div>
+        <div class="forecast-controls">
+          <div class="timeline-playback">
+            <button type="button" class="play-day-btn" id="btn-play-day" aria-pressed="false" title="Animate riders, lifts, and slope conditions through the day" aria-label="Play simulation"><span data-play-action>Play</span><span class="play-target"> simulation</span></button>
+            <select id="playback-speed" aria-label="Simulation speed" title="Simulation speed">
+              ${SIMULATION_SPEEDS.map(rate => `<option value="${rate}" ${rate === 1 ? 'selected' : ''}>${rate}×</option>`).join('')}
+            </select>
+            <span class="rider-position-key" title="Dots follow individual skiers and snowboarders in the mountain overview">Rider positions</span>
+            <label for="playback-speed" class="speed-caption">Speed</label>
+          </div>
+          <div class="forecast-timeline">
+            <input type="range" min="8" max="16" step="0.25" value="10" class="forecast-scrubber" id="rng-time" aria-label="Resort time of day">
+            <div class="forecast-times">
+              <button type="button" class="hud-btn" data-jump-hour="8">08:00</button>
+              <button type="button" class="hud-btn" data-jump-hour="12">12:00</button>
+              <button type="button" class="hud-btn" data-jump-hour="16">16:00</button>
+            </div>
+          </div>
+        </div>
+        <div class="forecast-details-row">
+          <p id="forecast-provenance"></p>
+          <button type="button" class="hud-btn dock-mini-btn" id="btn-toggle-chart" aria-expanded="false" aria-controls="forecast-graph-wrap hourly-strip">Hourly forecast</button>
+        </div>
+        <div class="forecast-graph-wrap" id="forecast-graph-wrap" hidden>
+          <p class="hourly-instruction">Select an hour to view it on the mountain.</p>
+          <div class="forecast-graph-head">
+            <div class="fg-html-legend">
+              <span><i class="fg-dot-score"></i>Score</span>
+              <span><i class="fg-line-temp"></i>Temp</span>
+              <span><i class="fg-bar-snow"></i>Snow</span>
+              <span><i class="fg-line-freeze"></i>0°C</span>
+            </div>
+          </div>
+          <span class="fg-live-readout" id="fg-live-readout">10:00</span>
+          <svg class="forecast-graph-svg" id="forecast-graph-svg" viewBox="0 0 540 54" role="img" aria-label="Hourly ride score, temperature, and snowfall forecast (click to scrub time)"></svg>
+        </div>
+        <div class="hourly-strip" id="hourly-strip" hidden></div>
+        <section class="quality-lens-legend" id="quality-lens-legend" aria-label="Snow quality color key">
+          <div class="quality-key-heading">
+            <h3>Predicted snow surface</h3>
+            <span class="freezing-key"><i aria-hidden="true" style="color:${FREEZING_LINE_COLOR}"></i>Freezing level</span>
+            <button type="button" id="btn-quality-legend-off" title="Switch to the natural terrain layer">Natural view</button>
+          </div>
+          <ul>${Object.values(SNOW_SURFACES).map(({ color, label }) =>
+            `<li><i aria-hidden="true" style="background:${color}"></i>${label}</li>`
+          ).join('')}</ul>
+        </section>
+      </section>
+
+      <section class="inspector-card glass-panel hud-interactive" id="skier-inspector" hidden>
+        <div class="insp-header">
+          <div class="insp-title-wrap">
+            <span class="jacket-swatch" id="insp-swatch"></span>
+            <span class="insp-name" id="insp-name">Carver #12</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="state-badge" id="insp-state">Carving</span>
+            <button class="hud-btn" id="btn-close-insp" style="padding:2px 6px;">✕</button>
+          </div>
+        </div>
+        <div class="insp-grid">
+          <div class="insp-cell"><div class="insp-cell-label">Speed</div><div class="insp-cell-val" id="insp-speed">42 km/h</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Carve Lean</div><div class="insp-cell-val" id="insp-lean">34°</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Snow Felt</div><div class="insp-cell-val" id="insp-surface">Spring Corn</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Nearest TTC</div><div class="insp-cell-val" id="insp-ttc">Clear</div></div>
+        </div>
+        <div class="insp-session" id="insp-session">Run 1 · 0m vert · Top 0 km/h</div>
+        <div class="bar-row">
+          <span class="bar-label">Fear / Alert</span>
+          <div class="bar-track"><div class="bar-fill" id="insp-fear-bar" style="width:18%;background:#f59e0b;"></div></div>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Leg Fatigue</span>
+          <div class="bar-track"><div class="bar-fill" id="insp-fatigue-bar" style="width:22%;background:#38bdf8;"></div></div>
+        </div>
+        <div class="insp-actions">
+          <button class="hud-btn ride-takeover-btn" id="btn-insp-ride" title="Take over and ski/ride this exact rider yourself">⛷ Ride</button>
+          <button class="hud-btn" id="btn-insp-follow">Follow</button>
+          <button class="hud-btn" id="btn-insp-next">Next</button>
+          <button class="hud-btn active-amber" id="btn-insp-audio" title="Toggle Mountain &amp; Carving Audio [M]">🔇</button>
+        </div>
+      </section>
+    `;
+
+    this.resortTitleEl = root.querySelector('#lbl-resort-title')!;
+    this.pickerTriggerBtn = root.querySelector('#btn-resort-picker')!;
+    this.planPanel = root.querySelector('#day-plan')!;
+    if (!IS_SITES_DEMO) this.reportForm = new TrailReportForm(this.planPanel.querySelector('#trail-report')!);
+    this.planButton = root.querySelector('#btn-day-plan')!;
+    this.planLevel = root.querySelector('#plan-level')!;
+    this.planProfile = root.querySelector('#plan-profile')!;
+    this.planButton.addEventListener('click', () => this.setDayPlanOpen(this.planPanel.hidden));
+    root.querySelector('#btn-close-plan')!.addEventListener('click', () => this.setDayPlanOpen(false));
+    this.planLevel.addEventListener('change', () => this.refreshForecastTrust());
+    root.querySelector('#plan-start')!.addEventListener('click', () => {
+      this.planFromSelectedTime = !this.planFromSelectedTime;
+      this.renderDayPlan();
+    });
+    this.planProfile.addEventListener('change', () => this.setRiderProfile(this.planProfile.value as RiderProfile));
+    this.planPanel.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('[data-plan-trail]');
+      if (!button) return;
+      this.cb.onPlanPreview(Number(button.dataset.planTrail), Number(button.dataset.planHour));
+      this.setMapScope('sector');
+      this.setTrailMapCollapsed(false);
+    });
+    this.settingsPanel = root.querySelector('#view-settings')!;
+    this.settingsButton = root.querySelector('#btn-settings')!;
+    this.pickerCurrentEl = root.querySelector('#picker-current-resort')!;
+    this.pickerSearch = root.querySelector('#resort-search')!;
+    this.pickerBrowse = root.querySelector('#picker-browse')!;
+    this.directoryRegion = root.querySelector('#directory-region')!;
+    if (!IS_SITES_DEMO && !IS_HEAVENLY_BETA) addDirectoryRegions(this.directoryRegion);
+    this.regionButtons = Array.from(this.pickerBrowse.querySelectorAll('[data-browse-region]'));
+    this.passFilter = root.querySelector('#resort-pass')!;
+    this.pickerCompare = root.querySelector('#picker-compare')!;
+    this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
+    this.pickerViewButton = root.querySelector('#btn-picker-view')!;
+    this.pickerViewButton.addEventListener('click', () => {
+      this.setPickerMode(this.pickerMode === 'browse' ? 'compare' : 'browse');
+    });
+    this.pickerPopoverEl = root.querySelector('#resort-picker-popover')!;
+    this.pickerWinnerBadgeEl = root.querySelector('#picker-winner-kicker')!;
+    this.pickerWinnerTitleEl = root.querySelector('#picker-winner-title')!;
+    this.pickerWinnerScoreEl = root.querySelector('#picker-winner-score')!;
+    this.pickerWinnerReasonEl = root.querySelector('#picker-winner-reason')!;
+    this.pickerWinnerGoBtn = root.querySelector('#btn-pick-winner')!;
+    this.pickerHourlySvgEl = root.querySelector('#picker-hourly-svg')!;
+    this.pickerHourlyLegendEl = root.querySelector('#picker-hourly-legend')!;
+    this.pickerH2hCardEl = root.querySelector('#picker-h2h-card')!;
+    this.pickerH2hSelA = root.querySelector('#sel-h2h-a')!;
+    this.pickerH2hSelB = root.querySelector('#sel-h2h-b')!;
+    this.pickerH2hDeltasEl = root.querySelector('#picker-h2h-deltas')!;
+    this.pickerH2hVerdictEl = root.querySelector('#picker-h2h-verdict')!;
+    this.pickerResortListEl = root.querySelector('#picker-resort-list')!;
+    this.heroWinnerTitleEl = root.querySelector('#hero-winner-title')!;
+    this.heroWinnerReasonEl = root.querySelector('#hero-winner-reason')!;
+    this.heroRegionListEl = root.querySelector('#hero-region-list')!;
+    this.unitToggleBtn = root.querySelector('#btn-unit-toggle')!;
+    this.freezeKeyEl = root.querySelector('#lbl-freeze-key');
+    this.valLiftWait = root.querySelector('#m-wait')!;
+    this.valSkiers = root.querySelector('#m-skiers')!;
+
+    this.drawerEl = root.querySelector('#lab-drawer')!;
+    this.drawerToggleBtn = root.querySelector('#btn-drawer')!;
+    this.guideBtn = root.querySelector('#btn-guide')!;
+    this.guidePopoverEl = root.querySelector('#scale-guide-popover')!;
+    this.guideBodyEl = root.querySelector('#scale-guide-body')!;
+    this.guideUnitBadgeEl = root.querySelector('#lbl-guide-units')!;
+    this.muteBtn = root.querySelector('#btn-mute')!;
+    this.renderBtn = root.querySelector('#btn-render')!;
+    this.resumeRenderBtn = root.querySelector('#btn-resume-render')!;
+    this.renderOffBackdrop = root.querySelector('#render-off-backdrop')!;
+    this.rideSelfBtn = root.querySelector('#btn-ride-self')!;
+    this.rideEntryLabelEl = root.querySelector('#ride-entry-label')!;
+    this.rideEntryTrailEl = root.querySelector('#ride-entry-trail')!;
+    this.rideActiveTrailEl = root.querySelector('#ride-active-trail')!;
+    this.rideBannerEl = root.querySelector('#ride-self-banner')!;
+    this.mobileRideControlsEl = root.querySelector('#mobile-ride-controls')!;
+    this.pinHomeBtn = root.querySelector('#btn-pin-home')!;
+    this.topbarSnapBtn = root.querySelector('#btn-topbar-snap')!;
+    this.qualityLensLegendEl = root.querySelector('#quality-lens-legend')!;
+    this.simpleTrendPillEl = root.querySelector('#simple-trend-pill')!;
+    this.rideStatsEl = root.querySelector('#ride-self-stats')!;
+    this.rideLeanThumbEl = root.querySelector('#ride-lean-thumb')!;
+    this.rideRedropBtn = root.querySelector('#btn-ride-redrop')!;
+    this.rideOllieBtn = root.querySelector('#btn-ride-ollie')!;
+    this.rideAirBadgeEl = root.querySelector('#ride-air-badge')!;
+    this.rideEquipBtn = root.querySelector('#btn-ride-equip')!;
+    this.rideCamBtn = root.querySelector('#btn-ride-cam')!;
+    this.rideExitBtn = root.querySelector('#btn-ride-exit')!;
+    this.exitZenBtn = root.querySelector('#btn-exit-zen')!;
+    this.zenModeBtn = root.querySelector('#btn-zen-mode')!;
+    this.bestHourBtn = root.querySelector('#btn-jump-best-hour')!;
+    this.forecastProvenance = root.querySelector('#forecast-provenance')!;
+    this.bestHourTimeEl = root.querySelector('#best-hour-time')!;
+    this.trailBestRunBtn = root.querySelector('#btn-trail-best-run')!;
+    this.shareScenarioBtn = root.querySelector('#btn-share-scenario')!;
+    root.querySelector('#resort-load-error button')!.addEventListener('click', () => this.showResortLoadError(null));
+    this.pickerH2hDetailsEl = root.querySelector('#picker-h2h-details')!;
+    this.inspRideBtn = root.querySelector('#btn-insp-ride')!;
+    this.topbarEl = root.querySelector('.hud-topbar')!;
+    this.forecastDockEl = root.querySelector('#forecast-dock')!;
+    const keySlot = root.querySelector<HTMLElement>('#atlas-key-slot')!;
+    const wideAtlas = window.matchMedia('(min-width: 960px) and (min-height: 600px)');
+    const placeSnowKey = () => (wideAtlas.matches ? keySlot : this.forecastDockEl).append(this.qualityLensLegendEl);
+    placeSnowKey();
+    wideAtlas.addEventListener('change', placeSnowKey);
+    root.querySelector('#atlas-terrain')!.addEventListener('click', () => { this.setMapScope('sector'); this.setTrailMapCollapsed(false); });
+    new ResizeObserver(([entry]) => {
+      root.style.setProperty('--forecast-height', `${entry.borderBoxSize[0].blockSize}px`);
+    }).observe(this.forecastDockEl);
+    this.simpleFactorTipEl = root.querySelector('#simple-factor-tip')!;
+    this.exitZenBtn.addEventListener('click', () => this.setZenMode(false));
+    this.zenModeBtn.addEventListener('click', () => this.toggleZenMode());
+    this.rideRedropBtn.addEventListener('click', () => this.cb.onRestartPlayerRun?.());
+    this.rideOllieBtn.addEventListener('click', () => this.cb.onTriggerPlayerOllie?.());
+    this.inspRideBtn.addEventListener('click', () => this.cb.onTakeOverSelectedSkier?.());
+    this.trailBestRunBtn.addEventListener('click', () => this.cb.onSelectBestRun?.());
+    this.bestHourBtn.addEventListener('click', () => {
+      if (!this.lastSnap) return;
+      this.selectHour(Number(this.bestHourBtn.value));
+    });
+    const manualShare = root.querySelector<HTMLInputElement>('#manual-share-url')!;
+    const shareStatus = root.querySelector<HTMLElement>('#share-status')!;
+    let shareResetTimer: number | undefined;
+    this.shareScenarioBtn.addEventListener('click', async () => {
+      const url = this.cb.onShareScenario?.() ?? window.location.href;
+      window.clearTimeout(shareResetTimer);
+      try {
+        await navigator.clipboard.writeText(url);
+        manualShare.hidden = true;
+        this.shareScenarioBtn.textContent = '✓ Copied';
+        shareStatus.textContent = 'Scenario link copied.';
+      } catch {
+        manualShare.value = url;
+        manualShare.hidden = false;
+        manualShare.select();
+        this.shareScenarioBtn.textContent = 'Share resort';
+        shareStatus.textContent = 'Copy the selected scenario link.';
+      }
+      shareResetTimer = window.setTimeout(() => {
+        this.shareScenarioBtn.textContent = 'Share resort';
+      }, 1600);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-compare-resort]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const targetId = btn.dataset.compareResort!;
+        const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+        if (targetId) {
+          const rankings = this.lastPickerRecRendered?.rankings ?? [];
+          const other = rankings.find(({ resort }) => resort.id === activeId && resort.id !== targetId)
+            ?? rankings.find(({ resort }) => resort.id !== targetId);
+          this.h2hResortAId = other?.resort.id ?? '';
+          this.h2hResortBId = targetId;
+        }
+        this.pickerH2hDetailsEl.open = true;
+        if (this.lastPickerRecRendered) {
+          this.renderHeadToHeadComparison(this.lastPickerRecRendered, activeId);
+        }
+        this.pickerH2hSelB.focus();
+        this.pickerH2hDetailsEl.scrollIntoView({ block: 'nearest' });
+      });
+    });
+    this.rideResultsEl = root.querySelector('#ride-results')!;
+    this.rideLapTitleEl = root.querySelector('#ride-lap-title')!;
+    this.rideLapStatsEl = root.querySelector('#ride-lap-stats')!;
+    this.rideRetryBtn = root.querySelector('#btn-ride-retry')!;
+    this.rideRetryBtn.addEventListener('click', () => this.cb.onRestartPlayerRun?.());
+    root.querySelector('#btn-pick-another-run')!.addEventListener('click', () => this.cb.onPickAnotherRun?.());
+    root.querySelector('#btn-return-overview')!.addEventListener('click', () => this.cb.onReturnToOverview?.());
+    this.playDayBtn = root.querySelector('#btn-play-day')!;
+    this.resortTimeEl = root.querySelector('#lbl-solar')!;
+    this.forecastBaseTempEl = root.querySelector('#forecast-base-temp')!;
+    this.forecastWindEl = root.querySelector('#forecast-summit-wind')!;
+    this.speedSelect = root.querySelector('#playback-speed')!;
+    this.chartToggleBtn = root.querySelector('#btn-toggle-chart')!;
+    this.forecastGraphWrapEl = root.querySelector('#forecast-graph-wrap')!;
+    this.timeSlider = root.querySelector('#rng-time')!;
+    this.jumpHourButtons = root.querySelectorAll('[data-jump-hour]');
+    this.nightCheck = root.querySelector('#chk-night')!;
+    this.forecastGraphReadoutEl = root.querySelector('#fg-live-readout')!;
+    this.forecastGraphSvgEl = root.querySelector('#forecast-graph-svg')!;
+    this.hourlyStripEl = root.querySelector('#hourly-strip')!;
+    this.resetPhysicsBtn = root.querySelector('#btn-reset-physics')!;
+    this.physValSpeed = root.querySelector('#phys-v-speed')!;
+    this.physValIce = root.querySelector('#phys-v-ice')!;
+    this.physValNearMiss = root.querySelector('#phys-v-nearmiss')!;
+    this.physValWipeout = root.querySelector('#phys-v-wipeout')!;
+    this.wearRateSlider = root.querySelector('#rng-wear-rate')!;
+    this.wearRateLabel = root.querySelector('#lbl-wear-rate')!;
+    this.recklessSlider = root.querySelector('#rng-reckless')!;
+    this.recklessLabel = root.querySelector('#lbl-reckless')!;
+    this.powAffinitySlider = root.querySelector('#rng-pow-affinity')!;
+    this.powAffinityLabel = root.querySelector('#lbl-pow-affinity')!;
+    this.liftSpeedSlider = root.querySelector('#rng-lift-speed')!;
+    this.liftSpeedLabel = root.querySelector('#lbl-lift-speed')!;
+
+    this.simplePanelEl = root.querySelector('#mode-panel-simple')!;
+    this.proPanelEl = root.querySelector('#mode-panel-pro')!;
+    this.simpleVerdictBadgeEl = root.querySelector('#simple-verdict-badge')!;
+    this.simpleHeadlineEl = root.querySelector('#simple-headline')!;
+    this.simpleSourceLblEl = root.querySelector('#lbl-simple-source')!;
+    this.reportWeatherObservationEl = root.querySelector('#report-weather-observed')!;
+    this.weatherPreset = root.querySelector('#sel-weather-preset')!;
+    this.reportTime = root.querySelector('#lbl-report-time')!;
+    this.weatherPreset.addEventListener('change', () => this.cb.onScenarioChange(this.weatherPreset.value as ScenarioId, true));
+    this.simpleMogulValueEl = root.querySelector('#lbl-simple-moguls')!;
+    this.drawerFpsEl = root.querySelector('#lbl-drawer-fps')!;
+    this.simpleSnowLayersEl = root.querySelector('#simple-snow-layers')!;
+    this.regroomButtons.push(...Array.from(root.querySelectorAll<HTMLButtonElement>('[data-regroom-now]')));
+    this.watchSnowcatBtns.push(...Array.from(root.querySelectorAll<HTMLButtonElement>('[data-watch-snowcat]')));
+    for (const btn of this.watchSnowcatBtns) {
+      btn.addEventListener('click', () => {
+        this.cb.onDispatchWatchableSnowcat?.();
+      });
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-skier-cat]').forEach((btn) => {
+      const cat = btn.dataset.skierCat as SkierTypeCategory;
+      this.skierCatButtons.set(cat, btn);
+      const countEl = btn.querySelector<HTMLElement>('[data-cat-count]');
+      if (countEl) this.skierCatCountEls.set(cat, countEl);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-perf-mode]').forEach((btn) => {
+      const m = btn.dataset.perfMode as PerformanceMode;
+      this.perfButtons.set(m, btn);
+      btn.addEventListener('click', () => {
+        this.setPerformanceModeUi(m);
+        this.cb.onPerformanceModeChange?.(m);
+      });
+    });
+
+    this.condTempMain = root.querySelector('#cond-temp-main')!;
+    this.condTempSub = root.querySelector('#cond-temp-sub')!;
+    this.condSnowMain = root.querySelector('#cond-snow-main')!;
+    this.condSnowSub = root.querySelector('#cond-snow-sub')!;
+    this.condWindMain = root.querySelector('#cond-wind-main')!;
+    this.condWindSub = root.querySelector('#cond-wind-sub')!;
+    this.condVisMain = root.querySelector('#cond-vis-main')!;
+    this.condVisSub = root.querySelector('#cond-vis-sub')!;
+
+    this.advBadgeEl = root.querySelector('#adv-badge')!;
+    this.resetWeatherBtn = root.querySelector('#btn-reset-weather')!;
+
+    this.tempSlider = root.querySelector('#rng-temp')!;
+    this.depthSlider = root.querySelector('#rng-depth')!;
+    this.freshSlider = root.querySelector('#rng-fresh')!;
+    this.depthLabel = root.querySelector('#lbl-depth')!;
+    this.freshLabel = root.querySelector('#lbl-fresh')!;
+    this.pinsBtn = root.querySelector('#btn-pins')!;
+    this.mogulBtn = root.querySelector('#btn-moguls')!;
+    this.mogulPin = root.querySelector('#mogul-pin')!;
+    this.syncLiveBtn = root.querySelector('#btn-sync-live')!;
+    this.liveMetaLabel = root.querySelector('#lbl-live-meta')!;
+    this.tempLabel = root.querySelector('#lbl-temp')!;
+    this.humiditySlider = root.querySelector('#rng-humidity')!;
+    this.humidityLabel = root.querySelector('#lbl-humidity')!;
+    this.cloudSlider = root.querySelector('#rng-clouds')!;
+    this.cloudLabel = root.querySelector('#lbl-clouds')!;
+    this.snowRateSlider = root.querySelector('#rng-snow-rate')!;
+    this.snowRateLabel = root.querySelector('#lbl-snow-rate')!;
+    this.rainSlider = root.querySelector('#rng-rain')!;
+    this.rainLabel = root.querySelector('#lbl-rain')!;
+    this.windSlider = root.querySelector('#rng-wind')!;
+    this.windLabel = root.querySelector('#lbl-wind')!;
+    this.gustSlider = root.querySelector('#rng-gust')!;
+    this.gustLabel = root.querySelector('#lbl-gust')!;
+
+    this.verdictWindowEl = root.querySelector('#verdict-window')!;
+    this.verdictZoneEl = root.querySelector('#verdict-zone')!;
+    this.verdictTipEl = root.querySelector('#verdict-tip')!;
+    this.proSimPhysEl = root.querySelector('#lbl-pro-sim-phys')!;
+    buildExpFactorRows(root.querySelector('#simple-exp-factors')!, this.simpleExpRows, (id) => {
+      this.activeFactorTipId = this.activeFactorTipId === id ? null : id;
+      this.renderActiveFactorTip();
+    });
+
+    this.skierSlider = root.querySelector('#rng-skiers')!;
+    this.skierCountLabel = root.querySelector('#lbl-skier-count')!;
+    this.gazeCheck = root.querySelector('#chk-gaze')!;
+    this.singlesCheck = root.querySelector('#chk-singles')!;
+    this.singlesBadge = root.querySelector('#badge-singles')!;
+
+    this.trailMapCardEl = root.querySelector('#trail-map-card')!;
+    this.networkMap = new ResortNetworkMap(root.querySelector('#resort-network-map')!, async spec => {
+      await this.cb.onNetworkAreaChange(spec);
+      if (this.activeSector?.spec.podId === spec.podId) this.setMapScope('sector');
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-map-scope]').forEach(btn => {
+      btn.onclick = () => this.setMapScope(btn.dataset.mapScope as 'resort' | 'sector');
+    });
+    root.querySelectorAll<HTMLButtonElement>('.network-return').forEach(btn => {
+      btn.onclick = () => { void this.cb.onNetworkAreaChange(); };
+    });
+    this.trailMapLiftEl = root.querySelector('#trail-map-lift')!;
+    this.trailOfficialLinkEl = root.querySelector('#trail-official-map-link')!;
+    this.trailAllBtn = root.querySelector('#btn-trail-all')!;
+    this.trailExpandBtn = root.querySelector('#btn-trail-expand')!;
+    this.trailCollapseBtn = root.querySelector('#btn-trail-collapse')!;
+    this.trailMapSvgWrap = root.querySelector('#trail-map-svg-wrap')!;
+    this.trailRatingEl = root.querySelector('#trail-active-rating')!;
+    this.trailRatingTime = root.querySelector('#trail-rating-time')!;
+    root.querySelectorAll<HTMLButtonElement>('[data-zone-jump]').forEach((btn) => {
+      this.trailZoneJumpBtns.push(btn);
+      btn.addEventListener('click', () => {
+        const zone = btn.dataset.zoneJump as 'summit' | 'mid' | 'base';
+        this.cb.onZoneJump?.(zone);
+      });
+    });
+    this.trailFocusKEl = root.querySelector('#trail-focus-k')!;
+    this.trailFocusTitleEl = root.querySelector('#trail-focus-title')!;
+    this.trailDropInBtn = root.querySelector('#btn-trail-dropin')!;
+    this.trailGroomBtn = root.querySelector('#btn-trail-groom')!;
+    this.trailRunsCountEl = root.querySelector('#trail-runs-count')!;
+    this.trailCollapseBtn.addEventListener('click', () => {
+      if (this.trailMapCollapsed) this.setMapScope('resort');
+      this.setTrailMapCollapsed(!this.trailMapCollapsed);
+    });
+    root.querySelector('#btn-close-trail-map')!.addEventListener('click', () => this.setTrailMapCollapsed(true));
+    this.trailDropInBtn.addEventListener('click', () => {
+      if (this.trailActiveIdx >= 0) {
+        this.cb.onDropInTrail?.(this.trailActiveIdx);
+      }
+    });
+    this.pickerH2hSelA.addEventListener('change', () => {
+      this.h2hResortAId = this.pickerH2hSelA.value;
+      if (this.lastPickerRecRendered) {
+        this.renderHeadToHeadComparison(this.lastPickerRecRendered);
+      }
+    });
+    this.pickerH2hSelB.addEventListener('change', () => {
+      this.h2hResortBId = this.pickerH2hSelB.value;
+      if (this.lastPickerRecRendered) {
+        this.renderHeadToHeadComparison(this.lastPickerRecRendered);
+      }
+    });
+    this.trailFocusMetaEl = root.querySelector('#trail-focus-meta')!;
+    this.trailMapListEl = root.querySelector('#trail-map-list')!;
+
+    this.trailPinsLayer = root.querySelector('#trail-pins-layer')!;
+    this.zonePinsLayer = root.querySelector('#zone-pins-layer')!;
+    this.zonePinEls.set('summit', root.querySelector('#pin-summit')!);
+    this.zonePinEls.set('mid', root.querySelector('#pin-mid')!);
+    this.zonePinEls.set('base', root.querySelector('#pin-base')!);
+
+    this.inspectorEl = root.querySelector('#skier-inspector')!;
+    this.inspSwatch = root.querySelector('#insp-swatch')!;
+    this.inspName = root.querySelector('#insp-name')!;
+    this.inspState = root.querySelector('#insp-state')!;
+    this.inspSpeed = root.querySelector('#insp-speed')!;
+    this.inspLean = root.querySelector('#insp-lean')!;
+    this.inspSurface = root.querySelector('#insp-surface')!;
+    this.inspTtc = root.querySelector('#insp-ttc')!;
+    this.inspFearBar = root.querySelector('#insp-fear-bar')!;
+    this.inspFatigueBar = root.querySelector('#insp-fatigue-bar')!;
+    this.inspSessionEl = root.querySelector('#insp-session')!;
+    this.inspAudioBtn = root.querySelector('#btn-insp-audio')!;
+
+    this.buildHourlyStrip();
+
+    this.unitToggleBtn.addEventListener('click', () => {
+      const unitId: UnitSystem = this.units === 'metric' ? 'imperial' : 'metric';
+      this.setUnits(unitId, false);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-lab-mode]').forEach((btn) => {
+      const modeId = btn.dataset.labMode as 'simple' | 'pro';
+      this.labModeButtons.set(modeId, btn);
+      btn.addEventListener('click', () => {
+        this.labModeButtons.forEach((b, k) => {
+          const isMatch = k === modeId;
+          b.classList.toggle('active', isMatch);
+          b.setAttribute('aria-pressed', String(isMatch));
+        });
+        this.simplePanelEl.hidden = modeId !== 'simple';
+        this.proPanelEl.hidden = modeId !== 'pro';
+      });
+    });
+
+    this.regroomButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.cb.onRegroomNow();
+      });
+    });
+    this.skierCatButtons.forEach((btn, cat) => {
+      btn.addEventListener('click', () => {
+        this.cb.onSelectSkierCategory?.(cat);
+      });
+    });
+    this.trailGroomBtn.addEventListener('click', () => {
+      if (this.trailActiveIdx >= 0) {
+        this.cb.onTrailGroomToggle(this.trailActiveIdx);
+      }
+    });
+    this.trailAllBtn.addEventListener('click', () => {
+      this.cb.onTrailSelect(-1);
+    });
+    this.trailExpandBtn.addEventListener('click', () => {
+      this.trailMapExpanded = !this.trailMapExpanded;
+      this.trailMapCardEl.classList.toggle('is-expanded', this.trailMapExpanded);
+      this.trailExpandBtn.classList.toggle('active', this.trailMapExpanded);
+      this.trailExpandBtn.setAttribute('aria-pressed', String(this.trailMapExpanded));
+      this.trailExpandBtn.textContent = this.trailMapExpanded ? '⤡' : '⤢';
+    });
+    this.speedSelect.addEventListener('change', () => {
+      this.cb.onSimFactorsChange?.({ simSpeed: Number(this.speedSelect.value) });
+    });
+
+    this.chartToggleBtn.addEventListener('click', () => {
+      const open = !this.forecastChartOpen;
+      if (open && this.isNarrowLayout()) this.closeOtherPanels();
+      this.setHourlyOpen(open);
+    });
+
+    const syncPhysicsDirtyFlag = (): void => {
+      const d = DEFAULT_SIMULATION_FACTORS;
+      this.customPhysicsDirty =
+        Math.abs(this.wearRateSlider.valueAsNumber - d.snowWearRate) > 0.02 ||
+        Math.abs(this.recklessSlider.valueAsNumber - d.recklessness) > 0.02 ||
+        Math.abs(this.powAffinitySlider.valueAsNumber - d.powderAffinity) > 0.02 ||
+        Math.abs(this.liftSpeedSlider.valueAsNumber - d.liftSpeed) > 0.02;
+      this.syncAdvBadge();
+    };
+
+    const updatePhysicsFactor = (patch: Partial<SimulationFactors>, commit = false): void => {
+      this.simFactors = { ...this.simFactors, ...patch };
+      syncPhysicsDirtyFlag();
+      this.cb.onSimFactorsChange?.(patch);
+      if (commit) this.refreshRecommendationsNow();
+    };
+
+    this.wearRateSlider.addEventListener('input', () => {
+      const v = this.wearRateSlider.valueAsNumber;
+      this.wearRateLabel.textContent = `${v.toFixed(1)}×`;
+      updatePhysicsFactor({ snowWearRate: v });
+    });
+    this.wearRateSlider.addEventListener('change', () => {
+      updatePhysicsFactor({ snowWearRate: this.wearRateSlider.valueAsNumber }, true);
+    });
+    this.recklessSlider.addEventListener('input', () => {
+      const v = this.recklessSlider.valueAsNumber;
+      this.recklessLabel.textContent = `${v.toFixed(2).replace(/0$/, '')}×`;
+      updatePhysicsFactor({ recklessness: v });
+    });
+    this.recklessSlider.addEventListener('change', () => {
+      updatePhysicsFactor({ recklessness: this.recklessSlider.valueAsNumber }, true);
+    });
+    this.powAffinitySlider.addEventListener('input', () => {
+      const v = this.powAffinitySlider.valueAsNumber;
+      this.powAffinityLabel.textContent = `${Math.round(v * 100)}%`;
+      updatePhysicsFactor({ powderAffinity: v });
+    });
+    this.powAffinitySlider.addEventListener('change', () => {
+      updatePhysicsFactor({ powderAffinity: this.powAffinitySlider.valueAsNumber }, true);
+    });
+    this.liftSpeedSlider.addEventListener('input', () => {
+      const v = this.liftSpeedSlider.valueAsNumber;
+      this.liftSpeedLabel.textContent = `${v.toFixed(2).replace(/0$/, '')}×`;
+      updatePhysicsFactor({ liftSpeed: v });
+    });
+    this.liftSpeedSlider.addEventListener('change', () => {
+      updatePhysicsFactor({ liftSpeed: this.liftSpeedSlider.valueAsNumber }, true);
+    });
+    this.resetPhysicsBtn.addEventListener('click', () => {
+      this.cb.onResetSimFactors?.();
+    });
+
+    this.pickerTriggerBtn.addEventListener('click', () => {
+      this.setPickerOpen(!this.pickerOpen || this.pickerMode !== 'browse');
+    });
+    this.pickerPopoverEl.addEventListener('cancel', event => {
+      event.preventDefault();
+      this.setPickerOpen(false);
+    });
+    // Keep mountain keyboard shortcuts out of the modal. Native dialog handles Tab and Escape.
+    this.pickerPopoverEl.addEventListener('keydown', event => event.stopPropagation());
+    const onBackdrop = (event: MouseEvent): boolean => {
+      const bounds = this.pickerPopoverEl.getBoundingClientRect();
+      return event.target === this.pickerPopoverEl && (event.clientX < bounds.left || event.clientX >= bounds.right ||
+        event.clientY < bounds.top || event.clientY >= bounds.bottom);
+    };
+    let pressedBackdrop = false;
+    this.pickerPopoverEl.addEventListener('pointerdown', event => { pressedBackdrop = onBackdrop(event); });
+    this.pickerPopoverEl.addEventListener('click', event => {
+      if (pressedBackdrop && onBackdrop(event)) this.setPickerOpen(false);
+      pressedBackdrop = false;
+    });
+    root.querySelector('#btn-close-picker')!.addEventListener('click', () => {
+      this.setPickerOpen(false);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((btn) => {
+      const regId = btn.dataset.region as RegionId;
+      this.pickerRegionBtns.set(regId, btn);
+      btn.addEventListener('click', () => {
+        this.setSelectedRegion(regId);
+      });
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-hero-region]').forEach((btn) => {
+      const regId = btn.dataset.heroRegion as RegionId;
+      this.heroRegionBtns.set(regId, btn);
+      btn.addEventListener('click', () => {
+        this.setSelectedRegion(regId);
+      });
+    });
+    this.pickerWinnerGoBtn.addEventListener('click', () => {
+      if (this.lastWinnerResortId) this.openPickedResort(this.lastWinnerResortId);
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-resort]').forEach((card) => {
+      const id = card.dataset.resort!;
+      this.resortButtons.set(id, card);
+      this.resortScoreEls.set(id, card.querySelector<HTMLElement>('[data-resort-score]')!);
+    });
+    this.pickerPopoverEl.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
+      button.addEventListener('click', () => this.openPickedResort(button.dataset.openResort!));
+    });
+    for (const button of this.regionButtons) {
+      button.addEventListener('click', () => this.chooseBrowseRegion(button.dataset.browseRegion!));
+    }
+    this.directoryRegion.addEventListener('change', () => this.chooseBrowseRegion(this.directoryRegion.value || 'all'));
+    this.passFilter.addEventListener('change', () => this.updateBrowseResults());
+    this.pickerBrowse.querySelector('#reset-resort-filters')!.addEventListener('click', () => {
+      this.browseRegion = 'all';
+      this.passFilter.value = '';
+      this.updateBrowseResults();
+      this.pickerSearch.focus({ preventScroll: true });
+    });
+    const rows = this.pickerBrowse.querySelector<HTMLElement>('#pass-weather-rows')!;
+    const weather = this.pickerPopoverEl.querySelector<HTMLElement>('#picker-weather')!;
+    rows.addEventListener('click', event => {
+      const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-weather-resort]');
+      if (!button) return;
+      this.pickerBrowse.hidden = true;
+      void showPointWeather(weather, button.dataset.weatherResort!, this.units);
+      weather.querySelector('button')?.focus();
+    });
+    weather.querySelector('button')!.addEventListener('click', () => {
+      const id = weather.dataset.id;
+      this.setPickerMode('browse');
+      rows.querySelector<HTMLButtonElement>(`[data-weather-resort="${id}"]`)?.focus();
+    });
+    this.pickerSearch.addEventListener('input', () => this.updateBrowseResults());
+    this.pickerSearch.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+      const visible = this.pickerBrowse.querySelectorAll<HTMLButtonElement>('[data-browse-group]:not([hidden]) [data-open-resort]:not([hidden]), #pass-weather-group[open]:not([hidden]) [data-weather-resort]:not([hidden])');
+      if (event.key === 'ArrowDown' && visible.length) {
+        event.preventDefault();
+        visible[0].focus();
+      } else if (event.key === 'Enter' && this.pickerSearch.value.trim() && visible.length === 1) {
+        event.preventDefault();
+        visible[0].click();
+      }
+    });
+    this.pickerBrowse.querySelector('#btn-clear-resort-search')!.addEventListener('click', () => {
+      this.pickerSearch.value = '';
+      this.updateBrowseResults();
+      this.pickerSearch.focus({ preventScroll: true });
+    });
+
+    this.viewpoint = root.querySelector('#atlas-viewpoint')!;
+    const chooseCamera = (mode: CameraMode) => {
+      this.setActiveCamera(mode);
+      this.cb.onCameraChange(mode);
+    };
+    this.viewpoint.addEventListener('change', () => chooseCamera(this.viewpoint.value as CameraMode));
+    root.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((btn) => {
+      const m = btn.dataset.cam as CameraMode;
+      this.camButtons.set(m, btn);
+      this.viewpoint.add(new Option(m === 'lift_pov' ? 'Chairlift' : btn.textContent!.trim(), m));
+      btn.addEventListener('click', () => chooseCamera(m));
+    });
+
+    this.resetWeatherBtn.addEventListener('click', () => {
+      const isLive =
+        this.lastSnap?.dataSource === 'live_api' || this.lastSnap?.dataSource === 'live_modified';
+      if (isLive) {
+        this.cb.onRefreshLive();
+      } else {
+        this.cb.onScenarioChange(this.lastSnap?.scenarioId ?? 'bluebird_corn', true);
+      }
+    });
+
+    this.depthSlider.addEventListener('input', () => {
+      this.cb.onWeatherChange({ settledBaseCm: this.depthSlider.valueAsNumber });
+    });
+    this.freshSlider.addEventListener('input', () => {
+      this.cb.onWeatherChange({ overnightFreshCm: this.freshSlider.valueAsNumber });
+    });
+
+    this.pinsBtn.addEventListener('click', () => {
+      this.pinsVisible = !this.pinsVisible;
+      this.pinsBtn.classList.toggle('active', this.pinsVisible);
+      this.pinsBtn.setAttribute('aria-pressed', String(this.pinsVisible));
+      const vis = this.renderEnabled && this.pinsVisible && !this.zenMode ? 'block' : 'none';
+      this.zonePinsLayer.style.display = vis;
+      this.trailPinsLayer.style.display = vis;
+      this.cb.onPinsToggle(this.pinsVisible);
+    });
+
+    this.mogulBtn.addEventListener('click', () => {
+      this.showMoguls = !this.showMoguls;
+      this.mogulBtn.classList.toggle('active', this.showMoguls);
+      this.mogulBtn.setAttribute('aria-pressed', String(this.showMoguls));
+      if (!this.showMoguls) this.mogulPin.hidden = true;
+      this.cb.onMogulsToggle(this.showMoguls);
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-overlay]').forEach((btn) => {
+      const m = btn.dataset.overlay as OverlayMode;
+      btn.addEventListener('click', () => {
+        this.setActiveOverlay(m);
+        this.cb.onOverlayChange(m);
+      });
+    });
+    root.querySelector('#btn-quality-legend-off')!.addEventListener('click', () => {
+      this.setActiveOverlay('realism');
+      this.cb.onOverlayChange('realism');
+      this.timeSlider.focus({ preventScroll: true });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach((btn) => {
+      const m = btn.dataset.equip as EquipmentMode;
+      btn.addEventListener('click', () => {
+        this.setEquipmentMode(m);
+        this.cb.onEquipmentModeChange(m);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-mix]').forEach((btn) => {
+      const m = btn.dataset.mix as SkillMixPreset;
+      this.mixButtons.push(btn);
+      btn.addEventListener('click', () => {
+        this.setSkillMixUi(m);
+        this.cb.onSkillMixChange(m);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-rider-profile]').forEach((btn) => {
+      const profile = btn.dataset.riderProfile as RiderProfile;
+      this.profileButtons.push(btn);
+      btn.addEventListener('click', () => {
+        this.setRiderProfile(profile);
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((btn) => {
+      const t = btn.dataset.tool as ClickTool;
+      this.toolButtons.set(t, btn);
+      btn.addEventListener('click', () => {
+        this.activeTool = t;
+        this.setActiveGroup(this.toolButtons, t);
+        this.syncAdvBadge();
+        this.cb.onClickToolChange(t);
+      });
+    });
+
+    this.playDayBtn.addEventListener('click', () => {
+      this.setPlayingDay(!this.isPlayingDay);
+      this.cb.onPlayDayToggle(this.isPlayingDay);
+    });
+
+    this.timeSlider.addEventListener('input', () => {
+      this.selectHour(this.timeSlider.valueAsNumber, this.timeSlider.matches(':active'));
+    });
+    this.jumpHourButtons.forEach((button) => {
+      button.addEventListener('click', () => this.selectHour(Number(button.dataset.jumpHour)));
+    });
+
+    const hourFromGraphPointer = (e: PointerEvent): number => {
+      const rect = this.forecastGraphSvgEl.getBoundingClientRect();
+      const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 540;
+      const rawH = 8 + clampHud((svgX - 28) / 484, 0, 1) * 8;
+      return Math.round(rawH * 4) / 4;
+    };
+    let graphScrubbing = false;
+    this.forecastGraphSvgEl.addEventListener('pointerdown', (e) => {
+      graphScrubbing = true;
+      this.forecastGraphSvgEl.setPointerCapture?.(e.pointerId);
+      this.selectHour(hourFromGraphPointer(e), true);
+    });
+    this.forecastGraphSvgEl.addEventListener('pointermove', (e) => {
+      if (!graphScrubbing) return;
+      this.selectHour(hourFromGraphPointer(e), true);
+    });
+    const endGraphScrub = (e: PointerEvent): void => {
+      if (!graphScrubbing) return;
+      graphScrubbing = false;
+      this.forecastGraphSvgEl.releasePointerCapture?.(e.pointerId);
+    };
+    this.forecastGraphSvgEl.addEventListener('pointerup', endGraphScrub);
+    this.forecastGraphSvgEl.addEventListener('pointercancel', endGraphScrub);
+
+    this.nightCheck.addEventListener('change', () => {
+      this.cb.onNightToggle(this.nightCheck.checked);
+    });
+
+    this.tempSlider.addEventListener('input', () => {
+      this.cb.onWeatherChange({ basePeakTempC: this.tempSlider.valueAsNumber });
+    });
+
+    this.cloudSlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.cloudSlider.value);
+      const c = v / 100;
+      const derivedVisKm = Math.round((24 - c * 18) * 10) / 10;
+      this.cloudLabel.textContent = `${Math.round(v)}% · ${formatVisibility(derivedVisKm, this.units)}`;
+      this.cb.onWeatherChange({ cloudCover: c, visibilityKm: derivedVisKm });
+    });
+
+    this.humiditySlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.humiditySlider.value);
+      this.humidityLabel.textContent = `${Math.round(v)}%`;
+      this.cb.onWeatherChange({ relativeHumidityPct: v });
+    });
+
+    this.snowRateSlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.snowRateSlider.value);
+      this.snowRateLabel.textContent = formatSnowRate(v, this.units);
+      this.cb.onWeatherChange({ snowfallCmHr: v });
+    });
+
+    this.rainSlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.rainSlider.value);
+      this.rainLabel.textContent = formatPrecipRain(v, this.units);
+      this.cb.onWeatherChange({ rainMmHr: v });
+    });
+
+    this.windSlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.windSlider.value);
+      this.windLabel.textContent = formatWind(v, this.units);
+      this.cb.onWeatherChange({ summitWindKmh: v });
+    });
+
+    this.gustSlider.addEventListener('input', () => {
+      const v = Number.parseFloat(this.gustSlider.value);
+      this.gustLabel.textContent = formatWind(v, this.units);
+      this.cb.onWeatherChange({ windGustKmh: v });
+    });
+
+    this.syncLiveBtn.addEventListener('click', () => {
+      this.cb.onRefreshLive();
+    });
+
+    root.querySelector('#btn-clear-obs')!.addEventListener('click', () => {
+      this.activeTool = 'inspect';
+      this.cb.onClearObstacles();
+      this.setActiveGroup(this.toolButtons, 'inspect');
+      this.syncAdvBadge();
+      this.cb.onClickToolChange('inspect');
+    });
+    this.drawerToggleBtn.addEventListener('click', () => this.setDrawerOpen(!this.drawerOpen));
+    root.querySelector('#btn-close-drawer')!.addEventListener('click', () => this.setDrawerOpen(false));
+    this.settingsButton.addEventListener('click', () => this.setSettingsOpen(this.settingsPanel.hidden));
+    root.querySelector('#btn-close-settings')!.addEventListener('click', () => this.setSettingsOpen(false));
+    this.guideBtn.addEventListener('click', () => {
+      this.setGuideOpen(!this.guideOpen);
+    });
+    root.querySelector('#btn-close-guide')!.addEventListener('click', () => {
+      this.setGuideOpen(false);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-open-guide]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.setGuideOpen(true);
+      });
+    });
+    window.addEventListener('pointerdown', (e) => {
+      if (!(e.target instanceof Element)) return;
+      if (!this.guideOpen) return;
+      if (
+        e.target.closest('#scale-guide-popover') ||
+        e.target.closest('#btn-guide') ||
+        e.target.closest('[data-open-guide]') ||
+        e.target.closest('.unit-seg')
+      ) {
+        return;
+      }
+      this.setGuideOpen(false);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && this.guideOpen) {
+        e.preventDefault();
+        this.setGuideOpen(false);
+        return;
+      }
+      if (e.key === 'Escape' && (!this.planPanel.hidden || !this.settingsPanel.hidden || this.drawerOpen || !this.trailMapCollapsed)) {
+        e.preventDefault();
+        this.closeOtherPanels();
+        return;
+      }
+      if (e.key === '?' && !(e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLInputElement)) {
+        this.setGuideOpen(!this.guideOpen);
+      }
+    });
+    this.muteBtn.addEventListener('click', () => this.cb.onMuteToggle());
+    this.renderBtn.addEventListener('click', () => {
+      this.setSettingsOpen(false);
+      this.setRenderEnabled(!this.renderEnabled);
+      this.cb.onRenderToggle(this.renderEnabled);
+    });
+    this.resumeRenderBtn.addEventListener('click', () => {
+      if (!this.renderEnabled) {
+        this.setRenderEnabled(true);
+        this.cb.onRenderToggle(true);
+      }
+    });
+    this.gazeCheck.addEventListener('change', () => this.cb.onGazeConesToggle(this.gazeCheck.checked));
+    this.singlesCheck.addEventListener('change', () => {
+      const nextOpen = this.singlesCheck.checked;
+      const changed = this.simSinglesOpen !== nextOpen;
+      this.simSinglesOpen = nextOpen;
+      this.cb.onSinglesLineToggle(nextOpen);
+      if (changed) this.refreshRecommendationsNow();
+    });
+
+    this.skierSlider.addEventListener('input', () => {
+      this.skierCountLabel.textContent = this.skierSlider.value;
+    });
+    this.skierSlider.addEventListener('change', () => {
+      const nextCount = Number.parseInt(this.skierSlider.value, 10);
+      const changed = this.simSkierCount !== nextCount;
+      this.simSkierCount = nextCount;
+      this.cb.onSkierCountChange(nextCount);
+      if (changed) this.refreshRecommendationsNow();
+    });
+
+    root.querySelector('#btn-insp-follow')!.addEventListener('click', () => this.cb.onFollowSelected());
+    root.querySelector('#btn-insp-next')!.addEventListener('click', () => this.cb.onNextSkier());
+    this.inspAudioBtn.addEventListener('click', () => this.cb.onMuteToggle());
+    root.querySelector('#btn-close-insp')!.addEventListener('click', () => {
+      this.setInspectorVisible(false);
+      this.cb.onCloseInspector();
+    });
+
+    this.rideSelfBtn.addEventListener('click', () => {
+      this.cb.onToggleRideSelf?.();
+    });
+    this.rideExitBtn.addEventListener('click', () => {
+      if (this.rideSelfBtn.getAttribute('aria-pressed') === 'true') {
+        this.cb.onToggleRideSelf?.();
+      }
+    });
+    this.rideEquipBtn.addEventListener('click', () => {
+      this.cb.onTogglePlayerEquip?.();
+    });
+    this.rideCamBtn.addEventListener('click', () => {
+      const isPov = this.camButtons.get('ski_pov')?.classList.contains('active') ?? false;
+      const nextCam: CameraMode = isPov ? 'follow' : 'ski_pov';
+      this.setActiveCamera(nextCam);
+      this.cb.onCameraChange(nextCam);
+    });
+
+    // Touch controls for Playable Mode on mobile/tablet
+    this.mobileRideControlsEl.querySelectorAll<HTMLButtonElement>('[data-touch-ctrl]').forEach((btn) => {
+      const ctrl = btn.dataset.touchCtrl as 'left' | 'right' | 'tuck' | 'brake' | 'jump';
+      const setPressed = (pressed: boolean, e?: Event): void => {
+        if (e) e.preventDefault();
+        btn.classList.toggle('is-pressed', pressed);
+        this.cb.onTouchRideControl?.(ctrl, pressed);
+      };
+      btn.addEventListener('pointerdown', (e) => setPressed(true, e));
+      btn.addEventListener('pointerup', (e) => setPressed(false, e));
+      btn.addEventListener('pointercancel', () => setPressed(false));
+      btn.addEventListener('pointerleave', () => setPressed(false));
+    });
+
+    // Home Mountain pin & Shareable 3D Snapshot Card actions
+    this.pinHomeBtn.addEventListener('click', () => {
+      const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+      if (!activeId) return;
+      const nextHome = this.homeResortId === activeId ? undefined : activeId;
+      this.setHomeResortId(nextHome);
+      this.cb.onHomeResortChange?.(nextHome);
+    });
+
+    const triggerSnapshot = async (btn: HTMLButtonElement, idleText: string, savedText: string): Promise<void> => {
+      const ok = await this.cb.onExportSnapshot?.();
+      if (ok) {
+        btn.classList.add('active');
+        btn.textContent = savedText;
+        window.setTimeout(() => {
+          btn.classList.remove('active');
+          btn.textContent = idleText;
+        }, 1800);
+      }
+    };
+    this.topbarSnapBtn.addEventListener('click', () => {
+      void triggerSnapshot(this.topbarSnapBtn, 'Save snapshot', 'Snapshot saved');
+    });
+
+    this.setActiveOverlay(this.activeOverlay);
+  }
+
+  public setUnits(unitId: UnitSystem, silent = false): void {
+    this.units = unitId;
+    this.unitToggleBtn.textContent = unitId === 'imperial' ? 'Imperial · °F' : 'Metric · °C';
+    this.unitToggleBtn.title =
+      unitId === 'imperial'
+        ? 'US Units (in, ft, °F, mph) · click to switch to Metric'
+        : 'Metric (cm, m, °C, km/h) · click to switch to Imperial';
+    if (this.freezeKeyEl) this.freezeKeyEl.textContent = unitId === 'imperial' ? '32°F' : '0°C';
+    if (!silent) {
+      this.cb.onUnitChange(unitId);
+    }
+    this.syncSimpleMogulReadout();
+    if (this.activeSector) {
+      this.renderTrailMapSvg();
+      this.syncTrailActiveBar(null);
+    }
+    if (this.guideOpen) this.renderScaleGuide();
+    if (this.lastSnap) this.applyConditions(this.lastSnap);
+  }
+
+  public setHomeResortId(resortId: string | undefined): void {
+    this.homeResortId = resortId;
+    this.resortButtons.forEach((btn, id) => {
+      btn.classList.toggle('is-home-resort', Boolean(resortId && id === resortId));
+    });
+    this.syncHomePinButton();
+    this.syncBrowseSelection();
+  }
+
+  private syncHomePinButton(): void {
+    const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+    const isHome = Boolean(activeId && this.homeResortId === activeId);
+    this.pinHomeBtn.classList.toggle('active', isHome);
+    this.pinHomeBtn.textContent = isHome ? 'Saved as home' : 'Set as home';
+    this.pinHomeBtn.setAttribute('aria-pressed', String(isHome));
+    this.pinHomeBtn.title = isHome
+      ? 'Pinned as your Home Mountain (loads on next visit) · click to unpin'
+      : 'Pin current resort as your Home Mountain for future visits';
+  }
+
+  private isNarrowLayout(): boolean {
+    return window.matchMedia('(max-width: 640px)').matches;
+  }
+
+  private setHourlyOpen(open: boolean): void {
+    if (this.forecastChartOpen === open) return;
+    this.forecastChartOpen = open;
+    this.forecastGraphWrapEl.hidden = !open;
+    this.hourlyStripEl.hidden = !open;
+    if (open && this.lastSnap) this.renderForecastGraphSvg(this.lastSnap);
+    this.chartToggleBtn.classList.toggle('active', open);
+    this.chartToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  private closeOtherPanels(except?: 'plan' | 'map' | 'conditions' | 'settings' | 'resorts' | 'guide'): void {
+    this.setInspectorVisible(false);
+    if (except && this.isNarrowLayout()) this.setHourlyOpen(false);
+    if (except !== 'plan') this.setDayPlanOpen(false);
+    if (except !== 'map') this.setTrailMapCollapsed(true);
+    if (except !== 'conditions') this.setDrawerOpen(false);
+    if (except !== 'settings') this.setSettingsOpen(false);
+    if (except !== 'resorts') this.setPickerOpen(false);
+    if (except !== 'guide') this.setGuideOpen(false);
+  }
+
+  public setDayPlanOpen(open: boolean): void {
+    if (open) this.closeOtherPanels('plan');
+    const restoreFocus = !open && this.planPanel.contains(document.activeElement);
+    this.planPanel.hidden = !open;
+    this.planButton.setAttribute('aria-expanded', String(open));
+    this.planButton.classList.toggle('active', open);
+    if (open) {
+      this.renderDayPlan();
+      this.planPanel.querySelector<HTMLElement>('#btn-close-plan')?.focus({ preventScroll: true });
+    } else if (restoreFocus) this.planButton.focus({ preventScroll: true });
+  }
+
+  private renderDayPlan(): void {
+    const snap = this.lastSnap;
+    const sector = this.activeSector;
+    if (this.planPanel.hidden || !snap || !sector || snap.resort.id !== sector.spec.resortId) return;
+    const exploring = isExploredArea(sector.spec);
+    this.planPanel.querySelector<HTMLElement>('#network-plan')!.hidden = !exploring;
+    this.planPanel.querySelector<HTMLElement>('.plan-default')!.hidden = exploring;
+    if (exploring) return;
+    this.reportForm?.setResort(snap.resort, sector);
+    this.planProfile.value = this.riderProfile;
+    const sourceLine = this.forecastDescription(snap);
+    const operations = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const startButton = this.planPanel.querySelector<HTMLButtonElement>('#plan-start')!;
+    const start = this.planFromSelectedTime ? snap.selectedHour : 8;
+    startButton.textContent = this.planFromSelectedTime ? 'Show full day' : `From ${formatHourLabel(snap.selectedHour)}`;
+    startButton.hidden = snap.selectedHour <= 8 && !this.planFromSelectedTime;
+    startButton.setAttribute('aria-pressed', String(this.planFromSelectedTime));
+    const sampledWait = this.lastTelemetry?.primaryLiftSampleWaitSec;
+    const queue = sampledWait === undefined ? undefined : Math.round(sampledWait);
+    const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, operations?.observedAt, queue].join('|');
+    if (filter === this.planLastFilter && this.planLastHour === snap.hourly[0]) {
+      this.markPlanWindow(snap.selectedHour);
+      return;
+    }
+    this.planLastFilter = filter;
+    this.planLastHour = snap.hourly[0];
+    const find = (id: string) => this.planPanel.querySelector<HTMLElement>(id)!;
+    const pilotPanel = find('#forecast-pilot');
+    pilotPanel.hidden = IS_SITES_DEMO || IS_HEAVENLY_BETA || snap.resort.id !== PILOT_RESORT;
+    if (!pilotPanel.hidden) this.pilot.render(pilotPanel, sector.trailSummaries);
+    find('#plan-resort').textContent = snap.resort.name;
+    find('#plan-source').textContent = sourceLine + (IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && snap.weatherObservation
+      ? ` · ${operations?.lift === 'closed' ? 'Primary lift reported closed' : operations?.lift === 'open' ? 'Primary lift reported open' : 'Lift status unverified'}`
+      : '');
+    const source = forecastSource(snap);
+    find('#plan-context').textContent = source === 'Weather forecast'
+      ? 'Experimental lap windows · resort time' : 'Simulation preview · resort time';
+    const assumptions = planTiming(sector, queue);
+    const planLift = sector.podLifts[assumptions.liftIdx ?? 0];
+    const timing = liftTiming(snap.resort.id, planLift.name, planLift.rideSeconds);
+    if (timing) {
+      const minutes = (Math.round(timing.nominalRideSec / 30) / 2).toString();
+      find('#plan-context').append(` · About ${minutes} min on the chair at normal speed, plus the queue and descent.`);
+    }
+    find('#plan-lift').textContent = `Lap ${planLift.name}`;
+    const map = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-map')!;
+    map.hidden = !snap.resort.officialTrailMapUrl;
+    if (snap.resort.officialTrailMapUrl) map.href = snap.resort.officialTrailMapUrl;
+    const maximum = this.planLevel.value as TrailDifficulty;
+    const legs = buildDayPlan(snap, sector, this.riderProfile, maximum, start, operations, assumptions);
+    find('#plan-why').hidden = !legs.length;
+    find('#plan-strategy').textContent = legs.length ? explainDayPlan(legs, this.riderProfile, maximum) : '';
+    const list = find('#plan-legs');
+    if (!legs.length) {
+      const message = document.createElement('li');
+      message.className = 'plan-pause';
+      message.textContent = 'The modeled ski day ends at 16:00.';
+      list.replaceChildren(message);
+      return;
+    }
+    list.replaceChildren(...legs.map((leg) => {
+      const row = document.createElement('li');
+      row.dataset.startHour = String(leg.start);
+      row.dataset.endHour = String(leg.end);
+      const time = document.createElement('span');
+      time.className = 'plan-time';
+      time.textContent = `${formatHourLabel(leg.start)}–${formatHourLabel(leg.end)}`;
+      row.append(time);
+      if (leg.trail) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'plan-preview';
+        button.dataset.planTrail = String(leg.trail.trailIdx);
+        button.dataset.planHour = String(leg.start);
+        button.setAttribute('aria-label', `Preview ${leg.trail.name} at ${formatHourLabel(leg.start)}`);
+        const name = document.createElement('strong');
+        name.textContent = leg.trail.name;
+        const detail = document.createElement('span');
+        const skiTime = leg.timing ? ` · ~${Math.round(leg.timing.ridingMinutes)} min skiing` : '';
+        detail.textContent = `${leg.trail.difficulty} · ${leg.surface}${skiTime}`;
+        const arrow = document.createElement('span');
+        arrow.className = 'plan-arrow';
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = '→';
+        button.append(name, detail, arrow);
+        row.append(button);
+      } else {
+        const message = document.createElement('span');
+        message.className = 'plan-pause';
+        message.textContent = leg.pause === 'closed' ? 'Resort status or published lift hours rule out these laps.' : leg.pause === 'lift' ? 'Wait for the lift · modeled hold' : leg.pause === 'difficulty'
+          ? 'No runs in this sector within your difficulty limit.'
+          : leg.pause === 'access' ? 'A lift connection is needed for the runs within your difficulty limit.'
+          : leg.pause === 'cover' ? 'No continuous snow cover forecast on these runs.' : 'Trail forecast unavailable.';
+        row.append(message);
+      }
+      if (leg.reason || leg.fallback || leg.timing) {
+        const reason = document.createElement('p');
+        reason.className = 'plan-reason';
+        const assumptions = leg.timing && (leg.timing.queueSec === undefined
+          ? 'Ski time estimate is before queue time.'
+          : `Includes a typical simulated queue of ${leg.timing.queueSec} sec per lap.`);
+        reason.textContent = [leg.reason, assumptions, leg.fallback].filter(Boolean).join(' ');
+        row.append(reason);
+      }
+      return row;
+    }));
+    this.markPlanWindow(snap.selectedHour);
+  }
+
+  private markPlanWindow(hour: number): void {
+    for (const row of this.planPanel.querySelectorAll<HTMLElement>('#plan-legs [data-start-hour]')) {
+      const current = Number(row.dataset.startHour) <= hour && hour < Number(row.dataset.endHour);
+      if (current) row.setAttribute('aria-current', 'time');
+      else row.removeAttribute('aria-current');
+    }
+  }
+
+  private setSettingsOpen(open: boolean): void {
+    if (open) this.closeOtherPanels('settings');
+    const restoreFocus = !open && this.settingsPanel.contains(document.activeElement);
+    this.settingsPanel.hidden = !open;
+    this.settingsButton.classList.toggle('active', open);
+    this.settingsButton.setAttribute('aria-expanded', String(open));
+    if (open) this.settingsPanel.querySelector<HTMLElement>('#btn-close-settings')?.focus({ preventScroll: true });
+    else if (restoreFocus) this.settingsButton.focus({ preventScroll: true });
+  }
+
+  public setDrawerOpen(open: boolean): void {
+    if (open) this.closeOtherPanels('conditions');
+    const restoreFocus = !open && this.drawerEl.contains(document.activeElement);
+    this.drawerOpen = open;
+    this.drawerEl.hidden = !open;
+    if (open) this.drawerEl.querySelector<HTMLElement>('#btn-close-drawer')?.focus({ preventScroll: true });
+    else if (restoreFocus) this.drawerToggleBtn.focus({ preventScroll: true });
+    this.guidePopoverEl.classList.toggle('drawer-collapsed', !open);
+    this.drawerToggleBtn.classList.toggle('active', open);
+    this.drawerToggleBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  private setMapScope(scope: 'resort' | 'sector') {
+    this.mapScope = scope;
+    this.trailMapCardEl.dataset.scope = scope;
+    this.root.querySelector<HTMLElement>('#resort-network-map')!.hidden = scope !== 'resort';
+    this.root.querySelector<HTMLElement>('#trail-map-body')!.hidden = scope !== 'sector';
+    for (const btn of this.root.querySelectorAll<HTMLButtonElement>('[data-map-scope]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.mapScope === scope));
+    }
+    if (this.activeSector) this.trailMapLiftEl.textContent = scope === 'resort'
+      ? getResortProfile(this.activeSector.spec.resortId).name : this.activeSector.spec.podName;
+    if (scope === 'resort' && !this.trailMapCollapsed) void this.networkMap.show();
+  }
+
+  public setTrailMapCollapsed(collapsed: boolean): void {
+    if (!collapsed) {
+      if (this.trailMapCollapsed) this.mapOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      this.closeOtherPanels('map');
+    }
+    const restoreFocus = collapsed && this.trailMapCardEl.contains(document.activeElement);
+    this.trailMapCollapsed = collapsed;
+    this.trailMapCardEl.hidden = collapsed;
+    if (!collapsed) this.setMapScope(this.mapScope);
+    this.trailCollapseBtn.classList.toggle('active', !collapsed);
+    this.trailCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+    if (!collapsed) this.trailMapCardEl.querySelector<HTMLElement>('#btn-close-trail-map')?.focus({ preventScroll: true });
+    else if (restoreFocus) (this.mapOpener?.getClientRects().length ? this.mapOpener : this.trailCollapseBtn).focus({ preventScroll: true });
+  }
+
+  public openTrailPicker(): void {
+    this.setMapScope('sector');
+    this.setTrailMapCollapsed(false);
+    const runs = this.trailMapCardEl.querySelector<HTMLDetailsElement>('#trail-runs-disclosure');
+    if (runs) {
+      runs.open = true;
+      runs.querySelector('summary')?.focus({ preventScroll: true });
+    }
+  }
+
+  private syncAdvBadge(): void {
+    const modified = this.lastSnap?.weatherEdited;
+    const hasTool = this.activeTool !== 'inspect';
+    const speedChanged = Math.abs(this.simFactors.simSpeed - 1.0) > 0.01;
+    this.advBadgeEl.hidden = !(modified || hasTool || this.customPhysicsDirty || speedChanged);
+    this.advBadgeEl.textContent =
+      hasTool && !modified
+        ? this.activeTool === 'slow_sign'
+          ? 'SLOW Tool'
+          : 'B-Net Tool'
+        : (this.customPhysicsDirty || speedChanged) && !modified
+          ? 'Physics'
+          : 'Custom';
+  }
+
+  public setSimulationFactorsUi(f: SimulationFactors): void {
+    const prev = this.simFactors;
+    const physicsChanged =
+      Math.abs(prev.snowWearRate - f.snowWearRate) > 0.02 ||
+      Math.abs(prev.recklessness - f.recklessness) > 0.01 ||
+      Math.abs(prev.powderAffinity - f.powderAffinity) > 0.01 ||
+      Math.abs(prev.liftSpeed - f.liftSpeed) > 0.01;
+    this.simFactors = { ...f };
+    this.speedSelect.value = String(f.simSpeed);
+    this.wearRateSlider.value = String(f.snowWearRate);
+    this.wearRateLabel.textContent = `${f.snowWearRate.toFixed(1)}×`;
+    this.recklessSlider.value = String(f.recklessness);
+    this.recklessLabel.textContent = `${f.recklessness.toFixed(2).replace(/0$/, '')}×`;
+    this.powAffinitySlider.value = String(f.powderAffinity);
+    this.powAffinityLabel.textContent = `${Math.round(f.powderAffinity * 100)}%`;
+    this.liftSpeedSlider.value = String(f.liftSpeed);
+    this.liftSpeedLabel.textContent = `${f.liftSpeed.toFixed(2).replace(/0$/, '')}×`;
+    const d = DEFAULT_SIMULATION_FACTORS;
+    this.customPhysicsDirty =
+      Math.abs(f.snowWearRate - d.snowWearRate) > 0.02 ||
+      Math.abs(f.recklessness - d.recklessness) > 0.02 ||
+      Math.abs(f.powderAffinity - d.powderAffinity) > 0.02 ||
+      Math.abs(f.liftSpeed - d.liftSpeed) > 0.02;
+    this.syncAdvBadge();
+    if (physicsChanged) this.refreshRecommendationsNow();
+  }
+
+  public isDrawerOpen(): boolean {
+    return this.drawerOpen;
+  }
+
+  public setGuideOpen(open: boolean): void {
+    if (open) this.closeOtherPanels('guide');
+    this.guideOpen = open;
+    this.guideBtn.classList.toggle('active', open);
+    this.guideBtn.setAttribute('aria-expanded', String(open));
+    const restoreFocus = !open && this.guidePopoverEl.contains(document.activeElement);
+    this.guidePopoverEl.classList.toggle('hidden', !open);
+    this.guidePopoverEl.hidden = !open;
+    if (open) {
+      this.renderScaleGuide();
+      this.guidePopoverEl.querySelector<HTMLElement>('#btn-close-guide')?.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      this.settingsButton.focus({ preventScroll: true });
+    }
+  }
+
+  public setPickerOpen(open: boolean, mode: 'browse' | 'compare' = 'browse'): void {
+    if (this.pickerOpen === open) {
+      if (open) this.setPickerMode(mode);
+      return;
+    }
+    this.pickerOpen = open;
+    if (open) {
+      this.pickerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      this.browseRegion = this.lastSnap?.resort.regionId ?? 'all';
+      this.passFilter.value = '';
+      this.pickerPopoverEl.querySelector<HTMLDetailsElement>('#resort-options')!.open = false;
+      this.pickerSearch.value = '';
+      this.updateBrowseResults();
+      this.closeOtherPanels('resorts');
+    }
+    this.pickerTriggerBtn.classList.toggle('active', open);
+    this.pickerTriggerBtn.setAttribute('aria-expanded', String(open));
+    const focusWasInside = this.pickerPopoverEl.contains(document.activeElement);
+    if (open) {
+      this.setPickerMode(mode);
+      this.pickerPopoverEl.showModal();
+      const focusSearch = mode === 'browse' && window.matchMedia('(pointer: fine)').matches;
+      const initialFocus = focusSearch
+        ? this.pickerSearch
+        : this.pickerPopoverEl.querySelector<HTMLElement>('#resort-picker-title');
+      initialFocus?.focus({ preventScroll: true });
+    } else {
+      this.pickerPopoverEl.close();
+      if (focusWasInside) {
+        const opener = this.pickerReturnFocus;
+        (opener?.getClientRects().length ? opener : this.pickerTriggerBtn).focus({ preventScroll: true });
+      }
+    }
+  }
+
+  private setPickerMode(mode: 'browse' | 'compare'): void {
+    const weather = this.pickerPopoverEl.querySelector<HTMLElement>('#picker-weather')!;
+    weather.hidden = true;
+    delete weather.dataset.id;
+    this.pickerMode = mode;
+    this.pickerBrowse.hidden = mode !== 'browse';
+    this.pickerCompare.hidden = mode !== 'compare';
+    this.pickerViewButton.textContent = mode === 'browse' ? 'Compare conditions' : 'Browse resorts';
+    this.pickerViewButton.setAttribute('aria-controls', mode === 'browse' ? 'picker-compare' : 'picker-browse');
+    this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
+    if (mode === 'compare') this.setSelectedRegion(this.browseComparisonRegion ?? this.selectedRegionId);
+  }
+
+  private openPickedResort(id: string): void {
+    this.cb.onResortChange(id);
+    this.setPickerOpen(false);
+  }
+
+  private chooseBrowseRegion(region: string): void {
+    this.browseRegion = region;
+    this.pickerSearch.value = '';
+    this.updateBrowseResults();
+  }
+
+  private updateBrowseResults(): void {
+    const query = searchText(this.pickerSearch.value);
+    const pass = this.passFilter.value;
+    // Search covers the directory. Clearing it returns to the region the visitor was browsing.
+    const region = query ? 'all' : this.browseRegion;
+    const skiRegion = REGION_LIST.find(item => item.id === region);
+    const inRegion = (skiArea?: string, country?: string, subdivision?: string) =>
+      region === 'all' || region === skiArea || region === country || region === subdivision;
+    this.regionButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.browseRegion === region)));
+    this.directoryRegion.value = skiRegion || region === 'all' ? '' : region;
+    this.pickerBrowse.querySelector('#browse-region-heading')!.textContent =
+      query ? 'Search results' : skiRegion?.name ?? (region === 'all' ? 'All resorts' : region);
+    this.pickerBrowse.querySelector<HTMLButtonElement>('#reset-resort-filters')!.hidden = !pass && region === 'all';
+    const terms = query.split(/\s+/);
+    this.browseComparisonRegion = undefined;
+    let playableCount = 0;
+    this.pickerBrowse.querySelectorAll<HTMLElement>('[data-browse-group]').forEach((group) => {
+      const groupRegion = group.dataset.browseGroup as RegionId;
+      group.querySelector('h5')!.hidden = region === groupRegion;
+      let groupCount = 0;
+      group.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
+        const resort = getResortProfile(button.dataset.openResort!);
+        const destination = passDestinations.get(resort.id);
+        const passes = destination?.passes ?? [];
+        const keywords = searchText([
+          ...passes, resort.name, destination?.place, destination?.country, destination?.subdivision,
+          resort.region, getRegionSpec(groupRegion).name, resort.modeledPodLabel,
+        ].join(' '));
+        const match = inRegion(groupRegion, destination?.country, destination?.subdivision) &&
+          (!pass || passes.includes(pass)) && terms.every(term => keywords.includes(term));
+        button.hidden = !match;
+        if (match) groupCount++;
+      });
+      group.hidden = groupCount === 0;
+      if (groupCount && (!this.browseComparisonRegion || groupRegion === this.selectedRegionId)) {
+        this.browseComparisonRegion = groupRegion;
+      }
+      playableCount += groupCount;
+    });
+    this.pickerViewButton.hidden = !this.browseComparisonRegion;
+    const directory = this.pickerBrowse.querySelector<HTMLDetailsElement>('#pass-weather-group')!;
+    const rows = directory.querySelector<HTMLElement>('#pass-weather-rows')!;
+    if (!IS_SITES_DEMO && !IS_HEAVENLY_BETA && !rows.childElementCount) addWeatherRows(rows, new Set(RESORT_LIST.map(r => r.id)));
+    let weatherCount = 0;
+    directory.querySelectorAll<HTMLButtonElement>('[data-weather-resort]').forEach(button => {
+      const dest = passDestinations.get(button.dataset.weatherResort!)!;
+      const match = inRegion(dest.region, dest.country, dest.subdivision) &&
+        (!pass || dest.passes.includes(pass)) && terms.every(term => button.dataset.keywords!.includes(term));
+      button.hidden = !match;
+      if (match) weatherCount++;
+    });
+    this.pickerBrowse.querySelector<HTMLElement>('#playable-resorts')!.hidden = playableCount === 0;
+    directory.hidden = weatherCount === 0;
+    directory.open = weatherCount > 0 && (Boolean(query) || playableCount === 0);
+    directory.querySelector('#weather-result-count')!.textContent = String(weatherCount);
+    this.pickerBrowse.querySelector<HTMLButtonElement>('#btn-clear-resort-search')!.hidden = !this.pickerSearch.value;
+    this.pickerBrowse.querySelector<HTMLElement>('#resort-search-empty')!.hidden = playableCount + weatherCount > 0;
+    this.pickerBrowse.querySelector('#resort-search-status')!.textContent = [
+      playableCount ? `${playableCount} playable` : '',
+      weatherCount ? `${weatherCount} forecast only` : '',
+    ].filter(Boolean).join(' · ') || '0 resorts';
+    this.pickerBrowse.querySelector('#resort-browse-results')!.scrollTop = 0;
+  }
+
+  private syncBrowseSelection(): void {
+    this.pickerBrowse.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
+      const id = button.dataset.openResort;
+      const current = id === this.lastResortId;
+      button.classList.toggle('is-current', current);
+      if (current) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+      button.querySelector<HTMLElement>('.resort-browse-home')!.hidden = id !== this.homeResortId;
+      button.querySelector('.resort-browse-action')!.textContent = current ? 'Viewing in 3D' : 'Play in 3D';
+    });
+  }
+
+  public setResortLoading(name: string | null): void {
+    const activeName = this.lastSnap?.resort.name.replace(/ Mountain Resort| Resort/i, '') ?? 'Heavenly';
+    this.resortTitleEl.textContent = name ? `Opening ${name}…` : activeName;
+    this.pickerTriggerBtn.setAttribute('aria-busy', String(Boolean(name)));
+    this.root.querySelector('#resort-loading-status')!.textContent = name ? `Opening ${name}` : '';
+  }
+
+  public setSelectedRegion(regionId: RegionId): void {
+    this.selectedRegionId = regionId;
+    this.pickerRegionBtns.forEach((btn, id) => {
+      const m = id === regionId;
+      btn.classList.toggle('active', m);
+      btn.setAttribute('aria-pressed', String(m));
+    });
+    this.heroRegionBtns.forEach((btn, id) => {
+      btn.classList.toggle('active', id === regionId);
+    });
+    if (this.pickerOpen && this.pickerMode === 'compare') {
+      this.pickerCompare.scrollTop = 0;
+      const cached = this.lastPickerRecByRegion.get(regionId);
+      this.showComparisonStatus(cached ? null : `Checking conditions in ${getRegionSpec(regionId).name}…`);
+    }
+    this.cb.onRegionSelect?.(regionId);
+    if (this.lastSnap) {
+      this.refreshRegionalRecommendations(
+        this.lastSnap,
+        computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile),
+      );
+    }
+  }
+
+  public getRiderProfile(): RiderProfile {
+    return this.riderProfile;
+  }
+
+  public setRiderProfile(profile: RiderProfile, silent = false): void {
+    const changed = this.riderProfile !== profile;
+    this.riderProfile = profile;
+    this.renderDayPlan();
+    for (const btn of this.profileButtons) {
+      const active = btn.dataset.riderProfile === profile;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
+    if (this.lastSnap) {
+      this.syncBestHour(this.lastSnap);
+      const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
+      this.lastTelemetryScore = exp.overallScore;
+      this.syncExperienceUi(exp);
+      this.refreshRegionalRecommendations(this.lastSnap, exp);
+    }
+    this.syncSimpleMogulReadout();
+    if (changed && !silent) {
+      this.cb.onRiderProfileChange?.(profile);
+    }
+  }
+
+  private resolveActivePersonaMogulCm(): number {
+    if (this.lastSnap?.surfaceStats.slopesGroomed) return 0;
+    const t = this.lastTelemetry;
+    if (t) {
+      return (
+        t.personaMogulReliefCm?.[this.riderProfile] ??
+        t.p90MogulReliefCm ??
+        t.peakMogulReliefCm
+      );
+    }
+    return this.lastPersonaMogulCm || this.lastPeakMogulCm;
+  }
+
+  private syncSimpleMogulReadout(): void {
+    const personaCm = this.resolveActivePersonaMogulCm();
+    const peakCm = this.lastSnap?.surfaceStats.slopesGroomed ? 0 : this.lastPeakMogulCm;
+    const key = `${personaCm}|${peakCm}|${this.riderProfile}|${this.units}`;
+    if (key === this.lastSimpleMogulKey) return;
+    this.lastSimpleMogulKey = key;
+    const info = classifyMogulScale(personaCm);
+    const sizeText = formatDepth(personaCm, this.units);
+    this.simpleMogulValueEl.textContent = `${sizeText} · ${info.hudBadge.split(' · ')[0]}`;
+    this.simpleMogulValueEl.className = `mogul-tier-pill ${info.tier}`;
+    const peakSuffix =
+      peakCm > personaCm + 4 ? ` · Expert chutes up to ${formatDepth(peakCm, this.units)}` : '';
+    this.simpleMogulValueEl.title = `${info.detail}${peakSuffix} — click ? in top bar for full mogul guide`;
+    const liveBadge = this.guideBodyEl.querySelector<HTMLElement>('#guide-now-mogul');
+    if (liveBadge) {
+      liveBadge.textContent = `Now: ${sizeText} · ${info.hudBadge}`;
+      liveBadge.className = `guide-live-pill ${info.tier}`;
+    }
+  }
+
+  private renderScaleGuide(): void {
+    const imp = this.units === 'imperial';
+    this.guideUnitBadgeEl.textContent = imp ? 'in · °F · mph' : 'cm · °C · km/h';
+    const mogulNow = classifyMogulScale(this.lastPeakMogulCm);
+    const mogulSizeNow = formatDepth(this.lastPeakMogulCm, this.units);
+
+    const mogulRanges = imp
+      ? [
+          { band: 0, tier: 'smooth', range: '< 5 in', label: 'Smooth · Easy', desc: 'Flat corduroy — effortless cruising for everyone' },
+          { band: 1, tier: 'comfy', range: '5–9 in', label: 'Comfy · Easy', desc: 'Ankle-high soft rollers — comfortable, forgiving' },
+          { band: 2, tier: 'medium', range: '10–15 in', label: 'Moderate · Int', desc: 'Knee-high bumps — active effort & line choice' },
+          { band: 3, tier: 'deep', range: '16–21 in', label: 'Hard · Expert', desc: 'Deep moguls — tiring, technical lines for experts' },
+          { band: 4, tier: 'deep', range: '22+ in', label: 'Very Hard · Expert', desc: 'Thigh-deep troughs (e.g. 26 in / 65 cm) — punishing' },
+        ]
+      : [
+          { band: 0, tier: 'smooth', range: '< 12 cm', label: 'Smooth · Easy', desc: 'Flat corduroy — effortless cruising for everyone' },
+          { band: 1, tier: 'comfy', range: '12–24 cm', label: 'Comfy · Easy', desc: 'Ankle-high soft rollers — comfortable, forgiving' },
+          { band: 2, tier: 'medium', range: '25–39 cm', label: 'Moderate · Int', desc: 'Knee-high bumps — active effort & line choice' },
+          { band: 3, tier: 'deep', range: '40–54 cm', label: 'Hard · Expert', desc: 'Deep moguls — tiring, technical lines for experts' },
+          { band: 4, tier: 'deep', range: '55+ cm', label: 'Very Hard · Expert', desc: 'Thigh-deep 60–70 cm troughs — steep, punishing bumps' },
+        ];
+
+    const mogulRowsHtml = mogulRanges
+      .map(
+        (r) => `
+          <div class="guide-row${r.band === mogulNow.bandIndex ? ' is-current' : ''}">
+            <span class="guide-range">${r.range}</span>
+            <span class="guide-badge ${r.tier}">${r.label}</span>
+            <span class="guide-desc">${r.desc}</span>
+          </div>`,
+      )
+      .join('');
+
+    const depthItems = imp
+      ? [
+          { range: '< 14 in', label: 'Thin', desc: 'Rock/shark hazard' },
+          { range: '14–43 in', label: 'Good', desc: 'Groomers covered' },
+          { range: '43+ in', label: 'Deep', desc: 'Bowls filled in' },
+        ]
+      : [
+          { range: '< 35 cm', label: 'Thin', desc: 'Rock/shark hazard' },
+          { range: '35–110 cm', label: 'Good', desc: 'Groomers covered' },
+          { range: '110+ cm', label: 'Deep', desc: 'Bowls filled in' },
+        ];
+
+    const freshItems = imp
+      ? [
+          { range: '0.5–2 in', label: 'Dusting', desc: 'Surface refresh' },
+          { range: '2.5–6 in', label: 'Refill', desc: 'Soft carving' },
+          { range: '6–12+ in', label: 'Pow Day', desc: 'Floaty tracks' },
+        ]
+      : [
+          { range: '1–5 cm', label: 'Dusting', desc: 'Surface refresh' },
+          { range: '6–15 cm', label: 'Refill', desc: 'Soft carving' },
+          { range: '16–30+ cm', label: 'Pow Day', desc: 'Floaty tracks' },
+        ];
+
+    const tempItems = imp
+      ? [
+          { range: '< 27°F', label: 'Cold Pow', desc: 'Dry & fast grip' },
+          { range: '32–39°F', label: 'Hero Corn', desc: 'Soft spring sun' },
+          { range: '> 41°F', label: 'Slush', desc: 'Slow wet drag' },
+        ]
+      : [
+          { range: '< -3°C', label: 'Cold Pow', desc: 'Dry & fast grip' },
+          { range: '0 to +4°C', label: 'Hero Corn', desc: 'Soft spring sun' },
+          { range: '> +5°C', label: 'Slush', desc: 'Slow wet drag' },
+        ];
+
+    const windItems = imp
+      ? [
+          { range: '< 19 mph', label: 'Calm', desc: 'Full speed lifts' },
+          { range: '19–33 mph', label: 'Breezy', desc: 'Light ridge drift' },
+          { range: '34–46 mph', label: 'Lift Slow', desc: 'Chairs slowed' },
+          { range: '47+ mph', label: 'Hold Risk', desc: 'Summit wind hold' },
+        ]
+      : [
+          { range: '< 30 km/h', label: 'Calm', desc: 'Full speed lifts' },
+          { range: '30–54 km/h', label: 'Breezy', desc: 'Light ridge drift' },
+          { range: '55–74 km/h', label: 'Lift Slow', desc: 'Chairs slowed' },
+          { range: '75+ km/h', label: 'Hold Risk', desc: 'Summit wind hold' },
+        ];
+
+    const renderCompactGrid = (items: Array<{ range: string; label: string; desc: string }>): string =>
+      items
+        .map(
+          (i) => `
+          <div class="guide-row compact">
+            <span class="guide-range">${i.range}</span>
+            <span class="guide-tag">${i.label}</span>
+            <span class="guide-desc">${i.desc}</span>
+          </div>`,
+        )
+        .join('');
+
+    this.guideBodyEl.innerHTML = `
+      <div class="guide-section">
+        <div class="guide-sec-head">
+          <span>Mogul Bumps (Peak Crest Height)</span>
+          <span class="guide-live-pill ${mogulNow.tier}" id="guide-now-mogul">Now: ${mogulSizeNow} · ${mogulNow.hudBadge}</span>
+        </div>
+        ${mogulRowsHtml}
+        <div class="guide-tip">Soft spring corn or powder absorbs easier than frozen morning bumps. Switch <strong>Slope Grooming</strong> to <strong>All Groomed [G]</strong> to flatten all slopes.</div>
+      </div>
+
+      <div class="guide-two-col">
+        <div class="guide-section">
+          <div class="guide-sec-head"><span>Base Snow Depth</span></div>
+          ${renderCompactGrid(depthItems)}
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-sec-head"><span>24h Fresh New Snow</span></div>
+          ${renderCompactGrid(freshItems)}
+        </div>
+      </div>
+
+      <div class="guide-two-col">
+        <div class="guide-section">
+          <div class="guide-sec-head"><span>Temp &amp; Wet-Bulb Line</span></div>
+          ${renderCompactGrid(tempItems)}
+          <div class="guide-tip">Wet-bulb &lt; <strong>${imp ? '32°F' : '0°C'}</strong> keeps snow falling even in dry ${imp ? '34–36°F' : '+1–2°C'} air.</div>
+        </div>
+
+        <div class="guide-section">
+          <div class="guide-sec-head"><span>Summit Wind &amp; Lifts</span></div>
+          ${renderCompactGrid(windItems)}
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-head"><span>Daily Ride Score (1–10)</span></div>
+        <div class="guide-score-pills">
+          <span class="guide-score-chip good">8.0+ Prime Go</span>
+          <span class="guide-score-chip good">6.0–7.9 Solid</span>
+          <span class="guide-score-chip warn">4.5–5.9 Firm/Tech</span>
+          <span class="guide-score-chip low">&lt;4.5 Caution</span>
+        </div>
+      </div>
+
+      <div class="guide-section">
+        <div class="guide-sec-head"><span>Keyboard Shortcuts</span></div>
+        <div class="guide-keys-grid">
+          <span><b>1–5</b> Camera views</span>
+          <span><b>P</b> Ride mountain</span>
+          <span><b>Space</b> Play / Ollie</span>
+          <span><b>A/D/W/S</b> Carve / Brake</span>
+          <span><b>G</b> Re-Groom</span>
+          <span><b>H</b> Clean Zen view</span>
+          <span><b>M</b> Sound</span>
+          <span><b>[ / ]</b> Sim speed</span>
+        </div>
+      </div>
+
+      <div class="guide-section guide-legal-section" style="border-bottom:none;padding-bottom:0;">
+        <div class="guide-sec-head"><span>Data Sources &amp; Safety Notice</span></div>
+        <div class="guide-legal-copy">
+          Trail &amp; lift geometry &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) · Elevation DEM &copy; Mapzen / AWS Terrain Tiles · Live weather via <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0).
+        </div>
+        <div class="guide-legal-warn">
+          Simulated snow physics &amp; modeled conditions for exploration and entertainment only — not official ski patrol, lift status, or avalanche forecasts. Always verify official resort &amp; avalanche center advisories before skiing.
+        </div>
+      </div>
+    `;
+  }
+
+  public cancelTimeScrub(): void {
+    if (this.scrubTarget !== null && this.lastSnap) {
+      this.timeSlider.value = String(this.lastSnap.selectedHour);
+      this.timeSlider.setAttribute('aria-valuetext', formatHourLabel(this.lastSnap.selectedHour));
+    }
+    if (this.scrubFrame) cancelAnimationFrame(this.scrubFrame);
+    this.scrubFrame = 0;
+    this.scrubTarget = null;
+  }
+
+  private readonly advanceTimeScrub = (): void => {
+    this.scrubFrame = 0;
+    const target = this.scrubTarget;
+    if (target === null) return;
+    const current = this.lastSnap?.selectedHour ?? target;
+    const next = clampHud(target, current - 0.25, current + 0.25);
+    const settled = next === target;
+    if (settled) this.scrubTarget = null;
+    this.cb.onTimeChange(next, settled);
+    if (!settled) this.scrubFrame = requestAnimationFrame(this.advanceTimeScrub);
+  };
+
+  private selectHour(hour: number, dragging = false): void {
+    if (this.isPlayingDay) {
+      this.setPlayingDay(false);
+      this.cb.onPlayDayToggle(false);
+    }
+    // Keep the native thumb under the pointer while the mountain draws the travel between stops.
+    if (dragging && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.scrubTarget = hour;
+      this.timeSlider.value = String(hour);
+      if (!this.scrubFrame) this.scrubFrame = requestAnimationFrame(this.advanceTimeScrub);
+    } else {
+      this.cancelTimeScrub();
+      this.cb.onTimeChange(hour);
+    }
+  }
+
+  private buildHourlyStrip(): void {
+    const parts: string[] = [];
+    for (let h = 8; h <= 16; h++) {
+      parts.push(`
+        <button class="hour-cell${h === 10 ? ' active' : ''}" data-hour="${h}">
+          <span class="hour-lbl">${String(h).padStart(2, '0')}</span>
+          <span class="hour-temp-row"><span class="hour-icon">☀</span><span class="hour-temp">+0°</span></span>
+          <span class="hour-state-tag good">Cord 8.5</span>
+          <span class="hour-score-bar"></span>
+        </button>
+      `);
+    }
+    this.hourlyStripEl.innerHTML = parts.join('');
+    this.hourlyStripEl.querySelectorAll<HTMLButtonElement>('[data-hour]').forEach((btn) => {
+      const h = Number.parseInt(btn.dataset.hour!, 10);
+      this.hourButtons.set(h, btn);
+      btn.addEventListener('click', () => {
+        this.selectHour(h);
+      });
+    });
+  }
+
+  private setActiveGroup<T extends string>(map: Map<T, HTMLButtonElement>, activeKey: T): void {
+    map.forEach((btn, k) => btn.classList.toggle('active', k === activeKey));
+  }
+
+  private setActiveOverlay(mode: OverlayMode): void {
+    this.activeOverlay = mode;
+    this.root.querySelectorAll<HTMLButtonElement>('[data-overlay]').forEach((btn) => {
+      const selected = btn.dataset.overlay === mode;
+      btn.classList.toggle('active', selected);
+      btn.setAttribute('aria-pressed', String(selected));
+    });
+    this.root.querySelector<HTMLElement>('#settings-map-key')!.hidden = mode !== 'sun_aspect';
+    this.qualityLensLegendEl.hidden = mode !== 'snow_quality' || !this.renderEnabled;
+  }
+
+  private forecastDescription(snap: MountainConditionsSnapshot): string {
+    const source = forecastSource(snap);
+    const obs = snap.weatherObservation;
+    if (!obs) return `${source} · simulated day`;
+    if (IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && obs.fetchedAtMs) {
+      const published = new Date(obs.fetchedAtMs).toLocaleString(undefined, {
+        timeZone: REGION_TIME_ZONES.lake_tahoe, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
+      });
+      return `${source} · Published ${published} resort time · Experimental surface estimates`;
+    }
+    const updated = obs.fetchedAtMs ? new Date(obs.fetchedAtMs).toLocaleTimeString(undefined, {
+      timeZone: REGION_TIME_ZONES[snap.resort.regionId ?? 'lake_tahoe'], hour: '2-digit', minute: '2-digit', hour12: false,
+    }) : '';
+    return `${source} · ${obs.localTimeIso.replace('T', ' ')} local${updated ? ` · retrieved ${updated}` : ''}`;
+  }
+
+  public refreshForecastTrust(): void {
+    const snap = this.lastSnap;
+    if (!snap) return;
+    if (!IS_SITES_DEMO && !IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT) this.pilot.refresh(() => {
+      this.planLastHour = undefined;
+      if (this.lastSnap) this.syncBestHour(this.lastSnap);
+      this.renderDayPlan();
+    });
+    this.syncBestHour(snap);
+    this.renderDayPlan();
+  }
+
+  private syncBestHour(snap: MountainConditionsSnapshot): void {
+    const source = forecastSource(snap);
+    const ops = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const hour = this.activeSector && !isExploredArea(this.activeSector.spec) ? recommendedTripHour(snap, this.activeSector, this.riderProfile,
+      this.planLevel.value as TrailDifficulty, ops) : null;
+    this.bestHourBtn.hidden = hour === null;
+    this.bestHourBtn.disabled = hour === null;
+    if (hour !== null) {
+      this.bestHourBtn.value = String(hour);
+      this.bestHourTimeEl.textContent = formatHourLabel(hour);
+    }
+    this.verdictWindowEl.textContent = hour === null ? '' : formatHourLabel(hour);
+    this.verdictWindowEl.parentElement!.hidden = hour === null;
+    this.forecastProvenance.textContent = this.forecastDescription(snap) +
+      (ops?.lift === 'closed' ? ' · Primary lift reported closed' : source === 'Weather forecast' && !ops?.hours ? ' · Lift hours unverified' : '');
+    if (snap.publicationRevision && !isExploredArea(this.activeSector?.spec)) {
+      const link = document.createElement('a');
+      link.textContent = 'Forecast record';
+      link.href = `/forecasts/${snap.resort.id}/${snap.publicationRevision}.json`;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      this.forecastProvenance.append(' · ', link);
+    }
+  }
+
+  public setPerformanceModeUi(mode: PerformanceMode): void {
+    this.perfButtons.forEach((btn, k) => {
+      btn.classList.toggle('active', k === mode);
+      btn.setAttribute('aria-pressed', String(k === mode));
+    });
+  }
+
+  public setCrowdCountUi(count: number): void {
+    const changed = this.simSkierCount !== count;
+    this.simSkierCount = count;
+    this.skierSlider.value = String(count);
+    this.skierCountLabel.textContent = String(count);
+    if (changed) this.refreshRecommendationsNow();
+  }
+
+  public setPlayingDay(playing: boolean): void {
+    this.cancelTimeScrub();
+    this.isPlayingDay = playing;
+    this.playDayBtn.classList.toggle('playing', playing);
+    this.playDayBtn.setAttribute('aria-pressed', String(playing));
+    this.syncPlaybackLabel();
+  }
+
+  private syncPlaybackLabel(): void {
+    const action = this.isPlayingDay ? 'Pause' : 'Play';
+    const target = this.renderEnabled ? 'simulation' : 'forecast';
+    this.playDayBtn.querySelector('[data-play-action]')!.textContent = action;
+    this.playDayBtn.querySelector('.play-target')!.textContent = ` ${target}`;
+    this.playDayBtn.setAttribute('aria-label', `${action} ${target}`);
+    if (this.isPlayingDay) this.playDayBtn.title = this.renderEnabled
+      ? 'Pause riders, lifts, and the resort clock'
+      : 'Pause the forecast';
+    else this.playDayBtn.title = this.renderEnabled
+      ? 'Animate riders, lifts, and slope conditions through the day'
+      : 'Advance the forecast while the 3D view is paused';
+  }
+
+  public setActiveCamera(mode: CameraMode): void {
+    this.viewpoint.value = mode;
+    this.root.classList.toggle('hide-overview-key', mode !== 'drone' && mode !== 'crest_cctv');
+    this.camButtons.forEach((button, id) => {
+      button.classList.toggle('active', id === mode);
+      button.setAttribute('aria-pressed', String(id === mode));
+    });
+  }
+
+  public setEquipmentMode(mode: EquipmentMode): void {
+    this.drawerEl.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.equip === mode);
+    });
+    this.riderNoun = mode === 'ski_only' ? 'skiing' : mode === 'snowboard_only' ? 'boarding' : 'riding';
+  }
+
+  public setGroomingMode(_mode: GroomingMode): void {
+    // All trails start freshly groomed each morning at 08:00 and wear naturally through the day.
+  }
+
+  public setSkillMixUi(mix: SkillMixPreset): void {
+    const changed = this.simSkillMix !== mix;
+    this.simSkillMix = mix;
+    this.mixButtons.forEach((btn) => {
+      const active = btn.dataset.mix === mix;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    if (changed) this.refreshRecommendationsNow();
+  }
+
+  public setSkierTypeCounts(counts: Record<SkierTypeCategory, number>, activeCategory: SkierTypeCategory | null = null): void {
+    const key = `${counts.beginner}|${counts.carver}|${counts.mogulist}|${counts.freestyler}|${counts.tucker}|${counts.school}|${counts.group}|${counts.patrol}|${activeCategory ?? ''}`;
+    if (key === this.lastSkierCountsKey) return;
+    this.lastSkierCountsKey = key;
+    this.skierCatCountEls.forEach((el, cat) => {
+      el.textContent = String(counts[cat] ?? 0);
+    });
+    this.skierCatButtons.forEach((btn, cat) => {
+      const isAct = activeCategory === cat;
+      btn.classList.toggle('active', isAct);
+      btn.setAttribute('aria-pressed', String(isAct));
+    });
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muteBtn.textContent = muted ? 'Sound off' : 'Sound on';
+    this.muteBtn.setAttribute('aria-pressed', String(!muted));
+    this.muteBtn.classList.toggle('active-amber', muted);
+    if (muted) this.muteBtn.classList.remove('is-live-carve');
+    this.inspAudioBtn.textContent = muted ? '🔇' : '🔊';
+    this.inspAudioBtn.classList.toggle('active-amber', muted);
+    if (muted) this.inspAudioBtn.classList.remove('is-live-carve');
+  }
+
+  public updateAudioActivity(diag: CarveAudioDiagnostics): void {
+    if (diag.muted) return;
+    const active = diag.carveGain + diag.iceScrapeGain > 0.025;
+    this.muteBtn.classList.toggle('is-live-carve', active);
+    this.inspAudioBtn.classList.toggle('is-live-carve', active);
+    const modeNote = active
+      ? `Carving audio active (${diag.surfaceMode})`
+      : 'Aerial overview — zoom close to a run or press [4] Follow to hear carving';
+    this.muteBtn.title = `Toggle Mountain & Carving Audio [M] · ${modeNote}`;
+  }
+
+  public setRenderEnabled(enabled: boolean): void {
+    this.root.classList.toggle('report-only', !enabled);
+    this.renderEnabled = enabled;
+    this.syncPlaybackLabel();
+    this.setActiveOverlay(this.activeOverlay);
+    this.renderBtn.textContent = enabled ? 'Report-only view' : 'Resume 3D view';
+    this.renderBtn.setAttribute('aria-pressed', String(!enabled));
+    this.renderBtn.classList.toggle('active', !enabled);
+    this.renderBtn.classList.toggle('active-amber', !enabled);
+    this.renderOffBackdrop.classList.toggle('hidden', enabled);
+    this.zonePinsLayer.style.display = enabled && this.pinsVisible ? 'block' : 'none';
+    this.trailPinsLayer.style.display = enabled && this.pinsVisible ? 'block' : 'none';
+    if (!enabled) {
+      this.mogulPin.hidden = true;
+      this.setInspectorVisible(false);
+      this.drawerFpsEl.textContent = 'Paused';
+      this.drawerFpsEl.className = 'perf-fps-pill';
+      this.pinPosCache.clear();
+      if (this.lastSnap) {
+        this.refreshRegionalRecommendations(
+          this.lastSnap,
+          computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile),
+        );
+      }
+    }
+  }
+
+  public isRenderEnabled(): boolean {
+    return this.renderEnabled;
+  }
+
+  public setInspectorVisible(visible: boolean): void {
+    this.inspectorOpen = visible;
+    this.inspectorEl.hidden = !visible;
+  }
+
+  public isInspectorVisible(): boolean {
+    return this.inspectorOpen;
+  }
+
+  public arePinsVisible(): boolean {
+    return this.pinsVisible;
+  }
+
+  public showResortLoadError(message: string | null, retryUrl?: string): void {
+    const alert = this.root.querySelector<HTMLElement>('#resort-load-error')!;
+    alert.hidden = !message;
+    alert.querySelector('span')!.textContent = message ?? '';
+    const retry = alert.querySelector('a')!;
+    retry.hidden = !retryUrl;
+    if (retryUrl) retry.href = retryUrl;
+  }
+
+  public getDisplayedExperience(): ExperienceReport | null {
+    return this.displayedExperience;
+  }
+
+  public setLiveFeedsMap(feeds: Record<string, LiveResortWeatherPayload>): void {
+    this.liveFeedsMap = feeds;
+    if (this.lastSnap) this.applyConditions(this.lastSnap);
+  }
+
+  public setLiveStatusMessage(msg: string | null, loading = false): void {
+    this.syncLiveBtn.classList.toggle('spinning', loading);
+    this.syncLiveBtn.disabled = loading;
+    if (this.liveStatusOverride === msg) return;
+    this.liveStatusOverride = msg;
+    if (this.lastSnap) this.applyConditions(this.lastSnap);
+  }
+
+  public applyConditions(snap: MountainConditionsSnapshot): void {
+    this.syncLiveBtn.hidden = !liveWeatherAvailable(snap.resort.id);
+    const resortChanged = this.lastResortId !== snap.resort.id;
+    if (this.lastResortId && resortChanged) {
+      this.lastTelemetry = null;
+    }
+    this.lastResortId = snap.resort.id;
+    if (resortChanged && snap.resort.regionId) {
+      this.selectedRegionId = snap.resort.regionId;
+      this.pickerRegionBtns.forEach((btn, id) => {
+        const m = id === this.selectedRegionId;
+        btn.classList.toggle('active', m);
+        btn.setAttribute('aria-pressed', String(m));
+      });
+      this.heroRegionBtns.forEach((btn, id) => {
+        btn.classList.toggle('active', id === this.selectedRegionId);
+      });
+    }
+    this.lastSnap = snap;
+    if (resortChanged && snap.resort.id === PILOT_RESORT) this.refreshForecastTrust();
+    this.trailRatingTime.textContent = `Modeled · ${formatHourLabel(snap.selectedHour)}`;
+    this.renderDayPlan();
+    this.syncHomePinButton();
+    const pt = snap.currentPoint;
+    const u = this.units;
+
+    const cleanTitle = snap.resort.name.replace(/ Mountain Resort| Resort/i, '');
+    if (this.pickerTriggerBtn.getAttribute('aria-busy') !== 'true') this.resortTitleEl.textContent = cleanTitle;
+    this.pickerTriggerBtn.setAttribute('aria-label', `Change resort, currently ${cleanTitle}`);
+    this.pickerCurrentEl.textContent = `Viewing ${cleanTitle} · ${getRegionSpec(snap.resort.regionId ?? 'lake_tahoe').name}`;
+    if (resortChanged) {
+      this.root.querySelector('#atlas-region')!.textContent = snap.resort.regionId ? getRegionSpec(snap.resort.regionId).name : snap.resort.region;
+      this.syncBrowseSelection();
+    }
+    this.resumeRenderBtn.textContent = `Ski ${cleanTitle} in 3D [R]`;
+    if (snap.resort.officialTrailMapUrl) {
+      this.trailOfficialLinkEl.href = snap.resort.officialTrailMapUrl;
+      this.trailOfficialLinkEl.hidden = false;
+      this.trailOfficialLinkEl.title = `Open ${snap.resort.name} official trail map in a new tab`;
+    } else {
+      this.trailOfficialLinkEl.hidden = true;
+    }
+
+    this.resortButtons.forEach((btn, id) => {
+      const current = id === snap.resort.id;
+      btn.classList.toggle('active', current);
+      const openButton = btn.querySelector<HTMLButtonElement>('[data-open-resort]')!;
+      openButton.textContent = current ? 'Viewing' : 'Open';
+      openButton.disabled = current;
+    });
+    const exp = computeExperienceReport(snap, this.lastTelemetry ?? undefined, u, this.riderProfile);
+    this.lastTelemetryScore = exp.overallScore;
+    this.refreshRegionalRecommendations(snap, exp);
+
+    const hrStr = formatHourLabel(snap.selectedHour);
+    const tempAtBase = formatTemp(pt.baseTempC, u);
+    const timeDescription = `${hrStr} · ${tempAtBase} at base`;
+    if (this.resortTimeEl.dateTime !== hrStr) {
+      const dayFraction = clampHud((snap.selectedHour - 8) / 8, 0, 1);
+      this.forecastDockEl.style.setProperty('--day-progress', `${(dayFraction * 100).toFixed(1)}%`);
+      const part = snap.selectedHour < 11 ? 'Morning' : snap.selectedHour < 14 ? 'Midday' : 'Afternoon';
+      this.forecastDockEl.dataset.daypart = part.toLowerCase();
+      this.forecastDockEl.querySelector('#atlas-daypart')!.textContent = part;
+    }
+    this.resortTimeEl.textContent = hrStr;
+    this.resortTimeEl.dateTime = hrStr;
+    this.forecastBaseTempEl.textContent = tempAtBase;
+    this.forecastWindEl.textContent = formatWind(pt.summitWindKmh, u);
+    this.syncBestHour(snap);
+    this.jumpHourButtons.forEach(button => {
+      if (Number(button.dataset.jumpHour) === snap.selectedHour) button.setAttribute('aria-current', 'time');
+      else button.removeAttribute('aria-current');
+    });
+    this.reportTime.textContent = `Simulation · ${hrStr} local`;
+    this.timeSlider.value = String(this.scrubTarget ?? snap.selectedHour);
+    this.timeSlider.setAttribute('aria-valuetext', this.scrubTarget === null ? timeDescription : formatHourLabel(this.scrubTarget));
+    const activeScenarios = snap.resort.scenarios ?? DEFAULT_FORECAST_SCENARIOS;
+    for (const option of this.weatherPreset.options) {
+      if (option.value) option.textContent = activeScenarios[option.value as ScenarioId].label;
+    }
+    this.weatherPreset.value = snap.dataSource === 'preset' ? snap.scenarioId : '';
+    const useLive = snap.dataSource === 'live_api';
+    this.syncLiveBtn.textContent = this.syncLiveBtn.classList.contains('spinning')
+      ? 'Fetching weather…'
+      : useLive ? 'Refresh live weather' : 'Use live weather';
+    const observation = snap.weatherObservation;
+    const weatherSource = snap.weatherEdited
+      ? 'Edited weather'
+      : useLive ? forecastSource(snap) : 'Modeled weather';
+    this.liveMetaLabel.textContent = this.liveStatusOverride ?? (
+      useLive ? `${weatherSource} · ${snap.liveObservedAtLabel}` : weatherSource
+    );
+
+    const baseDepthStr = formatDepth(snap.baseDepthCm, u).replace(/\s*(cm|in|")$/, '');
+    const summitDepthStr = formatDepth(snap.summitDepthCm, u);
+    const rainNow = pt.rainMmHr ?? snap.overrides.rainMmHr ?? 0;
+    const precipNow =
+      rainNow >= 0.15 && pt.snowfallCmHr < 0.25
+        ? formatPrecipRain(rainNow, u)
+        : formatSnowRate(pt.snowfallCmHr, u);
+    const sumTStr = formatTemp(pt.summitTempC, u);
+    const baseTStr = formatTemp(pt.baseTempC, u);
+    const rhVal = Math.round(pt.relativeHumidityPct ?? snap.overrides.relativeHumidityPct ?? 55);
+    const wbVal = pt.wetBulbTempC ?? snap.overrides.basePeakTempC - 1.5;
+    const gustKmh = pt.windGustKmh ?? snap.overrides.windGustKmh ?? pt.summitWindKmh * 1.28;
+    const dirLabel =
+      pt.windDirectionDeg !== undefined ? ` ${compassSector(pt.windDirectionDeg)}` : ` ${snap.compassWindLabel}`;
+    const visKm = pt.visibilityKm ?? snap.overrides.visibilityKm ?? 24;
+    const frzShort =
+      pt.freezingLevelM <= snap.resort.baseElevationM ? '<Base' : formatElev(pt.freezingLevelM, u);
+    const freshStr = formatDepth(snap.overrides.overnightFreshCm, u);
+
+    const windImpact = classifyWindImpact(pt.summitWindKmh, gustKmh);
+    this.condTempMain.textContent = `${baseTStr} / ${sumTStr}`;
+    this.condTempSub.textContent = pt.freezingLevelM <= snap.resort.baseElevationM
+      ? 'Freezing level below base'
+      : `Freezing level ${frzShort}`;
+    this.condSnowMain.textContent = `${baseDepthStr}–${summitDepthStr}`;
+    this.condSnowSub.textContent = `New snow ${freshStr} · ${precipNow}`;
+    this.condWindMain.textContent = `${formatWind(pt.summitWindKmh, u)}${dirLabel}`;
+    this.condWindSub.textContent = `Gusts ${formatWind(gustKmh, u)} · ${windImpact.shortLabel}`;
+    this.condVisMain.textContent = formatVisibility(visKm, u);
+    this.condVisSub.textContent = `Wet-bulb ${formatTemp(wbVal, u)} · ${rhVal}% RH`;
+
+    // Sync the report and hourly forecast.
+    const v = snap.verdict;
+    this.syncExperienceUi(exp);
+    const outlook = computeConditionOutlook(snap, this.riderProfile);
+    this.simpleTrendPillEl.textContent = outlook.trendLabel;
+    this.simpleTrendPillEl.className = `trend-outlook-pill ${outlook.trend}`;
+    this.simpleHeadlineEl.textContent = `${v.headline}`;
+    this.simpleHeadlineEl.title = `${v.headline}`;
+    this.renderElevationSnowStrip(snap);
+    this.simpleSourceLblEl.textContent = weatherSource;
+    this.reportWeatherObservationEl.hidden = !observation;
+    if (observation) {
+      const prefix = snap.weatherEdited ? (observation.cached ? 'Based on cached weather from' : 'Based on weather from') : 'Weather forecast for';
+      this.reportWeatherObservationEl.textContent = `${prefix} ${observation.localTimeIso.replace('T', ' ')} resort time`;
+    }
+    this.depthSlider.value = String(snap.overrides.settledBaseCm);
+    this.depthLabel.textContent = formatDepth(snap.overrides.settledBaseCm, u);
+    this.freshSlider.value = String(snap.overrides.overnightFreshCm);
+    this.freshLabel.textContent = freshStr;
+    this.depthSlider.setAttribute('aria-valuetext', this.depthLabel.textContent);
+    this.freshSlider.setAttribute('aria-valuetext', this.freshLabel.textContent);
+
+    this.tempSlider.value = String(snap.overrides.basePeakTempC);
+    const peakTemp = snap.overrides.basePeakTempC;
+    const displayPeakTemp = u === 'imperial' ? peakTemp * 9 / 5 + 32 : peakTemp;
+    this.tempLabel.textContent = `${Number(displayPeakTemp.toFixed(1))}°${u === 'imperial' ? 'F' : 'C'}`;
+    this.tempSlider.setAttribute('aria-valuetext', this.tempLabel.textContent);
+    const rhOvr = Math.round(snap.overrides.relativeHumidityPct ?? 55);
+    this.humiditySlider.value = String(rhOvr);
+    this.humidityLabel.textContent = `${rhOvr}%`;
+    const cloudPct = Math.round(snap.overrides.cloudCover * 100);
+    const visOvrKm = pt.visibilityKm ?? snap.overrides.visibilityKm ?? 24 - snap.overrides.cloudCover * 16;
+    this.cloudSlider.value = String(cloudPct);
+    this.cloudLabel.textContent = `${cloudPct}% · ${formatVisibility(visOvrKm, u)}`;
+    this.snowRateSlider.value = String(snap.overrides.snowfallCmHr);
+    this.snowRateLabel.textContent = formatSnowRate(snap.overrides.snowfallCmHr, u);
+    const rainOvr = snap.overrides.rainMmHr ?? 0;
+    this.rainSlider.value = String(rainOvr);
+    this.rainLabel.textContent = formatPrecipRain(rainOvr, u);
+    this.windSlider.value = String(Math.round(snap.overrides.summitWindKmh));
+    this.windLabel.textContent = formatWind(snap.overrides.summitWindKmh, u);
+    const gustOvr = Math.round(snap.overrides.windGustKmh ?? snap.overrides.summitWindKmh * 1.28);
+    this.gustSlider.value = String(gustOvr);
+    this.gustLabel.textContent = formatWind(gustOvr, u);
+
+    // Verdict card
+    this.verdictZoneEl.textContent = v.bestZone;
+    const midBandM = Math.round(snap.resort.midElevationM / 50) * 50;
+    this.verdictTipEl.textContent =
+      u === 'imperial'
+        ? v.gearTip.replace(/above [\d,]+ m\./, `above ${formatElev(midBandM, 'imperial')}.`)
+        : v.gearTip;
+
+    // Hourly Conditions Graph + Forecast Strip (with surface state tag, score & Best Window highlight)
+    if (this.forecastChartOpen) this.renderForecastGraphSvg(snap);
+    const nearestWholeHour = Math.min(16, Math.max(8, Math.round(snap.selectedHour)));
+    const outlookByHour = new Map(outlook.hourly.map((it) => [it.hour, it]));
+    for (const hPt of snap.hourly) {
+      const hrInt = Math.round(hPt.hour);
+      const cell = this.hourButtons.get(hrInt);
+      if (!cell) continue;
+      const oItem = outlookByHour.get(hrInt);
+      const effScore = oItem ? oItem.score : hPt.rideScore;
+      const effTier = oItem ? oItem.tier : hPt.rideScore >= 7.5 ? 'good' : hPt.rideScore >= 5.8 ? 'warn' : 'low';
+      cell.classList.toggle('active', hrInt === nearestWholeHour);
+      cell.setAttribute('aria-pressed', String(hrInt === nearestWholeHour));
+      cell.classList.toggle('is-best-window', !this.bestHourBtn.hidden && hrInt === Number(this.bestHourBtn.value));
+      const iconEl = cell.querySelector('.hour-icon')!;
+      const tempEl = cell.querySelector('.hour-temp')!;
+      const stateEl = cell.querySelector('.hour-state-tag');
+      const barEl = cell.querySelector('.hour-score-bar')!;
+      iconEl.textContent = WEATHER_ICONS[hPt.conditionIcon];
+      tempEl.textContent = `${formatTemp(hPt.baseTempC, u)}`;
+      if (stateEl) {
+        stateEl.textContent = oItem ? `${oItem.state} ${effScore.toFixed(1)}` : effScore.toFixed(1);
+        stateEl.className = `hour-state-tag ${effTier}`;
+      }
+      barEl.className = `hour-score-bar ${effTier === 'good' ? '' : effTier === 'warn' ? 'med' : 'low'}`;
+      cell.title = `${String(hrInt).padStart(2, '0')}:00 · ${oItem?.state ?? 'Snow'} · ${effScore.toFixed(1)}/10`;
+    }
+
+    // 3D Elevation Zone Pins (sleek single-line glass pills; subtle alert dot only on active warnings)
+    for (const z of snap.zones) {
+      const el = this.zonePinEls.get(z.id);
+      if (!el) continue;
+      const showAlert = /wind hold|lift slowed|thin cover|flat light/i.test(z.subDetail);
+      const alertChip = showAlert ? `<span class="zone-pin-alert-dot" title="${z.subDetail}">⚑</span>` : '';
+      const shortZone = z.id === 'summit' ? 'Summit' : z.id === 'mid' ? 'Mid' : 'Base';
+      el.innerHTML = `
+        <div class="zone-pin-pill">
+          <span class="zone-pin-title">${shortZone}</span>
+          <span class="zone-pin-elev">${formatElev(z.elevationM, u)}</span>
+          <span class="zone-pin-temp">${formatTemp(z.tempC, u)}</span>
+          <span class="zone-pin-surface">${z.surfaceLabel}</span>
+          ${alertChip}
+        </div>
+      `;
+    }
+  }
+
+  public updateMogulPin(x: number, y: number, onScreen: boolean, reliefM: number): void {
+    const absCm = Math.round(100 * Math.abs(reliefM));
+    if (absCm > 0) {
+      this.lastPeakMogulCm = absCm;
+      this.syncSimpleMogulReadout();
+    }
+    const active = this.renderEnabled && this.showMoguls && onScreen && this.activeOverlay === 'stigmergy' && !this.zenMode;
+    this.mogulPin.hidden = !active;
+    if (!this.showMoguls) {
+      this.mogulBtn.title = 'Mogul overlay hidden';
+      return;
+    }
+    const size = formatDepth(100 * Math.abs(reliefM), this.units);
+    const info = classifyMogulScale(absCm);
+    const mogulBtnKey = `mb:${absCm}:${this.showMoguls}:${this.units}`;
+    if (this.pinPosCache.get('mogulBtn') !== mogulBtnKey) {
+      this.pinPosCache.set('mogulBtn', mogulBtnKey);
+      this.mogulBtn.title =
+        absCm >= Math.round(100 * MOGUL_RELIEF_M)
+          ? `Peak mogul relief: ${size} (${info.hudBadge} — ${info.detail})`
+          : `Smooth slope — no moguls above ${formatDepth(100 * MOGUL_RELIEF_M, this.units)}`;
+    }
+    const mogulPosKey = active ? `${Math.round(x)}|${Math.round(y)}|${size}|${info.tier}|${info.hudBadge}` : 'hidden';
+    if (this.pinPosCache.get('mogulPin') !== mogulPosKey) {
+      this.pinPosCache.set('mogulPin', mogulPosKey);
+      this.mogulPin.hidden = !active;
+      if (active) {
+        this.mogulPin.textContent =
+          Math.abs(reliefM) >= MOGUL_RELIEF_M ? `${size} Moguls · ${info.hudBadge}` : 'Moguls';
+        this.mogulPin.dataset.tier = info.tier;
+        this.mogulPin.style.transform = `translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;
+      }
+    }
+  }
+
+  private renderForecastGraphSvg(snap: MountainConditionsSnapshot): void {
+    const svg = this.forecastGraphSvgEl;
+    if (!svg || snap.hourly.length === 0) return;
+
+    const u = this.units;
+    const pts = snap.hourly;
+    const x0 = 28;
+    const plotW = 484;
+    const y0 = 7;
+    const y1 = 48;
+    const plotH = y1 - y0;
+    const hourToX = (hr: number): number => x0 + clampHud((hr - 8) / 8, 0, 1) * plotW;
+
+    const dataKey = `${snap.resort.id}|${u}|${pts
+      .map((p) => `${p.hour}:${p.rideScore.toFixed(1)}:${p.midTempC.toFixed(1)}:${p.snowfallCmHr.toFixed(1)}:${Math.round(p.summitWindKmh)}`)
+      .join(',')}`;
+
+    if (dataKey !== this.lastForecastGraphKey) {
+      this.lastForecastGraphKey = dataKey;
+
+      const temps = pts.map((p) => p.midTempC);
+      const rawMinT = Math.min(...temps);
+      const rawMaxT = Math.max(...temps);
+      const tSpanRaw = Math.max(4, rawMaxT - rawMinT);
+      const tMin = Math.floor(rawMinT - tSpanRaw * 0.15);
+      const tMax = Math.ceil(rawMaxT + tSpanRaw * 0.15);
+      const tempToY = (tc: number): number => y1 - clampHud((tc - tMin) / Math.max(2, tMax - tMin), 0, 1) * plotH;
+      const scoreToY = (s: number): number => y1 - clampHud(s / 10, 0, 1) * plotH;
+
+      const scoreCoords = pts.map((p) => ({ x: hourToX(p.hour), y: scoreToY(p.rideScore), p }));
+      const tempCoords = pts.map((p) => ({ x: hourToX(p.hour), y: tempToY(p.midTempC), p }));
+
+      const buildSmoothPath = (coords: Array<{ x: number; y: number }>): string => {
+        if (coords.length === 0) return '';
+        if (coords.length === 1) return `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+        let d = `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
+        for (let i = 0; i < coords.length - 1; i++) {
+          const cur = coords[i];
+          const nxt = coords[i + 1];
+          const mx = ((cur.x + nxt.x) * 0.5).toFixed(1);
+          const my = ((cur.y + nxt.y) * 0.5).toFixed(1);
+          d += ` Q${cur.x.toFixed(1)},${cur.y.toFixed(1)} ${mx},${my}`;
+        }
+        const last = coords[coords.length - 1];
+        d += ` T${last.x.toFixed(1)},${last.y.toFixed(1)}`;
+        return d;
+      };
+
+      const scoreLineD = buildSmoothPath(scoreCoords);
+      const scoreAreaD = `${scoreLineD} L${scoreCoords[scoreCoords.length - 1].x.toFixed(1)},${y1} L${scoreCoords[0].x.toFixed(1)},${y1} Z`;
+      const tempLineD = buildSmoothPath(tempCoords);
+
+      const snowBars = pts
+        .filter((p) => p.snowfallCmHr > 0.05)
+        .map((p) => {
+          const bx = hourToX(p.hour) - 12;
+          const bh = Math.max(3, clampHud(p.snowfallCmHr / 4.2, 0.08, 0.88) * plotH);
+          const by = y1 - bh;
+          return `<rect class="fg-snow-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="24" height="${bh.toFixed(1)}" rx="2.5"><title>${String(p.hour).padStart(2, '0')}:00 · ${formatSnowRate(p.snowfallCmHr, u)}</title></rect>`;
+        })
+        .join('');
+
+      const freezeLineMarkup =
+        tMin <= 0 && tMax >= 0
+          ? (() => {
+              const fy = tempToY(0);
+              const lbl = u === 'imperial' ? '32°F' : '0°C';
+              return `
+                <line class="fg-freeze-line" x1="${x0}" y1="${fy.toFixed(1)}" x2="${x0 + plotW}" y2="${fy.toFixed(1)}" />
+                <text class="fg-freeze-lbl" x="${x0 + 4}" y="${Math.max(14, fy - 2.5).toFixed(1)}">${lbl}</text>`;
+            })()
+          : '';
+
+      const hourDots = scoreCoords
+        .map((c) => {
+          const p = c.p;
+          const windHold = p.summitWindKmh >= 55;
+          const dotColor = p.rideScore >= 7.6 ? '#34d399' : p.rideScore >= 5.8 ? '#fbbf24' : '#f87171';
+          const snowTxt = p.snowfallCmHr > 0.05 ? ` · Snow ${formatSnowRate(p.snowfallCmHr, u)}` : '';
+          const windTxt = windHold ? ` · High wind ${formatWind(p.summitWindKmh, u)}` : '';
+          return `<circle class="fg-hour-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${windHold ? 3.2 : 2.6}" fill="${dotColor}" stroke="${windHold ? '#fb7185' : 'rgba(9,15,26,0.9)'}" stroke-width="1.1"><title>${String(p.hour).padStart(2, '0')}:00 · Score ${p.rideScore.toFixed(1)}/10 · ${formatTemp(p.midTempC, u)}${snowTxt}${windTxt}</title></circle>`;
+        })
+        .join('');
+
+      const midY = (y0 + y1) * 0.5;
+      const topTempLbl = formatTemp(tMax, u);
+      const botTempLbl = formatTemp(tMin, u);
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="fgScoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <line class="fg-grid-line" x1="${x0}" y1="${y0}" x2="${x0 + plotW}" y2="${y0}" />
+        <line class="fg-grid-line" x1="${x0}" y1="${midY.toFixed(1)}" x2="${x0 + plotW}" y2="${midY.toFixed(1)}" />
+        <line class="fg-grid-line fg-baseline" x1="${x0}" y1="${y1}" x2="${x0 + plotW}" y2="${y1}" />
+        ${freezeLineMarkup}
+        ${snowBars}
+        <path class="fg-score-area" d="${scoreAreaD}" fill="url(#fgScoreAreaGrad)" />
+        <path class="fg-score-line" d="${scoreLineD}" />
+        <path class="fg-temp-line" d="${tempLineD}" />
+        ${hourDots}
+        <text class="fg-axis-score" x="${x0 - 4}" y="${y0 + 3.5}" text-anchor="end">10</text>
+        <text class="fg-axis-score" x="${x0 - 4}" y="${midY + 3}" text-anchor="end">5</text>
+        <text class="fg-axis-score" x="${x0 - 4}" y="${y1 + 2.5}" text-anchor="end">0</text>
+        <text class="fg-axis-temp" x="${x0 + plotW + 4}" y="${y0 + 3.5}" text-anchor="start">${topTempLbl}</text>
+        <text class="fg-axis-temp" x="${x0 + plotW + 4}" y="${y1 + 2.5}" text-anchor="start">${botTempLbl}</text>
+        <line class="fg-playhead-line" id="fg-playhead-line" x1="${x0}" y1="3" x2="${x0}" y2="51" />
+        <circle class="fg-playhead-dot" id="fg-playhead-dot" cx="${x0}" cy="${midY.toFixed(1)}" r="4" />
+      `;
+    }
+
+    const px = hourToX(snap.selectedHour);
+    const py = y1 - clampHud(snap.currentPoint.rideScore / 10, 0, 1) * plotH;
+    const playLine = svg.querySelector<SVGLineElement>('#fg-playhead-line');
+    const playDot = svg.querySelector<SVGCircleElement>('#fg-playhead-dot');
+    if (playLine) {
+      playLine.setAttribute('x1', px.toFixed(1));
+      playLine.setAttribute('x2', px.toFixed(1));
+    }
+    if (playDot) {
+      playDot.setAttribute('cx', px.toFixed(1));
+      playDot.setAttribute('cy', py.toFixed(1));
+    }
+    const hrStr = `${Math.floor(snap.selectedHour)}:${String(Math.round((snap.selectedHour % 1) * 60)).padStart(2, '0')}`;
+    this.forecastGraphReadoutEl.textContent = `${hrStr} · Score ${snap.currentPoint.rideScore.toFixed(1)}/10 · Mid ${formatTemp(snap.currentPoint.midTempC, u)}`;
+  }
+
+  public getTrailMapAvoidRect(): { right: number; bottom: number } {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      return { right: 0, bottom: 0 };
+    }
+    if (this.trailMapCollapsed) return { right: 0, bottom: 0 };
+    return { right: this.trailMapExpanded ? 388 : 310, bottom: this.trailMapExpanded ? 550 : 428 };
+  }
+
+  public setTrailMapSector(sector: ResortSectorTerrain): void {
+    this.activeSector = sector;
+    this.networkMap.setResort(sector.spec.resortId, getResortProfile(sector.spec.resortId).officialTrailMapUrl);
+    this.networkMap.setArea(sector.spec);
+    this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
+    this.root.querySelector('#atlas-relief')!.innerHTML = terrainRelief(sector);
+    this.root.querySelector('#atlas-sector-name')!.textContent = sector.spec.podName;
+    const lifts = 1 + (sector.spec.secondaryLifts?.length ?? 0);
+    this.root.querySelector('#atlas-sector-size')!.textContent =
+      `${sector.trailSummaries.length} modeled runs · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
+    if (sector.spec.resortId === PILOT_RESORT) this.refreshForecastTrust();
+    this.activeTrailSummaries = sector.trailSummaries;
+    this.trailRatings = [];
+    this.selectedTrailIdx = -1;
+    this.lastFocusedTrailIdx = -1;
+    this.ungroomedTrails.clear();
+
+    const shortLift = sector.spec.lift.name.replace(/\s*Chairlift$/i, '');
+    this.trailMapLiftEl.textContent = this.mapScope === 'sector' ? shortLift : getResortProfile(sector.spec.resortId).name;
+    this.trailRunsCountEl.textContent = String(sector.trailSummaries.length);
+    this.trailAllBtn.hidden = true;
+    this.renderTrailMapSvg();
+
+    this.trailMapListEl.innerHTML = sector.trailSummaries
+      .map(
+        (t) => `
+          <div class="trail-chip-row">
+            <button type="button" class="hud-btn trail-chip-btn" data-trail-idx="${t.trailIdx}" title="${escapeMapLabel(t.name)} · ${t.avgSlopeDeg}° avg (${t.maxSlopeDeg}° max)">
+              <span class="trail-diff-badge ${t.difficulty}">${TRAIL_DIFF_SYM[t.difficulty]}</span>
+              <span class="trail-chip-copy"><span class="trail-chip-name">${escapeMapLabel(t.name)}</span><span class="trail-chip-rating">Awaiting conditions</span></span>
+              <span class="trail-chip-slope">${t.avgSlopeDeg}°</span>
+            </button>
+            <button type="button" class="hud-btn trail-chip-dropin" data-dropin-trail="${t.trailIdx}" title="Drop in and ski/ride ${escapeMapLabel(t.name)}">⛷</button>
+          </div>`,
+      )
+      .join('');
+
+    this.trailMapChipBtns.clear();
+    this.trailMapListEl.querySelectorAll<HTMLButtonElement>('[data-trail-idx]').forEach((btn) => {
+      const idx = Number.parseInt(btn.dataset.trailIdx!, 10);
+      this.trailMapChipBtns.set(idx, btn);
+      btn.addEventListener('click', () => {
+        this.cb.onTrailSelect(this.selectedTrailIdx === idx ? -1 : idx);
+      });
+      btn.addEventListener('pointerenter', () => {
+        this.setHoveredTrail(idx);
+      });
+      btn.addEventListener('pointerleave', () => {
+        if (this.hoveredTrailIdx === idx) this.setHoveredTrail(-1);
+      });
+    });
+    this.trailMapListEl.querySelectorAll<HTMLButtonElement>('[data-dropin-trail]').forEach((btn) => {
+      const idx = Number.parseInt(btn.dataset.dropinTrail!, 10);
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.cb.onDropInTrail?.(idx);
+      });
+    });
+
+    this.syncTrailActiveBar(null);
+  }
+
+  private renderTrailMapSvg(): void {
+    const sector = this.activeSector;
+    if (!sector) return;
+    const sb = sector.snowBounds;
+    const spanX = Math.max(1, sb.maxX - sb.minX);
+    const spanZ = Math.max(1, sb.maxZ - sb.minZ);
+    const toSvgX = (x: number): number => 12 + ((x - sb.minX) / spanX) * 216;
+    const toSvgY = (z: number): number => 14 + ((z - sb.minZ) / spanZ) * 136;
+
+    const terrainSvg = buildSectorContourPaths(sector, toSvgX, toSvgY);
+    const lift = sector.spec.lift;
+    const lx1 = toSvgX(lift.baseX);
+    const ly1 = toSvgY(lift.baseZ);
+    const lx2 = toSvgX(lift.summitX);
+    const ly2 = toSvgY(lift.summitZ);
+    const liftLen = Math.max(1, Math.hypot(lx2 - lx1, ly2 - ly1));
+    const liftNx = (-(ly2 - ly1) / liftLen) * 2.9;
+    const liftNy = ((lx2 - lx1) / liftLen) * 2.9;
+    const pylonTicks: string[] = [];
+    for (let k = 1; k <= 5; k++) {
+      const t = k / 6;
+      const px = lx1 + (lx2 - lx1) * t;
+      const py = ly1 + (ly2 - ly1) * t;
+      pylonTicks.push(`M${(px - liftNx).toFixed(1)},${(py - liftNy).toFixed(1)}L${(px + liftNx).toFixed(1)},${(py + liftNy).toFixed(1)}`);
+    }
+
+    const hypsoMarkup = terrainSvg.bands
+      .map((d, idx) => (d ? `<path d="${d}" fill="${HYPSO_BAND_COLORS[idx]}" />` : ''))
+      .join('');
+
+    const secondaryLiftsMarkup = (sector.spec.secondaryLifts ?? [])
+      .map((sl) => {
+        const sx1 = clampHud(toSvgX(sl.x1), 4, 236).toFixed(1);
+        const sy1 = clampHud(toSvgY(sl.z1), 4, 160).toFixed(1);
+        const sx2 = clampHud(toSvgX(sl.x2), 4, 236).toFixed(1);
+        const sy2 = clampHud(toSvgY(sl.z2), 4, 160).toFixed(1);
+        return `<line class="map-sec-lift" x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}"><title>${escapeMapLabel(sl.name)}</title></line>`;
+      })
+      .join('');
+
+    const placedShields: Array<{ x: number; y: number }> = [];
+    const shieldColor: Record<TrailSummary['difficulty'], { bg: string; fg: string; ring: string }> = {
+      easy: { bg: '#16a34a', fg: '#ffffff', ring: '#86efac' },
+      intermediate: { bg: '#2563eb', fg: '#ffffff', ring: '#93c5fd' },
+      advanced: { bg: '#0f172a', fg: '#f8fafc', ring: '#e2e8f0' },
+      expert: { bg: '#090d16', fg: '#fbbf24', ring: '#fbbf24' },
+    };
+
+    const trailsMarkup = sector.compiledTrails
+      .map((ct, idx) => {
+        const corePts = sector.getCorePoints(idx);
+        const ptsAttr = corePts
+          .map((p) => `${toSvgX(p.x).toFixed(1)},${toSvgY(p.z).toFixed(1)}`)
+          .join(' ');
+        const ungroomedCls = this.ungroomedTrails.has(idx) ? ' is-ungroomed' : '';
+
+        let shX = toSvgX(corePts[Math.floor(corePts.length * 0.48)]?.x ?? 0);
+        let shY = toSvgY(corePts[Math.floor(corePts.length * 0.48)]?.z ?? 0);
+        for (const frac of [0.48, 0.34, 0.64, 0.24, 0.75]) {
+          const candPt = corePts[Math.min(corePts.length - 1, Math.floor(corePts.length * frac))];
+          if (!candPt) continue;
+          const cx = clampHud(toSvgX(candPt.x), 18, 222);
+          const cy = clampHud(toSvgY(candPt.z), 18, 148);
+          const clashes = placedShields.some((ps) => Math.abs(ps.x - cx) < 16 && Math.abs(ps.y - cy) < 12);
+          if (!clashes || frac === 0.48) {
+            shX = cx;
+            shY = cy;
+            if (!clashes) break;
+          }
+        }
+        placedShields.push({ x: shX, y: shY });
+        const sc = shieldColor[ct.spec.difficulty];
+        const sym = TRAIL_DIFF_SYM[ct.spec.difficulty];
+        const shieldW = ct.spec.difficulty === 'expert' ? 14 : 11;
+
+        return `
+          <g class="map-trail-group" data-map-trail="${idx}" role="button" tabindex="0" aria-label="Select ${escapeMapLabel(ct.spec.name)}">
+            <title>${escapeMapLabel(ct.spec.name)} · click to focus</title>
+            <polyline class="map-trail-hit" points="${ptsAttr}" />
+            <polyline class="map-trail-casing" points="${ptsAttr}" />
+            <polyline class="map-trail-stroke${ungroomedCls}" points="${ptsAttr}" />
+            <g class="map-diff-shield" transform="translate(${shX.toFixed(1)} ${shY.toFixed(1)})">
+              <rect x="${(-shieldW * 0.5).toFixed(1)}" y="-5.2" width="${shieldW}" height="10.4" rx="${ct.spec.difficulty === 'easy' ? 5.2 : 2.5}" fill="${sc.bg}" stroke="${sc.ring}" stroke-width="0.9" />
+              <text x="0" y="2.4" text-anchor="middle" fill="${sc.fg}" font-size="6.4" font-weight="800">${sym}</text>
+            </g>
+          </g>`;
+      })
+      .join('');
+
+    const junctionsMarkup = sector.junctions
+      .map((jn) => {
+        const jx = toSvgX(jn.worldX).toFixed(1);
+        const jy = toSvgY(jn.worldZ).toFixed(1);
+        return `<circle class="map-junction-dot" cx="${jx}" cy="${jy}" r="2.2"><title>Mid-mountain junction (${jn.branches.length} runs)</title></circle>`;
+      })
+      .join('');
+
+    const placedLabels: Array<{ x: number; y: number }> = [];
+    const landmarksMarkup = (sector.spec.landmarks ?? [])
+      .map((lm) => {
+        const rawX = clampHud(toSvgX(lm.x), 18, 200);
+        let labelY = clampHud(toSvgY(lm.z), 20, 148);
+        for (const prev of placedLabels) {
+          if (Math.abs(rawX - prev.x) < 44 && Math.abs(labelY - prev.y) < 11) {
+            labelY = clampHud(prev.y + 11, 20, 152);
+          }
+        }
+        placedLabels.push({ x: rawX, y: labelY });
+        const anchor = rawX > 164 ? 'end' : rawX < 68 ? 'start' : 'middle';
+        const tx = rawX > 164 ? Math.min(204, rawX) : rawX < 68 ? Math.max(10, rawX) : rawX;
+        const marker =
+          lm.kind === 'gate'
+            ? `<circle cx="${rawX.toFixed(1)}" cy="${(labelY - 2.2).toFixed(1)}" r="2" fill="#fb7185" />`
+            : '';
+        return `<g class="map-landmark-${lm.kind}">${marker}<text x="${tx.toFixed(1)}" y="${(labelY + (lm.kind === 'gate' ? 6 : 0)).toFixed(1)}" text-anchor="${anchor}">${escapeMapLabel(lm.label)}</text></g>`;
+      })
+      .join('');
+
+    const downhillDeg = sector.spec.bearingDeg;
+    const northDeg = ((180 - downhillDeg) % 360 + 360) % 360;
+    const northRad = (northDeg * Math.PI) / 180;
+    const nLblX = (Math.sin(northRad) * 9.8).toFixed(1);
+    const nLblY = (-Math.cos(northRad) * 9.8 + 2.4).toFixed(1);
+
+    const dotsMarkup = Array.from({ length: 36 }, () => '<circle class="map-rider-dot" r="1.5" visibility="hidden" />').join('');
+    const summitTag = `▲ ${formatElev(sector.spec.realSummitElevM, this.units)}`;
+    const baseTag = `⌂ ${formatElev(sector.spec.realBaseElevM, this.units)}`;
+
+    this.trailMapSvgWrap.innerHTML = `
+      <svg class="trail-map-svg" viewBox="0 0 240 164" role="group" aria-label="${escapeMapLabel(sector.spec.podName)} interactive trail navigator (click or drag to move camera)">
+        <defs>
+          <clipPath id="map-bowl-clip"><rect x="0" y="0" width="240" height="164" rx="8" /></clipPath>
+          <linearGradient id="mapBaseGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0b1526" />
+            <stop offset="100%" stop-color="#121e33" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="240" height="164" rx="8" fill="url(#mapBaseGrad)" />
+        <g clip-path="url(#map-bowl-clip)">
+          ${hypsoMarkup}
+          <path class="map-glades" d="${terrainSvg.glades}" />
+          <path class="map-contours-minor" d="${terrainSvg.minor}" />
+          <path class="map-contours" d="${terrainSvg.major}" />
+        </g>
+        ${secondaryLiftsMarkup}
+        <g class="map-lift-group">
+          <line class="map-lift-line" x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" />
+          <path class="map-lift-pylons" d="${pylonTicks.join('')}" />
+          <g class="map-zone-pin" data-map-zone="base" role="button" tabindex="0" aria-label="Jump camera to Base station">
+            <circle cx="${lx1.toFixed(1)}" cy="${ly1.toFixed(1)}" r="5" class="map-zone-hit" />
+            <circle cx="${lx1.toFixed(1)}" cy="${ly1.toFixed(1)}" r="2.8" fill="#f59e0b" stroke="#0b1322" stroke-width="0.9" />
+          </g>
+          <g class="map-zone-pin" data-map-zone="summit" role="button" tabindex="0" aria-label="Jump camera to Summit station">
+            <circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="5" class="map-zone-hit" />
+            <circle cx="${lx2.toFixed(1)}" cy="${ly2.toFixed(1)}" r="2.8" fill="#38bdf8" stroke="#0b1322" stroke-width="0.9" />
+          </g>
+        </g>
+        ${trailsMarkup}
+        ${junctionsMarkup}
+        ${landmarksMarkup}
+        <g class="map-elev-btn" data-map-zone="summit" role="button" tabindex="0"><title>Jump to Summit</title><text class="map-elev-lbl" x="8" y="13">${summitTag}</text></g>
+        <g class="map-elev-btn" data-map-zone="base" role="button" tabindex="0"><title>Jump to Base Lodge</title><text class="map-elev-lbl" x="8" y="156">${baseTag}</text></g>
+        <g class="map-compass-group" transform="translate(221 20)">
+          <title>Compass North (${downhillDeg}° downhill aspect)</title>
+          <circle r="12" class="map-compass-bg" />
+          <g transform="rotate(${northDeg.toFixed(1)})">
+            <polygon points="0,-6.5 2.1,0.5 -2.1,0.5" fill="#fbbf24" />
+            <polygon points="0,6.5 2.1,-0.5 -2.1,-0.5" fill="rgba(226,232,240,0.35)" />
+          </g>
+          <text x="${nLblX}" y="${nLblY}" text-anchor="middle" class="map-compass-n">N</text>
+        </g>
+        <polygon class="map-fov-cone" id="trail-map-fov" points="120,82 108,112 132,112" />
+        <g class="map-rider-dots" id="trail-map-riders">${dotsMarkup}</g>
+        <g class="map-reticle" id="trail-map-reticle" transform="translate(120 82)">
+          <circle r="5.5" class="reticle-ring" />
+          <circle r="1.6" class="reticle-dot" />
+        </g>
+      </svg>`;
+
+    const svgEl = this.trailMapSvgWrap.querySelector<SVGSVGElement>('.trail-map-svg')!;
+    this.trailMapFovEl = this.trailMapSvgWrap.querySelector<SVGPolygonElement>('#trail-map-fov');
+    this.trailMapReticleEl = this.trailMapSvgWrap.querySelector<SVGGElement>('#trail-map-reticle');
+    this.trailRiderDotEls = Array.from(this.trailMapSvgWrap.querySelectorAll<SVGCircleElement>('.map-rider-dot'));
+    this.lastFovPoints = '';
+    this.lastReticleTransform = '';
+    this.lastDotKeys = new Array(this.trailRiderDotEls.length).fill('');
+    this.trailMapSvgPaths.clear();
+
+    this.trailMapSvgWrap.querySelectorAll<SVGGElement>('[data-map-trail]').forEach((g) => {
+      const idx = Number.parseInt(g.dataset.mapTrail!, 10);
+      this.trailMapSvgPaths.set(idx, g);
+      this.applyMapRating(g, this.trailRatings[idx]);
+      g.classList.toggle('is-selected', idx === this.selectedTrailIdx);
+      g.classList.toggle('is-looking', idx === this.lastFocusedTrailIdx && idx !== this.selectedTrailIdx);
+      g.addEventListener('pointerenter', () => this.setHoveredTrail(idx));
+      g.addEventListener('pointerleave', () => {
+        if (this.hoveredTrailIdx === idx) this.setHoveredTrail(-1);
+      });
+      g.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        this.cb.onDropInTrail?.(idx);
+      });
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.cb.onTrailSelect(this.selectedTrailIdx === idx ? -1 : idx);
+        }
+      });
+    });
+
+    this.trailMapSvgWrap.querySelectorAll<SVGGElement>('[data-map-zone]').forEach((g) => {
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const z = g.dataset.mapZone as 'summit' | 'base';
+          this.cb.onZoneJump?.(z);
+        }
+      });
+    });
+
+    // Interactive click-or-drag anywhere on the 2D Trail Map SVG to fly the 3D camera
+    const mapPointToWorld = (clientX: number, clientY: number): { wx: number; wz: number } => {
+      const rect = svgEl.getBoundingClientRect();
+      const sx = ((clientX - rect.left) / Math.max(1, rect.width)) * 240;
+      const sy = ((clientY - rect.top) / Math.max(1, rect.height)) * 164;
+      const fx = clampHud((sx - 12) / 216, 0, 1);
+      const fy = clampHud((sy - 14) / 136, 0, 1);
+      return {
+        wx: sb.minX + fx * spanX,
+        wz: sb.minZ + fy * spanZ,
+      };
+    };
+
+    let activePointerId = -1;
+    let downX = 0;
+    let downY = 0;
+    let dragged = false;
+
+    svgEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      activePointerId = e.pointerId;
+      downX = e.clientX;
+      downY = e.clientY;
+      dragged = false;
+    });
+
+    svgEl.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== activePointerId) return;
+      if (!dragged && Math.hypot(e.clientX - downX, e.clientY - downY) > 4) {
+        dragged = true;
+        svgEl.setPointerCapture?.(e.pointerId);
+      }
+      if (dragged) {
+        const { wx, wz } = mapPointToWorld(e.clientX, e.clientY);
+        this.cb.onMapNavigate?.(wx, wz, true);
+      }
+    });
+
+    const handleSvgPointerUp = (e: PointerEvent): void => {
+      if (e.pointerId !== activePointerId) return;
+      activePointerId = -1;
+      if (dragged) {
+        svgEl.releasePointerCapture?.(e.pointerId);
+        return;
+      }
+      if (e.type === 'pointercancel') return;
+      const elTarget = e.target instanceof Element ? e.target : null;
+      const trailGroup = elTarget?.closest<SVGGElement>('[data-map-trail]');
+      if (trailGroup) {
+        const idx = Number.parseInt(trailGroup.dataset.mapTrail!, 10);
+        this.cb.onTrailSelect(this.selectedTrailIdx === idx ? -1 : idx);
+        return;
+      }
+      const zoneGroup = elTarget?.closest<SVGGElement>('[data-map-zone]');
+      if (zoneGroup) {
+        const z = zoneGroup.dataset.mapZone as 'summit' | 'base';
+        this.cb.onZoneJump?.(z);
+        return;
+      }
+      const { wx, wz } = mapPointToWorld(e.clientX, e.clientY);
+      this.cb.onMapNavigate?.(wx, wz, false);
+    };
+
+    svgEl.addEventListener('pointerup', handleSvgPointerUp);
+    svgEl.addEventListener('pointercancel', handleSvgPointerUp);
+  }
+
+  public setSelectedTrail(trailIdx: number): void {
+    this.selectedTrailIdx = trailIdx;
+    this.trailAllBtn.hidden = trailIdx < 0;
+    this.trailMapChipBtns.forEach((btn, idx) => {
+      btn.classList.toggle('is-selected', idx === trailIdx);
+    });
+    this.trailMapSvgPaths.forEach((g, idx) => {
+      g.classList.toggle('is-selected', idx === trailIdx);
+    });
+    for (let i = 0; i < this.trailPinEls.length; i++) {
+      this.trailPinEls[i].classList.toggle('is-selected', this.trailPinTrailIdx[i] === trailIdx);
+    }
+  }
+
+  private syncTrailActiveBar(activeTelemetry: TrailLiveSummary | null): void {
+    const activeIdx = this.selectedTrailIdx >= 0 ? this.selectedTrailIdx : this.lastFocusedTrailIdx;
+    const summary = this.activeTrailSummaries[activeIdx] ?? null;
+
+    const rating = this.trailRatings[activeIdx];
+    this.trailRatingEl.hidden = !rating;
+    if (rating) {
+      this.trailRatingEl.dataset.tier = rating.tier;
+      this.trailRatingEl.textContent = `${RIDE_CONDITION[rating.tier]} · ${rating.shortState}`;
+    }
+    if (!summary) {
+      this.trailActiveIdx = -1;
+      this.trailGroomBtn.hidden = true;
+      this.trailDropInBtn.hidden = true;
+      this.trailFocusKEl.textContent = 'Viewing';
+      this.trailFocusTitleEl.textContent = this.activeSector?.spec.podName ?? 'Sector Overview';
+      this.trailFocusTitleEl.className = 'trail-focus-title';
+      this.trailFocusMetaEl.textContent = 'Click a run on the map or 3D slope to inspect';
+      return;
+    }
+
+    this.trailActiveIdx = activeIdx;
+    this.trailDropInBtn.hidden = false;
+    this.trailDropInBtn.title = `Drop in at top of ${summary.name} and ride it yourself`;
+    const isPinned = this.selectedTrailIdx >= 0;
+    this.trailFocusKEl.textContent = isPinned ? 'Selected' : 'Viewing';
+    this.trailFocusTitleEl.textContent = `${TRAIL_DIFF_SYM[summary.difficulty]} ${summary.name}`;
+    this.trailFocusTitleEl.className = `trail-focus-title diff-${summary.difficulty}`;
+
+    const isGroomed = activeTelemetry?.isGroomed ?? true;
+    this.trailGroomBtn.hidden = false;
+    this.trailGroomBtn.textContent = isGroomed ? 'Groomed' : 'Natural';
+    this.trailGroomBtn.classList.toggle('is-groomed', isGroomed);
+    this.trailGroomBtn.classList.toggle('is-natural', !isGroomed);
+    this.trailGroomBtn.setAttribute('aria-pressed', String(isGroomed));
+    this.trailGroomBtn.title = isGroomed
+      ? `Corduroy groomed · click to switch ${summary.name} to natural wear`
+      : `Natural snow · click to groom ${summary.name} corduroy`;
+
+    const diffWord =
+      summary.difficulty === 'easy'
+        ? 'Easy'
+        : summary.difficulty === 'intermediate'
+          ? 'Intermediate'
+          : summary.difficulty === 'advanced'
+            ? 'Advanced'
+            : 'Expert';
+    const lenStr =
+      this.units === 'imperial'
+        ? summary.lengthM * 3.28084 >= 5280
+          ? `${((summary.lengthM * 3.28084) / 5280).toFixed(1)} mi`
+          : `${Math.round(summary.lengthM * 3.28084)} ft`
+        : summary.lengthM >= 1000
+          ? `${(summary.lengthM / 1000).toFixed(1)} km`
+          : `${summary.lengthM} m`;
+    const basePart = `${diffWord} · ${summary.avgSlopeDeg}° steep`;
+    const fullPart = `${diffWord} · ${summary.avgSlopeDeg}° avg (max ${summary.maxSlopeDeg}°) · ${lenStr}`;
+    if (activeTelemetry) {
+      const mogulInfo = classifyMogulScale(activeTelemetry.mogulCm);
+      const mogulDepth = formatDepth(activeTelemetry.mogulCm, this.units);
+      const condShort =
+        activeTelemetry.mogulCm >= 12
+          ? `${mogulDepth} (${mogulInfo.rideFeel.replace(' Ride', '')})`
+          : activeTelemetry.reasonTag;
+      this.trailFocusMetaEl.textContent = `${basePart} · ${condShort} · ${activeTelemetry.riderCount} riders`;
+      this.trailFocusMetaEl.title = `${fullPart} · ${activeTelemetry.surfaceLabel} (${mogulDepth} bumps · ${mogulInfo.hudBadge}) · ${activeTelemetry.riderCount} riders`;
+    } else {
+      this.trailFocusMetaEl.textContent = `${basePart} · ${lenStr}`;
+      this.trailFocusMetaEl.title = fullPart;
+    }
+  }
+
+  public syncTrailMapGrooming(isGroomedFn: (trailIdx: number) => boolean): void {
+    this.ungroomedTrails.clear();
+    const count = this.activeSector?.compiledTrails.length ?? 0;
+    for (let i = 0; i < count; i++) {
+      const ungroomed = !isGroomedFn(i);
+      if (ungroomed) this.ungroomedTrails.add(i);
+      this.trailMapSvgPaths.get(i)?.querySelector('.map-trail-stroke')?.classList.toggle('is-ungroomed', ungroomed);
+      this.trailMapChipBtns.get(i)?.classList.toggle('is-ungroomed', ungroomed);
+    }
+  }
+
+  public updateTrailMapFocus(
+    selectedTrailIdx: number,
+    lookedAtTrailIdx: number,
+    focusX: number,
+    focusZ: number,
+    activeTelemetry: TrailLiveSummary | null,
+    agents?: readonly SkierAgent[],
+    selectedSkierId = -1,
+    camX?: number,
+    camZ?: number,
+  ): void {
+    const sector = this.activeSector;
+    if (!sector) return;
+
+    if (selectedTrailIdx !== this.selectedTrailIdx) {
+      this.setSelectedTrail(selectedTrailIdx);
+    }
+
+    const displayIdx = selectedTrailIdx >= 0 ? selectedTrailIdx : lookedAtTrailIdx;
+    if (displayIdx !== this.lastFocusedTrailIdx) {
+      this.lastFocusedTrailIdx = displayIdx;
+      this.trailMapChipBtns.forEach((btn, idx) => {
+        btn.classList.toggle('is-looking', idx === displayIdx && idx !== this.selectedTrailIdx);
+      });
+      this.trailMapSvgPaths.forEach((g, idx) => {
+        g.classList.toggle('is-looking', idx === displayIdx && idx !== this.selectedTrailIdx);
+      });
+    }
+
+    const sb = sector.snowBounds;
+    const spanX = Math.max(1, sb.maxX - sb.minX);
+    const spanZ = Math.max(1, sb.maxZ - sb.minZ);
+    const sx = clampHud(12 + ((focusX - sb.minX) / spanX) * 216, 10, 230);
+    const sy = clampHud(14 + ((focusZ - sb.minZ) / spanZ) * 136, 10, 154);
+    if (this.trailMapReticleEl) {
+      const nextTf = `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`;
+      if (nextTf !== this.lastReticleTransform) {
+        this.lastReticleTransform = nextTf;
+        this.trailMapReticleEl.setAttribute('transform', nextTf);
+      }
+    }
+    if (this.trailMapFovEl) {
+      const cx = camX !== undefined ? 12 + ((camX - sb.minX) / spanX) * 216 : sx;
+      const cy = camZ !== undefined ? 14 + ((camZ - sb.minZ) / spanZ) * 136 : sy + 28;
+      let dx = cx - sx;
+      let dy = cy - sy;
+      let dist = Math.hypot(dx, dy);
+      if (dist < 1) {
+        dx = 0;
+        dy = 28;
+        dist = 28;
+      }
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const rayLen = clampHud(dist, 18, 44);
+      const ax = clampHud(sx + ux * rayLen, 2, 238);
+      const ay = clampHud(sy + uy * rayLen, 2, 162);
+      const hw = rayLen * 0.42;
+      const p1x = clampHud(sx - uy * hw, 2, 238);
+      const p1y = clampHud(sy + ux * hw, 2, 162);
+      const p2x = clampHud(sx + uy * hw, 2, 238);
+      const p2y = clampHud(sy - ux * hw, 2, 162);
+      const pts = `${ax.toFixed(1)},${ay.toFixed(1)} ${p1x.toFixed(1)},${p1y.toFixed(1)} ${p2x.toFixed(1)},${p2y.toFixed(1)}`;
+      if (pts !== this.lastFovPoints) {
+        this.lastFovPoints = pts;
+        this.trailMapFovEl.setAttribute('points', pts);
+      }
+    }
+
+    if (agents && !this.trailMapCollapsed && this.trailRiderDotEls.length > 0) {
+      const maxDots = this.trailRiderDotEls.length;
+      const step = Math.max(1, Math.floor(agents.length / maxDots));
+      let dotIdx = 0;
+
+      const writeDot = (a: SkierAgent, isSelected: boolean): void => {
+        const dx = clampHud(12 + ((a.x - sb.minX) / spanX) * 216, 6, 234).toFixed(1);
+        const dy = clampHud(14 + ((a.z - sb.minZ) / spanZ) * 136, 6, 158).toFixed(1);
+        const r = isSelected ? '2.4' : '1.45';
+        const fill = isSelected ? '#38bdf8' : '';
+        const key = `${dx}|${dy}|${r}|${fill}`;
+        if (this.lastDotKeys[dotIdx] !== key) {
+          const dot = this.trailRiderDotEls[dotIdx];
+          dot.setAttribute('cx', dx);
+          dot.setAttribute('cy', dy);
+          dot.setAttribute('r', r);
+          if (fill) dot.setAttribute('fill', fill);
+          else dot.removeAttribute('fill');
+          dot.setAttribute('visibility', 'visible');
+          this.lastDotKeys[dotIdx] = key;
+        }
+        dotIdx++;
+      };
+
+      if (selectedSkierId >= 0 && selectedSkierId < agents.length) {
+        const sel = agents[selectedSkierId];
+        if (sel && sel.state !== 'queued' && sel.state !== 'riding_lift') {
+          writeDot(sel, true);
+        }
+      }
+      for (let phase = 0; phase < step && dotIdx < maxDots; phase++) {
+        for (let i = phase; i < agents.length && dotIdx < maxDots; i += step) {
+          const a = agents[i];
+          if (a.id === selectedSkierId || a.state === 'queued' || a.state === 'riding_lift') continue;
+          writeDot(a, false);
+        }
+      }
+      for (; dotIdx < maxDots; dotIdx++) {
+        if (this.lastDotKeys[dotIdx] !== 'hidden') {
+          this.trailRiderDotEls[dotIdx].setAttribute('visibility', 'hidden');
+          this.lastDotKeys[dotIdx] = 'hidden';
+        }
+      }
+    }
+
+    this.syncTrailActiveBar(activeTelemetry);
+  }
+
+  public setTrailCallouts(callouts: TrailCallout[]): void {
+    this.trailPinTrailIdx = callouts.map((c) => c.trailIdx);
+    this.trailPinsLayer.innerHTML = callouts
+      .map(
+        (c) => `
+          <button type="button" class="trail-pin hud-interactive${c.trailIdx === this.selectedTrailIdx ? ' is-selected' : ''}" data-pin-trail-idx="${c.trailIdx}" style="display:none" title="Frame ${escapeMapLabel(c.name)} (${Math.round(c.slopeDeg)}°)">
+            <span class="trail-pin-rating"></span>
+            <span class="trail-diff-badge ${c.difficulty}">${TRAIL_DIFF_SYM[c.difficulty]}</span>
+            <span class="trail-pin-name">${escapeMapLabel(c.name)}</span>
+            <span class="trail-pin-slope">${Math.round(c.slopeDeg)}°</span>
+          </button>`,
+      )
+      .join('');
+    this.trailPinEls = Array.from(this.trailPinsLayer.querySelectorAll<HTMLElement>('.trail-pin'));
+    this.pinPosCache.clear();
+    this.trailPinEls.forEach((el) => {
+      const tIdx = Number.parseInt(el.dataset.pinTrailIdx!, 10);
+      el.addEventListener('pointerenter', () => this.setHoveredTrail(tIdx));
+      el.addEventListener('pointerleave', () => {
+        if (this.hoveredTrailIdx === tIdx) this.setHoveredTrail(-1);
+      });
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this.cb.onTrailSelect(this.selectedTrailIdx === tIdx ? -1 : tIdx);
+      });
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        this.cb.onDropInTrail?.(tIdx);
+      });
+    });
+  }
+
+  private applyMapRating(group: SVGGElement, info?: TrailRideCondition): void {
+    if (!info) return;
+    const trail = this.activeTrailSummaries[info.trailIdx];
+    group.dataset.tier = info.tier;
+    const description = `${trail.name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState} · ${trail.difficulty}`;
+    group.setAttribute('aria-label', description);
+    group.querySelector('title')!.textContent = description;
+  }
+
+  public updateTrailConditionDots(tiers: ReadonlyArray<TrailRideCondition>): void {
+    const snap = this.lastSnap;
+    const operations = snap && currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    if (operations && snap) {
+      tiers = tiers.map(info => {
+        const trail = this.activeTrailSummaries[info.trailIdx];
+        return trail && operationAt(operations, snap.weatherObservation?.forecastDate, Math.floor(snap.selectedHour), trail.id) === 'closed'
+          ? { ...info, tier: 'low', shortState: 'Resort reported closure' } : info;
+      });
+    }
+    const counts = { good: 0, warn: 0, low: 0 };
+    for (const info of tiers) {
+      const idx = info.trailIdx;
+      counts[info.tier]++;
+      const previous = this.trailRatings[idx];
+      if (previous?.tier === info.tier && previous.shortState === info.shortState) continue;
+      const group = this.trailMapSvgPaths.get(idx);
+      if (group) this.applyMapRating(group, info);
+      const chip = this.trailMapChipBtns.get(idx);
+      if (chip) {
+        chip.dataset.tier = info.tier;
+        chip.querySelector('.trail-chip-rating')!.textContent = RIDE_CONDITION[info.tier];
+        chip.title = `${this.activeTrailSummaries[idx].name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState}`;
+      }
+      for (let i = 0; i < this.trailPinEls.length; i++) {
+        if (this.trailPinTrailIdx[i] !== idx) continue;
+        const pin = this.trailPinEls[i];
+        pin.dataset.tier = info.tier;
+        pin.querySelector('.trail-pin-rating')!.textContent = RIDE_CONDITION[info.tier];
+        pin.title = `${this.activeTrailSummaries[idx].name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState}`;
+      }
+    }
+    this.trailRatings = tiers;
+    this.networkMap.setRatings(tiers, snap ? formatHourLabel(snap.selectedHour) : '');
+    for (const [tier, count] of Object.entries(counts)) {
+      const node = this.trailMapCardEl.querySelector(`[data-count="${tier}"]`)!;
+      if (node.textContent !== String(count)) node.textContent = String(count);
+    }
+  }
+
+  public updateTrailPinPosition(idx: number, xPx: number, yPx: number, visible: boolean): void {
+    const el = this.trailPinEls[idx];
+    if (!el) return;
+    const show = visible && this.pinsVisible && this.renderEnabled;
+    const cacheKey = `t:${idx}`;
+    const stateVal = show ? `${Math.round(xPx)}|${Math.round(yPx)}` : 'hidden';
+    if (this.pinPosCache.get(cacheKey) === stateVal) return;
+    this.pinPosCache.set(cacheKey, stateVal);
+    if (!show) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'inline-flex';
+    el.style.transform = `translate(${Math.round(xPx)}px, ${Math.round(yPx)}px) translate(-50%, -100%)`;
+  }
+
+  public updateZonePinPosition(
+    id: 'summit' | 'mid' | 'base',
+    xPx: number,
+    yPx: number,
+    visible: boolean,
+  ): void {
+    const el = this.zonePinEls.get(id);
+    if (!el) return;
+    const show = visible && this.pinsVisible;
+    const cacheKey = `z:${id}`;
+    const stateVal = show ? `${Math.round(xPx)}|${Math.round(yPx)}` : 'hidden';
+    if (this.pinPosCache.get(cacheKey) === stateVal) return;
+    this.pinPosCache.set(cacheKey, stateVal);
+    if (!show) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'block';
+    el.style.transform = `translate(${Math.round(xPx)}px, ${Math.round(yPx)}px) translate(-50%, -100%)`;
+  }
+
+  private formatSimSpeed(kmh: number): string {
+    return this.units === 'imperial'
+      ? `${Math.round(kmh * 0.621371)} mph`
+      : `${Math.round(kmh)} km/h`;
+  }
+
+  private formatSimBenchmarkLine(st: SimulationTelemetry, sep = ' · '): string {
+    const lift = st.openLiftsCount === 0 ? 'Lifts closed' : `${Math.round(st.liftWaitAvgSec)}s lift`;
+    return `Sim ${this.formatSimSpeed(st.avgSpeedKmh)}${sep}${formatDepth(st.peakMogulReliefCm, this.units)} bumps${sep}${Math.round(st.scrapedIcePct)}% ice${sep}${lift}`;
+  }
+
+  private renderPickerHourlySparklines(
+    pickerRec: RegionalRecommendation,
+    selectedHour: number,
+    activeResortId: string,
+  ): void {
+    const padX = 18;
+    const widthX = 344;
+    const toX = (h: number): number => padX + clampHud((h - 8) / 8, 0, 1) * widthX;
+    const toY = (sc: number): number => 45 - clampHud((sc - 2.0) / 8.0, 0, 1) * 39;
+
+    const parts: string[] = [];
+    for (const refScore of [4, 6, 8]) {
+      const gy = toY(refScore).toFixed(1);
+      parts.push(`<line x1="${padX}" y1="${gy}" x2="${padX + widthX}" y2="${gy}" stroke="rgba(148,163,184,0.18)" stroke-width="0.7" />`);
+    }
+    const nowX = toX(selectedHour).toFixed(1);
+    parts.push(`<line x1="${nowX}" y1="4" x2="${nowX}" y2="46" stroke="rgba(226,232,240,0.45)" stroke-dasharray="2.5 2.5" stroke-width="1" />`);
+    for (const hrMark of [8, 10, 12, 14, 16]) {
+      const hx = toX(hrMark).toFixed(1);
+      parts.push(`<text x="${hx}" y="54" fill="#cbd5e1" font-size="9.5" font-weight="600" text-anchor="middle" font-family="ui-monospace, monospace">${String(hrMark).padStart(2, '0')}</text>`);
+    }
+
+    const legendItems: string[] = [];
+    const rankings = pickerRec.rankings;
+    for (let i = rankings.length - 1; i >= 0; i--) {
+      const r = rankings[i];
+      const curve = r.hourlyScores;
+      if (!curve || curve.length === 0) continue;
+      const color = SPARKLINE_COLORS[i % SPARKLINE_COLORS.length];
+      const isEmph = r.rank === 1 || r.resort.id === activeResortId;
+      const pts = curve.map((p) => `${toX(p.hour).toFixed(1)},${toY(p.score).toFixed(1)}`).join(' ');
+      parts.push(
+        `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${isEmph ? '2.1' : '1.3'}" stroke-opacity="${isEmph ? '0.96' : '0.68'}" stroke-linecap="round" stroke-linejoin="round" data-spark-resort="${r.resort.id}" />`,
+      );
+      if (isEmph) {
+        const curPt = curve.reduce((best, p) => (Math.abs(p.hour - selectedHour) < Math.abs(best.hour - selectedHour) ? p : best), curve[0]);
+        parts.push(`<circle cx="${toX(curPt.hour).toFixed(1)}" cy="${toY(curPt.score).toFixed(1)}" r="2.7" fill="${color}" stroke="#09101c" stroke-width="1" />`);
+      }
+    }
+    for (let i = 0; i < rankings.length; i++) {
+      const r = rankings[i];
+      const color = SPARKLINE_COLORS[i % SPARKLINE_COLORS.length];
+      const shortNm = r.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort| United/i, '');
+      legendItems.push(`<span class="spark-leg-item" data-spark-leg="${r.resort.id}"><i style="background:${color}"></i>${shortNm}</span>`);
+    }
+
+    this.pickerHourlySvgEl.innerHTML = parts.join('');
+    this.pickerHourlyLegendEl.innerHTML = legendItems.join('');
+    this.pickerHourlyLegendEl.querySelectorAll<HTMLElement>('[data-spark-leg]').forEach((item) => {
+      const rid = item.dataset.sparkLeg!;
+      item.addEventListener('pointerenter', () => {
+        this.pickerHourlySvgEl.querySelectorAll<SVGPolylineElement>('[data-spark-resort]').forEach((pl) => {
+          const match = pl.dataset.sparkResort === rid;
+          pl.setAttribute('stroke-opacity', match ? '1' : '0.22');
+          pl.setAttribute('stroke-width', match ? '2.8' : '1.2');
+        });
+      });
+      item.addEventListener('pointerleave', () => {
+        this.pickerHourlySvgEl.querySelectorAll<SVGPolylineElement>('[data-spark-resort]').forEach((pl) => {
+          const isTop = pl.dataset.sparkResort === rankings[0]?.resort.id || pl.dataset.sparkResort === activeResortId;
+          pl.setAttribute('stroke-opacity', isTop ? '0.96' : '0.68');
+          pl.setAttribute('stroke-width', isTop ? '2.1' : '1.3');
+        });
+      });
+    });
+  }
+
+  private refreshRecommendationsNow(): void {
+    if (!this.lastSnap) return;
+    this.refreshRegionalRecommendations(
+      this.lastSnap,
+      computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile),
+    );
+  }
+
+  private refreshRegionalRecommendations(snap: MountainConditionsSnapshot, activeExp: ExperienceReport): void {
+    if (this.renderEnabled && (!this.pickerOpen || this.pickerMode !== 'compare')) return;
+    this.lastRecBenchmarkAt = performance.now();
+    const u = this.units;
+    const activeRegionId: RegionId = snap.resort.regionId ?? 'lake_tahoe';
+    const isLiveAny = snap.dataSource === 'live_api' || snap.dataSource === 'live_modified';
+    const liveFeedsArg = isLiveAny && Object.keys(this.liveFeedsMap).length > 0 ? this.liveFeedsMap : undefined;
+
+    const benchmarkCtx = {
+      scenarioId: snap.scenarioId,
+      season: snap.season,
+      selectedHour: snap.selectedHour,
+      equipmentMode: snap.equipmentMode ?? 'both',
+      riderProfile: this.riderProfile,
+      skierCount: this.simSkierCount,
+      skillMix: this.simSkillMix,
+      singlesLineOpen: this.simSinglesOpen,
+      factors: this.simFactors,
+      liveFeeds: liveFeedsArg,
+      activeSnap: snap,
+      activeTelemetry: this.lastTelemetry ?? undefined,
+      units: u,
+    };
+
+    const cachedActive = this.lastActiveRec?.region.id === activeRegionId ? this.lastActiveRec : null;
+    const cachedPicker =
+      this.selectedRegionId === activeRegionId
+        ? cachedActive
+        : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
+    if (cachedPicker) {
+      this.applyRegionalRecommendationDom(snap, cachedPicker);
+    }
+
+    scheduleRegionalPhysicsRecommendation(
+      'active',
+      {
+        ...benchmarkCtx,
+        regionId: activeRegionId,
+      },
+      (activeRec) => {
+        this.lastActiveRec = activeRec;
+        this.lastPickerRecByRegion.set(activeRegionId, activeRec);
+        const curSnap = this.lastSnap ?? snap;
+        const curActiveRegion: RegionId = curSnap.resort.regionId ?? 'lake_tahoe';
+        const pickerRec =
+          this.selectedRegionId === curActiveRegion
+            ? activeRec
+            : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
+        this.applyRegionalRecommendationDom(curSnap, pickerRec);
+      },
+    );
+
+    if (this.selectedRegionId !== activeRegionId &&
+      ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
+      const requestedRegionId = this.selectedRegionId;
+      scheduleRegionalPhysicsRecommendation(
+        'picker',
+        {
+          ...benchmarkCtx,
+          regionId: requestedRegionId,
+        },
+        (pickerRec) => {
+          this.lastPickerRecByRegion.set(requestedRegionId, pickerRec);
+          if (this.selectedRegionId === requestedRegionId && this.lastSnap) {
+            this.applyRegionalRecommendationDom(this.lastSnap, pickerRec);
+          }
+        },
+      );
+    }
+
+    void activeExp;
+  }
+
+  private showComparisonStatus(message: string | null): void {
+    this.pickerCompareStatus.hidden = message === null;
+    this.pickerCompareStatus.textContent = message ?? '';
+    this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!.hidden = message !== null;
+  }
+
+  private applyRegionalRecommendationDom(
+    snap: MountainConditionsSnapshot,
+    pickerRec: RegionalRecommendation | null,
+  ): void {
+    const u = this.units;
+
+    if (!pickerRec || pickerRec.region.id !== this.selectedRegionId) return;
+    if ((!this.pickerOpen || this.pickerMode !== 'compare') && this.renderEnabled) return;
+    this.showComparisonStatus(null);
+
+    // Popover Banner, Overlaid 08:00–16:00 Sparklines & Sorted Regional Cards for selectedRegionId
+    const pw = pickerRec.winner;
+    const allClosed = pw.simTelemetry?.openLiftsCount === 0;
+    this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
+    const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
+    this.pickerWinnerBadgeEl.textContent = `★ BEST FOR ${personaTag} IN ${pickerRec.region.name.toUpperCase()}`;
+    this.pickerWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : pw.resort.name;
+    this.pickerWinnerScoreEl.textContent = `${pw.score.toFixed(1)}/10 · ${pw.ratingLabel}`;
+    this.pickerWinnerScoreEl.className = `verdict-score-pill ${
+      pw.score < 5.8 ? 'danger' : pw.score < 7.4 ? 'warn' : ''
+    }`;
+    this.pickerWinnerReasonEl.textContent = pickerRec.winnerReason;
+    const isPwActive = pw.resort.id === snap.resort.id;
+    const pwShort = pw.resort.name.replace(/ Mountain Resort| Resort| California| Mountain/i, '');
+    this.pickerWinnerGoBtn.textContent = isPwActive ? '✓ Viewing #1' : `Go to ${pwShort}`;
+    this.pickerWinnerGoBtn.hidden = allClosed;
+    this.pickerWinnerGoBtn.disabled = allClosed || isPwActive;
+
+    this.renderPickerHourlySparklines(pickerRec, snap.selectedHour, snap.resort.id);
+    this.lastPickerRecRendered = pickerRec;
+    this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
+
+    const visibleIds = new Set(pickerRec.rankings.map((r) => r.resort.id));
+    this.resortButtons.forEach((btn, id) => {
+      btn.hidden = !visibleIds.has(id);
+    });
+    for (let rankIdx = 0; rankIdx < pickerRec.rankings.length; rankIdx++) {
+      const r = pickerRec.rankings[rankIdx];
+      const btn = this.resortButtons.get(r.resort.id);
+      if (!btn) continue;
+      btn.classList.toggle('is-winner', r.rank === 1);
+      const rankEl = btn.querySelector<HTMLElement>(`[data-resort-rank="${r.resort.id}"]`);
+      const srcEl = btn.querySelector<HTMLElement>(`[data-resort-src="${r.resort.id}"]`);
+      const metaEl = btn.querySelector<HTMLElement>(`[data-resort-meta="${r.resort.id}"]`);
+      const statsEl = btn.querySelector<HTMLElement>(`[data-resort-stats="${r.resort.id}"]`);
+      const factorsEl = btn.querySelector<HTMLElement>(`[data-resort-factors="${r.resort.id}"]`);
+      const scoreEl = this.resortScoreEls.get(r.resort.id);
+      if (rankEl) rankEl.textContent = `#${r.rank}`;
+      if (srcEl) {
+        const srcTag = r.dataSource === 'live' ? (this.liveFeedsMap[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
+        srcEl.textContent = srcTag;
+        srcEl.className = `card-source-pill${r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : ''}`;
+      }
+      if (metaEl) metaEl.textContent = `${r.resort.characterTag ?? r.resort.region} · ${r.standoutTag}`;
+      if (statsEl) {
+        if (r.simTelemetry) {
+          statsEl.textContent = this.formatSimBenchmarkLine(r.simTelemetry);
+        } else {
+          const freshPart =
+            r.freshCm >= 4 && !r.standoutTag.includes('fresh')
+              ? `${formatDepth(r.freshCm, u)} fresh · `
+              : '';
+          statsEl.textContent = `${freshPart}${formatDepth(r.baseCm, u)} base · ${formatWind(r.windKmh, u)} · ${formatTemp(r.midTempC, u)}`;
+        }
+      }
+      if (factorsEl && r.factors?.length) {
+        factorsEl.innerHTML = renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive);
+      }
+      if (scoreEl) {
+        scoreEl.textContent = r.score.toFixed(1);
+        scoreEl.className = `resort-score ${r.tier}`;
+      }
+      if (this.pickerOpen && this.pickerMode === 'compare') {
+        const before = this.pickerResortListEl.children[rankIdx];
+        if (before !== btn) {
+          const focused = document.activeElement;
+          this.pickerResortListEl.insertBefore(btn, before ?? null);
+          if (focused instanceof HTMLElement && btn.contains(focused)) focused.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    // Center Zero-GPU Render Off Morning Advisor (skip DOM innerHTML rebuild while 3D is active)
+    if (!this.renderEnabled) {
+      this.heroWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : `★ Go to ${pw.resort.name} Today (${personaTag}) · ${pw.score.toFixed(1)}/10`;
+      this.heroWinnerReasonEl.textContent = pickerRec.winnerReason;
+      this.heroRegionListEl.innerHTML = pickerRec.rankings
+        .map((r) => {
+          const isCur = r.resort.id === snap.resort.id;
+          const freshPart =
+            r.freshCm >= 4 && !r.standoutTag.includes('fresh')
+              ? `${formatDepth(r.freshCm, u)} fresh · `
+              : '';
+          const srcTag = r.dataSource === 'live' ? (this.liveFeedsMap[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
+          const srcCls = r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : '';
+          const mapHref = r.resort.officialTrailMapUrl ?? '#';
+          const podText = r.resort.modeledPodLabel ? `${r.resort.modeledPodLabel} · ` : '';
+          const simSub = r.simTelemetry
+            ? ` · ${this.formatSimBenchmarkLine(r.simTelemetry, ', ')}`
+            : '';
+          const factorRow = r.factors?.length
+            ? `<div class="card-factor-bars">${renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive)}</div>`
+            : '';
+          return `
+            <div role="button" tabindex="0" class="hud-btn hero-resort-row${r.rank === 1 ? ' is-winner' : ''}${isCur ? ' active' : ''}" data-hero-resort="${r.resort.id}">
+              <div class="hero-row-left">
+                <span class="picker-rank-badge">#${r.rank}</span>
+                <div class="hero-row-copy">
+                  <div class="hero-row-name">${r.resort.name}${r.rank === 1 ? ' <span class="hero-pick-tag">#1 PICK</span>' : ''} <span class="card-source-pill${srcCls}">${srcTag}</span> <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.resort.name} official trail map">Official Map ↗</a></div>
+                  <div class="hero-row-sub">${podText}${r.standoutTag} · ${freshPart}${formatDepth(r.baseCm, u)} base · ${formatWind(r.windKmh, u)}${simSub}</div>
+                  ${factorRow}
+                </div>
+              </div>
+              <span class="resort-score ${r.tier}">${r.score.toFixed(1)}</span>
+            </div>`;
+        })
+        .join('');
+      this.heroRegionListEl.querySelectorAll<HTMLElement>('[data-hero-resort]').forEach((row) => {
+        const id = row.dataset.heroResort!;
+        row.querySelectorAll<HTMLAnchorElement>('[data-official-link]').forEach((lnk) => {
+          lnk.addEventListener('click', (e) => e.stopPropagation());
+        });
+        row.addEventListener('click', (e) => {
+          if ((e.target as Element | null)?.closest('[data-official-link]')) return;
+          this.cb.onResortChange(id);
+        });
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            if ((e.target as Element | null)?.closest('[data-official-link]')) return;
+            e.preventDefault();
+            this.cb.onResortChange(id);
+          }
+        });
+      });
+    }
+  }
+
+  private syncExperienceUi(exp: ExperienceReport): void {
+    this.displayedExperience = exp;
+    this.lastExpReport = exp;
+    const simpleBadgeText = `${exp.overallScore.toFixed(1)}/10 · ${exp.summaryLabel}`;
+    const pillCls = `verdict-score-pill ${exp.overallScore < 5.8 ? 'danger' : exp.overallScore < 7.4 ? 'warn' : ''}`;
+    const tipText = `Overall Ride Score ${exp.overallScore.toFixed(1)}/10 (${exp.summaryLabel}) from snow base, bump comfort, edge grip, weather & lift flow`;
+    this.simpleVerdictBadgeEl.textContent = simpleBadgeText;
+    this.simpleVerdictBadgeEl.className = pillCls;
+    this.simpleVerdictBadgeEl.title = tipText;
+
+    for (const f of exp.factors) {
+        const ref = this.simpleExpRows.get(f.id);
+        if (!ref) continue;
+        ref.detailEl.textContent = f.detail;
+        ref.scoreEl.textContent = f.score.toFixed(1);
+        ref.scoreEl.className = `exp-f-score ${f.tier}`;
+        ref.barEl.style.width = `${Math.round(Math.max(8, Math.min(100, f.score * 10)))}%`;
+        ref.barEl.className = `exp-f-bar-fill ${f.tier}`;
+    }
+    if (this.activeFactorTipId) {
+      this.renderActiveFactorTip();
+    }
+  }
+
+  public updateTelemetry(t: SimulationTelemetry, fps: number, singlesOpen: boolean): void {
+    const hadTelemetry = this.lastTelemetry !== null;
+    const singlesChanged = this.simSinglesOpen !== singlesOpen;
+    this.lastTelemetry = t;
+    this.simSinglesOpen = singlesOpen;
+    this.valSkiers.textContent = `${t.activeSkiers} ${this.riderNoun}`;
+    this.valLiftWait.textContent = t.openLiftsCount === 0 ? 'Lifts closed' : `${Math.round(t.liftWaitAvgSec)}s wait`;
+    if (this.renderEnabled) {
+      const rFps = Math.round(fps);
+      this.drawerFpsEl.textContent = `${rFps} fps`;
+      this.drawerFpsEl.className = `perf-fps-pill ${rFps >= 50 ? 'good' : rFps >= 30 ? 'warn' : 'low'}`;
+      const airNote = (t.airborneSkiers ?? 0) > 0 ? ` · ${t.airborneSkiers} airborne` : '';
+      this.drawerFpsEl.title = `Physics ${(t.simStepMs ?? 0).toFixed(2)} ms/step · ${t.activeSkiers} active riders${airNote}`;
+    } else {
+      this.drawerFpsEl.textContent = 'Paused';
+      this.drawerFpsEl.className = 'perf-fps-pill';
+      this.drawerFpsEl.title = `3D Render Paused · Physics ${(t.simStepMs ?? 0).toFixed(2)} ms/step`;
+    }
+    this.lastPeakMogulCm = t.peakMogulReliefCm;
+    this.lastPersonaMogulCm =
+      t.personaMogulReliefCm?.[this.riderProfile] ?? t.p90MogulReliefCm ?? t.peakMogulReliefCm;
+    this.syncSimpleMogulReadout();
+    for (const btn of this.watchSnowcatBtns) {
+      btn.classList.toggle('active-amber', t.snowcatActive);
+      btn.textContent = t.snowcatActive ? 'Snowcat grooming' : 'Send snowcat';
+    }
+    const speedOut = this.units === 'imperial' ? Math.round(t.avgSpeedKmh * 0.621371) : Math.round(t.avgSpeedKmh);
+    this.physValSpeed.textContent = String(speedOut);
+    this.physValIce.textContent = `${Math.round(t.scrapedIcePct)}%`;
+    this.physValNearMiss.textContent = String(t.nearMissPerMin);
+    this.physValWipeout.textContent = String(t.wipeoutCount);
+
+    const simSpeedStr = this.formatSimSpeed(t.avgSpeedKmh);
+    const glidePct = Math.round((t.avgSpeedRatio ?? 0.65) * 100);
+    const skidPct = Math.round(t.brakingSharePct ?? (t.avgSlipIntensity ?? 0.14) * 100);
+    const carveG = (t.avgCarveG ?? 0.4).toFixed(2);
+    const liftStatus = t.openLiftsCount === 0 ? 'lifts closed' : `${Math.round(t.liftWaitAvgSec)}s lift wait`;
+    const wipeMin = (t.wipeoutRatePerMin ?? 0).toFixed(1);
+    this.proSimPhysEl.textContent = `● Sim ${t.activeSkiers} riders · ${simSpeedStr} (${glidePct}% glide) · ${carveG}g carve · ${skidPct}% skid · ${liftStatus} · ${wipeMin}/min wipeouts`;
+
+    if (this.lastSnap) {
+      const liveExp = computeExperienceReport(this.lastSnap, t, this.units, this.riderProfile);
+      this.syncExperienceUi(liveExp);
+      const nowMs = performance.now();
+      const scoreMoved = Math.abs(liveExp.overallScore - this.lastTelemetryScore) >= 0.1;
+      const pickerPeriodic = this.pickerOpen && this.pickerMode === 'compare' && nowMs - this.lastRecBenchmarkAt >= 800;
+      if (!hadTelemetry || singlesChanged || ((scoreMoved || pickerPeriodic) && nowMs - this.lastRecBenchmarkAt >= 250)) {
+        this.lastTelemetryScore = liveExp.overallScore;
+        this.refreshRegionalRecommendations(this.lastSnap, liveExp);
+      }
+    }
+
+    this.singlesBadge.className = `efficiency-badge ${singlesOpen ? 'on' : 'off'}`;
+    if (singlesOpen) {
+      const boost = Math.max(12, Math.round(t.singlesEfficiencyDeltaPct || 28));
+      this.singlesBadge.textContent = `Singles +${boost}%`;
+    } else {
+      this.singlesBadge.textContent = 'Groups Only';
+    }
+  }
+
+  public updateInspector(agent: SkierAgent | null): void {
+    if (!this.inspectorOpen || !agent) return;
+    this.inspSwatch.style.backgroundColor = `#${agent.jacketColor.toString(16).padStart(6, '0')}`;
+    const equipBadge =
+      agent.equipment === 'snowboard'
+        ? agent.stance === 'regular'
+          ? 'Board (Regular)'
+          : 'Board (Goofy)'
+        : 'Ski';
+    this.inspName.textContent = `${formatArchetype(agent.archetype, agent.equipment)} #${agent.id + 1} · ${equipBadge}`;
+    if (agent.airborne) {
+      this.inspState.textContent = 'Airborne';
+      this.inspState.className = 'state-badge warn';
+    } else {
+      const st = formatState(agent.state);
+      this.inspState.textContent = st.text;
+      this.inspState.className = `state-badge ${st.cls}`;
+    }
+    const kmh = agent.speed * 3.6;
+    this.inspSpeed.textContent =
+      this.units === 'imperial' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+    const leanDeg = Math.round((Math.abs(agent.carveLean) * 180) / Math.PI);
+    this.inspLean.textContent =
+      agent.carveG && agent.carveG >= 1.05 ? `${leanDeg}° · ${agent.carveG.toFixed(1)}G` : `${leanDeg}°`;
+    this.inspSurface.textContent = agent.perceivedSurface;
+    this.inspTtc.textContent = agent.nearestTtc < 12 ? `${agent.nearestTtc.toFixed(1)}s` : 'Clear';
+    const runs = agent.runsCompleted ?? 1;
+    const vertOut =
+      this.units === 'imperial'
+        ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084)}ft vert`
+        : `${Math.round(agent.verticalMeters ?? 0)}m vert`;
+    const topKmh = agent.peakSpeedKmh ?? kmh;
+    const topOut =
+      this.units === 'imperial'
+        ? `Top ${Math.round(topKmh * 0.621371)} mph`
+        : `Top ${Math.round(topKmh)} km/h`;
+    const airStr = (agent.airTimeSec ?? 0) >= 0.15 ? ` · Air ${(agent.airTimeSec ?? 0).toFixed(1)}s` : '';
+    this.inspSessionEl.textContent = `Run ${runs} · ${vertOut} · ${topOut}${airStr}`;
+    this.inspFearBar.style.width = `${Math.round(agent.fear * 100)}%`;
+    this.inspFatigueBar.style.width = `${Math.round(agent.fatigue * 100)}%`;
+  }
+
+  public setRideTrail(name = ''): void {
+    if (this.rideEntryTrailEl.textContent === name) return;
+    this.rideEntryTrailEl.textContent = name;
+    this.syncRideEntry();
+  }
+
+  private syncRideEntry(): void {
+    const active = this.rideSelfBtn.getAttribute('aria-pressed') === 'true';
+    const trail = this.rideEntryTrailEl.textContent;
+    this.rideEntryLabelEl.textContent = active ? 'End run' : 'Ski a run';
+    this.rideEntryTrailEl.hidden = active || !trail;
+    this.rideSelfBtn.title = active ? 'End run [P]' : trail ? `Ski ${trail} [P]` : 'Ski a run [P]';
+  }
+
+  public setRideSelfActive(active: boolean, trailName = ''): void {
+    this.root.classList.toggle('is-riding', active);
+    if (!active && (this.rideBannerEl.contains(document.activeElement) ||
+      this.mobileRideControlsEl.contains(document.activeElement) ||
+      this.rideResultsEl.contains(document.activeElement))) this.rideSelfBtn.focus({ preventScroll: true });
+    this.rideResultsEl.hidden = true;
+    this.rideSelfBtn.classList.toggle('active', active);
+    this.rideSelfBtn.setAttribute('aria-pressed', String(active));
+    this.syncRideEntry();
+    this.rideActiveTrailEl.textContent = trailName;
+    if (active) {
+      this.closeOtherPanels();
+      this.setHourlyOpen(false);
+    }
+    this.rideBannerEl.classList.toggle('hidden', !active);
+    this.mobileRideControlsEl.classList.toggle('hidden', !active);
+  }
+
+  public setBestTrailHighlight(best: { trailIdx: number; name: string; reason: string } | null): void {
+    this.bestTrailIdx = best ? best.trailIdx : -1;
+    this.trailBestRunBtn.hidden = !best;
+    if (best) {
+      this.trailBestRunBtn.title = `Best run right now: ${best.name} (${best.reason})`;
+    }
+    this.trailMapChipBtns.forEach((btn, idx) => {
+      btn.classList.toggle('is-best-run', idx === this.bestTrailIdx);
+    });
+  }
+
+  public updateRideSelfBanner(agent: SkierAgent | null, camMode: CameraMode, lapVertM = 0): void {
+    if (!agent || this.rideBannerEl.classList.contains('hidden')) return;
+    const kmh = agent.speed * 3.6;
+    const spdStr =
+      this.units === 'imperial' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+    const gStr = `${(agent.carveG ?? 1).toFixed(1)}G`;
+    const vertStr =
+      lapVertM >= 5
+        ? this.units === 'imperial'
+          ? ` · ${Math.round(lapVertM * 3.28084)}ft`
+          : ` · ${Math.round(lapVertM)}m`
+        : '';
+    const surf = agent.airborne ? 'Airborne' : agent.perceivedSurface;
+    this.rideStatsEl.textContent = `${spdStr} · ${gStr}${vertStr} · ${surf}`;
+    this.rideAirBadgeEl.classList.toggle('hidden', !agent.airborne);
+    const leanPct = clampHud(50 - (agent.carveLean / 1.05) * 44, 6, 94);
+    this.rideLeanThumbEl.style.left = `${leanPct.toFixed(1)}%`;
+    this.rideLeanThumbEl.classList.toggle('is-air', Boolean(agent.airborne));
+    this.rideEquipBtn.textContent = agent.equipment === 'snowboard' ? 'Board [E]' : 'Ski [E]';
+    this.rideCamBtn.textContent = camMode === 'ski_pov' ? 'Follow [4]' : 'POV [5]';
+  }
+
+  public isZenMode(): boolean {
+    return this.zenMode;
+  }
+
+  public setZenMode(enabled: boolean): void {
+    this.zenMode = enabled;
+    this.topbarEl.classList.toggle('zen-hidden', enabled);
+    this.topbarEl.inert = enabled;
+    this.trailMapCardEl.classList.toggle('zen-hidden', enabled);
+    this.drawerEl.classList.toggle('zen-hidden', enabled);
+    if (enabled) this.setDayPlanOpen(false);
+    this.forecastDockEl.classList.toggle('zen-hidden', enabled);
+    this.exitZenBtn.classList.toggle('hidden', !enabled);
+    if (enabled) {
+      this.closeOtherPanels();
+      this.zonePinsLayer.style.display = 'none';
+      this.trailPinsLayer.style.display = 'none';
+    } else {
+      const vis = this.renderEnabled && this.pinsVisible ? 'block' : 'none';
+      this.zonePinsLayer.style.display = vis;
+      this.trailPinsLayer.style.display = vis;
+    }
+  }
+
+  public toggleZenMode(): boolean {
+    this.setZenMode(!this.zenMode);
+    return this.zenMode;
+  }
+
+  public togglePlayDay(): void {
+    this.setPlayingDay(!this.isPlayingDay);
+    this.cb.onPlayDayToggle(this.isPlayingDay);
+  }
+
+  private setHoveredTrail(idx: number): void {
+    this.hoveredTrailIdx = idx;
+    this.trailMapSvgPaths.forEach((g, tIdx) => {
+      g.classList.toggle('is-hovered', tIdx === idx);
+    });
+    for (let i = 0; i < this.trailPinEls.length; i++) {
+      this.trailPinEls[i].classList.toggle('is-hovered', idx >= 0 && this.trailPinTrailIdx[i] === idx);
+    }
+  }
+
+  private renderActiveFactorTip(): void {
+    const id = this.activeFactorTipId;
+    this.simpleExpRows.forEach((ref, key) => {
+      const active = key === id;
+      ref.rowEl.classList.toggle('is-expanded', active);
+      ref.rowEl.setAttribute('aria-expanded', String(active));
+    });
+    if (!id || !this.lastExpReport) {
+      this.simpleFactorTipEl.classList.add('hidden');
+      return;
+    }
+    const f = this.lastExpReport.factors.find((x) => x.id === id);
+    if (!f) {
+      this.simpleFactorTipEl.classList.add('hidden');
+      return;
+    }
+    const t = this.lastTelemetry;
+    const snap = this.lastSnap;
+    let copy = `${f.detail} (${f.score.toFixed(1)}/10).`;
+    let actionHtml = '';
+    if (id === 'powder_base') {
+      const glidePct = Math.round((t?.avgSpeedRatio ?? 0.8) * 100);
+      copy = `Live glide efficiency is ${glidePct}% across ${snap ? formatDepth(snap.baseDepthCm, this.units) : '--'} base.`;
+      if (f.score < 7.0) {
+        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="snow">Try Snow Preset</button>`;
+      }
+    } else if (id === 'smoothness') {
+      const pCm = this.resolveActivePersonaMogulCm();
+      copy =
+        this.riderProfile === 'mogul_expert'
+          ? `Steep bump lines are ${formatDepth(pCm, this.units)} — sweet spot for moguls is 20–35 cm.`
+          : `Your terrain relief averages ${formatDepth(pCm, this.units)} (${f.detail}).`;
+      if (this.riderProfile !== 'mogul_expert' && pCm >= 8) {
+        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
+      }
+    } else if (id === 'grip') {
+      const icePct = Math.round(t?.scrapedIcePct ?? 0);
+      copy = `${icePct}% scraped hardpack/ice under active riders (${f.detail}).`;
+      if (icePct >= 18) {
+        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
+      }
+    } else if (id === 'weather') {
+      const windStr = snap ? formatWind(snap.currentPoint.summitWindKmh, this.units) : '--';
+      copy = `Summit wind ${windStr} · ${f.detail}.`;
+      if (f.score < 7.0) {
+        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
+      }
+    } else if (id === 'flow') {
+      const waitS = Math.round(t?.liftWaitAvgSec ?? 0);
+      copy = t?.openLiftsCount === 0
+        ? 'All simulated lifts are closed.'
+        : `Average corral wait is ${waitS}s with ${t?.openLiftsCount ?? 2}/${t?.totalLiftsCount ?? 2} lifts running.`;
+      if (t?.openLiftsCount === 0 || waitS >= 15) {
+        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
+      }
+    }
+    this.simpleFactorTipEl.innerHTML = `<span class="factor-tip-text">${copy}</span>${actionHtml}`;
+    this.simpleFactorTipEl.classList.remove('hidden');
+    this.simpleFactorTipEl.querySelector<HTMLButtonElement>('[data-tip-action]')?.addEventListener('click', (e) => {
+      const act = (e.currentTarget as HTMLButtonElement).dataset.tipAction;
+      if (act === 'regroom') this.cb.onRegroomNow();
+      else if (act === 'picker') this.setPickerOpen(true, 'compare');
+      else if (act === 'snow') this.cb.onScenarioChange('cold_powder');
+    });
+  }
+
+  public showPlayerLapSummary(summary: PlayerLapSummary): void {
+    const u = this.units;
+    const vertical = u === 'imperial'
+      ? `${Math.round(summary.verticalM * 3.28084).toLocaleString()} ft`
+      : `${Math.round(summary.verticalM).toLocaleString()} m`;
+    const stats = [
+      ['Run time', `${Math.round(summary.durationSec)} s`],
+      ['Vertical', vertical],
+      ['Top speed', this.formatSimSpeed(summary.peakSpeedKmh)],
+      ['Peak carve', `${summary.peakCarveG.toFixed(1)} G`],
+      ['Snow surface', summary.dominantSurface],
+    ];
+    if (summary.airTimeSec >= 0.15) stats.push(['Air time', `${summary.airTimeSec.toFixed(1)} s`]);
+    this.rideLapTitleEl.textContent = summary.trailName;
+    this.rideLapStatsEl.replaceChildren(...stats.map(([label, value]) => {
+      const cell = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = label;
+      const detail = document.createElement('dd');
+      detail.textContent = value;
+      cell.append(term, detail);
+      return cell;
+    }));
+    this.closeOtherPanels();
+    this.rideBannerEl.classList.add('hidden');
+    this.mobileRideControlsEl.classList.add('hidden');
+    this.mobileRideControlsEl.querySelectorAll('.is-pressed').forEach((btn) => btn.classList.remove('is-pressed'));
+    this.rideResultsEl.hidden = false;
+    this.rideRetryBtn.focus({ preventScroll: true });
+  }
+
+  private renderElevationSnowStrip(snap: MountainConditionsSnapshot): void {
+    const prof = computeElevationSnowProfile(snap);
+    const u = this.units;
+    const frzLabel =
+      prof.freezingLevelM <= prof.baseElevM
+        ? '0°C Below Base'
+        : prof.freezingLevelM >= prof.summitElevM
+          ? '0°C Above Peak'
+          : `0°C ${formatElev(prof.freezingLevelM, u)}`;
+    const pct = Math.round(prof.freezingLevelFrac01 * 100);
+    const bandsHtml = prof.bands
+      .map(
+        (b) => `
+          <div class="snow-band-cell tier-${b.stateTier}" title="${b.title} (${formatElev(b.elevationM, u)}): ${b.surfaceLabel} at ${formatTemp(b.tempC, u)}">
+            <span class="snow-band-top"><span>${b.title}</span><strong>${formatTemp(b.tempC, u)}</strong></span>
+            <span class="snow-band-surf">${b.surfaceLabel}</span>
+          </div>`,
+      )
+      .join('');
+    const html = `
+      <div class="snow-band-grid">${bandsHtml}</div>
+      <div class="freeze-rail-row" title="Live 0°C Freezing Level (${formatElev(prof.freezingLevelM, u)}) relative to Base (${formatElev(prof.baseElevM, u)}) and Summit (${formatElev(prof.summitElevM, u)})">
+        <span class="freeze-rail-lbl">Base</span>
+        <div class="freeze-rail-track">
+          <div class="freeze-rail-warm" style="width:${pct}%"></div>
+          <span class="freeze-rail-pin" style="left:${pct}%"></span>
+        </div>
+        <span class="freeze-rail-val">${frzLabel}</span>
+      </div>`;
+    this.simpleSnowLayersEl.innerHTML = html;
+  }
+
+  private renderHeadToHeadComparison(pickerRec: RegionalRecommendation, activeResortId?: string): void {
+    const rankings = pickerRec.rankings;
+    if (rankings.length < 2) {
+      this.pickerH2hCardEl.hidden = true;
+      return;
+    }
+    this.pickerH2hCardEl.hidden = false;
+
+    const ids = new Set(rankings.map((r) => r.resort.id));
+    if (!ids.has(this.h2hResortAId)) {
+      this.h2hResortAId = rankings[0].resort.id;
+    }
+    if (!ids.has(this.h2hResortBId) || this.h2hResortBId === this.h2hResortAId) {
+      const preferredB =
+        activeResortId && ids.has(activeResortId) && activeResortId !== this.h2hResortAId
+          ? activeResortId
+          : rankings.find((r) => r.resort.id !== this.h2hResortAId)?.resort.id ?? rankings[1].resort.id;
+      this.h2hResortBId = preferredB;
+    }
+
+    const optsHtml = rankings
+      .map((r) => {
+        const shortNm = r.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort| United/i, '');
+        return `<option value="${r.resort.id}">#${r.rank} ${shortNm}</option>`;
+      })
+      .join('');
+    if (this.pickerH2hSelA.dataset.regionKey !== `${pickerRec.region.id}:${rankings.map((r) => r.resort.id).join(',')}`) {
+      const regKey = `${pickerRec.region.id}:${rankings.map((r) => r.resort.id).join(',')}`;
+      this.pickerH2hSelA.innerHTML = optsHtml;
+      this.pickerH2hSelB.innerHTML = optsHtml;
+      this.pickerH2hSelA.dataset.regionKey = regKey;
+      this.pickerH2hSelB.dataset.regionKey = regKey;
+    }
+    this.pickerH2hSelA.value = this.h2hResortAId;
+    this.pickerH2hSelB.value = this.h2hResortBId;
+
+    const rA = rankings.find((r) => r.resort.id === this.h2hResortAId) ?? rankings[0];
+    const rB = rankings.find((r) => r.resort.id === this.h2hResortBId) ?? rankings[1];
+    const cmp = computeHeadToHeadComparison(rA, rB, this.riderProfile, this.units);
+    const sgn = (n: number, suffix = ''): string => `${n > 0 ? '+' : ''}${n}${suffix}`;
+    const spdVal =
+      this.units === 'imperial'
+        ? Math.round(cmp.avgSpeedKmhDelta * 0.621371)
+        : Math.round(cmp.avgSpeedKmhDelta);
+    const spdUnit = this.units === 'imperial' ? ' mph' : ' km/h';
+    const mogUnit = this.units === 'imperial' ? '"' : ' cm';
+    const mogVal =
+      this.units === 'imperial'
+        ? Math.round(cmp.mogulCmDelta / 2.54)
+        : cmp.mogulCmDelta;
+
+    const chipCls = (good: boolean, neutral: boolean): string =>
+      neutral ? 'h2h-chip' : good ? 'h2h-chip is-pos' : 'h2h-chip is-neg';
+    const mogBetter =
+      this.riderProfile === 'mogul_expert' ? cmp.mogulCmDelta > 0 : cmp.mogulCmDelta < 0;
+
+    this.pickerH2hDeltasEl.innerHTML = `
+      <span class="${chipCls(cmp.scoreDelta > 0, Math.abs(cmp.scoreDelta) < 0.05)}">${sgn(Number(cmp.scoreDelta.toFixed(1)))} Score</span>
+      <span class="${chipCls(cmp.avgSpeedKmhDelta > 0, Math.abs(spdVal) < 1)}">${sgn(spdVal, spdUnit)} Glide</span>
+      <span class="${chipCls(cmp.scrapedIcePctDelta < 0, Math.abs(cmp.scrapedIcePctDelta) < 2)}">${sgn(cmp.scrapedIcePctDelta, '%')} Ice</span>
+      <span class="${chipCls(mogBetter, Math.abs(cmp.mogulCmDelta) < 2)}">${sgn(mogVal, mogUnit)} Bumps</span>
+      ${cmp.liftWaitSecDelta === null ? '' : `<span class="${chipCls(cmp.liftWaitSecDelta < 0, Math.abs(cmp.liftWaitSecDelta) < 2)}">${sgn(cmp.liftWaitSecDelta, 's')} Wait</span>`}
+      <span class="${chipCls(cmp.openLiftsA > cmp.openLiftsB, cmp.openLiftsA === cmp.openLiftsB)}">${cmp.openLiftsA}/${cmp.totalLiftsA} vs ${cmp.openLiftsB}/${cmp.totalLiftsB} Lifts</span>
+    `;
+    this.pickerH2hVerdictEl.textContent = cmp.verdictSummary;
+  }
+}

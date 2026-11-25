@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "northstar-tahoe",
+  "name": "Northstar California",
+  "shortName": "NORTHSTAR",
+  "location": "Truckee, CA",
+  "region": {
+    "id": "lake_tahoe",
+    "name": "Lake Tahoe",
+    "subLabel": "CA / NV",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "California, United States",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "717fe0e81e226ce0361fb10dc24e9f863eeda6ba",
+    "name": "Northstar",
+    "point": {
+      "lat": 39.25788,
+      "lon": -120.13574
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.northstarcalifornia.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 39.255,
+    "lon": -120.133,
+    "elevationM": 1929
+  },
+  "summit": {
+    "lat": 39.255,
+    "lon": -120.133,
+    "elevationM": 2624
+  },
+  "map": {
+    "areaIds": [
+      "relation/7095958"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "809:CA:SNTL",
+    "name": "Tahoe City Cross SNOTEL",
+    "elevationM": 2060,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Truckee · Wind-Sheltered Trees",
+    "lapseRateCPerKm": 6.4,
+    "ridgeExposure": 0.74,
+    "midElevationM": 2280,
+    "downhillCompassBearingDeg": 25,
+    "westTrailName": "West Ridge (W)",
+    "eastTrailName": "East Ridge (E)",
+    "steepPitchName": "Tonini's",
+    "summitZoneName": "Mt. Pluto",
+    "baseZoneName": "Northstar Village",
+    "hasDistantLakeVista": true,
+    "vistaType": "lake_tahoe",
+    "modeledPodLabel": "Mt. Pluto · Comstock Express",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 4.8,
+          "cloudCover": 0.12,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 14
+        },
+        "morningTempDropC": 8
+      },
+      "cold_powder": {
+        "label": "Sheltered Glade Powder",
+        "defaults": {
+          "basePeakTempC": -2.6,
+          "cloudCover": 0.32,
+          "snowfallCmHr": 2,
+          "summitWindKmh": 16
+        },
+        "overnightFreshCm": 24
+      },
+      "sierra_cement": {
+        "defaults": {
+          "basePeakTempC": 2.8,
+          "cloudCover": 0.85,
+          "snowfallCmHr": 2.8,
+          "summitWindKmh": 28
+        },
+        "overnightFreshCm": 16
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": -1.4,
+          "cloudCover": 0.2,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 18
+        },
+        "initialCrust": 0.45
+      },
+      "flat_light_wind": {
+        "label": "Storm Shelter (Tree Protected)",
+        "defaults": {
+          "basePeakTempC": -1.5,
+          "cloudCover": 0.88,
+          "snowfallCmHr": 1,
+          "summitWindKmh": 46
+        },
+        "overnightFreshCm": 10
+      }
+    }
+  },
+  "pickerOrder": 3,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  }
+}

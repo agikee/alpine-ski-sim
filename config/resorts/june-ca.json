@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "id": "june-ca",
+  "name": "June Mountain",
+  "shortName": "JUNE MTN",
+  "location": "Eastern Sierra, CA",
+  "region": {
+    "id": "eastern_sierra",
+    "name": "Eastern Sierra",
+    "subLabel": "CA",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "June Lake, CA",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 37.767917,
+      "lon": -119.090629
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.junemountain.com/mountain-information/trail-map",
+  "base": {
+    "lat": 37.752,
+    "lon": -119.076,
+    "elevationM": 2300
+  },
+  "summit": {
+    "lat": 37.752,
+    "lon": -119.076,
+    "elevationM": 3079
+  },
+  "map": {
+    "areaIds": [
+      "relation/4639999"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "CDEC",
+    "id": "MHP",
+    "name": "Mammoth Pass",
+    "elevationM": 2834.6400000000003,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "June Lake · Sheltered Cruisers",
+    "lapseRateCPerKm": 6.7,
+    "ridgeExposure": 0.82,
+    "midElevationM": 2690,
+    "downhillCompassBearingDeg": 350,
+    "westTrailName": "Matterhorn (W)",
+    "eastTrailName": "Sunrise (E)",
+    "steepPitchName": "Pro Bowl",
+    "summitZoneName": "Rainbow Summit",
+    "baseZoneName": "June Base",
+    "hasDistantLakeVista": false,
+    "vistaType": "high_sierra",
+    "modeledPodLabel": "Rainbow Summit · Chair J6/J7",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 4.2,
+          "cloudCover": 0.1,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 15
+        }
+      },
+      "cold_powder": {
+        "defaults": {
+          "basePeakTempC": -3.6,
+          "cloudCover": 0.28,
+          "snowfallCmHr": 2.2,
+          "summitWindKmh": 20
+        },
+        "overnightFreshCm": 26
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -2,
+          "cloudCover": 0.86,
+          "snowfallCmHr": 1,
+          "summitWindKmh": 48
+        }
+      }
+    }
+  },
+  "pickerOrder": 5,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=59",
+    "liftAliases": {
+      "J7 Rainbow Chair": "J7"
+    }
+  }
+}

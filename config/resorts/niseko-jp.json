@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "id": "niseko-jp",
+  "name": "Niseko United",
+  "shortName": "NISEKO UNITED",
+  "location": "Hokkaido, Japan",
+  "region": {
+    "id": "hokkaido",
+    "name": "Hokkaido",
+    "subLabel": "Japan",
+    "timeZone": "Asia/Tokyo"
+  },
+  "catalog": {
+    "place": "Hokkaido, Japan",
+    "country": "Japan",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 42.804705,
+      "lon": 140.687493
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.niseko.ne.jp/en/map/",
+  "base": {
+    "lat": 42.862,
+    "lon": 140.687,
+    "elevationM": 260
+  },
+  "summit": {
+    "lat": 42.862,
+    "lon": 140.687,
+    "elevationM": 1200
+  },
+  "map": {
+    "areaIds": [
+      "relation/14756845"
+    ],
+    "coverageFile": "scripts/japan-network-coverage.json",
+    "existingSector": true
+  },
+  "station": {
+    "provider": "JMA",
+    "id": "16217",
+    "name": "Kutchan",
+    "elevationM": 176,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Annupuri · Peak Gates & Night Ski",
+    "lapseRateCPerKm": 6.4,
+    "ridgeExposure": 1.12,
+    "midElevationM": 760,
+    "downhillCompassBearingDeg": 111,
+    "westTrailName": "Konayuki Bowl (W)",
+    "eastTrailName": "Super / Holiday (E)",
+    "steepPitchName": "Miharashi Pitch",
+    "summitZoneName": "Peak Gate G3",
+    "baseZoneName": "Hirafu Base",
+    "hasDistantLakeVista": false,
+    "vistaType": "mt_yotei",
+    "modeledPodLabel": "Grand Hirafu · Ace Gondola",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 3.4,
+          "cloudCover": 0.14,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 18
+        },
+        "morningTempDropC": 7
+      },
+      "cold_powder": {
+        "label": "Hokkaido Deep JaPow",
+        "defaults": {
+          "basePeakTempC": -3.8,
+          "cloudCover": 0.45,
+          "snowfallCmHr": 3.2,
+          "summitWindKmh": 24
+        },
+        "overnightFreshCm": 36
+      },
+      "sierra_cement": {
+        "label": "Heavy Sea-of-Japan Squall",
+        "defaults": {
+          "basePeakTempC": 0.8,
+          "cloudCover": 0.9,
+          "snowfallCmHr": 3.5,
+          "summitWindKmh": 38
+        },
+        "overnightFreshCm": 24
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": -2,
+          "cloudCover": 0.25,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 28
+        },
+        "initialCrust": 0.48
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -2.5,
+          "cloudCover": 0.95,
+          "snowfallCmHr": 1.4,
+          "summitWindKmh": 70
+        }
+      }
+    }
+  },
+  "pickerOrder": 8
+}

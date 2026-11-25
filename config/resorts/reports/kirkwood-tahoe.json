@@ -1,0 +1,462 @@
+{
+  "id": "kirkwood-tahoe",
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "capability": "playable",
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/319472357"
+    ],
+    "sha256": {
+      "areas": "a48509cf2dc6628a87401eea9b202ff6acd489dc1da3053e403e11bb1a2f9fa2",
+      "runs": "36a7e05097328e561441afb1cb7b09d3e00f1c40521d651e3893efa839f43406",
+      "lifts": "65b4a234b78e666eaf93f714bf396c767c6a02f593cc37e67bb7b6bd8f8fa48b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 71,
+    "ratedRunLines": 58,
+    "liftLines": 13
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-23",
+    "stepM": 32,
+    "sha256": "35cbba302078f272bec437c29734ee253d56302ec338dbbc2ae419709af910dc",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "kirkwood-cornice",
+    "source": "authored-sector",
+    "sha256": "3d7ac2817000f51ca2fec1bd88096713dddd3e1a09cc2630523f6257ab975f5c"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.216Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:18.855Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-23",
+    "listings": 106,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "#1 Snowkirk",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#10 The Wall",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#11 The Reut",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#12 Ski School Magic Carpet",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#13 Public Magic Carpet",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#14 Vista T-Bar",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#2 Caples Crest",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#3 Iron Horse",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#4 Sunrise",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#5 Solitude",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#6 Cornice Express",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#7 TC Express",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "#9 Bunny",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "All The Way",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bandit Terrain Park",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bogies Slide",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boylemaker",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckaroo",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chamoix",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cliff Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Devil's Corral",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dick's Drop",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ditch of Doom",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "False Peak",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glove Rock",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gold Rush",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hell's Delight",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hide N' Seek",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Whiskey",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Home Run to Timber Creek",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jambi's Jaunt",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jane's Juant",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Juniper",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Low Whiskey",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Elevator Shaft",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Olympic",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Norm's Nose",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Notch Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "One Man Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Palisades Bowl",
+        "zones": [
+          "Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Reuter Bowl",
+        "zones": [
+          "Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Saddle Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Scott's Run",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sentinel Bowl",
+        "zones": [
+          "Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shot 5",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sisters Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Wall",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Thimble Peak",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trench of Terror",
+        "zones": [
+          "Timber Creek"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Man Chute",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Devil's Draw",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Elevator Shaft",
+        "zones": [
+          "Backside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wagon Wheel Bowl",
+        "zones": [
+          "Bowls"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1067:CA:SNTL",
+    "name": "Carson Pass SNOTEL",
+    "elevationM": 2548,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Cornice Express": "#6 Cornice Express"
+    }
+  },
+  "issues": []
+}

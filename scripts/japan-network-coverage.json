@@ -1,0 +1,419 @@
+{
+  "niseko-jp": {
+    "areas": [
+      {
+        "name": "Grand Hirafu",
+        "liftId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa",
+        "runId": "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7"
+      },
+      {
+        "name": "Hanazono",
+        "liftId": "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39",
+        "runId": "2ed2c2416978dd3f1440e8668f2dd948d557f26b"
+      },
+      {
+        "name": "Niseko Village",
+        "liftId": "8f59a81de28e3f6d8eb18f1e20075ed22e98260f",
+        "runId": "b17510fa4d36a874d131e40b45491413593a1733"
+      },
+      {
+        "name": "Annupuri",
+        "liftId": "8876ef40a80552ce4be70ab7301ab7fe68480807",
+        "runId": "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519"
+      }
+    ],
+    "aliases": {
+      "62073906cf68c9fc743ac8e0381d2c1f21d3bafa": [
+        "Ace Family Quad Lift #1"
+      ],
+      "13aea7bd45ba1f14dc5840568a35193fcfbeff6f": [
+        "Ace Pair Lift #3"
+      ],
+      "857e43dd75f0fc35543eead54005786626378c75": [
+        "Ace Pair Lift #4"
+      ],
+      "ab159e539ee8648270eb230ec758f8885bde1e71": [
+        "Annupuri Gondola"
+      ],
+      "fccd624dd32fffd9a561aeb9f21ca11dae02a7da": [
+        "Dream Quad Lift"
+      ],
+      "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39": [
+        "Hanazono Hooded Quad Lift #3"
+      ],
+      "99722f22ab396d9fafc8f6c2591de2b743852439": [
+        "Jumbo Hooded Quad Lift"
+      ],
+      "8876ef40a80552ce4be70ab7301ab7fe68480807": [
+        "Jumbo Pair Lift #3"
+      ],
+      "1a53959f2c1898b041656d93e43396df61cb81fb": [
+        "Jumbo Pair Lift #4"
+      ],
+      "5eded06d1c33c6339bdc21d81e0fa7ac8e1ab8bf": [
+        "King Holiday Pair Lift"
+      ],
+      "2a875b0dc9d8ff6d6f9da48874dd61dc7d4d244c": [
+        "King Lift #4 Single"
+      ],
+      "2cce7a0b8b0b915402bba16ebaea87799839e878": [
+        "Hanazono Quad Lift #2"
+      ],
+      "4ff30d207282499a9f97c939bf48eb151cb24b1d": [
+        "Shakey Knees"
+      ],
+      "06aafcebe55db1d752d24237cba7d3daca46b30f": [
+        "Wonderland Chair A&B"
+      ]
+    },
+    "labels": {
+      "4dc71b2b880699a753d49902797a0fbdcc1cda1b": "Kokutai & Ni-Kabe",
+      "cfbc3b58ce706ce097d9852e1fc97ce7d7cd5ebd": "Kokutai & Ni-Kabe",
+      "a51c6e19ef930f262fe45179254a9c2d07b295e2": "Kokutai & Ni-Kabe"
+    },
+    "rideSeconds": {
+      "2a875b0dc9d8ff6d6f9da48874dd61dc7d4d244c": 240,
+      "857e43dd75f0fc35543eead54005786626378c75": 300,
+      "f3796fba8979e77d1cec07501f0d97f8595ea8df": 300,
+      "13aea7bd45ba1f14dc5840568a35193fcfbeff6f": 300,
+      "2757e0499ccc746df1584c29dce8c1b1d45b463f": 240,
+      "ab6e7071eced5041311631392f94041654cb1904": 360,
+      "5eded06d1c33c6339bdc21d81e0fa7ac8e1ab8bf": 360,
+      "62073906cf68c9fc743ac8e0381d2c1f21d3bafa": 180,
+      "02a388f97ced0b73d2e86f39e0a226f933f2a283": 360,
+      "2cce7a0b8b0b915402bba16ebaea87799839e878": 180,
+      "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39": 300,
+      "45cf46113a4b510f3ee1d7dbe4be53f690929b27": 300,
+      "06aafcebe55db1d752d24237cba7d3daca46b30f": 300,
+      "af9b798398eb24e907e16d8342b6eb3c7354344e": 420,
+      "9fa396fd7f8c3c49f7a655893d7e00665b497a22": 540,
+      "8f59a81de28e3f6d8eb18f1e20075ed22e98260f": 240,
+      "8337b06ada1d5fbcfb85f19f85be8abcb169e406": 360,
+      "b0ad00682304e07d882b7a1f855af9b132b9cb45": 60,
+      "9a704dca4e8b678a2e2e371d5b36f251f45e0f61": 180,
+      "ab159e539ee8648270eb230ec758f8885bde1e71": 600,
+      "99722f22ab396d9fafc8f6c2591de2b743852439": 360,
+      "6b6b8d1bac1ac7519b6fdac4b6bc4fcddd5c93c1": 360,
+      "8876ef40a80552ce4be70ab7301ab7fe68480807": 240,
+      "1a53959f2c1898b041656d93e43396df61cb81fb": 240,
+      "fccd624dd32fffd9a561aeb9f21ca11dae02a7da": 240
+    }
+  },
+  "furano-jp": {
+    "defaultArea": "Furano Zone",
+    "areas": [
+      {
+        "name": "Furano Zone",
+        "liftId": "a5892aaae4e3f55c87eec359296d98e768aa0c81",
+        "runId": "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32"
+      },
+      {
+        "name": "Kitanomine Zone",
+        "liftId": "a0750f97167cc5d439c82a3b796b65c45de609c6",
+        "runId": "6c96872ff899e18678cd0762a882a70035abe25d"
+      }
+    ],
+    "aliases": {
+      "1ac4234d47123024608db8dff65479a8192e4f0b": [
+        "Furano Downhill Swift Lift No. 1",
+        "Furano Downhill Express Lift No. 1"
+      ],
+      "a5892aaae4e3f55c87eec359296d98e768aa0c81": [
+        "Downhill Romance Lift No. 2"
+      ],
+      "af235ea25d2957939701d9ff7ef86540a9984f1f": [
+        "Downhill Romance Lift No. 3"
+      ],
+      "1642997dccf0bc6c0e430154fd521bb30a7244db": [
+        "Kitanomine Romance Lift No. 2"
+      ],
+      "a0750f97167cc5d439c82a3b796b65c45de609c6": [
+        "Kitanomine Swift Lift No. 1",
+        "Kitanomine Express Lift No. 1"
+      ],
+      "d045bc6809ee3326537df2192f7b78adff83e00b": [
+        "Prince Romance Lift"
+      ],
+      "c7fc3903772a264de6e3ec09fcc9daba1cf3200b": [
+        "A2"
+      ],
+      "b944180e2dc70ba4c4f5c14705cd43f5a8835730": [
+        "C1"
+      ],
+      "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32": [
+        "D1"
+      ],
+      "40a323deb76b41d17bf2ffa4201111bd84da9450": [
+        "E1"
+      ],
+      "c61cbcaed26f62e71ca62800775868e13fbe8ce8": [
+        "E2"
+      ],
+      "5ee564ccceb299a78d9db2027a8634c3aa20c6bb": [
+        "F5"
+      ],
+      "6c96872ff899e18678cd0762a882a70035abe25d": [
+        "F6"
+      ],
+      "9e0a88cd9534b8ab80a8f406430b947e66f71742": [
+        "H1"
+      ],
+      "d9c19c2d7a9684027db500e4ccac879c0729a77d": [
+        "H1"
+      ],
+      "5d184ebc8875c0961aa99f8d2612ce8fd3f903c8": [
+        "F1"
+      ],
+      "803b73e1d8d4f36f5c39c6e74cbb32ceb02378af": [
+        "K1"
+      ],
+      "a20ab368a5f05c87bbb139b72296c41c763286d7": [
+        "K1"
+      ],
+      "4726fa6ba6396b55f3d8914d0556da6885da879b": [
+        "K1"
+      ],
+      "77497396cfa3794eedfa8ce0abc79676d14aa0b2": [
+        "K1"
+      ]
+    },
+    "transfers": [
+      {
+        "id": "transfer-kitanomine-link",
+        "name": "Kitanomine Gondola to Link Lift",
+        "source": "https://www.princehotels.com/en/ski/furano/index.html#mountainmap",
+        "fromLiftId": "0255624386ed598702f423c6fc6fad1b3004bec5",
+        "toLiftId": "5639ca2ed0dc390734c5c947c97e95a7b1884842",
+        "sections": [
+          {
+            "runId": "803b73e1d8d4f36f5c39c6e74cbb32ceb02378af"
+          },
+          {
+            "runId": "a20ab368a5f05c87bbb139b72296c41c763286d7"
+          },
+          {
+            "runId": "4726fa6ba6396b55f3d8914d0556da6885da879b"
+          },
+          {
+            "runId": "77497396cfa3794eedfa8ce0abc79676d14aa0b2"
+          },
+          {
+            "runId": "5d184ebc8875c0961aa99f8d2612ce8fd3f903c8",
+            "from": [
+              1383,
+              375
+            ],
+            "to": [
+              1637,
+              689
+            ]
+          },
+          {
+            "runId": "78766c87aab92465a6df3afc78e573a1b39dee82"
+          }
+        ]
+      }
+    ],
+    "labels": {
+      "803b73e1d8d4f36f5c39c6e74cbb32ceb02378af": "K1 · Ladies Downhill",
+      "a20ab368a5f05c87bbb139b72296c41c763286d7": "K1 · Ladies Downhill",
+      "4726fa6ba6396b55f3d8914d0556da6885da879b": "K1 · Ladies Downhill",
+      "77497396cfa3794eedfa8ce0abc79676d14aa0b2": "K1 · Ladies Downhill"
+    }
+  },
+  "zao-onsen-jp": {
+    "defaultArea": "Uwanodai",
+    "areas": [
+      {
+        "name": "Uwanodai",
+        "liftId": "14a3642e51aae151d23b9e76ae25667fecd8e1d8",
+        "runId": "2a224bb66eea68b5330b8921ce28affa295c3e54"
+      },
+      {
+        "name": "Chuo",
+        "liftId": "7b8bde85224f35fc73bad492641b983f89e6ef47",
+        "runId": "94052b40e05865de39c171572063fb0c484a7bcf"
+      },
+      {
+        "name": "Paradise",
+        "liftId": "0db8499905df4049af25ca40754b87e259c13324",
+        "runId": "9eaf289e6d6def40985ecc2b5eb74ac2d79a85aa"
+      },
+      {
+        "name": "Juhyo Summit",
+        "liftId": "1ea8b80a42c807b89ca8fa494eef63f92067f107",
+        "runId": "63dbfeb5474dce2c524e4d858b9aa601f2cf1e75"
+      },
+      {
+        "name": "Utopia",
+        "liftId": "e1299ade351f322e55aa06ef5470e56e718ebe72",
+        "runId": "632ce98d554886a1280ee74f9443e6285324b9eb"
+      },
+      {
+        "name": "Yokokura & Omori",
+        "liftId": "8155512a4e2b2379ed07f37e75a788c83d092ac5",
+        "runId": "b381f7a9ab10e9ea598e30f3c73cfca0e066bb90"
+      }
+    ],
+    "aliases": {
+      "0db8499905df4049af25ca40754b87e259c13324": [
+        "蔵王パラダイスペアＡ・Ｂ"
+      ],
+      "3ea11585f641279122a8ee10a71f70bfe5ee2c81": [
+        "蔵王国体ペア"
+      ],
+      "4e7bb230c9e3798bd015eecdb27a0c3cfc78092f": [
+        "温泉第４クワット"
+      ],
+      "7519f692bed71471638f1829b3f47a6269bf49c4": [
+        "スカイケーブル"
+      ],
+      "7b8bde85224f35fc73bad492641b983f89e6ef47": [
+        "中央第１ペアＡＢ"
+      ],
+      "cfee25ea3c5b82203ee6745b5eadb8f2314df5cc": [
+        "蔵王中央ロープウェイ"
+      ],
+      "d8165e1d21c2376d08ae31612fb57ed77dcf6f5c": [
+        "温泉第２クワット"
+      ],
+      "f3db4193022a669f8e78d8f4eef5d3e45ed119b0": [
+        "中央第２ペアＡＢ"
+      ],
+      "9eaf289e6d6def40985ecc2b5eb74ac2d79a85aa": [
+        "パラダイス迂回コース",
+        "Paradise Bypass"
+      ],
+      "6f8e94d19296f322cd30b757514d6ca3d3d4ef78": [
+        "Juhyo Course",
+        "Zangezaka"
+      ],
+      "63dbfeb5474dce2c524e4d858b9aa601f2cf1e75": [
+        "Juhyo Course",
+        "Zangezaka"
+      ],
+      "1ea8b80a42c807b89ca8fa494eef63f92067f107": [
+        "蔵王ロープウェイ山頂線"
+      ],
+      "956899aaa5e83df1b2e238f1399a1a0f3f291921": [
+        "蔵王ロープウェイ山麓線"
+      ],
+      "b2e8ae732b654e5456c4298526b568931408c124": [
+        "温泉第１ペア"
+      ],
+      "980c0d82a3b7e95c5e7635c52ffe3f1502944965": [
+        "見返りペア"
+      ],
+      "475fd8ab1d8bbdf3a043c269102565c87395c20a": [
+        "竜山ペア"
+      ],
+      "6901e589b096fd27e1351e835fe4c8ad9c99e244": [
+        "竜山ペア"
+      ],
+      "5eca3751a684964fb32165a3e01d1cda2d0515ff": [
+        "中央ゲレンデ"
+      ],
+      "94052b40e05865de39c171572063fb0c484a7bcf": [
+        "中央ゲレンデ"
+      ]
+    },
+    "labels": {
+      "0db8499905df4049af25ca40754b87e259c13324": "Paradise Pair A/B",
+      "1018d49619ec664eb3a98f5f3b011fb19b9bd08d": "Astoria No. 3 Pair",
+      "14a3642e51aae151d23b9e76ae25667fecd8e1d8": "Sunrise Pair",
+      "15983ed00196dbc934746a331fdc29110849ca49": "Astoria No. 2 Pair",
+      "1cbcfeea5228b1e61b14bd2b8231c975818fa3ea": "Kurohime No. 2 Quad",
+      "1ea8b80a42c807b89ca8fa494eef63f92067f107": "Zao Ropeway Summit Line",
+      "366d811ed85462e96c31860622b540d07505ca6c": "Diamond No. 1 Pair",
+      "389bf9c5db1a875676bc6f7a6acdc5448b8162d5": "Omori Quad",
+      "3ea11585f641279122a8ee10a71f70bfe5ee2c81": "Zao Kokutai Pair",
+      "432a970dbbdc58de6a50c3c68c98c330f70d0abb": "Onsen No. 3 Parallel",
+      "475fd8ab1d8bbdf3a043c269102565c87395c20a": "Ryuzan Pair",
+      "4e7bb230c9e3798bd015eecdb27a0c3cfc78092f": "Onsen No. 4 Quad",
+      "571ead2519d45c3ae68b96cd79a4a4917d399176": "Yokokura No. 1 Pair",
+      "6624b714b1f117815efb4734a450b2e032d6ead9": "Utopia No. 2 Pair",
+      "6901e589b096fd27e1351e835fe4c8ad9c99e244": "Ryuzan Pair",
+      "6dd4692359556ef1ee0d0b9acf37c8408ac9984e": "Yokokura No. 1 Pair",
+      "712505af775748819ddd6b225a1b73b6fbcd4835": "Karamatsu Pair",
+      "7b8bde85224f35fc73bad492641b983f89e6ef47": "Chuo No. 1 Pair",
+      "8155512a4e2b2379ed07f37e75a788c83d092ac5": "Yokokura No. 2 Pair",
+      "956899aaa5e83df1b2e238f1399a1a0f3f291921": "Zao Ropeway Base Line",
+      "980c0d82a3b7e95c5e7635c52ffe3f1502944965": "Mikaeri Pair",
+      "aa685942e0463b545e7bc489a44bccc2d24df744": "Shobunuma Pair",
+      "addfb8c9b97b701eb48d43764774b97634be6918": "Nakamori No. 1 Triple",
+      "b2e8ae732b654e5456c4298526b568931408c124": "Onsen No. 1 Pair",
+      "b34c715a0cc05de023fc16fe7bf81ff947933624": "Kurohime No. 1 Quad",
+      "c25408a663b06bfcc5dbc21955d5e8d2d35adfa3": "Astoria No. 1 Pair",
+      "cfee25ea3c5b82203ee6745b5eadb8f2314df5cc": "Zao Chuo Ropeway",
+      "d43922e6d21c46f0a83ad83a42708c663e8ff950": "Paradise No. 3 Pair",
+      "e1299ade351f322e55aa06ef5470e56e718ebe72": "Utopia No. 1 Pair",
+      "e9f53d997751b5394dff5a9a8d28bd7356eb8237": "Nakamori No. 2 Pair",
+      "f3db4193022a669f8e78d8f4eef5d3e45ed119b0": "Chuo No. 2 Pair A/B",
+      "9eaf289e6d6def40985ecc2b5eb74ac2d79a85aa": "Paradise Bypass",
+      "6f8e94d19296f322cd30b757514d6ca3d3d4ef78": "Zangezaka / Juhyo Course",
+      "63dbfeb5474dce2c524e4d858b9aa601f2cf1e75": "Zangezaka / Juhyo Course",
+      "5eca3751a684964fb32165a3e01d1cda2d0515ff": "Chuo Slope",
+      "94052b40e05865de39c171572063fb0c484a7bcf": "Chuo Slope"
+    },
+    "transfers": [
+      {
+        "id": "transfer-chuo",
+        "name": "Chuo Ropeway to Chuo No. 1 Pair",
+        "source": "https://zaomountainresort.com/juhyo-route/",
+        "fromLiftId": "cfee25ea3c5b82203ee6745b5eadb8f2314df5cc",
+        "toLiftId": "7b8bde85224f35fc73bad492641b983f89e6ef47",
+        "sections": [
+          {
+            "runId": "5eca3751a684964fb32165a3e01d1cda2d0515ff"
+          }
+        ]
+      },
+      {
+        "id": "transfer-paradise-utopia",
+        "name": "Paradise Pair to Utopia No. 1 Pair",
+        "source": "https://zaomountainresort.com/juhyo-route/",
+        "fromLiftId": "0db8499905df4049af25ca40754b87e259c13324",
+        "toLiftId": "e1299ade351f322e55aa06ef5470e56e718ebe72",
+        "sections": [
+          {
+            "runId": "6f8e94d19296f322cd30b757514d6ca3d3d4ef78",
+            "from": [
+              3946,
+              2583
+            ]
+          },
+          {
+            "runId": "770b41c216e891bdd8b2792eb48760153b36d85c",
+            "from": [
+              3148,
+              3107
+            ],
+            "to": [
+              2650,
+              2985
+            ]
+          }
+        ]
+      }
+    ],
+    "transferNotice": {
+      "text": "The full Chuo–Juhyo route has unmapped links to the Paradise chair and the summit ropeway.",
+      "source": "https://zaomountainresort.com/juhyo-route/",
+      "itineraryId": "transfer-chuo-juhyo",
+      "gaps": [
+        {
+          "name": "Chuo to Paradise Pair",
+          "fromLiftId": "cfee25ea3c5b82203ee6745b5eadb8f2314df5cc",
+          "toLiftId": "0db8499905df4049af25ca40754b87e259c13324",
+          "evidenceNeeded": "A mapped winter traverse from Chuo Slope to the Paradise Pair loading area."
+        },
+        {
+          "name": "Utopia to Juhyo Kogen station",
+          "fromLiftId": "0db8499905df4049af25ca40754b87e259c13324",
+          "toLiftId": "1ea8b80a42c807b89ca8fa494eef63f92067f107",
+          "evidenceNeeded": "A mapped winter approach from the Utopia piste to the Summit Ropeway boarding area."
+        }
+      ]
+    }
+  }
+}

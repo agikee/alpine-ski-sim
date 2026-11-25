@@ -1,0 +1,4624 @@
+{
+  "cypress-bc": {
+    "capability": "playable",
+    "region": {
+      "id": "bc_coast",
+      "name": "BC Coast",
+      "subLabel": "British Columbia",
+      "timeZone": "America/Vancouver"
+    },
+    "catalog": {
+      "place": "Vancouver, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "cypress-bc",
+      "name": "Cypress Mountain",
+      "lat": 49.39729,
+      "lon": -123.20361,
+      "region": "bc_coast"
+    },
+    "profile": {
+      "id": "cypress-bc",
+      "name": "Cypress Mountain",
+      "shortName": "CYPRESS BC",
+      "region": "North Vancouver, BC",
+      "regionId": "bc_coast",
+      "latitudeDeg": 49.39729,
+      "longitudeDeg": -123.20361,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 49.39729,
+          "lon": -123.20361
+        },
+        "summit": {
+          "lat": 49.41018,
+          "lon": -123.19641
+        }
+      },
+      "baseElevationM": 910,
+      "midElevationM": 1180,
+      "summitElevationM": 1440,
+      "officialTrailMapUrl": "https://www.cypressmountain.com/trail-maps-and-stats",
+      "downhillCompassBearingDeg": 220,
+      "westTrailName": "Horizon (W)",
+      "eastTrailName": "Lower Bowen (E)",
+      "steepPitchName": "Top Gun",
+      "summitZoneName": "Mt. Strachan",
+      "baseZoneName": "Cypress Base",
+      "modeledPodLabel": "Sky Chair · Mt. Strachan",
+      "characterTag": "North Shore · Quick City Access",
+      "lapseRateCPerKm": 6,
+      "ridgeExposure": 1.04,
+      "hasDistantLakeVista": false,
+      "vistaType": "coast_glaciers",
+      "scenarios": {
+        "cold_powder": {
+          "defaults": {
+            "basePeakTempC": -0.6,
+            "cloudCover": 0.45,
+            "snowfallCmHr": 2.2,
+            "summitWindKmh": 24
+          },
+          "overnightFreshCm": 24
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": 0.2,
+            "cloudCover": 0.9,
+            "snowfallCmHr": 0.8,
+            "summitWindKmh": 50
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "BC Snow Survey",
+      "id": "3A30P",
+      "name": "Mount Strachan",
+      "elevationM": 1215,
+      "depth": true
+    },
+    "pickerOrder": 7,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true",
+      "liftAliases": {
+        "Lions Express Quad": "Lions Express"
+      }
+    }
+  },
+  "epic-afton-alps-mn": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Minnesota, United States",
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "37f4ea452662caed6a34272742ddce97f1a4734a",
+      "id": "epic-afton-alps-mn",
+      "name": "Afton Alps",
+      "lat": 44.85335,
+      "lon": -92.78565
+    }
+  },
+  "epic-alpe-cimbra-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "geoNamesId": 3176857,
+      "place": "Folgaria, Italy",
+      "id": "epic-alpe-cimbra-it",
+      "name": "Alpe Cimbra",
+      "lat": 45.91543,
+      "lon": 11.1682
+    }
+  },
+  "epic-alpine-valley-oh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Munson, Ohio, United States",
+      "country": "United States",
+      "subdivision": "Ohio",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "209437aa417a69f51e4b5c8b4f7b96e7d1d816c0",
+      "id": "epic-alpine-valley-oh",
+      "name": "Alpine Valley",
+      "lat": 41.5289,
+      "lon": -81.26267
+    }
+  },
+  "epic-andermatt-sedrun-ur": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Andermatt, Uri, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "41a3d206c05cc02a76b6de6325ca161b1762cb2d",
+      "group": "Andermatt-Sedrun-Disentis",
+      "id": "epic-andermatt-sedrun-ur",
+      "name": "Andermatt-Sedrun",
+      "lat": 46.65427,
+      "lon": 8.64945
+    }
+  },
+  "epic-attitash-nh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Bartlett, New Hampshire, United States",
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "513237f93d127ca8e5cdbcd527ac3c99cef7c6ed",
+      "id": "epic-attitash-nh",
+      "name": "Attitash",
+      "lat": 44.0757,
+      "lon": -71.2337
+    }
+  },
+  "epic-beaver-creek-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Avon, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "1185f0916cf0cbf03f6b75c9d1449b86afb1516d",
+      "id": "epic-beaver-creek-co",
+      "name": "Beaver Creek",
+      "lat": 39.59953,
+      "lon": -106.52957
+    }
+  },
+  "epic-big-boulder-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kidder, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "d80406be9f977e44ccd65c57449b9ec22da23855",
+      "id": "epic-big-boulder-pa",
+      "name": "Big Boulder",
+      "lat": 41.04701,
+      "lon": -75.60189
+    }
+  },
+  "epic-boston-mills-oh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Boston, Ohio, United States",
+      "country": "United States",
+      "subdivision": "Ohio",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "cd7f28de9a4b85aff0761e9af449c5e6c9626168",
+      "id": "epic-boston-mills-oh",
+      "name": "Boston Mills",
+      "lat": 41.26394,
+      "lon": -81.5664
+    }
+  },
+  "epic-brandywine-oh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Ohio, United States",
+      "country": "United States",
+      "subdivision": "Ohio",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "abc97db78f6238663faf95a23b1bce2f4f6bf1c6",
+      "id": "epic-brandywine-oh",
+      "name": "Brandywine",
+      "lat": 41.28371,
+      "lon": -81.55389
+    }
+  },
+  "epic-breckenridge-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Breckenridge, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "27206747b07d41c64659c2ffd8753c554127752d",
+      "id": "epic-breckenridge-co",
+      "name": "Breckenridge",
+      "lat": 39.47254,
+      "lon": -106.07595
+    }
+  },
+  "epic-brides-les-bains-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 3030112,
+      "place": "Brides-les-Bains, France",
+      "id": "epic-brides-les-bains-fr",
+      "name": "Brides-les-Bains",
+      "lat": 45.453,
+      "lon": 6.56832
+    }
+  },
+  "epic-bruson-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 2661364,
+      "place": "Bruson, Switzerland",
+      "id": "epic-bruson-ch",
+      "name": "Bruson",
+      "lat": 46.06598,
+      "lon": 7.21832
+    }
+  },
+  "epic-courchevel-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 3023065,
+      "place": "Courchevel, France",
+      "id": "epic-courchevel-fr",
+      "name": "Courchevel",
+      "lat": 45.41538,
+      "lon": 6.63643
+    }
+  },
+  "epic-crans-montana-vs": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Aminona, Valais, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "7764d597cda909bb1bc7fd66a07bbfa6bb8ab695",
+      "id": "epic-crans-montana-vs",
+      "name": "Crans-Montana",
+      "lat": 46.33579,
+      "lon": 7.49935
+    }
+  },
+  "epic-crested-butte-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Mount Crested Butte, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "c7ba44969ddc615ea94968125fc96d9b584c388f",
+      "id": "epic-crested-butte-co",
+      "name": "Crested Butte",
+      "lat": 38.8986,
+      "lon": -106.94652
+    }
+  },
+  "epic-crotched-nh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Bennington, New Hampshire, United States",
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "414efa2c476272bdab8a3fa83688a01a1b3b3600",
+      "id": "epic-crotched-nh",
+      "name": "Crotched",
+      "lat": 43.0065,
+      "lon": -71.879
+    }
+  },
+  "epic-disentis-gr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Disentis/Mustér, Graubunden, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "f5f2c00bd39ea5b35e0c6a65ce696b312c94e0c6",
+      "group": "Andermatt-Sedrun-Disentis",
+      "id": "epic-disentis-gr",
+      "name": "Disentis",
+      "lat": 46.70141,
+      "lon": 8.80259
+    }
+  },
+  "epic-falls-creek-vic": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Falls Creek, Victoria, Australia",
+      "country": "Australia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "a280690db943a1192a5e92c81707f6ab19b037ec",
+      "id": "epic-falls-creek-vic",
+      "name": "Falls Creek",
+      "lat": -36.86804,
+      "lon": 147.27413
+    }
+  },
+  "epic-fernie-alpine-resort-bc": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "British Columbia, Canada",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "ecea3ea316650e534c05c56dca021977818dc214",
+      "id": "epic-fernie-alpine-resort-bc",
+      "name": "Fernie Alpine Resort",
+      "lat": 49.45816,
+      "lon": -115.10623
+    }
+  },
+  "epic-folgarida-marilleva-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "geoNamesId": 6620302,
+      "place": "Folgarida, Italy",
+      "id": "epic-folgarida-marilleva-it",
+      "name": "Folgarida-Marilleva",
+      "lat": 46.30446,
+      "lon": 10.86243
+    }
+  },
+  "epic-hakuba-47-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "6d8c8a9a4114428e603d1c434b147d1217879f85",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-47-20",
+      "name": "Hakuba 47",
+      "lat": 36.67632,
+      "lon": 137.82255
+    }
+  },
+  "epic-hakuba-cortina-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "b602362c1e045f1cdc1c5aa731c1ee2224205518",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-cortina-20",
+      "name": "Hakuba Cortina",
+      "lat": 36.78019,
+      "lon": 137.88009
+    }
+  },
+  "epic-hakuba-goryu-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "c841118d2b5eed99ac5e30f569bb0f2e6ba7892a",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-goryu-20",
+      "name": "Hakuba Goryu",
+      "lat": 36.66503,
+      "lon": 137.82751
+    }
+  },
+  "epic-hakuba-happo-one-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "2badaaea50fcf2640ddea5311798bbd7e2c17b7c",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-happo-one-20",
+      "name": "Hakuba Happo One",
+      "lat": 36.7032,
+      "lon": 137.82133
+    }
+  },
+  "epic-hakuba-iwatake-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "18cba9125586b2701f80908d351556655f8f6c80",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-iwatake-20",
+      "name": "Hakuba Iwatake",
+      "lat": 36.72506,
+      "lon": 137.84539
+    }
+  },
+  "epic-hakuba-norikura-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "9e9a84ef97c366ed523b405845fa42051c9d578d",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-norikura-20",
+      "name": "Hakuba Norikura",
+      "lat": 36.76876,
+      "lon": 137.87489
+    }
+  },
+  "epic-hakuba-sanosaka-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "ece5006c66d60ddde5df1f6ccf9d2f6a3e8bcb52",
+      "group": "Hakuba Valley",
+      "id": "epic-hakuba-sanosaka-20",
+      "name": "Hakuba Sanosaka",
+      "lat": 36.62187,
+      "lon": 137.83598
+    }
+  },
+  "epic-hidden-valley-mo": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Wildwood, Missouri, United States",
+      "country": "United States",
+      "subdivision": "Missouri",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "05913b1b97919918fed5906bd52fa995e42a2acf",
+      "id": "epic-hidden-valley-mo",
+      "name": "Hidden Valley",
+      "lat": 38.53542,
+      "lon": -90.65461
+    }
+  },
+  "epic-hidden-valley-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Donegal, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "04a5001a288a997399f4bca3661a2ee0d26e17e3",
+      "id": "epic-hidden-valley-pa",
+      "name": "Hidden Valley",
+      "lat": 40.05751,
+      "lon": -79.25277
+    }
+  },
+  "epic-hintertux-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Zillertal",
+      "geoNamesId": 2776225,
+      "place": "Hintertux, Austria",
+      "id": "epic-hintertux-at",
+      "name": "Hintertux",
+      "lat": 47.11667,
+      "lon": 11.68333
+    }
+  },
+  "epic-hochfugen-hochzillertal-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Zillertal",
+      "mapId": "99cef648d8c6f7231b60448092fb29de26069d0f",
+      "place": "Aschau, Tyrol, Austria",
+      "id": "epic-hochfugen-hochzillertal-at",
+      "name": "Hochfügen-Hochzillertal",
+      "lat": 47.26194,
+      "lon": 11.81591
+    }
+  },
+  "epic-hunter-mountain-ny": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Hunter, New York, United States",
+      "country": "United States",
+      "subdivision": "New York",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "0220b9172bf819d9b5fbd07c2f2218a8cfabb864",
+      "id": "epic-hunter-mountain-ny",
+      "name": "Hunter Mountain",
+      "lat": 42.20219,
+      "lon": -74.22372
+    }
+  },
+  "epic-jack-frost-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kidder, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "4fbb65912b802e995555462c3a3952bce5cce852",
+      "id": "epic-jack-frost-pa",
+      "name": "Jack Frost",
+      "lat": 41.11031,
+      "lon": -75.65117
+    }
+  },
+  "epic-jigatake-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "a49c1598156961b75dba1bdd98423521965cfe64",
+      "group": "Hakuba Valley",
+      "id": "epic-jigatake-20",
+      "name": "Jigatake",
+      "lat": 36.56104,
+      "lon": 137.79727
+    }
+  },
+  "epic-kashimayari-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "351e73f443295e581a711c45d697a82006f24352",
+      "group": "Hakuba Valley",
+      "id": "epic-kashimayari-20",
+      "name": "Kashimayari",
+      "lat": 36.59877,
+      "lon": 137.82699
+    }
+  },
+  "epic-keystone-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Keystone, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67",
+      "id": "epic-keystone-co",
+      "name": "Keystone",
+      "lat": 39.5752,
+      "lon": -105.9392
+    }
+  },
+  "epic-kicking-horse-bc": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "British Columbia, Canada",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "64e116daf22181604ec3123222b9e6757d0d6ebb",
+      "id": "epic-kicking-horse-bc",
+      "name": "Kicking Horse",
+      "lat": 51.2861,
+      "lon": -117.06593
+    }
+  },
+  "epic-kimberley-alpine-resort-bc": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kimberley, British Columbia, Canada",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "14471d68a332d98392513ac010a190fe8d0ed3f4",
+      "id": "epic-kimberley-alpine-resort-bc",
+      "name": "Kimberley Alpine Resort",
+      "lat": 49.68705,
+      "lon": -116.03202
+    }
+  },
+  "epic-kitzsteinhorn-5": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kaprun, Salzburg, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "bc0361849d0e6e33ef5d9cd035522200a3125df1",
+      "group": "Saalbach & Zell am See-Kaprun",
+      "id": "epic-kitzsteinhorn-5",
+      "name": "Kitzsteinhorn",
+      "lat": 47.21707,
+      "lon": 12.6944
+    }
+  },
+  "epic-la-tzoumaz-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 6559545,
+      "place": "La Tzoumaz, Switzerland",
+      "id": "epic-la-tzoumaz-ch",
+      "name": "La Tzoumaz",
+      "lat": 46.1448,
+      "lon": 7.23299
+    }
+  },
+  "epic-laurel-mountain-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Ligonier, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "c4e2d22a88c1e1bf40138fece3f03c1b6fcda84b",
+      "id": "epic-laurel-mountain-pa",
+      "name": "Laurel Mountain",
+      "lat": 40.16636,
+      "lon": -79.16887
+    }
+  },
+  "epic-lechzurs-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Ski Arlberg",
+      "geoNamesId": 2772798,
+      "place": "Lech, Austria",
+      "id": "epic-lechzurs-at",
+      "name": "Lech–Zürs",
+      "lat": 47.20797,
+      "lon": 10.14184
+    }
+  },
+  "epic-les-3-vallees-73": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Brides-les-Bains, Savoie, France",
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "68b126bc3175516c9263aed7635d14e37ff360dc",
+      "id": "epic-les-3-vallees-73",
+      "name": "Les 3 Vallées",
+      "lat": 45.34546,
+      "lon": 6.58219
+    }
+  },
+  "epic-les-menuires-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 6545037,
+      "place": "Les Ménuires, France",
+      "id": "epic-les-menuires-fr",
+      "name": "Les Menuires",
+      "lat": 45.32293,
+      "lon": 6.53757
+    }
+  },
+  "epic-liberty-mountain-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Carroll Valley, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "6fab99ca0f48e48b41acc39f35e85a4cc88c672a",
+      "id": "epic-liberty-mountain-pa",
+      "name": "Liberty Mountain",
+      "lat": 39.7589,
+      "lon": -77.36799
+    }
+  },
+  "epic-mad-river-mountain-oh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Valley Hi, Ohio, United States",
+      "country": "United States",
+      "subdivision": "Ohio",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "305c84e41152110f9e0e01dc6cc33932fc1579b7",
+      "id": "epic-mad-river-mountain-oh",
+      "name": "Mad River Mountain",
+      "lat": 40.31539,
+      "lon": -83.67446
+    }
+  },
+  "epic-madonna-di-campiglio-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "geoNamesId": 3174326,
+      "place": "Madonna di Campiglio, Italy",
+      "id": "epic-madonna-di-campiglio-it",
+      "name": "Madonna di Campiglio",
+      "lat": 46.22671,
+      "lon": 10.82582
+    }
+  },
+  "epic-mayrhofen-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Zillertal",
+      "geoNamesId": 2771725,
+      "place": "Mayrhofen, Austria",
+      "id": "epic-mayrhofen-at",
+      "name": "Mayrhofen",
+      "lat": 47.16667,
+      "lon": 11.86667
+    }
+  },
+  "epic-meribel-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 2994404,
+      "place": "Méribel, France",
+      "id": "epic-meribel-fr",
+      "name": "Méribel",
+      "lat": 45.41497,
+      "lon": 6.565
+    }
+  },
+  "epic-mont-sainte-anne-qc": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Beaupré, Quebec, Canada",
+      "country": "Canada",
+      "subdivision": "Quebec",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "3785c88c5ad57290cf36584e82109a458c554a54",
+      "id": "epic-mont-sainte-anne-qc",
+      "name": "Mont-Sainte-Anne",
+      "lat": 47.08677,
+      "lon": -70.92444
+    }
+  },
+  "epic-monte-bondone-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "mapId": "aeb21ce1142007da7831ecfa92e398ced3f4db59",
+      "place": "Trento, Italy",
+      "id": "epic-monte-bondone-it",
+      "name": "Monte Bondone",
+      "lat": 46.03731,
+      "lon": 11.05896
+    }
+  },
+  "epic-mount-hotham-vic": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Dinner Plain, Victoria, Australia",
+      "country": "Australia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "aea2abf24d2ee29ac2721b3053ab816c21bb39ae",
+      "id": "epic-mount-hotham-vic",
+      "name": "Mount Hotham",
+      "lat": -36.97588,
+      "lon": 147.14689
+    }
+  },
+  "epic-mount-snow-vt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Vermont, United States",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "74dd4473e21693f4e2d2fdfb66ed5eee9493d4cc",
+      "id": "epic-mount-snow-vt",
+      "name": "Mount Snow",
+      "lat": 42.96121,
+      "lon": -72.90905
+    }
+  },
+  "epic-mount-sunapee-nh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "New Hampshire, United States",
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "8107ea0d4b45b275d05b6566e2cf37be111e1ff7",
+      "id": "epic-mount-sunapee-nh",
+      "name": "Mount Sunapee",
+      "lat": 43.32377,
+      "lon": -72.07608
+    }
+  },
+  "epic-mt-brighton-mi": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Michigan, United States",
+      "country": "United States",
+      "subdivision": "Michigan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "eb22337964133d173cab93b1b85b22a41b27b611",
+      "id": "epic-mt-brighton-mi",
+      "name": "Mt Brighton",
+      "lat": 42.5395,
+      "lon": -83.80911
+    }
+  },
+  "epic-nakiska-ab": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Alberta, Canada",
+      "country": "Canada",
+      "subdivision": "Alberta",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "629f41736fe9e223bb92ecae332e0d736721da14",
+      "id": "epic-nakiska-ab",
+      "name": "Nakiska",
+      "lat": 50.94808,
+      "lon": -115.1736
+    }
+  },
+  "epic-nendaz-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 6692544,
+      "place": "Haute Nendaz, Switzerland",
+      "id": "epic-nendaz-ch",
+      "name": "Nendaz",
+      "lat": 46.1872,
+      "lon": 7.2975
+    }
+  },
+  "epic-okemo-vt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Ludlow, Vermont, United States",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "f6908eabbb258d109d1b4c9f86f83620dcd69380",
+      "id": "epic-okemo-vt",
+      "name": "Okemo",
+      "lat": 43.41004,
+      "lon": -72.73608
+    }
+  },
+  "epic-orelle-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 2989398,
+      "place": "Orelle, France",
+      "id": "epic-orelle-fr",
+      "name": "Orelle",
+      "lat": 45.20965,
+      "lon": 6.53488
+    }
+  },
+  "epic-paganella-ski-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "mapId": "64aee63c9ac051c8e37df33f4bc3e5549876880d",
+      "place": "Trento, Italy",
+      "id": "epic-paganella-ski-it",
+      "name": "Paganella Ski",
+      "lat": 46.15139,
+      "lon": 11.02273
+    }
+  },
+  "epic-paoli-peaks-in": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Paoli, Indiana, United States",
+      "country": "United States",
+      "subdivision": "Indiana",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "a3712cf80065932887fd5e1c84ea6a51c02a2e99",
+      "id": "epic-paoli-peaks-in",
+      "name": "Paoli Peaks",
+      "lat": 38.55814,
+      "lon": -86.5111
+    }
+  },
+  "epic-park-city-ut": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Park City, Utah, United States",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "3dad9d62b112c018cb658fd1eb49bcd41c96f257",
+      "id": "epic-park-city-ut",
+      "name": "Park City",
+      "lat": 40.65441,
+      "lon": -111.5509
+    }
+  },
+  "epic-pejo-3000-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "geoNamesId": 3171300,
+      "place": "Peio, Italy",
+      "id": "epic-pejo-3000-it",
+      "name": "Pejo 3000",
+      "lat": 46.36278,
+      "lon": 10.67353
+    }
+  },
+  "epic-perisher-nsw": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Perisher Village, New South Wales, Australia",
+      "country": "Australia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "562a20a601646b66731b356f79d1bcdd26a6e280",
+      "id": "epic-perisher-nsw",
+      "name": "Perisher",
+      "lat": -36.39548,
+      "lon": 148.39976
+    }
+  },
+  "epic-pinzolo-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "mapId": "6bce0c5b4378d80172a8f1e44252244e65530be2",
+      "place": "Pinzolo, Trento, Italy",
+      "id": "epic-pinzolo-it",
+      "name": "Pinzolo",
+      "lat": 46.17213,
+      "lon": 10.79982
+    }
+  },
+  "epic-pontedilegno-tonale-it": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Skirama Dolomiti",
+      "geoNamesId": 3170269,
+      "place": "Ponte di Legno, Italy",
+      "id": "epic-pontedilegno-tonale-it",
+      "name": "Pontedilegno-Tonale",
+      "lat": 46.25896,
+      "lon": 10.51048
+    }
+  },
+  "epic-roundtop-mountain-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Warrington, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "67139981d789d29cdb4da8f3c4818ab3b10e579e",
+      "id": "epic-roundtop-mountain-pa",
+      "name": "Roundtop Mountain",
+      "lat": 40.10643,
+      "lon": -76.92638
+    }
+  },
+  "epic-saalbach-7": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Fieberbrunn, Tyrol, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "180faeea32aba7b22fbe1438b0a3a82f6a2a4ad8",
+      "group": "Saalbach & Zell am See-Kaprun",
+      "id": "epic-saalbach-7",
+      "name": "Saalbach",
+      "lat": 47.39934,
+      "lon": 12.62391
+    }
+  },
+  "epic-saint-martin-de-belleville-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 2978417,
+      "place": "Saint-Martin-de-Belleville, France",
+      "id": "epic-saint-martin-de-belleville-fr",
+      "name": "Saint-Martin-de-Belleville",
+      "lat": 45.38175,
+      "lon": 6.50519
+    }
+  },
+  "epic-schmittenhohe-5": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Zell am See, Salzburg, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "6ecf3eac97891cee8e38aa2e836e878db6ebe5a3",
+      "group": "Saalbach & Zell am See-Kaprun",
+      "id": "epic-schmittenhohe-5",
+      "name": "Schmittenhöhe",
+      "lat": 47.32877,
+      "lon": 12.75954
+    }
+  },
+  "epic-seven-springs-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Seven Springs, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "58ebc9836ec25e4498e8608b3a078c918ed1ce69",
+      "id": "epic-seven-springs-pa",
+      "name": "Seven Springs",
+      "lat": 40.02377,
+      "lon": -79.30357
+    }
+  },
+  "epic-silvretta-montafon-8": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Gaschurn, Vorarlberg, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "e61adbd637839187e907618f82887995b324f482",
+      "id": "epic-silvretta-montafon-8",
+      "name": "Silvretta Montafon",
+      "lat": 47.0142,
+      "lon": 9.97695
+    }
+  },
+  "epic-ski-arlberg-7": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Pettneu am Arlberg, Tyrol, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "1dc7dcce3657b7b83a9395ed3bdfaf16986c8432",
+      "id": "epic-ski-arlberg-7",
+      "name": "Ski Arlberg",
+      "lat": 47.11613,
+      "lon": 10.25913
+    }
+  },
+  "epic-skirama-dolomiti-tn": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Campiglio Dolomiti di Brenta, Italy",
+      "country": "Italy",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "fd830ae87b04dcc7ab252d9b7f21cb21029dd61f",
+      "id": "epic-skirama-dolomiti-tn",
+      "name": "Skirama Dolomiti",
+      "lat": 46.23538,
+      "lon": 10.83434
+    }
+  },
+  "epic-snow-creek-mo": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Marshall, Missouri, United States",
+      "country": "United States",
+      "subdivision": "Missouri",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "88471079dc1586673396596c0f03e3c66ad128ba",
+      "id": "epic-snow-creek-mo",
+      "name": "Snow Creek",
+      "lat": 39.46561,
+      "lon": -94.96969
+    }
+  },
+  "epic-solden-7": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Solden, Tyrol, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "78e5f98d8527df7216b08962f372659abcd4f711",
+      "id": "epic-solden-7",
+      "name": "Sölden",
+      "lat": 46.9544,
+      "lon": 10.97315
+    }
+  },
+  "epic-spieljoch-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Zillertal",
+      "mapId": "69931ad5166c6a605bdbc8cb48fde87b78117576",
+      "place": "Fügen, Tyrol, Austria",
+      "id": "epic-spieljoch-at",
+      "name": "Spieljoch",
+      "lat": 47.32994,
+      "lon": 11.80421
+    }
+  },
+  "epic-st-antonst-christoph-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Ski Arlberg",
+      "geoNamesId": 2766757,
+      "place": "St Anton am Arlberg, Austria",
+      "id": "epic-st-antonst-christoph-at",
+      "name": "St. Anton–St. Christoph",
+      "lat": 47.1275,
+      "lon": 10.26372
+    }
+  },
+  "epic-stevens-pass-wa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Washington, United States",
+      "country": "United States",
+      "subdivision": "Washington",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "53a4f73effb0655bdb69989c1fb297c8206d04dc",
+      "id": "epic-stevens-pass-wa",
+      "name": "Stevens Pass",
+      "lat": 47.73654,
+      "lon": -121.08882
+    }
+  },
+  "epic-stoneham-qc": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Stoneham-et-Tewkesbury, Quebec, Canada",
+      "country": "Canada",
+      "subdivision": "Quebec",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "baa17f751db10c008667bd32ac5a284689e8e857",
+      "id": "epic-stoneham-qc",
+      "name": "Stoneham",
+      "lat": 47.02941,
+      "lon": -71.39361
+    }
+  },
+  "epic-stowe-vt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Cambridge, Vermont, United States",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "1688ce1f44c0112805d9755f31a8e82283162cfb",
+      "id": "epic-stowe-vt",
+      "name": "Stowe",
+      "lat": 44.52896,
+      "lon": -72.79153
+    }
+  },
+  "epic-stuben-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Ski Arlberg",
+      "geoNamesId": 2764086,
+      "place": "Stuben, Austria",
+      "id": "epic-stuben-at",
+      "name": "Stuben",
+      "lat": 47.13333,
+      "lon": 10.16667
+    }
+  },
+  "epic-telluride-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Mountain Village, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "c036edc54d4fe7d4c6f93de5b9f3dcaff34a5a64",
+      "id": "epic-telluride-co",
+      "name": "Telluride",
+      "lat": 37.91794,
+      "lon": -107.8354
+    }
+  },
+  "epic-thyon-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 7670432,
+      "place": "Thyon, Switzerland",
+      "id": "epic-thyon-ch",
+      "name": "Thyon",
+      "lat": 46.18228,
+      "lon": 7.37251
+    }
+  },
+  "epic-tsugaike-20": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "0cbcc6a3e3481cdc6750911f4cfe7c412563905f",
+      "group": "Hakuba Valley",
+      "id": "epic-tsugaike-20",
+      "name": "Tsugaike",
+      "lat": 36.75651,
+      "lon": 137.84985
+    }
+  },
+  "epic-vail-co": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Eagle-Vail, Colorado, United States",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "88a22ba23468cf120025366ef40f004c9043546e",
+      "id": "epic-vail-co",
+      "name": "Vail",
+      "lat": 39.61138,
+      "lon": -106.35965
+    }
+  },
+  "epic-val-thorens-fr": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Les 3 Vallées",
+      "geoNamesId": 6544556,
+      "place": "Val Thorens, France",
+      "id": "epic-val-thorens-fr",
+      "name": "Val Thorens",
+      "lat": 45.29777,
+      "lon": 6.58377
+    }
+  },
+  "epic-verbier-4-vallees-vs": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Bruson, Valais, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "fa9477e20c9caa871737f7a1348b911870394799",
+      "id": "epic-verbier-4-vallees-vs",
+      "name": "Verbier 4 Vallées",
+      "lat": 46.12301,
+      "lon": 7.28318
+    }
+  },
+  "epic-verbier-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 2658168,
+      "place": "Verbier, Switzerland",
+      "id": "epic-verbier-ch",
+      "name": "Verbier",
+      "lat": 46.1002,
+      "lon": 7.22651
+    }
+  },
+  "epic-veysonnaz-ch": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Verbier 4 Vallées",
+      "geoNamesId": 2658142,
+      "place": "Veysonnaz, Switzerland",
+      "id": "epic-veysonnaz-ch",
+      "name": "Veysonnaz",
+      "lat": 46.19521,
+      "lon": 7.33556
+    }
+  },
+  "epic-whitetail-pa": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Montgomery, Pennsylvania, United States",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "97655053adc3665312bf8601a0a73ac25fc9bb38",
+      "id": "epic-whitetail-pa",
+      "name": "Whitetail",
+      "lat": 39.74405,
+      "lon": -77.93774
+    }
+  },
+  "epic-wildcat-nh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Beans, New Hampshire, United States",
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "0df6f2636ac79f4cfabf19a4d6954d6b8e00d01a",
+      "id": "epic-wildcat-nh",
+      "name": "Wildcat",
+      "lat": 44.25779,
+      "lon": -71.23221
+    }
+  },
+  "epic-wilmot-mountain-wi": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Randall, Wisconsin, United States",
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "5a1a80c1675044a1264bf0701081f570067d0251",
+      "id": "epic-wilmot-mountain-wi",
+      "name": "Wilmot Mountain",
+      "lat": 42.49763,
+      "lon": -88.19042
+    }
+  },
+  "epic-zillertal-5": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Zillertal Arena, Austria",
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "bbbfaa27816f58cfdfecc5b692b0ee59dde891f5",
+      "id": "epic-zillertal-5",
+      "name": "Zillertal",
+      "lat": 47.24383,
+      "lon": 12.03717
+    }
+  },
+  "epic-zillertal-arena-at": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "passes": [
+        "Epic"
+      ],
+      "group": "Zillertal",
+      "mapId": "bbbfaa27816f58cfdfecc5b692b0ee59dde891f5",
+      "place": "Salzburg, Austria",
+      "id": "epic-zillertal-arena-at",
+      "name": "Zillertal Arena",
+      "lat": 47.24383,
+      "lon": 12.03717
+    }
+  },
+  "furano-jp": {
+    "capability": "playable",
+    "region": {
+      "id": "hokkaido",
+      "name": "Hokkaido",
+      "subLabel": "Japan",
+      "timeZone": "Asia/Tokyo"
+    },
+    "catalog": {
+      "place": "Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "furano-jp",
+      "name": "Furano Ski Resort",
+      "lat": 43.325,
+      "lon": 142.3532,
+      "region": "hokkaido"
+    },
+    "profile": {
+      "id": "furano-jp",
+      "name": "Furano Ski Resort",
+      "shortName": "FURANO",
+      "region": "Hokkaido, Japan",
+      "regionId": "hokkaido",
+      "latitudeDeg": 43.325,
+      "longitudeDeg": 142.3532,
+      "utcOffsetHours": 9,
+      "baseElevationM": 235,
+      "midElevationM": 650,
+      "summitElevationM": 1074,
+      "officialTrailMapUrl": "https://www.princehotels.com/en/ski/furano/index.html#mountainmap",
+      "downhillCompassBearingDeg": 96,
+      "westTrailName": "Sailer",
+      "eastTrailName": "Shirakaba",
+      "steepPitchName": "Technical",
+      "summitZoneName": "Furano Ropeway Summit",
+      "baseZoneName": "Furano Base",
+      "modeledPodLabel": "Furano Zone · Downhill Romance No. 2",
+      "characterTag": "Furano & Kitanomine",
+      "lapseRateCPerKm": 6.4,
+      "ridgeExposure": 1,
+      "hasDistantLakeVista": false
+    },
+    "station": {
+      "provider": "JMA",
+      "id": "12626",
+      "name": "Furano",
+      "elevationM": 174,
+      "temperature": true
+    },
+    "pickerOrder": 10
+  },
+  "heavenly-tahoe": {
+    "capability": "playable",
+    "region": {
+      "id": "lake_tahoe",
+      "name": "Lake Tahoe",
+      "subLabel": "CA / NV",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "Kingsbury, Nevada, United States",
+      "country": "United States",
+      "subdivision": "Nevada",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "3f61859b47be735a77df9b1b9e102edbeb529286",
+      "id": "heavenly-tahoe",
+      "name": "Heavenly",
+      "lat": 38.93352,
+      "lon": -119.90788
+    },
+    "profile": {
+      "id": "heavenly-tahoe",
+      "name": "Heavenly Mountain Resort",
+      "shortName": "HEAVENLY TAHOE",
+      "region": "Lake Tahoe, CA/NV",
+      "regionId": "lake_tahoe",
+      "latitudeDeg": 38.935,
+      "longitudeDeg": -119.94,
+      "utcOffsetHours": -8,
+      "baseElevationM": 1993,
+      "midElevationM": 2540,
+      "summitElevationM": 3068,
+      "officialTrailMapUrl": "https://www.skiheavenly.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 355,
+      "westTrailName": "Ridge Run (W)",
+      "eastTrailName": "Sky Canyon (E)",
+      "steepPitchName": "Pinnacle Pitch",
+      "summitZoneName": "Sky Summit",
+      "baseZoneName": "Cal Base",
+      "modeledPodLabel": "Canyon & Sky Express · CA Side",
+      "snotelTriplet": "518:CA:SNTL",
+      "snotelName": "Heavenly Valley SNOTEL",
+      "snotelElevationM": 2603,
+      "characterTag": "South Shore · Lake Views & Sun",
+      "lapseRateCPerKm": 6.5,
+      "ridgeExposure": 1.18,
+      "hasDistantLakeVista": true,
+      "vistaType": "lake_tahoe",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 5.5,
+            "cloudCover": 0.1,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 22
+          },
+          "initialCrust": 0.18,
+          "morningTempDropC": 8.8,
+          "afternoonWindDelta": 8
+        },
+        "cold_powder": {
+          "label": "Cold Tahoe Blower Pow",
+          "defaults": {
+            "basePeakTempC": -2.5,
+            "cloudCover": 0.35,
+            "snowfallCmHr": 2.2,
+            "summitWindKmh": 30
+          },
+          "morningTempDropC": 5.6,
+          "afternoonCloudDelta": -0.18,
+          "afternoonWindDelta": -6,
+          "afternoonSnowDelta": -1.6
+        },
+        "sierra_cement": {
+          "label": "Warm Storm / Sierra Cement",
+          "shortLabel": "Sierra Wet",
+          "defaults": {
+            "basePeakTempC": 3.5,
+            "cloudCover": 0.88,
+            "snowfallCmHr": 3.4,
+            "summitWindKmh": 44
+          },
+          "morningTempDropC": 3.4,
+          "afternoonSnowDelta": -0.9
+        }
+      }
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "518:CA:SNTL",
+      "name": "Heavenly Valley SNOTEL",
+      "elevationM": 2603,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 0,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "liftAliases": {
+        "Canyon Express": "Canyon"
+      },
+      "area": "California",
+      "trailAliases": {
+        "Ridge Run": [
+          "Ridge Run Lower",
+          "Ridge Run Upper"
+        ]
+      }
+    }
+  },
+  "ikon-aba": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Dillon, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-aba",
+      "name": "Arapahoe Basin",
+      "lat": 39.631106,
+      "lon": -105.874058
+    }
+  },
+  "ikon-alt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Alta, Utah",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-alt",
+      "name": "Alta Ski Area",
+      "lat": 40.589556,
+      "lon": -111.636637
+    }
+  },
+  "ikon-alyk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Girdwood, AK",
+      "country": "United States",
+      "subdivision": "Alaska",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-alyk",
+      "name": "Alyeska Resort",
+      "lat": 60.96174,
+      "lon": -149.09387
+    }
+  },
+  "ikon-apik": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Iwate Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-apik",
+      "name": "APPI Resort",
+      "lat": 39.99779,
+      "lon": 140.96633
+    }
+  },
+  "ikon-asn": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Aspen, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-asn",
+      "name": "Aspen Snowmass",
+      "lat": 39.208956,
+      "lon": -106.949909
+    }
+  },
+  "ikon-asn-ajax": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowmass Village, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Aspen Snowmass",
+      "id": "ikon-asn-ajax",
+      "name": "Aspen Mountain",
+      "lat": 39.184793,
+      "lon": -106.818534
+    }
+  },
+  "ikon-asn-btm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowmass Village, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Aspen Snowmass",
+      "id": "ikon-asn-btm",
+      "name": "Buttermilk",
+      "lat": 39.189904,
+      "lon": -106.874042
+    }
+  },
+  "ikon-asn-hil": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowmass Village, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Aspen Snowmass",
+      "id": "ikon-asn-hil",
+      "name": "Aspen Highlands",
+      "lat": 39.179087,
+      "lon": -106.856506
+    }
+  },
+  "ikon-asn-sm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowmass Village, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Aspen Snowmass",
+      "id": "ikon-asn-sm",
+      "name": "Snowmass",
+      "lat": 39.186082,
+      "lon": -106.955408
+    }
+  },
+  "ikon-bac": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Bend, OR",
+      "country": "United States",
+      "subdivision": "Oregon",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-bac",
+      "name": "Mt. Bachelor",
+      "lat": 43.99717,
+      "lon": -121.405
+    }
+  },
+  "ikon-bbm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Big Bear Lake, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-bbm",
+      "name": "Big Bear Mountain Resort",
+      "lat": 34.229094,
+      "lon": -116.860946
+    }
+  },
+  "ikon-bbm-bm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Big Bear Lake, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Big Bear Mountain Resort",
+      "id": "ikon-bbm-bm",
+      "name": "Bear Mountain",
+      "lat": 34.223238,
+      "lon": -116.862169
+    }
+  },
+  "ikon-bbm-ss": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Big Bear Lake, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Big Bear Mountain Resort",
+      "id": "ikon-bbm-ss",
+      "name": "Snow Summit",
+      "lat": 34.225915,
+      "lon": -116.891162
+    }
+  },
+  "ikon-beid": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Jilin Province, China",
+      "country": "China",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-beid",
+      "name": "Beidahu Ski Resort",
+      "lat": 43.25,
+      "lon": 126.36
+    }
+  },
+  "ikon-bhr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Harbor Springs, MI",
+      "country": "United States",
+      "subdivision": "Michigan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-bhr",
+      "name": "The Highlands",
+      "lat": 45.469255,
+      "lon": -84.935349
+    }
+  },
+  "ikon-big": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Big Sky, MT",
+      "country": "United States",
+      "subdivision": "Montana",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-big",
+      "name": "Big Sky Resort",
+      "lat": 45.286015,
+      "lon": -111.400069
+    }
+  },
+  "ikon-blm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Blue Mountains, ON",
+      "country": "Canada",
+      "subdivision": "Ontario",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-blm",
+      "name": "Blue Mountain",
+      "lat": 44.505843,
+      "lon": -80.317558
+    }
+  },
+  "ikon-blmt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Palmerton, PA",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-blmt",
+      "name": "Blue Mountain Resort",
+      "lat": 40.810667,
+      "lon": -75.520783
+    }
+  },
+  "ikon-bmr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Boyne Falls, MI",
+      "country": "United States",
+      "subdivision": "Michigan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-bmr",
+      "name": "Boyne Mountain",
+      "lat": 45.162884,
+      "lon": -84.930067
+    }
+  },
+  "ikon-bri": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Brighton, UT",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-bri",
+      "name": "Brighton",
+      "lat": 40.598166,
+      "lon": -111.5829
+    }
+  },
+  "ikon-cha": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Chamonix-Mont-Blanc, Haute Savoie",
+      "country": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-cha",
+      "name": "Chamonix Mont-Blanc Valley",
+      "lat": 45.92328,
+      "lon": 6.868141
+    }
+  },
+  "ikon-cmbk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Tannersville, PA",
+      "country": "United States",
+      "subdivision": "Pennsylvania",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-cmbk",
+      "name": "Camelback Resort",
+      "lat": 41.051389,
+      "lon": -75.355278
+    }
+  },
+  "ikon-cop": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Frisco, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-cop",
+      "name": "Copper Mountain",
+      "lat": 39.502141,
+      "lon": -106.150995
+    }
+  },
+  "ikon-crm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Enumclaw, WA",
+      "country": "United States",
+      "subdivision": "Washington",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-crm",
+      "name": "Crystal Mountain Resort",
+      "lat": 46.9351748,
+      "lon": -121.4855654
+    }
+  },
+  "ikon-dos": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Castelrotto, BZ",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-dos",
+      "name": "Dolomiti Superski",
+      "lat": 46.574,
+      "lon": 11.651
+    }
+  },
+  "ikon-dos-alp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Moena TN, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-alp",
+      "name": "Alpe Lusia – San Pellegrino",
+      "lat": 46.379,
+      "lon": 11.786
+    }
+  },
+  "ikon-dos-alt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Badia BZ, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-alt",
+      "name": "Alta Badia",
+      "lat": 46.551,
+      "lon": 11.879
+    }
+  },
+  "ikon-dos-ara": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Arabba BL, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-ara",
+      "name": "Arabba/Marmolada",
+      "lat": 46.497,
+      "lon": 11.874
+    }
+  },
+  "ikon-dos-civ": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Val Di Zoldo, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-civ",
+      "name": "Civetta",
+      "lat": 46.37836,
+      "lon": 12.04852
+    }
+  },
+  "ikon-dos-cor": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Cortina d'Ampezzo BL, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-cor",
+      "name": "Cortina d’Ampezzo",
+      "lat": 46.539,
+      "lon": 12.137
+    }
+  },
+  "ikon-dos-kro": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Brunico BZ, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-kro",
+      "name": "Kronplatz/Plan de Corones",
+      "lat": 46.741,
+      "lon": 11.966
+    }
+  },
+  "ikon-dos-pea": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Cortina d'Ampezzo BL, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-pea",
+      "name": "3 Peaks Dolomites",
+      "lat": 46.729,
+      "lon": 12.324
+    }
+  },
+  "ikon-dos-rio": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Bressanone / Brixen BZ, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-rio",
+      "name": "Rio Pusteria – Bressanone",
+      "lat": 46.711,
+      "lon": 11.655
+    }
+  },
+  "ikon-dos-san": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "San Martino di Castrozza, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-san",
+      "name": "San Martino di Castrozza/Rolle Pass",
+      "lat": 46.263,
+      "lon": 11.802
+    }
+  },
+  "ikon-dos-vad": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Soraga di Fassa TN, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-vad",
+      "name": "Val di Fassa/Carezza",
+      "lat": 46.43,
+      "lon": 11.684
+    }
+  },
+  "ikon-dos-vag": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Santa Cristina Valgardena BZ, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-vag",
+      "name": "Val Gardena/Alpe di Siusi",
+      "lat": 46.557,
+      "lon": 11.756
+    }
+  },
+  "ikon-dos-vdf": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Obereggen TN, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Dolomiti Superski",
+      "id": "ikon-dos-vdf",
+      "name": "Val di Fiemme/Obereggen",
+      "lat": 46.354,
+      "lon": 11.549
+    }
+  },
+  "ikon-dvr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Park City, UT",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-dvr",
+      "name": "Deer Valley Resort",
+      "lat": 40.637655,
+      "lon": -111.47849
+    }
+  },
+  "ikon-eld": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nederland, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-eld",
+      "name": "Eldora Mountain Resort",
+      "lat": 39.936613,
+      "lon": -105.58841
+    }
+  },
+  "ikon-grpk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Wausau, Wisconsin",
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-grpk",
+      "name": "Granite Peak Resort",
+      "lat": 44.93,
+      "lon": -89.7
+    }
+  },
+  "ikon-grv": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Canillo, Andorra",
+      "country": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-grv",
+      "name": "Grandvalira Resorts Andorra",
+      "lat": 42.53588,
+      "lon": 1.58938
+    }
+  },
+  "ikon-isch": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Ischgl, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-isch",
+      "name": "Ischgl",
+      "lat": 47.009736,
+      "lon": 10.289257
+    }
+  },
+  "ikon-isch-g": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Galtür, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Ischgl",
+      "id": "ikon-isch-g",
+      "name": "Galtür",
+      "lat": 46.964923,
+      "lon": 10.162243
+    }
+  },
+  "ikon-isch-k": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kappl, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Ischgl",
+      "id": "ikon-isch-k",
+      "name": "Kappl",
+      "lat": 47.06342,
+      "lon": 10.37584
+    }
+  },
+  "ikon-isch-s": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "See, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Ischgl",
+      "id": "ikon-isch-s",
+      "name": "See",
+      "lat": 47.0825,
+      "lon": 10.4639
+    }
+  },
+  "ikon-isch-sam": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Ischgl, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Ischgl",
+      "id": "ikon-isch-sam",
+      "name": "Ischgl/Samnaun",
+      "lat": 46.964923,
+      "lon": 10.162243
+    }
+  },
+  "ikon-jax": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Teton Village, WY",
+      "country": "United States",
+      "subdivision": "Wyoming",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-jax",
+      "name": "Jackson Hole Mountain Resort",
+      "lat": 43.588635,
+      "lon": -110.828267
+    }
+  },
+  "ikon-kil": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Killington, VT",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-kil",
+      "name": "Killington - Pico",
+      "lat": 43.61761,
+      "lon": -72.801718
+    }
+  },
+  "ikon-kil-kil": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Killington, VT",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Killington - Pico",
+      "id": "ikon-kil-kil",
+      "name": "Killington",
+      "lat": 43.620867,
+      "lon": -72.796267
+    }
+  },
+  "ikon-kil-pic": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Mendon, VT",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Killington - Pico",
+      "id": "ikon-kil-pic",
+      "name": "Pico Mountain",
+      "lat": 43.66388,
+      "lon": -72.8432
+    }
+  },
+  "ikon-kzs": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Kitzbühel, Austria",
+      "country": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-kzs",
+      "name": "Kitzbühel",
+      "lat": 47.4492,
+      "lon": 12.3925
+    }
+  },
+  "ikon-laso": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Daqingshan Mountain Range, China",
+      "country": "China",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-laso",
+      "name": "Lake Songhua Resort",
+      "lat": 43.675885,
+      "lon": 126.62527
+    }
+  },
+  "ikon-lema": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Petite-Rivière-Saint-François, Quebec",
+      "country": "Canada",
+      "subdivision": "Quebec",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-lema",
+      "name": "Le Massif de Charlevoix",
+      "lat": 47.278652,
+      "lon": -70.609626
+    }
+  },
+  "ikon-loo": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Lincoln, NH",
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-loo",
+      "name": "Loon Mountain",
+      "lat": 44.056539,
+      "lon": -71.629576
+    }
+  },
+  "ikon-lot": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Niigata Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-lot",
+      "name": "Arai Mountain Resort",
+      "lat": 36.99,
+      "lon": 138.18
+    }
+  },
+  "ikon-luts": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Lutsen, Minnesota",
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-luts",
+      "name": "Lutsen Mountains",
+      "lat": 47.6637,
+      "lon": -90.7136
+    }
+  },
+  "ikon-mada": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Northern Nagano Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-mada",
+      "name": "Madarao Mountain Resort",
+      "lat": 36.8525,
+      "lon": 138.2906
+    }
+  },
+  "ikon-mege": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Megève, France",
+      "country": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-mege",
+      "name": "Megève Ski Area",
+      "lat": 45.8568,
+      "lon": 6.6185
+    }
+  },
+  "ikon-mntt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Gunma Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-mntt",
+      "name": "Mt.T",
+      "lat": 36.836498,
+      "lon": 138.962
+    }
+  },
+  "ikon-mnyp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Pyeongchang, South Korea",
+      "country": "South Korea",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-mnyp",
+      "name": "Mona Yongpyong",
+      "lat": 37.646118,
+      "lon": 128.680663
+    }
+  },
+  "ikon-mtb": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Mount Buller, Australia",
+      "country": "Australia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-mtb",
+      "name": "Mt Buller",
+      "lat": -37.1467,
+      "lon": 146.4489
+    }
+  },
+  "ikon-myok": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Niigata Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-myok",
+      "name": "Myoko Suginohara Ski Resort",
+      "lat": 36.8569,
+      "lon": 138.1551
+    }
+  },
+  "ikon-neko": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Fukushima, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-neko",
+      "name": "Nekoma Mountain",
+      "lat": 37.58707,
+      "lon": 140.0343
+    }
+  },
+  "ikon-nis-ann": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Niseko-cho, Abuta-gun, Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Niseko United",
+      "id": "ikon-nis-ann",
+      "name": "Annupuri",
+      "lat": 42.85113,
+      "lon": 140.648271,
+      "region": "hokkaido"
+    }
+  },
+  "ikon-nis-grh": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Abuta-gun, Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Niseko United",
+      "id": "ikon-nis-grh",
+      "name": "Grand Hirafu",
+      "lat": 42.863323,
+      "lon": 140.698787,
+      "region": "hokkaido"
+    }
+  },
+  "ikon-nis-han": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Abuta-gun, Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Niseko United",
+      "id": "ikon-nis-han",
+      "name": "Hanazono",
+      "lat": 42.891809,
+      "lon": 140.698247,
+      "region": "hokkaido"
+    }
+  },
+  "ikon-nis-vil": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Niseko-cho, Abuta-gun, Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Niseko United",
+      "id": "ikon-nis-vil",
+      "name": "Niseko Village",
+      "lat": 42.847455,
+      "lon": 140.681558,
+      "region": "hokkaido"
+    }
+  },
+  "ikon-pan": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Panorama, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-pan",
+      "name": "Panorama",
+      "lat": 50.46,
+      "lon": -116.238147
+    }
+  },
+  "ikon-red": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Rossland, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-red",
+      "name": "RED Mountain",
+      "lat": 49.10241,
+      "lon": -117.819
+    }
+  },
+  "ikon-rvs": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Revelstoke, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-rvs",
+      "name": "Revelstoke Mountain Resort",
+      "lat": 50.958153,
+      "lon": -118.162793
+    }
+  },
+  "ikon-satt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Twin Bridges, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-satt",
+      "name": "Sierra-at-Tahoe",
+      "lat": 38.8002,
+      "lon": -120.08089,
+      "region": "lake_tahoe"
+    }
+  },
+  "ikon-sb": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Steamboat Springs, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-sb",
+      "name": "Steamboat",
+      "lat": 40.4578352,
+      "lon": -106.8020592
+    }
+  },
+  "ikon-sb3": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Banff, Alberta",
+      "country": "Canada",
+      "subdivision": "Alberta",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-sb3",
+      "name": "SkiBig3",
+      "lat": 51.175506,
+      "lon": -115.571497
+    }
+  },
+  "ikon-sb3-ll": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Lake Louise, AB",
+      "country": "Canada",
+      "subdivision": "Alberta",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "SkiBig3",
+      "id": "ikon-sb3-ll",
+      "name": "Lake Louise Ski Resort",
+      "lat": 51.443215,
+      "lon": -116.1627
+    }
+  },
+  "ikon-sb3-nrq": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Banff, Alberta",
+      "country": "Canada",
+      "subdivision": "Alberta",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "SkiBig3",
+      "id": "ikon-sb3-nrq",
+      "name": "Mount Norquay",
+      "lat": 51.200305,
+      "lon": -115.601637
+    }
+  },
+  "ikon-sb3-sun": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Banff National Park, AB",
+      "country": "Canada",
+      "subdivision": "Alberta",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "SkiBig3",
+      "id": "ikon-sb3-sun",
+      "name": "Banff Sunshine",
+      "lat": 51.111841,
+      "lon": -115.744665
+    }
+  },
+  "ikon-shig": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-shig",
+      "name": "Shiga Kogen Mountain Resort",
+      "lat": 36.719607,
+      "lon": 138.492283
+    }
+  },
+  "ikon-shig-big": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-big",
+      "name": "Giant Ski Area",
+      "lat": 36.718442,
+      "lon": 138.497061
+    }
+  },
+  "ikon-shig-hopp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-hopp",
+      "name": "Hoppo Bunadaira Ski Area",
+      "lat": 36.721427,
+      "lon": 138.507142
+    }
+  },
+  "ikon-shig-hsk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-hsk",
+      "name": "Hasuike Ski Area",
+      "lat": 36.715544,
+      "lon": 138.492948
+    }
+  },
+  "ikon-shig-hsy": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-hsy",
+      "name": "Higashidateyama Ski Area",
+      "lat": 36.727197,
+      "lon": 138.519518
+    }
+  },
+  "ikon-shig-ichd": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-ichd",
+      "name": "Ichinose Diamond Ski Area",
+      "lat": 36.7405,
+      "lon": 138.509293
+    }
+  },
+  "ikon-shig-ichf": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-ichf",
+      "name": "Ichinose Family Ski Area",
+      "lat": 36.737089,
+      "lon": 138.514796
+    }
+  },
+  "ikon-shig-ichy": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-ichy",
+      "name": "Ichinose Yamanokami Ski Area",
+      "lat": 36.742514,
+      "lon": 138.511712
+    }
+  },
+  "ikon-shig-kyu": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-kyu",
+      "name": "Kumanoyu Ski Area",
+      "lat": 36.682229,
+      "lon": 138.495497
+    }
+  },
+  "ikon-shig-mke": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-mke",
+      "name": "Maruike Ski Area",
+      "lat": 36.715691,
+      "lon": 138.489316
+    }
+  },
+  "ikon-shig-nhy": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-nhy",
+      "name": "Nishidateyama Ski Area",
+      "lat": 36.72756,
+      "lon": 138.500253
+    }
+  },
+  "ikon-shig-oshk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-oshk",
+      "name": "Okushiga Kogen Ski Area",
+      "lat": 36.770239,
+      "lon": 138.528189
+    }
+  },
+  "ikon-shig-shib": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-shib",
+      "name": "Shibutoge Ski Area",
+      "lat": 36.673343,
+      "lon": 138.519154
+    }
+  },
+  "ikon-shig-sun": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-sun",
+      "name": "Sun Valley Ski Area",
+      "lat": 36.716536,
+      "lon": 138.48297
+    }
+  },
+  "ikon-shig-takm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-takm",
+      "name": "Takamagahara Mammoth Ski Area",
+      "lat": 36.730451,
+      "lon": 138.511118
+    }
+  },
+  "ikon-shig-tano": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-tano",
+      "name": "Tannenomori Okojo Ski Area",
+      "lat": 36.733485,
+      "lon": 138.514315
+    }
+  },
+  "ikon-shig-teky": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-teky",
+      "name": "Terakoya Ski Area",
+      "lat": 36.731103,
+      "lon": 138.526424
+    }
+  },
+  "ikon-shig-yabt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-yabt",
+      "name": "Yakebitaiyama Ski Area",
+      "lat": 36.755509,
+      "lon": 138.5198
+    }
+  },
+  "ikon-shig-yokt": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Nagano, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Shiga Kogen Mountain Resort",
+      "id": "ikon-shig-yokt",
+      "name": "Yokoteyama Ski Area",
+      "lat": 36.680445,
+      "lon": 138.50845
+    }
+  },
+  "ikon-slf": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Carrabassett Valley, Maine",
+      "country": "United States",
+      "subdivision": "Maine",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-slf",
+      "name": "Sugarloaf",
+      "lat": 45.054181,
+      "lon": -70.308511
+    }
+  },
+  "ikon-snb": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowbird, UT",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-snb",
+      "name": "Snowbird",
+      "lat": 40.580732,
+      "lon": -111.657374
+    }
+  },
+  "ikon-sno": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snowshoe, WV",
+      "country": "United States",
+      "subdivision": "West Virginia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-sno",
+      "name": "Snowshoe Mountain",
+      "lat": 38.410135,
+      "lon": -79.991233
+    }
+  },
+  "ikon-snq": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Snoqualmie Pass, WA",
+      "country": "United States",
+      "subdivision": "Washington",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-snq",
+      "name": "The Summit at Snoqualmie",
+      "lat": 47.417259,
+      "lon": -121.413035
+    }
+  },
+  "ikon-snq-alp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "North Bend, WA",
+      "country": "United States",
+      "subdivision": "Washington",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "The Summit at Snoqualmie",
+      "id": "ikon-snq-alp",
+      "name": "Alpental",
+      "lat": 47.439954,
+      "lon": -121.435699
+    }
+  },
+  "ikon-snwr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Wakefield, Michigan",
+      "country": "United States",
+      "subdivision": "Michigan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-snwr",
+      "name": "Snowriver Mountain Resort",
+      "lat": 46.27,
+      "lon": -89.56
+    }
+  },
+  "ikon-snz": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Queenstown, New Zealand",
+      "country": "New Zealand",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-snz",
+      "name": "Coronet Peak, The Remarkables, Mt Hutt",
+      "lat": -44.9271,
+      "lon": 168.7362
+    }
+  },
+  "ikon-snz-cor": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Queenstown, New Zealand",
+      "country": "New Zealand",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Coronet Peak, The Remarkables, Mt Hutt",
+      "id": "ikon-snz-cor",
+      "name": "Coronet Peak",
+      "lat": -44.920557,
+      "lon": 168.737523
+    }
+  },
+  "ikon-snz-hut": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Methven, New Zealand",
+      "country": "New Zealand",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Coronet Peak, The Remarkables, Mt Hutt",
+      "id": "ikon-snz-hut",
+      "name": "Mt Hutt",
+      "lat": -43.495543,
+      "lon": 171.536788
+    }
+  },
+  "ikon-snz-rmk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Queenstown, New Zealand",
+      "country": "New Zealand",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Coronet Peak, The Remarkables, Mt Hutt",
+      "id": "ikon-snz-rmk",
+      "name": "The Remarkables",
+      "lat": -45.055427,
+      "lon": 168.815045
+    }
+  },
+  "ikon-sol": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Solitude, UT",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-sol",
+      "name": "Solitude Mountain Resort",
+      "lat": 40.618734,
+      "lon": -111.590396
+    }
+  },
+  "ikon-spk": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Sun Peaks, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-spk",
+      "name": "Sun Peaks Resort",
+      "lat": 50.88488,
+      "lon": -119.88595
+    }
+  },
+  "ikon-sqa-am": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Alpine Meadows, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Palisades Tahoe",
+      "id": "ikon-sqa-am",
+      "name": "Alpine Meadows",
+      "lat": 39.155119,
+      "lon": -120.238065,
+      "region": "lake_tahoe"
+    }
+  },
+  "ikon-sqa-pal": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Olympic Valley, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Palisades Tahoe",
+      "id": "ikon-sqa-pal",
+      "name": "Olympic Valley",
+      "lat": 39.197286,
+      "lon": -120.232889,
+      "region": "lake_tahoe"
+    }
+  },
+  "ikon-srv": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Newry, ME",
+      "country": "United States",
+      "subdivision": "Maine",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-srv",
+      "name": "Sunday River",
+      "lat": 44.466947,
+      "lon": -70.846519
+    }
+  },
+  "ikon-stmz": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "St. Moritz, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-stmz",
+      "name": "St. Moritz",
+      "lat": 46.295,
+      "lon": 9.5016
+    }
+  },
+  "ikon-str": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Stratton Mountain, VT",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-str",
+      "name": "Stratton",
+      "lat": 43.11344,
+      "lon": -72.9081
+    }
+  },
+  "ikon-sug": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Warren, VT",
+      "country": "United States",
+      "subdivision": "Vermont",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-sug",
+      "name": "Sugarbush Resort",
+      "lat": 44.135902,
+      "lon": -72.894414
+    }
+  },
+  "ikon-svmr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Running Springs, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-svmr",
+      "name": "Snow Valley",
+      "lat": 34.22511,
+      "lon": -117.03584
+    }
+  },
+  "ikon-svr": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Sun Valley, ID",
+      "country": "United States",
+      "subdivision": "Idaho",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-svr",
+      "name": "Sun Valley",
+      "lat": 43.6956,
+      "lon": -114.353
+    }
+  },
+  "ikon-svst": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "SilverStar Mountain, BC",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-svst",
+      "name": "SilverStar Mountain",
+      "lat": 50.369723,
+      "lon": -119.063611
+    }
+  },
+  "ikon-swb": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Huntsville, UT",
+      "country": "United States",
+      "subdivision": "Utah",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-swb",
+      "name": "Snowbasin",
+      "lat": 41.21614,
+      "lon": -111.857
+    }
+  },
+  "ikon-szm": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Sandpoint, ID",
+      "country": "United States",
+      "subdivision": "Idaho",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-szm",
+      "name": "Schweitzer",
+      "lat": 48.36691,
+      "lon": -116.622
+    }
+  },
+  "ikon-tao": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Taos Ski Valley, NM",
+      "country": "United States",
+      "subdivision": "New Mexico",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-tao",
+      "name": "Taos Ski Valley",
+      "lat": 36.59572,
+      "lon": -105.450548
+    }
+  },
+  "ikon-tbo": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Thredbo, Australia",
+      "country": "Australia",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-tbo",
+      "name": "Thredbo",
+      "lat": -36.501637,
+      "lon": 148.309452
+    }
+  },
+  "ikon-trb": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Mont-Tremblant, Quebec",
+      "country": "Canada",
+      "subdivision": "Quebec",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-trb",
+      "name": "Tremblant",
+      "lat": 46.209808,
+      "lon": -74.585361
+    }
+  },
+  "ikon-vald": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Aosta, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-vald",
+      "name": "Valle d’Aosta",
+      "lat": 45.73167,
+      "lon": 7.319089
+    }
+  },
+  "ikon-vald-cer": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Cervinia, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Valle d’Aosta",
+      "id": "ikon-vald-cer",
+      "name": "Cervino Ski Paradise",
+      "lat": 45.5604,
+      "lon": 7.3752
+    }
+  },
+  "ikon-vald-cou": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Courmayeur, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Valle d’Aosta",
+      "id": "ikon-vald-cou",
+      "name": "Courmayeur Mont Blanc",
+      "lat": 45.7908,
+      "lon": 6.9618
+    }
+  },
+  "ikon-vald-esp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "La Thuile, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Valle d’Aosta",
+      "id": "ikon-vald-esp",
+      "name": "La Thuile - Espace Saint Bernardo",
+      "lat": 45.71188,
+      "lon": 6.949044
+    }
+  },
+  "ikon-vald-mos": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Aosta Valley, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Valle d’Aosta",
+      "id": "ikon-vald-mos",
+      "name": "Monterosa Ski",
+      "lat": 45.85825,
+      "lon": 7.81203
+    }
+  },
+  "ikon-vald-pil": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Aosta Valley, Italy",
+      "country": "Italy",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Valle d’Aosta",
+      "id": "ikon-vald-pil",
+      "name": "Pila",
+      "lat": 45.43419,
+      "lon": 7.17108
+    }
+  },
+  "ikon-vnv": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Lo Barnechea, Región Metropolitana, Chile",
+      "country": "Chile",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-vnv",
+      "name": "Valle Nevado",
+      "lat": -33.360293,
+      "lon": -70.301476
+    }
+  },
+  "ikon-wp": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Winter Park, CO",
+      "country": "United States",
+      "subdivision": "Colorado",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-wp",
+      "name": "Winter Park Resort",
+      "lat": 39.886822,
+      "lon": -105.76249
+    }
+  },
+  "ikon-yund": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Hebei Province, China",
+      "country": "China",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-yund",
+      "name": "Yunding Snow Park",
+      "lat": 40.565488,
+      "lon": 115.2681
+    }
+  },
+  "ikon-zer": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Zermatt, Switzerland",
+      "country": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "ikon-zer",
+      "name": "Zermatt Matterhorn",
+      "lat": 46.0257,
+      "lon": 7.751637
+    }
+  },
+  "june-ca": {
+    "capability": "playable",
+    "region": {
+      "id": "eastern_sierra",
+      "name": "Eastern Sierra",
+      "subLabel": "CA",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "June Lake, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "june-ca",
+      "name": "June Mountain",
+      "lat": 37.767917,
+      "lon": -119.090629
+    },
+    "profile": {
+      "id": "june-ca",
+      "name": "June Mountain",
+      "shortName": "JUNE MTN",
+      "region": "Eastern Sierra, CA",
+      "regionId": "eastern_sierra",
+      "latitudeDeg": 37.752,
+      "longitudeDeg": -119.076,
+      "utcOffsetHours": -8,
+      "baseElevationM": 2300,
+      "midElevationM": 2690,
+      "summitElevationM": 3079,
+      "officialTrailMapUrl": "https://www.junemountain.com/mountain-information/trail-map",
+      "downhillCompassBearingDeg": 350,
+      "westTrailName": "Matterhorn (W)",
+      "eastTrailName": "Sunrise (E)",
+      "steepPitchName": "Pro Bowl",
+      "summitZoneName": "Rainbow Summit",
+      "baseZoneName": "June Base",
+      "modeledPodLabel": "Rainbow Summit · Chair J6/J7",
+      "characterTag": "June Lake · Sheltered Cruisers",
+      "lapseRateCPerKm": 6.7,
+      "ridgeExposure": 0.82,
+      "hasDistantLakeVista": false,
+      "vistaType": "high_sierra",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 4.2,
+            "cloudCover": 0.1,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 15
+          }
+        },
+        "cold_powder": {
+          "defaults": {
+            "basePeakTempC": -3.6,
+            "cloudCover": 0.28,
+            "snowfallCmHr": 2.2,
+            "summitWindKmh": 20
+          },
+          "overnightFreshCm": 26
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -2,
+            "cloudCover": 0.86,
+            "snowfallCmHr": 1,
+            "summitWindKmh": 48
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "CDEC",
+      "id": "MHP",
+      "name": "Mammoth Pass",
+      "elevationM": 2834.6400000000003,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 5,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=59",
+      "liftAliases": {
+        "J7 Rainbow Chair": "J7"
+      }
+    }
+  },
+  "kirkwood-tahoe": {
+    "capability": "playable",
+    "region": {
+      "id": "lake_tahoe",
+      "name": "Lake Tahoe",
+      "subLabel": "CA / NV",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "Kirkwood, California, United States",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "718db266e6e9ec76a5003a404aec69a657b3ab33",
+      "id": "kirkwood-tahoe",
+      "name": "Kirkwood",
+      "lat": 38.67736,
+      "lon": -120.06484
+    },
+    "profile": {
+      "id": "kirkwood-tahoe",
+      "name": "Kirkwood Mountain",
+      "shortName": "KIRKWOOD",
+      "region": "Carson Pass, CA",
+      "regionId": "lake_tahoe",
+      "latitudeDeg": 38.684,
+      "longitudeDeg": -120.065,
+      "utcOffsetHours": -8,
+      "baseElevationM": 2377,
+      "midElevationM": 2680,
+      "summitElevationM": 2987,
+      "officialTrailMapUrl": "https://www.kirkwood.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 43,
+      "westTrailName": "Olympic (W)",
+      "eastTrailName": "Look Out Janek (E)",
+      "steepPitchName": "Zachary",
+      "summitZoneName": "Cornice Top",
+      "baseZoneName": "Timber Creek",
+      "modeledPodLabel": "Cornice Express · Chair 6",
+      "snotelTriplet": "1067:CA:SNTL",
+      "snotelName": "Carson Pass SNOTEL",
+      "snotelElevationM": 2548,
+      "characterTag": "High Base · Deep Cold Snow",
+      "lapseRateCPerKm": 6.6,
+      "ridgeExposure": 1.16,
+      "hasDistantLakeVista": false,
+      "vistaType": "high_sierra",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 3.8,
+            "cloudCover": 0.1,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 20
+          },
+          "morningTempDropC": 8.6
+        },
+        "cold_powder": {
+          "label": "K-Factor Deep Sierra Pow",
+          "defaults": {
+            "basePeakTempC": -4.2,
+            "cloudCover": 0.34,
+            "snowfallCmHr": 2.8,
+            "summitWindKmh": 26
+          },
+          "overnightFreshCm": 38
+        },
+        "sierra_cement": {
+          "defaults": {
+            "basePeakTempC": 1.8,
+            "cloudCover": 0.88,
+            "snowfallCmHr": 3.8,
+            "summitWindKmh": 42
+          },
+          "overnightFreshCm": 28
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": -2.6,
+            "cloudCover": 0.2,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 30
+          },
+          "initialCrust": 0.5
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -2.2,
+            "cloudCover": 0.94,
+            "snowfallCmHr": 1.2,
+            "summitWindKmh": 76
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "1067:CA:SNTL",
+      "name": "Carson Pass SNOTEL",
+      "elevationM": 2548,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 2,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.kirkwood.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "liftAliases": {
+        "Cornice Express": "#6 Cornice Express"
+      }
+    }
+  },
+  "mammoth-ca": {
+    "capability": "playable",
+    "region": {
+      "id": "eastern_sierra",
+      "name": "Eastern Sierra",
+      "subLabel": "CA",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "Mammoth Lakes, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "mammoth-ca",
+      "name": "Mammoth Mountain",
+      "lat": 37.650875,
+      "lon": -119.0326
+    },
+    "profile": {
+      "id": "mammoth-ca",
+      "name": "Mammoth Mountain",
+      "shortName": "MAMMOTH MTN",
+      "region": "Eastern Sierra, CA",
+      "regionId": "eastern_sierra",
+      "latitudeDeg": 37.63,
+      "longitudeDeg": -119.032,
+      "utcOffsetHours": -8,
+      "baseElevationM": 2424,
+      "midElevationM": 2890,
+      "summitElevationM": 3369,
+      "officialTrailMapUrl": "https://www.mammothmountain.com/on-the-mountain/winter-trail-map",
+      "downhillCompassBearingDeg": 18,
+      "westTrailName": "Broadway Bowl (W)",
+      "eastTrailName": "Cornice Ridge (E)",
+      "steepPitchName": "Dave's Pitch",
+      "summitZoneName": "McCoy Top",
+      "baseZoneName": "Main Lodge",
+      "modeledPodLabel": "Stump Alley Express · Chair 2",
+      "snotelTriplet": "846:CA:SNTL",
+      "snotelName": "Virginia Lakes Ridge SNOTEL",
+      "snotelElevationM": 2865,
+      "characterTag": "High Alpine · 3,369 m Summit",
+      "lapseRateCPerKm": 6.8,
+      "ridgeExposure": 1.26,
+      "hasDistantLakeVista": false,
+      "vistaType": "high_sierra",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 3.8,
+            "cloudCover": 0.08,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 24
+          },
+          "morningTempDropC": 8.6
+        },
+        "cold_powder": {
+          "label": "High-Sierra Dry Powder",
+          "defaults": {
+            "basePeakTempC": -4.2,
+            "cloudCover": 0.3,
+            "snowfallCmHr": 2.5,
+            "summitWindKmh": 38
+          },
+          "overnightFreshCm": 32
+        },
+        "sierra_cement": {
+          "label": "Sierra Crest Storm",
+          "defaults": {
+            "basePeakTempC": 1.4,
+            "cloudCover": 0.9,
+            "snowfallCmHr": 3.6,
+            "summitWindKmh": 52
+          },
+          "overnightFreshCm": 26
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": -2.8,
+            "cloudCover": 0.18,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 36
+          },
+          "initialCrust": 0.56
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -2.5,
+            "cloudCover": 0.95,
+            "snowfallCmHr": 1,
+            "summitWindKmh": 88
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "846:CA:SNTL",
+      "name": "Virginia Lakes Ridge SNOTEL",
+      "elevationM": 2865,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 4,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=60",
+      "liftAliases": {
+        "Stump Alley Express": "Stump Alley Express 2"
+      }
+    }
+  },
+  "niseko-jp": {
+    "capability": "playable",
+    "region": {
+      "id": "hokkaido",
+      "name": "Hokkaido",
+      "subLabel": "Japan",
+      "timeZone": "Asia/Tokyo"
+    },
+    "catalog": {
+      "place": "Hokkaido, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "niseko-jp",
+      "name": "Niseko United",
+      "lat": 42.804705,
+      "lon": 140.687493
+    },
+    "profile": {
+      "id": "niseko-jp",
+      "name": "Niseko United",
+      "shortName": "NISEKO UNITED",
+      "region": "Hokkaido, Japan",
+      "regionId": "hokkaido",
+      "latitudeDeg": 42.862,
+      "longitudeDeg": 140.687,
+      "utcOffsetHours": 9,
+      "baseElevationM": 260,
+      "midElevationM": 760,
+      "summitElevationM": 1200,
+      "officialTrailMapUrl": "https://www.niseko.ne.jp/en/map/",
+      "downhillCompassBearingDeg": 111,
+      "westTrailName": "Konayuki Bowl (W)",
+      "eastTrailName": "Super / Holiday (E)",
+      "steepPitchName": "Miharashi Pitch",
+      "summitZoneName": "Peak Gate G3",
+      "baseZoneName": "Hirafu Base",
+      "modeledPodLabel": "Grand Hirafu · Ace Gondola",
+      "characterTag": "Annupuri · Peak Gates & Night Ski",
+      "lapseRateCPerKm": 6.4,
+      "ridgeExposure": 1.12,
+      "hasDistantLakeVista": false,
+      "vistaType": "mt_yotei",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 3.4,
+            "cloudCover": 0.14,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 18
+          },
+          "morningTempDropC": 7
+        },
+        "cold_powder": {
+          "label": "Hokkaido Deep JaPow",
+          "defaults": {
+            "basePeakTempC": -3.8,
+            "cloudCover": 0.45,
+            "snowfallCmHr": 3.2,
+            "summitWindKmh": 24
+          },
+          "overnightFreshCm": 36
+        },
+        "sierra_cement": {
+          "label": "Heavy Sea-of-Japan Squall",
+          "defaults": {
+            "basePeakTempC": 0.8,
+            "cloudCover": 0.9,
+            "snowfallCmHr": 3.5,
+            "summitWindKmh": 38
+          },
+          "overnightFreshCm": 24
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": -2,
+            "cloudCover": 0.25,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 28
+          },
+          "initialCrust": 0.48
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -2.5,
+            "cloudCover": 0.95,
+            "snowfallCmHr": 1.4,
+            "summitWindKmh": 70
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "JMA",
+      "id": "16217",
+      "name": "Kutchan",
+      "elevationM": 176,
+      "temperature": true
+    },
+    "pickerOrder": 8
+  },
+  "northstar-tahoe": {
+    "capability": "playable",
+    "region": {
+      "id": "lake_tahoe",
+      "name": "Lake Tahoe",
+      "subLabel": "CA / NV",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "California, United States",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "717fe0e81e226ce0361fb10dc24e9f863eeda6ba",
+      "id": "northstar-tahoe",
+      "name": "Northstar",
+      "lat": 39.25788,
+      "lon": -120.13574
+    },
+    "profile": {
+      "id": "northstar-tahoe",
+      "name": "Northstar California",
+      "shortName": "NORTHSTAR",
+      "region": "Truckee, CA",
+      "regionId": "lake_tahoe",
+      "latitudeDeg": 39.255,
+      "longitudeDeg": -120.133,
+      "utcOffsetHours": -8,
+      "baseElevationM": 1929,
+      "midElevationM": 2280,
+      "summitElevationM": 2624,
+      "officialTrailMapUrl": "https://www.northstarcalifornia.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 25,
+      "westTrailName": "West Ridge (W)",
+      "eastTrailName": "East Ridge (E)",
+      "steepPitchName": "Tonini's",
+      "summitZoneName": "Mt. Pluto",
+      "baseZoneName": "Northstar Village",
+      "modeledPodLabel": "Mt. Pluto · Comstock Express",
+      "snotelTriplet": "809:CA:SNTL",
+      "snotelName": "Tahoe City Cross SNOTEL",
+      "snotelElevationM": 2060,
+      "characterTag": "Truckee · Wind-Sheltered Trees",
+      "lapseRateCPerKm": 6.4,
+      "ridgeExposure": 0.74,
+      "hasDistantLakeVista": true,
+      "vistaType": "lake_tahoe",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 4.8,
+            "cloudCover": 0.12,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 14
+          },
+          "morningTempDropC": 8
+        },
+        "cold_powder": {
+          "label": "Sheltered Glade Powder",
+          "defaults": {
+            "basePeakTempC": -2.6,
+            "cloudCover": 0.32,
+            "snowfallCmHr": 2,
+            "summitWindKmh": 16
+          },
+          "overnightFreshCm": 24
+        },
+        "sierra_cement": {
+          "defaults": {
+            "basePeakTempC": 2.8,
+            "cloudCover": 0.85,
+            "snowfallCmHr": 2.8,
+            "summitWindKmh": 28
+          },
+          "overnightFreshCm": 16
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": -1.4,
+            "cloudCover": 0.2,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 18
+          },
+          "initialCrust": 0.45
+        },
+        "flat_light_wind": {
+          "label": "Storm Shelter (Tree Protected)",
+          "defaults": {
+            "basePeakTempC": -1.5,
+            "cloudCover": 0.88,
+            "snowfallCmHr": 1,
+            "summitWindKmh": 46
+          },
+          "overnightFreshCm": 10
+        }
+      }
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "809:CA:SNTL",
+      "name": "Tahoe City Cross SNOTEL",
+      "elevationM": 2060,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 3,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    }
+  },
+  "palisades-tahoe": {
+    "capability": "playable",
+    "region": {
+      "id": "lake_tahoe",
+      "name": "Lake Tahoe",
+      "subLabel": "CA / NV",
+      "timeZone": "America/Los_Angeles"
+    },
+    "catalog": {
+      "place": "Olympic Valley, CA",
+      "country": "United States",
+      "subdivision": "California",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "palisades-tahoe",
+      "name": "Palisades Tahoe",
+      "lat": 39.196064,
+      "lon": -120.236282
+    },
+    "profile": {
+      "id": "palisades-tahoe",
+      "name": "Palisades Tahoe",
+      "shortName": "PALISADES TAHOE",
+      "region": "Olympic Valley, CA",
+      "regionId": "lake_tahoe",
+      "latitudeDeg": 39.191,
+      "longitudeDeg": -120.24,
+      "utcOffsetHours": -8,
+      "baseElevationM": 1890,
+      "midElevationM": 2210,
+      "summitElevationM": 2499,
+      "officialTrailMapUrl": "https://www.palisadestahoe.com/mountain-information/trail-maps",
+      "downhillCompassBearingDeg": 20,
+      "westTrailName": "Red Dog Ridge (E)",
+      "eastTrailName": "Mountain Run (W)",
+      "steepPitchName": "Moseley's",
+      "summitZoneName": "KT-22 Peak",
+      "baseZoneName": "Olympic Village",
+      "modeledPodLabel": "KT-22 & Red Dog · Olympic Valley",
+      "snotelTriplet": "784:CA:SNTL",
+      "snotelName": "Palisades Tahoe SNOTEL",
+      "snotelElevationM": 2441,
+      "characterTag": "Olympic Valley · Steep Bowls",
+      "lapseRateCPerKm": 6.5,
+      "ridgeExposure": 1.22,
+      "hasDistantLakeVista": true,
+      "vistaType": "lake_tahoe",
+      "scenarios": {
+        "bluebird_corn": {
+          "label": "Spring Skiing Capital Corn",
+          "defaults": {
+            "basePeakTempC": 5.2,
+            "cloudCover": 0.1,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 24
+          },
+          "morningTempDropC": 8.4
+        },
+        "cold_powder": {
+          "label": "KT-22 Sierra Blower Pow",
+          "defaults": {
+            "basePeakTempC": -2.8,
+            "cloudCover": 0.36,
+            "snowfallCmHr": 2.5,
+            "summitWindKmh": 30
+          },
+          "overnightFreshCm": 34
+        },
+        "sierra_cement": {
+          "label": "Atmospheric River Sierra Wet",
+          "defaults": {
+            "basePeakTempC": 3.4,
+            "cloudCover": 0.9,
+            "snowfallCmHr": 3.6,
+            "summitWindKmh": 48
+          },
+          "overnightFreshCm": 22
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": -1.6,
+            "cloudCover": 0.22,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 36
+          },
+          "initialCrust": 0.6
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -1.2,
+            "cloudCover": 0.96,
+            "snowfallCmHr": 1,
+            "summitWindKmh": 82
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "784:CA:SNTL",
+      "name": "Palisades Tahoe SNOTEL",
+      "elevationM": 2441,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 1,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=61"
+    }
+  },
+  "rusutsu-jp": {
+    "capability": "playable",
+    "region": {
+      "id": "hokkaido",
+      "name": "Hokkaido",
+      "subLabel": "Japan",
+      "timeZone": "Asia/Tokyo"
+    },
+    "catalog": {
+      "place": "Rusutsu, Hokkaido Prefecture, Japan",
+      "country": "Japan",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "24ee51415a84a991406320a88bd1bd2e7aa81030",
+      "id": "rusutsu-jp",
+      "name": "Rusutsu Resort",
+      "lat": 42.72917,
+      "lon": 140.91705
+    },
+    "profile": {
+      "id": "rusutsu-jp",
+      "name": "Rusutsu Resort",
+      "shortName": "RUSUTSU JP",
+      "region": "Hokkaido, Japan",
+      "regionId": "hokkaido",
+      "latitudeDeg": 42.735,
+      "longitudeDeg": 140.916,
+      "utcOffsetHours": 9,
+      "baseElevationM": 400,
+      "midElevationM": 700,
+      "summitElevationM": 994,
+      "officialTrailMapUrl": "https://rusutsu.com/en/trail-map/",
+      "downhillCompassBearingDeg": 9,
+      "westTrailName": "Isola Grand (W)",
+      "eastTrailName": "East Tignes (E)",
+      "steepPitchName": "Steamboat-A",
+      "summitZoneName": "Mt. Isola",
+      "baseZoneName": "Isola Base",
+      "modeledPodLabel": "Mt. Isola · Isola Gondola",
+      "characterTag": "Mt. Isola · Sheltered Birch Pow",
+      "lapseRateCPerKm": 6.4,
+      "ridgeExposure": 0.84,
+      "hasDistantLakeVista": false,
+      "vistaType": "mt_yotei",
+      "scenarios": {
+        "cold_powder": {
+          "label": "Rusutsu Birch JaPow",
+          "defaults": {
+            "basePeakTempC": -3.5,
+            "cloudCover": 0.38,
+            "snowfallCmHr": 3,
+            "summitWindKmh": 16
+          },
+          "overnightFreshCm": 34
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": -2.2,
+            "cloudCover": 0.88,
+            "snowfallCmHr": 1.2,
+            "summitWindKmh": 44
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "JMA",
+      "id": "16281",
+      "name": "Makkari",
+      "elevationM": 440,
+      "temperature": true
+    },
+    "pickerOrder": 9
+  },
+  "whistler-bc": {
+    "capability": "playable",
+    "region": {
+      "id": "bc_coast",
+      "name": "BC Coast",
+      "subLabel": "British Columbia",
+      "timeZone": "America/Vancouver"
+    },
+    "catalog": {
+      "place": "Whistler, British Columbia, Canada",
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "passes": [
+        "Epic"
+      ],
+      "mapId": "19291bcc85a3b6bda5a0817e6a20bf8b8b71a5c0",
+      "id": "whistler-bc",
+      "name": "Whistler Blackcomb",
+      "lat": 50.08655,
+      "lon": -122.92848
+    },
+    "profile": {
+      "id": "whistler-bc",
+      "name": "Whistler Blackcomb",
+      "shortName": "WHISTLER BC",
+      "region": "Coast Mountains, BC",
+      "regionId": "bc_coast",
+      "latitudeDeg": 50.059,
+      "longitudeDeg": -122.957,
+      "utcOffsetHours": -8,
+      "baseElevationM": 675,
+      "midElevationM": 1520,
+      "summitElevationM": 2182,
+      "officialTrailMapUrl": "https://www.whistlerblackcomb.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 335,
+      "westTrailName": "Harmony Bowl (W)",
+      "eastTrailName": "Peak Glades (E)",
+      "steepPitchName": "Dave Murray Chute",
+      "summitZoneName": "Whistler Peak",
+      "baseZoneName": "Whistler Village",
+      "modeledPodLabel": "Harmony Express · Whistler Bowl",
+      "characterTag": "Sea-to-Sky · Alpine Glaciers",
+      "lapseRateCPerKm": 5.8,
+      "ridgeExposure": 1.15,
+      "hasDistantLakeVista": false,
+      "vistaType": "coast_glaciers",
+      "scenarios": {
+        "bluebird_corn": {
+          "defaults": {
+            "basePeakTempC": 7.2,
+            "cloudCover": 0.16,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 24
+          },
+          "morningTempDropC": 7.5
+        },
+        "cold_powder": {
+          "label": "Coast Alpine Storm Pow",
+          "defaults": {
+            "basePeakTempC": 0.5,
+            "cloudCover": 0.48,
+            "snowfallCmHr": 2.8,
+            "summitWindKmh": 34
+          },
+          "overnightFreshCm": 30
+        },
+        "sierra_cement": {
+          "label": "Pineapple Express Storm",
+          "defaults": {
+            "basePeakTempC": 5.2,
+            "cloudCover": 0.92,
+            "snowfallCmHr": 3.6,
+            "summitWindKmh": 50
+          },
+          "overnightFreshCm": 20
+        },
+        "freeze_thaw_ice": {
+          "defaults": {
+            "basePeakTempC": 1.5,
+            "cloudCover": 0.28,
+            "snowfallCmHr": 0,
+            "summitWindKmh": 38
+          },
+          "initialCrust": 0.58
+        },
+        "flat_light_wind": {
+          "defaults": {
+            "basePeakTempC": 1.2,
+            "cloudCover": 0.98,
+            "snowfallCmHr": 0.9,
+            "summitWindKmh": 82
+          }
+        }
+      }
+    },
+    "station": {
+      "provider": "BC Snow Survey",
+      "id": "3A20P",
+      "name": "Callaghan Creek",
+      "elevationM": 1017,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 6,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.whistlerblackcomb.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    }
+  },
+  "zao-onsen-jp": {
+    "capability": "playable",
+    "region": {
+      "id": "tohoku",
+      "name": "Tohoku",
+      "subLabel": "Japan",
+      "timeZone": "Asia/Tokyo"
+    },
+    "catalog": {
+      "place": "Yamagata, Japan",
+      "country": "Japan",
+      "passes": [
+        "Ikon"
+      ],
+      "id": "zao-onsen-jp",
+      "name": "Zao Onsen Ski Resort",
+      "lat": 38.15758,
+      "lon": 140.38393,
+      "region": "tohoku"
+    },
+    "profile": {
+      "id": "zao-onsen-jp",
+      "name": "Zao Onsen Ski Resort",
+      "shortName": "ZAO ONSEN",
+      "region": "Yamagata, Japan",
+      "regionId": "tohoku",
+      "latitudeDeg": 38.15758,
+      "longitudeDeg": 140.38393,
+      "utcOffsetHours": 9,
+      "forecastPoints": {
+        "base": {
+          "lat": 38.15758,
+          "lon": 140.38393
+        },
+        "summit": {
+          "lat": 38.15473,
+          "lon": 140.43121
+        }
+      },
+      "baseElevationM": 780,
+      "midElevationM": 1200,
+      "summitElevationM": 1661,
+      "officialTrailMapUrl": "https://zaomountainresort.com/gerende/",
+      "downhillCompassBearingDeg": 270,
+      "westTrailName": "Uwanodai",
+      "eastTrailName": "Sunrise",
+      "steepPitchName": "Zao Kokutai",
+      "summitZoneName": "Jizo Summit Station",
+      "baseZoneName": "Zao Onsen",
+      "modeledPodLabel": "Uwanodai · Sunrise Pair",
+      "characterTag": "Juhyo Snow Monsters",
+      "lapseRateCPerKm": 6.4,
+      "ridgeExposure": 1,
+      "hasDistantLakeVista": false
+    },
+    "station": {
+      "provider": "JMA",
+      "id": "35426",
+      "name": "Yamagata",
+      "elevationM": 153,
+      "temperature": true
+    },
+    "pickerOrder": 11
+  }
+}

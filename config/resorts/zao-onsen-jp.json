@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "zao-onsen-jp",
+  "name": "Zao Onsen Ski Resort",
+  "shortName": "ZAO ONSEN",
+  "location": "Yamagata, Japan",
+  "region": {
+    "id": "tohoku",
+    "name": "Tohoku",
+    "subLabel": "Japan",
+    "timeZone": "Asia/Tokyo"
+  },
+  "catalog": {
+    "place": "Yamagata, Japan",
+    "country": "Japan",
+    "passes": [
+      "Ikon"
+    ]
+  },
+  "officialTrailMapUrl": "https://zaomountainresort.com/gerende/",
+  "base": {
+    "lat": 38.15758,
+    "lon": 140.38393,
+    "elevationM": 780
+  },
+  "summit": {
+    "lat": 38.15473,
+    "lon": 140.43121,
+    "elevationM": 1661
+  },
+  "map": {
+    "areaIds": [
+      "way/488305112"
+    ],
+    "coverageFile": "scripts/japan-network-coverage.json",
+    "defaultArea": "Uwanodai"
+  },
+  "station": {
+    "provider": "JMA",
+    "id": "35426",
+    "name": "Yamagata",
+    "elevationM": 153,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Juhyo Snow Monsters",
+    "lapseRateCPerKm": 6.4,
+    "ridgeExposure": 1,
+    "downhillCompassBearingDeg": 270,
+    "westTrailName": "Uwanodai",
+    "eastTrailName": "Sunrise",
+    "steepPitchName": "Zao Kokutai",
+    "summitZoneName": "Jizo Summit Station",
+    "baseZoneName": "Zao Onsen",
+    "hasDistantLakeVista": false,
+    "modeledPodLabel": "Uwanodai · Sunrise Pair",
+    "midElevationM": 1200
+  },
+  "pickerOrder": 11
+}

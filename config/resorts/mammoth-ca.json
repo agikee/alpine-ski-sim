@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "id": "mammoth-ca",
+  "name": "Mammoth Mountain",
+  "shortName": "MAMMOTH MTN",
+  "location": "Eastern Sierra, CA",
+  "region": {
+    "id": "eastern_sierra",
+    "name": "Eastern Sierra",
+    "subLabel": "CA",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Mammoth Lakes, CA",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 37.650875,
+      "lon": -119.0326
+    },
+    "region": null
+  },
+  "officialTrailMapUrl": "https://www.mammothmountain.com/on-the-mountain/winter-trail-map",
+  "base": {
+    "lat": 37.63,
+    "lon": -119.032,
+    "elevationM": 2424
+  },
+  "summit": {
+    "lat": 37.63,
+    "lon": -119.032,
+    "elevationM": 3369
+  },
+  "map": {
+    "areaIds": [
+      "way/682231907"
+    ],
+    "existingSector": true
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "846:CA:SNTL",
+    "name": "Virginia Lakes Ridge SNOTEL",
+    "elevationM": 2865,
+    "depth": true,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "High Alpine · 3,369 m Summit",
+    "lapseRateCPerKm": 6.8,
+    "ridgeExposure": 1.26,
+    "midElevationM": 2890,
+    "downhillCompassBearingDeg": 18,
+    "westTrailName": "Broadway Bowl (W)",
+    "eastTrailName": "Cornice Ridge (E)",
+    "steepPitchName": "Dave's Pitch",
+    "summitZoneName": "McCoy Top",
+    "baseZoneName": "Main Lodge",
+    "hasDistantLakeVista": false,
+    "vistaType": "high_sierra",
+    "modeledPodLabel": "Stump Alley Express · Chair 2",
+    "scenarios": {
+      "bluebird_corn": {
+        "defaults": {
+          "basePeakTempC": 3.8,
+          "cloudCover": 0.08,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 24
+        },
+        "morningTempDropC": 8.6
+      },
+      "cold_powder": {
+        "label": "High-Sierra Dry Powder",
+        "defaults": {
+          "basePeakTempC": -4.2,
+          "cloudCover": 0.3,
+          "snowfallCmHr": 2.5,
+          "summitWindKmh": 38
+        },
+        "overnightFreshCm": 32
+      },
+      "sierra_cement": {
+        "label": "Sierra Crest Storm",
+        "defaults": {
+          "basePeakTempC": 1.4,
+          "cloudCover": 0.9,
+          "snowfallCmHr": 3.6,
+          "summitWindKmh": 52
+        },
+        "overnightFreshCm": 26
+      },
+      "freeze_thaw_ice": {
+        "defaults": {
+          "basePeakTempC": -2.8,
+          "cloudCover": 0.18,
+          "snowfallCmHr": 0,
+          "summitWindKmh": 36
+        },
+        "initialCrust": 0.56
+      },
+      "flat_light_wind": {
+        "defaults": {
+          "basePeakTempC": -2.5,
+          "cloudCover": 0.95,
+          "snowfallCmHr": 1,
+          "summitWindKmh": 88
+        }
+      }
+    }
+  },
+  "pickerOrder": 4,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=60",
+    "liftAliases": {
+      "Stump Alley Express": "Stump Alley Express 2"
+    }
+  }
+}

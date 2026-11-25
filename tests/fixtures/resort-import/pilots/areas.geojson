@@ -1,0 +1,4 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"id":"7599cb6e98e206b310f1be3d95fe1e27fa08f307","sources":[{"id":"relation/15317924","type":"openstreetmap"},{"id":50,"type":"skimap.org"}]},"geometry":null},
+{"type":"Feature","properties":{"id":"7cfdd8ccb96dd792c0ee2357d28a9fd44c7d19c9","sources":[{"id":"way/488305112","type":"openstreetmap"},{"id":1402,"type":"skimap.org"}]},"geometry":null}
+]}

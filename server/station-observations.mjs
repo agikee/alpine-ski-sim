@@ -1,0 +1,164 @@
+import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { resortClock } from '../src/sim/trailReports.ts';
+import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
+import { queryFeedback, writeFeedbackBatches } from './feedback-store.mjs';
+
+export function validationStation(resort) {
+  if (resort.snotelTriplet) return { provider: 'SNOTEL', id: resort.snotelTriplet, name: resort.snotelName,
+    elevationM: resort.snotelElevationM, depth: true, temperature: true };
+  return imported[resort.id]?.station;
+}
+
+// The station clock for these western US NRCS sites and CDEC exports is fixed PST, including summer.
+function pacificStandardHour(stamp) {
+  const parts = /^(\d{4}-\d\d-\d\d)[ T](\d{1,2}):00$/.exec(stamp);
+  return parts ? Date.parse(parts[1] + 'T' + parts[2].padStart(2, '0') + ':00:00-08:00') : NaN;
+}
+
+export function nrcsStationObservations(response, station) {
+  const elements = response.find((record) => record.stationTriplet === station.id)?.data ?? [];
+  const byTime = new Map();
+  for (const { stationElement, values } of elements) {
+    if (stationElement.ordinal !== 1 || stationElement.durationName !== 'HOURLY') continue;
+    const { elementCode, storedUnitCode } = stationElement;
+    const isDepth = elementCode === 'SNWD';
+    if (!(isDepth && storedUnitCode === 'in') && !(elementCode === 'TOBS' && storedUnitCode === 'degF')) {
+      throw new Error(`Unexpected NRCS element or units for ${elementCode}`);
+    }
+    for (const row of values) {
+      if (!Number.isFinite(row.value) || (isDepth ? row.value < 0 : row.value < -100 || row.value > 130) ||
+        ['M', 'S'].includes(row.qcFlag)) continue;
+      const stationClockMs = Date.parse(row.date.replace(' ', 'T') + ':00Z');
+      if (!Number.isFinite(stationClockMs)) throw new Error(`Invalid station timestamp ${row.date}`);
+      const utc = new Date(stationClockMs - station.utcOffsetHours * 3_600_000).toISOString();
+      const valuesAtTime = byTime.get(utc) ?? {};
+      if (isDepth) {
+        valuesAtTime.depthCm = row.value * 2.54;
+        valuesAtTime.depthFlag = row.qcFlag;
+      } else {
+        valuesAtTime.tempC = (row.value - 32) * 5 / 9;
+        valuesAtTime.tempFlag = row.qcFlag;
+      }
+      byTime.set(utc, valuesAtTime);
+    }
+  }
+  return byTime;
+}
+
+export function parseStationData(station, raw) {
+  const samples = [];
+  function add(at, metric, value) {
+    if (Number.isFinite(at) && at % 3600000 === 0 && Number.isFinite(value) &&
+        (metric === 'depthCm' ? station.depth && value >= 0 && value < 1500 : station.temperature && value >= -75 && value <= 55)) {
+      samples.push({ at, metric, value });
+    }
+  }
+  if (station.provider === 'SNOTEL') {
+    const readings = nrcsStationObservations(raw, { id: station.id, utcOffsetHours: -8 });
+    for (const [utc, row] of readings) {
+      const at = Date.parse(utc);
+      add(at, 'depthCm', row.depthCm);
+      add(at, 'tempC', row.tempC);
+    }
+  } else if (station.provider === 'CDEC') {
+    for (const row of raw) {
+      if (row.stationId !== station.id || row.durCode !== 'H' || !Number.isFinite(row.value) || row.dataFlag?.trim()) continue;
+      const at = pacificStandardHour(row.obsDate);
+      if (row.SENSOR_NUM === 18 && row.units === 'INCHES') add(at, 'depthCm', row.value * 2.54);
+      if (row.SENSOR_NUM === 4 && row.units === 'DEG F') add(at, 'tempC', (row.value - 32) * 5 / 9);
+    }
+  } else if (station.provider === 'BC Snow Survey') {
+    // SnowAll files have station-specific columns (Mount Strachan supplies only depth).
+    const [header, ...lines] = raw.trim().split(/\r?\n/);
+    const keys = header.split(',');
+    for (const line of lines) {
+      const fields = line.split(',');
+      const field = key => fields[keys.indexOf(key)];
+      if (field('Location ID') !== station.id || Number(field('Elevation')) !== station.elevationM) continue;
+      for (const [key, metric, unit] of [['SD', 'depthCm', 'cm'], ['TA', 'tempC', 'degC']]) {
+        if (field('Unit_' + key) !== unit || !field(key)?.trim() ||
+            !['Good', 'Undefined', 'Unspecified'].includes(field('Grade_' + key))) continue;
+        add(Date.parse(field('DateTime')), metric, Number(field(key)));
+      }
+    }
+  } else if (station.provider === 'JMA') {
+    for (const [time, row] of Object.entries(raw)) {
+      if (!/^\d{10}0000$/.test(time) || row.temp?.[1] !== 0 || String(row.prefNumber) + String(row.observationNumber).padStart(3, '0') !== station.id) continue;
+      const at = Date.parse(time.slice(0, 4) + '-' + time.slice(4, 6) + '-' + time.slice(6, 8) + 'T' + time.slice(8, 10) + ':00:00+09:00');
+      add(at, 'tempC', row.temp[0]);
+    }
+  }
+  return samples;
+}
+
+async function stationUrls(db, resort, station, now) {
+  const day = delta => new Date(+now + delta * 86400000).toISOString().slice(0, 10);
+  if (station.provider === 'SNOTEL') {
+    const query = new URLSearchParams({ stationTriplets: station.id, elements: 'SNWD,TOBS', duration: 'HOURLY',
+      beginDate: day(-2), endDate: day(1), periodRef: 'END', returnFlags: 'true', returnSuspectData: 'false' });
+    return ['https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query];
+  }
+  if (station.provider === 'CDEC') {
+    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: 'H', Start: day(-2), End: day(1) });
+    return ['https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query];
+  }
+  if (station.provider === 'BC Snow Survey') return ['https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv'];
+  const blocks = new Set();
+  // JMA publishes 3-hour files in Japan Standard Time. Retry gaps in the last two ski days.
+  const saved = await queryFeedback(db, `SELECT observedAt AS "observedAt" FROM station_observations
+    WHERE resort=? AND station=? AND metric='tempC' AND date>=?`, resort.id, station.id, day(-2));
+  const known = new Set(saved.map(row => Date.parse(row.observedAt)));
+  for (let ago = 0; ago < 48; ago++) {
+    const hourUtc = (Math.floor(+now / 3600000) - ago) * 3600000;
+    if (ago >= 3 && known.has(hourUtc)) continue;
+    const jst = new Date(+now + (9 - ago) * 3600000);
+    const h = jst.getUTCHours();
+    if (h < 8 || h > 16) continue;
+    const block = String(h - h % 3).padStart(2, '0');
+    blocks.add(jst.toISOString().slice(0, 10).replaceAll('-', '') + '_' + block);
+  }
+  return [...blocks].map(block => 'https://www.jma.go.jp/bosai/amedas/data/point/' + station.id + '/' + block + '.json');
+}
+
+export async function storeStationSamples(db, resort, station, samples, now) {
+  const rows = [];
+  const keys = new Set();
+  for (const sample of samples) {
+    if (sample.at > +now) continue;
+    const instant = new Date(sample.at);
+    const { date, hour } = resortClock(resort.regionId, instant);
+    if (hour < 8 || hour > 16) continue;
+    keys.add(`${date}|${hour}|${sample.metric}`);
+    rows.push([resort.id, station.id, date, hour, sample.metric, instant.toISOString(), sample.value]);
+  }
+  if (!rows.length) return 0;
+  // Postgres cannot update a key twice in one statement. Replay repeated readings in source order.
+  const [changed] = await writeFeedbackBatches(db, [{ table: 'station_observations', rows, singleRow: keys.size !== rows.length,
+    conflict: `ON CONFLICT (resort, station, date, hour, metric) DO UPDATE SET value=excluded.value
+      WHERE station_observations.value != excluded.value AND station_observations.observedAt=excluded.observedAt`,
+  }]);
+  return changed;
+}
+
+export async function collectStationObservations(db, now = new Date(), request = fetch) {
+  const results = await Promise.allSettled(RESORT_LIST.map(async resort => {
+    const station = validationStation(resort);
+    if (!station) return 0;
+    let saved = 0;
+    const failures = [];
+    for (const url of await stationUrls(db, resort, station, now)) {
+      try {
+        const response = await request(url, { signal: AbortSignal.timeout(12000) });
+        if (response.status === 404 && station.provider === 'JMA') continue;
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
+        saved += await storeStationSamples(db, resort, station, parseStationData(station, raw), now);
+      } catch (error) { failures.push(error.message); }
+    }
+    if (failures.length) throw new Error(resort.id + ': ' + [...new Set(failures)].join(', '));
+    return saved;
+  }));
+  const errors = results.filter(r => r.status === 'rejected');
+  if (errors.length) throw new Error('Station observations: ' + errors.map(r => r.reason.message).join('; '));
+  return results.reduce((sum, r) => sum + r.value, 0);
+}

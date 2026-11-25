@@ -1,0 +1,291 @@
+{
+  "id": "northstar-tahoe",
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "capability": "playable",
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/7095958"
+    ],
+    "sha256": {
+      "areas": "a48509cf2dc6628a87401eea9b202ff6acd489dc1da3053e403e11bb1a2f9fa2",
+      "runs": "36a7e05097328e561441afb1cb7b09d3e00f1c40521d651e3893efa839f43406",
+      "lifts": "65b4a234b78e666eaf93f714bf396c767c6a02f593cc37e67bb7b6bd8f8fa48b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 150,
+    "ratedRunLines": 99,
+    "liftLines": 20
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-23",
+    "stepM": 32,
+    "sha256": "1bede3d305e0b5d768840c353e30f1fee802d12d85a9d588631c164cd060d7dc",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "northstar-comstock",
+    "source": "authored-sector",
+    "sha256": "5bbc6407f1884b63724743f0be5e90f07e740dd88f2e815ed16b225bb1bb806d"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.216Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:18.965Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-23",
+    "listings": 126,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Hemlock Carpet",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Jeffrey Pines Carpet",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Juniper Carpet",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Lookout Link Platter",
+        "zones": [
+          "Lookout Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Rendezvous Triple",
+        "zones": [
+          "Mt. Pluto"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Sugar Pine Carpet",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "The Big Easy Quad",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "The Spruces Carpet",
+        "zones": [
+          "Village at Northstar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Axe Handle",
+        "zones": [
+          "Mt. Pluto"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Crawl",
+        "zones": [
+          "Mt. Pluto"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bearly",
+        "zones": [
+          "Village at Northstar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bobcat Bowl",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Carpet Bowl",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Coyote Crossing",
+        "zones": [
+          "Mt. Pluto"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Coyote Fork",
+        "zones": [
+          "Village at Northstar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eagle Chute",
+        "zones": [
+          "Mt. Pluto"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Street",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lil Stash",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lookout Glade",
+        "zones": [
+          "Lookout Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Chute",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lynx Luge",
+        "zones": [
+          "Village at Northstar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Monument Glade",
+        "zones": [
+          "The Backside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shortcut",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Camp Glade",
+        "zones": [
+          "Lookout Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Straits",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Lookout Bypass",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Main St.",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wagon Wheel KAZ",
+        "zones": [
+          "Northwest Territory"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Why Not",
+        "zones": [
+          "The Backside"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "809:CA:SNTL",
+    "name": "Tahoe City Cross SNOTEL",
+    "elevationM": 2060,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.northstarcalifornia.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "issues": []
+}

@@ -1,0 +1,532 @@
+{
+  "id": "heavenly-tahoe",
+  "asOf": "2026-11-24T11:15:19.219Z",
+  "capability": "playable",
+  "catalog": {
+    "reviewedAt": "2026-11-23",
+    "sources": [
+      "https://www.ikonpass.com/en/destinations",
+      "https://www.epicpass.com/regions.aspx",
+      "https://openskistats.org/ski-areas/",
+      "https://www.geonames.org/"
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/12152028"
+    ],
+    "sha256": {
+      "areas": "a48509cf2dc6628a87401eea9b202ff6acd489dc1da3053e403e11bb1a2f9fa2",
+      "runs": "36a7e05097328e561441afb1cb7b09d3e00f1c40521d651e3893efa839f43406",
+      "lifts": "65b4a234b78e666eaf93f714bf396c767c6a02f593cc37e67bb7b6bd8f8fa48b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 170,
+    "ratedRunLines": 136,
+    "liftLines": 27
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-23",
+    "stepM": 32,
+    "sha256": "adf96c778393b58072b0653d414ffccc3b353d2547a85deda0e84081280e54ce",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "heavenly-canyon",
+    "source": "authored-sector",
+    "sha256": "e0c9910b1d11f528a3effb12bb2b25160ff1e65e7b6e9c5c05a65257fd5cda3b"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:19.216Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-24T11:15:18.828Z",
+      "sourceTime": "2026-11-24T11:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-23",
+    "listings": 140,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Bear Cave",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Boulder Carpet",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Canyon",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Comet",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Dipper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Enchanted Forest",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Gondola",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Gunbarrel",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Mott",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "North Bowl",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Olympic",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Powderbowl",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Red Fir",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Sky",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Stagecoach",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tamarack",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "The Meadow Carpet",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "The Tram",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tube Lift",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Big Easy",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Bear Hollow",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boulder Carpet Run",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "California Trail Lower",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "California Trail Upper",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Canyonland Left",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Canyonland Right",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cloud Nine",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Comstock Lower",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Comstock Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dipper Return Lower",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dipper Return Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Groove Terrain Park",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Groove Trail",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gunbarrel Lower",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gunbarrel Upper",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Killebrew Canyon",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lakeview Terrain Park",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Liz's Lower",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Liz's Upper",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mineshaft Lower",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mineshaft Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mombo Lower",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mott Canyon",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Bowl Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Olympic Down Hill Lower",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Olympic Down Hill Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pinnacle Glades",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pioneer Trail",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Red Fir",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Run Lower",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Run Upper",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Way",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ski Way Glades",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sky Chute",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sky Chute 2",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sky Express Line",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stagecoach Lower",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stagecoach Upper",
+        "zones": [
+          "Nevada"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Meadow",
+        "zones": [
+          "California"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tubing Run",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Von Schmidt Lower",
+        "zones": [
+          "Top of Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Von Schmidt Upper",
+        "zones": [
+          "Top of Gondola"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "518:CA:SNTL",
+    "name": "Heavenly Valley SNOTEL",
+    "elevationM": 2603,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Canyon Express": "Canyon"
+    },
+    "area": "California",
+    "trailAliases": {
+      "Ridge Run": [
+        "Ridge Run Lower",
+        "Ridge Run Upper"
+      ]
+    }
+  },
+  "issues": []
+}

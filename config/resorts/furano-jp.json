@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "furano-jp",
+  "name": "Furano Ski Resort",
+  "shortName": "FURANO",
+  "location": "Hokkaido, Japan",
+  "region": {
+    "id": "hokkaido",
+    "name": "Hokkaido",
+    "subLabel": "Japan",
+    "timeZone": "Asia/Tokyo"
+  },
+  "catalog": {
+    "place": "Hokkaido, Japan",
+    "country": "Japan",
+    "passes": [
+      "Ikon"
+    ],
+    "region": "hokkaido",
+    "point": {
+      "lat": 43.325,
+      "lon": 142.3532
+    }
+  },
+  "officialTrailMapUrl": "https://www.princehotels.com/en/ski/furano/index.html#mountainmap",
+  "base": {
+    "lat": 43.325,
+    "lon": 142.3532,
+    "elevationM": 235
+  },
+  "summit": {
+    "lat": 43.325,
+    "lon": 142.3532,
+    "elevationM": 1074
+  },
+  "map": {
+    "areaIds": [
+      "way/598421263"
+    ],
+    "coverageFile": "scripts/japan-network-coverage.json",
+    "defaultArea": "Furano Zone"
+  },
+  "station": {
+    "provider": "JMA",
+    "id": "12626",
+    "name": "Furano",
+    "elevationM": 174,
+    "temperature": true
+  },
+  "simulation": {
+    "characterTag": "Furano & Kitanomine",
+    "lapseRateCPerKm": 6.4,
+    "ridgeExposure": 1,
+    "midElevationM": 650,
+    "downhillCompassBearingDeg": 96,
+    "westTrailName": "Sailer",
+    "eastTrailName": "Shirakaba",
+    "steepPitchName": "Technical",
+    "summitZoneName": "Furano Ropeway Summit",
+    "baseZoneName": "Furano Base",
+    "hasDistantLakeVista": false,
+    "modeledPodLabel": "Furano Zone · Downhill Romance No. 2"
+  },
+  "pickerOrder": 10
+}

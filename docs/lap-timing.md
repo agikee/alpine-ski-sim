@@ -1,0 +1,68 @@
+# Heavenly lap timing
+
+Canyon Express now takes 4 minutes 35 seconds from boarding to unloading at nominal speed. The day planner rounds this to about 4½ minutes and identifies the queue and descent as additional time. Wind and the Lab haul-speed control still change the actual ride. This calibration applies to Heavenly’s Canyon Express wherever that lift appears in the simulator.
+
+## What the GPS comparison found
+
+The pilot uses five public activity recordings from one skier over six days in 2025. Seven February ascents set the nominal speed. The March 1 ascent was reserved for a later-date check. The engine took 223 seconds across the same middle 80% of the cable that the skier covered in 214 seconds, a difference of 9 seconds. This is a single-skier check from one winter. [February 24 recording](https://ridewithgps.com/trips/256041893), [February 25 recording](https://ridewithgps.com/trips/256231181), [February 26 recording](https://ridewithgps.com/trips/256413773), [February 27 recording](https://ridewithgps.com/trips/256689872), [March 1 recording](https://ridewithgps.com/trips/257337676)
+
+| Matched interval | GPS median (crossings) | Previous simulation | Updated simulation |
+| --- | ---: | ---: | ---: |
+| Canyon Express, middle 925 m of the ascent, March check | 3:34 (1) | 3:43 (199) | 3:43 (209) |
+| High Five, 421 m below its upper access, 20–50% of the mapped line | 1:08 (5) | 0:39 (72) | 0:38 (72) |
+| Lower Ridge Run, 177 m on its final mapped segment, 10–90% | 0:43 (5) | 0 crossings | 0:41 (33) |
+| Double Down, 257 m between the 10% and 90% gates | 0 GPS crossings | 0:15 (2) | 0:15 (2) |
+| Return to the same uphill gate after a full lap | 10:52 (3) | 7:28 (139) | 7:22 (144) |
+
+The original Ridge Bowl route ended at its junction with Lower Ridge Run. The engine steered towards the corral as soon as riders passed an elevation-independent north–south cutoff, and proximity to the chair could place riders in the queue partway through the final traverse. The updated route follows the mapped continuation from Ridge Bowl. AI riders start braking before the join towards a target speed of 4.5 m/s and finish the traverse before looking for the queue. The 13 crossings in a routing-only run had a median of 17 seconds. The complete change recovered 33 crossings and brought the median to 41 seconds, two seconds below the five observed crossings. The target speed was chosen using the same skier’s GPS, so its accuracy for other riders remains untested. [OpenStreetMap Ridge Run](https://www.openstreetmap.org/way/313466690)
+
+Independent Lower Ridge Run footage shows a marked slow zone around 3:13 and the Canyon Express queue ropes around 3:35. Those visible landmarks differ from the GPS gates. Heavenly’s published guidance also calls for reducing speed before reaching lift bases and at merges. [Firsthand Lower Ridge Run footage](https://www.youtube.com/watch?v=xP2W9ecydBk&t=193s) · [Heavenly slow zones](https://www.skiheavenly.com/the-mountain/about-the-mountain/safety/safety-on-the-mountain.aspx)
+
+The audit now reports time spent progressing less than 1 m/s along a mapped section. High Five had a median of one second of slow progress in the recorded crossings and zero in the simulation. Most of the 30-second High Five discrepancy occurred while progressing down the trail. Double Down has firsthand footage from the 2020 opening weekend, but the recording lacks a GPS trace or visible markers at both audit gates. It remains a qualitative check. [Firsthand High Five and Double Down footage](https://www.youtube.com/watch?v=m1PB1mY77xY)
+
+The three GPS laps took 10:48, 10:52 and 12:57 on February 24. These lap times include the chair, descent, breaks and next queue. The updated gap of 3:30 combines different routes and crowd levels. A firsthand 2020 opening-weekend report estimated 10–15 minutes for the Canyon Express queue under reduced-capacity operating conditions. Comparable recent queue entry and boarding timestamps remain unavailable. [February 24 recording](https://ridewithgps.com/trips/256041893) · [Opening-weekend queue report](https://www.peakrankings.com/content/observations-from-heavenlys-opening-weekend)
+
+## How to reproduce it
+
+Run the 30-minute simulation with the saved observations using Node 24 and the following command.
+
+```sh
+pnpm validate:laps
+```
+
+The audit steps 64 default riders at 30 Hz. It reads the simulated clock and rider state for queue entry, boarding and unloading, and samples spatial gates once per simulated second. Seeded riders already in a queue or on a chair contribute only intervals for which both endpoints are observed. The JSON reports sample counts, medians, ranges and signed differences in seconds.
+
+The updated run measured a 3-second median simulated queue wait, a 4:35 passenger ride and a 2:48 descent from Canyon unloading to rejoining its queue. These independently sampled medians describe this simulated population. The audit separately reports descents with at least two minutes of less than 15 m displacement, descents longer than 15 minutes, returns to another lift, and riders still on the hill at the end of the benchmark. There were zero flagged descents, 12 returns to another lift, and 30 riders whose descent had yet to finish.
+
+To refresh the saved observations from the public activity pages, run the following command. This writes only elapsed intervals and source references. It retains no raw coordinates, account details or biometrics.
+
+```sh
+pnpm fetch:lap-observations
+```
+
+Both streams use the same directed gates in the resort network’s meter coordinates. A crossing must stay within 22 m of the cable or 35 m of the run, bracket both gates in order and have at most 15 seconds between samples. Gate times are interpolated between samples. Leaving the corridor, materially reversing course or jumping along the route discards the partial passage. For a full lap, the audit also checks for intervening lift rides and recording gaps. Elapsed time includes stops. These tolerances and gates are pilot assumptions. The model can route a rider onto a different line or a synthetic connector, which can prevent a geographic match. [OpenStreetMap Canyon Express geometry](https://www.openstreetmap.org/way/313466519)
+
+## Add independent timing observations
+
+Keep consented Heavenly Canyon Express observations in a private JSON file. Use a version 1 packet with `resort: "heavenly-tahoe"`, `lift: "Canyon Express"`, and `permission: "consented"`. Include both arrays, with an empty array for an unmeasured interval.
+
+| Array | Fields |
+| --- | --- |
+| `tracks` | `ability` (`beginner`, `intermediate`, `advanced`, `expert`, or `unspecified`), `equipment` (`ski` or `snowboard`), and ordered `points` with `lat`, `lon`, and `at`. |
+| `queues` | `enteredAt`, `boardedAt`, and `simulatedRiders` for the comparison scenario. |
+
+Use ISO 8601 timestamps with a UTC offset. Record the actual lift queue entry and boarding, and choose the comparison scenario independently of the measured wait. Run the same crowd size in the simulator. The audit returns gate-level descent comparisons, skier and snowboarder sample counts by ability, and separately the median and 90th-percentile queue waits. It outputs elapsed times and counts without raw coordinates.
+
+```sh
+pnpm validate:laps --timing-observations /private/canyon-express.json --riders 64
+```
+
+The directed-routing audit recorded six trail switches and 235 Canyon queues entered from the modeled approach, with zero invalid switches, skipped approaches or flagged descents. The simulated full lap median was 7:33 across 149 laps, compared with 10:52 across three laps by the recorded skier. High Five was 32 seconds faster than the recording median. Lower Ridge Run was one second faster. The current audit has zero new consented descent or queue observations, so it leaves speed and queue calibration unchanged.
+
+## How the chair was calibrated
+
+Heavenly’s Master Plan lists Canyon Express as a detachable quad carrying 2,600 passengers per hour. Table 2-5 gives length, vertical and capacity. It supplies no operator ride time. A separate published estimate lists approximately 4:10. [Heavenly Master Plan, table 2-5](https://www.trpa.gov/wp-content/uploads/documents/archive/MPA-07-COMPILED-DOCUMENT.pdf#page=48), [Skiresort.info Canyon Express estimate](https://www.skiresort.info/ski-resort/heavenly/ski-lifts/l826/)
+
+The median February GPS crossing took 222 seconds between the 10% and 90% points. The engine’s boarding and unloading gates span 98.67% of the straight cable ascent. Converting between these intervals and rounding to the nearest five seconds gives 275 seconds. This extrapolates near-terminal travel. The GPS comparison above measures only the common interior section. At nominal speed the engine spaces 112 four-seat chairs around the loop, dispatching one roughly every 5.5 seconds. The carrier count is derived from capacity and cycle time. The old generic loop gave about 44 seconds on this lift.
+
+The next evidence needed for full-lap planning is timestamped descents from more riders, including Double Down, and independently observed queue entry and boarding on days with different crowd levels. Repeating the Lower Ridge Run comparison with different skiers will test whether the chosen target generalizes.
