@@ -101,18 +101,20 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
       expect(tele.riderCount).toBeGreaterThanOrEqual(0);
       expect(typeof tele.surfaceLabel).toBe('string');
 
-      // Conditions engine solves on real DEM LUT cleanly under 15ms
+      // Sample distinct hour changes on the warm engine. The median limits the
+      // effect of short scheduling or garbage-collection pauses on shared runners.
       const eng = new MountainConditionsEngine(resort, sector);
       eng.solveAtHour(12.0);
       eng.solveAtHour(12.5);
-      const t0 = performance.now();
-      const s13 = eng.solveAtHour(13.0);
-      const dt1 = performance.now() - t0;
-      const t1 = performance.now();
-      eng.solveAtHour(13.5);
-      const dtMs = Math.min(dt1, performance.now() - t1);
-      expect(dtMs).toBeLessThan(15);
-      expect(Number.isFinite(s13.verdict.overallScore)).toBe(true);
+      const samples = [13, 13.5, 14, 14.5, 15].map((hour) => {
+        const startedAt = performance.now();
+        const conditions = eng.solveAtHour(hour);
+        const elapsedMs = performance.now() - startedAt;
+        expect(Number.isFinite(conditions.verdict.overallScore)).toBe(true);
+        return elapsedMs;
+      });
+      samples.sort((a, b) => a - b);
+      expect(samples[2], `${resort.id} median solve time in ms`).toBeLessThan(15);
     }
   }, runnerTimeout(15_000, 60_000));
 
