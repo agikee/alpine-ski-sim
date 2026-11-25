@@ -20,7 +20,7 @@ function classify(rows, pick, coverage = () => true) {
     missedFirmRate: firm ? missedFirm / firm : null };
 }
 
-function scores(rows) {
+export function scoreTrailHours(rows) {
   const model = row => SURFACE_CATEGORY[row.issuedSurface];
   return {
     dates: new Set(rows.map(row => row.date)).size,
@@ -30,7 +30,7 @@ function scores(rows) {
   };
 }
 
-async function softeningReport(db, rows) {
+export async function softeningReport(db, rows) {
   const grouped = new Map();
   for (const row of rows) {
     const key = JSON.stringify([row.resort, row.trail, row.date]);
@@ -81,14 +81,14 @@ export async function trailAccuracyReport(db, holdoutResort) {
   return {
     archivedTrailHours: archiveRows.reduce((sum, row) => sum + row.hours, 0),
     received, unmatched, disagreements, rejectedPairs: examples.length - accepted.length,
-    all: scores(accepted), laterDates: { fromDate, ...scores(later) },
-    unseenResort: holdoutResort ? { resort: holdoutResort, ...scores(later.filter(row => row.resort === holdoutResort)) } : undefined,
+    all: scoreTrailHours(accepted), laterDates: { fromDate, ...scoreTrailHours(later) },
+    unseenResort: holdoutResort ? { resort: holdoutResort, ...scoreTrailHours(later.filter(row => row.resort === holdoutResort)) } : undefined,
     asIssuedByVersion: Object.fromEntries([...new Set(accepted.map(row => row.version ?? 'unknown'))]
-      .map(version => [version, scores(accepted.filter(row => (row.version ?? 'unknown') === version))])),
+      .map(version => [version, scoreTrailHours(accepted.filter(row => (row.version ?? 'unknown') === version))])),
     byResort: Object.fromEntries(Object.keys(RESORT_REGISTRY).map(id => [id, {
       archivedTrailHours: archive.get(id)?.hours ?? 0, archivedDates: archive.get(id)?.dates ?? 0,
       latestArchivedDate: archive.get(id)?.latestDate ?? null, received: byResort[id]?.received ?? 0,
-      ...scores(accepted.filter(row => row.resort === id)),
+      ...scoreTrailHours(accepted.filter(row => row.resort === id)),
     }])),
     timeToSoftening: await softeningReport(db, accepted),
   };

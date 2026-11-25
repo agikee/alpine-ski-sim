@@ -28,6 +28,16 @@ The endpoint accepts one vote per invitation, trail, local date and hour. It ver
 
 The host-local `~/.alpine-ski-sim/heavenly-cloud.enabled` marker hands Heavenly capture to the cloud publisher while the local publisher continues its other work. If rolling back the beta, disable the Vercel schedule, restore the previous demo deployment, and remove the local handoff marker so the local scheduler resumes Heavenly capture. Keep the already issued forecast records and any accepted reports.
 
+### Heavenly field trial
+
+Share one of the existing private invite codes with each willing tester. Start with a few testers across multiple actual ski days. Ask for the conditions they personally observed on the named trail and hour. Reports on the same trail before and after it softens are especially useful when both hours are covered.
+
+> I’m testing trail forecasts for Heavenly. After you ski a named trail, open [Snow on the Slopes](https://snow-on-the-slopes.vercel.app/?resort=heavenly-tahoe) and choose **Day plan → Report trail conditions**. Pick the trail, the date and hour you skied in Heavenly local time, and the surface you actually found. Use your private beta code **[invite code]**. If you revisit the same trail after the surface changes, submit that later hour too.
+
+Run `pnpm validate:heavenly-trial --from 2026-11-25 --days 3` for the initial window, or choose a later start date as skiers take part. The report counts completed 15-minute checkpoints from 08:00 to 16:00 resort time, using the same forecast freshness and lift-status rules as the public day plan. It reports stale or missing forecasts and unverified lift status separately. Forecast availability is sampled at each checkpoint, so short gaps between checkpoints can be missed.
+
+The trial matches reports only against forecasts archived by the Heavenly beta before the observed hour. Record observed dates, model and baseline agreement, missed firm conditions, and softening intervals. An empty sample has no accuracy score. Review the evidence over several actual ski days before expanding the beta.
+
 ## Running the publisher
 
 Use Node 24 and run `pnpm forecasts:publish` to populate the files once. The detached development server and the production feedback service schedule publication at startup and every 15 minutes. They also run the existing feedback evaluation every 30 minutes. Set `ALPINE_SCHEDULE=0` on read-only replicas or when scheduling the publisher and feedback maintenance externally. Keep one scheduler with access to the persistent forecast volume and the feedback database. An exclusive process lock on the forecast volume skips overlapping refreshes.

@@ -22,6 +22,7 @@
     "validate:live": "node scripts/feedback.mjs validation",
     "validate:neon": "node scripts/verify-neon-feedback.mjs",
     "validate:heavenly-beta": "node scripts/verify-heavenly-beta.mjs",
+    "validate:heavenly-trial": "node scripts/heavenly-beta-trial.mjs",
     "validate:neon-cutover": "node scripts/rehearse-neon-cutover.mjs",
     "feedback:train": "node scripts/feedback.mjs train",
     "validate:laps": "node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/lap-timing/simulation.mjs",
