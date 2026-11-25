@@ -785,12 +785,14 @@ export class AlpineHud {
       </div>
       <div class="render-off-backdrop hidden" id="render-off-backdrop">
         <div class="render-off-card glass-panel">
-          <div class="render-off-pill">● 3D PAUSED (ZERO-GPU) · MORNING SKI ADVISOR</div>
-          <div class="hero-region-tabs" role="tablist" aria-label="Ski Region">${heroRegionTabsHtml}</div>
-          <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
-          <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
-          <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice...</div>
-          <div class="hero-region-list" id="hero-region-list"></div>
+          <div class="render-off-content">
+            <div class="render-off-pill">● 3D PAUSED (ZERO-GPU) · MORNING SKI ADVISOR</div>
+            <div class="hero-region-tabs" role="tablist" aria-label="Ski Region">${heroRegionTabsHtml}</div>
+            <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
+            <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
+            <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice...</div>
+            <div class="hero-region-list" id="hero-region-list"></div>
+          </div>
           <button class="hud-btn icon-btn active hud-interactive hero-resume-btn" id="btn-resume-render">Ski in 3D [R]</button>
         </div>
       </div>
