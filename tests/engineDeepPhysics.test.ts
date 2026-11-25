@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { checkLocalSolveTarget } from './solveLatency.ts';
 import { getSlopeAngleDeg } from '../src/sim/BowlTerrain.ts';
 import { ChairliftSystem } from '../src/sim/ChairliftSystem.ts';
 import {
@@ -196,7 +197,7 @@ describe('20-Iteration Engine Deep Physics Verification', () => {
     expect(b.state).toBe('skiing');
   });
 
-  it('reports smooth gust lift derating, discipline scoring, glaciology diagnostics, NaN-freedom & < 15ms solve latency', () => {
+  it('reports smooth gust lift derating, discipline scoring, glaciology diagnostics, and warm solve latency', () => {
     const eng = new MountainConditionsEngine(HEAVENLY_TAHOE_PROFILE);
     eng.setScenario('cold_powder');
     eng.solveAtHour(11.0);
@@ -210,8 +211,7 @@ describe('20-Iteration Engine Deep Physics Verification', () => {
       samples.push(performance.now() - t0);
     }
     samples.sort((a, b) => a - b);
-    const dtMs = samples[2];
-    expect(dtMs).toBeLessThan(15);
+    checkLocalSolveTarget('cold-powder repeat hour', samples[2]);
 
     // Glaciology diagnostics bounded and finite
     expect(Number.isFinite(calmSnap.meanPackDensityKgM3)).toBe(true);

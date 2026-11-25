@@ -1,4 +1,5 @@
 import { runnerTimeout } from './runnerTimeout.ts';
+import { checkLocalSolveTarget } from './solveLatency.ts';
 import { describe, expect, it } from 'vitest';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { ALL_RESORT_SECTORS, getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
@@ -119,12 +120,7 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
         return elapsedMs;
       });
       samples.sort((a, b) => a - b);
-      const medianMs = samples[2];
-      if (process.env.CI === 'true') {
-        console.info(`${resort.id} median warm solve: ${medianMs.toFixed(2)} ms`);
-      } else {
-        expect(medianMs, `${resort.id} median warm solve time in ms`).toBeLessThan(15);
-      }
+      checkLocalSolveTarget(resort.id, samples[2]);
     }
   }, runnerTimeout(15_000, 60_000));
 
