@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { runnerTimeout } from './runnerTimeout.ts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
@@ -13,7 +14,7 @@ function wrapAngle(a: number): number {
 }
 
 describe('Mid-Map Circling Fix & Physics-Accurate Skid Marks', () => {
-  it('exhibits zero circling loops across major resorts and default bowl terrain over 45s', () => {
+  it('exhibits zero circling loops across major resorts and default bowl terrain over 45s', async () => {
     const scenarios = [
       undefined,
       'heavenly-tahoe',
@@ -27,6 +28,8 @@ describe('Mid-Map Circling Fix & Physics-Accurate Skid Marks', () => {
 
     const dt = 1 / 25;
     for (const resortId of scenarios) {
+      // Let the worker process Vitest messages between independent simulations.
+      await setImmediate();
       const sim = new SkierSimulation();
       const sector = resortId ? getResortSectorTerrain(resortId) : null;
       if (resortId && sector) {

@@ -38,7 +38,7 @@ jobs:
       - if: matrix.suite == 'browser'
         run: pnpm dev:detach
       - if: matrix.suite == 'browser'
-        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD"
+        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD" --reporter=list
         env:
           BROWSER_SHARD: ${{ matrix.shard }}
       - if: always() && matrix.suite == 'browser'
