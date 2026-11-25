@@ -9,7 +9,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [unit, browser]
+        include:
+          - suite: unit
+          - suite: browser
+            shard: 1/3
+          - suite: browser
+            shard: 2/3
+          - suite: browser
+            shard: 3/3
     env:
       ALPINE_SCHEDULE: '0'
     steps:
@@ -31,6 +38,8 @@ jobs:
       - if: matrix.suite == 'browser'
         run: pnpm dev:detach
       - if: matrix.suite == 'browser'
-        run: pnpm test:browser
+        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD"
+        env:
+          BROWSER_SHARD: ${{ matrix.shard }}
       - if: always() && matrix.suite == 'browser'
         run: pnpm dev:stop
