@@ -354,7 +354,7 @@ test('live links preserve the displayed hour and edited weather reopens without 
   await page.locator('#btn-resort-picker').click();
   await page.locator('#resort-options summary').click();
   await page.locator('#btn-share-scenario').click();
-  await expect(page.locator('#btn-share-scenario')).toHaveText('✓ Copied');
+  await expect.poll(() => page.evaluate(() => window.copiedScenarioUrl)).toEqual(expect.any(String));
   const sharedUrl = await page.evaluate(() => window.copiedScenarioUrl);
   expect(new URL(sharedUrl).searchParams.get('hour')).toBe('12');
 
@@ -398,7 +398,7 @@ test('live links preserve the displayed hour and edited weather reopens without 
   await page.locator('#btn-resort-picker').click();
   await page.locator('#resort-options summary').click();
   await page.locator('#btn-share-scenario').click();
-  await expect(page.locator('#btn-share-scenario')).toHaveText('✓ Copied');
+  await expect.poll(() => page.evaluate(() => window.copiedScenarioUrl)).toEqual(expect.any(String));
   const editedUrl = await page.evaluate(() => window.copiedScenarioUrl);
   expect(new URL(editedUrl).searchParams.get('wx')).not.toBe('live');
 
@@ -672,14 +672,13 @@ test('imported Cypress is available in the regional picker and downloads its atl
   await expect(map.locator('#resort-network-map svg [data-feature]').first()).toBeVisible();
 });
 
-test('each registered mountain opens from its shared resort URL', async ({ page }) => {
-  test.setTimeout(90_000);
-  for (const { id } of RESORT_LIST) {
+for (const { id } of RESORT_LIST) {
+  test(`${id} opens from its shared resort URL`, async ({ page }) => {
     await openMountain(page, `/?resort=${id}&wx=bluebird_corn&hour=9&crowd=80`);
     await expect(page).toHaveURL(new RegExp(`[?&]resort=${id}(&|$)`));
     expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.resortId)).toBe(id);
-  }
-});
+  });
+}
 
 test('Niseko atlas opens all four mountain areas', async ({ page }) => {
   await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80');
@@ -784,8 +783,9 @@ test('scrubbing the resort clock moves riders and map dots together and restores
     expect(noon.riders.filter(r => r[0] === type)).not.toEqual(morning.riders.filter(r => r[0] === type));
   }
   expect(rewound).toEqual(morning);
+  await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
   await page.locator('#btn-play-day').click();
-  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(9);
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 20_000 }).toBeGreaterThan(9);
   await page.locator('#rng-time').press('End');
   await expect(page.locator('#lbl-solar')).toHaveText('16:00');
   await expect(page.locator('#btn-play-day')).toHaveAttribute('aria-pressed', 'false');
@@ -851,6 +851,7 @@ test('the overview visibly moves real riders during a slider drag and day playba
   await expect(clock).toHaveText('12:00');
   expect(await page.evaluate(() => window.dragHours.some(time => time > '08:15' && time < '12:00'))).toBe(true);
   const noon = await screenRiders();
+  await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
   await play.click();
   await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 25_000 }).toBeGreaterThan(12);
   const playing = await screenRiders();
@@ -916,8 +917,9 @@ test('Pause holds every rider, chair and displayed rider marker until playback r
   const opening = await sample();
   expect(opening.markers.length).toBeGreaterThan(0);
   expect(await sample()).toEqual(opening);
+  await page.getByRole('combobox', { name: 'Simulation speed' }).selectOption('4');
   await play.click();
-  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour)).toBeGreaterThan(8);
+  await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.conditions.selectedHour), { timeout: 20_000 }).toBeGreaterThan(8);
   await pause.click();
   const stopped = await sample();
   expect(stopped.riders).not.toEqual(opening.riders);

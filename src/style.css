@@ -2949,6 +2949,8 @@ input[type='range'].alpine-slider::-moz-range-thumb {
 }
 
 .render-off-card {
+  position: relative;
+  z-index: 19;
   width: 456px;
   max-width: calc(100vw - 610px);
   min-width: 340px;
