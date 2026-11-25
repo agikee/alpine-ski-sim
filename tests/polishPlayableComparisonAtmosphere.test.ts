@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AlpineAudio } from '../src/audio/AlpineAudio.ts';
@@ -64,7 +65,7 @@ describe('Milestones 1–4: Glide Realism, Upgraded Playable Mode, Comparison Di
     const carverCm = morningTel.personaMogulReliefCm?.frontside_carver ?? morningTel.peakMogulReliefCm;
     expect(carverCm).toBeLessThanOrEqual(morningTel.peakMogulReliefCm);
     expect(exp.factors.find((f) => f.id === 'smoothness')!.score).toBeGreaterThanOrEqual(7.0);
-  }, 15_000);
+  }, runnerTimeout(15_000, 60_000));
 
   it('2a. Supports named-run drop-in, ollies, and a run summary with an explicit retry', () => {
     const sim = new SkierSimulation();

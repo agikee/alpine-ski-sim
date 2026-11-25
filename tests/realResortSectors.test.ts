@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import { describe, expect, it } from 'vitest';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { ALL_RESORT_SECTORS, getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
@@ -113,7 +114,7 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
       expect(dtMs).toBeLessThan(15);
       expect(Number.isFinite(s13.verdict.overallScore)).toBe(true);
     }
-  }, 15_000);
+  }, runnerTimeout(15_000, 60_000));
 
   it('grooms all slopes instantaneously without live snowcat and keeps them smooth until Natural Wear is restored', () => {
     const sim = new SkierSimulation();

@@ -3,6 +3,7 @@ import { feedbackMiddleware } from './server/feedback-api.mjs';
 import { openConfiguredFeedbackStore } from './server/feedback-store.mjs';
 import { scheduleFeedbackMaintenance } from './server/forecast-schedule.mjs';
 import { defineConfig } from 'vitest/config';
+import { runnerTimeout } from './tests/runnerTimeout.ts';
 import type { PreviewServer, ViteDevServer } from 'vite';
 
 function attachFeedback(server: PreviewServer | ViteDevServer) {
@@ -31,6 +32,7 @@ export default defineConfig({
   },
   test: {
     maxWorkers: 2,
+    testTimeout: runnerTimeout(5_000, 30_000),
     setupFiles: ['./tests/setupSectors.ts'],
   },
   build: {

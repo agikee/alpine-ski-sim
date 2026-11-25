@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { InstancedMountainRenderer } from '../src/render/InstancedMountainRenderer.ts';
@@ -63,7 +64,7 @@ describe('Mid-Map Circling Fix & Physics-Accurate Skid Marks', () => {
       }
       expect(circlers, `${resortId ?? 'bowl-default'} had ${circlers} circling riders`).toBe(0);
     }
-  }, 45_000);
+  }, runnerTimeout(45_000, 120_000));
 
   it('keeps snake_kids skiing downhill even when snake_leader enters queued/riding_lift', () => {
     const sim = new SkierSimulation();

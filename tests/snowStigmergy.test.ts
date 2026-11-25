@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import { describe, expect, it } from 'vitest';
 import { getSlopeAngleDeg } from '../src/sim/BowlTerrain.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
@@ -185,5 +186,5 @@ describe('1024x1024 Persistent Snow-Carving Stigmergy Engine', () => {
     sim.setTimeOfDay(15.25, false, true);
     sim.snowField.recomputeStats();
     expect(sim.getTelemetry().peakMogulReliefCm).toBeGreaterThanOrEqual(livePeakBefore);
-  }, 15_000);
+  }, runnerTimeout(15_000, 60_000));
 });

@@ -5,6 +5,13 @@ on: [push, pull_request]
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [unit, browser]
+    env:
+      ALPINE_SCHEDULE: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -15,10 +22,15 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - run: pnpm test
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm dev:detach
-      - run: pnpm test:browser
-      - if: always()
+      - if: matrix.suite == 'unit'
+        run: pnpm build
+      - if: matrix.suite == 'unit'
+        run: pnpm test
+      - if: matrix.suite == 'browser'
+        run: pnpm exec playwright install --with-deps chromium
+      - if: matrix.suite == 'browser'
+        run: pnpm dev:detach
+      - if: matrix.suite == 'browser'
+        run: pnpm test:browser
+      - if: always() && matrix.suite == 'browser'
         run: pnpm dev:stop

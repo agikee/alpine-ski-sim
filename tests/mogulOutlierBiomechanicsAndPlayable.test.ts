@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { InstancedMountainRenderer } from '../src/render/InstancedMountainRenderer.ts';
@@ -61,7 +62,7 @@ describe('P90/Persona Mogul Scoring, Hip Angulation Biomechanics & Playable Ride
     const pausedEnergy = makeTrackEnergy(true);
     const activeEnergy = makeTrackEnergy(false);
     expect(pausedEnergy).toBeLessThan(activeEnergy * 0.85);
-  }, 15_000);
+  }, runnerTimeout(15_000, 60_000));
 
   it('shapes asymmetric GS vs beginner turns, triggers situational speed checks, and renders zero-gap hip angulation + pole plants', async () => {
     // 1. Asymmetric wave: carver builds slowly at phase=0 then hooks crisply through edge change at phase=PI

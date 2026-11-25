@@ -1,3 +1,4 @@
+import { runnerTimeout } from './runnerTimeout.ts';
 import { describe, expect, it } from 'vitest';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
@@ -121,7 +122,7 @@ describe('Turn-Radius Diversity & Natural Sweeping Cadence', () => {
     expect(shortShare).toBeLessThanOrEqual(0.18);
     expect(medianBoard).toBeGreaterThan(medianSki);
     expect(boardShortShare).toBeLessThanOrEqual(0.08);
-  }, 15_000);
+  }, runnerTimeout(15_000, 60_000));
 
   it('adapts mogulist turn cadence to terrain demand and prevents short-wavelength wiggling on big-mountain worldScale sectors', () => {
     // Part A: Steep bumpy pitch vs gentle smooth groomer mogulist comparison
