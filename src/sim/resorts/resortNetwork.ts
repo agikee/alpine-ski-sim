@@ -1,3 +1,5 @@
+import type { AtlasOperations, AtlasOperatingStatus } from '../forecastTrust.ts';
+
 // Local metres east and south of the north-west origin. Optional height is metres ASL.
 export type MapPoint = [number, number, number?];
 export interface NetworkFeature {
@@ -115,6 +117,34 @@ export function networkDirectory(network: ResortNetwork): NetworkEntry[] {
     if (zone) entry.zones.add(zone);
   }
   return entries.sort((a, b) => Number(!a.aliases.size) - Number(!b.aliases.size) || a.name.localeCompare(b.name));
+}
+
+export function matchAtlasOperations(entries: NetworkEntry[], operations: AtlasOperations | undefined) {
+  const matched = new Map<NetworkEntry, AtlasOperatingStatus>();
+  if (!operations) return matched;
+  const byName = new Map<string, NetworkEntry | undefined>();
+  for (const entry of entries) {
+    if (!entry.aliases.size) continue;
+    for (const name of new Set([entry.name, ...entry.aliases].map(mapNameKey).filter(Boolean))) {
+      const key = `${entry.kind}/${name}`;
+      byName.set(key, byName.has(key) ? undefined : entry);
+    }
+  }
+  const conflicting = new Set<NetworkEntry>();
+  for (const kind of ['run', 'lift'] as const) {
+    const statuses = kind === 'run' ? operations.trails : operations.lifts;
+    for (const [name, status] of Object.entries(statuses ?? {})) {
+      if (!['open', 'closed', 'hold', 'scheduled'].includes(status)) continue;
+      const entry = byName.get(`${kind}/${name}`);
+      if (!entry || conflicting.has(entry)) continue;
+      const previous = matched.get(entry);
+      if (previous && previous !== status) {
+        conflicting.add(entry);
+        matched.delete(entry);
+      } else matched.set(entry, status);
+    }
+  }
+  return matched;
 }
 
 export class NetworkTerrain {

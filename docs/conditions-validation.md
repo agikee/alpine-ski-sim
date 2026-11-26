@@ -168,6 +168,8 @@ pnpm build
 
 ## Live checks of the shared engine
 
+Run `pnpm validate:coverage` for a read-only audit of all playable resorts. It reports the age and version of the latest local forecast, current operator status coverage against named atlas runs and lifts, eligible station metrics, and trail reports matched to forecasts issued before the ride. Use `--cloud-heavenly` with the existing Neon database to read Heavenly's issued beta forecast alongside the other resorts' local publications. An evening snapshot can show fresh forecasts after the operator polling window has closed. Older archive editions have no whole-resort operator coverage field.
+
 `pnpm validate:live` reads the local feedback database and reports each modeled resort separately. The publisher saves the first eligible same-day forecast for each future ski hour from 08:00 through 16:00 local time. It records the engine version, station elevation and publication revision when available. The maintenance job collects independent hourly station measurements every 30 minutes. `pnpm feedback:capture` can also collect observations and save available forecasts on demand.
 
 | Resorts | Observation source | Scored measurements |
@@ -185,6 +187,12 @@ Station values are point measurements. The comparison samples the engine at the 
 For each resort, engine version and measurement, the report gives issued and matched counts, independent dates, mean absolute error, signed bias (model minus observation), and the unadjusted hourly weather-input error on the same pairs. Missing observations leave the error empty. A positive bias means the engine runs warmer or predicts deeper snow. Review these results and the five-winter replay when changing snowpack or temperature logic.
 
 Trail surfaces use the separate firsthand-report comparison. The report includes agreement by resort and model version. Only those trail labels feed the shared surface-calibration trainer. Lift availability and the quality of day-plan recommendations have their own evaluation below.
+
+### Establishing a crowd baseline
+
+Run `pnpm validate:coverage --visits /path/to/private-visits.json` when aggregate attendance becomes available. Supply a `version: 1` object with an `observations` array. Each row has `resort` (playable resort ID), `date` (resort-local ski date), `uniqueVisitors` (distinct visitors that day), and `availableAt` (ISO timestamp with offset for when that count was available). Supply one aggregate per resort and date. Keep the file private and omit individual identifiers. Lift boardings count repeated trips and need a separate measure.
+
+The estimate uses the median of past observations from the same weekday, with a minimum of three samples. When there are fewer matching dates, it tries weekdays or weekends, then all earlier dates. The range shows the 20th and 80th percentiles of the sample. The replay predicts each historical day using only counts available before that local date and compares mean absolute error with an all-days median over the same replay dates. Missing history leaves the estimate and error blank. This report measures an attendance baseline. The simulator's current population and equipment split remain scenario inputs.
 
 ## Heavenly trip-planning pilot
 

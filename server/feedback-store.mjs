@@ -50,7 +50,7 @@ export function openFeedbackStore(path = process.env.ALPINE_FEEDBACK_DB || defau
   return db;
 }
 
-export async function openConfiguredFeedbackStore(env = process.env) {
+export async function openConfiguredFeedbackStore(env = process.env, { readOnly = false } = {}) {
   try {
     await access(feedbackCutoverLock);
     throw new Error('Feedback maintenance is in progress.');
@@ -73,9 +73,15 @@ export async function openConfiguredFeedbackStore(env = process.env) {
       } finally { await file.close(); }
     }
   }
-  if (!connection) return openFeedbackStore(env.ALPINE_FEEDBACK_DB || defaultFeedbackFile);
+  if (!connection) {
+    const path = env.ALPINE_FEEDBACK_DB || defaultFeedbackFile;
+    if (!readOnly) return openFeedbackStore(path);
+    const db = new DatabaseSync(path, { readOnly: true });
+    db.exec('PRAGMA busy_timeout = 5000');
+    return db;
+  }
   const { openPostgresFeedbackStore } = await import('./feedback-postgres.mjs');
-  const store = await openPostgresFeedbackStore(connection);
+  const store = await openPostgresFeedbackStore(connection, { initialize: !readOnly });
   // Only the configured local scheduler honors the handoff, so isolated database replays stay self-contained.
   store.heavenlyCaptureIsCloudManaged = !env.ALPINE_FEEDBACK_PG_URL && existsSync(heavenlyCloudMarker);
   return store;

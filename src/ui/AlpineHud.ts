@@ -8,7 +8,7 @@ import { TrailReportForm, trailReportMarkup } from './TrailReportForm.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES } from '../render/terrainLayers.ts';
 import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
 import { currentOperations, forecastSource, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
-import { REGION_TIME_ZONES } from '../sim/trailReports.ts';
+import { REGION_TIME_ZONES, resortTimeZone } from '../sim/trailReports.ts';
 import { recommendedTripHour, buildDayPlan, explainDayPlan, planTiming, TRAIL_LEVELS } from '../sim/dayPlan.ts';
 import {
   classifyMogulScale,
@@ -4399,6 +4399,10 @@ export class AlpineHud {
       }
     }
     this.trailRatings = tiers;
+    const now = new Date();
+    const live = snap?.dataSource === 'live_api';
+    this.networkMap.setOperations(snap ? currentOperations(snap.resortOperations, snap, +now) : undefined,
+      live ? resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', now) : undefined);
     this.networkMap.setRatings(tiers, snap ? formatHourLabel(snap.selectedHour) : '');
     for (const [tier, count] of Object.entries(counts)) {
       const node = this.trailMapCardEl.querySelector(`[data-count="${tier}"]`)!;

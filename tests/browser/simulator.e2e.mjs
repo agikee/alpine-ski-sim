@@ -697,6 +697,32 @@ test('imported Cypress is available in the regional picker and downloads its atl
   await expect(map.locator('#resort-network-map svg [data-feature]').first()).toBeVisible();
 });
 
+test('the whole-resort map distinguishes a reported lift hold from unverified status', async ({ page }) => {
+  const now = new Date('2026-02-14T17:10:00Z');
+  await page.clock.setFixedTime(now);
+  const resort = RESORT_LIST.find(row => row.id === 'cypress-bc');
+  const time = Array.from({ length: 24 }, (_, hour) => `2026-02-14T${String(hour).padStart(2, '0')}:00`);
+  const block = { current: { time: '2026-02-14T09:00' }, hourly: { time, temperature_2m: time.map(() => -4) } };
+  const feed = parseOpenMeteoResortPayload(resort, [block, block]);
+  await page.route('**/forecasts/cypress-bc/latest.json', route => route.fulfill({ json: {
+    ...feed, fetchedAtMs: +now, publication: { revision: 'test', trails: [], hourly: [] },
+    operations: { resortId: resort.id, date: '2026-02-14', hour: 9, observedAt: now.toISOString(),
+      trails: {}, atlas: { lifts: { ravenridgequad: 'hold' }, trails: {} } },
+  } }));
+  await openMountain(page, '/?resort=cypress-bc&wx=live&hour=9&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  const search = map.getByRole('searchbox', { name: 'Find a run or lift' });
+  await search.fill('Raven Ridge');
+  await map.getByRole('button', { name: /Raven Ridge Quad/ }).click();
+  const status = map.locator('[data-operator-status]');
+  await expect(status).toHaveText('Resort reports a hold · 09:10 local');
+  await search.fill('Sky Quad');
+  await map.getByRole('button', { name: /Sky Quad/ }).click();
+  await expect(status).toHaveText('Resort status unverified');
+});
+
 for (const { id } of RESORT_LIST) {
   test(`${id} opens from its shared resort URL`, async ({ page }) => {
     await openMountain(page, `/?resort=${id}&wx=bluebird_corn&hour=9&crowd=80`);

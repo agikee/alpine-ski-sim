@@ -20,6 +20,7 @@
     "feedback:capture": "node scripts/feedback.mjs capture",
     "validate:pilot": "node scripts/feedback.mjs pilot",
     "validate:live": "node scripts/feedback.mjs validation",
+    "validate:coverage": "node scripts/accuracy-coverage.mjs",
     "validate:neon": "node scripts/verify-neon-feedback.mjs",
     "validate:heavenly-beta": "node scripts/verify-heavenly-beta.mjs",
     "validate:heavenly-trial": "node scripts/heavenly-beta-trial.mjs",

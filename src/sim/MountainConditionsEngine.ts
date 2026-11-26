@@ -385,6 +385,7 @@ export interface MountainConditionsSnapshot {
   weatherEdited: boolean;
   weatherObservation?: WeatherObservation;
   operations?: OperationsObservation;
+  resortOperations?: OperationsObservation;
   publicationRevision?: string;
   snotelSummary: string | null;
   compassWindLabel: string;
@@ -2320,6 +2321,7 @@ export class MountainConditionsEngine {
       weatherEdited: this.weatherEdited,
       weatherObservation: this.getWeatherObservation(),
       operations: this.liveFeed?.operations?.sectorId === this.terrain.id ? this.liveFeed?.operations : undefined,
+      resortOperations: this.liveFeed?.operations,
       publicationRevision: this.dailyForecast === this.liveFeed?.publication?.hourly ? this.liveFeed.publication.revision : undefined,
       snotelSummary,
       compassWindLabel: compassSector(curWeather.windDirectionDeg),

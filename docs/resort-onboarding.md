@@ -35,6 +35,8 @@ The publisher matches names to the default modeled sector and accepts status upd
 
 The first eight manifests cover Heavenly, Kirkwood, Northstar, Whistler Blackcomb, Cypress, Mammoth, June, and Palisades Tahoe. Replaying the available provider snapshots matched current items at the first five resorts. The Mammoth, June, and Palisades snapshots had aged individual statuses, and Whistler's snapshot did not match the default modeled lift. These fields remain unknown until a fresh matching row appears.
 
+New publications also retain whole-resort status from the source, including Vail trail areas outside the default sector. The atlas matches names and aliases to its named runs and lifts and shows the resort-local observation time on a selected entry. It leaves duplicated or conflicting matches unverified and expires operator status independently of snow forecasts. Run `pnpm validate:coverage` to check the named atlas coverage after refreshing publications.
+
 ## Coverage and replay
 
 The command prints the coverage report. Playable and undeclared entries write `config/resorts/reports/<id>.json`. Declared forecast-only entries write one record per ID in `config/resorts/reports/forecast-only.json`. It records a playable sector, a weather-only listing, or unavailable coverage. Check each dataset's status, provenance and snapshot separately. It flags forecasts older than four hours, observations older than 24 hours, and operator names that have no matching geometry. Operator openings and rider reports remain attributed evidence. The snow estimate continues to come from the shared engine.

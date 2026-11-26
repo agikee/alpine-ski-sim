@@ -1,10 +1,14 @@
 import type { TrailRideCondition } from '../sim/SkierSimulation.ts';
-import { displayName, loadNetwork, loadNetworkTerrain, mapNameKey, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
+import type { AtlasOperatingStatus, OperationsObservation } from '../sim/forecastTrust.ts';
+import { displayName, loadNetwork, loadNetworkTerrain, mapNameKey, matchAtlasOperations, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
   type NetworkTerrain, type ResortNetwork } from '../sim/resorts/resortNetwork.ts';
 import { buildNetworkSector, buildNetworkTransfer, canModel } from '../sim/resorts/networkSector.ts';
 import type { BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 
 const ns = 'http://www.w3.org/2000/svg';
+const operationLabel: Record<AtlasOperatingStatus, string> = {
+  open: 'Resort reports open', closed: 'Resort reports closed', hold: 'Resort reports a hold', scheduled: 'Resort lists as scheduled',
+};
 function svgElement<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number>) {
   const el = document.createElementNS(ns, name);
   for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
@@ -33,6 +37,9 @@ export class ResortNetworkMap {
   private network?: ResortNetwork;
   private terrain?: NetworkTerrain;
   private entries: NetworkEntry[] = [];
+  private operations?: OperationsObservation;
+  private operationsZone?: string;
+  private statuses = new Map<NetworkEntry, AtlasOperatingStatus>();
   private selected?: NetworkEntry;
   private feature?: NetworkFeature;
   private paths = new Map<NetworkFeature, SVGPathElement>();
@@ -123,6 +130,8 @@ export class ResortNetworkMap {
     this.resortId = id; this.loadVersion++;
     this.rated.clear(); this.liftLabels = [];
     this.network = this.terrain = undefined;
+    this.operations = this.operationsZone = undefined;
+    this.statuses.clear();
     this.entries = []; this.paths.clear(); this.svg.replaceChildren(); this.results.replaceChildren();
     this.areas.replaceChildren(); this.areas.hidden = true;
     this.transfers.replaceChildren(); this.transfers.hidden = true;
@@ -146,6 +155,7 @@ export class ResortNetworkMap {
       const data = await loadNetwork(id);
       if (version !== this.loadVersion) return;
       this.network = data; this.entries = networkDirectory(data);
+      this.statuses = matchAtlasOperations(this.entries, this.operations?.atlas);
       this.renderPaths(); this.fit(); this.renderList();
       const named = this.entries.filter(e => e.kind === 'run' && e.features.length && e.aliases.size).length;
       this.summary.textContent = `${named} mapped run names · ${data.features.filter(f => f.kind === 'lift').length} lift lines`;
@@ -168,6 +178,26 @@ export class ResortNetworkMap {
       this.summary.textContent = this.network ? 'Elevation data unavailable. The trail map is still usable. ' : 'Could not load this resort map. ';
       this.summary.append(retry);
     } finally { if (version === this.loadVersion) this.loading = false; }
+  }
+
+  setOperations(operations: OperationsObservation | undefined, timeZone: string | undefined) {
+    if (operations?.resortId !== this.resortId) operations = undefined;
+    if (this.operations === operations && this.operationsZone === timeZone) return;
+    this.operations = operations;
+    this.operationsZone = timeZone;
+    this.statuses = matchAtlasOperations(this.entries, operations?.atlas);
+    this.renderOperationLabel();
+  }
+
+  private renderOperationLabel() {
+    const label = this.detail.querySelector<HTMLElement>('[data-operator-status]');
+    if (!label || !this.selected) return;
+    label.hidden = !this.operationsZone;
+    const status = this.statuses.get(this.selected);
+    const time = status && this.operations && this.operationsZone && new Intl.DateTimeFormat('en-GB', {
+      timeZone: this.operationsZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(new Date(this.operations.observedAt));
+    label.textContent = status && time ? `${operationLabel[status]} · ${time} local` : 'Resort status unverified';
   }
 
   private renderAreas(network: ResortNetwork) {
@@ -372,6 +402,8 @@ export class ResortNetworkMap {
     this.detail.replaceChildren(); this.detail.hidden = !entry;
     if (!entry) return;
     const name = document.createElement('strong'); name.textContent = entry.name; this.detail.append(name);
+    const operations = document.createElement('span'); operations.dataset.operatorStatus = '';
+    this.detail.append(operations); this.renderOperationLabel();
     const subtitle = document.createElement('span'); this.detail.append(subtitle);
     const zone = [...entry.zones].join(' / ');
     if (!f) { subtitle.textContent = [zone, 'Resort-listed · no matched map line. See the official trail map.'].filter(Boolean).join(' · '); return; }
