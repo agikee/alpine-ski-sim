@@ -712,14 +712,14 @@ test('the whole-resort map distinguishes a reported lift hold from unverified st
   await openMountain(page, '/?resort=cypress-bc&wx=live&hour=9&crowd=80');
   await page.getByRole('button', { name: 'Trail map', exact: true }).click();
   const map = page.locator('#trail-map-card');
-  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  await expect(map.getByRole('button', { name: 'Whole resort', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const search = map.getByRole('searchbox', { name: 'Find a run or lift' });
   await search.fill('Raven Ridge');
-  await map.getByRole('button', { name: /Raven Ridge Quad/ }).click();
+  await map.getByRole('button', { name: /Raven Ridge Quad/ }).press('Enter');
   const status = map.locator('[data-operator-status]');
   await expect(status).toHaveText('Resort reports a hold · 09:10 local');
   await search.fill('Sky Quad');
-  await map.getByRole('button', { name: /Sky Quad/ }).click();
+  await map.getByRole('button', { name: /Sky Quad/ }).press('Enter');
   await expect(status).toHaveText('Resort status unverified');
 });
 
