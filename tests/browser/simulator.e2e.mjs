@@ -612,6 +612,8 @@ test('a fresh Heavenly forecast recommends an hour within published lift hours',
 test('Heavenly day plans honor published lift hours and show verified pilot picks', async ({ page }) => {
   await mockFreshHeavenlyPlan(page);
   await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=8&crowd=80');
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-legs li').first()).toContainText('published lift hours');
   const accuracy = page.locator('#forecast-pilot summary');
@@ -710,6 +712,8 @@ test('the whole-resort map distinguishes a reported lift hold from unverified st
       trails: {}, atlas: { lifts: { ravenridgequad: 'hold' }, trails: {} } },
   } }));
   await openMountain(page, '/?resort=cypress-bc&wx=live&hour=9&crowd=80');
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
   await page.getByRole('button', { name: 'Trail map', exact: true }).click();
   const map = page.locator('#trail-map-card');
   await expect(map.getByRole('button', { name: 'Whole resort', exact: true })).toHaveAttribute('aria-pressed', 'true');
