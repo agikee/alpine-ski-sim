@@ -4,8 +4,8 @@ on: [push, pull_request]
 
 jobs:
   checks:
-    runs-on: ubuntu-latest
-    # The full map-picker shard takes about 30 minutes with software-rendered WebGL.
+    runs-on: ubuntu-26.04
+    # Leave time after the browser deadline to collect failure evidence.
     timeout-minutes: ${{ matrix.suite == 'browser' && 40 || 20 }}
     strategy:
       fail-fast: false
@@ -50,8 +50,18 @@ jobs:
       - if: matrix.suite == 'browser'
         run: pnpm dev:detach
       - if: matrix.suite == 'browser'
-        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD" --reporter=list
+        id: browser
+        name: Run browser scenarios
+        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD" --reporter=list,./scripts/interleave-browser-shards.mjs --global-timeout=2100000
         env:
           BROWSER_SHARD: ${{ matrix.shard }}
+      - if: failure() && steps.browser.outcome == 'failure'
+        name: Save browser failure screenshots and page context
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-failure-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 3
+          if-no-files-found: ignore
       - if: always() && matrix.suite == 'browser'
         run: pnpm dev:stop

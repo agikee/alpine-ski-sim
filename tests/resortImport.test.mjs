@@ -3,7 +3,9 @@ import { copyFile, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { basename, join, relative } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { afterEach, expect, it } from 'vitest';
+import { runnerTimeout } from './runnerTimeout.ts';
 import { buildOpenMeteoBatchUrl } from '../src/sim/liveResortFeed.ts';
 import { RESORT_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { assessWeather } from '../scripts/resort-import/weather.mjs';
@@ -159,12 +161,20 @@ it('replays the full directory and all published maps from the shared snapshot',
   const directoryCohorts = [['bonus-destinations', 'bonus'], ['pass-members', 'pass-members']];
   const extraDirectories = directoryCohorts.map(([name]) => 'config/resorts/' + name + '.json');
   const promoted = expansions.flatMap(cohort => cohort.manifest);
-  const replay = () => [
-    ...run({ manifest: manifest.filter(file => !extraDirectories.includes(file) && !promoted.includes(file)), snapshot, output }),
-    ...expansions.flatMap(cohort => run({ ...cohort, output })),
-    ...directoryCohorts.flatMap(([name, cohort]) => run({ manifest: ['config/resorts/' + name + '.json'], snapshot: 'tests/fixtures/resort-import/' + cohort, output })),
+  const cohorts = [
+    { manifest: manifest.filter(file => !extraDirectories.includes(file) && !promoted.includes(file)), snapshot },
+    ...expansions,
+    ...directoryCohorts.map(([name, cohort]) => ({ manifest: ['config/resorts/' + name + '.json'], snapshot: 'tests/fixtures/resort-import/' + cohort })),
   ];
-  const reports = replay();
+  async function replay() {
+    const results = [];
+    for (const cohort of cohorts) {
+      await setImmediate(); // Allow worker messages between synchronous imports into the same directory.
+      results.push(run({ ...cohort, output }));
+    }
+    return results.flat();
+  }
+  const reports = await replay();
   expect(reports).toHaveLength(275);
   expect(reports.filter(report => report.capability === 'playable')).toHaveLength(55);
   expect(reports.filter(report => report.capability === 'weather-only')).toHaveLength(220);
@@ -188,11 +198,11 @@ it('replays the full directory and all published maps from the shared snapshot',
     await expectPublishedAsset(path, staged);
     return staged;
   }));
-  replay();
+  await replay();
   await Promise.all(files.map(async (path, index) => {
     expect((await readFile(join(output, path))).equals(first[index]), path).toBe(true);
   }));
-}, 30_000);
+}, runnerTimeout(30_000, 90_000));
 
 it('extracts the configured operator inventory for a new resort and reports an unavailable feed', async () => {
   const cache = await fixtureDir();

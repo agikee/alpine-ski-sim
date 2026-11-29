@@ -14,6 +14,7 @@ export default defineConfig({
     viewport: { width: 960, height: 640 },
     // Keep the same CSS viewport and reduce the pixels rasterized by SwiftShader.
     deviceScaleFactor: hosted ? 0.5 : 1,
+    screenshot: hosted ? 'only-on-failure' : 'off',
     baseURL: 'http://localhost:5189',
     launchOptions: {
       args: softwareRenderer ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [],

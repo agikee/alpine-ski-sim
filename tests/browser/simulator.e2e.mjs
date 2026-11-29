@@ -320,25 +320,29 @@ test('browsing by state, province and country keeps the chosen region when retur
   await expect(chooser.getByRole('button', { name: 'BC Coast' })).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Colorado shows its curated and mapped ski areas', async ({ page }) => {
-  await openMountain(page);
-  for (const [id, area] of [['epic-breckenridge-co', 'Peak 8 · Park Lane'], ['ikon-wp', 'Mary Jane · Bluebell'], ['epic-keystone-co', 'Dercum Mountain · Scout'],
-    ['epic-vail-co', "Earl's Express Lift · Champagne Glade"], ['ikon-aba', 'Zuma Lift · Cooper'],
-    ['epic-beaver-creek-co', 'Red Buffalo Express · Red Buffalo'], ['ikon-cop', 'Excelerator · Ptarmigan'],
-    ['ikon-sb', 'Pony Express · Pony Express Liftline']]) {
-    await page.locator('#btn-resort-picker').click();
-    const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
-    await chooser.getByRole('button', { name: 'Colorado', exact: true }).click();
-    const results = chooser.locator('#resort-browse-results');
-    await expect(results.locator('#pass-mapped-group [data-result-count]')).not.toHaveText('0');
-    const resort = results.locator('[data-open-resort="' + id + '"]');
-    await expect(resort).toContainText(area);
-    await resort.click();
-    await expect(page).toHaveURL(new RegExp('resort=' + id));
-    await expect(page.locator('#plan-source')).toContainText(area);
-    await page.locator('#btn-close-plan').click();
-  }
-});
+for (const pair of [
+  [['epic-breckenridge-co', 'Peak 8 · Park Lane'], ['ikon-wp', 'Mary Jane · Bluebell']],
+  [['epic-keystone-co', 'Dercum Mountain · Scout'], ['epic-vail-co', "Earl's Express Lift · Champagne Glade"]],
+  [['ikon-aba', 'Zuma Lift · Cooper'], ['epic-beaver-creek-co', 'Red Buffalo Express · Red Buffalo']],
+  [['ikon-cop', 'Excelerator · Ptarmigan'], ['ikon-sb', 'Pony Express · Pony Express Liftline']],
+]) {
+  test(`Colorado picker switches from ${pair[0][0]} to ${pair[1][0]}`, async ({ page }) => {
+    await openMountain(page);
+    for (const [id, area] of pair) {
+      await page.locator('#btn-resort-picker').click();
+      const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+      await chooser.getByRole('button', { name: 'Colorado', exact: true }).click();
+      const results = chooser.locator('#resort-browse-results');
+      await expect(results.locator('#pass-mapped-group [data-result-count]')).not.toHaveText('0');
+      const resort = results.locator('[data-open-resort="' + id + '"]');
+      await expect(resort).toContainText(area);
+      await resort.click();
+      await expect(page).toHaveURL(new RegExp('resort=' + id));
+      await expect(page.locator('#plan-source')).toContainText(area);
+      await page.locator('#btn-close-plan').click();
+    }
+  });
+}
 
 for (const [id, region, expected] of [
   ['epic-stevens-pass-wa', 'Washington', ["Kehr's Chair · Showcase", 'Daisy · Easy Street', 'Skyline Express · Skyline']],
@@ -398,6 +402,7 @@ for (const [id, region, expected] of [
     await expect(map.locator('#trail-map-lift')).toHaveText(expected.at(-1));
     await page.reload();
     await expect(page.locator('#boot-splash')).toBeHidden();
+    await expect(page.locator('#atlas-sector-name')).toHaveText(expected.at(-1));
     expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.podName)).toBe(expected.at(-1));
   });
 }
