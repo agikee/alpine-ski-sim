@@ -1,12 +1,8 @@
-import { BAKED_RESORT_SECTORS } from './resorts/bakedSectors.ts';
-import { registerBakedSectorSpecs } from './resorts/sectorLoader.ts';
 import {
-  evaluateRegionalPhysicsRecommendation,
+  loadRegionalPhysicsRecommendation,
   type BenchmarkComparisonContext,
 } from './ResortPhysicsBenchmark.ts';
 import type { RegionalRecommendation } from './types.ts';
-
-registerBakedSectorSpecs(BAKED_RESORT_SECTORS);
 
 export interface BenchmarkWorkerRequest {
   reqId: number;
@@ -26,10 +22,10 @@ const workerScope = self as unknown as {
   postMessage: (msg: BenchmarkWorkerResponse) => void;
 };
 
-workerScope.onmessage = (e: MessageEvent<BenchmarkWorkerRequest>): void => {
+workerScope.onmessage = async (e: MessageEvent<BenchmarkWorkerRequest>) => {
   const { reqId, key, ctx } = e.data;
   try {
-    const rec = evaluateRegionalPhysicsRecommendation(ctx);
+    const rec = await loadRegionalPhysicsRecommendation(ctx);
     workerScope.postMessage({ reqId, key, rec });
   } catch (err) {
     workerScope.postMessage({

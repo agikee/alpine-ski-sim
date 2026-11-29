@@ -5,17 +5,24 @@ import destinations from '../src/sim/resorts/destinations.mjs';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
-import { buildOpenMeteoBatchUrl, parseOpenMeteoResortPayload, fetchStationForWeather } from '../src/sim/liveResortFeed.ts';
-import { FORECAST_ENGINE_VERSION, isOpeningGrooming } from '../src/sim/forecastTrust.ts';
+import { buildOpenMeteoBatchUrl, parseOpenMeteoResortPayload, fetchStationForWeather, openingStationCutoff } from '../src/sim/liveResortFeed.ts';
+import { captureDepthShadow } from './station-depth-shadow.mjs';
+import { recordMorningEdition } from './morning-depth.mjs';
+import { FORECAST_ENGINE_VERSION, isOpeningGrooming, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
 import { activeCalibration } from '../src/sim/surfaceCalibration.ts';
 import { pointForecast, buildPointForecastUrl } from '../src/sim/resorts/pointWeather.mjs';
 export { pointForecast } from '../src/sim/resorts/pointWeather.mjs';
-import { weatherJson } from './weather-provider.mjs';
+import { checkWeatherPoint } from './weather-grid.mjs';
+import { publicationWeather } from './publication-weather.mjs';
+import { resortClock } from '../src/sim/trailReports.ts';
 import { openConfiguredFeedbackStore } from './feedback-store.mjs';
 import { captureForecasts } from './capture-forecasts.mjs';
 import { capturePilot, pilotReport } from './forecast-pilot.mjs';
 import { fetchResortOperations } from './resort-operations.mjs';
 import { digest, writeJson, forecastDirectory } from './published-files.mjs';
+import { datedSolarTerms } from '../src/sim/datedSolarTerms.ts';
+
+import { failureLabel, publicationEvidence, recordPoll } from './opening-journal.mjs';
 
 const modeled = new Set(RESORT_LIST.map(r => r.id));
 const maxWeatherLocations = 20;
@@ -25,6 +32,7 @@ function* batches(rows, size) {
 }
 
 export async function buildResortPublication(resort, feed, prior, sector) {
+  if (feed.elevationWeather) throw new Error('Experimental elevation weather is for private replay.');
   if (!feed.completeForecast || feed.isStaleFallback || feed.resortId !== resort.id) throw new Error('Incomplete weather inputs');
   sector ??= await loadResortSectorTerrain(resort.id);
   if (sector.spec.resortId !== resort.id) throw new Error('Missing mapped sector for ' + resort.id);
@@ -36,14 +44,16 @@ export async function buildResortPublication(resort, feed, prior, sector) {
     .find(ops => isOpeningGrooming(ops, resort.id, sector.id, feed.forecastDate));
   if (opening) feed = { ...feed, openingGrooming: opening };
   const { fetchedAtMs: timestamp, ...weather } = feed;
-  const inputHash = digest([weather, model, resort, sector.spec]);
+  const solarOffset = datedSolarTerms(feed.forecastDate, resort.regionId)?.utcOffsetHours;
+  const { hourlyFetchedAtMs, ...modelInputs } = weather;
+  const inputHash = digest([modelInputs, model, resort, sector.spec, solarOffset]);
   if (prior?.publication?.inputHash === inputHash) {
     const { revision: priorRevision, ...unchanged } = prior.publication;
     forecast = unchanged;
   }
   if (!forecast) {
-    const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector);
-    const snap = engine.setLiveFeed(feed, 8);
+    const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector, { feed, hour: 8 });
+    const snap = engine.snapshot;
     forecast = { model, inputHash, terrain: sector.id, solveKey: engine.buildSolveCacheKey(),
       trails: sector.compiledTrails.map(t => t.spec.id), hourly: snap.hourly };
   }
@@ -57,13 +67,13 @@ export async function publishResort(root, resort, feed) {
   try { prior = JSON.parse(await readFile(join(dir, 'latest.json'), 'utf8')); }
   catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; }
   const output = await buildResortPublication(resort, feed, prior);
-  if (output === prior) return prior;
-  await writeJson(dir, output.publication.revision + '.json', output);
+  if (output.publication.revision === prior?.publication.revision) return prior;
+  await writeJson(dir, output.publication.revision + '.json.br', output);
   await writeJson(dir, 'latest.json', output);
   return output;
 }
 
-async function publishDirectoryWeather(root) {
+async function publishDirectoryWeather(root, request) {
   const pending = [];
   for (const row of destinations.filter(r => !modeled.has(r.id))) {
     try {
@@ -76,11 +86,14 @@ async function publishDirectoryWeather(root) {
   for (const batch of batches(pending, maxWeatherLocations)) {
     const url = buildPointForecastUrl(batch);
     try {
-      const raw = await weatherJson(url);
+      const raw = await request(url);
       const rows = Array.isArray(raw) ? raw : [raw];
       if (rows.length !== batch.length) throw new Error('Unmatched weather locations');
       for (const [i, entry] of batch.entries()) {
-        try { await writeJson(join(root, 'weather'), entry.id + '.json', pointForecast(entry, rows[i], Date.now())); }
+        try {
+          checkWeatherPoint(rows[i], entry);
+          await writeJson(join(root, 'weather'), entry.id + '.json', pointForecast(entry, rows[i], Date.now()));
+        }
         catch (error) { errors.push(`${entry.id}: ${error.message}`); }
       }
     } catch (error) { errors.push(`${batch[0].id} batch: ${error.message}`); }
@@ -88,42 +101,90 @@ async function publishDirectoryWeather(root) {
   return errors;
 }
 
-export async function refreshPublications(root = forecastDirectory()) {
+async function groupHasEditions(root, group, received) {
+  for (const resort of group) {
+    try {
+      const feed = JSON.parse(await readFile(join(root, resort.id, 'latest.json'), 'utf8'));
+      if (!feed.completeForecast || feed.resortId !== resort.id || feed.forecastDate !== resortClock(resort.regionId).date || feed.hourlyFetchedAtMs !== received || !(feed.fetchedAtMs >= received)) return false;
+    } catch (error) {
+      if (error.code === 'ENOENT' || error instanceof SyntaxError) return false;
+      throw error;
+    }
+  }
+  return true;
+}
+
+export async function refreshPublications(root = forecastDirectory(), journal) {
   await mkdir(root, { recursive: true });
   // A separate SQLite lock serializes publishers on this volume and is released on process exit.
   const lock = new DatabaseSync(join(root, '.publisher.sqlite'));
+  let weather;
   try {
     try { lock.exec('BEGIN IMMEDIATE'); }
     catch (error) { if (error.errcode === 5) return; throw error; }
+    weather = publicationWeather(root);
     const published = {};
     const errors = [];
+    function observe(resort, outcome, at, details) {
+      if (!journal) return;
+      try { recordPoll(journal, resort, 'publication', outcome, at, details); }
+      catch (error) { errors.push('Could not record opening evidence: ' + error.message); }
+    }
     // Each mapped resort requests two elevations.
+    const sharedBoards = new Map();
     const regions = [...new Set(RESORT_LIST.map(r => r.regionId))];
-    const groups = regions.flatMap(region => [...batches(RESORT_LIST.filter(r => r.regionId === region), maxWeatherLocations / 2)]);
+    const groups = [[RESORT_LIST.find(r => r.id === PILOT_RESORT)], ...regions.flatMap(region =>
+      [...batches(RESORT_LIST.filter(r => r.regionId === region && r.id !== PILOT_RESORT), maxWeatherLocations / 2)])];
     for (const group of groups) {
       try {
-        const raw = await weatherJson(new URL(buildOpenMeteoBatchUrl(group)));
-        if (!Array.isArray(raw) || raw.length !== 2 * group.length) throw new Error('Unmatched resort elevations');
+        const { hour } = resortClock(group[0].regionId);
+        const result = await weather.alpine(group[0].id, buildOpenMeteoBatchUrl(group), group.length * 2, {
+          pilot: group[0].id === PILOT_RESORT, afterHours: hour < 5 || hour >= 18,
+          alreadyPublished: received => groupHasEditions(root, group, received),
+        });
+        if (!result) continue;
+        const { raw, hourlyFetchedAtMs } = result;
         const results = await Promise.allSettled(group.map(async (resort, i) => {
           const pair = raw.slice(i * 2, i * 2 + 2);
           const [station, operations] = await Promise.all([
             fetchStationForWeather(resort, pair[0]),
-            fetchResortOperations(resort).catch(() => null),
+            fetchResortOperations(resort, new Date(), fetch, sharedBoards).catch(() => null),
           ]);
           const feed = parseOpenMeteoResortPayload(resort, pair, station);
+          feed.hourlyFetchedAtMs = hourlyFetchedAtMs;
           if (operations && operations.date === feed.forecastDate) feed.operations = operations;
-          published[resort.id] = await publishResort(root, resort, feed);
+          const edition = await publishResort(root, resort, feed);
+          published[resort.id] = edition;
+          const at = new Date();
+          const offset = pair[0].utc_offset_seconds;
+          const sourceMs = Number.isFinite(offset) && edition.localTimeIso === pair[0].current?.time
+            ? Date.parse(edition.localTimeIso + 'Z') - offset * 1000 : NaN;
+          const [outcome, details] = publicationEvidence(resort, edition, at, sourceMs);
+          observe(resort, outcome, at, details);
+          if (journal && outcome === 'saved') {
+            try { recordMorningEdition(journal, resort, edition, at); }
+            catch (error) { errors.push(resort.id + ' morning depth audit: ' + error.message); }
+            try { await captureDepthShadow(journal, resort, edition, sourceMs, openingStationCutoff(pair[0], resort, feed.localTimeIso)); }
+            catch (error) { errors.push(resort.id + ' depth shadow: ' + error.message); }
+          }
         }));
-        results.forEach((result, i) => { if (result.status === 'rejected') errors.push(`${group[i].id}: ${result.reason.message}`); });
-      } catch (error) { errors.push(`${group[0].id} batch: ${error.message}`); }
+        results.forEach((result, i) => {
+          if (result.status !== 'rejected') return;
+          observe(group[i], failureLabel('publication', result.reason), new Date());
+          errors.push(`${group[i].id}: ${result.reason.message}`);
+        });
+      } catch (error) {
+        for (const resort of group) observe(resort, failureLabel('weather', error), new Date());
+        errors.push(`${group[0].id} batch: ${error.message}`);
+      }
     }
     const db = await openConfiguredFeedbackStore();
     try {
-      const results = await Promise.allSettled([capturePilot(db, new Date(), published), captureForecasts(db, published)]);
+      const results = await Promise.allSettled([capturePilot(db, new Date(), published, weather.get), captureForecasts(db, published)]);
       for (const result of results) if (result.status === 'rejected') errors.push(result.reason.message);
       await writeJson(root, 'pilot.json', await pilotReport(db));
     } finally { await db.close(); }
-    errors.push(...await publishDirectoryWeather(root));
+    errors.push(...await publishDirectoryWeather(root, weather.get));
     if (errors.length) throw new Error(errors.join('\n'));
-  } finally { lock.close(); }
+  } finally { weather?.close(); lock.close(); }
 }

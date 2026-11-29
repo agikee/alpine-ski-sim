@@ -1,0 +1,442 @@
+{
+  "id": "ikon-trb",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Lowell Thomas Express · Rope Tow to Rigodon",
+        "liftId": "88c59f83325afb40b1e7e1b38ab3194cf54117a9",
+        "runId": "9002f3870db6dbf94bc752cacfe7bb6145f06c64",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 46.87216658103186,
+            "vertical": 10.55078125
+          },
+          {
+            "horizontal": 32.7566787083184,
+            "vertical": 2.818359375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/671144531"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 167,
+    "ratedRunLines": 140,
+    "liftLines": 12
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:02.090Z",
+    "stepM": 32,
+    "sha256": "a54a9f389279f8c360eab01514cfe7fd9c71a4d1388db4eacf3a51065d81313e",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-trb-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=4"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 145,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Cabriolet",
+        "zones": [
+          "Pedestrian Village"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Le Soleil",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Porte du Soleil",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tapis Magique Orée",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Télécabine Casino Express",
+        "zones": [
+          "Pedestrian Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Algonquin",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Algonquin (Ascension)",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Banzaï",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beauchemin (Ascension)",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boiling Kettle",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bon Vieux Temps",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brasse-Camarades",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "C.B.C.",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Caps",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "DeSerres",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Expo Haut",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flying Mile Bas",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flying Mile Haut",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fuddle Duddle Haut",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gaétan Boucher",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gagnon Haut",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand-Nord",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "La Carriole",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "La Jamme",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Le Plateau",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Les Bouleaux",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lucille Wheeler",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nansen (Ascension)",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Orée",
+        "zones": [
+          "Versant Soleil"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parben",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parc Adrénaline",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parc Mitik",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parc Progression",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roger McCarthy",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ryan Bas",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ryan Haut",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sasquatch Bas",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sasquatch Haut",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sentier des Pruches",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sentier du refuge",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "St-Bernard",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Taïga",
+        "zones": [
+          "North Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "TAM-TAM",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tour du Timber",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vertige",
+        "zones": [
+          "South Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vertigo Bas",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vertigo Haut",
+        "zones": [
+          "Alpine Touring & Snowshoeing"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Voyageur",
+        "zones": [
+          "South Side"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=4",
+    "statusPageUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
+    "trailAliases": {
+      "Rope Tow to Rigodon": [
+        "Rope Tow",
+        "Rigodon"
+      ]
+    },
+    "liftAliases": {
+      "Flying Mile Express": "Flying Mile",
+      "Équilibre I": "Tapis Magique Équilibre 1",
+      "Équilibre II": "Tapis Magique Équilibre 2",
+      "Onésime": "Tapis Magique Onésime"
+    }
+  },
+  "issues": []
+}

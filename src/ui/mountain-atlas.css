@@ -408,9 +408,11 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 .network-detail .network-explore { color: white; background: #284d40; }
 .network-message, .network-footer { margin: 0; font-size: 11px; color: #bec5d0; }
 .network-footer span { display: block; margin-top: 3px; }
-.network-footer a { color: #dcf5ba; text-decoration: underline; }
+.network-footer a, .network-detail [data-operator-link] { color: #dcf5ba; text-decoration: underline; }
+.network-detail [data-operator-link] { display: inline-flex; align-items: center; min-height: 30px; }
 .network-footer .network-official { font-size: 12px; font-weight: 650; }
 .network-labels { pointer-events: none; fill: #fff; stroke: #243933; paint-order: stroke; text-anchor: middle; font-family: var(--atlas-font); font-weight: 650; }
+.network-traces path[data-course]:not([data-rating]) { display: none; }
 .network-traces path[data-rating] { stroke-width: 2.8px; }
 .network-traces path[data-rating="good"] { stroke: #86ef9c; }
 .network-traces path[data-rating="warn"] { stroke: #fdd66f; }

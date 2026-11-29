@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "ikon-bmr",
+  "name": "Boyne Mountain",
+  "shortName": "BOYNE MOUNTAIN",
+  "location": "Michigan, United States",
+  "region": {
+    "id": "michigan",
+    "name": "Michigan",
+    "subLabel": "Northern Lower Peninsula",
+    "timeZone": "America/Detroit"
+  },
+  "catalog": {
+    "place": "Boyne Falls, MI",
+    "country": "United States",
+    "subdivision": "Michigan",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 45.162884,
+      "lon": -84.930067
+    },
+    "region": "michigan"
+  },
+  "officialTrailMapUrl": "https://www.boynemountain.com/mountain-maps",
+  "base": {
+    "lat": 45.1643259,
+    "lon": -84.9324011,
+    "elevationM": 218
+  },
+  "summit": {
+    "lat": 45.1615545,
+    "lon": -84.9393051,
+    "elevationM": 352
+  },
+  "map": {
+    "areaIds": [
+      "way/1351013953"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Meadows · The Meadows"
+  },
+  "pickerOrder": 33,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.boynemountain.com/api/reportpal?resortName=bm&useReportPal=true",
+    "trailAliases": {
+      "Boyne Land": [
+        "Boyneland"
+      ]
+    },
+    "liftAliases": {
+      "Super Bowl": "Superbowl"
+    },
+    "statusPageUrl": "https://www.boynemountain.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Meadows · The Meadows"
+  }
+}

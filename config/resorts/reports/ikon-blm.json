@@ -1,0 +1,318 @@
+{
+  "id": "ikon-blm",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Orchard Express · Southern Cross",
+        "liftId": "1fbee1136058e12b280a3810b6bd9cffa6435762",
+        "runId": "7b6244dc3935867244d190b333d53adc1544c7a9",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 22.847319317591726,
+            "vertical": 3.859375
+          },
+          {
+            "horizontal": 15.620499351813312,
+            "vertical": 0.25
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Graduate Triple · Graduate",
+        "liftId": "a05e4a75543873d6198a765aa7742515c675a7e3",
+        "runId": "5a07ab456767f0fc75e2eaf531e67254f39f4b58",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 22.022715545545243,
+            "vertical": 1.810546875
+          },
+          {
+            "horizontal": 21.2602916254693,
+            "vertical": 0.0625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Voyageur Quad · Big Baby",
+        "liftId": "cfca2efebd074b4e872535404f91ce5f8bc3c3fe",
+        "runId": "15e652d0f9295921add4355c2f870c298d360cdd",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 26.076809620810597,
+            "vertical": 0.57421875
+          },
+          {
+            "horizontal": 26.248809496813372,
+            "vertical": 0.625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Silver Bullet Express · Tranquility",
+        "liftId": "e1841e4afb732c930773fe2ed77fd36804621d69",
+        "runId": "7089e1a239044ef6e87d270e72bb9ee5afb9ee9f",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 31.144823004794876,
+            "vertical": 3.73046875
+          },
+          {
+            "horizontal": 32.57299494980467,
+            "vertical": 0.4404296875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Valley Express · Happy Valley",
+        "liftId": "a705041418f5097c85d5ea78aa98179aa16da548",
+        "runId": "d559453a3e8dd1b8d8e4c9dc2157d4416f8c3338",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 37.0540146272978,
+            "vertical": 5.23046875
+          },
+          {
+            "horizontal": 27.80287754891569,
+            "vertical": 0.15625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Southern Comfort Express · Dr. Doug",
+        "liftId": "9f52f324f3b0cd3ccca5229a2d90a794226f4b0c",
+        "runId": "7e2261e2d9e4757ce119add2fe22daec0fcf9c65",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 42.19004621945797,
+            "vertical": 4.41015625
+          },
+          {
+            "horizontal": 35.38361202590826,
+            "vertical": 0.0908203125
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1040649718"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 76,
+    "ratedRunLines": 55,
+    "liftLines": 13
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:19.945Z",
+    "stepM": 32,
+    "sha256": "e5b890484650486f82693e14d06e135e77c2529520f726947271498a819f0127",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-blm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.776Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.774Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=3"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 71,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Avalanche",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Trail Glades",
+        "zones": [
+          "South"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Burner",
+        "zones": [
+          "Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elevator Shaft",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Founders",
+        "zones": [
+          "Orchard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Going South Glades",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grove Terrain Park",
+        "zones": [
+          "Orchard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "L-Park",
+        "zones": [
+          "Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Devil",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lone Rider",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Orchard Glades",
+        "zones": [
+          "Orchard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Glades",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Old South Glades",
+        "zones": [
+          "South"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Senator / Larway",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Showcase Glades",
+        "zones": [
+          "Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Starting Gate",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Orchard Glades",
+        "zones": [
+          "Orchard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Glades",
+        "zones": [
+          "Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Yahoo Trail",
+        "zones": [
+          "Village"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=3",
+    "liftAliases": {
+      "Graduate Triple": "Graduate",
+      "Voyageur Quad": "Voyageur",
+      "Silver Bullet Express": "Silver Bullet",
+      "Southern Comfort Express": "Southern Comfort"
+    },
+    "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report"
+  },
+  "issues": []
+}

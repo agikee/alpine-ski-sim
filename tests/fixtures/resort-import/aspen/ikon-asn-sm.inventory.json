@@ -1,0 +1,759 @@
+{
+  "sources": [
+    "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",
+    "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Snowmass"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Alpine Springs",
+      "Alpine Springs"
+    ],
+    [
+      "lift",
+      "Assay Hill",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Assay Hill Carpet",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Bear Bottom Carpet",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Big Burn",
+      "Big Burn"
+    ],
+    [
+      "lift",
+      "Campground",
+      "Campground"
+    ],
+    [
+      "lift",
+      "Cirque T-Bar",
+      "Big Burn"
+    ],
+    [
+      "lift",
+      "Coney Express",
+      "Coney Express"
+    ],
+    [
+      "lift",
+      "Elk Camp Chairlift",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Elk Camp Gondola",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "High Alpine",
+      "High Alpine"
+    ],
+    [
+      "lift",
+      "Meadows Carpet",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Meadows Chairlift",
+      "Elk Camp"
+    ],
+    [
+      "lift",
+      "Sam's Knob",
+      "Sam's Knob"
+    ],
+    [
+      "lift",
+      "Scooper Surface Lift",
+      "Coney Express"
+    ],
+    [
+      "lift",
+      "Sheer Bliss",
+      "Big Burn"
+    ],
+    [
+      "lift",
+      "Sky Cab Gondola",
+      "Coney Express"
+    ],
+    [
+      "lift",
+      "Treehouse Carpet",
+      "Coney Express"
+    ],
+    [
+      "lift",
+      "Two Creeks",
+      "Two Creeks"
+    ],
+    [
+      "lift",
+      "Village Express",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "13' Pipe",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "A.M.F.",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Adam's Avenue (Lower)",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Adam's Avenue (Upper)",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Assay Hill",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Baby Ruth",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Banzai (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Banzai Ridge",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Bear Bottom",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Bear Claw",
+      "Campground"
+    ],
+    [
+      "run",
+      "Blue Grouse (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Blue Grouse (Upper)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Bottoms Up",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Buckskin",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Buckskin Cliffs",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Bull Run",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Burn Cliffs",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Burnt Mountain Glades",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Cabin",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Cabin Cut Off",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Camp Three",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Campground (Lower)",
+      "Campground"
+    ],
+    [
+      "run",
+      "Campground (Upper)",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Cascade (Lower)",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "Cascade (Upper)",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "Cirque Cornice",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Cirque Dikes",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Cirque Headwall",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Coffee Pot (Lower)",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Coffee Pot (Upper)",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Coney Glade",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Cookies",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Coyote Hollow",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Creekside (Lower)",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "Creekside (Upper)",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "Dallas Freeway",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Dawdler",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Drumstick",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "East Branch",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "East Wall",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Eddy Out",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "Elk Camp Meadows (Beginner)",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Fanny Hill",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Fanny Hill Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Fast Draw",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Free Fall",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Free Fall Glades",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Funnel",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Funnel Bypass",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Galavant",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Garrett Gulch",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Glissade",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Gowdy's",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Granite",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Green Cabin (Lower)",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Green Cabin (Upper)",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Grey Wolf",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Grinder",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Gunner's View",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Hal's Hollow (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Hal's Hollow (Upper)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Hang On Halvin's",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Hanging Vly Glades",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Hanging Vly Headwall",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "High Pass",
+      "Cirque"
+    ],
+    [
+      "run",
+      "High Pass (Lower BD)",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Howler",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Jack of Hearts",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "K.T. Gully",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Little Headwall",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Lodgepole",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Log Deck",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Long Shot",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Low Down Mini Pipe",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Low Down Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Lower Ladder",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Lunchline (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Lunchline (Upper)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Lunkerville",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Makaha Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Max Park",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Mick's Gully",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Monkshood",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Moonshine",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Mousetrap",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Naked Lady",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "No Name",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Nor Way",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Pipeline",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Possible",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Powderhorn",
+      "Campground"
+    ],
+    [
+      "run",
+      "Powerline",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Promenade",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Reidar's",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Roberto's",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "Rock Band Chute",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Rock Island",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Rocky Mountain High",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Sandy Park",
+      "Elk Camp"
+    ],
+    [
+      "run",
+      "Scooper (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Scooper (Upper)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Sheer Bliss",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Showcase",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Slider (Lower)",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Slider (Upper)",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Slot (Lower)",
+      "Campground"
+    ],
+    [
+      "run",
+      "Slot (Upper)",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Sneaky's",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Sneaky's Glades",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Snowmass Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Sunkiss Glades",
+      "Cirque"
+    ],
+    [
+      "run",
+      "Sunnyside",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "The Edge",
+      "High Alpine"
+    ],
+    [
+      "run",
+      "Timberline",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Tom's Trace",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Trestle",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Turkey Trot",
+      "Alpine Springs"
+    ],
+    [
+      "run",
+      "Ute Chute",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Velvet Falls (Lower)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "Velvet Falls (Upper)",
+      "Coney Express"
+    ],
+    [
+      "run",
+      "West 1 & 2",
+      "Hanging Valley"
+    ],
+    [
+      "run",
+      "West Face",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "West Fork",
+      "Two Creeks"
+    ],
+    [
+      "run",
+      "West Garrett",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Whispering Jesse",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Wildcat (Lower)",
+      "Campground"
+    ],
+    [
+      "run",
+      "Wildcat (Upper)",
+      "Sam's Knob"
+    ],
+    [
+      "run",
+      "Wineskin",
+      "Big Burn"
+    ],
+    [
+      "run",
+      "Zugspitze",
+      "Sam's Knob"
+    ]
+  ],
+  "capturedAt": "2026-11-28T23:04:25Z"
+}

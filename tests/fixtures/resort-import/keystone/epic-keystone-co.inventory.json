@@ -1,0 +1,833 @@
+{
+  "sources": [
+    "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "A-51",
+      "Terrain Park"
+    ],
+    [
+      "lift",
+      "Bergman Express",
+      "Bergman"
+    ],
+    [
+      "lift",
+      "Cadillac",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Discovery",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Double Barrel 1",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Double Barrel 2",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Kokomo",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Mid-Station Ski School",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Montezuma Express",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Outback Express",
+      "Outback"
+    ],
+    [
+      "lift",
+      "Outpost Gondola",
+      "North Peak"
+    ],
+    [
+      "lift",
+      "Peru Express",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Ranger",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "River Run Gondola",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Ruby Express",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Santiago Express",
+      "North Peak"
+    ],
+    [
+      "lift",
+      "Summit Express",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Sun Kid",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Triangle",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Tubing Hill",
+      "Dercum Mountain"
+    ],
+    [
+      "lift",
+      "Wayback",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Acapulco Road",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Ambush",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Anticipation",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Bachelor",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Badger",
+      "Outback"
+    ],
+    [
+      "run",
+      "Bald Mountain Glades",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Ballhooter",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Beger",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Big Horn",
+      "Outback"
+    ],
+    [
+      "run",
+      "Bingo",
+      "Outback"
+    ],
+    [
+      "run",
+      "Black Forest",
+      "Outback"
+    ],
+    [
+      "run",
+      "Black Hawk",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Black Jack",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Bobtail",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Brahma",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Buck Shot",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Buffalo",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Bullet",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Bullet Glades",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Bushwhacker",
+      "Outback"
+    ],
+    [
+      "run",
+      "Cat Dancer",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Cat South Glade",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Christmas Tree",
+      "Outback"
+    ],
+    [
+      "run",
+      "Conquest",
+      "Outback"
+    ],
+    [
+      "run",
+      "Coyote Caper",
+      "Outback"
+    ],
+    [
+      "run",
+      "Crap Game",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Cross-cut",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Dercum's Dash",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Diamondback",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Discovery",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Eagle's Nest",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Elk Run",
+      "Outback"
+    ],
+    [
+      "run",
+      "Endeavor",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Flying Dutchman",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Foxtrot",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Foxtrot Glades",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Freda's",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Frenchman",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Gassy Thompson",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Geronimo",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Glades",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Go Devil - Lower",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Go Devil - Upper",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Goalpost Gully",
+      "Outback"
+    ],
+    [
+      "run",
+      "Grays",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Gun Barrel",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "H&H Mine",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Haywood",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Hoodoo",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "I-70 Cross Course",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Ida Belle",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Ina's Way",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Indy Face",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Jack Face",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Jackwacker",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Jacques St. James",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Jane's Journey",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Jaybird",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Last Alamo",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Last Chance",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Last Hoot",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Liberty",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Liberty Trees",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Lodgepole",
+      "Outback"
+    ],
+    [
+      "run",
+      "Lost Mine",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Lower Prospector",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Lower Windows",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Main Street",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Midland",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Midnight Ride",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Miners",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Mineshaft",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Missouri",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Modest Girl",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Mouse Trap",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Mozart",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Mr. Toad's Wild Ride",
+      "Outback"
+    ],
+    [
+      "run",
+      "Murphy's Mine",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Narrow Gauge",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Nuchu",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Oh Bob",
+      "Outback"
+    ],
+    [
+      "run",
+      "Orfint Boy",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Packsaddle Bowl",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Park Lane",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Patriot",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Paymaster",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Pika Glades",
+      "Outback"
+    ],
+    [
+      "run",
+      "Porcupine",
+      "Outback"
+    ],
+    [
+      "run",
+      "Powdercap",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Prospector",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Puma Bowl",
+      "Outback"
+    ],
+    [
+      "run",
+      "Quandary",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Red",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Revolution",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Richter",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Riperoo's Forest",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Riperoo's Glade",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "River Run",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Roulette",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Santa Fe",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Schoolmarm",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Scout",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Silverheels",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Silvermaster",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Silverspoon",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Ski-Daddle",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Snake Pit",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "South Bowl Trees",
+      "Outback"
+    ],
+    [
+      "run",
+      "Spillway",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Spring Dipper",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Starfire",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Swandyke",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Tele Trees",
+      "Outback"
+    ],
+    [
+      "run",
+      "Ten Mile",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Tenderfoot Glades",
+      "Bergman"
+    ],
+    [
+      "run",
+      "The Alley",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "The Corral",
+      "Outback"
+    ],
+    [
+      "run",
+      "The Edge",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "The Grizz",
+      "Outback"
+    ],
+    [
+      "run",
+      "The Stadium",
+      "Outback"
+    ],
+    [
+      "run",
+      "The Trap",
+      "Outback"
+    ],
+    [
+      "run",
+      "The Willows",
+      "Outback"
+    ],
+    [
+      "run",
+      "The Wolf Den",
+      "Outback"
+    ],
+    [
+      "run",
+      "Thorne",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Tiger Line",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Timberwolf",
+      "Outback"
+    ],
+    [
+      "run",
+      "Tornado Alley",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Torreys",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Two If By Sea",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Two Sled Road",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Uneva",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Upper Frenchman",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Ute",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Victory Chutes",
+      "Outback"
+    ],
+    [
+      "run",
+      "Whipsaw",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Wichita",
+      "Bergman"
+    ],
+    [
+      "run",
+      "Wild Card",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Wild Irishman",
+      "Dercum Mountain"
+    ],
+    [
+      "run",
+      "Wildcat",
+      "Outback"
+    ],
+    [
+      "run",
+      "Wildfire",
+      "Outback"
+    ],
+    [
+      "run",
+      "Wolverine",
+      "Outback"
+    ],
+    [
+      "run",
+      "Wombat Chutes",
+      "Outback"
+    ]
+  ],
+  "capturedAt": "2026-11-26T05:29:07Z"
+}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "id": "ikon-wp",
+  "name": "Winter Park Resort",
+  "shortName": "WINTER PARK",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Winter Park, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 39.886822,
+      "lon": -105.76249
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.winterparkresort.com/the-mountain/mountain-information/maps",
+  "base": {
+    "lat": 39.8859059,
+    "lon": -105.7630786,
+    "elevationM": 2771
+  },
+  "summit": {
+    "lat": 39.8442897,
+    "lon": -105.7818859,
+    "elevationM": 3654
+  },
+  "map": {
+    "areaIds": [
+      "way/460246666"
+    ],
+    "coverageFile": "scripts/colorado-network-coverage.json",
+    "defaultArea": "Mary Jane · Bluebell"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "335:CO:SNTL",
+    "name": "Berthoud Summit SNOTEL",
+    "elevationM": 3444,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 13,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=5"
+  },
+  "simulation": {
+    "modeledPodLabel": "Mary Jane · Bluebell"
+  }
+}

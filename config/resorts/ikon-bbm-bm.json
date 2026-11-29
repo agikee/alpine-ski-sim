@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "ikon-bbm-bm",
+  "name": "Bear Mountain",
+  "shortName": "BEAR MOUNTAIN",
+  "location": "California, United States",
+  "region": {
+    "id": "san_bernardino",
+    "name": "Big Bear",
+    "subLabel": "San Bernardino Mountains",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Big Bear Lake, CA",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "Big Bear Mountain Resort",
+    "point": {
+      "lat": 34.223238,
+      "lon": -116.862169
+    },
+    "region": "san_bernardino"
+  },
+  "officialTrailMapUrl": "https://www.bigbearmountainresort.com/-/media/big-bear-mountain-resort-media/brand-assets/maps/winter-trail-maps/bear-mountain-winter-trail-map-2500x1770-v2.jpg",
+  "base": {
+    "lat": 34.2275534,
+    "lon": -116.8596755,
+    "elevationM": 2177
+  },
+  "summit": {
+    "lat": 34.2102209,
+    "lon": -116.8508165,
+    "elevationM": 2680
+  },
+  "map": {
+    "areaIds": [
+      "relation/4642684"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Access Xpress · Easy Street"
+  },
+  "pickerOrder": 28,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=57",
+    "liftAliases": {
+      "Access Xpress": "Chair 6"
+    },
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
+  },
+  "simulation": {
+    "modeledPodLabel": "Access Xpress · Easy Street"
+  }
+}

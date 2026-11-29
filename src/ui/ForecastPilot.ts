@@ -1,4 +1,4 @@
-import { PILOT_RESORT, OPERATIONS_SOURCE, type OperationsObservation } from '../sim/forecastTrust.ts';
+import { PILOT_RESORT, type OperationsObservation } from '../sim/forecastTrust.ts';
 import { SURFACES, type ReportedSurface } from '../sim/trailReports.ts';
 import type { TrailSummary } from '../sim/ResortSectorTerrain.ts';
 
@@ -17,7 +17,6 @@ interface PilotData {
 export const pilotMarkup = `<details class="forecast-pilot" id="forecast-pilot" hidden>
   <summary>Heavenly day-plan accuracy</summary>
   <div id="pilot-evidence"></div>
-  <a href="${OPERATIONS_SOURCE}" target="_blank" rel="noopener noreferrer">Official lift and trail status ↗</a>
 </details>`;
 
 export class ForecastPilot {

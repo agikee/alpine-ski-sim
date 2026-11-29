@@ -1,0 +1,111 @@
+"""Bake locally browsable maps from reviewed resort memberships in the archived OpenSkiData export."""
+import argparse
+from collections import defaultdict
+from copy import deepcopy
+import importlib
+import json
+import math
+from pathlib import Path
+
+maps = importlib.import_module("bake-resort-networks")
+GRADES = {"novice", "easy", "intermediate", "advanced", "expert"}
+
+
+def ranked_pair(items, anchor):
+    lifts, runs = [], []
+    for f in items:
+        points = f["paths"][0]
+        if f["area"] or len(points) < 2 or any(len(p) < 3 or p[2] is None for p in (points[0], points[-1])):
+            continue
+        high, low = sorted([points[0], points[-1]], key=lambda p: -p[2])
+        if high[2] - low[2] < 4 or math.dist(high[:2], low[:2]) < 25:
+            continue
+        if f["kind"] == "lift" and (not anchor or f["name"] == anchor):
+            lifts.append((f, high, low))
+        elif f["kind"] == "run" and f["grade"] in GRADES:
+            runs.append((f, high, low))
+    candidates = []
+    for lift, top, bottom in lifts:
+        for run, start, end in runs:
+            gaps = [math.dist(a[:2], b[:2]) for a, b in [(top, start), (bottom, end)]]
+            close = max(gaps) <= 48 and max(abs(top[2]-start[2]), abs(bottom[2]-end[2])) < 18
+            # Prefer a real single-line return, a labeled run and a substantial vertical descent.
+            # All other pairs describe two features in the same area, with no asserted connection.
+            score = (min(top[2] - bottom[2], start[2] - end[2]) < 25, not close, not bool(run["name"] or run["ref"]), not bool(lift["name"]),
+                     sum(gaps) / max(15, min(start[2] - end[2], 250)), -(start[2]-end[2]), lift["id"], run["id"])
+            candidates.append((score, lift, run))
+    if not candidates:
+        raise ValueError("No eligible mapped lift and rated downhill centerline")
+    _, lift, run = min(candidates, key=lambda row: row[0])
+    return lift, run
+
+
+def bake(key, items, binding, release):
+    anchor = binding.get("anchorLift")
+    if anchor:
+        # Adjacent pass entries can share a whole domain in the source. Include only
+        # features within the named local lift's window in that case.
+        centers = [p for f in items if f["kind"] == "lift" and f["name"] == anchor for p in f["paths"][0]]
+        if not centers:
+            raise ValueError("Missing anchor " + anchor)
+        midlat = sum(p[1] for p in centers) / len(centers)
+        dx = 111195 * math.cos(math.radians(midlat))
+        west, east = min(p[0] for p in centers)-1400/dx, max(p[0] for p in centers)+1400/dx
+        south, north = min(p[1] for p in centers)-1400/111195, max(p[1] for p in centers)+1400/111195
+        items = [f for f in items if all(west <= p[0] <= east and south <= p[1] <= north for line in f["paths"] for p in line)]
+    net = maps.project(key, items, release)
+    lift, run = ranked_pair(net["features"], anchor)
+    area = {"name": run["name"] or run["ref"] or "Mapped descent", "liftId": lift["id"], "runId": run["id"]}
+    net.update(areas=[area], defaultArea=area["name"], listings=[], sources=["https://www.openskidata.org/"],
+               terrainSource={"name": "AWS Terrain Tiles", "url": "https://registry.opendata.aws/terrain-tiles/"})
+    return net
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("archive", type=Path)
+    parser.add_argument("--cache", type=Path, help="Reuse extracted feature lists from this release")
+    parser.add_argument("--save-features", type=Path, help="Save source coordinates for return-route discovery")
+    parser.add_argument("--output", type=Path, default=Path("public/resort-networks"))
+    args = parser.parse_args()
+    config = json.loads(Path("config/mapped-resorts.json").read_text())
+    release = json.loads((args.archive / "snapshot.json").read_text())["map"]["capturedAt"]
+    if release != config["snapshot"]:
+        parser.error("Reviewed memberships require the configured map snapshot")
+    bindings = config["areas"]
+    returns = json.loads(Path("config/mapped-returns.json").read_text())
+    owners = defaultdict(list)
+    for key, binding in bindings.items():
+        for area_id in binding["areaIds"]:
+            owners[area_id].append(key)
+    groups = None if args.cache else maps.collect([args.archive / name for name in ("runs.geojson", "lifts.geojson")], owners)
+    args.output.mkdir(parents=True, exist_ok=True)
+    def source_features(key):
+        return json.loads((args.cache / (key+".json")).read_text()) if args.cache else deepcopy(list(groups[key].values()))
+    for key, binding in bindings.items():
+        items = source_features(key)
+        for extra in binding.get("connectedRuns", []):
+            additions = [f for f in source_features(extra["fromResort"]) if f["id"] == extra["runId"] and f["kind"] == "run" and not f["area"]]
+            if len(additions) != 1:
+                raise ValueError(key + ": missing adjacent surveyed section " + extra["runId"])
+            if not any(f["id"] == extra["runId"] for f in items):
+                items.extend(additions)
+        if args.save_features:
+            args.save_features.mkdir(parents=True, exist_ok=True)
+            (args.save_features / (key+".json")).write_text(json.dumps(items,ensure_ascii=False,separators=(",",":")))
+        reviewed = returns.get(key)
+        sections = reviewed.get("descent",{}).get("sections",[]) if reviewed else []
+        section_ids = {part["runId"] for part in sections}
+        source_paths = {f["id"]: f["paths"][0][:] for f in items if f["id"] in section_ids}
+        net = bake(key, items, binding, config["snapshot"])
+        if binding.get("connectionSource"):
+            net["sources"].append(binding["connectionSource"])
+        if key in returns:
+            area = returns[key]
+            maps.validate_descent_sources(net, {"areas": [area]}, source_paths)
+            net.update(areas=[area],defaultArea=area["name"])
+        (args.output / (key+".json")).write_text(json.dumps(net, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
+if __name__ == "__main__":
+    main()

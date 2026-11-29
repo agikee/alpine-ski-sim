@@ -1,0 +1,452 @@
+{
+  "id": "ikon-sol",
+  "asOf": "2026-11-26T10:11:23.556Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Sunrise · Roller Coaster",
+        "liftId": "65a6f4db1494f861d8c510965f5572c99df7acc2",
+        "runId": "23794c4ad5b9538d41eae741a2dae9dbcfaed651",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 13.601470508735444,
+            "vertical": 1.83984375
+          },
+          {
+            "horizontal": 14.866068747318504,
+            "vertical": 1.4970703125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Link · Easy Street",
+        "liftId": "641b8c925f6cc7020c35560c9903aa0339463ce3",
+        "runId": "df941ef91ff05538e8dccda7401e97b5fcd02e22",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 10,
+            "vertical": 1.54296875
+          },
+          {
+            "horizontal": 9.899494936611665,
+            "vertical": 1.3701171875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Apex Express · TBD",
+        "liftId": "4801d5e366d78849eab279ef0387171b5492159e",
+        "runId": "5337e1b1235f2da968b127f5d2aeb7f67a256846",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 42.05948168962618,
+            "vertical": 9.9970703125
+          },
+          {
+            "horizontal": 13.416407864998739,
+            "vertical": 0.1875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-26T10:09:39Z",
+    "areaIds": [
+      "way/682230006"
+    ],
+    "sha256": {
+      "areas": "656256b1f4dd2a67b8a4e8a98495a4ce10e55bff0e944af8baaecfe0d80043ff",
+      "runs": "77afb4da29a44b5b797afbd4ca6ac98ec83699e7e79aa32d65a3dad5fffdfe61",
+      "lifts": "770158314c46f2941c04a6f4c8e3219150230270ae720604b2aa1db2fd5902fd"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 71,
+    "ratedRunLines": 61,
+    "liftLines": 9
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-26T10:11:23.545Z",
+    "stepM": 32,
+    "sha256": "a1abe91d15a53c18439b6be81fd73bc1881e4bb53a4143df15cdcd5fe8f65e90",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-sol-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T10:11:23.288Z",
+      "sourceTime": "2026-11-26T10:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T10:11:23.279Z",
+      "sourceTime": "2026-11-26T10:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=65"
+    ],
+    "capturedAt": "2026-11-26T10:11:22Z",
+    "listings": 100,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Magic Carpet",
+        "zones": [
+          "Moonbeam Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Soli Parks Tow",
+        "zones": [
+          "Moonbeam Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Barrett's Glade",
+        "zones": [
+          "Evergreen Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Bess",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Bess Chutes",
+        "zones": [
+          "Fantasy Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Forest",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boundary Chutes",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckeye Junior",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cathedral Cirque",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Challenger",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Corner Chute",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crystal Point",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dead Tree",
+        "zones": [
+          "Evergreen Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Evening Star",
+        "zones": [
+          "Evergreen Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Evergreen Chutes",
+        "zones": [
+          "Evergreen Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grumble Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grumble Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Headwall Forest",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Here Be Dragons",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highway to Heaven",
+        "zones": [
+          "Highway to Heaven"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Honeycomb Chutes",
+        "zones": [
+          "Fantasy Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Inspiration Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Inspiration Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Main Street Terrain Park",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Memorial Chutes",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle Slope",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Milk Run",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Navarone",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "No Man's Land",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parachute",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powderhorn Cirque",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Prince of Wales",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Queen Bess",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rumble Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rumble Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Scree Slope",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Serenity Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Serenity Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SolBright",
+        "zones": [
+          "Solitude Canyon"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stumble Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stumble Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sundancer Lower",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sundancer Upper",
+        "zones": [
+          "Eagle Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Tude Dudes Terrain Park",
+        "zones": [
+          "Moonbeam Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Voltaire",
+        "zones": [
+          "Honeycomb Canyon"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "366:UT:SNTL",
+    "name": "Brighton SNOTEL",
+    "elevationM": 2679,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=65",
+    "liftAliases": {
+      "Powderhorn 2": "Powderhorn II"
+    }
+  },
+  "issues": []
+}

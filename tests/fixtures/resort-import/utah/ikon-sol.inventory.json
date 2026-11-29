@@ -1,0 +1,508 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=65"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Apex Express",
+      "Solitude Canyon"
+    ],
+    [
+      "lift",
+      "Eagle Express",
+      "Eagle Ridge"
+    ],
+    [
+      "lift",
+      "Honeycomb Return",
+      "Honeycomb Canyon"
+    ],
+    [
+      "lift",
+      "Link",
+      "Moonbeam Area"
+    ],
+    [
+      "lift",
+      "Magic Carpet",
+      "Moonbeam Area"
+    ],
+    [
+      "lift",
+      "Moonbeam Express",
+      "Moonbeam Area"
+    ],
+    [
+      "lift",
+      "Powderhorn II",
+      "Eagle Ridge"
+    ],
+    [
+      "lift",
+      "Soli Parks Tow",
+      "Moonbeam Area"
+    ],
+    [
+      "lift",
+      "Summit Express",
+      "Solitude Canyon"
+    ],
+    [
+      "lift",
+      "Sunrise",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Abba's Alley",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Alta Bird",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Back Door",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Barrett's Glade",
+      "Evergreen Peak"
+    ],
+    [
+      "run",
+      "Black Bess",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Black Bess Chutes",
+      "Fantasy Ridge"
+    ],
+    [
+      "run",
+      "Black Forest",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Blue Spruce",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Boundary Chutes",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Broadway",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Buckeye Junior",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Cathedral Cirque",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Challenger",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Concord",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Corner Chute",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Crystal Point",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Dead Tree",
+      "Evergreen Peak"
+    ],
+    [
+      "run",
+      "Dean's Dash",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Diamond Lane",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Dynamite",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Eagle Ridge",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Evening Star",
+      "Evergreen Peak"
+    ],
+    [
+      "run",
+      "Evergreen Chutes",
+      "Evergreen Peak"
+    ],
+    [
+      "run",
+      "Fleet Street",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Fluid Drive",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Front Door",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Gary's Glade",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Grumble Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Grumble Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Hal's Hollow",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Headwall Forest",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Here Be Dragons",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Highway to Heaven",
+      "Highway to Heaven"
+    ],
+    [
+      "run",
+      "Home Run",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Honeycomb Chutes",
+      "Fantasy Ridge"
+    ],
+    [
+      "run",
+      "Honeycomb Return",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Inspiration Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Inspiration Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Last Run",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Liberty",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Little Dollie",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Main Street",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Main Street Terrain Park",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Memorial Chutes",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Middle Slope",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Milk Run",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Mine",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Navarone",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "No Man's Land",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "North Star",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Olympia",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Parachute",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Paradise",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Paradise Lost",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Polaris",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Post Card",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Powderhorn Cirque",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Prince of Wales",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Queen Bess",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Rhapsody",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Roller Coaster",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Rumble Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Rumble Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Same Street",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Scree Slope",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Sensation",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Serenity Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Serenity Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Shady Lane",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Shaft",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "SolBright",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "South Star",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Stumble Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Stumble Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Summit Access East",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Summit Access West",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Sundancer Lower",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Sundancer Upper",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Sunshine Bowl",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "TBD",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Timberline",
+      "Solitude Canyon"
+    ],
+    [
+      "run",
+      "Tude Dudes",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Upper Tude Dudes Terrain Park",
+      "Moonbeam Area"
+    ],
+    [
+      "run",
+      "Vertigo",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Voltaire",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Wall Street",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Wanderer",
+      "Eagle Ridge"
+    ],
+    [
+      "run",
+      "Woodlawn",
+      "Honeycomb Canyon"
+    ],
+    [
+      "run",
+      "Zip-A-Dee",
+      "Solitude Canyon"
+    ]
+  ],
+  "capturedAt": "2026-11-26T10:11:22Z"
+}

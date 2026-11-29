@@ -1,0 +1,300 @@
+{
+  "id": "ikon-bri",
+  "asOf": "2026-11-26T10:11:23.556Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Snake Creek Express · Sunshine",
+        "liftId": "5e81e54da3cce47294bd23752fbdc734fb14db84",
+        "runId": "0a2eee14f091efd59a7e4d496cadcdafacf5f7cb",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 23.3238075793812,
+            "vertical": 10.84375
+          },
+          {
+            "horizontal": 8.94427190999916,
+            "vertical": 0.6640625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-26T10:09:39Z",
+    "areaIds": [
+      "way/682230007"
+    ],
+    "sha256": {
+      "areas": "656256b1f4dd2a67b8a4e8a98495a4ce10e55bff0e944af8baaecfe0d80043ff",
+      "runs": "77afb4da29a44b5b797afbd4ca6ac98ec83699e7e79aa32d65a3dad5fffdfe61",
+      "lifts": "770158314c46f2941c04a6f4c8e3219150230270ae720604b2aa1db2fd5902fd"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 98,
+    "ratedRunLines": 90,
+    "liftLines": 8
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-26T10:11:23.179Z",
+    "stepM": 32,
+    "sha256": "d9e390e7be96bd115951e5c8c42a40564b175ad5835795986ff5dc397cc0ff7d",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-bri-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T10:11:22.591Z",
+      "sourceTime": "2026-11-26T10:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T10:11:22.590Z",
+      "sourceTime": "2026-11-26T10:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-26T10:11:22Z",
+    "listings": 84,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Caterpillar",
+        "zones": [
+          "Caterpillar"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Porcupine",
+        "zones": [
+          "Porcupine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "2nd Face",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chicken Out",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Clark's Roost",
+        "zones": [
+          "Great Western Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Devil's Dip",
+        "zones": [
+          "Milly Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Explorer Main",
+        "zones": [
+          "Explorer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Great Divide",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "JBs",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Pioneer",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Thunder Road",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Majestic Main",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mary Main",
+        "zones": [
+          "Crest 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Milly Bowl",
+        "zones": [
+          "Milly Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Old Western",
+        "zones": [
+          "Great Western Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pick Em Up",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Racecourse (Snake Creek Access)",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Randy's Chute",
+        "zones": [
+          "Milly Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rockin's R",
+        "zones": [
+          "Great Western Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sawbuck",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Short Shot",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shoulder",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Simon's Way",
+        "zones": [
+          "Explorer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snake Bowl",
+        "zones": [
+          "Snake Creek Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SS Traverse",
+        "zones": [
+          "Majestic"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "State Street",
+        "zones": [
+          "Milly Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Waterfall",
+        "zones": [
+          "Milly Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zane's",
+        "zones": [
+          "Majestic"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "366:UT:SNTL",
+    "name": "Brighton SNOTEL",
+    "elevationM": 2679,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true",
+    "liftAliases": {
+      "Crest Express": "Crest 6",
+      "Snake Creek Express": "Snake Creek"
+    }
+  },
+  "issues": []
+}

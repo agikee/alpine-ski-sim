@@ -13,10 +13,17 @@ import { resortClock } from '../src/sim/trailReports.ts';
 const station = id => validationStation(getResortProfile(id));
 
 it('reads only supported, correctly identified, hourly measurements in physical units', () => {
-  expect(RESORT_LIST.every(r => validationStation(r))).toBe(true);
+  for (const resort of RESORT_LIST) {
+    const manifest = JSON.parse(readFileSync('config/resorts/' + resort.id + '.json', 'utf8'));
+    const configured = validationStation(resort);
+    if (manifest.station) expect(configured, resort.id).toMatchObject(manifest.station);
+    else expect(configured, resort.id).toBeUndefined();
+  }
   const nr = station('heavenly-tahoe');
   const el = { durationName: 'HOURLY', elementCode: 'SNWD', storedUnitCode: 'in', ordinal: 1 };
   expect(parseStationData(nr, [{ stationTriplet: nr.id, data: [{ stationElement: el, values: [
+    { date: '2026-02-30 09:00', value: 10 }, { date: '2026-04-12 24:00', value: 10 },
+    { date: '2026-04-12 09:10', value: 10 }, { date:null, value:5 },
     { date: '2026-04-12 09:00', value: 10, qcFlag: 'V' }, { date: '2026-04-12 10:00', value: 300, qcFlag: 'S' },
   ] }] }])).toEqual([{ at: Date.parse('2026-04-12T17:00Z'), metric: 'depthCm', value: 25.4 }]);
   const june = station('june-ca');
@@ -26,6 +33,8 @@ it('reads only supported, correctly identified, hourly measurements in physical 
   const cypress = station('cypress-bc');
   const csv = 'Location ID,Elevation,DateTime,SD,Unit_SD,Grade_SD\n' +
     '3A30P,1215,2026-11-23T16:00:00+00:00,0,cm,Undefined\n' +
+    '3A30P,1215,2026-11-23T16:00:00,35,cm,Good\n' +
+    '3A30P,1215,2026-02-30T16:00:00Z,35,cm,Good\n' +
     '3A30P,1215,2026-11-23T16:15:00+00:00,10,cm,Good\n' +
     '3A30P,1215,2026-11-23T17:00:00+00:00,,cm,Good\n' +
     '3A30P,1215,2026-11-23T18:00:00+00:00,30,cm,Invalid';

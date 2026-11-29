@@ -1,3 +1,4 @@
+import { createReadStream } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 
@@ -10,12 +11,23 @@ export function r2ForecastStore(env = process.env) {
     forcePathStyle: true, credentials: { accessKeyId, secretAccessKey }, maxAttempts: 2,
     requestChecksumCalculation: 'WHEN_REQUIRED', responseChecksumValidation: 'WHEN_REQUIRED' });
 
-  async function object(Command, key) {
-    try { return await client.send(new Command({ Bucket: bucket, Key: key }), { abortSignal: AbortSignal.timeout(15_000) }); }
+  async function object(Command, key, timeout = 15_000) {
+    try { return await client.send(new Command({ Bucket: bucket, Key: key }), { abortSignal: AbortSignal.timeout(timeout) }); }
     catch (error) { if (error.$metadata?.httpStatusCode !== 404) throw error; }
   }
 
-  const properties = value => ({ etag: value.ETag, sha256: value.Metadata?.sha256, fetchedAtMs: Number(value.Metadata?.['fetched-at-ms']) });
+  async function put(params, timeout) {
+    try {
+      await client.send(new PutObjectCommand({ Bucket: bucket, StorageClass: 'STANDARD', ...params }),
+        { abortSignal: AbortSignal.timeout(timeout) });
+      return true;
+    } catch (error) {
+      if (error.$metadata?.httpStatusCode === 412) return false;
+      throw error;
+    }
+  }
+
+  const properties = value => ({ etag: value.ETag, size: value.ContentLength, sha256: value.Metadata?.sha256, fetchedAtMs: Number(value.Metadata?.['fetched-at-ms']) });
 
   return {
     async head(key) {
@@ -26,19 +38,30 @@ export function r2ForecastStore(env = process.env) {
       const value = await object(GetObjectCommand, key);
       return value && { ...properties(value), body: Buffer.from(await value.Body.transformToByteArray()) };
     },
-    async put(key, { body, sha256, fetchedAtMs }, etag) {
+    async open(key) {
+      return (await object(GetObjectCommand, key, 600_000))?.Body;
+    },
+    async putFile(key, path, { size, md5, contentType }) {
+      const stream = createReadStream(path);
       try {
-        await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: 'application/gzip',
-          ContentMD5: createHash('md5').update(body).digest('base64'), StorageClass: 'STANDARD',
-          Metadata: { sha256, 'fetched-at-ms': String(fetchedAtMs) },
-          ...(etag ? { IfMatch: etag } : { IfNoneMatch: '*' }),
-        }), { abortSignal: AbortSignal.timeout(15_000) });
-        return true;
-      } catch (error) {
-        if (error.$metadata?.httpStatusCode === 412) return false;
-        throw error;
+        return await put({ Key: key, Body: stream, ContentLength: size, ContentType: contentType,
+          ContentMD5: md5, IfNoneMatch: '*' }, 600_000);
+      } finally {
+        stream.destroy();
       }
+    },
+    put(key, { body, sha256, fetchedAtMs }, etag) {
+      return put({ Key: key, Body: body, ContentType: 'application/gzip',
+        ContentMD5: createHash('md5').update(body).digest('base64'),
+        Metadata: { sha256, 'fetched-at-ms': String(fetchedAtMs) },
+        ...(etag ? { IfMatch: etag } : { IfNoneMatch: '*' }) }, 15_000);
     },
     close() { client.destroy(); },
   };
+}
+
+export async function openR2ArchiveStore(env = process.env) {
+  if (!env.ALPINE_R2_WRANGLER_DIR) return r2ForecastStore(env);
+  const { wranglerR2Store } = await import('./wrangler-r2-store.mjs');
+  return wranglerR2Store(env.ALPINE_R2_WRANGLER_DIR, env.ALPINE_R2_ACCOUNT_ID, env.ALPINE_R2_BUCKET);
 }

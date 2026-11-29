@@ -1,0 +1,633 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Basin Express",
+      "Schweitzer Bowl"
+    ],
+    [
+      "lift",
+      "Cedar Park Express",
+      "Outback Bowl"
+    ],
+    [
+      "lift",
+      "Colburn Triple",
+      "Outback Bowl"
+    ],
+    [
+      "lift",
+      "Creekside Express",
+      "Schweitzer Bowl"
+    ],
+    [
+      "lift",
+      "Great Escape Quad",
+      "Schweitzer Bowl"
+    ],
+    [
+      "lift",
+      "Idyle Our T-Bar",
+      "Outback Bowl"
+    ],
+    [
+      "lift",
+      "Lakeview Triple",
+      "Schweitzer Bowl"
+    ],
+    [
+      "lift",
+      "Musical Carpet",
+      "Schweitzer Bowl"
+    ],
+    [
+      "lift",
+      "Stella Express",
+      "Outback Bowl"
+    ],
+    [
+      "lift",
+      "Sunnyside Double",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "A Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Abracadabra",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Australia",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Basin Trail",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Bermuda",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Blue Grass",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Bud's Chute (B)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Bunny Hills",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "C Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Caboose",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Casper",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Cat Track to Village",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Cathedral Aisle",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Cedar Park",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Chair 4 Glades",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Charlie's",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Colburn School",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Cut Off",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Debbie Sue",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Detention",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Dogleg",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Down the Hatch",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Downhill Run",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "E Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Enchanted Forest",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "F Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "G Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "G-3 (lower)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "G-3 (upper)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Gitback",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Glade-iator",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Gypsy",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "H Chute",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Hall Pass",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Happy Trails",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Have Fun (lower)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Have Fun (upper)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Headwall",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Headwall Runout",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Heather's Run",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Home School",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "JR Trees",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Jack's Dream",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Jimmy's Run (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Jimmy's Run (upper)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "K-MAC's (D)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Kaniksu (lower)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Kaniksu (upper)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Kaniksu Woods",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Kathy's Yard Sale",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Know Fun",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Kohli's Big Timber",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Lakeside Chutes",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Lakeside Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Little Blue Ridge Run",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Loophole (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Loophole Loop",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Midway",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Misfortune",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "No Joke",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "No Joke Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "North Bowl Chutes",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "North Ridge",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Pend Oreille (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Pend Oreille (middle)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Pend Oreille (upper)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Phineas' Forest",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Phineas' Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Primetime",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Pucci's Chute",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Quicksilver",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "R Chutes (1-3)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Recess",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Revenge",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Ridge Run (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Ridge Run (upper)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Right On",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Roller Ghoster",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "SARS Spur",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Sam's Alley (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Sam's Alley (upper)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Shenanigans",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Shoot the Moon",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Short Cut",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Siberia",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Siberia Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Skid Row",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Slapshot",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Snow Ghost (lower)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Snow Ghost (upper)",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "South Ridge",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Spring Board",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Starfish",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Stella's Run",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Stiles (lower)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Stiles (upper)",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Stomping Grounds Terrain Park",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Study Hall",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Sundance",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Teakettle Trail",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "The Face",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "The Great Divide",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Timber Cruiser",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Toomey's Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Toomey's Trail",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Trial Run",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Triple Bypass",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Upper Siberia Road",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Vagabond",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Wayne's Woods",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "West Cathedral",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Whiplash",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "White Lightning",
+      "Schweitzer Bowl"
+    ],
+    [
+      "run",
+      "Will's Runout",
+      "Outback Bowl"
+    ],
+    [
+      "run",
+      "Zip Down",
+      "Outback Bowl"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:03:45Z"
+}

@@ -1,0 +1,663 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=1"
+  ],
+  "listings": [
+    [
+      "lift",
+      "American Express",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Cub Carpet",
+      "Learning Areas"
+    ],
+    [
+      "lift",
+      "Gondola",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Oso Carpet",
+      "Learning Areas"
+    ],
+    [
+      "lift",
+      "Shooting Star",
+      "Sun Bowl"
+    ],
+    [
+      "lift",
+      "Snow Bowl Express",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Solstice",
+      "Sun Bowl"
+    ],
+    [
+      "lift",
+      "South American",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Sunrise Express",
+      "Sun Bowl"
+    ],
+    [
+      "lift",
+      "Tamarack",
+      "Learning Areas"
+    ],
+    [
+      "lift",
+      "Theodore Carpet",
+      "Learning Areas"
+    ],
+    [
+      "lift",
+      "Tyro Tube",
+      "Learning Areas"
+    ],
+    [
+      "lift",
+      "URSA Express",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Villager",
+      "Learning Areas"
+    ],
+    [
+      "run",
+      "91",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "91 Extension",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Bear Bottom",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Bear Down",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Beeline",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Betwixt",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Big Ben",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Big D",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Black Bear",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Buck Shot",
+      "Glades"
+    ],
+    [
+      "run",
+      "Buster's Trail",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Cabin Fever",
+      "Glades"
+    ],
+    [
+      "run",
+      "Cabot's Run",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Churchill Downs",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Craig's Run",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Dancing Bear",
+      "Glades"
+    ],
+    [
+      "run",
+      "Daniel Webster",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Daniel's Web",
+      "Glades"
+    ],
+    [
+      "run",
+      "Diamond in the Rough",
+      "Glades"
+    ],
+    [
+      "run",
+      "Dino's Drop",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Downtowner",
+      "Learning Areas"
+    ],
+    [
+      "run",
+      "Drifter Link",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Duck Soup",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "East Byrnes Side",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Eclipse",
+      "Glades"
+    ],
+    [
+      "run",
+      "Emerald Forest",
+      "Glades"
+    ],
+    [
+      "run",
+      "Ethan's Alley",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Flukey's Run",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Frank's Fall Line",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Free Fall",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Free Fall Gully",
+      "Glades"
+    ],
+    [
+      "run",
+      "Gentle Ben",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Get My Drift",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Grizzly Access",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Hemlock",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Home Run",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Interstate",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Janeway Junction",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Kidderbrook Ravine",
+      "Glades"
+    ],
+    [
+      "run",
+      "Lad's Legacy",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Liftline Cut Through",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Down Easter",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Lower Drifter",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower East Meadow",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Grizzly Bear",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Kidderbrook",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Lower Liftline",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Middlebrook",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Lower Slalom Glade",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Spruce",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Standard",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lower Switchback",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower Tamarack",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lower Wanderer",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Lower West Meadow",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Main Line",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Mark's Run",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Mike's Cut Through",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Mike's Way",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Moonbeam",
+      "Glades"
+    ],
+    [
+      "run",
+      "Moondance",
+      "Glades"
+    ],
+    [
+      "run",
+      "Number 6",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Old Log Road",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Old Number 8",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Old Smoothie",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Overpass",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Polar Bear",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Rick's Catch 22",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Rimeline",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Rising Star",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Rowley's Run",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Runaway",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Shooter",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Shortcut Big Ben",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Shortcut Gentle Ben",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Shred Wood Forest",
+      "Glades"
+    ],
+    [
+      "run",
+      "Snow Bowl Alley",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Solstice Way",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Spillway",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Squirrel's Nest",
+      "Glades"
+    ],
+    [
+      "run",
+      "Stage 1",
+      "Learning Areas"
+    ],
+    [
+      "run",
+      "Stevek",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Sun Bowl Express",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Sunbeam",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Sunriser Supertrail",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Suntanner",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Test Pilot",
+      "Glades"
+    ],
+    [
+      "run",
+      "The Chute",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Tink's Link",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Tree Top Way",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "Tyrolienne",
+      "Learning Areas"
+    ],
+    [
+      "run",
+      "Tyrolienne Park",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Underpass",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Upper Down Easter",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Drifter",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper East Meadow",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Grizzly Bear",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Kidderbrook",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Liftline",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Middlebrook",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Slalom Glade",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Spruce",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Standard",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Switchback",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Tamarack",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Wanderer",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper West Meadow",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Vertigo",
+      "Glades"
+    ],
+    [
+      "run",
+      "Village Walk",
+      "Learning Areas"
+    ],
+    [
+      "run",
+      "Way Home",
+      "Sun Bowl"
+    ],
+    [
+      "run",
+      "West Pilot",
+      "Glades"
+    ],
+    [
+      "run",
+      "White Birch",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Why Not",
+      "Glades"
+    ],
+    [
+      "run",
+      "Work Road",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "World Cup",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Yodeler",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Yodeler Express",
+      "Lower Mountain"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

@@ -1,0 +1,276 @@
+pass	kind	country	subdivision	id	name	parent
+Epic	Standard	Australia	-	epic-falls-creek-vic	Falls Creek	-
+Epic	Standard	Australia	-	epic-mount-hotham-vic	Mount Hotham	-
+Epic	Standard	Australia	-	epic-perisher-nsw	Perisher	-
+Epic	Standard	Austria	-	epic-saalbach-zell-am-see-kaprun	Saalbach & Zell am See-Kaprun	-
+Epic	Area	Austria	-	epic-kitzsteinhorn-5	Kitzsteinhorn	epic-saalbach-zell-am-see-kaprun
+Epic	Area	Austria	-	epic-saalbach-7	Saalbach	epic-saalbach-zell-am-see-kaprun
+Epic	Area	Austria	-	epic-schmittenhohe-5	Schmittenhöhe	epic-saalbach-zell-am-see-kaprun
+Epic	Standard	Austria	-	epic-silvretta-montafon-8	Silvretta Montafon	-
+Epic	Standard	Austria	-	epic-ski-arlberg-7	Ski Arlberg	-
+Epic	Area	Austria	-	epic-lechzurs-at	Lech–Zürs	epic-ski-arlberg-7
+Epic	Area	Austria	-	epic-st-antonst-christoph-at	St. Anton–St. Christoph	epic-ski-arlberg-7
+Epic	Area	Austria	-	epic-stuben-at	Stuben	epic-ski-arlberg-7
+Epic	Standard	Austria	-	epic-solden-7	Sölden	-
+Epic	Standard	Austria	-	epic-zillertal-5	Zillertal	-
+Epic	Area	Austria	-	epic-hintertux-at	Hintertux	epic-zillertal-5
+Epic	Area	Austria	-	epic-hochfugen-hochzillertal-at	Hochfügen-Hochzillertal	epic-zillertal-5
+Epic	Area	Austria	-	epic-mayrhofen-at	Mayrhofen	epic-zillertal-5
+Epic	Area	Austria	-	epic-spieljoch-at	Spieljoch	epic-zillertal-5
+Epic	Area	Austria	-	epic-zillertal-arena-at	Zillertal Arena	epic-zillertal-5
+Epic	Standard	Canada	Alberta	epic-nakiska-ab	Nakiska	-
+Epic	Standard	Canada	British Columbia	epic-fernie-alpine-resort-bc	Fernie Alpine Resort	-
+Epic	Standard	Canada	British Columbia	epic-kicking-horse-bc	Kicking Horse	-
+Epic	Standard	Canada	British Columbia	epic-kimberley-alpine-resort-bc	Kimberley Alpine Resort	-
+Epic	Standard	Canada	British Columbia	whistler-bc	Whistler Blackcomb	-
+Epic	Standard	Canada	Quebec	epic-mont-sainte-anne-qc	Mont-Sainte-Anne	-
+Epic	Standard	Canada	Quebec	epic-stoneham-qc	Stoneham	-
+Epic	Standard	France	-	epic-les-3-vallees-73	Les 3 Vallées	-
+Epic	Area	France	-	epic-brides-les-bains-fr	Brides-les-Bains	epic-les-3-vallees-73
+Epic	Area	France	-	epic-courchevel-fr	Courchevel	epic-les-3-vallees-73
+Epic	Area	France	-	epic-les-menuires-fr	Les Menuires	epic-les-3-vallees-73
+Epic	Area	France	-	epic-meribel-fr	Méribel	epic-les-3-vallees-73
+Epic	Area	France	-	epic-orelle-fr	Orelle	epic-les-3-vallees-73
+Epic	Area	France	-	epic-saint-martin-de-belleville-fr	Saint-Martin-de-Belleville	epic-les-3-vallees-73
+Epic	Area	France	-	epic-val-thorens-fr	Val Thorens	epic-les-3-vallees-73
+Epic	Standard	Italy	-	epic-skirama-dolomiti-tn	Skirama Dolomiti	-
+Epic	Area	Italy	-	epic-alpe-cimbra-it	Alpe Cimbra	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-folgarida-marilleva-it	Folgarida-Marilleva	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-madonna-di-campiglio-it	Madonna di Campiglio	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-monte-bondone-it	Monte Bondone	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-paganella-ski-it	Paganella Ski	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-pejo-3000-it	Pejo 3000	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-pinzolo-it	Pinzolo	epic-skirama-dolomiti-tn
+Epic	Area	Italy	-	epic-pontedilegno-tonale-it	Pontedilegno-Tonale	epic-skirama-dolomiti-tn
+Epic	Standard	Japan	-	epic-hakuba-valley	Hakuba Valley	-
+Epic	Area	Japan	-	epic-hakuba-47-20	Hakuba 47	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-cortina-20	Hakuba Cortina	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-goryu-20	Hakuba Goryu	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-happo-one-20	Hakuba Happo One	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-iwatake-20	Hakuba Iwatake	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-norikura-20	Hakuba Norikura	epic-hakuba-valley
+Epic	Area	Japan	-	epic-hakuba-sanosaka-20	Hakuba Sanosaka	epic-hakuba-valley
+Epic	Area	Japan	-	epic-jigatake-20	Jigatake	epic-hakuba-valley
+Epic	Area	Japan	-	epic-kashimayari-20	Kashimayari	epic-hakuba-valley
+Epic	Area	Japan	-	epic-tsugaike-20	Tsugaike	epic-hakuba-valley
+Epic	Standard	Japan	-	rusutsu-jp	Rusutsu Resort	-
+Epic	Standard	Switzerland	-	epic-andermatt-sedrun-disentis	Andermatt-Sedrun-Disentis	-
+Epic	Area	Switzerland	-	epic-andermatt-sedrun-ur	Andermatt-Sedrun	epic-andermatt-sedrun-disentis
+Epic	Area	Switzerland	-	epic-disentis-gr	Disentis	epic-andermatt-sedrun-disentis
+Epic	Standard	Switzerland	-	epic-crans-montana-vs	Crans-Montana	-
+Epic	Standard	Switzerland	-	epic-verbier-4-vallees-vs	Verbier 4 Vallées	-
+Epic	Area	Switzerland	-	epic-bruson-ch	Bruson	epic-verbier-4-vallees-vs
+Epic	Area	Switzerland	-	epic-la-tzoumaz-ch	La Tzoumaz	epic-verbier-4-vallees-vs
+Epic	Area	Switzerland	-	epic-nendaz-ch	Nendaz	epic-verbier-4-vallees-vs
+Epic	Area	Switzerland	-	epic-thyon-ch	Thyon	epic-verbier-4-vallees-vs
+Epic	Area	Switzerland	-	epic-verbier-ch	Verbier	epic-verbier-4-vallees-vs
+Epic	Area	Switzerland	-	epic-veysonnaz-ch	Veysonnaz	epic-verbier-4-vallees-vs
+Epic	Standard	United States	California	kirkwood-tahoe	Kirkwood	-
+Epic	Standard	United States	California	northstar-tahoe	Northstar	-
+Epic	Standard	United States	California / Nevada	heavenly-tahoe	Heavenly	-
+Epic	Standard	United States	Colorado	epic-beaver-creek-co	Beaver Creek	-
+Epic	Standard	United States	Colorado	epic-breckenridge-co	Breckenridge	-
+Epic	Standard	United States	Colorado	epic-crested-butte-co	Crested Butte	-
+Epic	Standard	United States	Colorado	epic-keystone-co	Keystone	-
+Epic	Standard	United States	Colorado	epic-telluride-co	Telluride	-
+Epic	Standard	United States	Colorado	epic-vail-co	Vail	-
+Epic	Standard	United States	Indiana	epic-paoli-peaks-in	Paoli Peaks	-
+Epic	Standard	United States	Michigan	epic-mt-brighton-mi	Mt Brighton	-
+Epic	Standard	United States	Minnesota	epic-afton-alps-mn	Afton Alps	-
+Epic	Standard	United States	Missouri	epic-hidden-valley-mo	Hidden Valley	-
+Epic	Standard	United States	Missouri	epic-snow-creek-mo	Snow Creek	-
+Epic	Standard	United States	New Hampshire	epic-attitash-nh	Attitash	-
+Epic	Standard	United States	New Hampshire	epic-crotched-nh	Crotched	-
+Epic	Standard	United States	New Hampshire	epic-mount-sunapee-nh	Mount Sunapee	-
+Epic	Standard	United States	New Hampshire	epic-wildcat-nh	Wildcat	-
+Epic	Standard	United States	New York	epic-hunter-mountain-ny	Hunter Mountain	-
+Epic	Standard	United States	Ohio	epic-alpine-valley-oh	Alpine Valley	-
+Epic	Standard	United States	Ohio	epic-boston-mills-oh	Boston Mills	-
+Epic	Standard	United States	Ohio	epic-brandywine-oh	Brandywine	-
+Epic	Standard	United States	Ohio	epic-mad-river-mountain-oh	Mad River Mountain	-
+Epic	Standard	United States	Pennsylvania	epic-big-boulder-pa	Big Boulder	-
+Epic	Standard	United States	Pennsylvania	epic-hidden-valley-pa	Hidden Valley	-
+Epic	Standard	United States	Pennsylvania	epic-jack-frost-pa	Jack Frost	-
+Epic	Standard	United States	Pennsylvania	epic-laurel-mountain-pa	Laurel Mountain	-
+Epic	Standard	United States	Pennsylvania	epic-liberty-mountain-pa	Liberty Mountain	-
+Epic	Standard	United States	Pennsylvania	epic-roundtop-mountain-pa	Roundtop Mountain	-
+Epic	Standard	United States	Pennsylvania	epic-seven-springs-pa	Seven Springs	-
+Epic	Standard	United States	Pennsylvania	epic-whitetail-pa	Whitetail	-
+Epic	Standard	United States	Utah	epic-park-city-ut	Park City	-
+Epic	Standard	United States	Vermont	epic-mount-snow-vt	Mount Snow	-
+Epic	Standard	United States	Vermont	epic-okemo-vt	Okemo	-
+Epic	Standard	United States	Vermont	epic-stowe-vt	Stowe	-
+Epic	Standard	United States	Washington	epic-stevens-pass-wa	Stevens Pass	-
+Epic	Standard	United States	Wisconsin	epic-wilmot-mountain-wi	Wilmot Mountain	-
+Ikon	Standard	Andorra	-	ikon-grv	Grandvalira Resorts Andorra	-
+Ikon	Area	Andorra	-	ikon-grv-grandvalira	Grandvalira	ikon-grv
+Ikon	Area	Andorra	-	ikon-grv-ordino-arcalis	Ordino Arcalís	ikon-grv
+Ikon	Area	Andorra	-	ikon-grv-pal-arinsal	Pal Arinsal	ikon-grv
+Ikon	Standard	Australia	-	ikon-mtb	Mt Buller	-
+Ikon	Standard	Australia	-	ikon-tbo	Thredbo	-
+Ikon	Standard	Austria	-	ikon-isch	Ischgl	-
+Ikon	Area	Austria	-	ikon-isch-g	Galtür	ikon-isch
+Ikon	Area	Austria	-	ikon-isch-sam	Ischgl/Samnaun	ikon-isch
+Ikon	Area	Austria	-	ikon-isch-k	Kappl	ikon-isch
+Ikon	Area	Austria	-	ikon-isch-s	See	ikon-isch
+Ikon	Standard	Austria	-	ikon-kzs	Kitzbühel	-
+Ikon	Area	Austria	-	ikon-kzs-kirchberg	Kirchberg	ikon-kzs
+Ikon	Area	Austria	-	ikon-kzs-mittersill	Mittersill	ikon-kzs
+Ikon	Standard	Canada	Alberta	ikon-sb3	SkiBig3	-
+Ikon	Area	Canada	Alberta	ikon-sb3-sun	Banff Sunshine	ikon-sb3
+Ikon	Area	Canada	Alberta	ikon-sb3-ll	Lake Louise Ski Resort	ikon-sb3
+Ikon	Area	Canada	Alberta	ikon-sb3-nrq	Mount Norquay	ikon-sb3
+Ikon	Standard	Canada	British Columbia	cypress-bc	Cypress Mountain	-
+Ikon	Standard	Canada	British Columbia	ikon-pan	Panorama	-
+Ikon	Standard	Canada	British Columbia	ikon-red	RED Mountain	-
+Ikon	Standard	Canada	British Columbia	ikon-rvs	Revelstoke Mountain Resort	-
+Ikon	Standard	Canada	British Columbia	ikon-spk	Sun Peaks Resort	-
+Ikon	Standard	Canada	British Columbia	ikon-svst	SilverStar Mountain	-
+Ikon	Standard	Canada	Ontario	ikon-blm	Blue Mountain	-
+Ikon	Standard	Canada	Quebec	ikon-lema	Le Massif de Charlevoix	-
+Ikon	Standard	Canada	Quebec	ikon-trb	Tremblant	-
+Ikon	Standard	Chile	-	ikon-vnv	Valle Nevado	-
+Ikon	Standard	China	-	ikon-beid	Beidahu Ski Resort	-
+Ikon	Standard	China	-	ikon-laso	Lake Songhua Resort	-
+Ikon	Standard	China	-	ikon-yund	Yunding Snow Park	-
+Ikon	Standard	France	-	ikon-cha	Chamonix Mont-Blanc Valley	-
+Ikon	Area	France	-	ikon-cha-grands-montets	Grands Montets	ikon-cha
+Ikon	Area	France	-	ikon-cha-la-flegere	La Flégère	ikon-cha
+Ikon	Area	France	-	ikon-cha-le-brevent	Le Brévent	ikon-cha
+Ikon	Area	France	-	ikon-cha-le-tour-balme	Le Tour / Balme	ikon-cha
+Ikon	Area	France	-	ikon-cha-les-houches	Les Houches	ikon-cha
+Ikon	Standard	France	-	ikon-mege	Megève Ski Area	-
+Ikon	Standard	Italy	-	ikon-dos	Dolomiti Superski	-
+Ikon	Area	Italy	-	ikon-dos-pea	3 Peaks Dolomites	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-alp	Alpe Lusia – San Pellegrino	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-alt	Alta Badia	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-ara	Arabba/Marmolada	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-civ	Civetta	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-cor	Cortina d’Ampezzo	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-kro	Kronplatz/Plan de Corones	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-rio	Rio Pusteria – Bressanone	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-san	San Martino di Castrozza/Rolle Pass	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-vag	Val Gardena/Alpe di Siusi	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-vad	Val di Fassa/Carezza	ikon-dos
+Ikon	Area	Italy	-	ikon-dos-vdf	Val di Fiemme/Obereggen	ikon-dos
+Ikon	Standard	Italy	-	ikon-vald	Valle d’Aosta	-
+Ikon	Area	Italy	-	ikon-vald-cer	Cervino Ski Paradise	ikon-vald
+Ikon	Area	Italy	-	ikon-vald-cou	Courmayeur Mont Blanc	ikon-vald
+Ikon	Area	Italy	-	ikon-vald-esp	La Thuile - Espace Saint Bernardo	ikon-vald
+Ikon	Area	Italy	-	ikon-vald-mos	Monterosa Ski	ikon-vald
+Ikon	Area	Italy	-	ikon-vald-pil	Pila	ikon-vald
+Ikon	Standard	Japan	-	furano-jp	Furano Ski Resort	-
+Ikon	Standard	Japan	-	ikon-apik	APPI Resort	-
+Ikon	Standard	Japan	-	ikon-lot	Arai Mountain Resort	-
+Ikon	Standard	Japan	-	ikon-mada	Madarao Mountain Resort	-
+Ikon	Standard	Japan	-	ikon-mntt	Mt.T	-
+Ikon	Standard	Japan	-	ikon-myok	Myoko Suginohara Ski Resort	-
+Ikon	Standard	Japan	-	ikon-neko	Nekoma Mountain	-
+Ikon	Standard	Japan	-	ikon-shig	Shiga Kogen Mountain Resort	-
+Ikon	Area	Japan	-	ikon-shig-big	Giant Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-hsk	Hasuike Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-hsy	Higashidateyama Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-hopp	Hoppo Bunadaira Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-ichd	Ichinose Diamond Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-ichf	Ichinose Family Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-ichy	Ichinose Yamanokami Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-kyu	Kumanoyu Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-mke	Maruike Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-nhy	Nishidateyama Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-oshk	Okushiga Kogen Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-shib	Shibutoge Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-sun	Sun Valley Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-takm	Takamagahara Mammoth Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-tano	Tannenomori Okojo Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-teky	Terakoya Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-yabt	Yakebitaiyama Ski Area	ikon-shig
+Ikon	Area	Japan	-	ikon-shig-yokt	Yokoteyama Ski Area	ikon-shig
+Ikon	Standard	Japan	-	niseko-jp	Niseko United	-
+Ikon	Area	Japan	-	ikon-nis-ann	Annupuri	niseko-jp
+Ikon	Area	Japan	-	ikon-nis-grh	Grand Hirafu	niseko-jp
+Ikon	Area	Japan	-	ikon-nis-han	Hanazono	niseko-jp
+Ikon	Area	Japan	-	ikon-nis-vil	Niseko Village	niseko-jp
+Ikon	Standard	Japan	-	zao-onsen-jp	Zao Onsen Ski Resort	-
+Ikon	Standard	New Zealand	-	ikon-snz	Coronet Peak, The Remarkables, Mt Hutt	-
+Ikon	Area	New Zealand	-	ikon-snz-cor	Coronet Peak	ikon-snz
+Ikon	Area	New Zealand	-	ikon-snz-hut	Mt Hutt	ikon-snz
+Ikon	Area	New Zealand	-	ikon-snz-rmk	The Remarkables	ikon-snz
+Ikon	Standard	South Korea	-	ikon-mnyp	Mona Yongpyong	-
+Ikon	Standard	Switzerland	-	ikon-stmz	St. Moritz	-
+Ikon	Area	Switzerland	-	ikon-stmz-corvatsch-furtschellas	Corvatsch / Furtschellas	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-corviglia-piz-nair	Corviglia / Piz Nair	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-diavolezza-lagalb	Diavolezza / Lagalb	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-la-punt	La Punt	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-maloja	Maloja	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-pontresina-languard	Pontresina / Languard	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-s-chanf	S-chanf	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-samedan	Samedan	ikon-stmz
+Ikon	Area	Switzerland	-	ikon-stmz-zuoz	Zuoz	ikon-stmz
+Ikon	Standard	Switzerland	-	ikon-zer	Zermatt Matterhorn	-
+Ikon	Standard	United States	Alaska	ikon-alyk	Alyeska Resort	-
+Ikon	Standard	United States	California	ikon-bbm	Big Bear Mountain Resort	-
+Ikon	Area	United States	California	ikon-bbm-bm	Bear Mountain	ikon-bbm
+Ikon	Area	United States	California	ikon-bbm-ss	Snow Summit	ikon-bbm
+Ikon	Standard	United States	California	ikon-satt	Sierra-at-Tahoe	-
+Ikon	Standard	United States	California	ikon-svmr	Snow Valley	-
+Ikon	Standard	United States	California	june-ca	June Mountain	-
+Ikon	Standard	United States	California	mammoth-ca	Mammoth Mountain	-
+Ikon	Standard	United States	California	palisades-tahoe	Palisades Tahoe	-
+Ikon	Area	United States	California	ikon-sqa-am	Alpine Meadows	palisades-tahoe
+Ikon	Area	United States	California	ikon-sqa-pal	Olympic Valley	palisades-tahoe
+Ikon	Standard	United States	Colorado	ikon-aba	Arapahoe Basin	-
+Ikon	Standard	United States	Colorado	ikon-asn	Aspen Snowmass	-
+Ikon	Area	United States	Colorado	ikon-asn-hil	Aspen Highlands	ikon-asn
+Ikon	Area	United States	Colorado	ikon-asn-ajax	Aspen Mountain	ikon-asn
+Ikon	Area	United States	Colorado	ikon-asn-btm	Buttermilk	ikon-asn
+Ikon	Area	United States	Colorado	ikon-asn-sm	Snowmass	ikon-asn
+Ikon	Standard	United States	Colorado	ikon-cop	Copper Mountain	-
+Ikon	Standard	United States	Colorado	ikon-eld	Eldora Mountain Resort	-
+Ikon	Standard	United States	Colorado	ikon-sb	Steamboat	-
+Ikon	Standard	United States	Colorado	ikon-wp	Winter Park Resort	-
+Ikon	Standard	United States	Idaho	ikon-svr	Sun Valley	-
+Ikon	Area	United States	Idaho	ikon-svr-dollar-mountain	Dollar Mountain	ikon-svr
+Ikon	Standard	United States	Idaho	ikon-szm	Schweitzer	-
+Ikon	Standard	United States	Maine	ikon-slf	Sugarloaf	-
+Ikon	Standard	United States	Maine	ikon-srv	Sunday River	-
+Ikon	Standard	United States	Michigan	ikon-bhr	The Highlands	-
+Ikon	Standard	United States	Michigan	ikon-bmr	Boyne Mountain	-
+Ikon	Standard	United States	Michigan	ikon-snwr	Snowriver Mountain Resort	-
+Ikon	Standard	United States	Minnesota	ikon-luts	Lutsen Mountains	-
+Ikon	Standard	United States	Montana	ikon-big	Big Sky Resort	-
+Ikon	Standard	United States	New Hampshire	ikon-loo	Loon Mountain	-
+Ikon	Standard	United States	New Mexico	ikon-tao	Taos Ski Valley	-
+Ikon	Standard	United States	Oregon	ikon-bac	Mt. Bachelor	-
+Ikon	Standard	United States	Pennsylvania	ikon-blmt	Blue Mountain Resort	-
+Ikon	Standard	United States	Pennsylvania	ikon-cmbk	Camelback Resort	-
+Ikon	Standard	United States	Utah	ikon-alt	Alta Ski Area	-
+Ikon	Standard	United States	Utah	ikon-bri	Brighton	-
+Ikon	Standard	United States	Utah	ikon-dvr	Deer Valley Resort	-
+Ikon	Standard	United States	Utah	ikon-snb	Snowbird	-
+Ikon	Standard	United States	Utah	ikon-sol	Solitude Mountain Resort	-
+Ikon	Standard	United States	Utah	ikon-swb	Snowbasin	-
+Ikon	Standard	United States	Vermont	ikon-kil	Killington - Pico	-
+Ikon	Area	United States	Vermont	ikon-kil-kil	Killington	ikon-kil
+Ikon	Area	United States	Vermont	ikon-kil-pic	Pico Mountain	ikon-kil
+Ikon	Standard	United States	Vermont	ikon-str	Stratton	-
+Ikon	Standard	United States	Vermont	ikon-sug	Sugarbush Resort	-
+Ikon	Standard	United States	Washington	ikon-crm	Crystal Mountain Resort	-
+Ikon	Standard	United States	Washington	ikon-snq	The Summit at Snoqualmie	-
+Ikon	Area	United States	Washington	ikon-snq-alp	Alpental	ikon-snq
+Ikon	Standard	United States	West Virginia	ikon-sno	Snowshoe Mountain	-
+Ikon	Standard	United States	Wisconsin	ikon-grpk	Granite Peak Resort	-
+Ikon	Standard	United States	Wyoming	ikon-jax	Jackson Hole Mountain Resort	-
+Ikon	Bonus	Canada	British Columbia	ikon-grouse-mountain	Grouse Mountain	-
+Ikon	Bonus	United States	Idaho	ikon-tamarack-resort	Tamarack Resort	-
+Ikon	Bonus	United States	Massachusetts	ikon-jiminy-peak	Jiminy Peak	-
+Ikon	Bonus	United States	Massachusetts	ikon-ski-butternut	Ski Butternut	-
+Ikon	Bonus	United States	Michigan	ikon-caberfae-peaks	Caberfae Peaks	-
+Ikon	Bonus	United States	Minnesota	ikon-buck-hill	Buck Hill	-
+Ikon	Bonus	United States	Minnesota	ikon-giants-ridge-recreation-area	Giants Ridge Recreation Area	-
+Ikon	Bonus	United States	Minnesota	ikon-wild-mountain	Wild Mountain	-
+Ikon	Bonus	United States	New Hampshire	ikon-cranmore-mountain-resort	Cranmore Mountain Resort	-
+Ikon	Bonus	United States	Wisconsin	ikon-crystal-ridge	Crystal Ridge	-
+Ikon	Bonus	United States	Wisconsin	ikon-devils-head-resort	Devil’s Head Resort	-
+Ikon	Bonus	United States	Wisconsin	ikon-little-switzerland	Little Switzerland	-
+Ikon	Bonus	United States	Wisconsin	ikon-nordic-mountain	Nordic Mountain	-
+Ikon	Bonus	United States	Wyoming	ikon-snowy-range-ski-area	Snowy Range Ski Area	-

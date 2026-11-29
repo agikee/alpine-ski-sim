@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "ikon-loo",
+  "name": "Loon Mountain",
+  "shortName": "LOON MOUNTAIN",
+  "location": "New Hampshire, United States",
+  "region": {
+    "id": "new_hampshire",
+    "name": "New Hampshire",
+    "subLabel": "White Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Lincoln, NH",
+    "country": "United States",
+    "subdivision": "New Hampshire",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 44.056539,
+      "lon": -71.629576
+    },
+    "region": "new_hampshire"
+  },
+  "officialTrailMapUrl": "https://www.loonmtn.com/mountain-maps",
+  "base": {
+    "lat": 44.0482142,
+    "lon": -71.6540729,
+    "elevationM": 262
+  },
+  "summit": {
+    "lat": 44.0350511,
+    "lon": -71.619916,
+    "elevationM": 929
+  },
+  "map": {
+    "areaIds": [
+      "way/334246239"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Lincoln Express Quad · Cruiser"
+  },
+  "pickerOrder": 34,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true",
+    "liftAliases": {
+      "Sarsaparilla Carpet Lift": "Sarsaparilla Carpet",
+      "River's Edge": "River's Edge Double"
+    },
+    "statusPageUrl": "https://www.loonmtn.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Lincoln Express Quad · Cruiser"
+  }
+}

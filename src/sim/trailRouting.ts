@@ -67,7 +67,7 @@ export interface LiftTrailAccess { trailIdx: number; progress01: number; distanc
 
 export function liftTrailAccess(
   trails: readonly CompiledTrail[], lift: PodLiftSpec, scale: number, elevation: (x: number, z: number) => number, exit: boolean,
-  terminalScale = 1,
+  terminalScale = 1, mappedStation = false,
 ): LiftTrailAccess[] {
   const terminal: Point = exit ? { x: lift.summitX, z: lift.summitZ }
     : queueFrontPosition(lift.baseX, lift.baseZ, lift.summitX, lift.summitZ, terminalScale, lift.index);
@@ -86,6 +86,51 @@ export function liftTrailAccess(
       if (Math.abs(elevation(x, z) - terminalY) / scale > STATION_APPROACH_M.vertical) continue;
       best = { trailIdx, progress01: progress / trail.totalLen, distanceM };
     }
-    return best ? [best] : [];
+    if (best) return [best];
+    // The queue is drawn beside the station. A surveyed lap can end within walking
+    // distance of the station pin even when the drawn queue is on its far side.
+    if (mappedStation && !exit) {
+      const last = trail.spec.points[trail.spec.points.length - 1];
+      const distanceM = Math.hypot(last.x - lift.baseX, last.z - lift.baseZ) / scale;
+      const climbM = Math.abs(elevation(last.x, last.z) - elevation(lift.baseX, lift.baseZ)) / scale;
+      if (distanceM <= STATION_APPROACH_M.horizontal && climbM <= STATION_APPROACH_M.vertical)
+        return [{ trailIdx, progress01: 1, distanceM }];
+    }
+    return [];
   });
+}
+
+// For each number of downhill trail changes, store the last point on each
+// trail from which an open lift can still be reached. A switch must leave
+// downhill distance before the next switch, including on cyclic networks.
+export function liftReachability(trailCount: number, junctions: readonly TrailJunction[],
+  entries: readonly (readonly LiftTrailAccess[])[], openMask: number): Float64Array[] {
+  let latest = new Float64Array(trailCount).fill(-1);
+  for (let i = 0; i < entries.length; i++) {
+    if (!(openMask & (1 << i))) continue;
+    for (const e of entries[i]) latest[e.trailIdx] = Math.max(latest[e.trailIdx], e.progress01);
+  }
+  const levels = [latest];
+  for (;;) {
+    const next = latest.slice();
+    let changed = false;
+    for (const node of junctions) {
+      for (const exit of node.exits) {
+        if (latest[exit.trailIdx] <= exit.progress01 + EPS) continue;
+        const from = node.branches.find(b => b.trailIdx === exit.fromTrailIdx)!;
+        if (from.progress01 > next[from.trailIdx]) {
+          next[from.trailIdx] = from.progress01;
+          changed = true;
+        }
+      }
+    }
+    if (!changed) return levels;
+    levels.push(next);
+    latest = next;
+  }
+}
+
+export function remainingTrailChanges(levels: readonly Float64Array[], trail: number, progress: number, afterJunction = false): number {
+  const hops = levels.findIndex(latest => afterJunction ? latest[trail] > progress + EPS : latest[trail] >= progress - EPS);
+  return hops < 0 ? Infinity : hops;
 }

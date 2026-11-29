@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "epic-breckenridge-co",
+  "name": "Breckenridge",
+  "shortName": "BRECK",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Breckenridge, Colorado, United States",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "27206747b07d41c64659c2ffd8753c554127752d",
+    "point": {
+      "lat": 39.47254,
+      "lon": -106.07595
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 39.4754299,
+    "lon": -106.047949,
+    "elevationM": 2936
+  },
+  "summit": {
+    "lat": 39.4727295,
+    "lon": -106.1013336,
+    "elevationM": 3914
+  },
+  "map": {
+    "areaIds": [
+      "skimap/510"
+    ],
+    "coverageFile": "scripts/colorado-network-coverage.json",
+    "defaultArea": "Peak 8 · Park Lane"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "415:CO:SNTL",
+    "name": "Copper Mountain SNOTEL",
+    "elevationM": 3200,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 12,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "simulation": {
+    "modeledPodLabel": "Peak 8 · Park Lane"
+  }
+}

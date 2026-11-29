@@ -1,0 +1,234 @@
+{
+  "id": "ikon-svmr",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Chair 1 · Upper Wine Rock to Thunder Mountain",
+        "liftId": "a50f7199391e4e854eac389558725a0e6fa23714",
+        "runId": "6513bf5ca82edf19bbdae6e88f0a868a18174220",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 27.313000567495326,
+            "vertical": 1.66015625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 8 · Richard's",
+        "liftId": "30495fb0fedf9b12812cbbcf770c83ecc89846d6",
+        "runId": "244ae0091d192f57f2b182471faa14f7828404db",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 26.570660511172843,
+            "vertical": 2.09375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 6 · Thunder Mountain",
+        "liftId": "ff32c0e14030f76739f1181418e17d64ddf90df2",
+        "runId": "9b189f0729070b9435a6aec96aecb82927d9dc81",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 35.34119409414458,
+            "vertical": 6.1279296875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 13 · Graduation",
+        "liftId": "00320521ff82687b67ba789854c971e29c31d016",
+        "runId": "4125a6863e4ae7f8d46b926b20c2023ba57f11bf",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 24.758836806279895,
+            "vertical": 0.32421875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 11 · West Slide to Nord Valley",
+        "liftId": "2550517209a6cc67e24084f3ce8b3afe5d4e6411",
+        "runId": "20759229831b286c635ffbde7f23ec9fbb62da8d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 35.4682957019364,
+            "vertical": 1.67578125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 2 · Race Peak to Thunder Mountain",
+        "liftId": "a64eed6465f57806477c609f962fa8fbdf6ae77b",
+        "runId": "eca95be7bc0b56e64389304e935d86c80dd02045",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 19.1049731745428,
+            "vertical": 1.279296875
+          },
+          {
+            "horizontal": 41.43669871020133,
+            "vertical": 6.51171875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/10534510"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 55,
+    "ratedRunLines": 37,
+    "liftLines": 13
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:03.998Z",
+    "stepM": 32,
+    "sha256": "591f445c5d4b571079ddc4b9a877c7251cd579862119f61d28c00b62b1e64ecb",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-svmr-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed"
+    ],
+    "capturedAt": "2026-11-28T16:03:45Z",
+    "listings": 42,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "MC 16",
+        "zones": [
+          "Snow Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bobcat Alley",
+        "zones": [
+          "Snow Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snake Run",
+        "zones": [
+          "Snow Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Hideout",
+        "zones": [
+          "Snow Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Run",
+        "zones": [
+          "Snow Valley"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed",
+    "resortName": "Snow Valley",
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information",
+    "trailAliases": {
+      "West Slide to Nord Valley": [
+        "West Slide",
+        "Nord Valley"
+      ],
+      "Upper Wine Rock to Thunder Mountain": [
+        "Upper Wine Rock",
+        "The Chute",
+        "Big Bowl",
+        "Mambo Alley",
+        "Thunder Mountain"
+      ],
+      "Race Peak to Thunder Mountain": [
+        "Race Peak",
+        "The Ladder",
+        "Mambo Alley",
+        "Thunder Mountain"
+      ]
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,883 @@
+{
+  "id": "epic-crested-butte-co",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Red Lady Express Lift · Peanut to Lower Twister",
+        "liftId": "3d5cc065f3826c44ad703a714667ec82013ddcea",
+        "runId": "557c4763024a4586156c8de6e20994ca5f23bb80",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 28.635642126552703,
+            "vertical": 1.5625
+          },
+          {
+            "horizontal": 22.80350850198276,
+            "vertical": 2.658203125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Gold Link LIft · North Pass",
+        "liftId": "c00678465e60b38d84d7ff8aa0b81a5806c6b944",
+        "runId": "e8394c0934737c8be683dac07706311aa99f2878",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 9.899494936611665,
+            "vertical": 0.455078125
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Painter Boy Lift · Splain's Gulch",
+        "liftId": "7871538060aeb002b0e967fde842d2a182647a04",
+        "runId": "ce85e4c5a0084ef35a797879d289ebb32d186226",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 8.602325267042627,
+            "vertical": 0.515625
+          },
+          {
+            "horizontal": 33.421549934136806,
+            "vertical": 3.560546875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "East River Express Lift · Resurrection to Lower Treasury",
+        "liftId": "42627a1070b05b45fe9c7910e678177e0c4a7fdb",
+        "runId": "c70ac2579e3a25415825d9dab908170cca343362",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 40,
+            "vertical": 4.5546875
+          },
+          {
+            "horizontal": 15.297058540778355,
+            "vertical": 3.50390625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "West Wall Lift · Lower Championship",
+        "liftId": "6b64846b3042302592d4b69035f21588cbe819b0",
+        "runId": "47a4755b6d3e0adec42d225164efa32fe1345315",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 22.47220505424423,
+            "vertical": 2.734375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Peachtree Lift · High Tide",
+        "liftId": "f095dab44dddee21d958a1fa5a44247a7ae5e9aa",
+        "runId": "369dc9e8e955b7396b4cd1f6c7f4870ba6cf5b43",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 26.68332812825267,
+            "vertical": 2.314453125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Teocalli Lift · Bubba's Shortcut to Upper Conundrum",
+        "liftId": "f8f5e5e58eea433568522de27b24d4e7e9844967",
+        "runId": "cedbe6090b6c7f1b6115180732c98db3d3bd00c9",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 47.53945729601885,
+            "vertical": 1.771484375
+          },
+          {
+            "horizontal": 45.541190146942796,
+            "vertical": 2.1484375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Paradise Express Lift · Upper Ruby Chief to Lower Ruby Chief",
+        "liftId": "781329f47880394b780ded629a921ec6a4598b80",
+        "runId": "ec6800bb0568aa1c1026ac43d9954dbe38e47ef3",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.248456731316587,
+            "vertical": 2.541015625
+          },
+          {
+            "horizontal": 42.5205832509386,
+            "vertical": 7.509765625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/530521512"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 118,
+    "ratedRunLines": 92,
+    "liftLines": 15
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:03.371Z",
+    "stepM": 32,
+    "sha256": "24f4cbd230db6ef59de2652f8ba65588971510f41e7d1bb607f11ea8ba114c24",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-crested-butte-co-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:03Z",
+    "listings": 183,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Ally Loop",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bakery Trees",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Banana",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Banana High Entrance",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beginner Area - Aspen Conveyor",
+        "zones": [
+          "Learning Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beginner Area - Pine Conveyor",
+        "zones": [
+          "Learning Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beginner Area - Spruce Conveyor",
+        "zones": [
+          "Learning Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Big Chute",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bubba's Way Jib Park",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Duey's",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Out",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eflin's Way",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elk Ave.",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flatiron",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Forest",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fredo's North Face Cliffs",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Funnel",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Git Some Glades",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Traverse",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grounds",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gully Glades",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gunsight Pass",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Halfpipe",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hard Slab",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hawk's Nest",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Headwall",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Headwall Glades",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Nowhere",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highlife",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hockey Rink",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Houston Canyon",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Houston's Access",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jack In The Box Glades",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Last Steep",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Liar's Bench",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Lizzy",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower North Star",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Third Bowl",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Twister Terrain Park",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Main Street",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mary Jo",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle International",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Monument",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Morning Glory",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Morning Woods",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Old Pro",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Painter Boy Park",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Paradise Access",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Paradise Cliffs",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peach Pit",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peak",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peel",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peoria",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Phoenix Bowl",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Phoenix Steps",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pinball",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powder 8 Gully",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ptarmigan",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rachel's",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rambo",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roosters Run",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rosebush Glades",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Short Cut",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sock-It-To-Me Ridge",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Solar Glaze",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spellbound Bowl",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spellbound Glade",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Staircase",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sunset Ridge",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Teo 2",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Teo Tongue",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Teocalli Bowl",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Glades",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The North Face",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Third Bowl",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Topsy",
+        "zones": [
+          "Ten Peaks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tower 11 Chutes",
+        "zones": [
+          "Back Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Town Park",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tulsa",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Uecker Glades",
+        "zones": [
+          "High Lift"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Forest",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Keystone",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Peel",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Roller Coaster",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Third Bowl",
+        "zones": [
+          "North Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Windy Gap",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wolf's Lair",
+        "zones": [
+          "High Lift"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "ready",
+    "observations": [
+      {
+        "kind": "station",
+        "station": "380:CO:SNTL",
+        "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=380%3ACO%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+        "observedAt": "2026-11-28T22:00:00.000Z",
+        "metric": "tempC",
+        "value": -5,
+        "status": "recent"
+      },
+      {
+        "kind": "station",
+        "station": "380:CO:SNTL",
+        "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=380%3ACO%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+        "observedAt": "2026-11-28T22:00:00.000Z",
+        "metric": "depthCm",
+        "value": 25.4,
+        "status": "recent"
+      }
+    ]
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "380:CO:SNTL",
+    "name": "Butte SNOTEL",
+    "elevationM": 3106,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Red Lady Express Lift": "Red Lady Express",
+      "Gold Link LIft": "Gold Link Lift",
+      "East River Express Lift": "East River Express",
+      "Paradise Express Lift": "Paradise Express",
+      "The High Lift": "High Lift T-Bar",
+      "North Face Lift": "North Face Lift T-Bar",
+      "Silver Queen Express Lift": "Silver Queen Express",
+      "Spruce Conveyor": "Spruce Carpet"
+    },
+    "trailAliases": {
+      "Peanut to Lower Twister": [
+        "Peanut",
+        "Lower Twister"
+      ],
+      "Splains Gulch": [
+        "Splain's Gulch"
+      ],
+      "Resurrection to Lower Treasury": [
+        "Resurrection",
+        "Black Eagle",
+        "Lower Treasury"
+      ],
+      "Bubba's Shortcut to Upper Conundrum": [
+        "Bubba's Shortcut",
+        "Ruby Access",
+        "Lower Ruby Chief",
+        "Daisy",
+        "Upper Conundrum"
+      ],
+      "Upper Ruby Chief to Lower Ruby Chief": [
+        "Upper Ruby Chief",
+        "Ruby Steep",
+        "Lower Ruby Chief"
+      ]
+    }
+  },
+  "issues": []
+}

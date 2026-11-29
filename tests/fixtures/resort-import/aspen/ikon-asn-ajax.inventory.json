@@ -1,0 +1,729 @@
+{
+  "sources": [
+    "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",
+    "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenMountain"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Ajax Express",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "F.I.S.",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Hero's",
+      "Hero's"
+    ],
+    [
+      "lift",
+      "Nell Bell",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Ruthies",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Silver Queen Gondola",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "1A Lift Line",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "5th Avenue (West)",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Aztec",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Back of Bell #1",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Back of Bell #2",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Bear Paw",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Beattie Way",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Bell Meadow",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Bellissimo (Lower)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Bellissimo (Upper)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Bingo Glades",
+      "Gated Areas"
+    ],
+    [
+      "run",
+      "Blazing Star",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Blondie's",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Bonnie Bell",
+      "Gated Areas"
+    ],
+    [
+      "run",
+      "Buckhorn (Lower)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Buckhorn (Upper)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Buckhorn Cutoff",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Buddy System (Lower)",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Buddy System (Upper)",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Cone 1",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Cone 2",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Copper (Lower)",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Copper (Upper)",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Copper Bowl",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Copper Connector",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Corkscrew",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Corkscrew Gully",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Cory-Bob",
+      "Hero's"
+    ],
+    [
+      "run",
+      "D'Kine Bowl",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Deer Park",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Dipsy Doodle (Lower)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Dipsy Doodle (Upper)",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "E.E.K.!",
+      "Hero's"
+    ],
+    [
+      "run",
+      "E=MSKI2 Glade",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Easy Chair",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "El Avalanchero Glade",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Elli's",
+      "Hero's"
+    ],
+    [
+      "run",
+      "FIS Slalom Hill",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "FIS Trail",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Face of Bell",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Fat City",
+      "Hero's"
+    ],
+    [
+      "run",
+      "First Tracks",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Franklin Dump",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Gene Reardon's Run",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Gent's Flats",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Gentleman's Ridge",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Glade #1",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Glade #2",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Glade #3",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Gretl's",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Harris's Wall",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Here's to...",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Hero's Chutes #1",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Hero's Chutes #2",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Hodge Podge",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Hyrup's",
+      "Hero's"
+    ],
+    [
+      "run",
+      "International (Lower)",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "International (Upper)",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Jackpot",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Jim's",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Keith Glen",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Kleenex Corner",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Knowlton's",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Kristi",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Last Dollar",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Lazy 8 Gully",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Lazy Boy",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Legal Tender",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Lens Cap",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Little Nell",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Loushin's",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Lower Corkscrew",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Lower Kristi",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Lower Walsh’s",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Lud's Lane",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Magnifico",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Magnifico Road",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Midnight",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Midnight Glades",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Midway Road",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Mike Drop",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Niagara",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Normandy",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "North American",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Northstar (Upper)",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Northstar Steeps",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Norway",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Nose of Bell",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Ollie's Yot",
+      "Hero's"
+    ],
+    [
+      "run",
+      "One And Two Leaf",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Pancake House Glade",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Papa Bear",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Percy",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Perry's Prowl",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Powerline",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Pumphouse Hill",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Pussyfoot Flats",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Pussyfoot Steeps",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Rayburn’s",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Red's",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Rewrite",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Rideout",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Ridge of Bell",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Roch Run",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Roch Run (Lower)",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Roch Run (Upper)",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Ruthie's Run",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "S1",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Schiller Road",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Schuss Gully",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Seibert's",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Short Snort",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Shoulder of Bell",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Silver Bell",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Silver Dip",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Silver Queen",
+      "F.I.S."
+    ],
+    [
+      "run",
+      "Silver Queen Ridge",
+      "Gated Areas"
+    ],
+    [
+      "run",
+      "Silver Rush",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Spar Gulch",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Spring Pitch",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Starwalk",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Strawpile",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Summer Road",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Summit",
+      "Ajax Express"
+    ],
+    [
+      "run",
+      "Sunrise/Sunset",
+      "Silver Queen"
+    ],
+    [
+      "run",
+      "Super 8",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T1",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T2",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T3",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T4",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T5",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "T6",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Tourtelotte Park",
+      "Ruthie's"
+    ],
+    [
+      "run",
+      "Tower 7 Road",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Tower Ten Road",
+      "Shadow Mountain"
+    ],
+    [
+      "run",
+      "Traynor Ridge",
+      "Gated Areas"
+    ],
+    [
+      "run",
+      "Walsh's",
+      "Hero's"
+    ],
+    [
+      "run",
+      "Zaugg Dump",
+      "F.I.S."
+    ]
+  ],
+  "capturedAt": "2026-11-28T23:04:24Z"
+}

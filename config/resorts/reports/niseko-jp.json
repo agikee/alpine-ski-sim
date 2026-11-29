@@ -11,6 +11,83 @@
       "https://www.geonames.org/"
     ]
   },
+  "returnRoutes": {
+    "status": "untested",
+    "areas": [
+      {
+        "name": "Grand Hirafu",
+        "liftId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa",
+        "runId": "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Hanazono",
+        "liftId": "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39",
+        "runId": "2ed2c2416978dd3f1440e8668f2dd948d557f26b",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 53.36665625650534,
+            "vertical": 3.92578125
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      },
+      {
+        "name": "Niseko Village",
+        "liftId": "8f59a81de28e3f6d8eb18f1e20075ed22e98260f",
+        "runId": "b17510fa4d36a874d131e40b45491413593a1733",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Annupuri",
+        "liftId": "8876ef40a80552ce4be70ab7301ab7fe68480807",
+        "runId": "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 25.079872407968903,
+            "vertical": 4.654296875
+          },
+          {
+            "horizontal": 93.77099764852669,
+            "vertical": 15.7197265625
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      }
+    ]
+  },
   "map": {
     "source": "https://www.openskidata.org/",
     "export": "https://tiles.openskimap.org/geojson/",

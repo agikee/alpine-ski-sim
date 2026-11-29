@@ -33,8 +33,13 @@ def resolve_areas(path, area_sources):
     for feature in read_export(path):
         p = feature["properties"]
         for source in p["sources"]:
-            key = source["id"]
-            if source["type"] == "openstreetmap" and key in owners:
+            if source["type"] == "openstreetmap":
+                key = source["id"]
+            elif source["type"] == "skimap.org":
+                key = f"skimap/{source['id']}"
+            else:
+                continue
+            if key in owners:
                 by_id[p["id"]].update(owners[key])
                 found.add(key)
     return by_id, sorted(owners.keys() - found)
@@ -69,6 +74,11 @@ def collect(files, by_area):
                     resorts[resort][key] = dict(id=key, sourceKey=durable, name=p["name"] or "", ref=p.get("ref") or "",
                         kind=kind, grade=p.get("difficulty") or p.get("liftType") or "",
                         area="Polygon" in geom["type"], paths=paths)
+                    seconds = p.get("duration")
+                    if (kind == "lift" and geom["type"] == "LineString" and type(seconds) in (int, float)
+                            and math.isfinite(seconds) and round(seconds) > 0):
+                        resorts[resort][key]["rideSeconds"] = round(seconds)
+                        resorts[resort][key]["rideTimeSource"] = "map"
     for items in resorts.values():
         counts = defaultdict(int)
         for item in items.values():
@@ -102,6 +112,40 @@ def project(resort_id, items, snapshot):
         features=sorted(items, key=lambda item: item["id"]))
 
 
+def validate_descent_sources(data, coverage, source_paths):
+    """Verify junctions before rounding the source coordinates to atlas metres."""
+    west, north = data["origin"]
+    dx = data["metersPerDegreeLon"]
+    route_ids = set()
+    mapped_ids = {feature["id"] for feature in data["features"]}
+    for area in coverage["areas"]:
+        descent = area.get("descent")
+        if not descent:
+            continue
+        route_id, sections = descent["id"], descent["sections"]
+        if (not route_id or route_id in route_ids or route_id in mapped_ids or not descent["name"].strip()
+                or not sections or sections[0]["runId"] != area["runId"]):
+            raise ValueError(f"{area['name']}: invalid or duplicate descent")
+        route_ids.add(route_id)
+        end = None
+        for section in sections:
+            line = source_paths[section["runId"]]
+            def endpoint(key, default):
+                if key not in section:
+                    return line[default]
+                x, y = section[key]
+                matches = [p for p in line if round((p[0] - west) * dx) == x and round((north - p[1]) * 111195) == y]
+                if len({tuple(p) for p in matches}) != 1:
+                    raise ValueError(f"{area['name']}: missing or ambiguous {key} junction")
+                return matches[0]
+            start = endpoint("from", 0)
+            if end is not None and end[:2] != start[:2]:
+                raise ValueError(f"{area['name']}: source coordinates do not meet")
+            end = endpoint("to", -1)
+            if end[:2] == start[:2]:
+                raise ValueError(f"{area['name']}: empty descent section")
+
+
 def apply_coverage(data, coverage):
     by_id = {item["id"]: item for item in data["features"]}
     for field in ("aliases", "label"):
@@ -116,10 +160,31 @@ def apply_coverage(data, coverage):
     data["areas"] = coverage["areas"]
     if "defaultArea" in coverage:
         data["defaultArea"] = coverage["defaultArea"]
+    estimates = coverage.get("nominalRideEstimates")
+    if estimates:
+        url = estimates["sourceUrl"]
+        if not url.startswith("https://"):
+            raise ValueError("Nominal ride estimates require an HTTPS source")
+        for feature_id, seconds in estimates["secondsByLift"].items():
+            lift = by_id[feature_id]
+            if lift["kind"] != "lift" or type(seconds) is not int or seconds <= 0:
+                raise ValueError(f"Invalid nominal ride time for {feature_id}")
+            if "rideSeconds" not in lift and feature_id not in coverage.get("rideSeconds", {}):
+                lift.update(rideSeconds=seconds, nominalRideUrl=url)
     for feature_id, seconds in coverage.get("rideSeconds", {}).items():
         if by_id[feature_id]["kind"] != "lift" or not isinstance(seconds, int) or seconds <= 0:
             raise ValueError(f"Invalid operator ride time for {feature_id}")
         by_id[feature_id]["rideSeconds"] = seconds
+        by_id[feature_id].pop("rideTimeSource", None)
+        if "publishedRideSource" in coverage:
+            url = coverage["publishedRideSource"]
+            if not url.startswith("https://"):
+                raise ValueError("Published chair times require an HTTPS source")
+            by_id[feature_id]["publishedRideUrl"] = url
+    for feature_id, url in coverage.get("recordedRideUrls", {}).items():
+        if not by_id[feature_id].get("rideSeconds") or not url.startswith("https://"):
+            raise ValueError(f"Recorded ride requires a duration and HTTPS source for {feature_id}")
+        by_id[feature_id]["recordedRideUrl"] = url
     if "transfers" in coverage:
         data["transfers"] = coverage["transfers"]
     if "transferNotice" in coverage:
@@ -158,17 +223,23 @@ def main():
         items = list(resorts.get(key, {}).values())
         if not all(any(item["kind"] == kind for item in items) for kind in ("run", "lift")):
             continue
+        coverage_file = manifest["map"].get("coverageFile")
+        coverage = None
+        if coverage_file:
+            if coverage_file not in coverage_cache:
+                coverage_cache[coverage_file] = json.loads((ROOT / coverage_file).read_text(encoding="utf-8"))
+            coverage = coverage_cache[coverage_file][key]
+        section_ids = {part["runId"] for area in (coverage or {}).get("areas", [])
+                       for part in area.get("descent", {}).get("sections", [])}
+        # project replaces each source line in place. Preserve only the featured lines.
+        source_paths = {item["id"]: item["paths"][0][:] for item in items if item["id"] in section_ids}
         data = project(key, items, args.snapshot.isoformat())
         path = args.inventory_dir / f"{key}.inventory.json"
         operator = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         data.update(sources=operator.get("sources", []), listings=operator.get("listings", []))
-        coverage_file = manifest["map"].get("coverageFile")
-        if coverage_file:
-            if coverage_file not in coverage_cache:
-                coverage_cache[coverage_file] = json.loads((ROOT / coverage_file).read_text(encoding="utf-8"))
-            if key not in coverage_cache[coverage_file]:
-                raise ValueError(f"No map coverage overrides for {key}")
-            apply_coverage(data, coverage_cache[coverage_file][key])
+        if coverage:
+            validate_descent_sources(data, coverage, source_paths)
+            apply_coverage(data, coverage)
         (args.output / f"{key}.json").write_text(
             json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 

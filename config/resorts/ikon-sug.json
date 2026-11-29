@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "ikon-sug",
+  "name": "Sugarbush Resort",
+  "shortName": "SUGARBUSH RESORT",
+  "location": "Vermont, United States",
+  "region": {
+    "id": "vermont",
+    "name": "Vermont",
+    "subLabel": "Green Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Warren, VT",
+    "country": "United States",
+    "subdivision": "Vermont",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 44.135902,
+      "lon": -72.894414
+    },
+    "region": "vermont"
+  },
+  "officialTrailMapUrl": "https://links.imagerelay.com/cdn/1980/ql/1e2d0a58b7414ab8a5865bd07bcea90f/2025-26-Sugarbush_Trail_Map.png",
+  "base": {
+    "lat": 44.1767494,
+    "lon": -72.899591,
+    "elevationM": 461
+  },
+  "summit": {
+    "lat": 44.1605499,
+    "lon": -72.9291336,
+    "elevationM": 1240
+  },
+  "map": {
+    "areaIds": [
+      "way/1094579154"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Sunshine Quad · Riemergasse"
+  },
+  "pickerOrder": 41,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=70",
+    "statusPageUrl": "https://www.sugarbush.com/mountain/conditions"
+  },
+  "simulation": {
+    "modeledPodLabel": "Sunshine Quad · Riemergasse"
+  }
+}

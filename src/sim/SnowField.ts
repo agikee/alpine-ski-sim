@@ -107,6 +107,9 @@ export class SnowField {
   public readonly ttcRgba: Uint8Array;
   public ttcDirty = true;
   private ttcHasEnergy = false;
+  // Half-open spans of marked pixels in each row. An end of zero means empty.
+  private readonly ttcRowStart = new Uint8Array(TTC_GRID_SIZE);
+  private readonly ttcRowEnd = new Uint8Array(TTC_GRID_SIZE);
 
   private terrain: TerrainSurfaceProvider = {
     id: 'bowl-default',
@@ -479,6 +482,7 @@ export class SnowField {
     this.ttcAccum.fill(0);
     this.ttcRgba.fill(0);
     this.ttcHasEnergy = false;
+    this.ttcRowEnd.fill(0);
     this.cellResidualMoisture.fill(0);
     this.dirty = true;
     this.p90MogulReliefM = 0;
@@ -1244,44 +1248,60 @@ export class SnowField {
   public stampTtcRisk(x: number, z: number, intensity: number): void {
     const u = (x - this.minX) / this.spanX;
     const v = (z - this.minZ) / this.spanZ;
-    if (u < 0 || u >= 1 || v < 0 || v >= 1) return;
+    if (!(u >= 0 && u < 1 && v >= 0 && v < 1) || !Number.isFinite(intensity)) return;
     const cx = Math.floor(u * TTC_GRID_SIZE);
     const cz = Math.floor(v * TTC_GRID_SIZE);
+    const left = Math.max(0, cx - 1), end = Math.min(TTC_GRID_SIZE, cx + 2);
     for (let oz = -1; oz <= 1; oz++) {
       const gz = cz + oz;
       if (gz < 0 || gz >= TTC_GRID_SIZE) continue;
-      for (let ox = -1; ox <= 1; ox++) {
-        const gx = cx + ox;
-        if (gx < 0 || gx >= TTC_GRID_SIZE) continue;
-        const w = ox === 0 && oz === 0 ? 1.0 : 0.45;
+      this.ttcRowStart[gz] = this.ttcRowEnd[gz] ? Math.min(this.ttcRowStart[gz], left) : left;
+      this.ttcRowEnd[gz] = Math.max(this.ttcRowEnd[gz], end);
+      for (let gx = left; gx < end; gx++) {
+        const w = gx === cx && oz === 0 ? 1.0 : 0.45;
         const idx = gz * TTC_GRID_SIZE + gx;
         this.ttcAccum[idx] = Math.min(1.5, this.ttcAccum[idx] + intensity * w);
       }
     }
     this.ttcHasEnergy = true;
-    this.ttcDirty = true;
   }
 
   public stepTtcHeatmap(dt: number): void {
     if (!this.ttcHasEnergy) return;
     const decay = Math.exp(-dt * 0.48);
-    const total = TTC_GRID_SIZE * TTC_GRID_SIZE;
     let anyActive = false;
-    for (let i = 0; i < total; i++) {
-      const v = this.ttcAccum[i] * decay;
-      this.ttcAccum[i] = v < 0.005 ? 0 : v;
-      const norm = clamp(v, 0, 1);
-      if (norm > 0.005) anyActive = true;
-      const o = i * 4;
-      this.ttcRgba[o] = Math.round(norm * 255);
-      this.ttcRgba[o + 1] = Math.round(clamp(norm * 1.4 - 0.35, 0, 1) * 180);
-      this.ttcRgba[o + 2] = 0;
-      this.ttcRgba[o + 3] = Math.round(norm * 255);
+    let anyVisible = false;
+    for (let z = 0; z < TTC_GRID_SIZE; z++) {
+      const end = this.ttcRowEnd[z];
+      if (!end) continue;
+      let nextStart = end, nextEnd = 0;
+      for (let x = this.ttcRowStart[z]; x < end; x++) {
+        const i = z * TTC_GRID_SIZE + x;
+        const v = this.ttcAccum[i] * decay;
+        this.ttcAccum[i] = v < 0.005 ? 0 : v;
+        const norm = clamp(v, 0, 1);
+        if (norm > 0.005) anyActive = true;
+        const red = Math.round(norm * 255);
+        const green = Math.round(clamp(norm * 1.4 - 0.35, 0, 1) * 180);
+        const o = i * 4;
+        if (this.ttcRgba[o] !== red || this.ttcRgba[o + 1] !== green) {
+          this.ttcRgba[o] = this.ttcRgba[o + 3] = red;
+          this.ttcRgba[o + 1] = green;
+          this.ttcDirty = true;
+        }
+        // A value below the energy cutoff may still round to one visible byte.
+        // Revisit that pixel once more so it fades while other rows remain active.
+        if (red) {
+          nextStart = Math.min(nextStart, x);
+          nextEnd = x + 1;
+        }
+      }
+      this.ttcRowStart[z] = nextStart;
+      this.ttcRowEnd[z] = nextEnd;
+      if (nextEnd) anyVisible = true;
     }
     this.ttcHasEnergy = anyActive;
-    if (anyActive) {
-      this.ttcDirty = true;
-    } else {
+    if (!anyActive && anyVisible) {
       this.ttcRgba.fill(0);
       this.ttcDirty = true;
     }

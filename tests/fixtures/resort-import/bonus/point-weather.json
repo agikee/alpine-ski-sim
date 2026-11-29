@@ -1,0 +1,715 @@
+{
+  "ikon-grouse-mountain": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 49.384632,
+      "longitude": -123.08273,
+      "generationtime_ms": 0.27191638946533203,
+      "utc_offset_seconds": -25200,
+      "timezone": "America/Vancouver",
+      "timezone_abbreviation": "GMT-7",
+      "elevation": 1079,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T17:45",
+        "interval": 900,
+        "temperature_2m": 1
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -0.2,
+          2.1,
+          1.4
+        ],
+        "temperature_2m_max": [
+          3,
+          4.3,
+          4.6
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-tamarack-resort": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 44.691257,
+      "longitude": -116.15599,
+      "generationtime_ms": 0.2416372299194336,
+      "utc_offset_seconds": -25200,
+      "timezone": "America/Boise",
+      "timezone_abbreviation": "GMT-7",
+      "elevation": 1917,
+      "location_id": 1,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T17:45",
+        "interval": 900,
+        "temperature_2m": -3.4
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -6.7,
+          -3.5,
+          -1.4
+        ],
+        "temperature_2m_max": [
+          0.7,
+          4,
+          2.4
+        ],
+        "snowfall_sum": [
+          3.5,
+          0,
+          13.41
+        ]
+      }
+    }
+  },
+  "ikon-jiminy-peak": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 42.552082,
+      "longitude": -73.302505,
+      "generationtime_ms": 0.22661685943603516,
+      "utc_offset_seconds": -18000,
+      "timezone": "America/New_York",
+      "timezone_abbreviation": "GMT-5",
+      "elevation": 522,
+      "location_id": 2,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T19:45",
+        "interval": 900,
+        "temperature_2m": 3.7
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          1.8,
+          1.3,
+          -1
+        ],
+        "temperature_2m_max": [
+          4.7,
+          6.5,
+          10.5
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-ski-butternut": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 42.167213,
+      "longitude": -73.32944,
+      "generationtime_ms": 0.22089481353759766,
+      "utc_offset_seconds": -18000,
+      "timezone": "America/New_York",
+      "timezone_abbreviation": "GMT-5",
+      "elevation": 350,
+      "location_id": 3,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T19:45",
+        "interval": 900,
+        "temperature_2m": 4.5
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          2.6,
+          2.1,
+          0.4
+        ],
+        "temperature_2m_max": [
+          6.4,
+          8.6,
+          12
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-caberfae-peaks": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 44.230656,
+      "longitude": -85.713264,
+      "generationtime_ms": 0.37348270416259766,
+      "utc_offset_seconds": -18000,
+      "timezone": "America/Detroit",
+      "timezone_abbreviation": "GMT-5",
+      "elevation": 396,
+      "location_id": 4,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T19:45",
+        "interval": 900,
+        "temperature_2m": 2.3
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -4,
+          0.4,
+          -1.7
+        ],
+        "temperature_2m_max": [
+          6.2,
+          5.6,
+          2.5
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-buck-hill": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 44.728466,
+      "longitude": -93.2786,
+      "generationtime_ms": 0.3873109817504883,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 328,
+      "location_id": 5,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 5.5
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -0.8,
+          -3,
+          -5.7
+        ],
+        "temperature_2m_max": [
+          11.4,
+          3.1,
+          2.7
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-giants-ridge-recreation-area": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 47.583733,
+      "longitude": -92.29451,
+      "generationtime_ms": 0.3685951232910156,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 534,
+      "location_id": 6,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 1.6
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -4,
+          -5.4,
+          -7.5
+        ],
+        "temperature_2m_max": [
+          3.8,
+          -1.9,
+          -2.4
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-wild-mountain": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 45.486168,
+      "longitude": -92.69379,
+      "generationtime_ms": 0.22721290588378906,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 305,
+      "location_id": 7,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 3.1
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -4.4,
+          -2.5,
+          -4.8
+        ],
+        "temperature_2m_max": [
+          10.4,
+          3,
+          1.5
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-cranmore-mountain-resort": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 44.05684,
+      "longitude": -71.107475,
+      "generationtime_ms": 0.1895427703857422,
+      "utc_offset_seconds": -18000,
+      "timezone": "America/New_York",
+      "timezone_abbreviation": "GMT-5",
+      "elevation": 358,
+      "location_id": 8,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T19:45",
+        "interval": 900,
+        "temperature_2m": 3.1
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          3,
+          1.7,
+          -0.1
+        ],
+        "temperature_2m_max": [
+          7,
+          8,
+          8.7
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-crystal-ridge": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 42.909355,
+      "longitude": -88.015785,
+      "generationtime_ms": 0.27692317962646484,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 256,
+      "location_id": 9,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 6
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          0.6,
+          -0.7,
+          -1.7
+        ],
+        "temperature_2m_max": [
+          11.7,
+          5.4,
+          3.3
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-devils-head-resort": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 43.424885,
+      "longitude": -89.61521,
+      "generationtime_ms": 0.3407001495361328,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 378,
+      "location_id": 10,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 7.2
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          1.3,
+          -1.7,
+          -5.6
+        ],
+        "temperature_2m_max": [
+          12,
+          5.8,
+          2.7
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-little-switzerland": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 43.335148,
+      "longitude": -88.28962,
+      "generationtime_ms": 0.3186464309692383,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 333,
+      "location_id": 11,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 5.2
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -0.4,
+          -1,
+          -2.5
+        ],
+        "temperature_2m_max": [
+          9.5,
+          3.6,
+          2.6
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-nordic-mountain": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 44.1261,
+      "longitude": -89.19346,
+      "generationtime_ms": 0.42688846588134766,
+      "utc_offset_seconds": -21600,
+      "timezone": "America/Chicago",
+      "timezone_abbreviation": "GMT-6",
+      "elevation": 302,
+      "location_id": 12,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T18:45",
+        "interval": 900,
+        "temperature_2m": 6.1
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -0.2,
+          -2.1,
+          -3.7
+        ],
+        "temperature_2m_max": [
+          11.7,
+          3.5,
+          2.2
+        ],
+        "snowfall_sum": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "ikon-snowy-range-ski-area": {
+    "capturedAt": "2026-11-29T00:49:24.197Z",
+    "data": {
+      "latitude": 41.34587,
+      "longitude": -106.169556,
+      "generationtime_ms": 0.3123283386230469,
+      "utc_offset_seconds": -25200,
+      "timezone": "America/Denver",
+      "timezone_abbreviation": "GMT-7",
+      "elevation": 2836,
+      "location_id": 13,
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "temperature_2m": "°C"
+      },
+      "current": {
+        "time": "2026-11-28T17:45",
+        "interval": 900,
+        "temperature_2m": -11.4
+      },
+      "daily_units": {
+        "time": "iso8601",
+        "temperature_2m_min": "°C",
+        "temperature_2m_max": "°C",
+        "snowfall_sum": "cm"
+      },
+      "daily": {
+        "time": [
+          "2026-11-28",
+          "2026-11-29",
+          "2026-11-30"
+        ],
+        "temperature_2m_min": [
+          -13.5,
+          -13.6,
+          -4.6
+        ],
+        "temperature_2m_max": [
+          -0.5,
+          -1.7,
+          -0.8
+        ],
+        "snowfall_sum": [
+          12.46,
+          0,
+          0.21
+        ]
+      }
+    }
+  }
+}

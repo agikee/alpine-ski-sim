@@ -1,0 +1,763 @@
+{
+  "sources": [
+    "https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Black Ridge Triple",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Coleman Brook Express Quad",
+      "Jackson Gore"
+    ],
+    [
+      "lift",
+      "Evergreen Summit Express",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "F-10 Carpet",
+      "Clock Tower"
+    ],
+    [
+      "lift",
+      "Glades Peak Quad",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Morning Star Triple",
+      "Solitude"
+    ],
+    [
+      "lift",
+      "Orion's Belt Carpet",
+      "Jackson Gore"
+    ],
+    [
+      "lift",
+      "Quantum Six",
+      "Jackson Gore"
+    ],
+    [
+      "lift",
+      "Sachem Quad",
+      "Clock Tower"
+    ],
+    [
+      "lift",
+      "Ski and Ride School Carpet",
+      "South Ridge"
+    ],
+    [
+      "lift",
+      "Skywalker Carpet",
+      "Clock Tower"
+    ],
+    [
+      "lift",
+      "Snowstar Carpet",
+      "Clock Tower"
+    ],
+    [
+      "lift",
+      "Solitude Express Quad",
+      "Solitude"
+    ],
+    [
+      "lift",
+      "South Face Express Quad",
+      "South Face"
+    ],
+    [
+      "lift",
+      "South Ridge Quad A",
+      "South Ridge"
+    ],
+    [
+      "lift",
+      "South Ridge Quad B",
+      "South Ridge"
+    ],
+    [
+      "lift",
+      "Stargazer",
+      "Jackson Gore"
+    ],
+    [
+      "lift",
+      "Starlight",
+      "Jackson Gore"
+    ],
+    [
+      "lift",
+      "Sunburst Six",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Sunshine Quad",
+      "South Face"
+    ],
+    [
+      "lift",
+      "The Pull",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Big Bang",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Black Hole",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Black Out",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Blind Faith",
+      "South Face"
+    ],
+    [
+      "run",
+      "Blue Moon",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Boomerang",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Bright Star Basin",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Broken Arrow",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Buckhorn",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Catnap",
+      "South Face"
+    ],
+    [
+      "run",
+      "Challenger",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Chute",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Coleman Brook",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Countdown",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Cutter's Folly",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Day Break",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Double Diamond",
+      "South Face"
+    ],
+    [
+      "run",
+      "Double Dipper",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Dream Weaver",
+      "South Face"
+    ],
+    [
+      "run",
+      "Drop Off",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Easy Rider",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Eclipse",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Everglade",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Exhibition",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Express Lane",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Expresso",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Fairway",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Fall Line",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Fast Lane",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Fast Track",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Forrest Bump",
+      "South Face"
+    ],
+    [
+      "run",
+      "Galaxy Bowl",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Gordon's Garden",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Green Link",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Halfpipe",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Heavens Gate",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Home Stretch",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Homeward Bound",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Hot Dog Hill",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Inn Bound",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Jack-a-lope",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Jolly Green Giant",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Kettle Brook Trail",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Ledges",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Ledgewood Trail",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Lift Line",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Line Drive",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Link",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Loose Spruce",
+      "South Face"
+    ],
+    [
+      "run",
+      "Lower Arrow",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Chief",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Limelight",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Lower Moonshadow",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Lower Mtn Road",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Sapphire",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Sel's",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Timberline",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Tomahawk",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Wild Thing",
+      "South Face"
+    ],
+    [
+      "run",
+      "Lower World Cup",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Moment's Rest",
+      "South Face"
+    ],
+    [
+      "run",
+      "Moon Dog",
+      "South Face"
+    ],
+    [
+      "run",
+      "Mountain Road",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Muellers' Run",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Nor'Easter",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Off The Rim",
+      "South Face"
+    ],
+    [
+      "run",
+      "Open Slope",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Outrage",
+      "South Face"
+    ],
+    [
+      "run",
+      "Progression Park",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Promenade",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Punch Line",
+      "South Face"
+    ],
+    [
+      "run",
+      "Quantum Leap",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Ridge Runner",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Rimrock",
+      "South Face"
+    ],
+    [
+      "run",
+      "Rising Star",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Rolling Thunder",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Rossi Run",
+      "South Face"
+    ],
+    [
+      "run",
+      "Roundhouse Run",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Route 103",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Rum Run",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Sachem",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Scooter",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Screamin' Demon",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Searle's Way",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Sel's Choice",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Side Kick",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Side Out",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Sidewinder",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Ski School Slope",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Snow Trak",
+      "Clock Tower"
+    ],
+    [
+      "run",
+      "Southern Crossing",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Sprint",
+      "South Face"
+    ],
+    [
+      "run",
+      "Spur Line",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Stump Jumper",
+      "South Face"
+    ],
+    [
+      "run",
+      "Sun Dog",
+      "South Face"
+    ],
+    [
+      "run",
+      "Suncatcher",
+      "South Face"
+    ],
+    [
+      "run",
+      "Sunset Strip",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Supernova",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Sweet Solitude",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Switchback",
+      "Main Face"
+    ],
+    [
+      "run",
+      "The Narrows",
+      "Main Face"
+    ],
+    [
+      "run",
+      "The Plunge",
+      "Solitude"
+    ],
+    [
+      "run",
+      "The Shadows",
+      "Solitude"
+    ],
+    [
+      "run",
+      "The Zone",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Tomahawk",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Tree Dancer",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Tree Tap",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Triplesec",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Tuckered out",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Turkey Shoot",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Arrow",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Chief",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Fall Line",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Limelight",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Upper Moonshadow",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Upper Mtn Road",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Sapphire",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Timberline",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Tomahawk",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Wild Thing",
+      "South Face"
+    ],
+    [
+      "run",
+      "Upper World Cup",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Village Run",
+      "Solitude"
+    ],
+    [
+      "run",
+      "Vortex",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Wardance",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Whispering Pines",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Whistler",
+      "Main Face"
+    ],
+    [
+      "run",
+      "White Lightning",
+      "Jackson Gore"
+    ],
+    [
+      "run",
+      "Willie's Way",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Zip",
+      "Main Face"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:04Z"
+}

@@ -123,17 +123,17 @@ The report lists observations it cannot match by date, trail, or simulation hour
 
 ## Firsthand feedback and shared trail calibration
 
-In **Day plan → Report trail conditions**, a skier selects the named trail, the resort-local date and hour, and the predominant surface they actually skied. This works at every modeled resort, including when a weather preset is on screen. The submission contains those fields and a random retry key specific to that browser and trail-hour. It requires no account, name, GPS track, or free text. A confirmed retry counts once.
+In **Day plan → Report trail conditions**, a skier selects the named trail, the resort-local date and hour, and the predominant surface they actually skied. The local simulator accepts reports for every modeled resort, including when a weather preset is on screen. The public reporting beta covers Heavenly. The Google-enabled build requires a Google account with a verified email. The backend verifies the Google ID token at sign-in and checks the resulting session on every submission. The report stores the observed fields and a retry key. The general reporting API derives that key from the account subject and the trail-hour, so a second submission from another device counts once. The Heavenly beta retains its one-vote-per-invitation rule. The reports table contains no email addresses or Google tokens.
 
 ### Receiving reports
 
-The detached development server on port 5189 includes the feedback API. For a public static deployment, run the Node service from the repository on a persistent host and reverse proxy the site's `/api/trail-reports` endpoint to it. The browser always posts to its own origin. The default service listener is `127.0.0.1:5190`. On this host, the service and validator share Neon through `~/.alpine-ski-sim/feedback-postgres.url`. Keep that file private. Run `pnpm --silent feedback:status` to verify the active backend. A separate instance can set `ALPINE_FEEDBACK_PG_URL` with a private Neon connection string, or set `ALPINE_FEEDBACK_DB` to operate on an independent SQLite file.
+The detached frontend on port 5189 proxies reports, authentication and forecast reads to the separate Node backend. For a public static deployment, forward the authentication and report routes, including the Google callback, to the backend. Configure the Google web client as described in [Google sign-in for trail reports](forecast-delivery.md#google-sign-in-for-trail-reports). The browser always posts to its own origin. The default service listener is `127.0.0.1:5191`. On this host, the service and validator share Neon through `~/.alpine-ski-sim/feedback-postgres.url`. Keep that file private. Run `pnpm --silent feedback:status` to verify the active backend. A separate instance can set `ALPINE_FEEDBACK_PG_URL` with a private Neon connection string, or set `ALPINE_FEEDBACK_DB` to operate on an independent SQLite file.
 
 ```sh
 ALPINE_FEEDBACK_DB=/var/lib/alpine/feedback.sqlite pnpm feedback:serve
 ```
 
-While the server runs, a half-hourly job fetches each resort's live weather starting at 06:00 resort time and saves the shared engine’s trail forecast inputs, predicted surface and model version. If the morning capture was missed, it saves only hours that have yet to begin. A failed weather request is retried in the next cycle. Reports without a matching forecast are retained and counted as unmatched. The historical station replays remain available separately.
+The Mac publisher runs every 15 minutes. Starting at 06:00 resort time, it saves the shared engine’s trail forecast inputs, predicted surface and model version. If the morning capture was missed, it saves only hours that have yet to begin. A failed weather request is retried in the next cycle. Reports without a matching forecast are retained and counted as unmatched. The historical station replays remain available separately.
 
 ```sh
 pnpm validate:trail-hours --holdout-resort furano-jp
@@ -143,28 +143,39 @@ The audit matches submissions to forecasts captured before the reported hour beg
 
 For a cross-resort comparison, collect reports on a named modeled trail with the local date, hour and predominant observed surface. A resort-wide snow report or station reading cannot locate a trail’s softening time. The initial local audit had 690 archived trail-hours and zero firsthand submissions.
 
+### Daily feedback batch
+
+The Mac login job `com.snow-on-the-slopes.daily-close` runs at 00:15 on the publishing Mac, whose system time zone is America/Los_Angeles. It also checks on login and after a missed calendar event on wake. Run `python3 scripts/install-daily-close.py` to install or refresh it. The job reads the shared archive directly, so the ski app and its web servers can be closed. The backend's existing timer can also request a close. Both paths use the same database lock and dated receipt. A failed close retries, and a longer outage processes each missed ski date in order.
+
+Read a date with `pnpm feedback:batch-report --date YYYY-MM-DD`. New receipts include a `closedDay` section for all playable resort IDs, the actual assessment time, depth and temperature matches against later station measurements, and separate surface matches against firsthand accounts. The weather input supplies a comparison baseline. A resort with no evidence is listed explicitly. Processing continues with zero skier reports and records an ineligible calibration when there is insufficient evidence. Existing receipts retain their original assessments.
+
+For job status use `launchctl print "gui/$(id -u)/com.snow-on-the-slopes.daily-close"`. The last exit code and `~/.alpine-ski-sim/validation/daily-close.log` show whether the last trigger completed or reused a batch. To catch up manually, run `pnpm feedback:pipeline --summary`. A logged-out or powered-off Mac catches up after the account next logs in. Original forecast issuance times are preserved.
+
 ### Fitting and releasing a calibration
 
-The same job evaluates the accumulated reports. Each resort, trail, date and hour contributes at most one training example. Multiple observations need a strict majority to determine that example's surface. The trainer adjusts the wetness and powder estimates used for trail labels and day-plan scoring. Each scale can be 0.8, 1.0, or 1.2. The bundled model starts with both at 1.0.
+The Mac evaluates skier reports in one daily batch scheduled for **00:15 America/Los_Angeles**. The batch includes resort-local ski dates through the preceding Pacific calendar date. Skier submissions are saved as they arrive. Each batch reads all eligible reports committed when it takes its database snapshot, so a later submission about an earlier ride enters the next batch. The stored report records the last ski date included, processing time, new report count and cumulative evidence. Restarts reuse the completed result. After downtime one catch-up batch includes the accumulated reports; a failed run can retry. It joins votes to the saved forecast by resort, named trail, local ski date and hour. A majority contributes one labeled trail-hour. The evaluation counts unmatched submissions, disputed hours, late forecasts and unusable feature records separately. Replay uses the issued forecast’s temperature, wetness, powder, crust, ice, mogul height and corduroy. All seven values must be finite. Station measurements have their own validation path.
 
-Run the following to see matched coverage, skipped disagreements, agreement with the original forecast by model version, and the candidate’s performance against the current model.
+A single shared calibration adjusts the wetness and powder scales used by the engine's trail-surface classifier. Each scale can be 0.8, 1.0 or 1.2. The trainer fits the scales on earlier dates, then compares them with the current calibration. The private daily scorecard shows the latest evaluation time and the evidence available for each sample.
+
+| Sample | Minimum distinct trail-hours | Minimum local ski dates | Minimum observed surface types |
+|---|---:|---:|---:|
+| Fit the scales, excluding Furano | 20 | 4 | 2 |
+| Evaluate on later dates, excluding Furano | 10 | 2 | 2 |
+| Test the same candidate separately at Furano | 10 | 2 | 2 |
+
+The newest quarter of distinct non-Furano dates (at least two fresh dates when available) is reserved for testing. The Furano check uses reports on or after that cutoff. A release needs better overall agreement on the later dates. For every represented resort, including Furano, correct predictions must hold steady or increase and missed firm surfaces must hold steady or decrease. The report gives the replayed current and candidate scores. It also compares both with the archived weather baseline on the same subset of trail-hours where a baseline exists. New releases reserve dates after the last release's validation cutoff.
+
+**Run the pipeline.** `pnpm feedback:pipeline` completes the latest due batch or returns its saved result. A passing batch stages its candidate. `pnpm feedback:batch-report` reads the latest assessment, and `pnpm feedback:batch-report --date YYYY-MM-DD` reads an archived batch by its last included ski date. The daily validator’s `pnpm feedback:train` command also reads the completed batch. An explicit alternate `--holdout-resort` computes a diagnostic preview using completed ski dates. `pnpm validate:daily` refreshes the scorecard. With zero reports, all three sample counts are zero and the calibration stays at its current version.
+
+**Review and apply.** A passing evaluation includes a SHA-256 candidate ID. The Mac keeps its private snapshot in `~/.alpine-ski-sim/validation/feedback-candidates/<id>.json`. The snapshot contains the parent calibration, engine version, evaluation, consensus labels, and as-issued inputs and forecast provenance. The same evidence produces the same file. Run `pnpm feedback:replay --candidate <candidate-id>` to verify the checksum and reproduce the comparison from the frozen evidence offline. Apply the reviewed candidate locally with this command.
 
 ```sh
-pnpm feedback:train
+pnpm feedback:train --apply --candidate <candidate-id>
 ```
 
-Training and evaluation use disjoint resort-local calendar dates. Fitting needs at least 20 distinct trail-hours across four dates. Evaluation needs ten across two later dates, with at least two observed surface categories on each side. The newest quarter of dates is reserved when enough fresh dates are available. A subsequent release requires new evaluation dates after the current model's validation cutoff.
+Replace the placeholder with the 64-character ID. The command verifies that the latest completed batch recommends the selected ID, reproduces the decision from its frozen evidence and checks the active parent calibration. A later batch with a different candidate requires reviewing the new ID. The shared calibration file records the applied ID. Repeating the same promotion is idempotent. Inspect `src/sim/surface-calibration.json`, rebuild, and use the existing release process to publish a reviewed change.
 
-`pnpm feedback:train --holdout-resort furano-jp` also excludes that resort from fitting and date-based evaluation. Promotion in this mode requires a separate qualifying sample at the named resort and agreement and missed-firm performance at least as good as the current model there.
-
-A candidate must correctly classify more held-out trail-hours, keep the count of missed firm surfaces at or below the current model's count, and preserve or improve accuracy for every represented resort. The result applies to the trail-hours with reports. Sparse resorts and surface types can still be underrepresented.
-
-To promote a passing candidate, run the command below, review the change to `src/sim/surface-calibration.json`, and build and release the app through the usual process. A failed comparison leaves the bundled calibration in place.
-
-```sh
-pnpm feedback:train --apply
-pnpm build
-```
+**Rehearse without skiers.** `pnpm feedback:rehearse` uses an in-memory SQLite database, a loopback reporting endpoint with test identities, and a temporary model file. It exercises report retries, disputed and missing observations, fitting, rejection, candidate replay and exact promotion. Synthetic outcomes stay inside the test and supply no live accuracy evidence.
 
 ## Live checks of the shared engine
 
@@ -187,6 +198,68 @@ Station values are point measurements. The comparison samples the engine at the 
 For each resort, engine version and measurement, the report gives issued and matched counts, independent dates, mean absolute error, signed bias (model minus observation), and the unadjusted hourly weather-input error on the same pairs. Missing observations leave the error empty. A positive bias means the engine runs warmer or predicts deeper snow. Review these results and the five-winter replay when changing snowpack or temperature logic.
 
 Trail surfaces use the separate firsthand-report comparison. The report includes agreement by resort and model version. Only those trail labels feed the shared surface-calibration trainer. Lift availability and the quality of day-plan recommendations have their own evaluation below.
+
+### November 25, 2026 accuracy baseline
+
+The first-issued archive had 2,258 trail-hours and zero firsthand reports or observed firm-to-corn transitions. The table uses the current `dated-solar-surface-v4-operations/1` version and the same observed readings for the model and its weather baseline. The archive contains older versions that can be compared separately. The temperature baseline and the engine use the same base-to-summit weather interpolation here.
+
+| Resort | Depth samples and dates | Depth MAE, model / weather (cm) | Temperature samples and dates | Temperature MAE (°C) |
+| --- | ---: | ---: | ---: | ---: |
+| Heavenly | 18 / 2 | 2.48 / 13.87 | 18 / 2 | 2.45 |
+| Palisades Tahoe | 18 / 2 | 3.16 / 5.37 | 18 / 2 | 1.88 |
+| Kirkwood | 18 / 2 | 1.67 / 14.06 | 18 / 2 | 1.33 |
+| Northstar | 18 / 2 | 1.63 / 10.26 | 18 / 2 | 2.26 |
+| Mammoth | 18 / 2 | 3.27 / 30.98 | 18 / 2 | 2.73 |
+| June Mountain | 3 / 2 | 65.51 / 65.69 | 18 / 2 | 4.70 |
+| Whistler Blackcomb | 18 / 2 | 13.57 / 12.28 | 18 / 2 | 1.67 |
+| Cypress Mountain | 18 / 2 | 38.45 / 37.97 | — | — |
+| Niseko United | — | — | 13 / 2 | 0.75 |
+| Rusutsu | — | — | 13 / 2 | 1.30 |
+| Furano | — | — | 13 / 2 | 1.67 |
+| Zao Onsen | — | — | — | — |
+
+June, Cypress and Whistler had the largest first-issued depth errors, over at most two dates each. Over a full reserved winter at the five SNOTEL sites, the model's weather-only depth error was 24.32 cm pooled, compared with 1.68 cm when initialized with a pre-opening station reading. The weather-only depth bias at Palisades averaged −41.46 cm. These comparisons motivate better opening depth inputs. The trail replay separately investigates the reported firm and icy runs.
+
+### Overnight energy experiment
+
+The candidate initializes the same shared engine with a 24-hour surface state that accounts for estimated shortwave radiation, cloud-dependent longwave loss, and sensible heat. The engine then evolves both states with identical weather and terrain. The current opening approximation uses air temperature, rain and snowfall. The candidate uses the provider's preceding-hour mean shortwave and applies its energy approximation at the base and summit points. It inherits the limitations of those points and the simulated grooming and traffic. [Hourly weather definitions](https://open-meteo.com/en/docs) · [Snowpack cold-content study](https://tc.copernicus.org/articles/12/1595/2018/)
+
+```sh
+pnpm --silent validate:surfaces --compare-opening-energy --holdout-resort cypress-bc
+pnpm validate:conditions --dataset tests/fixtures/mammoth-ca-conditions.json.gz --split holdout --opening-energy
+```
+
+Repeat the station command without `--opening-energy` for the current engine. Run both with `--weather-only` to withhold the pre-opening station reading. The paired 2025–26 replay had 5,887 snow-depth readings at five stations. Candidate MAE was 1.666 cm with the station anchor and 24.295 cm with weather alone, compared with 1.681 cm and 24.320 cm respectively. The largest per-resort MAE increase was 0.043 cm in the weather-only Kirkwood replay. Station temperatures were identical between the two physics variants.
+
+| Historical trail-surface sample | Current | Simple weather rule | Candidate |
+| --- | ---: | ---: | ---: |
+| Mammoth 2024 calibration dates | 1/2 | 0/2 | 1/2 |
+| Mammoth April and May 2026 reserved dates | 0/2 | 0/2 | 2/2 |
+| Mammoth Mambo, November 2023 first-chair report | 0/1 | 0/1 | 0/1 |
+| Heavenly broad afternoon report | 1/1 | 0/1 | 1/1 |
+| Cypress Collins, reserved resort | 0/1 | Time dependent | 0/1 |
+
+The reserved Mammoth cases missed a firm surface in April and predicted slush for a corn report in May. The candidate corrected both, but the two 2024 cases swapped which report was correct. Cypress's broad morning window can be scored head-to-head because both physics variants disagree with the reported corduroy throughout. The simple weather rule agrees during only part of that window. Across all reports there is still no observed firm-to-corn bracket on the same named trail and day. Keep the candidate in private validation until later firsthand observations and a qualifying resort holdout support promotion. [Mammoth Mambo report](https://www.mammothsnowman.com/2023/11/28/mammoth-mountain-photo-snow-report-6/) · [Cypress Collins report](https://www.wtfbc.ca/viewtopic.php?p=44706)
+
+### Saving paired forecasts before the ski day
+
+The Daily Snow Validator uses these commands to collect a weather-only reference, the candidate and the simple baseline from the same Open-Meteo response. The capture targets the following resort-local date so the existing afternoon California run can also record Japan's morning hours. The files stay in the local validation archive. Retries preserve the first forecast for each named trail-hour. When a new area adds trails on an already captured date, the validator saves only the new coverage in a separate file.
+
+The report matches rider observations directly to that archive by resort, trail, local date and hour. A trail-hour counts once when more than half its reports agree on a surface and the capture preceded the start of the hour. This also covers days when only the experiment saved a forecast. The chronological evaluation excludes Furano and reports it separately.
+
+```sh
+node scripts/opening-energy-evidence.mjs capture
+node scripts/opening-energy-evidence.mjs report --holdout-resort furano-jp
+```
+
+The first validator capture saved 656 paired trail-hours across all 12 resorts. The next-day capture verified full 08:00–15:00 coverage at each resort, totaling 784 paired trail-hours across that set of resort-local dates. These are forecasts awaiting observations.
+
+For a new dated trail report without existing replay weather, fetch base and summit inputs and provide the observation file to the benchmark. The downloaded reanalysis supports a historical replay.
+
+```sh
+pnpm fetch:validation 2024-02-12 --trail-only --resort cypress-bc --output /tmp/cypress-trail-replay.json.gz
+pnpm --silent validate:surfaces --observations /path/to/observations.json --replay /tmp/cypress-trail-replay.json.gz
+```
 
 ### Establishing a crowd baseline
 
@@ -223,3 +296,181 @@ The report service, publisher and validation commands resolve the same backend. 
 For a SQLite-to-Neon cutover, create the private `~/.alpine-ski-sim/feedback-cutover.lock` marker, stop report intake and drain all SQLite writers. With a private Neon credential file, run `pnpm feedback:migrate-neon --credential-file /path/to/private/connection.url --activate`. The command retains a verified SQLite backup and reconciliation manifest in a private cutover directory. It activates the Neon credential only after matching all seven table hashes and validation results. Remove the maintenance marker and resume the writers. Confirm the service, publisher and validator all use Neon with the same configuration.
 
 For a rollback after Neon has accepted writes, pause and drain again, take a fresh Neon snapshot, and restore and reconcile it in a new SQLite file before resuming intake. Point every writer at the recovered file. Keep the pre-cutover backup as a record of the original SQLite state.
+
+## Opening snow depth at the station elevation
+
+Brighton and Solitude used the same 33.02 cm Brighton SNOTEL reading on November 26 and 27, 2026. The station forecast interpolated between base depth and average upper-trail depth. Brighton had 287 qualifying upper-trail grid cells. Solitude's playable sector had zero, so the engine substituted base depth for the upper endpoint. On November 27 this produced 18.12 cm at Solitude's station elevation at opening.
+
+The private candidate anchors the opening profile at the measured elevation, preserves the gridded base-to-summit gradient, and adds the engine's simulated accumulation and melt since 08:00. Depth stays at or above zero. Hours without an eligible opening measurement retain the current engine estimate. The public simulator continues to use the current model. The local day plan identifies the input used by the displayed forecast, including the observation time when a station was used.
+
+| Comparison | Paired resort-hours | Current MAE | Candidate MAE | Gridded weather MAE |
+|---|---:|---:|---:|---:|
+| First-issued editions replayed, November 23–27 | 377 | 7.27 cm | 6.17 cm | 13.64 cm |
+| Five California resorts, winters 2021–22 through 2025–26 | 29,089 | 3.06 cm | 3.02 cm | 26.05 cm |
+| Reserved 2025–26 winter within that sample | 5,985 | 1.89 cm | 1.73 cm | 24.16 cm |
+
+The November comparison covers 15 of 19 playable resorts, with 350 distinct station-hours across 13 stations. Each resort has its own prediction, and nearby resorts can share an observation. Of 422 matched resort-hours, 45 lacked an immutable edition ID and were excluded. The replay checks the original model and weather values against each recovered edition. Historical results use archived weather reanalysis. All three comparisons measure snow depth at station elevations.
+
+| Resort | November resort-hours (dates) | Current MAE | Candidate on original inputs | Candidate with reconstructed regional input |
+|---|---:|---:|---:|---:|
+| Brighton | 18 (2) | 0.94 cm | 0.89 cm | — |
+| Solitude | 18 (2) | 15.32 cm | 1.32 cm | — |
+| June Mountain | 12 (4) | 52.29 cm | 52.29 cm | 52.29 cm |
+| Cypress | 32 (5) | 26.69 cm | 26.69 cm | 23.94 cm |
+| Whistler Blackcomb | 45 (5) | 7.84 cm | 7.84 cm | 7.00 cm |
+
+The regional reconstruction found timestamp-eligible readings for 12 Cypress hours, 18 Whistler hours, and zero June hours. Provider archives do not establish when those readings first became available to a forecaster. At launch the Mac began recording actual receipt times from the existing BC Snow Survey and CDEC polls. It also uses SNOTEL readings already frozen in the weather edition.
+
+Starting at 06:00 resort time, the Mac publisher freezes the candidate, current engine and weather estimates together before each target hour. The first eligible edition owns the day’s remaining hours. The private daily scorecard joins subsequent observations by resort, station, date and hour. It shows issued hours, matched hours, dates, station-input counts and the three errors for each resort. The four Japanese resorts currently lack an eligible depth comparison. Review each resort separately on future dates, including weather-only forecasts and thin-snow days, before broad use. Trail surface accuracy still needs trail-hour observations.
+
+Reproduce the comparisons from the repository root. The optional cache holds verified weather editions locally.
+
+```sh
+node scripts/compare-opening-depth.mjs --from 2026-11-23 --through 2026-11-27 --cache /tmp/ski-depth-editions
+node scripts/compare-opening-depth.mjs --dataset tests/fixtures/heavenlyConditionsValidation.json.gz
+node scripts/compare-opening-depth.mjs --dataset tests/fixtures/mammoth-ca-conditions.json.gz
+pnpm validate:daily
+```
+
+For a separate regional reconstruction, add `--reconstruct-inputs` to the dated command. BC publishes a rolling file, so coverage can change on later downloads.
+
+### Morning input coverage and June station comparison
+
+The Mac records the station, observation time, earliest proven local receipt, and source of the first saved forecast for each resort-local opening. An archived edition with a matching revision proves that its station reading was present by the original fetch time. Provider archives can establish when the station took a measurement. The private receipt log establishes when it reached the Mac.
+
+The daily scorecard distinguishes a reading available before first chair, a stale reading, a late receipt, and an opening with incomplete monitoring. If the operator opens after 08:00, the simulator still initializes at 08:00. The observation must meet the existing 12-hour freshness rule at the modeled cutoff. The observation age displayed for the skier’s opening is measured at first chair. An early weather-only edition and a measurement available later that morning can both be correct. On November 27, all 19 first-edition revisions were recovered. Twelve used a station and seven used weather alone.
+
+June's comparison replays the original morning weather and projects each candidate station from its own elevation to the common Mammoth Pass target. All methods are scored on the same later readings. Across November 24–27 there were 12 usable scoring hours on four dates. The current model averaged 52.29 cm absolute error and gridded weather averaged 52.30 cm. Mammoth Pass had zero eligible morning inputs on these dates. The comparison used hourly snow depth with unit, timestamp and quality checks. Flagged and negative readings were excluded. [California DWR station metadata](https://cdec.water.ca.gov/dynamicapp/staMeta?station_id=MHP)
+
+| Input station | Distance from June resort reference | Elevation | Mornings with an eligible archived observation | Mean absolute error |
+|---|---:|---:|---:|---:|
+| Virginia Lakes Ridge | 38.3 km | 2,865 m | 4 of 4 | 29.18 cm |
+| Dana Meadows | 22.8 km | 2,975 m | 4 of 4 | 56.23 cm |
+| Tuolumne Meadows | 27.7 km | 2,591 m | 4 of 4 | 57.11 cm |
+| Tioga Pass Entrance | 23.9 km | 3,031 m | 4 of 4 | 77.00 cm |
+
+Agnew Pass, Gem Pass, June Mountain Summit, and the June Mountain Weather Plot supplied no eligible opening depth in this replay. The site elevations at Gem Pass and June Mountain Summit also exceeded the modeled range. The independent Mammoth Pass target is about 16 km from June and supplied readings of only 0–2.54 cm in the matched sample. Error against that target measures agreement with that sensor. Actual June trail depth remains unverified. [Resort station directory](https://www.mammothmountain.com/on-the-mountain/detailed-weather) · [NRCS Virginia Lakes Ridge](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=846)
+
+Virginia Lakes Ridge earned a private prospective comparison. The existing Mac station worker collects during the 05:00–08:59 Pacific window. The publisher freezes the alternative alongside the current model and weather on the same edition and target hours. The input must have reached the Mac by issuance. A missing eligible reading leaves the current estimate in that hour’s comparison. The regular June forecast and its scoring target retain their existing sources.
+
+For Japan, seven official JMA 07:00 JST maps from November 22–28 were checked within a 30 km search radius. Niseko had Kimobetsu at 264 m and 22.6 km, and Furano had Ikutora at 350 m and 24.6 km. Both supplied depth on all seven mornings within the respective modeled elevation ranges. The private trial below measures receipt time and compares each gauge with a nearer site. Rusutsu and Zao had zero stations meeting both the distance and elevation criteria with a measured depth in this sample. [JMA station inventory](https://www.jma.go.jp/bosai/amedas/const/amedastable.json) · [JMA November 28 morning observations](https://www.jma.go.jp/bosai/amedas/data/map/20261128070000.json)
+
+```sh
+node scripts/compare-opening-depth.mjs --june-sources --from 2026-11-23 --through 2026-11-27 --cache /tmp/ski-depth-editions
+node scripts/audit-japan-depth.mjs --through 2026-11-28
+node scripts/compare-japan-depth-sites.mjs --through 2026-11-27
+```
+
+The December 4 review uses the seven fixed local dates in `trial-2026-11-28.json`, including on a later retry. Each resort has matched hours and dates, candidate/current/weather errors, and the number of hours improved, worsened or tied relative to the current model (within 0.01 cm is a tie). June’s alternate-input results and receipts are recorded separately.
+
+### Niseko and Furano snow-depth trial
+
+The Mac saves the first eligible edition for each local date. The candidate uses a quality-checked measurement received before both issuance and first chair, then carries the engine’s predicted change in depth through the day. A missing opening input leaves the issued engine value in the comparison. Each forecast can be scored only after its target hour against that exact gauge and measurement time. The private `japanDepthTrial` section shows matched hours, distinct dates and absolute errors. For hours with a proven opening reading, it compares four estimates on the same observations: the candidate, the current engine, gridded weather, and the morning reading held constant. The second, nearer gauge gives a separate measure of spatial disagreement.
+
+The existing station poll checks the four gauges in JMA’s three-hour files and fills missing hours from up to two shared national maps per poll. Zero depth is a valid observation. Missing values and flagged depths are skipped. The local journal retains the first receipt timestamp across retries. Seven completed Japanese ski days (November 21–27) yielded 63 of 63 paired ski hours per resort, including 13 hours per resort recovered from the national maps. The greatest simultaneous difference was 8 cm at both pairs. The gauges sit outside the ski areas, so slope-level accuracy still needs independent observations from the mountain. [Hourly evidence](../ops/snow-accuracy/japan-depth-gauge-pairs-2026-11-27.json) · [JMA observation network](https://www.jma.go.jp/jma/en/Activities/amedas/amedas.html)
+
+## Daily validation on the Mac
+
+Run `pnpm validate:daily` for the current private scorecard. Open `~/.alpine-ski-sim/validation/daily/latest.md` for the resort table or `latest.json` for all seven local dates and the fixed trial. A successful run also writes a JSON snapshot named for the Pacific date. Set `ALPINE_VALIDATION_DIR` to use an isolated directory. Keep this directory with the Mac's private application data.
+
+The detached backend polls mapped resorts every 15 minutes during their daytime collection windows. [Publisher schedule and weather inputs](forecast-delivery.md#running-the-publisher) It records a successful opening forecast only after saving a complete edition for that resort's local ski date. At the time of the save, both the weather provider timestamp and the fetch must be within the previous hour. A dated primary-lift opening, when supplied by a current operator feed, sets the deadline. If several dated hours arrive, the earliest applies. Otherwise the scorecard labels the engine's 08:00 local opening assumption. An edition completed exactly at the cutoff is late. The time recorded is when the Mac verified the saved edition, independent of when a skier requests it.
+
+The private SQLite journal groups equivalent polling results by local date. First completion time, revision and source timestamp survive restarts. A later success keeps the earlier failure evidence. Days before monitoring began are marked unmonitored. Days without a recorded pre-opening attempt are distinguished from an upstream HTTP error, incomplete edition or stale weather. The roster is fixed for the trial. New playable resorts join the rolling daily scorecard immediately. The common trial starts on the first date with an opening still ahead at every resort under the modeled clock. The scorecard also lists the separately frozen trail forecasts available for scoring. The Mac starts that capture at 06:00 local, and Heavenly's public backend manages its own capture.
+
+After 16:45 local on the final trial date at every resort, the next successful daily check freezes the common dates, opening results and scores in `trial-YYYY-MM-DD.json`, named for the first trial date. A later restart still scores those exact dates.
+
+The existing daily validator and the Mac's half-hour maintenance job both check the 16:45 Pacific reporting deadline. The first successful check after the deadline writes the daily scorecard. After downtime, the next check reads the surviving journal and reconstructs the preceding local dates. It never backdates a publication or fills a missed day with a newer forecast. A feedback-database outage leaves the opening counts readable and marks measurement sections unavailable. The next maintenance check retries. `pnpm dev:status` checks the detached backend. The report uses the existing provider polls and a read-only transaction against the configured feedback database.
+
+Each station comparison pairs the same resort, station, date, hour and metric, and requires an observation taken after issuance. The two mean absolute errors use exactly those matched hours. The JSON records the last independent reading per metric, polling result, eligible estimates, observation counts and units (centimeters or degrees Celsius). Firsthand trail scores use one majority observation per trail-hour with a forecast issued before the target hour. Ties and unmatched reports contribute no score. Zero reports leave accuracy undefined. The scorecard does not train or promote a calibration.
+
+The [November 27 quality review](simulation-factors.md#twenty-simulation-improvements-verified-november-27-2026) includes the held-out elevation-weather experiment, the exact hourly pairing command, and results by resort.
+
+## Cross-resort daytime snow depth
+
+The historical replay compares four snow-depth estimates at a named gauge on the same 09:00–16:00 local hours.
+
+| Estimate | Inputs |
+|---|---|
+| Current simulator | The weather and opening inputs the public engine supports at that resort. June, British Columbia and Japan use gridded weather for this control. |
+| Constant morning depth | The measured 07:00 depth held through the day. A zero reading is valid. |
+| Elevation correction | The measured depth at the gauge plus the simulator’s change from its modeled opening depth at that elevation. This is the existing private opening-depth experiment. |
+| Fitted daytime change | The measured depth plus a weighted combination of snowfall, positive degree-hours and change in gridded depth. The weights are shared across resorts. |
+
+The fitted experiment selected one set of weights using four California winters ending in April 2025. Each fitting resort contributes equally. The coefficients were frozen before evaluating December 2025 through April 2026 and the new resorts. Regional reconstructions assume the 07:00 gauge value would have been available. Historical weather is reanalysis. The daily Mac comparison records when the gauge value actually arrived and when each forecast was issued. Both matter for a forecast a skier could have seen.
+
+Run the checked-in calibration against the five California fixtures and the station datasets on the Mac. Every playable resort gets a row, including those without a comparable gauge. Shared gauges count once per UTC hour in the aggregate, with equal weight for the resort errors at that gauge. Each resort retains its own result.
+
+```sh
+pnpm validate:daytime-depth
+```
+
+For another supported archive, save the data in the private history directory. Five winters are fetched by default. Run the same command with the appropriate resort ID to reproduce that resort’s dataset.
+
+```sh
+mkdir -p "$HOME/.alpine-ski-sim/validation/station-history"
+pnpm fetch:validation --resort niseko-jp --output "$HOME/.alpine-ski-sim/validation/station-history/niseko-jp.json.gz"
+```
+
+The replay reads USDA SNOTEL for the configured US gauges, CDEC for Mammoth Pass, the provincial UTC snow-depth matrix for Callaghan Creek, and JMA hourly observations for Kimobetsu and Ikutora. The BC adapter verifies the station ID and name. JMA’s archive uses different identifiers from its live feed. The adapter checks the station identity, hourly series, centimeter units and normal-value quality code. [BC snow archive](https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/) · [JMA historical observations](https://www.data.jma.go.jp/risk/obsdl/) · [JMA quality codes](https://www.data.jma.go.jp/risk/obsdl/top/help3.html)
+
+The Mac’s daily scorecard includes the fitted candidate, issued simulator and constant-depth baseline on matched hours. The fitted candidate requires a 07:00 observation received before 08:00 and by forecast issuance. An earlier edition issued before the observation arrives can still serve as the control for the separate opening trial. Evidence for trail-surface categories continues to come from independently reported trail-hours.
+
+### November 27 cross-resort results
+
+The held-out winter covered 15,861 distinct station-hours at 14 gauges serving 16 resorts. At a tolerance of 0.01 cm in resort-level mean absolute error, correcting the opening depth at the gauge elevation improved 11 resorts and tied five. The fitted daytime change improved eight resorts and worsened eight. Both experiments remain private. The comparisons below use the same measurement times in each row.
+
+| Resort | Paired hours | Dates | Current MAE (cm) | Elevation correction | Fitted change | Constant morning depth |
+|---|---:|---:|---:|---:|---:|---:|
+| Heavenly Mountain Resort | 1207 | 151 | 1.59 | 1.32 | 1.98 | 1.72 |
+| Palisades Tahoe | 1205 | 151 | 1.92 | 1.92 | 2.93 | 2.17 |
+| Kirkwood Mountain | 1208 | 151 | 1.61 | 1.61 | 2.50 | 2.55 |
+| Northstar California | 1059 | 137 | 1.19 | 1.19 | 1.66 | 1.68 |
+| Mammoth Mountain | 1208 | 151 | 2.04 | 1.49 | 2.60 | 1.57 |
+| June Mountain | 533 | 127 | 84.28 | 2.55 | 2.69 | 2.96 |
+| Whistler Blackcomb | 1208 | 151 | 127.87 | 2.94 | 2.57 | 2.44 |
+| Cypress Mountain | — | — | — | No five-winter gauge archive | — | — |
+| Niseko United | 1152 | 151 | 13.41 | 1.26 | 1.52 | 1.44 |
+| Rusutsu Resort | — | — | — | No eligible depth gauge | — | — |
+| Furano Ski Resort | 1208 | 151 | 9.03 | 0.85 | 0.96 | 0.82 |
+| Zao Onsen Ski Resort | — | — | — | No eligible depth gauge | — | — |
+| Breckenridge | 1095 | 141 | 1.42 | 1.42 | 1.63 | 1.64 |
+| Winter Park Resort | 1206 | 151 | 5.60 | 1.67 | 1.77 | 1.86 |
+| Keystone | 1181 | 149 | 6.27 | 1.31 | 1.37 | 1.47 |
+| Brighton | 1204 | 151 | 4.48 | 4.45 | 5.18 | 4.55 |
+| Solitude Mountain Resort | 1204 | 151 | 24.73 | 4.47 | 4.99 | 4.55 |
+| Vail | 1187 | 149 | 8.27 | 1.20 | 1.53 | 1.16 |
+| Arapahoe Basin | 1181 | 149 | 1.30 | 1.30 | 1.36 | 1.47 |
+
+On 5,887 California station-hours, current / elevation-corrected / constant-depth errors were 1.68 / 1.52 / 1.95 cm. On 5,873 Colorado and Utah station-hours the errors were 6.84 / 2.03 / 2.15 cm. June, Whistler, Niseko and Furano accounted for 4,101 hours with a weather-only control. The corresponding errors there were 55.05 / 1.80 / 1.75 cm. Regional gains depend on receiving the gauge measurement in time. Whistler, Furano and Vail each favored holding the morning measurement constant over the elevation correction on this winter.
+
+At Solitude the station elevation lies between the base and summit. The current station proxy interpolates between base depth and an upper-piste summary that can fall back to base depth when the playable sector lacks upper cells. Solitude had zero upper-run cells, while Brighton had 287. The conditions panel now shows only base depth wherever upper-run samples are absent. Solitude’s mean opening discrepancy from the morning gauge was 21.66 cm on the matched hours. The elevation trial adjusts this discrepancy while preserving the engine’s daytime depth change.
+
+Cypress had 32 prospective depth matches in the rolling scorecard, with current-model error of 26.69 cm. Its Mount Strachan gauge is present in the live file and absent from the provincial historical depth matrix used here. Rusutsu had 45 matched temperature forecasts and still needs a representative depth gauge. Zao Onsen’s configured station is below its scoring elevation range. Niseko and Furano each had three prospective station matches on November 28 in Japan. None of those six editions contained a verified 07:00 input before opening. Firsthand trail-surface matches remain a separate requirement.
+
+The standard station-only replay now reads the exact hourly depth and temperature summaries from one conditions solve per date. Three interleaved timing runs of the 151-day Heavenly holdout reduced median runtime from 6.75 to 3.48 seconds. The complete 3,622-row report matched the earlier output byte for byte after decompression. A second parity check sampled one date from each of the five winters at every scored resort. All 1,657 observation rows and their summaries matched across the 80 resort-dates.
+
+A complete forecast requires a full day of hour-ending snowfall at both elevations leading up to 08:00. A missing overnight interval or negative snowfall removes complete status. The conditions panel labels incomplete overnight snowfall explicitly. A verified sequence of zeroes still displays a dry opening.
+
+### November 28 matched snow-depth comparisons
+
+The private daytime trial freezes four depth estimates on the same weather revision, receipt of the 07:00 gauge reading, station and target hour. Those estimates are the current engine, the elevation correction, the fitted hourly change and carrying the morning reading forward. The raw weather estimate is also saved. A comparison requires the actual gauge timestamp to equal the target hour in the resort’s time zone and to follow issuance. If the feedback store is unavailable, the report marks the affected resorts and can still score received Japanese gauge measurements from the Mac journal.
+
+The 2025–26 held-out winter used 15,861 distinct gauge-hours at 14 stations serving 16 resorts. The table groups the reanalysis weather from 07:00 through each target hour. Snow includes periods with both rain and snow. Where two resorts share a gauge, their errors are averaged per hour and counted once. Mixed means the two weather classifications differed. All errors are mean absolute depth errors in centimeters. [Per-resort results](../ops/snow-accuracy/depth-regimes-2026-11-28.json)
+
+| Weather through the target hour | Gauge-hours | Current engine | Elevation correction | Fitted hourly change | Constant morning depth |
+|---|---:|---:|---:|---:|---:|
+| Dry | 10,265 | 14.84 | 1.43 | 2.10 | 1.55 |
+| Rain only | 873 | 13.65 | 0.96 | 1.51 | 1.40 |
+| Snow | 4,626 | 23.94 | 2.69 | 2.50 | 3.00 |
+| Mixed classifications at a shared gauge | 97 | 8.32 | 2.97 | 3.63 | 3.09 |
+
+The comparison uses reconstructed weather and a measured morning depth. Operational weather, missing morning inputs and observation delivery times can change the outcome. The daily scorecard and the fixed December 4 review show prospective errors by resort, local date and forecast precipitation. Confirm the pattern over independent local dates before choosing a method. Trail surface categories still require firsthand matches.
+
+### Daily operator snow-depth evidence
+
+The existing Mac maintenance worker checks for each configured operator once per completed local reporting day from 16:00 onward. A successful, empty or stale response completes that day's poll. A network or parsing failure can retry after one hour, up to three attempts that day. The journal retains each named area, depth, source update precision and actual local receipt in UTC. This supports a daily area-depth history. These rows have their own section in the rolling and fixed scorecards.
+
+- Zao Onsen reports depth by named area with an update time in JST. On November 28 the operator reported 10 cm at Yokokura / Omori, 20 cm at Chuo, 35 cm at Juhyo / Summit and 40 cm at Utopia. Two other areas had blank depths and older dates. The published update time describes the report. The time of a physical measurement is unknown. [Zao official area table](https://zaomountainresort.com/ski/)
+- Rusutsu supplies date-level snow accumulation for West, East and Isola. At the November 28 poll all three latest reports were dated October 23 and lacked a depth. The collector preserves measured zeros and leaves missing values empty. [Rusutsu official report](https://rusutsu.com/en/snow-and-weather-report/)
+- The four Aspen Snowmass mountains use their own dated winter report. On November 28 the 04:33 local bulletin gave Aspen Mountain 33 cm and Snowmass 46 cm. Buttermilk and Aspen Highlands were closed and published zeros, which the collector left unscored. A report needs a current resort-local date, a unique issue time, open status, and consistent inch and centimetre values. The recorded depth refers to the operator’s reported base. No elevation-specific adjustment or trail-surface score is derived from it. [Aspen Mountain report](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) · [Snowmass report](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report)
+- Cypress has a live Mt. Strachan gauge, 3A30P. The provincial historical depth matrix excludes it. For the December–April periods of the five study winters, the BC transportation archive supplied 18,137 rows at Mt. Strachan Precip and 3,620 at the summit station. All 21,757 snow-pack fields were empty. The ski operator’s mountain report was dated November 19 at the time of checking. Five-winter hourly coverage remains unverified. [Archive check](../ops/snow-accuracy/cypress-mt-strachan-archive-2026-11-28.json) · [BC Weather Archive](https://wa.th.gov.bc.ca/) · [Cypress official conditions](https://www.cypressmountain.com/mountain-report)

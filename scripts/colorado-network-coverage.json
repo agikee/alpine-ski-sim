@@ -1,0 +1,171 @@
+{
+  "epic-breckenridge-co": {
+    "areas": [
+      {
+        "name": "Peak 8 · Park Lane",
+        "liftId": "1d0a84e615a859d1d60652368fe39b03f6717311",
+        "runId": "495a2948d60d7c23b080a3aa70fece4d0ce565a8"
+      }
+    ],
+    "defaultArea": "Peak 8 · Park Lane",
+    "rideSeconds": {
+      "1d0a84e615a859d1d60652368fe39b03f6717311": 250
+    },
+    "recordedRideUrls": {
+      "1d0a84e615a859d1d60652368fe39b03f6717311": "https://www.youtube.com/watch?v=hxMOYajRJwY"
+    }
+  },
+  "ikon-wp": {
+    "areas": [
+      {
+        "name": "Mary Jane · Bluebell",
+        "liftId": "5c2774cb99d5826bdcd01b1d7fcf598374c31976",
+        "runId": "3bb07f1bca1786e89a78805153ea51b6d35210dc"
+      }
+    ],
+    "defaultArea": "Mary Jane · Bluebell",
+    "rideSeconds": {
+      "43207e16693974dcf90194b6e61ea70d97aab442": 240,
+      "5c2774cb99d5826bdcd01b1d7fcf598374c31976": 228
+    }
+  },
+  "epic-keystone-co": {
+    "areas": [
+      {
+        "name": "Dercum Mountain · Scout",
+        "liftId": "463ffb7edf7d1dbd14dd0432b7142efccb32776a",
+        "runId": "e5cd9de35918c061299c0b8097d6b4f6968de665",
+        "returnToLift": true
+      },
+      {
+        "name": "A51 · Main Street",
+        "liftId": "241650d131644abfd703e1e19a386c9af9e3de89",
+        "runId": "dd25620c3113750434795ae835669929787bc4c3",
+        "returnToLift": true
+      },
+      {
+        "name": "Mountain House · Learning Area",
+        "liftId": "173334c09bc5497274e1e7af341c08ec301ce261",
+        "runId": "34a5b423495d31366186f8d426d6d2ef2274bea4",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Dercum Mountain · Scout"
+  },
+  "epic-vail-co": {
+    "areas": [
+      {
+        "name": "Earl's Express Lift · Champagne Glade",
+        "liftId": "c803fac7ac922362a2ae501657b53e8a65c16756",
+        "runId": "ae60242f057c73281f6ad66167f9ba621aa64782",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Earl's Express Lift · Champagne Glade",
+    "aliases": {
+      "afa5903fe0aa9a5dc8003e2ef9a1db24cf341ba0": [
+        "Avanti Express #2"
+      ],
+      "a88034c78a9140d47913d116447c386caa160798": [
+        "Black Forest #27"
+      ],
+      "246cb02387bacfe5f2a5919849c72fd682497ebe": [
+        "Born Free Express #8"
+      ],
+      "8fe1e1127b3aefe754162fefbc1df58ca61564f7": [
+        "Cascade Village #20"
+      ],
+      "d5febd2d691841191463725b5bdea8d3d494f8f0": [
+        "Eagle Bahn Gondola #19"
+      ],
+      "c803fac7ac922362a2ae501657b53e8a65c16756": [
+        "Earl's Express #38"
+      ],
+      "acd38aade1342573fbeae75d397a3db87e82efcc": [
+        "Elvis Bahn #25"
+      ],
+      "b8a13d18fdd1596589284b82beaba35eefcfd563": [
+        "Game Creek Express #7"
+      ],
+      "f5d7e66a3734cb00eaf4556b156288a164131dfc": [
+        "High Noon Express #5"
+      ],
+      "054c47e9fa6f27afa59105c034938906b4ba8e58": [
+        "Highline Express #10"
+      ],
+      "b1edea82a22ea8c55d745b5d4763bde0f92581e7": [
+        "Little Eagle #15"
+      ],
+      "d6b6f392a07e29e8e2327eb0a0feb50495620281": [
+        "Mongolia Platter #22"
+      ],
+      "cdc3607dc3965157e398bea5358cc31a79880685": [
+        "Mountaintop Express #4"
+      ],
+      "bda781ef68b11379518b3fb2ad93f6b024bfbaf6": [
+        "Northwoods Express #11"
+      ],
+      "30c0ed8a40715956241a07fcefcf00ffe0a0f6d5": [
+        "Orient Express #21"
+      ],
+      "f85b68f8da1ce6595ec01b9ad0bc6ebc5986c937": [
+        "Pete's Express #39"
+      ],
+      "31727a2532efb81132e28aa54423f412e5b80d09": [
+        "Pride Express #26"
+      ],
+      "bf14ea0ac01410081c1f4266f42ad9909cf70626": [
+        "Rip's Ride Carpet #29"
+      ],
+      "7cfaad50db11f3bfecf42eae0100d2f8d163115d": [
+        "Riva Bahn Express #6"
+      ],
+      "3e0d17408f17f4eb5a163a222181e9d4c113514c": [
+        "Skyline Express #37"
+      ],
+      "e5cf469edd55080f332d70a161fd567d0e290ef5": [
+        "Sourdough Express #14"
+      ],
+      "2771a4c0047f04d36efadf9564744416afa7453a": [
+        "Sun Down Express #17"
+      ],
+      "3330ad30aa0a3de111fc9747423ee8245a8b7f7f": [
+        "Sun Up Express #9"
+      ],
+      "0ed4f99d77f497b914f57f1ebe795cf97eb28e6c": [
+        "Tea Cup Express #36"
+      ],
+      "925193f14666016384d04656f511d9cf5294605b": [
+        "Wapiti Platter #24"
+      ],
+      "4def2e7aa4c261b15b5e89e970a06b88457d695c": [
+        "Wildwood Express #3"
+      ]
+    }
+  },
+  "ikon-aba": {
+    "areas": [
+      {
+        "name": "Zuma Lift · Cooper",
+        "liftId": "ef3343517ac7b0b7d771ec2f8faa0fc59c61972a",
+        "runId": "358d9a0a4f0fb6b9259ff58dd3e220a82c11aadb",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Zuma Lift · Cooper",
+    "rideSeconds": {
+      "ef3343517ac7b0b7d771ec2f8faa0fc59c61972a": 540
+    },
+    "aliases": {
+      "7c65162757fd7a4e1764d5cc902603aaf5efb994": [
+        "Black Mountain Express Lift"
+      ],
+      "e8df3b77233755ea240377f9cfe0ffbb884ce427": [
+        "Lenawee Express Lift"
+      ],
+      "9c617bf787e2b4d5eeb3c6cb7fca2d530bb009fa": [
+        "Pika Place Carpet"
+      ]
+    }
+  }
+}

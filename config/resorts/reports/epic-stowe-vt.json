@@ -1,0 +1,323 @@
+{
+  "id": "epic-stowe-vt",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Sensation Quad · Upper Sterling to Lower Sterling",
+        "liftId": "bfee925334e633e464b1f1453b40a5f3aacf47bd",
+        "runId": "e1e6df5d2958c973a84bf91ef7588d17affd0e0c",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 38.3275357934736,
+            "vertical": 2.1240234375
+          },
+          {
+            "horizontal": 15.264337522473749,
+            "vertical": 0.875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Meadows Quad · Upper Meadows to Meadows",
+        "liftId": "d38d44fcce321c4511448f0e52bf25319748ba7a",
+        "runId": "0fd2138554a44f409cc535248b99be3f50a6efbf",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 10.04987562112089,
+            "vertical": 1.740234375
+          },
+          {
+            "horizontal": 42.720018726587654,
+            "vertical": 1.8134765625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sunny Spruce Quad · Freddie's Chute to West Slope",
+        "liftId": "f85c6723ec5bc00865c4e8f027cdb840573c1ebb",
+        "runId": "a3b0dbd957c7084875916ad59e2829cea2b5c1bd",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 16.155494421403514,
+            "vertical": 1.40625
+          },
+          {
+            "horizontal": 42.95346318982905,
+            "vertical": 1.25
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Adventure Triple · Inspiration",
+        "liftId": "4c8b741430c4cdbc95b087bfae724fe52f39eeda",
+        "runId": "4470f5b6221a0291ab31408e28982f300bab6752",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 45.803929962395145,
+            "vertical": 3.544921875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Lookout Double · Upper Lord to Lower Lookout",
+        "liftId": "e73275e3af63390d6ba880e384d33348269169a4",
+        "runId": "6aa4232accf01d42425fc176ea06dbe2102652a5",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 44.553338819890925,
+            "vertical": 10.85546875
+          },
+          {
+            "horizontal": 38.8329756778952,
+            "vertical": 4.9921875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/620836496"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 159,
+    "ratedRunLines": 137,
+    "liftLines": 12
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:03.047Z",
+    "stepM": 32,
+    "sha256": "6dbdb3cc6dd7696311a99def4b0b8164ea476b6695d714eba5bfce6a5af31e19",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-stowe-vt-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:03Z",
+    "listings": 142,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Mansfield Gondola",
+        "zones": [
+          "Mt. Mansfield - Gondola"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Carpet Learning Area",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flagg's Ride",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Football Fields",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hackett's Highway",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Haychute",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lookout Glades",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Gulch Terrain Park",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Main St. Headwall",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Main Street Race",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Midway Hike Terrain Park",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "National Drop-In",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nosedive Glades",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Smugglers",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spruce Line",
+        "zones": [
+          "Spruce Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Standard Terrain Park",
+        "zones": [
+          "Terrain Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Toll Road",
+        "zones": [
+          "Mt. Mansfield - Toll House"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tres Amigos Glades",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Liftline",
+        "zones": [
+          "Mt. Mansfield - FourRunner"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "trailAliases": {
+      "Upper Sterling to Lower Sterling": [
+        "Upper Sterling",
+        "Sterling",
+        "Lower Sterling"
+      ],
+      "Upper Meadows to Meadows": [
+        "Upper Meadows",
+        "Meadows"
+      ],
+      "Freddie's Chute to West Slope": [
+        "Freddie's Chute",
+        "West Run",
+        "Lower Smugglers",
+        "West Slope"
+      ],
+      "Upper Lord to Lower Lookout": [
+        "Upper Lord",
+        "Upper Hayride",
+        "Hayride",
+        "Lower Hayride",
+        "Lower Lookout"
+      ]
+    },
+    "liftAliases": {
+      "Lookout Double": "Fletcher's Lookout",
+      "Over Easy Transfer Gondola": "Over Easy Gondola",
+      "Sunrise": "Sunrise Lift"
+    }
+  },
+  "issues": []
+}

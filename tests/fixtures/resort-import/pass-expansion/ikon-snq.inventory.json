@@ -1,0 +1,423 @@
+{
+  "sources": [
+    "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Central Carpet",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Central Express",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Dodge Ridge Chair",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "East Peak Chair",
+      "Summit East"
+    ],
+    [
+      "lift",
+      "Easy Street Chair",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Gallery Chair",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Hidden Valley Chair",
+      "Summit East"
+    ],
+    [
+      "lift",
+      "Holiday Chair",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Julie's Chair",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "Little Thunder Chair",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "Pacific Crest Chair",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "Rampart Chair",
+      "Summit East"
+    ],
+    [
+      "lift",
+      "Reggie's Chair",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Silver Fir Express",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "Triple 60 Chair",
+      "Summit Central"
+    ],
+    [
+      "lift",
+      "West Lower Carpet",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "West Middle Carpet",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "West Upper Carpet",
+      "Summit West"
+    ],
+    [
+      "lift",
+      "Wildside Chair",
+      "Summit West"
+    ],
+    [
+      "run",
+      "360 Bowl",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Alpine",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Beaver Lake",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Big Bill",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Blowdown",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Bonanza Face",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Central to East",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Central to West Upper",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Chikamin",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Creek Run",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Cutoff",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Dino's Revenge",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Dodge Ridge",
+      "Summit West"
+    ],
+    [
+      "run",
+      "East Peak",
+      "Summit East"
+    ],
+    [
+      "run",
+      "East to Central",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Easy Rider",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Eclipse",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Freefall",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Freeriders",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Gallery",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Golden Nugget",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Hidden Valley",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Hog Wild",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Holiday",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Hyak Face",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Inspiration",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Julie's",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Kendall",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Little Thunder",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Lower Outback",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Lower Thunderbird",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Lower Wildside",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Milwaukee Ridge",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Mom's",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Mountaineers",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Nose Dive",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Parachute",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Rampart",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Revelation",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Revenge",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Rip Cord",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Roz's",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Sarrah's Run",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Short Cut",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Show Off",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Silver Fir -Lower",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Silver Fir Face",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Silver Nugget",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Sissy's",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Solitude",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Sunrise",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Tanner's Pass",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Thunderbird",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Thunderbolt",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Top Traverse",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Triple 60",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Triple 60 Face",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Upper Outback",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "Upper Wildside",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Vic's",
+      "Summit East"
+    ],
+    [
+      "run",
+      "Wayback",
+      "Summit Central"
+    ],
+    [
+      "run",
+      "West to Central Lower",
+      "Summit West"
+    ],
+    [
+      "run",
+      "West to Central Upper",
+      "Summit West"
+    ],
+    [
+      "run",
+      "Wildcat",
+      "Summit Central"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

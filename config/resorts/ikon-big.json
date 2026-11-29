@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "ikon-big",
+  "name": "Big Sky Resort",
+  "shortName": "BIG SKY RESORT",
+  "location": "Montana, United States",
+  "region": {
+    "id": "montana",
+    "name": "Montana",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Big Sky, MT",
+    "country": "United States",
+    "subdivision": "Montana",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 45.286015,
+      "lon": -111.400069
+    },
+    "region": "montana"
+  },
+  "officialTrailMapUrl": "https://www.bigskyresort.com/trail-maps",
+  "base": {
+    "lat": 45.2798015,
+    "lon": -111.3675178,
+    "elevationM": 2078
+  },
+  "summit": {
+    "lat": 45.2782832,
+    "lon": -111.4505601,
+    "elevationM": 3402
+  },
+  "map": {
+    "areaIds": [
+      "way/1254863688"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Powder Seeker 6 · Morningstar"
+  },
+  "pickerOrder": 31,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true",
+    "liftAliases": {
+      "Shedhorn 4 - High Speed": "Shedhorn 4",
+      "Lewis and Clark 4 - High Speed": "Lewis and Clark 4",
+      "Ramcharger 8 - High Speed": "Ramcharger 8"
+    },
+    "statusPageUrl": "https://www.bigskyresort.com/current-conditions"
+  },
+  "simulation": {
+    "modeledPodLabel": "Powder Seeker 6 · Morningstar"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "590:MT:SNTL",
+    "name": "Lone Mountain SNOTEL",
+    "elevationM": 2688,
+    "depth": true,
+    "temperature": true
+  }
+}

@@ -4,7 +4,8 @@ import {
   type MountainConditionsSnapshot,
 } from './MountainConditionsEngine.ts';
 import type { LiveResortWeatherPayload } from './liveResortFeed.ts';
-import { getResortSectorTerrain, loadResortSectorTerrain } from './ResortSectorTerrain.ts';
+import { getResortSectorTerrain } from './ResortSectorTerrain.ts';
+import { loadBakedSectorSpec } from './resorts/sectorLoader.ts';
 import { DEFAULT_SIMULATION_FACTORS, SkierSimulation } from './SkierSimulation.ts';
 import { getResortsByRegion } from './resorts/resortRegistry.ts';
 import type {
@@ -122,6 +123,13 @@ export function evaluateRegionalPhysicsRecommendation(
   });
 }
 
+// Both the worker and the main-thread fallback must use the actual sector of
+// every ranked resort. A failed import leaves the last successful comparison visible.
+export async function loadRegionalPhysicsRecommendation(ctx: BenchmarkComparisonContext): Promise<RegionalRecommendation> {
+  await Promise.all(getResortsByRegion(ctx.regionId).map(resort => loadBakedSectorSpec(resort.id)));
+  return evaluateRegionalPhysicsRecommendation(ctx);
+}
+
 interface PendingBenchmarkJob {
   reqId: number;
   key: string;
@@ -185,12 +193,13 @@ export class BenchmarkRequestCoordinator {
 }
 
 let workerCoordinator: BenchmarkRequestCoordinator | null = null;
+const fallbackCoordinator = new BenchmarkRequestCoordinator(loadRegionalPhysicsRecommendation);
 let workerFailed = false;
 let workerMsgSeq = 0;
 
 function getOrCreateWorkerCoordinator(): BenchmarkRequestCoordinator | null {
-  if (workerFailed || typeof Worker === 'undefined') return null;
   if (workerCoordinator) return workerCoordinator;
+  if (workerFailed || typeof Worker === 'undefined') return null;
   try {
     const worker = new Worker(new URL('./resortBenchmark.worker.ts', import.meta.url), {
       type: 'module',
@@ -208,9 +217,10 @@ function getOrCreateWorkerCoordinator(): BenchmarkRequestCoordinator | null {
       if (e.data.rec) entry.resolve(e.data.rec);
       else entry.reject(new Error(e.data.error ?? 'Worker benchmark failed'));
     };
-    worker.onerror = (err) => {
+    worker.onerror = () => {
       workerFailed = true;
-      workerCoordinator = null;
+      worker.terminate();
+      const err = new Error('Regional comparison worker unavailable');
       resolvers.forEach((entry) => entry.reject(err));
       resolvers.clear();
     };
@@ -218,20 +228,20 @@ function getOrCreateWorkerCoordinator(): BenchmarkRequestCoordinator | null {
     workerCoordinator = new BenchmarkRequestCoordinator((ctx) => {
       return new Promise<RegionalRecommendation>((resolve) => {
         if (workerFailed) {
-          resolve(evaluateRegionalPhysicsRecommendation(ctx));
+          resolve(loadRegionalPhysicsRecommendation(ctx));
           return;
         }
         const reqId = ++workerMsgSeq;
         resolvers.set(reqId, {
           resolve,
-          reject: () => resolve(evaluateRegionalPhysicsRecommendation(ctx)),
+          reject: () => resolve(loadRegionalPhysicsRecommendation(ctx)),
         });
         try {
           worker.postMessage({ reqId, key: 'bench', ctx });
         } catch {
           resolvers.delete(reqId);
           workerFailed = true;
-          resolve(evaluateRegionalPhysicsRecommendation(ctx));
+          resolve(loadRegionalPhysicsRecommendation(ctx));
         }
       });
     });
@@ -247,13 +257,6 @@ export function scheduleRegionalPhysicsRecommendation(
   opts: BenchmarkComparisonContext,
   onResult: (rec: RegionalRecommendation) => void,
 ): void {
-  const coordinator = getOrCreateWorkerCoordinator();
-  if (!coordinator) {
-    const regionResorts = getResortsByRegion(opts.regionId);
-    void Promise.all(regionResorts.map((r) => loadResortSectorTerrain(r.id)))
-      .then(() => onResult(evaluateRegionalPhysicsRecommendation(opts)))
-      .catch(() => onResult(evaluateRegionalPhysicsRecommendation(opts)));
-    return;
-  }
+  const coordinator = getOrCreateWorkerCoordinator() ?? fallbackCoordinator;
   coordinator.schedule(key, opts, onResult);
 }

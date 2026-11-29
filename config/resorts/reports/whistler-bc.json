@@ -11,6 +11,10 @@
       "https://www.geonames.org/"
     ]
   },
+  "returnRoutes": {
+    "status": "untested",
+    "areas": []
+  },
   "map": {
     "source": "https://www.openskidata.org/",
     "export": "https://tiles.openskimap.org/geojson/",

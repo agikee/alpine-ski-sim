@@ -1,0 +1,953 @@
+{
+  "sources": [
+    "https://api.coppercolorado.com/api/v1/dor/lift-trail-report?alphabetical=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Alpine",
+      "East"
+    ],
+    [
+      "lift",
+      "American Eagle",
+      "Center"
+    ],
+    [
+      "lift",
+      "American Flyer",
+      "Center"
+    ],
+    [
+      "lift",
+      "Black Jack",
+      "Copper Bowl"
+    ],
+    [
+      "lift",
+      "Celebrity Ridge",
+      "Union Peak"
+    ],
+    [
+      "lift",
+      "Easy Rider",
+      "Beginner Learning"
+    ],
+    [
+      "lift",
+      "Excelerator",
+      "Center"
+    ],
+    [
+      "lift",
+      "Gem",
+      "Beginner Learning"
+    ],
+    [
+      "lift",
+      "Kokomo Express",
+      "West"
+    ],
+    [
+      "lift",
+      "Lumberjack",
+      "West"
+    ],
+    [
+      "lift",
+      "Mountain Chief",
+      "Copper Bowl"
+    ],
+    [
+      "lift",
+      "Pitchfork",
+      "Beginner Learning"
+    ],
+    [
+      "lift",
+      "Rendezvous",
+      "Union Peak"
+    ],
+    [
+      "lift",
+      "Resolution",
+      "Spaulding & Resolution"
+    ],
+    [
+      "lift",
+      "Rugrat",
+      "West"
+    ],
+    [
+      "lift",
+      "Sierra",
+      "Union Peak"
+    ],
+    [
+      "lift",
+      "Slingshot/Glide",
+      "West"
+    ],
+    [
+      "lift",
+      "Storm King",
+      "Spaulding & Resolution"
+    ],
+    [
+      "lift",
+      "Super Bee",
+      "East"
+    ],
+    [
+      "lift",
+      "Three Bears",
+      "Tucker Mountain"
+    ],
+    [
+      "lift",
+      "Timberline Express",
+      "West"
+    ],
+    [
+      "lift",
+      "Tubing Hill",
+      "East"
+    ],
+    [
+      "lift",
+      "Woodward Express",
+      "West"
+    ],
+    [
+      "run",
+      "17 Glade",
+      "Center"
+    ],
+    [
+      "run",
+      "Alicante",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "American Flyer",
+      "Center"
+    ],
+    [
+      "run",
+      "Andy's Encore (L)",
+      "East"
+    ],
+    [
+      "run",
+      "Andy's Encore (U)",
+      "East"
+    ],
+    [
+      "run",
+      "Atlantic Cornice",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Bariloche",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Bee Traverse",
+      "East"
+    ],
+    [
+      "run",
+      "Bittersweet (L)",
+      "Center"
+    ],
+    [
+      "run",
+      "Bittersweet (U)",
+      "Center"
+    ],
+    [
+      "run",
+      "Black Bear Glade",
+      "East"
+    ],
+    [
+      "run",
+      "Boardwalk",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Boulderado",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Bouncer (L)",
+      "Center"
+    ],
+    [
+      "run",
+      "Bouncer (U)",
+      "Center"
+    ],
+    [
+      "run",
+      "Bradley's Plunge",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Brennan's Grin",
+      "Center"
+    ],
+    [
+      "run",
+      "Bridgeway",
+      "Center"
+    ],
+    [
+      "run",
+      "Bucksaw",
+      "West"
+    ],
+    [
+      "run",
+      "Buffalo Stampede",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Buzzard's Alley",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "CDL's Trail #20",
+      "Center"
+    ],
+    [
+      "run",
+      "Cabin Chute",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Cache Glades",
+      "Center"
+    ],
+    [
+      "run",
+      "Calendar Chute",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Carefree (L)",
+      "Center"
+    ],
+    [
+      "run",
+      "Carefree (U)",
+      "Center"
+    ],
+    [
+      "run",
+      "Central Park on Loverly",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Clear Cut",
+      "West"
+    ],
+    [
+      "run",
+      "Collage (L)",
+      "Center"
+    ],
+    [
+      "run",
+      "Collage (U)",
+      "Center"
+    ],
+    [
+      "run",
+      "Colman's Retreat",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Colorado Boulevard",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Copperfield",
+      "West"
+    ],
+    [
+      "run",
+      "Copperopolis",
+      "Center"
+    ],
+    [
+      "run",
+      "Coppertone",
+      "Center"
+    ],
+    [
+      "run",
+      "Cornice Chute",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Denverite",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Double Zero",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Drain Pipe",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "EZ Rider/Learning Area",
+      "Beginner Learning"
+    ],
+    [
+      "run",
+      "Easy Feelin'",
+      "West"
+    ],
+    [
+      "run",
+      "Easy Road",
+      "Center"
+    ],
+    [
+      "run",
+      "Easy Road Traverse",
+      "Center"
+    ],
+    [
+      "run",
+      "Endeavor",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Fair Play",
+      "Center"
+    ],
+    [
+      "run",
+      "Fairway",
+      "West"
+    ],
+    [
+      "run",
+      "Falcon Alley",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Family Cross",
+      "Center"
+    ],
+    [
+      "run",
+      "Family Cross on High Point",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Far East",
+      "East"
+    ],
+    [
+      "run",
+      "Far West",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Formidable",
+      "East"
+    ],
+    [
+      "run",
+      "Foul Play",
+      "Center"
+    ],
+    [
+      "run",
+      "Frank's Fave",
+      "Center"
+    ],
+    [
+      "run",
+      "Free Fall Glade",
+      "East"
+    ],
+    [
+      "run",
+      "Gold Digger",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Golden Crest",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Green Acres",
+      "Beginner Learning"
+    ],
+    [
+      "run",
+      "Green Acres Progression Park",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Guthrie\u2019s Chute",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Hallelujah",
+      "Center"
+    ],
+    [
+      "run",
+      "Hallelujah Ridge",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Hidden Vein",
+      "West"
+    ],
+    [
+      "run",
+      "High Point",
+      "Center"
+    ],
+    [
+      "run",
+      "High Point Bypass",
+      "Center"
+    ],
+    [
+      "run",
+      "Highline",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Hodson's Cut",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Home Run",
+      "East"
+    ],
+    [
+      "run",
+      "I-Dropper",
+      "Center"
+    ],
+    [
+      "run",
+      "I-Way",
+      "West"
+    ],
+    [
+      "run",
+      "Iron Mask",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Jackstraw Trees",
+      "West"
+    ],
+    [
+      "run",
+      "Jacque's Pique",
+      "West"
+    ],
+    [
+      "run",
+      "Julie's Vision",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Kaboom",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Kid\u2019s Arena",
+      "West"
+    ],
+    [
+      "run",
+      "Koko's Progression Park on Roundabout",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Kokomo Glade",
+      "West"
+    ],
+    [
+      "run",
+      "Lallarookn",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Leap Frog (L)",
+      "Center"
+    ],
+    [
+      "run",
+      "Leap Frog (U)",
+      "Center"
+    ],
+    [
+      "run",
+      "Liberty",
+      "Center"
+    ],
+    [
+      "run",
+      "Lillie G (L)",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Lillie G (U)",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Lillie G Traverse",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Little Burn",
+      "West"
+    ],
+    [
+      "run",
+      "Little Trees",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Log Chute",
+      "West"
+    ],
+    [
+      "run",
+      "Looking Glass",
+      "Center"
+    ],
+    [
+      "run",
+      "Loverly",
+      "Center"
+    ],
+    [
+      "run",
+      "Loverly Lane",
+      "West"
+    ],
+    [
+      "run",
+      "Lyman Lane",
+      "West"
+    ],
+    [
+      "run",
+      "Main Vein",
+      "Center"
+    ],
+    [
+      "run",
+      "Marvin Garden",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Matchless",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Mine Dump",
+      "Center"
+    ],
+    [
+      "run",
+      "Miner\u2019s Progression Park on Roundabout",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Minor Matter",
+      "West"
+    ],
+    [
+      "run",
+      "Oh No (L)",
+      "East"
+    ],
+    [
+      "run",
+      "Oh No (U)",
+      "East"
+    ],
+    [
+      "run",
+      "Ore Deal",
+      "East"
+    ],
+    [
+      "run",
+      "Otto Bahn",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Overlode",
+      "East"
+    ],
+    [
+      "run",
+      "Pacific Cornice",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Park Place",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Patrol Chute",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Peace Park on American Flyer Trail",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Pinecone Alley",
+      "West"
+    ],
+    [
+      "run",
+      "Pipe Dream on Vein Glory",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Prospector",
+      "West"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "Center"
+    ],
+    [
+      "run",
+      "Ram's Run",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Rattler",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Red's Backyard on Loverly Lane",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Revenge (L)",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Revenge (U)",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Rhapsody",
+      "Center"
+    ],
+    [
+      "run",
+      "Rosi's Run",
+      "East"
+    ],
+    [
+      "run",
+      "Roundabout (L)",
+      "West"
+    ],
+    [
+      "run",
+      "Roundabout (U)",
+      "West"
+    ],
+    [
+      "run",
+      "Sail Away Glades",
+      "Center"
+    ],
+    [
+      "run",
+      "Sawtooth",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Schaefer's",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Scooter",
+      "West"
+    ],
+    [
+      "run",
+      "See and Ski",
+      "Center"
+    ],
+    [
+      "run",
+      "Six Shooter",
+      "Copper Bowl"
+    ],
+    [
+      "run",
+      "Skid Road",
+      "Center"
+    ],
+    [
+      "run",
+      "Slip Not",
+      "Center"
+    ],
+    [
+      "run",
+      "Slot Car Track",
+      "East"
+    ],
+    [
+      "run",
+      "Sluice",
+      "Center"
+    ],
+    [
+      "run",
+      "Snodeal",
+      "West"
+    ],
+    [
+      "run",
+      "So Fine",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Soliloquy",
+      "West"
+    ],
+    [
+      "run",
+      "Spaulding Glades",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Spaulding Ridge",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Spillway",
+      "Center"
+    ],
+    [
+      "run",
+      "Summit Stash",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Superpipe on Main Vein",
+      "Woodward Mountain Park"
+    ],
+    [
+      "run",
+      "Tempo",
+      "West"
+    ],
+    [
+      "run",
+      "The Moz",
+      "West"
+    ],
+    [
+      "run",
+      "The Springs",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "The Taco",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Timber Ridge",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Timber Road",
+      "West"
+    ],
+    [
+      "run",
+      "Too Much",
+      "East"
+    ],
+    [
+      "run",
+      "Treble Cliff",
+      "East"
+    ],
+    [
+      "run",
+      "Triple Treat",
+      "East"
+    ],
+    [
+      "run",
+      "Triple Zero",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Union Gap",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Union Meadows",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Union Park",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Union Peak",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Upper Enchanted Forest",
+      "Spaulding & Resolution"
+    ],
+    [
+      "run",
+      "Upper Sluice",
+      "Center"
+    ],
+    [
+      "run",
+      "Ute Overlook",
+      "Center"
+    ],
+    [
+      "run",
+      "Valentine's",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Vein Glory (L)",
+      "West"
+    ],
+    [
+      "run",
+      "Vein Glory (U)",
+      "West"
+    ],
+    [
+      "run",
+      "West Encore",
+      "East"
+    ],
+    [
+      "run",
+      "West Ten Mile",
+      "West"
+    ],
+    [
+      "run",
+      "Western Slope",
+      "Tucker Mountain"
+    ],
+    [
+      "run",
+      "Wheeler Creek",
+      "Union Peak"
+    ],
+    [
+      "run",
+      "Windsong",
+      "West"
+    ],
+    [
+      "run",
+      "Woodwinds",
+      "West"
+    ],
+    [
+      "run",
+      "Woodwinds Traverse",
+      "West"
+    ]
+  ],
+  "capturedAt": "2026-11-28T15:19:54Z"
+}

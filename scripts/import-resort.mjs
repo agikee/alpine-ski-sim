@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -6,12 +7,15 @@ import { parseArgs } from 'node:util';
 import { RESORT_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { check, directoryRow, httpsUrl, profileFromManifest, timestamp, validateManifest } from './resort-import/manifest.mjs';
 import { fileDigest, json, optionalJson, pinnedFile, replaceFiles } from './resort-import/files.mjs';
-import { assessWeather, captureWeather, capturePointBatch } from './resort-import/weather.mjs';
+import { assessWeather, captureWeatherBatch } from './resort-import/weather.mjs';
 import { bakeDefaultSector, importMaps, unmatchedInventory } from './resort-import/maps.mjs';
 import { buildTerrariumGrid, TERRARIUM } from './resort-import/terrain.mjs';
+import { returnGeometry, checkDeclaredGeometry } from './resort-import/return-geometry.mjs';
 import { validateGrid } from './resort-import/validate-grid.mjs';
 import { inventoryCoverage, observationsCoverage } from './resort-import/evidence.mjs';
 import { prepareSnapshot } from './resort-import/snapshot.mjs';
+import { sectorRegistrations } from './resort-import/sector-registrations.mjs';
+import { renderPassTracker, trackerFile } from './pass-resort-tracker.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { positionals, values } = parseArgs({ allowPositionals: true, options: {
@@ -46,22 +50,72 @@ async function main() {
   }
   const pointPath = join(pinDir, 'point-weather.json');
   const pointPins = await optionalJson(pointPath) ?? {};
-  const pointErrors = new Map();
+  const weatherErrors = new Map();
   if (values.capture) {
-    const rows = manifests.filter(manifest => manifest.kind === 'forecast-only').map(directoryRow);
-    for (let start = 0; start < rows.length; start += 20) {
-      const batch = rows.slice(start, start + 20);
-      try { Object.assign(pointPins, await capturePointBatch(batch)); }
-      catch (error) { for (const row of batch) pointErrors.set(row.id, error.message); }
+    let limit, pointChanged = false;
+    function noteWeatherIssue(id, kind, message) {
+      const issues = weatherErrors.get(id) ?? [];
+      issues.push(kind + ': ' + message);
+      weatherErrors.set(id, issues);
     }
-    if (rows.length) await writeFile(pointPath, json(pointPins));
+    for (const kind of ['forecast', 'point-weather']) {
+      const targets = kind === 'forecast' ? manifests.filter(row => row.kind !== 'forecast-only') : manifests;
+      // Open-Meteo accepts at most 20 locations in these requests. Each alpine resort needs two.
+      const size = kind === 'forecast' ? 10 : 20;
+      for (let start = 0; start < targets.length; start += size) {
+        const batch = targets.slice(start, start + size);
+        let captured;
+        try {
+          if (limit) throw limit;
+          const rows = batch.map(row => kind === 'forecast' ? profileFromManifest(row) : directoryRow(row));
+          captured = await captureWeatherBatch(rows, kind);
+        } catch (error) {
+          if (error.retryAtMs) limit = error;
+          for (const { id } of batch) noteWeatherIssue(id, kind, error.message);
+          continue;
+        }
+        const files = new Map();
+        for (const row of batch) {
+          const pin = captured[row.id];
+          const profile = kind === 'forecast' ? profileFromManifest(row) : undefined;
+          const evidence = assessWeather(pin, kind, row, profile, Date.now());
+          if (evidence.status !== 'ready') {
+            noteWeatherIssue(row.id, kind, evidence.reason ?? evidence.status);
+            continue;
+          }
+          if (row.kind === 'forecast-only') {
+            pointPins[row.id] = pin;
+            pointChanged = true;
+          } else files.set(join(pinDir, row.id + '.' + kind + '.json'), json(pin));
+        }
+        await replaceFiles(files);
+      }
+    }
+    if (pointChanged) await replaceFiles(new Map([[pointPath, json(pointPins)]]));
   }
   const scratch = await mkdtemp(join(tmpdir(), 'alpine-resort-import-'));
   try {
+    const inventoryErrors = new Map();
+    if (values.capture) {
+      for (const manifest of manifests) {
+        const path = join(pinDir, manifest.id + '.inventory.json');
+        if (!manifest.map || !manifest.operations || await optionalJson(path)) continue;
+        try {
+          const names = JSON.parse(execFileSync('python3', [join(root, 'scripts/resort_inventories.py'), '--cache', scratch], {
+            input: json(manifest), encoding: 'utf8', timeout: 45_000, stdio: ['pipe', 'pipe', 'pipe'],
+          }));
+          const pin = { ...names, capturedAt: new Date().toISOString() };
+          inventoryCoverage(pin, Date.now());
+          await replaceFiles(new Map([[path, json(pin)]]));
+        } catch (error) { inventoryErrors.set(manifest.id, error.stderr?.trim() || error.code || 'Provider inventory unavailable'); }
+      }
+    }
     const maps = await importMaps(root, snapshot, pinDir, manifests, scratch);
     const prepared = [];
     for (const manifest of manifests) {
-      prepared.push(await processResort({ manifest, pinDir, snapshot, map: maps.get(manifest.id), pointPins, pointErrors }));
+      const entry = await processResort({ manifest, pinDir, snapshot, map: maps.get(manifest.id), pointPins, weatherErrors });
+      if (inventoryErrors.has(manifest.id)) entry.dataIssues.push('operator inventory: ' + inventoryErrors.get(manifest.id));
+      prepared.push(entry);
     }
     if (values.capture) {
       snapshot = { ...snapshot, asOf: new Date().toISOString() };
@@ -76,23 +130,14 @@ async function main() {
   }
 }
 
-async function processResort({ manifest, pinDir, snapshot, map, pointPins, pointErrors }) {
+async function processResort({ manifest, pinDir, snapshot, map, pointPins, weatherErrors }) {
   const { id } = manifest;
   const pinPath = name => join(pinDir, id + '.' + name + '.json');
   const [operator, observationPins] = await Promise.all([optionalJson(pinPath('inventory')), optionalJson(pinPath('observations'))]);
   const { network, coverage } = map ?? { coverage: { status: 'missing', areaIds: manifest.map?.areaIds ?? [] } };
-  const dataIssues = [];
-  if (pointErrors.has(id)) dataIssues.push('point-weather: ' + pointErrors.get(id));
+  const dataIssues = weatherErrors.get(id) ?? [];
   const catalog = directoryRow(manifest);
   const forecastOnly = manifest.kind === 'forecast-only';
-  if (values.capture && !forecastOnly) {
-    await Promise.all(['forecast', 'point-weather'].map(async kind => {
-      try {
-        const weather = await captureWeather(profileFromManifest(manifest), catalog, kind);
-        await writeFile(pinPath(kind), json(weather));
-      } catch (error) { dataIssues.push(kind + ': ' + error.message); }
-    }));
-  }
   const terrain = coverage.status === 'ready' ? await importTerrain(pinPath, network, snapshot, dataIssues) : undefined;
   if (terrain?.coverage.kind === 'local-terrain') {
     const { source, attribution } = terrain.coverage;
@@ -129,9 +174,11 @@ function summarizeResort(input, snapshot) {
   const forecast = forecastOnly ? { status: 'not-requested' } : assessWeather(forecastPin, 'forecast', manifest, profile, asOf);
   const pointWeather = assessWeather(pointPin, 'point-weather', manifest, profile, asOf);
   const capability = sector ? 'playable' : forecastOnly || pointWeather.status === 'ready' ? 'weather-only' : 'unavailable';
+  const routeChecks = sector && returnGeometry(network, terrain.terrain);
   const report = {
     id, asOf: snapshot.asOf, capability,
     ...(snapshot.catalog && { catalog: snapshot.catalog }),
+    ...(routeChecks && { returnRoutes: routeChecks }),
     map: forecastOnly ? { status: 'not-requested' } : coverage,
     terrain: terrain?.coverage ?? { status: forecastOnly ? 'not-requested' : 'missing' },
     simulation: sector ? { status: 'ready', sector: sector.podId,
@@ -185,18 +232,6 @@ async function importTerrain(pinPath, network, snapshot, issues) {
   return { coverage: { status: 'missing', localTerrain: preferredStatus } };
 }
 
-function sectorRegistrations(records) {
-  const ids = Object.keys(records).filter(id => records[id].profile);
-  const header = '// Generated by pnpm resort:import.\n';
-  const specImports = ids.map((id, i) => `import sector${i} from '../sectors/${id}.ts';`);
-  const object = (name, value) => `export const ${name} = {\n${ids.map((id, i) => `  '${id}': ${value(id, i)},\n`).join('')}};\n`;
-  return {
-    'sector-importers.ts': header + object('IMPORTED_SECTOR_LOADERS', id => `() => import('../sectors/${id}.ts')`),
-    'sector-specs.ts': header + (specImports.length ? specImports.join('\n') + '\n\n' : '') +
-      object('IMPORTED_SECTORS', (_, i) => 'sector' + i),
-  };
-}
-
 async function publish(dest, results) {
   const registryDir = join(dest, 'src/sim/resorts/generated');
   const registryPath = join(registryDir, 'imported-resorts.json');
@@ -215,8 +250,15 @@ async function publish(dest, results) {
     let updateBatchReports = false;
     for (const { manifest, report, record, network, grid, sector } of results) {
       const { id } = manifest;
+      if (report.returnRoutes) checkDeclaredGeometry(id, report.returnRoutes);
       if (!record.profile && (records[id]?.profile || (!values.output && Object.hasOwn(RESORT_REGISTRY, id)))) {
         throw new Error(id + ': refresh would replace a playable resort. Existing assets were preserved. Run with --dry-run for coverage.');
+      }
+      if (report.issues.some(issue => issue.startsWith('operator inventory: '))) {
+        const previous = await optionalJson(join(dest, 'config/resorts/reports', id + '.json'));
+        if (previous?.operatorInventory?.listings) {
+          throw new Error(id + ': ' + report.issues.join(' / ') + '. Kept the existing resort and its inventory.');
+        }
       }
       records[id] = record;
       if (sector) {
@@ -251,6 +293,10 @@ async function publish(dest, results) {
     const ordered = sortedRecords(records);
     for (const [name, content] of Object.entries(sectorRegistrations(ordered))) files.set(join(registryDir, name), content);
     files.set(registryPath, json(ordered));
+    if (resolve(dest) === resolve(root)) {
+      const reports = new Map(results.map(({ report }) => [report.id, report]));
+      files.set(join(dest, trackerFile), await renderPassTracker(dest, ordered, reports));
+    }
     await replaceFiles(files);
   } finally {
     await rm(lock, { recursive: true });

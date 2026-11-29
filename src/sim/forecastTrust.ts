@@ -1,12 +1,33 @@
 import type { MountainConditionsSnapshot } from './MountainConditionsEngine.ts';
 import type { TrailSnowForecast } from './types.ts';
 import { LIVE_CACHE_TTL_MS } from './liveResortFeed.ts';
-import { resortClock } from './trailReports.ts';
+import { publicForecastMaxAge } from './publicForecastCadence.ts';
+import { resortClock, resortTimeZone } from './trailReports.ts';
 
 export const FORECAST_ENGINE_VERSION = 'dated-solar-surface-v4-operations';
 export const PILOT_RESORT = 'heavenly-tahoe';
 export const OPERATIONS_SOURCE = 'https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx';
 export const OPERATIONS_MAX_AGE_MS = 60 * 60_000;
+
+export function openingDepthDescription(snap: MountainConditionsSnapshot): string {
+  if (snap.weatherEdited || snap.dataSource === 'live_modified') return 'Opening depth uses your simulation settings.';
+  if (snap.dataSource === 'preset') return 'Opening depth comes from the weather preset.';
+  const observation = snap.weatherObservation;
+  const input = observation?.openingDepth;
+  if (input?.kind === 'station') {
+    const at = new Date(input.observedAt);
+    if (Number.isFinite(+at)) {
+      const local = new Intl.DateTimeFormat('en-US', { timeZone: resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', at),
+        month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(at);
+      return `Opening depth uses ${input.name} · ${local} resort time. Trail surfaces are modeled.`;
+    }
+  }
+  if (input?.kind === 'weather') return input.forecastTimeLocal
+    ? `Opening depth uses weather alone · ${input.forecastTimeLocal.slice(0, 16).replace('T', ' ')} resort time.`
+    : 'Opening depth uses weather alone. Forecast time unavailable.';
+  if (input?.kind === 'fallback') return 'Opening depth is approximate. The opening weather data was incomplete.';
+  return 'Opening depth source unavailable for this forecast.';
+}
 export type OperatingStatus = 'open' | 'closed' | 'unknown';
 export type AtlasOperatingStatus = 'open' | 'closed' | 'hold' | 'scheduled';
 export interface AtlasOperations {
@@ -34,9 +55,10 @@ export function forecastSource(snap: MountainConditionsSnapshot, now = new Date(
   const observation = snap.weatherObservation;
   const age = now.getTime() - (observation?.fetchedAtMs ?? 0);
   const local = resortClock(snap.resort.regionId, now);
-  const providerHour = Number(observation?.localTimeIso.slice(11, 13));
-  if (!observation || observation.localTimeIso.slice(0, 10) !== local.date ||
-      !Number.isFinite(providerHour) || providerHour > local.hour || local.hour - providerHour > 1 || observation.cached || age < 0 || age >= LIVE_CACHE_TTL_MS ||
+  const sourceTime = observation?.localTimeIso ?? '';
+  const providerHour = /^\d{4}-\d\d-\d\dT\d\d:/.test(sourceTime) ? Number(sourceTime.slice(11, 13)) : NaN;
+  if (!observation || sourceTime.slice(0, 10) !== local.date ||
+      !Number.isFinite(providerHour) || providerHour > local.hour || local.hour - providerHour > 1 || observation.cached || age < 0 || age >= publicForecastMaxAge(snap.resort.id, LIVE_CACHE_TTL_MS) ||
       observation.forecastDate !== local.date) return 'Stale weather';
   return observation.complete ? 'Weather forecast' : 'Incomplete weather';
 }

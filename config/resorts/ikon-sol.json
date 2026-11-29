@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "id": "ikon-sol",
+  "name": "Solitude Mountain Resort",
+  "shortName": "SOLITUDE",
+  "location": "Utah, United States",
+  "region": {
+    "id": "utah",
+    "name": "Utah",
+    "subLabel": "Wasatch Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Solitude, UT",
+    "country": "United States",
+    "subdivision": "Utah",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 40.618734,
+      "lon": -111.590396
+    },
+    "region": "utah"
+  },
+  "officialTrailMapUrl": "https://www.solitudemountain.com/mountain-and-village/mountain-information/maps",
+  "base": {
+    "lat": 40.6265232,
+    "lon": -111.6020719,
+    "elevationM": 2439
+  },
+  "summit": {
+    "lat": 40.5988693,
+    "lon": -111.6064411,
+    "elevationM": 3051
+  },
+  "map": {
+    "areaIds": [
+      "way/682230006"
+    ],
+    "coverageFile": "scripts/utah-network-coverage.json",
+    "defaultArea": "Apex Express · TBD"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "366:UT:SNTL",
+    "name": "Brighton SNOTEL",
+    "elevationM": 2679,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 16,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=65",
+    "liftAliases": {
+      "Powderhorn 2": "Powderhorn II"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Apex Express · TBD"
+  }
+}

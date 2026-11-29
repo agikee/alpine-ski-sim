@@ -1,0 +1,828 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=93"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Beavers",
+      "The Beavers"
+    ],
+    [
+      "lift",
+      "Black Mountain Express Lift",
+      "Front Side Terrain"
+    ],
+    [
+      "lift",
+      "Lazy J Tow",
+      "Montezuma Bowl"
+    ],
+    [
+      "lift",
+      "Lenawee Express Lift",
+      "Front Side Terrain"
+    ],
+    [
+      "lift",
+      "Molly Hogan Lift",
+      "Molly Hogan"
+    ],
+    [
+      "lift",
+      "Molly's Magic Carpet",
+      "Molly Hogan"
+    ],
+    [
+      "lift",
+      "Pallavicini Lift",
+      "Pallavicini"
+    ],
+    [
+      "lift",
+      "Pika Place Carpet",
+      "Molly Hogan"
+    ],
+    [
+      "lift",
+      "Zuma Lift",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "13 Cornices",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "1st Alley - David's Run",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "2nd Alley",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "3rd Alley",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "4th Alley (West Alley)",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Alex",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Bailey Bros.",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Bald Spot",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Bear Trap",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Beaver Bowl",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Below the Traverse",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Bierstadt",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Bighorn",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Black Bear",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Black Forest",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Cabins Glades",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Castor",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Challenger",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Christmas Trees",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Cooper",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Corner Chute",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Cornice Run",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Crags",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Davis",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Davo",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Davo's Glade",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Dercum's Gulch",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Digger",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Dragon",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Dreamcatcher",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Drummond",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Durrance",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "East Avenue",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "East Gully",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "East Woods",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Elephant's Trunk - Lower",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Elephant's Trunk - Upper",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Elk Meadows",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "End Zone",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Eureka",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Exhibition",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Face Shot Gully",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Faculty Club",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Falcon",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Gauthier",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Gentling",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Gentling -Upper",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Gentlings -Meadow",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Gentlings-Fingers",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Gentlings-Gully",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Gentry",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Glockenspiel Glade",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Grand Portage",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Grays",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Grizzly Road",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Groswold",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Half Moon Glades",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Hauk",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "High Noon",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Humbug",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Independence",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "International",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Jaeger",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Jamie's Face",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Janitors Only",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Jetta",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Jump",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "King Cornice",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Knolls",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Land of the Giants",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Lenawee Face",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Lenawee Parks",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Lightning Traverse",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Lightning Trees",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Loafer",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Log Roll",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Long Chute",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Lower Chisholm Trail",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Lynx Lane",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Marmot",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Max",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Middle Columbine",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Miner's Glade",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Molly Hogan",
+      "Molly Hogan"
+    ],
+    [
+      "run",
+      "Montezuma's Revenge",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Moose Hollow",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Mountain Goat Alley",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Mountain Goat Traverse",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "My Chute",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Ned's Cache",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "No Name",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "North Chute",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "North Fork",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "North Glade",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "North Pole",
+      "East Wall"
+    ],
+    [
+      "run",
+      "North Y Chute",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Northern Spy",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Norway Face",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Norway Mountain Run",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Nose",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Pali Face",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Pali Main Street",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Pali Wog",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Peaceful Valley",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Pika Place",
+      "Molly Hogan"
+    ],
+    [
+      "run",
+      "Pioneer Willy",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Placer Junction",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Porcupine",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Powder Keg",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Powerline",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Radical",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Ramrod",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Rock Garden",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Roller Coaster",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "SG 1",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "SG 2",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "SG 3",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "SG 4",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "SG 5",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Schauffler",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Scudder",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Shining Light",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Slalom Slope",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Snorkel Nose",
+      "East Wall"
+    ],
+    [
+      "run",
+      "South Chute",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "South Y Chute",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Standard",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Steep Gullies Hike Back Trail",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "Sundance",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "TB Glades",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "The Cellar",
+      "Steep Gullies"
+    ],
+    [
+      "run",
+      "The Gulch",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "The Last Waltz",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "The Spine",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Thick & Thin",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Tieze's Claim",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Timber Glades",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Tinker Toy",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Todd's Ridge",
+      "The Beavers"
+    ],
+    [
+      "run",
+      "Torreys",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Tree Chutes 1-8",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Turbo",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Upper Chisholm Trail",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Upper Columbine",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Weasel Way",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "West Gully",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "West Turbo",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "West Wall",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "West Wall Road",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Wildcat",
+      "Pallavicini"
+    ],
+    [
+      "run",
+      "Willy's Wide",
+      "East Wall"
+    ],
+    [
+      "run",
+      "Winning Card",
+      "Montezuma Bowl"
+    ],
+    [
+      "run",
+      "Wrangler",
+      "Front Side Terrain"
+    ],
+    [
+      "run",
+      "Zuma Cornice",
+      "Montezuma Bowl"
+    ]
+  ],
+  "capturedAt": "2026-11-27T08:59:10Z"
+}

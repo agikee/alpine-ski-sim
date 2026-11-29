@@ -34,6 +34,8 @@ export interface BakedSectorSpec {
   podName: string;
   /** A verified one-way itinerary: primary lift, one linked descent, secondary lift. */
   mappedTransfer?: true;
+  /** Riders leaving the primary chair follow its named return run. */
+  returnToLift?: true;
   networkElevation?: { baseY: number; summitY: number };
   bbox: [number, number, number, number];
   gridW: number;

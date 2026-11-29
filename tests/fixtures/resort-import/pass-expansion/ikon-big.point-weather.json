@@ -1,0 +1,50 @@
+{
+  "capturedAt": "2026-11-28T16:13:19.335Z",
+  "data": {
+    "latitude": 45.290604,
+    "longitude": -111.417946,
+    "generationtime_ms": 0.4971027374267578,
+    "utc_offset_seconds": -25200,
+    "timezone": "America/Denver",
+    "timezone_abbreviation": "GMT-7",
+    "elevation": 2293,
+    "current_units": {
+      "time": "iso8601",
+      "interval": "seconds",
+      "temperature_2m": "°C"
+    },
+    "current": {
+      "time": "2026-11-28T09:00",
+      "interval": 900,
+      "temperature_2m": -6.1
+    },
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_min": "°C",
+      "temperature_2m_max": "°C",
+      "snowfall_sum": "cm"
+    },
+    "daily": {
+      "time": [
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "temperature_2m_min": [
+        -9,
+        -9.5,
+        -5.3
+      ],
+      "temperature_2m_max": [
+        -1.3,
+        1.5,
+        1.2
+      ],
+      "snowfall_sum": [
+        1.26,
+        0,
+        0.96
+      ]
+    }
+  }
+}

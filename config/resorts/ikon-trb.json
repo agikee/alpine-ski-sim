@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "ikon-trb",
+  "name": "Tremblant",
+  "shortName": "TREMBLANT",
+  "location": "Quebec, Canada",
+  "region": {
+    "id": "quebec",
+    "name": "Quebec",
+    "subLabel": "Laurentian Mountains",
+    "timeZone": "America/Toronto"
+  },
+  "catalog": {
+    "place": "Mont-Tremblant, Quebec",
+    "country": "Canada",
+    "subdivision": "Quebec",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 46.209808,
+      "lon": -74.585361
+    },
+    "region": "quebec"
+  },
+  "officialTrailMapUrl": "https://www.tremblant.ca/mountain-village/maps",
+  "base": {
+    "lat": 46.2139363,
+    "lon": -74.5845237,
+    "elevationM": 257
+  },
+  "summit": {
+    "lat": 46.2200158,
+    "lon": -74.551986,
+    "elevationM": 876
+  },
+  "map": {
+    "areaIds": [
+      "way/671144531"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Lowell Thomas Express · Rope Tow to Rigodon"
+  },
+  "pickerOrder": 44,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=4",
+    "statusPageUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
+    "trailAliases": {
+      "Rope Tow to Rigodon": [
+        "Rope Tow",
+        "Rigodon"
+      ]
+    },
+    "liftAliases": {
+      "Flying Mile Express": "Flying Mile",
+      "Équilibre I": "Tapis Magique Équilibre 1",
+      "Équilibre II": "Tapis Magique Équilibre 2",
+      "Onésime": "Tapis Magique Onésime"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Lowell Thomas Express · Rope Tow to Rigodon"
+  }
+}

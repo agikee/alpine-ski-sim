@@ -1,0 +1,289 @@
+{
+  "id": "epic-afton-alps-mn",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "9 · Susie's Meadow",
+        "liftId": "7fcc2fd63d0df33d06eb6254bea5ff8b16e1f0df",
+        "runId": "569c01eca177e13d663247e849bfb7d6703a9149",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "17 · Pandora's Pass",
+        "liftId": "c4fc85dba9707d1d34c74ecb7cdd698737e3962e",
+        "runId": "61b998c28684536176e254fd962662d0216656c2",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "5 · Teresa's Trail",
+        "liftId": "0e93c2bd1a8f53b493907f4eac54e8a1b9a7c47c",
+        "runId": "9dcb5f849c894edbd4d1ded0c3c6d8a076b32404",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "12 · Andrea's Highlands",
+        "liftId": "21851bb5f2040653eb814956ecc3ee18b071c169",
+        "runId": "53b65a8aebc6bf918301038a3d7c37bb183d7a0e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "7 · De's Dive",
+        "liftId": "2964d3e8ef9a73b3d8b0cd0bb58433827a906fc5",
+        "runId": "f3a98902ab1a7c72afd5f03d57fc618fea8f7ef7",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "3 · Barbi's Challenge",
+        "liftId": "2812b464f1011af005a19d52cf67dd94a05ff025",
+        "runId": "a54c5d2ffbb1258296605c6a079f54a65b750210",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 16.492422502470642,
+            "vertical": 0.2421875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "2 · Trudy's Schuss",
+        "liftId": "e5a23b9f49093aaaa6a9452f1fbaf382a815ce11",
+        "runId": "43ba96857a0a6e636c55990eea38320236af0d2d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.12461179749811,
+            "vertical": 0.1435546875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/543987749"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 81,
+    "ratedRunLines": 56,
+    "liftLines": 20
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:16.085Z",
+    "stepM": 32,
+    "sha256": "9c3ddaa2a21601231e7a1e59c6031a01fc3fc07b831d1843e877a973c815afa4",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-afton-alps-mn-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:15.449Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:15.444Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.aftonalps.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:13Z",
+    "listings": 54,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "East Rope",
+        "zones": [
+          "Landing Zone"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Magic Conveyor",
+        "zones": [
+          "Alps Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Meadows Conveyor",
+        "zones": [
+          "Meadows Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tubing Carpet",
+        "zones": [
+          "Highlands Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "West Rope",
+        "zones": [
+          "Landing Zone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "East",
+        "zones": [
+          "Landing Zone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fannie's Folly",
+        "zones": [
+          "Highlands Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Karen's Cutoff",
+        "zones": [
+          "Alps Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tucker's Trench",
+        "zones": [
+          "Highlands Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vickie's Valley",
+        "zones": [
+          "Highlands Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West",
+        "zones": [
+          "Landing Zone"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.aftonalps.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "1": "Chair 1",
+      "2": "Chair 2",
+      "3": "Chair 3",
+      "4": "Chair 4",
+      "5": "Chair 5",
+      "6": "Chair 6",
+      "7": "Chair 7",
+      "9": "Chair 9",
+      "10": "Chair 10",
+      "11": "Chair 11",
+      "12": "Chair 12",
+      "13": "Chair 13",
+      "15": "Chair 15",
+      "16": "Chair 16",
+      "17": "Chair 17"
+    }
+  },
+  "issues": []
+}

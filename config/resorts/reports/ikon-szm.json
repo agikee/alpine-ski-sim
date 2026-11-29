@@ -1,0 +1,524 @@
+{
+  "id": "ikon-szm",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Lakeview Triple · The Face",
+        "liftId": "4e016e506071b9f8cccc2dd8db9bf835c13343e4",
+        "runId": "029ba89f39e633fc80e0b5d1df6c058d45ab9b62",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 37.85498646149539,
+            "vertical": 2.8095703125
+          },
+          {
+            "horizontal": 31.953090617340916,
+            "vertical": 0.37109375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sunny Side · Abracadabra",
+        "liftId": "52cf724007611d8f8eb373861a3369673f35034d",
+        "runId": "06c7a938e801226d5e7b38c1011f991af359090c",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 15,
+            "vertical": 0.46875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Stella · Timber Cruiser to Cedar Park",
+        "liftId": "9c28e8762c50d3ce473e2abd25903f0cf818569d",
+        "runId": "f0ba0e8b772a6ff6a2668e83d697253a371da869",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 39.11521443121589,
+            "vertical": 0.50390625
+          },
+          {
+            "horizontal": 32.14031735997639,
+            "vertical": 0.6865234375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1388583977"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 114,
+    "ratedRunLines": 97,
+    "liftLines": 10
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:03.775Z",
+    "stepM": 32,
+    "sha256": "0660ea331985023b3d57698dce23733491527490a5aa250f2212c9cc6c4d0952",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-szm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed"
+    ],
+    "capturedAt": "2026-11-28T16:03:45Z",
+    "listings": 125,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Australia",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bermuda",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bud's Chute (B)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bunny Hills",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Casper",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dogleg",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Enchanted Forest",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "F Chute",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G Chute",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-3 (lower)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-3 (upper)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glade-iator",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Have Fun (lower)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Have Fun (upper)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Headwall Runout",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Home School",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jimmy's Run (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jimmy's Run (upper)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "K-MAC's (D)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kaniksu (lower)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kaniksu (upper)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Know Fun",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kohli's Big Timber",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lakeside Chutes",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Loophole (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Misfortune",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "No Joke Runout",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Bowl Chutes",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pend Oreille (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pend Oreille (middle)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pend Oreille (upper)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Phineas' Runout",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pucci's Chute",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "R Chutes (1-3)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Run (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ridge Run (upper)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Right On",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roller Ghoster",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sam's Alley (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sam's Alley (upper)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Siberia",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slapshot",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snow Ghost (lower)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snow Ghost (upper)",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stiles (lower)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stiles (upper)",
+        "zones": [
+          "Schweitzer Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Toomey's Runout",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Triple Bypass",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Siberia Road",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wayne's Woods",
+        "zones": [
+          "Outback Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiplash",
+        "zones": [
+          "Outback Bowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "ready",
+    "observations": [
+      {
+        "kind": "station",
+        "station": "738:ID:SNTL",
+        "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=738%3AID%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+        "observedAt": "2026-11-28T22:00:00.000Z",
+        "metric": "tempC",
+        "value": -4,
+        "status": "recent"
+      },
+      {
+        "kind": "station",
+        "station": "738:ID:SNTL",
+        "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=738%3AID%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+        "observedAt": "2026-11-28T22:00:00.000Z",
+        "metric": "depthCm",
+        "value": 35.56,
+        "status": "recent"
+      }
+    ]
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "738:ID:SNTL",
+    "name": "Schweitzer Basin SNOTEL",
+    "elevationM": 1856,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed",
+    "resortName": "Schweitzer",
+    "statusPageUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
+    "liftAliases": {
+      "Sunny Side": "Sunnyside Double",
+      "Stella": "Stella Express",
+      "The Basin Express": "Basin Express"
+    },
+    "trailAliases": {
+      "Timber Cruiser to Cedar Park": [
+        "Timber Cruiser",
+        "Cathedral Aisle",
+        "Cedar Park"
+      ]
+    }
+  },
+  "issues": []
+}

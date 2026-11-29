@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "ikon-slf",
+  "name": "Sugarloaf",
+  "shortName": "SUGARLOAF",
+  "location": "Maine, United States",
+  "region": {
+    "id": "maine",
+    "name": "Maine",
+    "subLabel": "Western Maine",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Carrabassett Valley, Maine",
+    "country": "United States",
+    "subdivision": "Maine",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 45.054181,
+      "lon": -70.308511
+    },
+    "region": "maine"
+  },
+  "officialTrailMapUrl": "https://www.sugarloaf.com/mountain-info/mountain-maps",
+  "base": {
+    "lat": 45.0668493,
+    "lon": -70.3125175,
+    "elevationM": 425
+  },
+  "summit": {
+    "lat": 45.0317903,
+    "lon": -70.3148504,
+    "elevationM": 1269
+  },
+  "map": {
+    "areaIds": [
+      "relation/18484946"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Double Runner East · Boardwalk"
+  },
+  "pickerOrder": 35,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.sugarloaf.com/api/reportpal?resortName=sl&useReportPal=true",
+    "trailAliases": {
+      "Haul Back": [
+        "Haulback"
+      ]
+    },
+    "liftAliases": {
+      "Moosecalator": "Moose-calator"
+    },
+    "statusPageUrl": "https://www.sugarloaf.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Double Runner East · Boardwalk"
+  }
+}

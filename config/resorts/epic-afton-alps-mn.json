@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "epic-afton-alps-mn",
+  "name": "Afton Alps",
+  "shortName": "AFTON ALPS",
+  "location": "Minnesota, United States",
+  "region": {
+    "id": "minnesota",
+    "name": "Minnesota",
+    "subLabel": "St. Croix River Valley",
+    "timeZone": "America/Chicago"
+  },
+  "catalog": {
+    "place": "Minnesota, United States",
+    "country": "United States",
+    "subdivision": "Minnesota",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "37f4ea452662caed6a34272742ddce97f1a4734a",
+    "point": {
+      "lat": 44.85335,
+      "lon": -92.78565
+    },
+    "region": "minnesota"
+  },
+  "officialTrailMapUrl": "https://www.aftonalps.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 44.8551083,
+    "lon": -92.7795063,
+    "elevationM": 213
+  },
+  "summit": {
+    "lat": 44.8521488,
+    "lon": -92.7890116,
+    "elevationM": 310
+  },
+  "map": {
+    "areaIds": [
+      "way/543987749"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "9 · Susie's Meadow"
+  },
+  "pickerOrder": 24,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.aftonalps.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "9": "Chair 9",
+      "17": "Chair 17",
+      "5": "Chair 5",
+      "12": "Chair 12",
+      "7": "Chair 7",
+      "3": "Chair 3",
+      "2": "Chair 2",
+      "16": "Chair 16",
+      "10": "Chair 10",
+      "13": "Chair 13",
+      "6": "Chair 6",
+      "11": "Chair 11",
+      "15": "Chair 15",
+      "1": "Chair 1",
+      "4": "Chair 4"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "9 · Susie's Meadow"
+  }
+}

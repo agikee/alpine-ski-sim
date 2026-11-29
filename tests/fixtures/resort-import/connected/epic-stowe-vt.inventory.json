@@ -1,0 +1,718 @@
+{
+  "sources": [
+    "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Adventure Carpet",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Adventure Triple",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Fletcher's Lookout",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "lift",
+      "FourRunner Quad",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "lift",
+      "Mansfield Gondola",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "lift",
+      "Meadows Carpet",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Meadows Quad",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Over Easy Gondola",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "lift",
+      "Sensation Quad",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Sunny Spruce Quad",
+      "Spruce Peak"
+    ],
+    [
+      "lift",
+      "Sunrise Lift",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "lift",
+      "Toll House Double",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Base Camp Road",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Birch Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Bypass",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Carpet Learning Area",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Catwalk",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Centerline",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Chapel Lane",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Chin Clip",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Chin Clip Runout",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Christiana",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Christie Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Cliff Trail",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Competition Hill",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Crossover",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Dalton",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Duck Walk",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "East Run",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Easy Mile",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Flagg's Ride",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Football Fields",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Freddie's Chute",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Glades Return",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Goat",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Gondolier",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Gulch",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Hackett's Highway",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Haychute",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Hayride",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Hayride Loop",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "High Road",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Home Run",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Houghton's",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Inspiration",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Jake's Ride",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Jug Handle",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Last Exit",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Liftline",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lookout",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lookout Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lookout Loop",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lord",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lord Loop",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Cliff Trail",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Lower Goat",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Gondolier",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Lower Gulch",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Gulch Terrain Park",
+      "Terrain Parks"
+    ],
+    [
+      "run",
+      "Lower Hayride",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Liftline",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Lookout",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Lord",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Main Street",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Lower National",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower North Slope",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Nosedive",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Perry Merrill",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Lower Ridgeview",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Rimrock",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Smugglers",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Lower Standard",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Starr",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Sterling",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Lower Switchback",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Lower T-Line",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower Toll Road",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Lower Tyro",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Lower West Run",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Maiden Lane",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Main St. Headwall",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Main Street Race",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Mary Mason Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Meadows",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Meadows East Glades",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Midway",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Midway Hike Terrain Park",
+      "Terrain Parks"
+    ],
+    [
+      "run",
+      "Mountain Glen",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "National",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "National Drop-In",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "North Slope",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Nosedive",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Nosedive Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Perry Merrill",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Phil's Zuggy",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Ridge Glades",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Ridge Run",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Ridgeview",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Rimrock",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Ryan's Folly",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "S-53",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Sepp's Run",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Shftr's Shot",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Side Street",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Slalom Hill",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Smugglers",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Spruce Line",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Standard",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Standard Terrain Park",
+      "Terrain Parks"
+    ],
+    [
+      "run",
+      "Starr",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Sterling",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Stowe Derby Trail",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Sunrise",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Switchback",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "T-Line",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Toll Road",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Tollhouse",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Townhouse",
+      "Mt. Mansfield - Toll House"
+    ],
+    [
+      "run",
+      "Tres Amigos Glades",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Tyro",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Goat",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Gondolier",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Upper Hayride",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Liftline",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Lord",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Main Street",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Upper Meadows",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Upper National",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Nosedive",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Perry Merrill",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "Upper Smugglers",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Upper Starr",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Sterling",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Upper T-Line",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Upper Toll Road",
+      "Mt. Mansfield - FourRunner"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "Mt. Mansfield - Gondola"
+    ],
+    [
+      "run",
+      "West Run",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "West Slope",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "West Smugglers",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Whirlaway",
+      "Spruce Peak"
+    ],
+    [
+      "run",
+      "Whitewater Glades",
+      "Mt. Mansfield - Gondola"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:03Z"
+}

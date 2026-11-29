@@ -1,0 +1,998 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=5"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Arrow",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Cabriolet",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Challenger",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Cirque Sled",
+      "The Cirque"
+    ],
+    [
+      "lift",
+      "Comet",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Discovery",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Eagle Wind",
+      "Eagle Wind"
+    ],
+    [
+      "lift",
+      "Endeavour",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Explorer Express",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Galloping Goose",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Gemini Express",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Gondola",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Hi-Lonesome Express",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Iron Horse",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Lariat",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Looking Glass",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Meteor",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Olympia Express",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Panoramic Express",
+      "Parsenn Bowl"
+    ],
+    [
+      "lift",
+      "Pony Express",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Prospector Express",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Spirit",
+      "Winter Park"
+    ],
+    [
+      "lift",
+      "Sunnyside Express",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Super Gauge Express",
+      "Mary Jane"
+    ],
+    [
+      "lift",
+      "Wild Spur Express",
+      "Vasquez Ridge"
+    ],
+    [
+      "lift",
+      "Wild Spur Express Mid-Way Station",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "100s",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Aces & Eights",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Allan Phipps",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Alphabet Chutes",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Ambush",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Arrowhead Loop Lower",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Arrowhead Loop Upper",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Ashcat",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Awe Chute",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Balch",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Baldys Chute",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Belle Fourche",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Bellmar Bowl",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Better Not",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Big Valley",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Bill Wilsons Way",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Black Coal",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Bluebell",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Bobcat",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Boiler",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Bouncer",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Bradleys Bash",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Brakeman",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Branch Line",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Brians Run",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Buckaroo",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Butchs Breezeway",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Calypso",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Cannonball",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Cheshire Cat",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Chuck Wagon",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Columbine Lower",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Columbine Upper",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Corona Way",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Corridor Mary Jane to Winter Park",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Coupler",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Cranmer",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Derailer",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Dilly Dally Alley",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Dormouse",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Drunken Frenchman",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Eagle Wind",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Easy Way",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Edelweiss",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Eldorado",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Engeldive",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Fireberry Glade",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Forever Eva",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Forget-Me-Not",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Freeriders",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Gambler",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Gandy Dancer",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Gangway",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Golden Spike",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Gunbarrel",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "High Lonesome Trail",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Hobo Alley",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Hole in the Wall",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Hook Up",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Hughes",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Iron Horse Trail",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Jabberwocky",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Jack Kendrick",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Jeffs Chute",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Jelly Roll",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Jelly Roll Glades",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Johnstones Junction",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Juniper",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Key Hole",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Kinnikinnic",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Larkspur",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Larry Sale",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Left Hand",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Little Pierre",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Little Raven",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Little Ten",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Lonesome Whistle Lower",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Lonesome Whistle Upper",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Long Haul",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Lower Egress",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Lower Hughes",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Lower Parkway",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Lower Railyard",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Lupin",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Mad Tea Party",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "March Hare",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "March Hare Upper",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Marmot Flats",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Mary Jane",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Mary Jane Upper",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Medicine Man",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Mock Turtle",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Mulligans Mile",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Narrow Gauge",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Needles Eye",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Norwegian",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Olympia Spur",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Outhouse",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Outrigger Trail",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Over n Underwood",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Paintbrush",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Parkway",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Parrys Peek",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Phantom Bridge",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Pine Cliffs",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Pony Express Trail",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Porcupine",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Primrose",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Quick Getaway",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Quickdraw",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Rail Yard®, including Halfpipe",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Railbender",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Rainbow Cut",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Re-railer",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Rendezvous",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Rettas Run",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Riflesight Notch",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Rollins Ridge",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Rollover",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Roundhouse",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Roundhouse Face",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Roundhouse Upper",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Runaway",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Shadow Chute",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Sharpnose",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Shoo Fly",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Shootout",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Short Haul",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sidetrack",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Ski Papa",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Sky Pilot",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Sleeper",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sleepy Hollow",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sluice Box",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sober Englishman",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sorensen Park",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "South Basin",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "South Headwall",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Stagecoach",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Starter Park",
+      "Terrain Park"
+    ],
+    [
+      "run",
+      "Sterling Way",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Sundance",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Super Gauge Trail",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Switchyard",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Thunderbird",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Thunderbird Traverse",
+      "Eagle Wind"
+    ],
+    [
+      "run",
+      "Tie Siding",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Tinhorn",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Trestle",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Turnpike",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Turnpike - Parkway Bypass",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Tweedle Dee",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Tweedle Dum",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Upper Egress",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Village Way - Bowl",
+      "Parsenn Bowl"
+    ],
+    [
+      "run",
+      "Village Way - Mountain Road",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Village Way - Parkway Bypass",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Village Way - Switchyard",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Village Way - Switchyard to Mountain Road",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Village Way - Tunnel to Parkway",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Vista Dome",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Vista Dome Cutoff",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Wagon Train",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "West Headwall",
+      "The Cirque"
+    ],
+    [
+      "run",
+      "Whistlestop",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "White Rabbit",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "White Rabbit Lower",
+      "Winter Park"
+    ],
+    [
+      "run",
+      "Wild Spur Trail Lower",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Wild Spur Trail Upper",
+      "Vasquez Ridge"
+    ],
+    [
+      "run",
+      "Wildwood Glade",
+      "Mary Jane"
+    ],
+    [
+      "run",
+      "Willets Way",
+      "Parsenn Bowl"
+    ]
+  ],
+  "capturedAt": "2026-11-26T03:06:40Z"
+}

@@ -1,3 +1,4 @@
+import mappedProfiles from './generated/mapped-profiles.json' with { type: 'json' };
 import type { RegionId, RegionSpec, ResortProfile } from '../types.ts';
 import { importedResorts, importedProfile } from './importedResorts.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './heavenlyTahoe.ts';
@@ -31,14 +32,28 @@ export const RESORT_REGISTRY: Record<string, ResortProfile> = Object.fromEntries
   RESORT_LIST.map(resort => [resort.id, resort]),
 );
 
+// The scheduled forecast cohort is independent of maps opened on demand.
+export const SIMULATOR_REGISTRY: Record<string, ResortProfile> = {
+  ...Object.fromEntries(Object.values(mappedProfiles).map(profile => [profile.id, { ...profile, scenarios: DEFAULT_FORECAST_SCENARIOS }])),
+  ...RESORT_REGISTRY,
+};
+
+function mappedRegion(id: RegionId): ResortProfile | undefined {
+  return id.startsWith('mapped-') ? SIMULATOR_REGISTRY[id.slice(7)] : undefined;
+}
+
 export function getResortProfile(id: string): ResortProfile {
-  return Object.hasOwn(RESORT_REGISTRY, id) ? RESORT_REGISTRY[id] : HEAVENLY_TAHOE_PROFILE;
+  return Object.hasOwn(SIMULATOR_REGISTRY, id) ? SIMULATOR_REGISTRY[id] : HEAVENLY_TAHOE_PROFILE;
 }
 
 export function getRegionSpec(id: RegionId): RegionSpec {
+  const resort = mappedRegion(id);
+  if (resort) return { id, name: resort.region, subLabel: resort.name };
   return REGION_LIST.find(region => region.id === id) ?? REGION_LIST[0];
 }
 
 export function getResortsByRegion(regionId: RegionId): ResortProfile[] {
+  const resort = mappedRegion(regionId);
+  if (resort) return [resort];
   return RESORT_LIST.filter(resort => resort.regionId === regionId);
 }

@@ -1,0 +1,268 @@
+[
+  {
+    "version": 1,
+    "id": "ikon-grouse-mountain",
+    "name": "Grouse Mountain",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 49.379283,
+      "lon": -123.084035
+    },
+    "catalog": {
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "place": "British Columbia, Canada",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "167ec497e42bcb658ecaa281e3569050cc073b65"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-tamarack-resort",
+    "name": "Tamarack Resort",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 44.68512,
+      "lon": -116.142901
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Idaho",
+      "place": "Idaho, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "063937ba03fcc9ee00d5a60da62d664623841eec"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-jiminy-peak",
+    "name": "Jiminy Peak",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.549331,
+      "lon": -73.284726
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Massachusetts",
+      "place": "Massachusetts, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "c72edda705173b26fcdc210933239a43de5fc7b9"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-ski-butternut",
+    "name": "Ski Butternut",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.178524,
+      "lon": -73.319166
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Massachusetts",
+      "place": "Massachusetts, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "693e9c8d76f05e298edc758bb6c41d7879498a1f"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-caberfae-peaks",
+    "name": "Caberfae Peaks",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 44.241717,
+      "lon": -85.718068
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Michigan",
+      "place": "Michigan, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "be947d2fd75d6b470d4425f7e30387c11447c0e4"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-buck-hill",
+    "name": "Buck Hill",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 44.723652,
+      "lon": -93.285519
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "ae0e274a9fc96243d875dc6157c6608e5ed56a84"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-giants-ridge-recreation-area",
+    "name": "Giants Ridge Recreation Area",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 47.571246,
+      "lon": -92.313843
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "d34550723433e7a5960a8c0c70717987b13f5368"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-wild-mountain",
+    "name": "Wild Mountain",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 45.487943,
+      "lon": -92.709
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "1befbcd1d42a0dab3c38d749a0dbed538d3b6071"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cranmore-mountain-resort",
+    "name": "Cranmore Mountain Resort",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 44.057021,
+      "lon": -71.099117
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "place": "New Hampshire, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "0ca8f9b88fbe461e372112f839f21ba8d01e27af"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-crystal-ridge",
+    "name": "Crystal Ridge",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.920418,
+      "lon": -88.016281
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "fd6a32313b8b32860378ba3b94dcc5037ec2e06c"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-devils-head-resort",
+    "name": "Devil’s Head Resort",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 43.42259,
+      "lon": -89.628738
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "d00cf562520aafc18cc988e8d4b0f7c53e4f63b0"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-little-switzerland",
+    "name": "Little Switzerland",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 43.3383,
+      "lon": -88.2807
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "29f8e0b5cfd5534d2250b9a8060db8a3fa86c632"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-nordic-mountain",
+    "name": "Nordic Mountain",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 44.120109,
+      "lon": -89.182581
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "9c2b06be97c298fc9532c5372a123f8892325473"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-snowy-range-ski-area",
+    "name": "Snowy Range Ski Area",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 41.337699,
+      "lon": -106.180155
+    },
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wyoming",
+      "place": "Wyoming, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "a02a76c30b32706348f0d6c0853c124abd4c8baa"
+    }
+  }
+]

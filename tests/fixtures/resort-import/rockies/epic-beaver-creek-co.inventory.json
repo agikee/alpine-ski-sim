@@ -1,0 +1,976 @@
+{
+  "sources": [
+    "https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "https://grooming.lumiplan.pro/beaver-creek-grooming-map.pdf"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Arrow Bahn Express",
+      ""
+    ],
+    [
+      "lift",
+      "Bachelor Gulch Express",
+      ""
+    ],
+    [
+      "lift",
+      "Bibber Bahn",
+      "Beaver Creek Lower"
+    ],
+    [
+      "lift",
+      "Birds Of Prey Express",
+      ""
+    ],
+    [
+      "lift",
+      "Centennial Express: Chair 6",
+      "Beaver Creek Lower"
+    ],
+    [
+      "lift",
+      "Cinch Express",
+      ""
+    ],
+    [
+      "lift",
+      "Elkhorn Lift",
+      ""
+    ],
+    [
+      "lift",
+      "Grouse Mountain Express",
+      ""
+    ],
+    [
+      "lift",
+      "Haymeadow Express",
+      "Beaver Creek Lower"
+    ],
+    [
+      "lift",
+      "Highlands Lift",
+      ""
+    ],
+    [
+      "lift",
+      "Jitterbug",
+      ""
+    ],
+    [
+      "lift",
+      "Larkspur Express",
+      ""
+    ],
+    [
+      "lift",
+      "Lower BC Mtn Express",
+      ""
+    ],
+    [
+      "lift",
+      "Magic Carpet",
+      ""
+    ],
+    [
+      "lift",
+      "McCoy Park Express",
+      ""
+    ],
+    [
+      "lift",
+      "Red Buffalo Express",
+      ""
+    ],
+    [
+      "lift",
+      "Reunion Lift",
+      ""
+    ],
+    [
+      "lift",
+      "Ritz Bahn",
+      ""
+    ],
+    [
+      "lift",
+      "Riverfront Express Gondola",
+      ""
+    ],
+    [
+      "lift",
+      "Rose Bowl Express",
+      ""
+    ],
+    [
+      "lift",
+      "Snowflake",
+      "Beaver Creek Lower"
+    ],
+    [
+      "lift",
+      "Strawberry Park Express",
+      ""
+    ],
+    [
+      "lift",
+      "Trail Rider",
+      ""
+    ],
+    [
+      "lift",
+      "Upper BC Mtn Express",
+      ""
+    ],
+    [
+      "lift",
+      "Wagon Train",
+      ""
+    ],
+    [
+      "run",
+      "1876",
+      ""
+    ],
+    [
+      "run",
+      "Addy's",
+      ""
+    ],
+    [
+      "run",
+      "Affinity",
+      ""
+    ],
+    [
+      "run",
+      "Anderson's Alley",
+      ""
+    ],
+    [
+      "run",
+      "Assay",
+      ""
+    ],
+    [
+      "run",
+      "BC Expressway - Lower",
+      ""
+    ],
+    [
+      "run",
+      "BC Expressway - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Bald Eagle",
+      ""
+    ],
+    [
+      "run",
+      "Barrel Stave",
+      ""
+    ],
+    [
+      "run",
+      "Bear Paw",
+      ""
+    ],
+    [
+      "run",
+      "Bear Trap",
+      ""
+    ],
+    [
+      "run",
+      "Bedstraw",
+      ""
+    ],
+    [
+      "run",
+      "Beginner Area Ch. #2",
+      ""
+    ],
+    [
+      "run",
+      "Bitterroot",
+      ""
+    ],
+    [
+      "run",
+      "Bliss",
+      ""
+    ],
+    [
+      "run",
+      "Blue Bell",
+      ""
+    ],
+    [
+      "run",
+      "Booth Gardens",
+      ""
+    ],
+    [
+      "run",
+      "Bootleg",
+      ""
+    ],
+    [
+      "run",
+      "Borders",
+      ""
+    ],
+    [
+      "run",
+      "Borders Loop",
+      ""
+    ],
+    [
+      "run",
+      "Bridle",
+      ""
+    ],
+    [
+      "run",
+      "Buckboard",
+      ""
+    ],
+    [
+      "run",
+      "C - Prime",
+      ""
+    ],
+    [
+      "run",
+      "Cabin Fever Lower",
+      ""
+    ],
+    [
+      "run",
+      "Cabin Fever Upper",
+      ""
+    ],
+    [
+      "run",
+      "Cataract",
+      ""
+    ],
+    [
+      "run",
+      "Centennial - Finish Face",
+      ""
+    ],
+    [
+      "run",
+      "Centennial - Flats",
+      ""
+    ],
+    [
+      "run",
+      "Centennial - Hohum",
+      ""
+    ],
+    [
+      "run",
+      "Centennial - Spruce Face",
+      ""
+    ],
+    [
+      "run",
+      "Centennial - Willy's Face",
+      ""
+    ],
+    [
+      "run",
+      "Charter Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Cinch - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Cinch - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Cold Snap",
+      ""
+    ],
+    [
+      "run",
+      "Coyote Glade",
+      ""
+    ],
+    [
+      "run",
+      "Creekside",
+      ""
+    ],
+    [
+      "run",
+      "Cresta",
+      ""
+    ],
+    [
+      "run",
+      "Cross Bow",
+      ""
+    ],
+    [
+      "run",
+      "Dakota Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Dally - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Dally - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Dally Alley",
+      ""
+    ],
+    [
+      "run",
+      "Discovery",
+      ""
+    ],
+    [
+      "run",
+      "Easy Come Easy Go",
+      ""
+    ],
+    [
+      "run",
+      "Elkhorn Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Enchantment",
+      ""
+    ],
+    [
+      "run",
+      "Endeavor",
+      ""
+    ],
+    [
+      "run",
+      "Everkrisp",
+      ""
+    ],
+    [
+      "run",
+      "Exploration",
+      ""
+    ],
+    [
+      "run",
+      "Falcon Park",
+      ""
+    ],
+    [
+      "run",
+      "Flint",
+      ""
+    ],
+    [
+      "run",
+      "Fools Gold",
+      ""
+    ],
+    [
+      "run",
+      "Ford's Way",
+      ""
+    ],
+    [
+      "run",
+      "Freedom",
+      ""
+    ],
+    [
+      "run",
+      "Gallagher Glade",
+      ""
+    ],
+    [
+      "run",
+      "Gary’s",
+      ""
+    ],
+    [
+      "run",
+      "Gee",
+      ""
+    ],
+    [
+      "run",
+      "Gold Dust",
+      "Beaver Creek Lower"
+    ],
+    [
+      "run",
+      "Gold Rush",
+      ""
+    ],
+    [
+      "run",
+      "Golden Bear",
+      ""
+    ],
+    [
+      "run",
+      "Golden Eagle - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Golden Eagle - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Golden Eagle Connector",
+      ""
+    ],
+    [
+      "run",
+      "Gosawk Connector",
+      ""
+    ],
+    [
+      "run",
+      "Goshawk Lower",
+      ""
+    ],
+    [
+      "run",
+      "Goshawk Upper",
+      ""
+    ],
+    [
+      "run",
+      "Grubstake",
+      ""
+    ],
+    [
+      "run",
+      "Gunder's Lower",
+      ""
+    ],
+    [
+      "run",
+      "Gunder's Upper",
+      ""
+    ],
+    [
+      "run",
+      "Harmony",
+      ""
+    ],
+    [
+      "run",
+      "Harrier - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Harrier - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Haw",
+      ""
+    ],
+    [
+      "run",
+      "Haymeadow",
+      "Beaver Creek Lower"
+    ],
+    [
+      "run",
+      "Helmut's",
+      ""
+    ],
+    [
+      "run",
+      "Highlands Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Holden Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Home Run",
+      ""
+    ],
+    [
+      "run",
+      "Intertwine - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Intertwine - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Journey",
+      ""
+    ],
+    [
+      "run",
+      "Kestrel Lower",
+      ""
+    ],
+    [
+      "run",
+      "Kestrel Middle",
+      ""
+    ],
+    [
+      "run",
+      "Kestrel Upper",
+      ""
+    ],
+    [
+      "run",
+      "Kinship",
+      ""
+    ],
+    [
+      "run",
+      "Lamplighter",
+      ""
+    ],
+    [
+      "run",
+      "Larkspur - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Larkspur - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Latigo Flats",
+      ""
+    ],
+    [
+      "run",
+      "Leav The Beav",
+      ""
+    ],
+    [
+      "run",
+      "Legacy",
+      ""
+    ],
+    [
+      "run",
+      "Little Brave Lower",
+      ""
+    ],
+    [
+      "run",
+      "Little Brave Upper",
+      ""
+    ],
+    [
+      "run",
+      "Loco",
+      ""
+    ],
+    [
+      "run",
+      "Lower Latigo",
+      ""
+    ],
+    [
+      "run",
+      "Lumber Yard",
+      ""
+    ],
+    [
+      "run",
+      "Lupine",
+      ""
+    ],
+    [
+      "run",
+      "Maverick",
+      ""
+    ],
+    [
+      "run",
+      "McCoy Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Meander",
+      ""
+    ],
+    [
+      "run",
+      "Middle Golden Eagle",
+      ""
+    ],
+    [
+      "run",
+      "Moonshine",
+      ""
+    ],
+    [
+      "run",
+      "Mystic Island",
+      ""
+    ],
+    [
+      "run",
+      "Mystic Maze",
+      ""
+    ],
+    [
+      "run",
+      "Osprey",
+      ""
+    ],
+    [
+      "run",
+      "Overshot",
+      ""
+    ],
+    [
+      "run",
+      "Paintbrush",
+      ""
+    ],
+    [
+      "run",
+      "Park 101",
+      ""
+    ],
+    [
+      "run",
+      "Peregrine - Middle",
+      ""
+    ],
+    [
+      "run",
+      "Peregrine - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Piece O' Cake",
+      ""
+    ],
+    [
+      "run",
+      "Pines/chateau",
+      ""
+    ],
+    [
+      "run",
+      "Piney",
+      ""
+    ],
+    [
+      "run",
+      "Pow Wow",
+      ""
+    ],
+    [
+      "run",
+      "Powell",
+      ""
+    ],
+    [
+      "run",
+      "President Ford's - Lower",
+      ""
+    ],
+    [
+      "run",
+      "President Ford's - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Primrose- BG To AH",
+      ""
+    ],
+    [
+      "run",
+      "Primrose- Straw. Park To BG",
+      ""
+    ],
+    [
+      "run",
+      "Primrose-larkspur To Straw",
+      ""
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      ""
+    ],
+    [
+      "run",
+      "Raven Ridge - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Raven Ridge - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Red Buffalo",
+      ""
+    ],
+    [
+      "run",
+      "Redtail",
+      ""
+    ],
+    [
+      "run",
+      "Reflection",
+      ""
+    ],
+    [
+      "run",
+      "Rhubarb",
+      ""
+    ],
+    [
+      "run",
+      "Ridge Rider",
+      ""
+    ],
+    [
+      "run",
+      "Ridgepoint",
+      ""
+    ],
+    [
+      "run",
+      "Ripsaw",
+      ""
+    ],
+    [
+      "run",
+      "Roughlock",
+      ""
+    ],
+    [
+      "run",
+      "Ruffed Grouse",
+      ""
+    ],
+    [
+      "run",
+      "Saddleridge Skiway",
+      ""
+    ],
+    [
+      "run",
+      "Sanctuary",
+      ""
+    ],
+    [
+      "run",
+      "Sawbuck",
+      ""
+    ],
+    [
+      "run",
+      "Screech Owl",
+      ""
+    ],
+    [
+      "run",
+      "Second Chance",
+      ""
+    ],
+    [
+      "run",
+      "Serenity",
+      ""
+    ],
+    [
+      "run",
+      "Settlers Way",
+      ""
+    ],
+    [
+      "run",
+      "Sheephorn",
+      ""
+    ],
+    [
+      "run",
+      "Sheephorn - Escape",
+      ""
+    ],
+    [
+      "run",
+      "Sheephorn - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Shooting Star",
+      ""
+    ],
+    [
+      "run",
+      "Solitaire",
+      ""
+    ],
+    [
+      "run",
+      "Solitude",
+      ""
+    ],
+    [
+      "run",
+      "Spider",
+      ""
+    ],
+    [
+      "run",
+      "Splendor",
+      ""
+    ],
+    [
+      "run",
+      "Springtooth",
+      ""
+    ],
+    [
+      "run",
+      "Stacker - Lower",
+      ""
+    ],
+    [
+      "run",
+      "Stacker - Upper",
+      ""
+    ],
+    [
+      "run",
+      "Stickline",
+      ""
+    ],
+    [
+      "run",
+      "Stirrup",
+      ""
+    ],
+    [
+      "run",
+      "Stone Creek Meadows",
+      ""
+    ],
+    [
+      "run",
+      "Tall Timber",
+      ""
+    ],
+    [
+      "run",
+      "Three Tree Gully",
+      ""
+    ],
+    [
+      "run",
+      "Thresher Glade",
+      ""
+    ],
+    [
+      "run",
+      "Tomahawk",
+      ""
+    ],
+    [
+      "run",
+      "Toyota Race Center",
+      ""
+    ],
+    [
+      "run",
+      "Tranquility",
+      ""
+    ],
+    [
+      "run",
+      "Unwind",
+      ""
+    ],
+    [
+      "run",
+      "Upper Latigo",
+      ""
+    ],
+    [
+      "run",
+      "Venture",
+      ""
+    ],
+    [
+      "run",
+      "Wampum",
+      ""
+    ],
+    [
+      "run",
+      "Wapiti",
+      ""
+    ],
+    [
+      "run",
+      "Web",
+      ""
+    ],
+    [
+      "run",
+      "Yarrow",
+      ""
+    ],
+    [
+      "run",
+      "Zoom Room",
+      ""
+    ]
+  ],
+  "capturedAt": "2026-11-28T15:25:27.821Z",
+  "mapDate": "2026-11-27",
+  "mapSha256": "fbb6807c10a9ae1ea50ace4f044fd1d97512cd1d67f7dd24f647191d8a021219"
+}

@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "ikon-str",
+  "name": "Stratton",
+  "shortName": "STRATTON",
+  "location": "Vermont, United States",
+  "region": {
+    "id": "vermont",
+    "name": "Vermont",
+    "subLabel": "Green Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Stratton Mountain, VT",
+    "country": "United States",
+    "subdivision": "Vermont",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 43.11344,
+      "lon": -72.9081
+    },
+    "region": "vermont"
+  },
+  "officialTrailMapUrl": "https://www.stratton.com/the-mountain/interactive-trail-map",
+  "base": {
+    "lat": 43.0971281,
+    "lon": -72.8911865,
+    "elevationM": 608
+  },
+  "summit": {
+    "lat": 43.0957486,
+    "lon": -72.9210288,
+    "elevationM": 1183
+  },
+  "map": {
+    "areaIds": [
+      "way/682228180",
+      "way/1367311040"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Sunrise Express · Sunriser Supertrail"
+  },
+  "pickerOrder": 40,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=1",
+    "liftAliases": {
+      "Ursa Express": "URSA Express"
+    },
+    "statusPageUrl": "https://www.stratton.com/the-mountain/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Sunrise Express · Sunriser Supertrail"
+  }
+}

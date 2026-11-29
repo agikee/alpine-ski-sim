@@ -27,7 +27,7 @@ function assertFiniteGeometry(geo: THREE.BufferGeometry, label: string, requireC
 
 describe('Map Navigation, Official Links & 3D Diorama Graphics Upgrade', () => {
   it('provides a unique HTTPS trail map URL and a modeled area label for each resort', () => {
-    expect(RESORT_LIST).toHaveLength(12);
+    expect(RESORT_LIST).toHaveLength(55);
     const seenUrls = new Set<string>();
     for (const resort of RESORT_LIST) {
       expect(resort.officialTrailMapUrl, `${resort.id} officialTrailMapUrl`).toBeTruthy();

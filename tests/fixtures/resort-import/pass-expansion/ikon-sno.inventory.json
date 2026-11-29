@@ -1,0 +1,403 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=2"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Ballhooter",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Cascade",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Cubb Run",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Flying Eagle",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Grabhammer",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Magic Carpet",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Mountaineer",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Mountaineer Rope Tow",
+      "Silver Creek "
+    ],
+    [
+      "lift",
+      "Powder Monkey",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Powderidge",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Skidder",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Soaring Eagle Express",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Western Express",
+      "Snowshoe"
+    ],
+    [
+      "lift",
+      "Wonder Carpet",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Bear Claw",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Black Bear",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Bluehorn",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Buck Saw",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Camp 4",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Camp 99",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Cant Hook",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Cascade",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Choker",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Cross Cut",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Cubb Run",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Cubb Run Ext.",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Cut Off",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Evolution Park",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Flying Eagle",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Flying Eagle Glades",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Fox Chase",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Gandy Dancer",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Gangway",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Grab Hook",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Grabhammer",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Greenhorn",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Heisler Way",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "J-hook",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Knife Blade",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Knot Bumper",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Knot bumper Glades",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Laurel Run",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Little Spruce",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Log Slide",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Ballhooter",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Cupp Run",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Flume",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Hootenanny",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Shay's Revenge",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Lower Whistlepunk",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Mid Flume",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Mid Whistlepunk",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Moonshine",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Mountaineer Park",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Powder Monkey",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Powderidge",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Progression Park",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Robertson's Run",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Sawmill",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Sawmill Glades",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Shamrock",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Single Tree",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Skidder",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Skip Jack",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Slaymaker",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Spruce",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Spur",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Stemwinder",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Sunset Glades",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Tail Tree",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Timberjack Park",
+      "Silver Creek "
+    ],
+    [
+      "run",
+      "Upper Ballhooter",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Upper Cupp Run",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Upper Flume",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Upper Hootenanny",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Upper Shay's Revenge",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Upper Whistlepunk",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Whiffletree",
+      "Snowshoe"
+    ],
+    [
+      "run",
+      "Widowmaker",
+      "Snowshoe"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

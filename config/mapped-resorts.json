@@ -1,0 +1,1473 @@
+{
+  "snapshot": "2026-11-23",
+  "areas": {
+    "epic-alpe-cimbra-it": {
+      "areaIds": [
+        "712f8e147bed9e60894d62fb3dad2619ac81966a",
+        "9e5f29a0cf4edfbfbbc5e6128608038e537fc4f3"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-alpine-valley-oh": {
+      "areaIds": [
+        "209437aa417a69f51e4b5c8b4f7b96e7d1d816c0"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-andermatt-sedrun-ur": {
+      "areaIds": [
+        "41a3d206c05cc02a76b6de6325ca161b1762cb2d"
+      ],
+      "timeZone": "Europe/Zurich"
+    },
+    "epic-attitash-nh": {
+      "areaIds": [
+        "513237f93d127ca8e5cdbcd527ac3c99cef7c6ed"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-big-boulder-pa": {
+      "areaIds": [
+        "d80406be9f977e44ccd65c57449b9ec22da23855"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-boston-mills-oh": {
+      "areaIds": [
+        "cd7f28de9a4b85aff0761e9af449c5e6c9626168"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-brandywine-oh": {
+      "areaIds": [
+        "abc97db78f6238663faf95a23b1bce2f4f6bf1c6"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-bruson-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Pasay",
+      "returnLifts": [
+        "Pasay",
+        "Grand-Tsai",
+        "Moay"
+      ]
+    },
+    "epic-courchevel-fr": {
+      "areaIds": [
+        "23365b5cea5dad5b58d9ffc5506ff573f96cb70b"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "epic-crans-montana-vs": {
+      "areaIds": [
+        "7764d597cda909bb1bc7fd66a07bbfa6bb8ab695"
+      ],
+      "timeZone": "Europe/Zurich"
+    },
+    "epic-crotched-nh": {
+      "areaIds": [
+        "414efa2c476272bdab8a3fa83688a01a1b3b3600"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-disentis-gr": {
+      "areaIds": [
+        "f5f2c00bd39ea5b35e0c6a65ce696b312c94e0c6"
+      ],
+      "timeZone": "Europe/Zurich"
+    },
+    "epic-falls-creek-vic": {
+      "areaIds": [
+        "a280690db943a1192a5e92c81707f6ab19b037ec"
+      ],
+      "timeZone": "Australia/Melbourne"
+    },
+    "epic-folgarida-marilleva-it": {
+      "areaIds": [
+        "29b30f99e12f6399919a7bbd34ab3ad948bf6ede"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-hakuba-47-20": {
+      "areaIds": [
+        "6d8c8a9a4114428e603d1c434b147d1217879f85"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-cortina-20": {
+      "areaIds": [
+        "b602362c1e045f1cdc1c5aa731c1ee2224205518"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-goryu-20": {
+      "areaIds": [
+        "c841118d2b5eed99ac5e30f569bb0f2e6ba7892a"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-happo-one-20": {
+      "areaIds": [
+        "2badaaea50fcf2640ddea5311798bbd7e2c17b7c"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-iwatake-20": {
+      "areaIds": [
+        "18cba9125586b2701f80908d351556655f8f6c80"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-norikura-20": {
+      "areaIds": [
+        "9e9a84ef97c366ed523b405845fa42051c9d578d"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hakuba-sanosaka-20": {
+      "areaIds": [
+        "ece5006c66d60ddde5df1f6ccf9d2f6a3e8bcb52"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-hidden-valley-mo": {
+      "areaIds": [
+        "05913b1b97919918fed5906bd52fa995e42a2acf"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "epic-hidden-valley-pa": {
+      "areaIds": [
+        "04a5001a288a997399f4bca3661a2ee0d26e17e3"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-hintertux-at": {
+      "areaIds": [
+        "fd2502303c53c45c2a6c5dd332f5105bb3c95179"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-hochfugen-hochzillertal-at": {
+      "areaIds": [
+        "99cef648d8c6f7231b60448092fb29de26069d0f"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-hunter-mountain-ny": {
+      "areaIds": [
+        "0220b9172bf819d9b5fbd07c2f2218a8cfabb864"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-jack-frost-pa": {
+      "areaIds": [
+        "4fbb65912b802e995555462c3a3952bce5cce852"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-jigatake-20": {
+      "areaIds": [
+        "a49c1598156961b75dba1bdd98423521965cfe64"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-kashimayari-20": {
+      "areaIds": [
+        "351e73f443295e581a711c45d697a82006f24352"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-kimberley-alpine-resort-bc": {
+      "areaIds": [
+        "14471d68a332d98392513ac010a190fe8d0ed3f4"
+      ],
+      "timeZone": "America/Edmonton"
+    },
+    "epic-kitzsteinhorn-5": {
+      "areaIds": [
+        "bc0361849d0e6e33ef5d9cd035522200a3125df1"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-la-tzoumaz-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Les Etablons"
+    },
+    "epic-laurel-mountain-pa": {
+      "areaIds": [
+        "c4e2d22a88c1e1bf40138fece3f03c1b6fcda84b"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-lechzurs-at": {
+      "areaIds": [
+        "c5107fc2eb3f59b23211a3251a229b06d36f765c"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-les-menuires-fr": {
+      "areaIds": [
+        "075db540453d13b0e660135085f40523940b95ba"
+      ],
+      "timeZone": "Europe/Paris",
+      "anchorLift": "Menuires"
+    },
+    "epic-liberty-mountain-pa": {
+      "areaIds": [
+        "6fab99ca0f48e48b41acc39f35e85a4cc88c672a"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-mad-river-mountain-oh": {
+      "areaIds": [
+        "305c84e41152110f9e0e01dc6cc33932fc1579b7"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-madonna-di-campiglio-it": {
+      "areaIds": [
+        "fd830ae87b04dcc7ab252d9b7f21cb21029dd61f"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-mayrhofen-at": {
+      "areaIds": [
+        "0e7ba1fd10a2afbc6e188d1f9936f843cc665583"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-meribel-fr": {
+      "areaIds": [
+        "e13d9d82f727b3101571e54b9aeeb900a8286337"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "epic-mont-sainte-anne-qc": {
+      "areaIds": [
+        "3785c88c5ad57290cf36584e82109a458c554a54"
+      ],
+      "timeZone": "America/Toronto"
+    },
+    "epic-monte-bondone-it": {
+      "areaIds": [
+        "aeb21ce1142007da7831ecfa92e398ced3f4db59"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-mount-hotham-vic": {
+      "areaIds": [
+        "aea2abf24d2ee29ac2721b3053ab816c21bb39ae"
+      ],
+      "timeZone": "Australia/Melbourne"
+    },
+    "epic-mount-sunapee-nh": {
+      "areaIds": [
+        "8107ea0d4b45b275d05b6566e2cf37be111e1ff7"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-mt-brighton-mi": {
+      "areaIds": [
+        "eb22337964133d173cab93b1b85b22a41b27b611"
+      ],
+      "timeZone": "America/Detroit"
+    },
+    "epic-nendaz-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Tracouet",
+      "returnLifts": [
+        "Tracouet",
+        "Alpage",
+        "Jean-Pierre",
+        "La Dent"
+      ]
+    },
+    "epic-orelle-fr": {
+      "areaIds": [
+        "13ba869607d22e177654c6366ae9dc746b8db0f2"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "epic-paganella-ski-it": {
+      "areaIds": [
+        "64aee63c9ac051c8e37df33f4bc3e5549876880d"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-paoli-peaks-in": {
+      "areaIds": [
+        "a3712cf80065932887fd5e1c84ea6a51c02a2e99"
+      ],
+      "timeZone": "America/Indiana/Indianapolis"
+    },
+    "epic-pejo-3000-it": {
+      "areaIds": [
+        "d2e1e84c6527c29dc0f4fbd22c9f7fd34bd61480"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-perisher-nsw": {
+      "areaIds": [
+        "562a20a601646b66731b356f79d1bcdd26a6e280"
+      ],
+      "timeZone": "Australia/Sydney"
+    },
+    "epic-pinzolo-it": {
+      "areaIds": [
+        "6bce0c5b4378d80172a8f1e44252244e65530be2"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-pontedilegno-tonale-it": {
+      "areaIds": [
+        "bffad13dcc96a8c292c819dc670726b0be3a7f5d"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "epic-roundtop-mountain-pa": {
+      "areaIds": [
+        "67139981d789d29cdb4da8f3c4818ab3b10e579e"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-saalbach-7": {
+      "areaIds": [
+        "180faeea32aba7b22fbe1438b0a3a82f6a2a4ad8"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-saint-martin-de-belleville-fr": {
+      "areaIds": [
+        "075db540453d13b0e660135085f40523940b95ba"
+      ],
+      "timeZone": "Europe/Paris",
+      "anchorLift": "Saint Martin Express",
+      "returnLifts": [
+        "Saint Martin Express",
+        "Saint Martin 1",
+        "Teppes"
+      ]
+    },
+    "epic-schmittenhohe-5": {
+      "areaIds": [
+        "6ecf3eac97891cee8e38aa2e836e878db6ebe5a3"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-seven-springs-pa": {
+      "areaIds": [
+        "58ebc9836ec25e4498e8608b3a078c918ed1ce69"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-silvretta-montafon-8": {
+      "areaIds": [
+        "e61adbd637839187e907618f82887995b324f482"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-snow-creek-mo": {
+      "areaIds": [
+        "88471079dc1586673396596c0f03e3c66ad128ba"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "epic-solden-7": {
+      "areaIds": [
+        "78e5f98d8527df7216b08962f372659abcd4f711"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-spieljoch-at": {
+      "areaIds": [
+        "69931ad5166c6a605bdbc8cb48fde87b78117576"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "epic-st-antonst-christoph-at": {
+      "areaIds": [
+        "66e672470add74c3e6a2bd8d4c1bb07cc4721728"
+      ],
+      "timeZone": "Europe/Vienna",
+      "anchorLift": "Gampenbahn"
+    },
+    "epic-stoneham-qc": {
+      "areaIds": [
+        "baa17f751db10c008667bd32ac5a284689e8e857"
+      ],
+      "timeZone": "America/Toronto"
+    },
+    "epic-stuben-at": {
+      "areaIds": [
+        "66e672470add74c3e6a2bd8d4c1bb07cc4721728"
+      ],
+      "timeZone": "Europe/Vienna",
+      "anchorLift": "Albonabahn I"
+    },
+    "epic-telluride-co": {
+      "areaIds": [
+        "c036edc54d4fe7d4c6f93de5b9f3dcaff34a5a64"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "epic-thyon-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Trabanta"
+    },
+    "epic-tsugaike-20": {
+      "areaIds": [
+        "0cbcc6a3e3481cdc6750911f4cfe7c412563905f"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "epic-val-thorens-fr": {
+      "areaIds": [
+        "b66cd0bd82cf0860c0b65dbe7ba26066f8463554"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "epic-verbier-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Médran 4"
+    },
+    "epic-veysonnaz-ch": {
+      "areaIds": [
+        "fa9477e20c9caa871737f7a1348b911870394799"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Veysonnaz",
+      "returnLifts": [
+        "Veysonnaz",
+        "Piste de l'Ours",
+        "Bambino 1",
+        "Bambino 2"
+      ]
+    },
+    "epic-whitetail-pa": {
+      "areaIds": [
+        "97655053adc3665312bf8601a0a73ac25fc9bb38"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "epic-wilmot-mountain-wi": {
+      "areaIds": [
+        "5a1a80c1675044a1264bf0701081f570067d0251"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "epic-zillertal-arena-at": {
+      "areaIds": [
+        "bbbfaa27816f58cfdfecc5b692b0ee59dde891f5"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-alt": {
+      "areaIds": [
+        "317407e2fb14035f61d6d927530f04e42b3a277b"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-alyk": {
+      "areaIds": [
+        "aacaa8c57fc9318da09e9d03947887fa1c4d1ee1"
+      ],
+      "timeZone": "America/Anchorage"
+    },
+    "ikon-apik": {
+      "areaIds": [
+        "a1014f93cfa79a80399253712be268ff44b50a0e"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-bac": {
+      "areaIds": [
+        "df0ebcea3daf2a4ad2c46e99f043d37d57cf1b9b"
+      ],
+      "timeZone": "America/Los_Angeles"
+    },
+    "ikon-beid": {
+      "areaIds": [
+        "1de6206a0bf70c0499d14cff30a1db68d3b89a1f"
+      ],
+      "timeZone": "Asia/Shanghai"
+    },
+    "ikon-blmt": {
+      "areaIds": [
+        "4bca16dce4783e4eab06c9a39ee02168c67ca488"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-buck-hill": {
+      "areaIds": [
+        "ae0e274a9fc96243d875dc6157c6608e5ed56a84"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-caberfae-peaks": {
+      "areaIds": [
+        "be947d2fd75d6b470d4425f7e30387c11447c0e4"
+      ],
+      "timeZone": "America/Detroit"
+    },
+    "ikon-cha": {
+      "areaIds": [
+        "c2fba992cc1711880d5f8d8ffa661f71eab950cf"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "ikon-cmbk": {
+      "areaIds": [
+        "f34b05b63db9dcbcc7e3ba106a82072ec6a197f9"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-cranmore-mountain-resort": {
+      "areaIds": [
+        "0ca8f9b88fbe461e372112f839f21ba8d01e27af"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-crystal-ridge": {
+      "areaIds": [
+        "fd6a32313b8b32860378ba3b94dcc5037ec2e06c"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-devils-head-resort": {
+      "areaIds": [
+        "d00cf562520aafc18cc988e8d4b0f7c53e4f63b0"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-dos-alp": {
+      "areaIds": [
+        "26affab63c6efa3eb88812bf68e50db4ff988dbe",
+        "4984dcad2a0d405ed69fa07204fa4e4398f3bdaa"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-alt": {
+      "areaIds": [
+        "04d84a3789b94eba19ce3c951fece8117d931c03"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-ara": {
+      "areaIds": [
+        "ab7961704073ef3c88692eee6638c6622112defc",
+        "a848fe66f4aa22f54b96871f9b731c037c04a43f"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-civ": {
+      "areaIds": [
+        "00e3880c19b3ca1bb412d2274d3c15bf4a2598f9"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-cor": {
+      "areaIds": [
+        "02196b1e0dd473176e265318bc9c06e22df53ace"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-kro": {
+      "areaIds": [
+        "0295b1657f53d93d0eb1fd692993c0d2909d6d73"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-pea": {
+      "areaIds": [
+        "c443cc1044843c9e8087e6c40fe118eb8d8fa18b",
+        "3768b8c925737d2bdad4ea978f036485c508a6b3"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-rio": {
+      "areaIds": [
+        "6ff57b9fc9073c238cb59e44b5b24b6b0aba269d",
+        "525c3d6dae6550a31a8fc5d3e576493153863b4e"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-san": {
+      "areaIds": [
+        "46148538bc746b16fb6cfe32916026c23e16d738",
+        "c8a21c0d291c6d6ac4f1f805b7edc5793ca0f8d5"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-vad": {
+      "areaIds": [
+        "8ff7c34b93e1bc6da29f199f301a7c1871a9352b",
+        "3bfbf3fc95f82938cf30b2e4dcb3ffa5e5c0287c"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-vag": {
+      "areaIds": [
+        "fca6e2a27977f0cdca3016e8e9c4a9a643d53f2b"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dos-vdf": {
+      "areaIds": [
+        "748fee00e468b5d11016d8f9dab6e2e214ea78f5"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-dvr": {
+      "areaIds": [
+        "b7a200210f3dac1b9a5ca7b71429e6205c8c413e"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-eld": {
+      "areaIds": [
+        "a2909bf21b379e545b5be4f1dbe9b6c334e9e41c"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-giants-ridge-recreation-area": {
+      "areaIds": [
+        "d34550723433e7a5960a8c0c70717987b13f5368"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-grouse-mountain": {
+      "areaIds": [
+        "167ec497e42bcb658ecaa281e3569050cc073b65"
+      ],
+      "timeZone": "America/Vancouver"
+    },
+    "ikon-grpk": {
+      "areaIds": [
+        "462af6084a39a9d577327662f54101082cade2f7"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-grv": {
+      "areaIds": [
+        "de4f884c40976fe9d18c23d0bab174c1d6b79218",
+        "5ecb06388006e4740e7ce8234e26d036ce85edb7"
+      ],
+      "timeZone": "Europe/Andorra"
+    },
+    "ikon-isch-g": {
+      "areaIds": [
+        "0f17e89de28821511c59e184dd520b7d6aea6a51"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-isch-k": {
+      "areaIds": [
+        "5b89c3ba88e8c1263685a34ee3ddeea390a37874"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-isch-s": {
+      "areaIds": [
+        "fb20868f99b43dbfe8cf7195c47619680ac21f37"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-isch-sam": {
+      "areaIds": [
+        "7c2f2690d339d9df6f820e7c6e596a9b0ba3dce5"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-jax": {
+      "areaIds": [
+        "2b812055300b5107fc2ffed8f5ae27a4c4f94f0a"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-jiminy-peak": {
+      "areaIds": [
+        "c72edda705173b26fcdc210933239a43de5fc7b9"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-kil-kil": {
+      "areaIds": [
+        "ac774efde21231d04a2cd3a7b6cfd380dfcb4bef"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-kil-pic": {
+      "areaIds": [
+        "5263141e47dd13bf5e7529ecdeb1d1f61aecb0ae"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-kzs": {
+      "areaIds": [
+        "1eeb56a80185ff1dff644357f9f747842d0f620c"
+      ],
+      "timeZone": "Europe/Vienna"
+    },
+    "ikon-laso": {
+      "areaIds": [
+        "a61289e1a39b5908befa9e06cadb0c036a7e38b9"
+      ],
+      "timeZone": "Asia/Shanghai"
+    },
+    "ikon-lema": {
+      "areaIds": [
+        "ef6c8dc160b9330d799cf95bf76ae29b58d33c5c"
+      ],
+      "timeZone": "America/Toronto"
+    },
+    "ikon-little-switzerland": {
+      "areaIds": [
+        "29f8e0b5cfd5534d2250b9a8060db8a3fa86c632"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-lot": {
+      "areaIds": [
+        "9d8adf255be42c6d09ad8dcb5c19ff34fa0f5908"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-luts": {
+      "areaIds": [
+        "952dd7481a7a4aa784a4c61a385afa70238836a3"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-mada": {
+      "areaIds": [
+        "b7e060a1861cfe2b1eadc171cebdc5d145178d5b"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-mege": {
+      "areaIds": [
+        "97a14cedc5b0e781e9bd9857df1426b9376c7462"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "ikon-mntt": {
+      "areaIds": [
+        "d764592885db846086b2e701a8519bb27ca70e55"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-mnyp": {
+      "areaIds": [
+        "eeba070400ae4c5176b1736be9d42afb9457068e"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "ikon-mtb": {
+      "areaIds": [
+        "fa08874099e7e3e2ae78ebd0e5a4c842d080d7e9"
+      ],
+      "timeZone": "Australia/Melbourne"
+    },
+    "ikon-myok": {
+      "areaIds": [
+        "f80221da7a00e37b111e00be1d0432db5887d89f"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-neko": {
+      "areaIds": [
+        "e8cdffc42141b9eb5c6721dc02e895c9aad3df7f"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-nordic-mountain": {
+      "areaIds": [
+        "9c2b06be97c298fc9532c5372a123f8892325473"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-pan": {
+      "areaIds": [
+        "7f0f9748509826cf58fa1961ee12560933bbf7ab"
+      ],
+      "timeZone": "America/Edmonton"
+    },
+    "ikon-red": {
+      "areaIds": [
+        "d43bd0f16a1d4436ace9396379fcdfa999dd8033"
+      ],
+      "timeZone": "America/Vancouver"
+    },
+    "ikon-rvs": {
+      "areaIds": [
+        "f2df72ab0a583e1183c56c0a84810bf686d2eb9c"
+      ],
+      "timeZone": "America/Vancouver"
+    },
+    "ikon-satt": {
+      "areaIds": [
+        "0558a46359e12971010ba1ba17046a6bf304e6af"
+      ],
+      "timeZone": "America/Los_Angeles"
+    },
+    "ikon-sb3-ll": {
+      "areaIds": [
+        "a29f5a7e7e0f4ce37aa98e1335aa75d994b791f8"
+      ],
+      "timeZone": "America/Edmonton"
+    },
+    "ikon-sb3-nrq": {
+      "areaIds": [
+        "aedc10b0b4b20c17f083be799be906cc5fdb41ac"
+      ],
+      "timeZone": "America/Edmonton"
+    },
+    "ikon-sb3-sun": {
+      "areaIds": [
+        "7df6d649ccd61056844b92208038a03c0d6c6091"
+      ],
+      "timeZone": "America/Edmonton"
+    },
+    "ikon-shig-big": {
+      "areaIds": [
+        "f62b32b55ca87616e0acb32bb104c5488578cf52"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-hopp": {
+      "areaIds": [
+        "fed642dff38044b0620cc442015a1bd7c5ea68a9"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-hsk": {
+      "areaIds": [
+        "0b454312d4e0b89d39497313ba74c9a39587b6b3"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-hsy": {
+      "areaIds": [
+        "490be64d20f03ec50f2f274129ae0509349213bf"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-ichd": {
+      "areaIds": [
+        "46dace158e39e52c5689e9898b2ac36db18cd95a"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-ichf": {
+      "areaIds": [
+        "973e1ccde21c849f93f2019d4c62499cc22bbcc6"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-ichy": {
+      "areaIds": [
+        "956c33e76089572ee7dfbfb95182522955b97b2e"
+      ],
+      "timeZone": "Asia/Tokyo",
+      "connectedRuns": [
+        {
+          "runId": "4eda02c33acc2553dddbaa7b2750f89abd729288",
+          "fromResort": "ikon-shig-ichd"
+        },
+        {
+          "runId": "5779fac6fa6bd9392b8bf09a4209121fc01e0464",
+          "fromResort": "ikon-shig-ichd"
+        },
+        {
+          "runId": "5884b54ea2fc6de1f6a334020da587f99be1519c",
+          "fromResort": "ikon-shig-ichd"
+        }
+      ],
+      "connectionSource": "https://shigakogen-ski.or.jp/assets/pdf/shigakogen_map_eng.pdf"
+    },
+    "ikon-shig-kyu": {
+      "areaIds": [
+        "f7ad90ac41f7cdabfae6fb4bbd0653e4fb4390f3"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-mke": {
+      "areaIds": [
+        "ea53f7cb40be5c60de1b243daaa40b47e198a894"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-nhy": {
+      "areaIds": [
+        "9bb5e653c4902a84ee6d9050fdf22a806f0c4547"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-oshk": {
+      "areaIds": [
+        "302846b0be3ec72b7c818f64720065e8adb00ef6"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-shib": {
+      "areaIds": [
+        "4b7aa57ab66d16dd861cf2cee0cfad6d2a53d300"
+      ],
+      "timeZone": "Asia/Tokyo",
+      "connectedRuns": [
+        {
+          "runId": "25ca1ce7869269b94738fc36fb5f89a996d4d2be",
+          "fromResort": "ikon-shig-yokt"
+        }
+      ],
+      "connectionSource": "https://shigakogen-ski.or.jp/assets/pdf/shigakogen_map_eng.pdf"
+    },
+    "ikon-shig-sun": {
+      "areaIds": [
+        "bf9a13164e4fbfd165bf8e040bce0cdd1d1d3c48"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-takm": {
+      "areaIds": [
+        "6da2b2a987966fa1d46460469cc1bd0c446c6c86"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-tano": {
+      "areaIds": [
+        "8e31aee75b110393623f8eadd647738177f144fe"
+      ],
+      "timeZone": "Asia/Tokyo",
+      "connectedRuns": [
+        {
+          "runId": "1dd984525d950b9f01b01246dfdfd5a704eaa5f9",
+          "fromResort": "ikon-shig-ichd"
+        }
+      ],
+      "connectionSource": "https://shigakogen-ski.or.jp/assets/pdf/shigakogen_map_eng.pdf"
+    },
+    "ikon-shig-teky": {
+      "areaIds": [
+        "87b83d283c0beea90439513eba3cdcd2d4915dab"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-yabt": {
+      "areaIds": [
+        "894ab14e1896c260cde7bd239cd48a966ee62c7a"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-shig-yokt": {
+      "areaIds": [
+        "30e931eaf450495b756ea63f7518a2d9951e4e65"
+      ],
+      "timeZone": "Asia/Tokyo"
+    },
+    "ikon-ski-butternut": {
+      "areaIds": [
+        "693e9c8d76f05e298edc758bb6c41d7879498a1f"
+      ],
+      "timeZone": "America/New_York"
+    },
+    "ikon-snb": {
+      "areaIds": [
+        "8cbbb46cdace32e91492bfe6abd8014ed16328e6"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-snowy-range-ski-area": {
+      "areaIds": [
+        "a02a76c30b32706348f0d6c0853c124abd4c8baa"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-snwr": {
+      "areaIds": [
+        "f2b439be0d3871653a7185642c5b80ecede02cb1",
+        "459353fc5b6623087d5b8d3b7025fbbf270644f9"
+      ],
+      "timeZone": "America/Menominee"
+    },
+    "ikon-snz-cor": {
+      "areaIds": [
+        "8d51d2e1d9edbc3ea557af7bf0ebaba02c7f7ef8"
+      ],
+      "timeZone": "Pacific/Auckland"
+    },
+    "ikon-snz-hut": {
+      "areaIds": [
+        "560383c6cf8f8eb3ae9967b20246bb74a9792f07"
+      ],
+      "timeZone": "Pacific/Auckland"
+    },
+    "ikon-snz-rmk": {
+      "areaIds": [
+        "976d9a75995718d0e06985401b49091331695b48"
+      ],
+      "timeZone": "Pacific/Auckland"
+    },
+    "ikon-spk": {
+      "areaIds": [
+        "9f1d79969a331ae7d0969bf41f5d4910c7d07a0d"
+      ],
+      "timeZone": "America/Vancouver"
+    },
+    "ikon-sqa-am": {
+      "areaIds": [
+        "01fc91766cf1ba8156fdc3d233e90205b0dd3001"
+      ],
+      "timeZone": "America/Los_Angeles"
+    },
+    "ikon-sqa-pal": {
+      "areaIds": [
+        "fa7bea0bfe372c06b3cccc3e8113949837d688fb"
+      ],
+      "timeZone": "America/Los_Angeles"
+    },
+    "ikon-stmz": {
+      "areaIds": [
+        "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-svr": {
+      "areaIds": [
+        "b9ec1edd75823059c063c7c7b2a4078cf82542ab"
+      ],
+      "timeZone": "America/Boise"
+    },
+    "ikon-svst": {
+      "areaIds": [
+        "ca99961abe8fc871ad3abe87479e4dbb2875d978"
+      ],
+      "timeZone": "America/Vancouver"
+    },
+    "ikon-swb": {
+      "areaIds": [
+        "423504a1fa53bcfbe5bf956f0cd48c12868c7f06"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-tamarack-resort": {
+      "areaIds": [
+        "063937ba03fcc9ee00d5a60da62d664623841eec"
+      ],
+      "timeZone": "America/Boise"
+    },
+    "ikon-tao": {
+      "areaIds": [
+        "8faa21d51bf5725e795c0972acbe92178a458347"
+      ],
+      "timeZone": "America/Denver"
+    },
+    "ikon-tbo": {
+      "areaIds": [
+        "d02b7dc18ab40ddd76c8e4d9882f8451121e479f"
+      ],
+      "timeZone": "Australia/Sydney"
+    },
+    "ikon-vald-cer": {
+      "areaIds": [
+        "fc76f378a2f19efc5228c60d97c895dde82ac2c5"
+      ],
+      "timeZone": "Europe/Rome",
+      "anchorLift": "Cretaz"
+    },
+    "ikon-vald-cou": {
+      "areaIds": [
+        "f93e740601821a663803ec50529854339b744b27"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-vald-esp": {
+      "areaIds": [
+        "064c258440982ec02bbffeb24ad3acffc7fa5ef0"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-vald-mos": {
+      "areaIds": [
+        "5ffd86e2374dc98261a846de36bfc510ab758dfc"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-vald-pil": {
+      "areaIds": [
+        "80f1b9fb69d6d58d8c0211a019de956673e86a18"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-vnv": {
+      "areaIds": [
+        "5599f5c55105bf3996fec9a4e6f309e1a79e421d"
+      ],
+      "timeZone": "America/Santiago"
+    },
+    "ikon-wild-mountain": {
+      "areaIds": [
+        "1befbcd1d42a0dab3c38d749a0dbed538d3b6071"
+      ],
+      "timeZone": "America/Chicago"
+    },
+    "ikon-yund": {
+      "areaIds": [
+        "25d31b46a111dd776d81cee73adfc2a5e35aaae5"
+      ],
+      "timeZone": "Asia/Shanghai"
+    },
+    "ikon-zer": {
+      "areaIds": [
+        "fc76f378a2f19efc5228c60d97c895dde82ac2c5"
+      ],
+      "timeZone": "Europe/Zurich",
+      "anchorLift": "Sunnegga-Blauherd"
+    },
+    "ikon-grv-grandvalira": {
+      "areaIds": [
+        "de4f884c40976fe9d18c23d0bab174c1d6b79218"
+      ],
+      "timeZone": "Europe/Andorra"
+    },
+    "ikon-grv-ordino-arcalis": {
+      "areaIds": [
+        "066c4b2d821452980329ab1a2fd4aee2d6251231"
+      ],
+      "timeZone": "Europe/Andorra"
+    },
+    "ikon-grv-pal-arinsal": {
+      "areaIds": [
+        "5ecb06388006e4740e7ce8234e26d036ce85edb7"
+      ],
+      "timeZone": "Europe/Andorra"
+    },
+    "ikon-kzs-kirchberg": {
+      "areaIds": [
+        "1eeb56a80185ff1dff644357f9f747842d0f620c"
+      ],
+      "timeZone": "Europe/Vienna",
+      "anchorLift": "Maierlbahn",
+      "returnLifts": [
+        "Maierlbahn",
+        "Fleckalmbahn",
+        "Ochsalm",
+        "Schatzerlift",
+        "Sonnenrast"
+      ]
+    },
+    "ikon-kzs-mittersill": {
+      "areaIds": [
+        "1eeb56a80185ff1dff644357f9f747842d0f620c"
+      ],
+      "timeZone": "Europe/Vienna",
+      "anchorLift": "Resterhöhe"
+    },
+    "ikon-cha-grands-montets": {
+      "areaIds": [
+        "529fcab6ce37f59505fcbd53b7904688bc4b635f"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "ikon-cha-la-flegere": {
+      "areaIds": [
+        "c2fba992cc1711880d5f8d8ffa661f71eab950cf"
+      ],
+      "timeZone": "Europe/Paris",
+      "anchorLift": "Index"
+    },
+    "ikon-cha-le-brevent": {
+      "areaIds": [
+        "c2fba992cc1711880d5f8d8ffa661f71eab950cf"
+      ],
+      "timeZone": "Europe/Paris",
+      "anchorLift": "Brévent",
+      "returnLifts": [
+        "Brévent",
+        "Planpraz",
+        "Parsa",
+        "Sources",
+        "Altitude 2000"
+      ]
+    },
+    "ikon-cha-le-tour-balme": {
+      "areaIds": [
+        "3f17bde187966cb8ca14255520bda39eb25e5baa"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "ikon-cha-les-houches": {
+      "areaIds": [
+        "ea9dfe26da36c33e8cf007b22b628c153ac69ab4"
+      ],
+      "timeZone": "Europe/Paris"
+    },
+    "ikon-stmz-corvatsch-furtschellas": {
+      "areaIds": [
+        "13756027a3c85c2f3e1b8742865baa4f2469a277"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-corviglia-piz-nair": {
+      "areaIds": [
+        "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-diavolezza-lagalb": {
+      "areaIds": [
+        "b46b8286189d83f14e1d35e75381a2f4ac231f9b"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-la-punt": {
+      "areaIds": [
+        "c9044985d2b2d6f89b5437b8726977a44e40455e"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-maloja": {
+      "areaIds": [
+        "8864d970d17b89a2c072dccb0d8ff2a55147ae54"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-pontresina-languard": {
+      "areaIds": [
+        "c146a14616d0d831dc7ae535c1e8eb4ba21e4f69"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-stmz-samedan": {
+      "areaIds": [
+        "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"
+      ],
+      "timeZone": "Europe/Rome",
+      "anchorLift": "Skilift Survih"
+    },
+    "ikon-stmz-zuoz": {
+      "areaIds": [
+        "2d73aefe73288de3bb47f15bdc7475846d7dfa98"
+      ],
+      "timeZone": "Europe/Rome"
+    },
+    "ikon-svr-dollar-mountain": {
+      "areaIds": [
+        "1c76331ece5818c80d76890bc674c6687e89474d"
+      ],
+      "timeZone": "America/Boise"
+    }
+  },
+  "groups": {
+    "epic-ski-arlberg-7": [
+      "epic-lechzurs-at",
+      "epic-st-antonst-christoph-at",
+      "epic-stuben-at"
+    ],
+    "epic-zillertal-5": [
+      "epic-hintertux-at",
+      "epic-hochfugen-hochzillertal-at",
+      "epic-mayrhofen-at",
+      "epic-spieljoch-at",
+      "epic-zillertal-arena-at"
+    ],
+    "epic-les-3-vallees-73": [
+      "epic-brides-les-bains-fr",
+      "epic-courchevel-fr",
+      "epic-les-menuires-fr",
+      "epic-meribel-fr",
+      "epic-orelle-fr",
+      "epic-saint-martin-de-belleville-fr",
+      "epic-val-thorens-fr"
+    ],
+    "epic-skirama-dolomiti-tn": [
+      "epic-alpe-cimbra-it",
+      "epic-folgarida-marilleva-it",
+      "epic-madonna-di-campiglio-it",
+      "epic-monte-bondone-it",
+      "epic-paganella-ski-it",
+      "epic-pejo-3000-it",
+      "epic-pinzolo-it",
+      "epic-pontedilegno-tonale-it"
+    ],
+    "epic-verbier-4-vallees-vs": [
+      "epic-bruson-ch",
+      "epic-la-tzoumaz-ch",
+      "epic-nendaz-ch",
+      "epic-thyon-ch",
+      "epic-verbier-ch",
+      "epic-veysonnaz-ch"
+    ],
+    "ikon-isch": [
+      "ikon-isch-g",
+      "ikon-isch-sam",
+      "ikon-isch-k",
+      "ikon-isch-s"
+    ],
+    "ikon-sb3": [
+      "ikon-sb3-sun",
+      "ikon-sb3-ll",
+      "ikon-sb3-nrq"
+    ],
+    "ikon-dos": [
+      "ikon-dos-pea",
+      "ikon-dos-alp",
+      "ikon-dos-alt",
+      "ikon-dos-ara",
+      "ikon-dos-civ",
+      "ikon-dos-cor",
+      "ikon-dos-kro",
+      "ikon-dos-rio",
+      "ikon-dos-san",
+      "ikon-dos-vag",
+      "ikon-dos-vad",
+      "ikon-dos-vdf"
+    ],
+    "ikon-vald": [
+      "ikon-vald-cer",
+      "ikon-vald-cou",
+      "ikon-vald-esp",
+      "ikon-vald-mos",
+      "ikon-vald-pil"
+    ],
+    "ikon-shig": [
+      "ikon-shig-big",
+      "ikon-shig-hsk",
+      "ikon-shig-hsy",
+      "ikon-shig-hopp",
+      "ikon-shig-ichd",
+      "ikon-shig-ichf",
+      "ikon-shig-ichy",
+      "ikon-shig-kyu",
+      "ikon-shig-mke",
+      "ikon-shig-nhy",
+      "ikon-shig-oshk",
+      "ikon-shig-shib",
+      "ikon-shig-sun",
+      "ikon-shig-takm",
+      "ikon-shig-tano",
+      "ikon-shig-teky",
+      "ikon-shig-yabt",
+      "ikon-shig-yokt"
+    ],
+    "ikon-snz": [
+      "ikon-snz-cor",
+      "ikon-snz-hut",
+      "ikon-snz-rmk"
+    ],
+    "ikon-bbm": [
+      "ikon-bbm-bm",
+      "ikon-bbm-ss",
+      "ikon-svmr"
+    ],
+    "ikon-asn": [
+      "ikon-asn-hil",
+      "ikon-asn-ajax",
+      "ikon-asn-btm",
+      "ikon-asn-sm"
+    ],
+    "ikon-kil": [
+      "ikon-kil-kil",
+      "ikon-kil-pic"
+    ],
+    "epic-brides-les-bains-fr": [
+      "epic-meribel-fr"
+    ],
+    "epic-saalbach-zell-am-see-kaprun": [
+      "epic-kitzsteinhorn-5",
+      "epic-saalbach-7",
+      "epic-schmittenhohe-5"
+    ],
+    "epic-hakuba-valley": [
+      "epic-hakuba-47-20",
+      "epic-hakuba-cortina-20",
+      "epic-hakuba-goryu-20",
+      "epic-hakuba-happo-one-20",
+      "epic-hakuba-iwatake-20",
+      "epic-hakuba-norikura-20",
+      "epic-hakuba-sanosaka-20",
+      "epic-jigatake-20",
+      "epic-kashimayari-20",
+      "epic-tsugaike-20"
+    ],
+    "epic-andermatt-sedrun-disentis": [
+      "epic-andermatt-sedrun-ur",
+      "epic-disentis-gr"
+    ],
+    "ikon-cha": [
+      "ikon-cha-grands-montets",
+      "ikon-cha-la-flegere",
+      "ikon-cha-le-brevent",
+      "ikon-cha-le-tour-balme",
+      "ikon-cha-les-houches"
+    ],
+    "ikon-svr": [
+      "ikon-svr-dollar-mountain"
+    ],
+    "ikon-stmz": [
+      "ikon-stmz-corvatsch-furtschellas",
+      "ikon-stmz-corviglia-piz-nair",
+      "ikon-stmz-diavolezza-lagalb",
+      "ikon-stmz-la-punt",
+      "ikon-stmz-maloja",
+      "ikon-stmz-pontresina-languard",
+      "ikon-stmz-s-chanf",
+      "ikon-stmz-samedan",
+      "ikon-stmz-zuoz"
+    ],
+    "ikon-grv": [
+      "ikon-grv-grandvalira",
+      "ikon-grv-ordino-arcalis",
+      "ikon-grv-pal-arinsal"
+    ],
+    "ikon-kzs": [
+      "ikon-kzs-kirchberg",
+      "ikon-kzs-mittersill"
+    ]
+  },
+  "links": {
+    "ikon-nis-ann": {
+      "resortId": "niseko-jp",
+      "area": "Annupuri",
+      "featureId": "8876ef40a80552ce4be70ab7301ab7fe68480807"
+    },
+    "ikon-nis-grh": {
+      "resortId": "niseko-jp",
+      "area": "Grand Hirafu",
+      "featureId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa"
+    },
+    "ikon-nis-han": {
+      "resortId": "niseko-jp",
+      "area": "Hanazono",
+      "featureId": "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39"
+    },
+    "ikon-nis-vil": {
+      "resortId": "niseko-jp",
+      "area": "Niseko Village",
+      "featureId": "8f59a81de28e3f6d8eb18f1e20075ed22e98260f"
+    }
+  },
+  "unmapped": {
+    "ikon-stmz-s-chanf": {
+      "reason": "The operator lists the Bügls beginner slope and pony lift. Their paths still need a verified map.",
+      "url": "https://www.engadin.ch/en/guide/mountains-railways/small-ski-resorts/buegls-ski-lift-in-s-chanf"
+    }
+  }
+}

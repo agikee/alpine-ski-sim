@@ -1,4 +1,4 @@
-import { RESORT_LIST } from './resorts/resortRegistry.ts';
+import { SIMULATOR_REGISTRY } from './resorts/resortRegistry.ts';
 import type { PerformanceMode, RiderProfile, UnitSystem } from './types.ts';
 
 export const USER_PREFS_STORAGE_KEY = 'alpineski_user_prefs_v1';
@@ -10,7 +10,7 @@ export interface UserPreferences {
   performanceMode?: PerformanceMode;
 }
 
-const VALID_RESORT_IDS = new Set(RESORT_LIST.map((r) => r.id));
+const VALID_RESORT_IDS = new Set(Object.keys(SIMULATOR_REGISTRY));
 const VALID_UNITS = new Set<UnitSystem>(['metric', 'imperial']);
 const VALID_PROFILES = new Set<RiderProfile>([
   'family_beginner',

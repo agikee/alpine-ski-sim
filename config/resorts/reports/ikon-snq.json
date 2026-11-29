@@ -1,0 +1,381 @@
+{
+  "id": "ikon-snq",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Pacific Crest · Big Bill",
+        "liftId": "67aa4ed5e5cfda10b0e02adeb72767addefebd09",
+        "runId": "a5c6bf0239e123994ade96f5d4f1603e37d778b2",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 13.453624047073712,
+            "vertical": 0.0625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Easy Street · Sunrise",
+        "liftId": "69a306a9cd7df00923d02b6f70e4564ad390804b",
+        "runId": "c57e013899029b2e21eabadaef102dd8d6becee2",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Reggie's · Sunrise",
+        "liftId": "3b926deef8862d4939691d63f0c64c35cc4ffb8f",
+        "runId": "248f3c2020b0857c81d713a662d19a67a20eee6d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 6.0827625302982185,
+            "vertical": 1.3125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Holiday · Holiday",
+        "liftId": "68317022f7019c1d4663db05dda4a25769026c3a",
+        "runId": "7884b67e2a6bf716371d8c17cc192150255ec1bd",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 16.0312195418814,
+            "vertical": 6.0625
+          },
+          {
+            "horizontal": 8.485281374238571,
+            "vertical": 0.9375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Central Express · Alpine",
+        "liftId": "c6c5148ffb07deb43fb7671f995d61324ec80c8d",
+        "runId": "c6e051f77c249b1c7fd73e38ac5683dfba908cb0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15.652475842498529,
+            "vertical": 2.6396484375
+          },
+          {
+            "horizontal": 15.556349186104047,
+            "vertical": 2.138671875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Hidden Valley · Eclipse",
+        "liftId": "1285a9113a15e58d96b44d72aecd99fbaac84b40",
+        "runId": "f34d28b77b4b40fcb14577a4f102fd86fc99a163",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17,
+            "vertical": 1.703125
+          },
+          {
+            "horizontal": 10,
+            "vertical": 1.25
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Little Thunder · Little Thunder",
+        "liftId": "d2644a6add5d3dd3d27835959a03e0693db4ae3e",
+        "runId": "783be7b46eb2417574ba5c6e7ba4ea4808c4f85a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.410882339705488,
+            "vertical": 0.861328125
+          },
+          {
+            "horizontal": 20.248456731316587,
+            "vertical": 1.625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Julie's · Julie's",
+        "liftId": "b388a1e292b1d97b76d3fa1f5c87c4fd95b27da3",
+        "runId": "6a9f1d606e4e554fc053dd5da1639641936d1893",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 31.064449134018133,
+            "vertical": 1.91015625
+          },
+          {
+            "horizontal": 37.65634076752546,
+            "vertical": 3.625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1361868120"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 130,
+    "ratedRunLines": 103,
+    "liftLines": 20
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:21.365Z",
+    "stepM": 32,
+    "sha256": "13691b2243665438425ef9648400d1e55c2fa27e5c31e941e82f8d3db8a0016f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-snq-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:21.139Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:21.137Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 83,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Beaver Lake",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Central to East",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Central to West Upper",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chikamin",
+        "zones": [
+          "Summit East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "East to Central",
+        "zones": [
+          "Summit East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Rider",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Freefall",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Outback",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Thunderbird",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Wildside",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mom's",
+        "zones": [
+          "Summit East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nose Dive",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Revenge",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rip Cord",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Show Off",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Silver Fir -Lower",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Outback",
+        "zones": [
+          "Summit Central"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Wildside",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West to Central Lower",
+        "zones": [
+          "Summit West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West to Central Upper",
+        "zones": [
+          "Summit West"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "899:WA:SNTL",
+    "name": "Tinkham Creek SNOTEL",
+    "elevationM": 914,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+    "areaNames": [
+      "Summit West",
+      "Summit Central",
+      "Summit East"
+    ],
+    "liftAliases": {
+      "Easy Street": "Easy Street Chair",
+      "Reggie's": "Reggie's Chair",
+      "Pacific Crest": "Pacific Crest Chair",
+      "Holiday": "Holiday Chair",
+      "Hidden Valley": "Hidden Valley Chair",
+      "Little Thunder": "Little Thunder Chair",
+      "Julie's": "Julie's Chair",
+      "Gallery": "Gallery Chair",
+      "Wildside": "Wildside Chair",
+      "Dodge Ridge": "Dodge Ridge Chair",
+      "East Peak": "East Peak Chair",
+      "Triple 60": "Triple 60 Chair",
+      "Silver Fir": "Silver Fir Express",
+      "Rampart": "Rampart Chair"
+    },
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report"
+  },
+  "issues": []
+}

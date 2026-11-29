@@ -1,6 +1,6 @@
-import { RESORT_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
+import { SIMULATOR_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
-import { issuedBefore, matchedReports } from './train-feedback.mjs';
+import { archivedForecast, issuedBefore, matchedReports } from './train-feedback.mjs';
 import { queryFeedback } from './feedback-store.mjs';
 
 function classify(rows, pick, coverage = () => true) {
@@ -30,7 +30,7 @@ export function scoreTrailHours(rows) {
   };
 }
 
-export async function softeningReport(db, rows) {
+export function firmToSoftWindows(rows) {
   const grouped = new Map();
   for (const row of rows) {
     const key = JSON.stringify([row.resort, row.trail, row.date]);
@@ -38,29 +38,41 @@ export async function softeningReport(db, rows) {
     group.push(row);
     grouped.set(key, group);
   }
-  const samples = [];
+  const windows = [];
   for (const group of grouped.values()) {
     group.sort((a, b) => a.hour - b.hour);
     for (let i = 1; i < group.length; i++) {
       const firm = group[i - 1], soft = group[i];
       if (firm.surface !== 'firm' || soft.surface !== 'soft' || soft.hour - firm.hour > 3) continue;
-      const forecasts = await queryFeedback(db,
-        'SELECT hour, capturedAt AS "capturedAt", inputs FROM forecasts WHERE resort=? AND trail=? AND date=? ORDER BY hour',
-        firm.resort, firm.trail, firm.date);
-      const eligible = forecasts.filter(row => issuedBefore({ ...firm, capturedAt: row.capturedAt }));
-      const hourly = eligible.map(row => {
-        const saved = JSON.parse(row.inputs);
-        return { hour: row.hour, label: SURFACE_CATEGORY[saved.surface], baseline: saved.baseline };
-      });
-      if (!hourly.some(row => row.hour === firm.hour) || !hourly.some(row => row.hour === soft.hour)) break;
-      const model = hourly.find(row => row.label === 'soft')?.hour;
-      const baseline = hourly.find(row => row.baseline === 'soft')?.hour;
-      const error = time => time === undefined ? null : 60 * Math.max(0, firm.hour - time, time - soft.hour);
-      samples.push({ resort: firm.resort, date: firm.date, trail: firm.trail, firmHour: firm.hour, softHour: soft.hour,
-        predictedHour: model ?? null, baselineHour: baseline ?? null,
-        minutesOutsideBracket: error(model), baselineMinutesOutsideBracket: error(baseline) });
+      windows.push({ firm, soft });
       break;
     }
+  }
+  return windows;
+}
+
+export function minutesOutsideBracket(predictedHour, firmHour, softHour) {
+  return predictedHour == null ? null : 60 * Math.max(0, firmHour - predictedHour, predictedHour - softHour);
+}
+
+export async function softeningReport(db, rows) {
+  const samples = [];
+  for (const { firm, soft } of firmToSoftWindows(rows)) {
+    const forecasts = await queryFeedback(db,
+      'SELECT hour, capturedAt AS "capturedAt", inputs FROM forecasts WHERE resort=? AND trail=? AND date=? ORDER BY hour',
+      firm.resort, firm.trail, firm.date);
+    const eligible = forecasts.filter(row => issuedBefore({ ...firm, capturedAt: row.capturedAt }));
+    const hourly = eligible.flatMap(row => {
+      const saved = archivedForecast(row.inputs);
+      return saved ? [{ hour: row.hour, label: SURFACE_CATEGORY[saved.surface], baseline: saved.baseline }] : [];
+    });
+    if (!hourly.some(row => row.hour === firm.hour) || !hourly.some(row => row.hour === soft.hour)) continue;
+    const model = hourly.find(row => row.label === 'soft')?.hour;
+    const baseline = hourly.find(row => row.baseline === 'soft')?.hour;
+    samples.push({ resort: firm.resort, date: firm.date, trail: firm.trail, firmHour: firm.hour, softHour: soft.hour,
+      predictedHour: model ?? null, baselineHour: baseline ?? null,
+      minutesOutsideBracket: minutesOutsideBracket(model, firm.hour, soft.hour),
+      baselineMinutesOutsideBracket: minutesOutsideBracket(baseline, firm.hour, soft.hour) });
   }
   const model = samples.flatMap(row => row.minutesOutsideBracket === null ? [] : [row.minutesOutsideBracket]);
   const baseline = samples.flatMap(row => row.baselineMinutesOutsideBracket === null ? [] : [row.baselineMinutesOutsideBracket]);
@@ -85,7 +97,7 @@ export async function trailAccuracyReport(db, holdoutResort) {
     unseenResort: holdoutResort ? { resort: holdoutResort, ...scoreTrailHours(later.filter(row => row.resort === holdoutResort)) } : undefined,
     asIssuedByVersion: Object.fromEntries([...new Set(accepted.map(row => row.version ?? 'unknown'))]
       .map(version => [version, scoreTrailHours(accepted.filter(row => (row.version ?? 'unknown') === version))])),
-    byResort: Object.fromEntries(Object.keys(RESORT_REGISTRY).map(id => [id, {
+    byResort: Object.fromEntries(Object.keys(SIMULATOR_REGISTRY).map(id => [id, {
       archivedTrailHours: archive.get(id)?.hours ?? 0, archivedDates: archive.get(id)?.dates ?? 0,
       latestArchivedDate: archive.get(id)?.latestDate ?? null, received: byResort[id]?.received ?? 0,
       ...scoreTrailHours(accepted.filter(row => row.resort === id)),

@@ -1,0 +1,482 @@
+{
+  "id": "epic-beaver-creek-co",
+  "asOf": "2026-11-28T15:28:11.734Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Red Buffalo Express · Red Buffalo",
+        "liftId": "7718bbccdac26f6520b2eed29b1cb2acf326bf38",
+        "runId": "97b19528f74c9609aec1b41bbf0432e68159b64c",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 11.704699910719626,
+            "vertical": 2.541015625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "McCoy Park Express · Journey",
+        "liftId": "8dc9086d65983f7120cc8b0146d42b7c160e1484",
+        "runId": "27b08b94cea6f8149c1873eb15ac8894058c5567",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15.132745950421555,
+            "vertical": 2.34375
+          },
+          {
+            "horizontal": 7.0710678118654755,
+            "vertical": 1
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Bachelor Gulch Express · Cabin Fever",
+        "liftId": "b5a6a9fbc0ecf9957321f26789583da061a288b8",
+        "runId": "054d0ff85109b80c4baf07448ba70dd33b105fe4",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 18.027756377319946,
+            "vertical": 0.654296875
+          },
+          {
+            "horizontal": 16.401219466856723,
+            "vertical": 0.9716796875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "skimap/497"
+    ],
+    "sha256": {
+      "areas": "786c305975da2ca22e417579c41d0b840bdac6652ccc8b44584f52e9ba57849b",
+      "runs": "57cbd75de875236e48b893bfd85947fd5e27c1f054250cbbccbf7b88bcb899ba",
+      "lifts": "7d61246d0391e617f34f86d4bbd477a09561c008819987b047fc5982c3bd9131"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 272,
+    "ratedRunLines": 246,
+    "liftLines": 25
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T15:21:38.073Z",
+    "stepM": 32,
+    "sha256": "b183da3ae0af8f640d8615077806f063d3b2b7e4352f8b729553b55db73426dc",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-beaver-creek-co-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:37.440Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:37.438Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "https://grooming.lumiplan.pro/beaver-creek-grooming-map.pdf"
+    ],
+    "capturedAt": "2026-11-28T15:25:27.821Z",
+    "listings": 193,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Arrow Bahn Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Birds Of Prey Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Cinch Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Grouse Mountain Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Larkspur Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Lower BC Mtn Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Rose Bowl Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Strawberry Park Express",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Upper BC Mtn Express",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Anderson's Alley",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Barrel Stave",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "BC Expressway - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "BC Expressway - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Beginner Area Ch. #2",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Borders",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Centennial - Finish Face",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Centennial - Flats",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Centennial - Hohum",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Centennial - Spruce Face",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Cinch - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Cinch - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Creekside",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Dally - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Dally - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Falcon Park",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Gallagher Glade",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Golden Eagle Connector",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Gosawk Connector",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Gunder's Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Gunder's Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Intertwine - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Intertwine - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Kestrel Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Kestrel Middle",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Kestrel Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Larkspur - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Larkspur - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Latigo Flats",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Leav The Beav",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Little Brave Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Little Brave Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Lower Latigo",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Lumber Yard",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Middle Golden Eagle",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Park 101",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Peregrine - Middle",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Peregrine - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Pines/chateau",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "President Ford's - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "President Ford's - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Primrose- BG To AH",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Primrose- Straw. Park To BG",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Primrose-larkspur To Straw",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Raven Ridge - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Raven Ridge - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Rhubarb",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Ridgepoint",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Saddleridge Skiway",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Sheephorn",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Stacker - Lower",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Stacker - Upper",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Stirrup",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Toyota Race Center",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Upper Latigo",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Wampum",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Wapiti",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Zoom Room",
+        "zones": []
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1040:CO:SNTL",
+    "name": "Mccoy Park SNOTEL",
+    "elevationM": 2896,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Centennial Express Lift": "Centennial Express: Chair 6",
+      "Red Buffalo Express Lift": "Red Buffalo Express",
+      "Mccoy Park Express Lift": "McCoy Park Express",
+      "Bachelor Gulch Express Lift": "Bachelor Gulch Express"
+    },
+    "trailAliases": {
+      "Cabin Fever": [
+        "Cabin Fever Upper",
+        "Cabin Fever Lower"
+      ]
+    }
+  },
+  "issues": []
+}

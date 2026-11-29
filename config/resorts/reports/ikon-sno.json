@@ -1,0 +1,249 @@
+{
+  "id": "ikon-sno",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Cascade · Cascade",
+        "liftId": "5c10a4853d4069db990d15537a3a68876ead484b",
+        "runId": "2ec7877b6b1b5a1451f3c6a1b7d607c110ce6dde",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Flying Eagle · Flying Eagle",
+        "liftId": "14f5c7572b064f1cf4f4a662e0d574b7510c7197",
+        "runId": "00c249eb2f2b706bb90b24e68ab827fe46017a41",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 12.727922061357857,
+            "vertical": 0.130859375
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Ballhooter High Speed Quad · Ballhooter",
+        "liftId": "dc6b248213449b0c4a302df7d399fa3844261a2a",
+        "runId": "94984b40a260aea68c503c4f8a043310317fea89",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.732137494637012,
+            "vertical": 0.546875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Western Express · Cupp Run",
+        "liftId": "9ecb33ea9fb27ff01d681b68ce72271ffcdd6db6",
+        "runId": "dc1afc779cd1c535227d4622ea71dff4413917d3",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 32.64965543462902,
+            "vertical": 3.3046875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/5883752"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 142,
+    "ratedRunLines": 61,
+    "liftLines": 13
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:21.032Z",
+    "stepM": 32,
+    "sha256": "ab185416594f75c143689686fb83b8098404bebf661d6f72c791f213d316764a",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-sno-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.736Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.728Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=2"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 79,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Magic Carpet",
+        "zones": [
+          "Silver Creek "
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Mountaineer Rope Tow",
+        "zones": [
+          "Silver Creek "
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Wonder Carpet",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Bear",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cubb Run Ext.",
+        "zones": [
+          "Silver Creek "
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mid Whistlepunk",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mountaineer Park",
+        "zones": [
+          "Silver Creek "
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sawmill Glades",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shamrock",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sunset Glades",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timberjack Park",
+        "zones": [
+          "Silver Creek "
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Shay's Revenge",
+        "zones": [
+          "Snowshoe"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Whistlepunk",
+        "zones": [
+          "Snowshoe"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=2",
+    "statusPageUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
+    "trailAliases": {
+      "Ballhooter": [
+        "Lower Ballhooter",
+        "Upper Ballhooter"
+      ],
+      "Cupp Run": [
+        "Lower Cupp Run",
+        "Upper Cupp Run"
+      ]
+    },
+    "liftAliases": {
+      "Ballhooter High Speed Quad": "Ballhooter"
+    }
+  },
+  "issues": []
+}

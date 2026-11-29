@@ -1,0 +1,385 @@
+{
+  "sources": [
+    "https://skinakiska.com/refresh/refresh.php",
+    "https://skinakiska.com/wp-content/uploads/2025/12/NAKISKA-TRAIL-MAP25.pdf"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Bronze Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Gold Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Olympic Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Silver Chair",
+      ""
+    ],
+    [
+      "run",
+      "Amphitheater",
+      ""
+    ],
+    [
+      "run",
+      "Arrow",
+      ""
+    ],
+    [
+      "run",
+      "Big Bear",
+      ""
+    ],
+    [
+      "run",
+      "Bobtail",
+      ""
+    ],
+    [
+      "run",
+      "Boundary",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Bull's Head",
+      ""
+    ],
+    [
+      "run",
+      "Chiniki Cut-Off",
+      ""
+    ],
+    [
+      "run",
+      "Chinook",
+      ""
+    ],
+    [
+      "run",
+      "Cougar",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Crowfoot",
+      ""
+    ],
+    [
+      "run",
+      "Cutthroat",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Eagle Tail",
+      ""
+    ],
+    [
+      "run",
+      "Eagle Tail Connector",
+      ""
+    ],
+    [
+      "run",
+      "Easy Street",
+      ""
+    ],
+    [
+      "run",
+      "Eye Opener Connector",
+      ""
+    ],
+    [
+      "run",
+      "Goat",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Gold Road",
+      ""
+    ],
+    [
+      "run",
+      "Gold Rush",
+      ""
+    ],
+    [
+      "run",
+      "Goodstoney By-Pass",
+      ""
+    ],
+    [
+      "run",
+      "Grand Trunk",
+      ""
+    ],
+    [
+      "run",
+      "Grizzly Paw",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Gully",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Hallo",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Highway 40",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Homesteader Easy Way",
+      ""
+    ],
+    [
+      "run",
+      "Homesteader Pitch",
+      ""
+    ],
+    [
+      "run",
+      "Legacy",
+      ""
+    ],
+    [
+      "run",
+      "Legacy Connector",
+      ""
+    ],
+    [
+      "run",
+      "Little Hunter",
+      ""
+    ],
+    [
+      "run",
+      "Lower Eagle Tail",
+      ""
+    ],
+    [
+      "run",
+      "Lower Elbow",
+      ""
+    ],
+    [
+      "run",
+      "Lower Eye Opener",
+      ""
+    ],
+    [
+      "run",
+      "Lower Homesteader",
+      ""
+    ],
+    [
+      "run",
+      "Lower Legacy",
+      ""
+    ],
+    [
+      "run",
+      "Lower Mapmaker",
+      ""
+    ],
+    [
+      "run",
+      "Lower Mighty Peace",
+      ""
+    ],
+    [
+      "run",
+      "Lower North Axe",
+      ""
+    ],
+    [
+      "run",
+      "M-9",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Magpie",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Marmot",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Maverick",
+      ""
+    ],
+    [
+      "run",
+      "Middle Mapmaker",
+      ""
+    ],
+    [
+      "run",
+      "Morley Flats",
+      ""
+    ],
+    [
+      "run",
+      "North Axe",
+      ""
+    ],
+    [
+      "run",
+      "North Boundary",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Old Sun",
+      ""
+    ],
+    [
+      "run",
+      "Olympic Easy Way",
+      ""
+    ],
+    [
+      "run",
+      "Osprey Alley",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Passmore Pass",
+      ""
+    ],
+    [
+      "run",
+      "Powderface",
+      ""
+    ],
+    [
+      "run",
+      "Ralley Alley",
+      ""
+    ],
+    [
+      "run",
+      "Red Crow",
+      ""
+    ],
+    [
+      "run",
+      "Ribbon Creek",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Rue Rado",
+      ""
+    ],
+    [
+      "run",
+      "Rustler",
+      ""
+    ],
+    [
+      "run",
+      "Rye Whiskey",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Rye Whisky",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Sparrowhawk",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Sundance",
+      ""
+    ],
+    [
+      "run",
+      "Sweetgrass",
+      ""
+    ],
+    [
+      "run",
+      "Switchback",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Turbo Traverse",
+      ""
+    ],
+    [
+      "run",
+      "Upper Elbow",
+      ""
+    ],
+    [
+      "run",
+      "Upper Eye Opener",
+      ""
+    ],
+    [
+      "run",
+      "Upper Gully",
+      "Monster Glades"
+    ],
+    [
+      "run",
+      "Upper Homesteader",
+      ""
+    ],
+    [
+      "run",
+      "Upper Mapmaker",
+      ""
+    ],
+    [
+      "run",
+      "Upper Mighty Peace",
+      ""
+    ],
+    [
+      "run",
+      "Walking Buffalo",
+      ""
+    ],
+    [
+      "run",
+      "Whiskey Gap",
+      ""
+    ],
+    [
+      "run",
+      "Whoop-Up",
+      ""
+    ]
+  ],
+  "mapSha256": "655d5483cb2342d7dbd88452d9fd6823b85e97c90562e272f4b690b525ce40ce",
+  "capturedAt": "2026-11-28T16:24:23Z"
+}

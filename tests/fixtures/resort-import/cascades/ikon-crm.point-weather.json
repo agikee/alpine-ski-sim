@@ -1,0 +1,50 @@
+{
+  "capturedAt": "2026-11-28T15:46:22.433Z",
+  "data": {
+    "latitude": 46.921776,
+    "longitude": -121.4852,
+    "generationtime_ms": 0.4305839538574219,
+    "utc_offset_seconds": -28800,
+    "timezone": "America/Los_Angeles",
+    "timezone_abbreviation": "GMT-8",
+    "elevation": 1725,
+    "current_units": {
+      "time": "iso8601",
+      "interval": "seconds",
+      "temperature_2m": "°C"
+    },
+    "current": {
+      "time": "2026-11-28T07:45",
+      "interval": 900,
+      "temperature_2m": -4.6
+    },
+    "daily_units": {
+      "time": "iso8601",
+      "temperature_2m_min": "°C",
+      "temperature_2m_max": "°C",
+      "snowfall_sum": "cm"
+    },
+    "daily": {
+      "time": [
+        "2026-11-28",
+        "2026-11-29",
+        "2026-11-30"
+      ],
+      "temperature_2m_min": [
+        -5.2,
+        -1.7,
+        -2.4
+      ],
+      "temperature_2m_max": [
+        1.1,
+        2.3,
+        0.5
+      ],
+      "snowfall_sum": [
+        0,
+        2.38,
+        15.33
+      ]
+    }
+  }
+}

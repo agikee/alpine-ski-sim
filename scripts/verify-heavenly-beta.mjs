@@ -6,6 +6,8 @@ import { openPostgresFeedbackStore, neonConnectionString } from '../server/feedb
 import { postgresFeedbackFile } from '../server/feedback-store.mjs';
 import { betaSchema, hashInvite, readBetaForecast, receiveBetaReport, refreshHeavenlyBeta } from '../server/heavenly-beta.mjs';
 import { trailAccuracyReport } from '../server/trail-accuracy.mjs';
+import { heavenlyBetaTrialReport, trialWindow } from '../server/heavenly-beta-trial.mjs';
+import { SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
 
@@ -53,8 +55,24 @@ try {
   assert.equal(audit.received, 1);
   assert.equal(audit.all.model.scored, 1);
   assert.equal(audit.rejectedPairs, 0);
+  const window = trialWindow(date, 1, new Date(date + 'T22:00:00Z'));
+  const summary = await heavenlyBetaTrialReport(db, window);
+  assert.equal(Object.hasOwn(summary, 'trailComparisons'), false);
+  const trial = await heavenlyBetaTrialReport(db, window, { includeComparisons: true });
+  const { rows: [issued] } = await db.query('SELECT inputs FROM forecasts WHERE resort=$1 AND trail=$2 AND date=$3 AND hour=$4',
+    [vote.resortId, vote.trail, vote.date, vote.hour]);
+  const saved = JSON.parse(issued.inputs);
+  assert.equal(saved.publicationRevision, first.revision);
+  assert.equal(trial.firsthandReports, 1);
+  assert.equal(trial.matches.pairedModel.scored, 1);
+  assert.equal(trial.matches.baseline.scored, 1);
+  assert.equal(trial.trailComparisons.length, 1);
+  assert.deepEqual(trial.trailComparisons[0], {
+    date, hour: vote.hour, trail: vote.trail, trailName: 'Ridge Run',
+    issuedAt: now.toISOString(), forecast: SURFACE_CATEGORY[saved.surface], baseline: saved.baseline, observed: vote.surface,
+  });
   console.log(JSON.stringify({ trailHours: first.trailHours, archivedRevisionPreserved: true, invites: 'verified',
-    testReports: audit.received, matchedTrailHours: audit.all.model.scored }));
+    testReports: audit.received, matchedTrailHours: audit.all.model.scored, pairedTrialComparisons: trial.trailComparisons.length }));
 } catch (error) {
   console.error('Heavenly beta check failed', error.code ?? error.name, error.message.replaceAll(connectionString, '[connection]'));
   process.exitCode = 1;

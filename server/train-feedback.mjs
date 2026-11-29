@@ -1,111 +1,160 @@
-import { SURFACE_CATEGORY, resortClock } from '../src/sim/trailReports.ts';
-import { RESORT_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
+import { SURFACES, SURFACE_CATEGORY, resortClock } from '../src/sim/trailReports.ts';
+import { SIMULATOR_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { activeCalibration, predictTrailSurface } from '../src/sim/surfaceCalibration.ts';
 import { queryFeedback } from './feedback-store.mjs';
 
 export function issuedBefore(row) {
-  const resort = RESORT_REGISTRY[row.resort];
+  const resort = SIMULATOR_REGISTRY[row.resort];
   const when = new Date(row.capturedAt);
   if (!resort || !Number.isFinite(when.getTime())) return false;
   const local = resortClock(resort.regionId, when);
   return local.date < row.date || (local.date === row.date && local.hour < row.hour);
 }
 
+export function archivedForecast(raw) {
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 // Each trail-hour contributes one example, irrespective of how often it was reported.
-export async function matchedReports(db) {
+export async function matchedReports(db, dates) {
+  const filter = dates ? 'WHERE reports.date BETWEEN ? AND ?' : '';
+  const bounds = dates ?? [];
   const rows = await queryFeedback(db, `
     SELECT resort, trail, date, hour, surface, CAST(count(*) AS INTEGER) AS votes, inputs, forecasts.capturedAt AS "capturedAt" FROM reports
-    JOIN forecasts USING (resort, trail, date, hour)
+    LEFT JOIN forecasts USING (resort, trail, date, hour)
+    ${filter}
     GROUP BY resort, trail, date, hour, surface, inputs, forecasts.capturedAt
-    ORDER BY date, resort, trail, hour, votes DESC
-  `);
+    ORDER BY date, resort, trail, hour, votes DESC, surface
+  `, ...bounds);
   const examples = [];
-  let disagreements = 0;
+  let received = 0, unmatched = 0, disagreements = 0;
   const asIssuedByVersion = {};
-  const totals = await queryFeedback(db, 'SELECT resort, CAST(count(*) AS INTEGER) AS received FROM reports GROUP BY resort ORDER BY resort');
-  const received = totals.reduce((sum, row) => sum + row.received, 0);
-  const byResort = Object.fromEntries(totals.map(row => [row.resort,
-    { received: row.received, matchedHours: 0, disputedHours: 0, asIssuedByVersion: {} }]));
+  const byResort = {};
   for (let i = 0; i < rows.length;) {
     const first = rows[i++];
     let total = first.votes;
     while (i < rows.length && rows[i].date === first.date && rows[i].resort === first.resort &&
       rows[i].trail === first.trail && rows[i].hour === first.hour) total += rows[i++].votes;
+    const summary = byResort[first.resort] ??= { received: 0, matchedHours: 0, disputedHours: 0, asIssuedByVersion: {} };
+    summary.received += total;
+    received += total;
+    if (first.capturedAt === null) { unmatched += total; continue; }
     if (first.votes * 2 <= total) {
       disagreements++;
-      byResort[first.resort].disputedHours++;
+      summary.disputedHours++;
       continue;
     }
-    const archived = JSON.parse(first.inputs);
-    byResort[first.resort].matchedHours++;
-    examples.push({ ...first, inputs: archived.inputs ?? archived, issuedSurface: archived.surface,
-      version: archived.modelVersion, baseline: archived.baseline });
-    if (archived.modelVersion !== undefined) {
-      for (const scores of [asIssuedByVersion, byResort[first.resort].asIssuedByVersion]) {
-        const metric = scores[archived.modelVersion] ??= { correct: 0, total: 0 };
+    const archived = archivedForecast(first.inputs);
+    summary.matchedHours++;
+    const example = { ...first, totalVotes: total, inputs: archived?.inputs ?? archived, issuedSurface: archived?.surface,
+      version: archived?.modelVersion, revision: archived?.publicationRevision, baseline: archived?.baseline };
+    examples.push(example);
+    if (example.version && Object.hasOwn(SURFACE_CATEGORY, example.issuedSurface) && issuedBefore(example)) {
+      for (const scores of [asIssuedByVersion, summary.asIssuedByVersion]) {
+        const metric = scores[example.version] ??= { correct: 0, total: 0 };
         metric.total++;
-        if (SURFACE_CATEGORY[archived.surface] === first.surface) metric.correct++;
+        if (SURFACE_CATEGORY[example.issuedSurface] === first.surface) metric.correct++;
       }
     }
   }
-  return { examples, received, unmatched: received - rows.reduce((sum, row) => sum + row.votes, 0), disagreements, asIssuedByVersion, byResort };
+  return { examples, received, unmatched, disagreements, asIssuedByVersion, byResort };
 }
 
-function score(examples, scales) {
-  let correct = 0, missedFirm = 0;
+export const feedbackHoldout = 'furano-jp';
+export const featureNames = ['temp', 'wetness', 'powder', 'crust', 'ice', 'mogulM', 'corduroy'];
+
+export function replayable(row) {
+  return Object.hasOwn(SURFACES, row.surface) && featureNames.every(name => Number.isFinite(row.inputs?.[name]));
+}
+
+function score(examples, predict) {
+  let correct = 0, missedFirm = 0, firm = 0, total = 0;
   const byResort = {};
   for (const row of examples) {
-    const prediction = SURFACE_CATEGORY[predictTrailSurface(row.inputs, scales).surface];
-    byResort[row.resort] ??= { correct: 0, total: 0 };
-    byResort[row.resort].total++;
-    if (row.surface === prediction) {
-      correct++;
-      byResort[row.resort].correct++;
-    } else if (row.surface === 'firm') missedFirm++;
+    const prediction = predict(row);
+    if (!Object.hasOwn(SURFACES, prediction)) continue;
+    const local = byResort[row.resort] ??= { correct: 0, total: 0, missedFirm: 0 };
+    local.total++;
+    total++;
+    if (row.surface === 'firm') firm++;
+    if (row.surface === prediction) { correct++; local.correct++; }
+    else if (row.surface === 'firm') { missedFirm++; local.missedFirm++; }
   }
-  return { correct, total: examples.length, missedFirm, byResort };
+  return { correct, total, accuracy: total ? correct / total : null, missedFirm, firm, byResort };
+}
+
+function scoreScales(rows, scales) {
+  return score(rows, row => SURFACE_CATEGORY[predictTrailSurface(row.inputs, scales).surface]);
+}
+
+function sample(rows, requiredHours, requiredDates) {
+  const hours = rows.length, dates = new Set(rows.map(row => row.date)).size;
+  const categories = [...new Set(rows.map(row => row.surface))].sort();
+  return { hours, dates, categories, requiredHours, requiredDates, requiredCategories: 2,
+    ready: hours >= requiredHours && dates >= requiredDates && categories.length >= 2 };
+}
+
+function compare(rows, current, candidate) {
+  // Some legacy forecasts lack a weather baseline. All three paired scores use the identical subset.
+  const paired = rows.filter(row => Object.hasOwn(SURFACES, row.baseline));
+  return { current: scoreScales(rows, current), candidate: scoreScales(rows, candidate),
+    baselineComparison: { current: scoreScales(paired, current), candidate: scoreScales(paired, candidate),
+      weather: score(paired, row => row.baseline) } };
+}
+
+function resortRegressions(split, { current, candidate }) {
+  const failures = [];
+  for (const [resort, before] of Object.entries(current.byResort)) {
+    const after = candidate.byResort[resort];
+    if (after.correct < before.correct) failures.push({ split, resort, metric: 'correct', current: before.correct, candidate: after.correct });
+    if (after.missedFirm > before.missedFirm) failures.push({ split, resort, metric: 'missedFirm', current: before.missedFirm, candidate: after.missedFirm });
+  }
+  return failures;
 }
 
 export function trainCalibration(examples, active = activeCalibration, holdoutResort) {
-  const allExamples = examples;
-  if (holdoutResort) examples = examples.filter(row => row.resort !== holdoutResort);
-  const dates = [...new Set(examples.map((row) => row.date))].sort();
-  const freshDates = dates.filter((day) => day > active.validatedThrough);
+  const pool = examples.filter(row => row.resort !== holdoutResort);
+  const dates = [...new Set(pool.map(row => row.date))].sort();
+  const freshDates = dates.filter(day => day > active.validatedThrough);
   const holdoutDates = freshDates.slice(-Math.max(2, Math.ceil(dates.length * 0.25)));
   const cutoff = holdoutDates[0];
-  const train = cutoff ? examples.filter((row) => row.date < cutoff) : examples;
-  const test = cutoff ? examples.filter((row) => row.date >= cutoff) : [];
-  const report = { trainingWindows: train.length, holdoutWindows: test.length, firstHoldoutDate: cutoff ?? null };
-  const diverse = (rows) => new Set(rows.map((r) => r.surface)).size >= 2;
-  if (holdoutDates.length < 2 || new Set(train.map((r) => r.date)).size < 4 ||
-      train.length < 20 || test.length < 10 || !diverse(train) || !diverse(test)) {
-    return { ...report, eligible: false, reason: 'Waiting for more independent trail-hours, ski days and surface types.' };
+  const train = cutoff ? pool.filter(row => row.date < cutoff) : pool;
+  const test = cutoff ? pool.filter(row => row.date >= cutoff) : [];
+  const unseen = cutoff && holdoutResort ? examples.filter(row => row.resort === holdoutResort && row.date >= cutoff) : [];
+  const splits = { fit: sample(train, 20, 4), laterDates: sample(test, 10, 2) };
+  if (holdoutResort) splits.heldOutResort = sample(unseen, 10, 2);
+  const report = { trainingWindows: train.length, holdoutWindows: test.length, firstHoldoutDate: cutoff ?? null,
+    holdoutResort: holdoutResort ?? null, splits };
+  if (!splits.fit.ready || !splits.laterDates.ready) {
+    return { ...report, status: 'waiting-for-evidence', eligible: false, reason: 'Waiting for fitting and later-date observations.' };
   }
   let scales = active.scales;
-  const trainingBaseline = score(train, scales);
+  const trainingBaseline = scoreScales(train, scales);
   let best = trainingBaseline;
   for (const wetness of [1, 0.8, 1.2]) {
     for (const powder of [1, 0.8, 1.2]) {
       const candidate = { wetness, powder };
-      const fit = score(train, candidate);
+      const fit = scoreScales(train, candidate);
       if (fit.correct > best.correct && fit.missedFirm <= trainingBaseline.missedFirm) {
         scales = candidate;
         best = fit;
       }
     }
   }
-  const current = score(test, active.scales);
-  const candidate = score(test, scales);
-  const unseen = holdoutResort ? allExamples.filter(row => row.resort === holdoutResort && row.date >= cutoff) : [];
-  const unseenCurrent = score(unseen, active.scales), unseenCandidate = score(unseen, scales);
-  const unseenReport = holdoutResort ? { resort: holdoutResort, current: unseenCurrent, candidate: unseenCandidate } : undefined;
-  const passesUnseen = !holdoutResort || (unseen.length >= 10 && new Set(unseen.map(row => row.date)).size >= 2 &&
-    diverse(unseen) && unseenCandidate.correct >= unseenCurrent.correct && unseenCandidate.missedFirm <= unseenCurrent.missedFirm);
-  const eligible = passesUnseen && candidate.correct > current.correct && candidate.missedFirm <= current.missedFirm &&
-    Object.keys(current.byResort).every((resort) => candidate.byResort[resort].correct >= current.byResort[resort].correct);
-  return {
-    ...report, current, candidate, unseenResort: unseenReport, eligible, scales,
-    reason: eligible ? 'Improved agreement on held-out dates.' : 'The candidate did not pass the held-out comparison.',
-    model: eligible ? { version: active.version + 1, validatedThrough: dates.at(-1), scales } : undefined,
-  };
+  const later = compare(test, active.scales, scales);
+  const unseenResort = holdoutResort ? { resort: holdoutResort, ...compare(unseen, active.scales, scales) } : undefined;
+  const comparison = { ...report, ...later, unseenResort, scales };
+  if (holdoutResort && !splits.heldOutResort.ready) {
+    return { ...comparison, status: 'waiting-for-evidence', eligible: false, reason: 'Waiting for independent dates and surfaces at the held-out resort.' };
+  }
+  const failedChecks = resortRegressions('laterDates', later);
+  if (later.candidate.correct <= later.current.correct) {
+    failedChecks.push({ split: 'laterDates', metric: 'overallImprovement', current: later.current.correct, candidate: later.candidate.correct });
+  }
+  if (unseenResort) failedChecks.push(...resortRegressions('heldOutResort', unseenResort));
+  const eligible = failedChecks.length === 0;
+  const validatedThrough = [dates.at(-1), ...unseen.map(row => row.date)].sort().at(-1);
+  return { ...comparison, failedChecks, status: eligible ? 'candidate-ready' : 'candidate-rejected', eligible,
+    reason: eligible ? 'Improved agreement on later dates and passed the resort checks.' : 'The candidate did not pass the held-out comparison.',
+    model: eligible ? { version: active.version + 1, validatedThrough, scales } : undefined };
 }

@@ -44,6 +44,9 @@ export interface WeatherOverrides {
 }
 
 export interface WeatherObservation {
+  openingSnowfallIncomplete?: true;
+  openingDepth?: { kind: 'station'; name: string; observedAt: string } |
+    { kind: 'weather'; forecastTimeLocal?: string } | { kind: 'fallback' };
   fetchedAtMs?: number;
   forecastDate?: string;
   complete?: boolean;
@@ -164,6 +167,8 @@ export interface TrailSnowForecast {
 }
 
 export interface HourlyWeatherPoint {
+  baseDepthCm?: number;
+  summitDepthCm?: number;
   trailSnow?: TrailSnowForecast[];
   patrolDelayActive?: boolean;
   hour: number;
@@ -355,6 +360,11 @@ export interface SkierAgent {
   lastTrailSeg?: number;
   lastTrailProgM?: number;
   lastJunctionId?: number;
+  liftRoute?: {
+    trail: number;
+    openMask: number;
+    turn?: { junctionId: number; targetTrail: number; progress: number; x: number; z: number; radius: number };
+  };
   laneBias: number;
   jacketColor: number;
   pathHistory: Float32Array;

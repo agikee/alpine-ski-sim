@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "epic-stevens-pass-wa",
+  "name": "Stevens Pass",
+  "shortName": "STEVENS PASS",
+  "location": "Washington, United States",
+  "region": {
+    "id": "washington_cascades",
+    "name": "Washington",
+    "subLabel": "Cascade Range",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Washington, United States",
+    "country": "United States",
+    "subdivision": "Washington",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "53a4f73effb0655bdb69989c1fb297c8206d04dc",
+    "point": {
+      "lat": 47.73654,
+      "lon": -121.08882
+    },
+    "region": "washington_cascades"
+  },
+  "officialTrailMapUrl": "https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 47.7307427,
+    "lon": -121.0689986,
+    "elevationM": 1166
+  },
+  "summit": {
+    "lat": 47.7336055,
+    "lon": -121.1039343,
+    "elevationM": 1727
+  },
+  "map": {
+    "areaIds": [
+      "way/1564558952"
+    ],
+    "coverageFile": "scripts/cascades-network-coverage.json",
+    "defaultArea": "Kehr's Chair · Showcase"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "791:WA:SNTL",
+    "name": "Stevens Pass SNOTEL",
+    "elevationM": 1201,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 22,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "trailAliases": {
+      "Haagen Hill": [
+        "Hagen Hill"
+      ],
+      "Walls Street": [
+        "Walls St."
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Kehr's Chair · Showcase"
+  }
+}

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { NetworkTerrain, networkDirectory, unavailableItinerary, type ResortNetwork } from '../src/sim/resorts/resortNetwork.ts';
-import { buildNetworkSector, buildNetworkTransfer, canModel } from '../src/sim/resorts/networkSector.ts';
+import { areaDescent, buildNetworkSector, buildNetworkTransfer, canModel } from '../src/sim/resorts/networkSector.ts';
 import { getResortSectorTerrain, ResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL('../public/resort-networks/' + path + '.json', import.meta.url), 'utf8'));
@@ -21,8 +21,9 @@ describe.each(RESORT_LIST)('$name resort-wide map', resort => {
     for (const [kind,name,zone] of network.listings) {
       expect(directory.some(e => e.kind === kind && e.aliases.has(name) && (!zone || e.zones.has(zone)))).toBe(true);
     }
-    expect(network.features.filter(f => f.kind === 'lift').length).toBeGreaterThanOrEqual(7);
-    expect(network.features.filter(f => f.kind === 'run').length).toBeGreaterThanOrEqual(27);
+    const smallerLiftNetworks: Record<string, number> = { 'ikon-snq-alp': 6, 'epic-kicking-horse-bc': 5, 'epic-wildcat-nh': 4, 'ikon-asn-ajax': 6, 'ikon-asn-hil': 6 };
+    expect(network.features.filter(f => f.kind === 'lift').length).toBeGreaterThanOrEqual(smallerLiftNetworks[resort.id] ?? 7);
+    expect(network.features.filter(f => f.kind === 'run').length).toBeGreaterThanOrEqual(resort.id === 'ikon-bbm-bm' ? 26 : 27);
     for (const f of network.features) {
       expect(f.paths.every(line => line.length >= (f.area ? 4 : 2))).toBe(true);
       for (const line of f.paths) {
@@ -44,8 +45,13 @@ describe.each(RESORT_LIST)('$name resort-wide map', resort => {
       .toBeCloseTo(Math.hypot(first[0]-last[0],first[1]-last[1]),2);
     expect(sector.trailSummaries[0].lengthM).toBeGreaterThan(0);
     expect(sector.podLifts.every(lift => !lift.name.endsWith(' Lower Pod'))).toBe(true);
-    const lift = network.features.find(f => f.kind === 'lift' && f.name)!;
-    expect(buildNetworkSector(network,terrain,lift).podId).toBe('network-' + lift.id);
+    const defaultArea = network.areas?.find(area => area.name === network.defaultArea);
+    const lift = network.features.find(f => f.kind === 'lift' && f.name && f.id !== defaultArea?.liftId)!;
+    expect(buildNetworkSector(network, terrain, lift).podId).toBe('network-' + lift.id);
+    if (defaultArea) {
+      const defaultLift = network.features.find(f => f.id === defaultArea.liftId)!;
+      expect(buildNetworkSector(network, terrain, defaultLift).podId).toBe(resort.id + '-default');
+    }
   });
 });
 
@@ -144,4 +150,61 @@ it('gates the full Zao itinerary when either connector lacks verified geometry',
     expect(unavailableItinerary(network, transfer.id)).toBeUndefined();
     expect(buildNetworkTransfer(network, terrain, transfer).mappedTransfer).toBe(true);
   }
+});
+
+
+it('traces only surveyed sections of a named descent and rejects false crossings', () => {
+  const net: ResortNetwork = read('ikon-trb');
+  const area = net.areas!.find(a => a.descent)!;
+  const route = areaDescent(net, area);
+  expect(net.features.some(f => f.id === route.id)).toBe(false);
+  expect(route.name).toBe(area.descent!.name);
+  const grades = ['novice', 'easy', 'intermediate', 'advanced', 'expert'];
+  const lines = area.descent!.sections.map(s => net.features.find(f => f.id === s.runId)!);
+  expect(route.grade).toBe(grades[Math.max(...lines.map(line => grades.indexOf(line.grade)))]);
+  const selected = area.descent!.sections.flatMap((section, i) => {
+    const points = lines[i].paths[0];
+    const index = (p: number[]) => points.findIndex(q => q[0] === p[0] && q[1] === p[1]);
+    const from = section.from ? index(section.from) : 0;
+    const to = section.to ? index(section.to) : points.length - 1;
+    const part = from < to ? points.slice(from, to + 1) : points.slice(to, from + 1).reverse();
+    return i ? part.slice(1) : part;
+  });
+  expect(route.paths[0]).toEqual(selected);
+  const second = area.descent!.sections[1];
+  const first = second.from ?? lines[1].paths[0][0];
+  const junction = lines[1].paths[0].find(q => q[0] === first[0] && q[1] === first[1])!;
+  junction[2] = (junction[2] ?? 0) + 15;
+  expect(() => areaDescent(net, area)).toThrow('disconnected');
+  area.descent!.id = area.runId;
+  expect(() => areaDescent(net, area)).toThrow('Invalid named descent');
+});
+
+it('requires a rated trail when joining short station approaches', () => {
+  const net: ResortNetwork = read('ikon-trb');
+  const approach = { id: 'apron', name: 'Apron', ref: '', kind: 'run' as const, area: false, grade: '' };
+  net.features = [
+    { ...approach, paths: [[[0, 0, 10], [0, 10, 8]]] },
+    { ...approach, id: 'exit', paths: [[[0, 10, 8], [0, 20, 6]]] },
+  ];
+  const sections = net.features.map(f => ({ runId: f.id, stationAccess: true as const }));
+  const area = { name: 'Test area', liftId: 'station', runId: 'apron', descent: { id: 'joined', name: 'Joined', sections } };
+  expect(() => areaDescent(net, area)).toThrow('rated trail');
+  net.features[1].grade = 'easy';
+  expect(areaDescent(net, area).grade).toBe('easy');
+});
+
+it('allows the short walk from a verified trail end to its lift even when the queue is drawn on the far side', async () => {
+  const { liftTrailAccess } = await import('../src/sim/trailRouting.ts');
+  const sector = getResortSectorTerrain('ikon-asn-btm');
+  const base = { ...sector.podLifts[0], baseX: 0, baseZ: 0, summitX: 0, summitZ: 100 };
+  const trail = sector.compiledTrails[0];
+  const line = (end: number) => [{ ...trail, spec: { ...trail.spec, points: [{ x: 0, z: 100 }, { x: 0, z: end }] },
+    coreStartIdx: 0, coreEndIdx: 1, cumDist: new Float32Array([0, 100 - end]), totalLen: 100 - end }];
+  const check = (end: number, named: boolean, steep = false) => liftTrailAccess(line(end), base, 1,
+    (_, z) => steep ? z : 0, false, 1, named);
+  expect(check(47, false)).toEqual([]);
+  expect(check(47, true)).toEqual([{ trailIdx: 0, progress01: 1, distanceM: 47 }]);
+  expect(check(51, true)).toEqual([]);
+  expect(check(47, true, true)).toEqual([]);
 });

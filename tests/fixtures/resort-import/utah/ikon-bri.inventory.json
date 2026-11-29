@@ -1,0 +1,428 @@
+{
+  "sources": [
+    "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Caterpillar",
+      "Caterpillar"
+    ],
+    [
+      "lift",
+      "Crest 6",
+      "Crest 6"
+    ],
+    [
+      "lift",
+      "Explorer",
+      "Explorer"
+    ],
+    [
+      "lift",
+      "Great Western Express",
+      "Great Western Express"
+    ],
+    [
+      "lift",
+      "Majestic",
+      "Majestic"
+    ],
+    [
+      "lift",
+      "Milly Express",
+      "Milly Express"
+    ],
+    [
+      "lift",
+      "Porcupine",
+      "Porcupine"
+    ],
+    [
+      "lift",
+      "Snake Creek",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "2nd Face",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Aspen Glo",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Backbone",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Backdoor",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Canyon",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Cat Track",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Chicken Out",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Christy Bowl",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Chute 2",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Clark's Roost",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Desperado",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Devil's Dip",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Doyle's Dive",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Easy Out",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Elk Park",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Elk Park Ridge",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Endless Winter",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Evergreen",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Exhibition",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Explorer Main",
+      "Explorer"
+    ],
+    [
+      "run",
+      "Face",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Golden Needle",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Great Divide",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Hard Coin",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Hawkeye",
+      "Majestic"
+    ],
+    [
+      "run",
+      "JBs",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Little Milly",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Lone Pine",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Lonestar",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Lost Maid",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Lower Majestic",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Lower Mary",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Lower Pioneer",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Lower Thunder Road",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Main Street",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Majestic Access",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Majestic Main",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Mary Back",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Mary Main",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Milly Access",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Milly Bowl",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Old Western",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Pacific Highway",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Perris Bowl",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Pick Em Up",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Pine Martin",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Pioneer",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Powder Alley",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Racecourse (Snake Creek Access)",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Randy's Chute",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Rein's Run",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Rockin's R",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "SS Traverse",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Sawbuck",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Scout",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Short Shot",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Shoulder",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Silver Spur",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Simon's Way",
+      "Explorer"
+    ],
+    [
+      "run",
+      "Snake Bowl",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Snow Drift",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "State Street",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Sunshine",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Tantamount",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Thor",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "Thunder Road",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Thunderhead",
+      "Snake Creek Express"
+    ],
+    [
+      "run",
+      "True Grit",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Wee Willow",
+      "Milly Express"
+    ],
+    [
+      "run",
+      "Western Trail",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Wintergreen",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Wrangler",
+      "Great Western Express"
+    ],
+    [
+      "run",
+      "Wren Hollow",
+      "Crest 6"
+    ],
+    [
+      "run",
+      "Zane's",
+      "Majestic"
+    ],
+    [
+      "run",
+      "Ziggy",
+      "Snake Creek Express"
+    ]
+  ],
+  "capturedAt": "2026-11-26T10:11:22Z"
+}

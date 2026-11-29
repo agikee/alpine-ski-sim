@@ -97,11 +97,204 @@ The same audit checks 25 exact Niseko lift matches at nominal speed. Before appl
 
 ## Refreshing the maps
 
-All playable resorts use the [standard resort importer](resort-onboarding.md). Replay the full catalog from the dated snapshot using the checked-in manifests.
+All playable resorts use the [standard resort importer](resort-onboarding.md). The full-catalog test replays each checked-in manifest against the snapshot collected for it and compares the generated assets byte for byte.
 
 ```sh
-pnpm resort:import config/resorts/*.json --snapshot tests/fixtures/resort-import/full-catalog
 pnpm exec vitest run tests/resortNetwork.test.ts tests/resortImport.test.mjs
 ```
 
 The importer resolves resort boundaries through upstream OpenStreetMap objects, keeps holes in piste polygons, and excludes Nordic-only terrain and retired infrastructure. Zao and Furano bake their default scenes from the same atlas data used at runtime. Their area anchors and verified aliases are in `scripts/japan-network-coverage.json`. Shared areas use upstream source objects where unique. A split, removal, or ambiguous source feature can invalidate an old area link, in which case the app opens that resort’s default area.
+
+## Colorado pilot
+
+Breckenridge and Winter Park are locally playable under their original directory IDs. The selector and day planner identify the selected lift area. The atlas includes mapped terrain across each mountain and searchable operator listings where geometry is missing. The figures below use the November 25 Colorado-local capture. A match means the signed name or a known alias has geometry. A matched feature can be a partial trail or a polygon.
+
+| Resort and planning area | Official trail names matched | Official lift names matched | Rated trail lines / lift lines | Riders completing the lap |
+| --- | ---: | ---: | ---: | ---: |
+| Breckenridge, Peak 8 · Park Lane | 114 / 226 | 30 / 35 | 158 / 35 | 1 solo and 8 of 8 together |
+| Winter Park, Mary Jane · Bluebell | 128 / 172 | 20 / 26 | 147 / 25 | 1 solo and 8 of 8 together |
+
+**Breckenridge.** Riders took the FIVE SuperChair, skied Park Lane, and returned to that chair's queue. The simulator takes 4:10 from boarding to unloading, using the duration estimated by the rider in a March 2024 winter recording. This is a single observed ride. The surveyed approaches are 19 m at the top and 27 m at the base. Peak 8 has matches for 30 of its 39 operator trail names. Peak 7 Alpine has zero of ten. The separate Independence SuperChair trial on Pioneer failed the rider return check. The official inventory includes upper and lower sections and named terrain features, which affects the denominator. [Filmed winter ride](https://www.youtube.com/watch?v=hxMOYajRJwY) · [Official trail map](https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx) · [Operator inventory](https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx)
+
+**Winter Park.** Riders took Sunnyside Express and returned to its queue on mapped Mary Jane terrain. Seven of the nine took Bluebell on the observed lap and two took Edelweiss. The surveyed Bluebell approaches are 45 m at the top and 14 m at the base. The simulator uses the published 3.8-minute chair ride. Mary Jane has matches for 44 of its 58 operator trail names and all six lifts. The Cirque has two of 12 trail names and zero of one lift. The Prospector Express trial on Jack Kendrick failed the group return check. [Operator map](https://www.winterparkresort.com/the-mountain/mountain-information/maps) · [Published lift ride times](https://www.winterparkresort.com/the-mountain/mountain-information/statistics) · [Operator inventory](https://www.mtnpowder.com/feed?resortId=5)
+
+The reproducible lap audit prints the full inventory by area, station approach distances, rider counts and elapsed simulation time. The archived open-data extracts retain original feature and membership IDs. [OpenSkiData](https://www.openskidata.org/) · [Import and audit commands](resort-onboarding.md#coverage-and-replay)
+
+### Forecast and observation coverage
+
+Both areas use the shared snow engine. Each had 56 first-issued forecast pairs for November 26, covering seven named trails at eight hours from 08:00 through 15:00 Mountain time. The pilot verified each saved forecast preceded its target hour. Earlier exploratory areas retain their original forecasts. A second capture added zero rows. There were zero matching firsthand observations. The local service also served a current forecast edition at each resort's stable URL.
+
+Copper Mountain SNOTEL, 3,200 m and 10.7 km from the modeled Breckenridge base, supplied 66 snow-depth and 67 temperature readings in the sampled window. Berthoud Summit, 3,444 m and 9.2 km from the modeled Winter Park base, supplied 67 of each. Both stations qualify for independent depth and temperature scoring. Both report on a fixed UTC−8 station clock. The resort clock is America/Denver. The sample ended November 25 at 19:00 Mountain time. Operator sampling for the pilot took place after ski hours, so same-day lift and trail availability remains unverified. [Copper Mountain station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=415&state=co) · [Berthoud Summit station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=335&state=co)
+
+### Cost and next candidates
+
+| Raw bytes measured locally | Breckenridge | Winter Park |
+| --- | ---: | ---: |
+| Atlas, terrain and lazy-loaded sector JS | 237,938 | 200,839 |
+| One weather edition | 29,690 | 30,234 |
+| One paired forecast file for the accepted area | 11,597 | 11,579 |
+
+One measured evening refresh used a single Open-Meteo request for four locations and one NRCS request per resort. The operator polling window was closed. A ski-hours refresh can add up to two operator requests. The latest-forecast alias holds an additional copy of the current edition. Actual retained storage depends on forecast revisions and retention. The public live beta continues to cover Heavenly.
+
+Brighton and Solitude completed the next local pilot in Utah. [Utah coverage and lap checks](#utah-pilot)
+
+## Keystone
+
+Keystone opens locally on Dercum Mountain at Ranger and Scout. Under **Trail map → Whole resort**, choose one of three tested laps. In each trial a solo rider and eight riders in a group boarded, unloaded, skied the named run, and returned to the same chair. Times below cover boarding to unloading at nominal speed and come from the map data. We have no independent ride or queue timings for these chairs. [Official winter trail map](https://www.keystoneresort.com/the-mountain/about-the-mountain/trail-map.aspx) · [OpenSkiData](https://www.openskidata.org/)
+
+| Area and run | Chair | Chair estimate | Mapped gap at unload / base | Riders returned |
+| --- | --- | ---: | ---: | ---: |
+| Dercum Mountain · Scout | Ranger | 2:36 | 49.9 m / 0 m | 9 / 9 |
+| A51 · Main Street | A-51 | 8:24 | 23.4 m / 33.1 m | 9 / 9 |
+| Mountain House · Learning Area | Discovery | 2:00 | 0 m / 0 m | 9 / 9 |
+
+The Discovery chair and run share endpoint coordinates. Riders previously steered back into the upper platform after unloading. They now join the first clear stretch of trail and skate around the booth when needed. The Cat Dancer trial on Santiago Express stopped short of qualifying. Its mapped downhill endpoint lies 68.7 m from the base station, beyond the 50 m limit, and the solo rider failed to return during the 25-minute test.
+
+The November 25 Mountain-time capture contains 182 rated trail lines and 20 lift lines. It matches 119 of 144 operator trail names and 17 of 21 lift names. Dercum accounts for 21 of the 25 unmatched trails. Double Barrel 1, Double Barrel 2, Sun Kid, and Triangle remain searchable under their operator names with unverified geometry. Thirteen lift lines supply a mapped ride duration. The evening operator response supplied an inventory. A later request returned an error page, and fresh ski-hours status still needs an observation. [Keystone lift and terrain status](https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx)
+
+The shared engine archived 80 first-issued forecasts for November 26, covering ten trails in the default area from 08:00 to 15:00 Mountain time. Repeating the capture added zero rows. No firsthand surface reports matched. Grizzly Peak SNOTEL is 8.8 km from the modeled base at 3,386 m elevation. The sample supplied 70 hourly depth and 70 temperature readings that passed quality checks. [Grizzly Peak station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=505)
+
+The atlas, terrain and deferred sector together occupy 251,180 bytes. One local forecast edition used 37,781 bytes, and the first paired validation file used 14,566 bytes. A measured refresh used one Open-Meteo request for six weather points across the three Colorado resorts, plus one NRCS request for Keystone.
+
+## Utah pilot
+
+Both Ikon destinations are playable locally under their original directory IDs. Brighton opens on Sunshine at Snake Creek Express. Solitude opens on the intermediate trail named *TBD* in both the operator’s inventory and the map. Its atlas also offers beginner Easy Street and advanced Roller Coaster. Each area uses the shared rider and snow engines. [Brighton winter maps](https://www.brightonresort.com/trail-maps) · [Solitude winter maps](https://www.solitudemountain.com/mountain-and-village/mountain-information/maps)
+
+| Resort | Operator trail names matched | Operator lift names matched | Rated trail lines / lift lines | Default area forecasts per ski day |
+| --- | ---: | ---: | ---: | ---: |
+| Brighton | 50 / 76 | 6 / 8 | 90 / 8 | 10 trails × 8 hours |
+| Solitude | 47 / 90 | 8 / 10 | 61 / 9 | 6 trails × 8 hours |
+
+The terrain grids have 32 m spacing. Brighton’s source inventory identifies Snake Creek in the Snake Creek Express area. The six-seat Crest Express line matches Crest 6. The two unnamed mapped lifts lack evidence tying either to Caterpillar or Porcupine. Solitude’s Powderhorn 2 matches Powderhorn II. Magic Carpet and Soli Parks Tow remain searchable without a verified map match. The Solitude inventory excludes Nordic and snowshoe routes, including five snowshoe routes tagged as non-Nordic by the feed. [Brighton operator board](https://www.brightonresort.com/conditions) · [Mapped Crest lift](https://www.openstreetmap.org/way/137706713) · [Solitude operator feed](https://www.mtnpowder.com/feed?resortId=65)
+
+| Resort and lap | Measured horizontal gap, summit / base | Nominal chair time | Riders completing named return |
+| --- | ---: | ---: | ---: |
+| Brighton, Snake Creek Express · Sunshine | 23 m / 9 m | [5:20](https://www.youtube.com/watch?v=6dw4pCt4Jx8) | 9 / 9 |
+| Solitude, Apex Express · TBD | 42 m / 13 m | [3:20](https://www.youtube.com/watch?v=skU84jb82ew) | 9 / 9 |
+| Solitude, Link · Easy Street | 10 m / 10 m | [3:50](https://www.youtube.com/watch?v=bMWyirREBYI) | 9 / 9 |
+| Solitude, Sunrise · Roller Coaster | 14 m / 15 m | [7:55](https://www.youtube.com/watch?v=i8kWPmxO1T8) | 9 / 9 |
+
+The four chair times are the filmmaker’s estimates from November 2022 recordings. Wind, stops and loading can change the actual ride. Each lap test started one rider, then eight together, in the departure queue and checked that all skied the named trail and returned to the same lift. The first Brighton group managed only three returns. The other five riders were trying to reach a run on the far side of the upper terminal. Mapped riders now follow the existing path around the platform when it blocks the route to the trail entrance. The six- and ten-trail figures refer to the default planning areas. Whole-resort atlas coverage is larger.
+
+### Weather and validation
+
+Brighton SNOTEL at 2,679 m is 0.1 km from the modeled Brighton base and 3.5 km from Solitude’s Eagle base. It supplied 73 valid hourly measurements each for snow depth and temperature for this audit. Both forecasts reference this single site. It provides direct evidence at one elevation and location. The local service served the November 26 weather editions before opening. For November 27 the daily validation archive contains 80 Brighton and 48 Solitude trail-hours issued before their target hours. Retrying the capture preserved all 128. No firsthand trail reports matched those forecasts at the time of the audit. [USDA Brighton station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=366&state=ut)
+
+Both current status checks were unverified at approximately 03:17 Mountain time on November 26. Replaying Brighton’s previous trail update at its November 25 12:38 Mountain timestamp matched 50 mapped trail names. Solitude’s feed refreshed overnight, but the newest individual trail timestamp was November 24. The existing daytime audit includes both feeds. [Brighton conditions](https://www.brightonresort.com/conditions) · [Solitude conditions](https://www.solitudemountain.com/mountain-and-village/conditions-and-maps)
+
+The uncompressed atlas, terrain and deferred sector assets total 153,608 bytes for Brighton and 119,901 for Solitude. One local forecast edition used 40,428 and 27,836 bytes respectively. The paired validation files used 14,709 and 10,779 bytes. One regional Open-Meteo request supplied both resorts’ base and summit weather. This local refresh also made two requests to the same NRCS station.
+
+## Vail and Arapahoe Basin
+
+Both Colorado resorts use the shared simulator. The November 23 OpenSkiData extract identifies each resort’s lift and trail geometry. The November 27 import matched operator inventories, sampled terrain on a 32 m grid and checked current weather at mapped lower and upper lift stations. Vail uses Vail Mountain SNOTEL and Arapahoe Basin uses Grizzly Peak SNOTEL. [Vail trail map](https://www.vail.com/the-mountain/about-the-mountain/trail-map.aspx) · [Arapahoe Basin trail maps](https://www.arapahoebasin.com/trail-maps/) · [Vail Mountain station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=842) · [Grizzly Peak station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=505)
+
+| November 27 local import and lap audit | Vail | Arapahoe Basin |
+| --- | ---: | ---: |
+| Verified return lap | Earl’s Express Lift → Champagne Glade | Zuma Lift → Cooper |
+| Mapped gaps at unload / return | 17 m / 23 m | 10 m / 13 m |
+| Simulated riders returning via the named trail | 1 solo and 8 of 8 in a group | 1 solo and 8 of 8 in a group |
+| Rated trail lines / lift lines | 323 / 32 | 102 / 9 |
+| Operator trail names matched | 162 of 277 | 98 of 155 |
+| Operator lift names matched | 27 of 34 | 9 of 9 |
+| Atlas, terrain and deferred sector bytes | 452,998 | 125,464 |
+| Sample forecast edition, JSON / Brotli bytes | 26,881 / 4,897 | 38,138 / 7,157 |
+
+Earl’s chair takes 5 minutes at the nominal mapped speed. Zuma uses a published 9-minute ride, consistent with the 4,164 ft lift and 450 ft/min design speed in the resort’s 2025 master plan. Actual rides vary with stops and holds. The separate High Noon test at Arapahoe Basin failed to return riders to Black Mountain Express within 25 simulated minutes. Only Cooper qualified as a featured lap there. [Zuma opening report](https://www.saminfo.com/5088-737-arapaho-basin-unwraps-new-terrain/) · [Resort master plan, Table 1](https://www.fs.usda.gov/media/255839)
+
+An isolated preopening replay saved 48 first-issued trail-hours at Vail and 80 at Arapahoe Basin for November 27. A repeat saved zero duplicate rows. The operator matches measure map coverage. Live availability depends on the timestamp of each operator update, and snow-surface accuracy still needs matched firsthand observations. [Vail operator board](https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx) · [Arapahoe Basin operator board](https://www.arapahoebasin.com/snow-report/)
+
+## Beaver Creek, Copper Mountain and Steamboat
+
+The November 28 import added eleven featured laps. Each lap passed the same simulation check with one rider and with eight riders together. All 99 riders boarded the chair, descended the named run and returned to the same queue. Select a resort under **Colorado**, then open **Trail map → Whole resort** to switch to another featured lap.
+
+| Resort | Featured laps (default first) | Rated trail lines / lift lines | Operator trail names matched | Operator lift names matched |
+| --- | --- | ---: | ---: | ---: |
+| Beaver Creek | Red Buffalo, Journey, Cabin Fever | 246 / 25 | 109 of 167 | 16 of 25 |
+| Copper Mountain | Ptarmigan, Windsong, Revenge, Bariloche | 153 / 23 | 122 of 165 | 21 of 23 |
+| Steamboat | Pony Express Liftline, Spike, Morningside Liftline, Edge of the World | 189 / 24 | 177 of 196 | 19 of 24 |
+
+The atlas includes other mapped lines. At Copper, riders on Union Park and Far East did not return to Rendezvous and Alpine respectively in the lap test, so those descents appear on the map without a featured return lap. The entries above use the November 23 OpenSkiData export, 32 m terrain grids and the operators’ winter inventories. [Beaver Creek trail map](https://www.beavercreek.com/the-mountain/about-the-mountain/trail-map.aspx) · [Copper Mountain trail map](https://www.coppercolorado.com/the-mountain/trail-area-maps/winter-trail-map/) · [Steamboat trail map](https://www.steamboat.com/the-mountain/trail-map)
+
+The atlas, terrain and deferred default-sector files total 325,459 bytes for Beaver Creek, 199,272 for Copper and 249,528 for Steamboat. Each new resort uses the shared snow engine with base and summit forecasts. The November 28 local editions included hourly predictions for 10, 6 and 10 default-sector trails respectively, plus a reading from McCoy Park, Copper Mountain or Dry Lake SNOTEL. At the morning check only Steamboat supplied a current operator status update. The other two displayed unknown availability and linked to the official status page. Firsthand observations are still needed to measure trail-surface accuracy.
+
+## Washington Cascades
+
+Stevens Pass and Crystal Mountain share the **Washington** picker region. Select a resort to open its day plan, then use **Trail map → Whole resort** to ride another area. Each featured lap below returned one solo rider and all eight riders in a group to the starting chair via the named descent.
+
+| Resort | Featured laps (default first) | Rated trail lines / lift lines | Operator trail or park labels matched | Lift labels matched |
+| --- | --- | ---: | ---: | ---: |
+| Stevens Pass | Kehr’s Chair → Showcase, Daisy → Easy Street, Skyline Express → Skyline | 74 / 14 | 39 of 57 | 10 of 10 |
+| Crystal Mountain | Green Valley → Green Valley, Forest Queen Express → Queens, Gold Hills → Gold Hills | 85 / 11 | 54 of 86 | 10 of 11 |
+
+Stevens’ named inventory comes from the front side and Mill Valley panels of the winter map linked by the resort. The published board contained no named status rows at the morning check. Crystal’s inventory comes from its winter operating feed, which supplied timestamped status for part of the resort. Both use the November 23 OpenSkiData geometry and 32 m terrain. [Stevens winter map](https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx) · [Crystal winter map](https://www.crystalmountainresort.com/the-mountain/trail-maps) · [Crystal operating report](https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams)
+
+The three Stevens chairs use mapped ride estimates of 4:54, 4:12 and 5:24. Crystal’s lift inventory lists 2.9 minutes for Green Valley and 4.6 for Forest Queen. Gold Hills has no listed duration. Its nominal 4.3 minutes assumes 86 evenly spaced three-seat chairs at 1,800 passengers per hour and half the circuit uphill. These estimates exclude lift stops and queues. The map shows the source beside the duration. [Crystal lift inventory](https://liftblog.com/crystal-mountain-wa/) · [Operator lift specifications](https://www.crystalmountainresort.com/media/mountain-stats-and-facts)
+
+Stevens’ lower weather point is the Southern Cross base in Mill Valley. This brackets the lower-elevation Stevens Pass station with real lift-served terrain. Crystal uses Morse Lake SNOTEL. The first local editions archived 56 and 72 trail-hours, respectively, before modeled opening on November 28. Trail-surface accuracy still needs firsthand reports. The deployable atlas, terrain and deferred sector assets total 99,530 and 141,292 bytes, respectively. [Stevens Pass station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=791&state=WA) · [Morse Lake station](https://wcc.sc.egov.usda.gov/nwcc/site?sitenum=642&state=WA)
+
+## North American regional expansion
+
+The November 28 local release added 20 Epic and Ikon resorts. In each named lap, a solo rider and a group of eight boarded, unloaded, skied the specified trail and returned to the same chair. Chair travel matched the sourced nominal duration within one second. The two endpoints of each featured descent also met the 50 m horizontal and 20 m vertical station limits.
+
+| Resort | Default lap | Verified laps | Rated trail lines / lift lines | Operator trail or park labels mapped | Operator lift labels mapped |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Afton Alps | 9 · Susie's Meadow | 7 | 56 / 20 | 28 / 34 | 15 / 20 |
+| Alpental | Armstrong Express · Debbie's Gold | 2 | 32 / 6 | 13 / 19 | 4 / 6 |
+| Bear Mountain | Access Xpress · Easy Street | 4 | 26 / 11 | 22 / 28 | 5 / 7 |
+| Big Sky Resort | Powder Seeker 6 · Morningstar | 1 | 433 / 45 | 239 / 318 | 19 / 40 |
+| Blue Mountain | Orchard Express · Southern Cross | 6 | 55 / 13 | 41 / 60 | 11 / 11 |
+| Boyne Mountain | Meadows · The Meadows | 4 | 58 / 10 | 48 / 65 | 10 / 10 |
+| Fernie Alpine Resort | White Pass Quad · Quite Right | 2 | 118 / 10 | 53 / 83 | 6 / 10 |
+| Kicking Horse | Stairway to Heaven · Cloud Nine | 2 | 57 / 5 | 28 / 127 | 4 / 5 |
+| Loon Mountain | Lincoln Express Quad · Cruiser | 2 | 80 / 12 | 64 / 73 | 9 / 13 |
+| Mount Snow | Outpost #10 · Olympic | 3 | 120 / 19 | 82 / 85 | 17 / 17 |
+| Okemo | South Ridge Quad B · Open Slope | 7 | 126 / 21 | 124 / 130 | 18 / 21 |
+| Park City | Eagle Lift · C.B.'s Run | 4 | 361 / 43 | 284 / 349 | 29 / 44 |
+| Snow Summit | Chair 9 · Skyline Creek | 1 | 36 / 15 | 21 / 33 | 9 / 11 |
+| Snowshoe Mountain | Cascade · Cascade | 4 | 61 / 13 | 53 / 63 | 11 / 14 |
+| Stratton | Sunrise Express · Sunriser Supertrail | 3 | 147 / 17 | 101 / 117 | 12 / 14 |
+| Sugarbush Resort | Sunshine Quad · Riemergasse | 2 | 142 / 18 | 128 / 139 | 14 / 16 |
+| Sugarloaf | Double Runner East · Boardwalk | 2 | 136 / 15 | 95 / 176 | 11 / 15 |
+| Sunday River | Little White Cap Quad · Starburst | 5 | 143 / 20 | 115 / 140 | 18 / 19 |
+| The Highlands | Interconnect · Lois Lane | 3 | 47 / 7 | 41 / 55 | 6 / 8 |
+| The Summit at Snoqualmie | Pacific Crest · Big Bill | 8 | 103 / 20 | 44 / 64 | 19 / 19 |
+
+**Forecast coverage.** All 20 use the shared weather and snow engine. At the November 28 check, the local service served nine hourly forecasts at each resort, covering 150 default-sector trails. Park City, Big Sky, The Summit at Snoqualmie and Alpental also supplied station readings. At the 16:35 UTC check, Big Sky and Bear Mountain supplied current operator status. The other 18 showed unverified availability. Skiers can open each operator’s report from the app. The new resorts entered the daily validation job after their November 28 opening cutoff. Trail-surface accuracy requires matched firsthand reports.
+
+**Shared and partial sources.** Summit West, Central and East share a status feed with Alpental. Each destination reads only its mountain areas. At Snowshoe, the main mountain and Silver Creek are both included. Fernie and Kicking Horse publish lift and grooming updates on different clocks. Their winter inventories supplied names, but their April lift timestamps could not establish November openings. Their daytime lift status becomes eligible when the dedicated board is current. [The Summit and Alpental maps](https://www.summitatsnoqualmie.com/trail-maps) · [Snowshoe Mountain report](https://www.snowshoemtn.com/mountain-info/mountain-report) · [Fernie snow report](https://skifernie.com/conditions/snow-report/) · [Kicking Horse snow report](https://kickinghorseresort.com/conditions/snow-report/)
+
+**Local time in the Canadian Rockies.** Fernie and Golden kept UTC−6 when most Mountain Time locations switched back in November 2026. The app applies the local rule even on older phones and Macs, and the importer checks the provider's numerical UTC offset at both elevations. After this correction, each resort archived 40 forecasts for trail-hours still ahead that day. [East Kootenay time decision](https://engage.rdek.bc.ca/timechange) · [Golden council decision](https://www.golden.ca/town-hall/news-notices/council-reconsiders-supports-permanent-mountain-daylight-time-utc-6-golden)
+
+**Storage.** The 20 new map, elevation and lazy-loaded sector assets total 3,306,938 bytes. Both compact source replay packages together occupy 2,483,744 bytes before filesystem overhead. The global map export remains in the existing private archive.
+
+At the end of this batch Stowe, Crested Butte, Tremblant, Wildcat and Nakiska still needed verified starting areas. Inverness at Sugarbush and Golden Eagle Express at Kicking Horse also needed further rider checks. The following batch revisited all seven.
+
+## Connected laps in the Northeast, Rockies and California
+
+The November 28 local expansion brought the directory to 55 playable resorts and 183 forecast-only destinations. Each featured lap has a sourced chair duration and a continuous descent back to that lift. A solo rider and a group of eight crossed three checkpoints inside the trail corridor in order and returned to their chair. Operators can list trails, parks and lifts that have no matching line in the map snapshot. The last two columns show that coverage explicitly.
+
+| Resort | First playable lap | Verified laps | Default trails | Operator trail labels mapped | Operator lift labels mapped |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Aspen Highlands | Cloud Nine · Gunbarrel to Red Onion | 2 | 10 | 49 / 124 | 5 / 5 |
+| Aspen Mountain | Ruthie's · Ruthie's Run to Summer Road | 2 | 10 | 87 / 138 | 6 / 6 |
+| Buttermilk | West Buttermilk Express · Big Face Hollow | 3 | 10 | 35 / 48 | 4 / 5 |
+| Crested Butte | Red Lady Express Lift · Peanut to Lower Twister | 8 | 10 | 81 / 168 | 15 / 15 |
+| Nakiska | Gold Chair · Little Hunter to Amphitheater | 2 | 10 | 49 / 71 | 4 / 4 |
+| Schweitzer | Lakeview Triple · The Face | 3 | 7 | 64 / 115 | 10 / 10 |
+| Snow Valley | Chair 1 · Upper Wine Rock to Thunder Mountain | 6 | 10 | 28 / 32 | 9 / 10 |
+| Snowmass | Coney Express · Coney Glade to Fanny Hill | 6 | 10 | 83 / 130 | 16 / 20 |
+| Stowe | Sensation Quad · Upper Sterling to Lower Sterling | 5 | 10 | 112 / 130 | 11 / 12 |
+| Tremblant | Lowell Thomas Express · Rope Tow to Rigodon | 1 | 10 | 86 / 129 | 10 / 15 |
+| Wildcat | Bobcat Triple · Lower Catapult | 2 | 9 | 41 / 48 | 4 / 5 |
+
+At Snow Valley, for example, Chair 1 returns via Upper Wine Rock, The Chute, Big Bowl, Mambo Alley and Thunder Mountain. The quality overlay follows only the sections ridden. Shared junctions must exist at the same source coordinate before the map is rounded. At either end the trail must meet the surveyed station within 50 m horizontally and 20 m vertically. [Snow Valley winter maps](https://www.bigbearmountainresort.com/mountain-information/trail-maps)
+
+**Operator evidence.** The Aspen Snowmass winter boards publish trail names and nominal lift travel times for each mountain. In the reviewed responses, all four lift boards omitted update times. The app displays unknown availability when the operator supplies no recent timestamp. Snow Valley and Schweitzer share a provider and use their own named resort rows. At Nakiska the operator map identifies Sundance as trail 25 and marks the Bronze area as temporarily closed. The two featured laps start at Gold and Silver. [Aspen Snowmass lift status](https://www.aspensnowmass.com/four-mountains/buttermilk/lift-status) · [Schweitzer’s report](https://www.schweitzer.com/mountain-info/mountain-report) · [Nakiska winter map](https://skinakiska.com/wp-content/uploads/2025/12/NAKISKA-TRAIL-MAP25.pdf)
+
+**Other existing resorts.** Sugarbush now offers the Inverness Quad lap. Kicking Horse offers Golden Eagle Express back via It’s a Ten. Its mapped 7.22 km descent and 10 min 12 s chair ride exceed the standard short-lap replay. The solo rider returned in 43 min 19 s and the group of eight in 49 min 18 s, including the lift. These times are simulation measurements. Both resorts retained their existing starting areas. [Sugarbush mountain report](https://www.sugarbush.com/mountain/conditions) · [Kicking Horse winter report](https://kickinghorseresort.com/conditions/snow-report/)
+
+**Snow observations.** Schweitzer Basin and Butte supply independent station depth and temperature near Schweitzer and Crested Butte. On November 28 Aspen Mountain and Snowmass also supplied current operator base-depth reports, 33 cm and 46 cm respectively. The daily collector excluded zeros at the two closed mountains. Comparing predicted snow surfaces requires local trail reports for the same trail, date and hour. The eleven resorts count toward daily capture coverage from their first eligible issue window.
+
+**Forecast delivery.** At 16:01 Pacific on November 28 the local service returned a fresh edition for all 55 playable resorts and three-day weather for all 183 other destinations. The eleven new resorts supplied nine modeled hours for each of 106 starting-area trails, covering 954 trail-hours. Both the latest URL and the edition-specific URL returned the same forecast at each resort. Schweitzer and Crested Butte supplied station readings. All eleven starting lifts showed unknown operating status at this check. The 16:00 Pacific weather reports arrived after the new resorts’ same-day opening windows. The daily scorecard keeps those missed openings visible.
+
+**Local storage and provider load.** The eleven atlas, elevation and lazy-loaded sector packages add 1,678,791 bytes. The two compact replay packages total 964,678 bytes, including the saved weather. On the first complete refresh the publisher used 23 full-weather HTTP requests for 110 elevation points and ten directory requests for 183 destinations. All returned without HTTP 429. Full-versus-compact replays of all 55 resorts’ archived inputs produced identical hourly predictions. A full operating day’s allowance usage still needs measurement.

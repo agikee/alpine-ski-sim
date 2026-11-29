@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { feedbackMiddleware, receiveReport } from '../server/feedback-api.mjs';
+import { googleReportAuth } from '../server/report-auth.mjs';
+import { betaReportHandler } from '../server/heavenly-beta-http.mjs';
+import { generateKeyPair, SignJWT } from 'jose';
 import { openFeedbackStore } from '../server/feedback-store.mjs';
 import { matchedReports, trainCalibration } from '../server/train-feedback.mjs';
 import { trailAccuracyReport } from '../server/trail-accuracy.mjs';
@@ -38,16 +41,72 @@ it('scores only forecasts issued before their trail-hour and evaluates observed 
   expect(result.unseenResort.model.scored).toBe(2);
 });
 
-it('persists an anonymous report once, accepts a retry, and rejects changed or invalid observations', async () => {
-  const handler = feedbackMiddleware(() => db);
-  const server = createServer((req, res) => handler(req, res, () => res.end()));
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const url = 'http://127.0.0.1:' + server.address().port + '/api/trail-reports';
-  const send = (body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+it('requires a verified Google account and counts retries from that account only once', async () => {
+  const env = { GOOGLE_CLIENT_ID: 'test.apps.googleusercontent.com', GOOGLE_CLIENT_SECRET: 'test-client-secret',
+    ALPINE_SESSION_SECRET: randomUUID(), ALPINE_APP_ORIGIN: 'https://ski.example' };
+  const { publicKey, privateKey } = await generateKeyPair('RS256');
+  const otherKey = (await generateKeyPair('RS256')).privateKey;
+  let expected, claims, signingKey, exchanges = 0;
+  const auth = googleReportAuth({ env, keys: publicKey, request: async (endpoint, options) => {
+    exchanges++;
+    expect(endpoint).toBe('https://oauth2.googleapis.com/token');
+    expect(options.body.get('client_secret')).toBe(env.GOOGLE_CLIENT_SECRET);
+    expect(options.body.get('redirect_uri')).toBe(env.ALPINE_APP_ORIGIN + '/api/auth/google/callback');
+    expect(createHash('sha256').update(options.body.get('code_verifier')).digest('base64url')).toBe(expected.get('code_challenge'));
+    const token = await new SignJWT({ iss: 'https://accounts.google.com', aud: env.GOOGLE_CLIENT_ID,
+      sub: 'rider-1', email: 'rider@example.com', email_verified: true, nonce: expected.get('nonce'),
+      exp: Math.floor(Date.now() / 1000) + 3600, ...claims }).setIssuedAt().setProtectedHeader({ alg: 'RS256' }).sign(signingKey);
+    return Response.json({ id_token: token });
+  } });
+  const handler = feedbackMiddleware(() => db, auth);
+  const server = createServer((req, res) => req.url === '/beta-report'
+    ? betaReportHandler(req, res, auth) : handler(req, res, () => res.end()));
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = 'http://127.0.0.1:' + server.address().port;
+  const url = baseUrl + '/api/trail-reports', authUrl = baseUrl + '/api/report-auth';
+  const visit = (path, cookie = '') => fetch(baseUrl + path, { redirect: 'manual', headers: { Cookie: cookie } });
+  async function login(extra = {}, key = privateKey, badState = false) {
+    claims = extra; signingKey = key;
+    const start = await visit('/api/auth/google/start?query=%3Fresort%3Dikon-bri');
+    expect(start.status).toBe(303);
+    const target = new URL(start.headers.get('location'));
+    expect(target.origin).toBe('https://accounts.google.com');
+    expected = target.searchParams;
+    expect(expected.get('response_type')).toBe('code');
+    const flow = start.headers.getSetCookie()[0];
+    expect(flow).toContain('HttpOnly; SameSite=Lax');
+    const callback = await visit('/api/auth/google/callback?code=demo&state=' +
+      (badState ? 'expired-state' : expected.get('state')), flow.split(';')[0]);
+    const session = callback.headers.getSetCookie().find(v => v.startsWith('__Host-alpine-reporter='));
+    expect(callback.headers.get('location')).toBe(env.ALPINE_APP_ORIGIN + '/?resort=ikon-bri' +
+      (session ? '#trail-report' : '#report-signin-failed'));
+    if (session) expect(session).toContain('; Secure');
+    return session?.split(';')[0] || '';
+  }
+  let valid;
+  const send = (body, cookie = valid, origin = env.ALPINE_APP_ORIGIN) => fetch(url, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: cookie, Origin: origin }, body: JSON.stringify(body) });
   const report = { ...base, id: randomUUID() };
   try {
+    expect((await send(report, '')).status).toBe(401);
+    expect(await (await fetch(authUrl)).json()).toMatchObject({ enabled: true, authenticated: false });
+    expect(await login({}, privateKey, true)).toBe('');
+    expect(exchanges).toBe(0);
+    for (const invalid of [{ aud: 'another-client' }, { iss: 'another-issuer' }, { exp: 0 }, { nonce: 'wrong' }, { email_verified: false }]) {
+      expect(await login(invalid)).toBe('');
+    }
+    expect(await login({}, otherKey)).toBe('');
+    expect((await matchedReports(db)).received).toBe(0);
+    valid = await login();
+    expect(valid).toBeTruthy();
+    expect(await (await visit('/api/report-auth', valid)).json()).toMatchObject({ authenticated: true, expiresAt: expect.any(Number) });
+    expect((await send(report, valid, 'https://elsewhere.example')).status).toBe(403);
+    const inviteRequired = await fetch(baseUrl + '/beta-report', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: valid, Origin: env.ALPINE_APP_ORIGIN }, body: JSON.stringify(report) });
+    expect(inviteRequired.status).toBe(403);
+    expect((await inviteRequired.json()).error).toContain('invite code');
     expect((await send(report)).status).toBe(201);
-    expect(await (await send(report)).json()).toEqual({ received: true });
+    expect((await send({ ...report, id: randomUUID() })).status).toBe(200);
     expect((await send({ ...report, surface: 'firm' })).status).toBe(409);
     for (const extra of [{ resortId: 'bogus' }, { trail: 'bogus' }, { date: '2025-02-30' },
       { date: '2099-01-01' }, { hour: 16 }, { surface: 'simulated' }]) {
@@ -56,7 +115,24 @@ it('persists an anonymous report once, accepts a retry, and rejects changed or i
     expect((await send({ note: 'x'.repeat(4096) })).status).toBe(413);
     expect((await fetch(url)).status).toBe(405);
     expect(await matchedReports(db)).toMatchObject({ received: 1, unmatched: 1, examples: [] });
+    expect((await send(report, await login({ sub: 'rider-2' }))).status).toBe(201);
+    const logout = await fetch(authUrl, { method: 'POST', headers: { Cookie: valid, Origin: env.ALPINE_APP_ORIGIN } });
+    expect(logout.status).toBe(200);
+    expect(logout.headers.getSetCookie()[0]).toContain('Max-Age=0');
   } finally { await new Promise((resolve) => server.close(resolve)); }
+});
+
+it('requires Google sign-in on the Heavenly beta even when an invitation is supplied', async () => {
+  const server = createServer(betaReportHandler);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/api/trail-reports', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Heavenly-Invite': 'test-invite-code' },
+      body: JSON.stringify(base),
+    });
+    expect(response.status).toBe(401);
+    expect((await response.json()).code).toBe('sign_in_required');
+  } finally { await new Promise(resolve => server.close(resolve)); }
 });
 
 it('joins real local trail-hours to earlier immutable forecast inputs, skips missing pairs and splits conflicting votes', async () => {

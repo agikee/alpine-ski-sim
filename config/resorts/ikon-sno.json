@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "id": "ikon-sno",
+  "name": "Snowshoe Mountain",
+  "shortName": "SNOWSHOE MOUNTAIN",
+  "location": "West Virginia, United States",
+  "region": {
+    "id": "west_virginia",
+    "name": "West Virginia",
+    "subLabel": "Allegheny Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Snowshoe, WV",
+    "country": "United States",
+    "subdivision": "West Virginia",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 38.410135,
+      "lon": -79.991233
+    },
+    "region": "west_virginia"
+  },
+  "officialTrailMapUrl": "https://www.snowshoemtn.com/discover-snowshoe/getting-here/maps-and-directions",
+  "base": {
+    "lat": 38.4234732,
+    "lon": -80.0159753,
+    "elevationM": 994
+  },
+  "summit": {
+    "lat": 38.4409029,
+    "lon": -79.9989371,
+    "elevationM": 1470
+  },
+  "map": {
+    "areaIds": [
+      "relation/5883752"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Cascade · Cascade"
+  },
+  "pickerOrder": 36,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=2",
+    "statusPageUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
+    "trailAliases": {
+      "Ballhooter": [
+        "Lower Ballhooter",
+        "Upper Ballhooter"
+      ],
+      "Cupp Run": [
+        "Lower Cupp Run",
+        "Upper Cupp Run"
+      ]
+    },
+    "liftAliases": {
+      "Ballhooter High Speed Quad": "Ballhooter"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Cascade · Cascade"
+  }
+}

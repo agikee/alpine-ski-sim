@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "ikon-asn-hil",
+  "name": "Aspen Highlands",
+  "shortName": "ASPEN HIGHLANDS",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Snowmass Village, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "Aspen Snowmass",
+    "point": {
+      "lat": 39.179087,
+      "lon": -106.856506
+    },
+    "region": "colorado"
+  },
+  "base": {
+    "lat": 39.1877069,
+    "lon": -106.8475023,
+    "elevationM": 2460
+  },
+  "summit": {
+    "lat": 39.1427038,
+    "lon": -106.8727775,
+    "elevationM": 3527
+  },
+  "map": {
+    "areaIds": [
+      "way/530531926"
+    ],
+    "coverageFile": "scripts/aspen-network-coverage.json",
+    "defaultArea": "Cloud Nine · Gunbarrel to Red Onion"
+  },
+  "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/trail-maps",
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenHighlands",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/snow-and-grooming-report",
+    "trailAliases": {
+      "Gunbarrel to Red Onion": [
+        "Gunbarrel",
+        "Alps",
+        "Kandahar",
+        "Meadows",
+        "Red Onion"
+      ],
+      "Thunder Bowl": [
+        "Thunderbowl"
+      ],
+      "Golden Horn to Smuggler": [
+        "Golden Horn",
+        "Thunderbowl",
+        "Smuggler"
+      ]
+    }
+  },
+  "pickerOrder": 52,
+  "simulation": {
+    "modeledPodLabel": "Cloud Nine · Gunbarrel to Red Onion"
+  }
+}

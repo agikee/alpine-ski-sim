@@ -9,14 +9,26 @@ interface ImportedResort {
   capability: 'playable' | 'weather-only' | 'unavailable';
   region?: RegionSpec & { timeZone: string };
   pickerOrder?: number;
+  operations?: { provider: 'vail' | 'alterra' | 'reportpal' | 'copper' | 'rcr' | 'aspen'; url: string; resortName?: string; inventoryUrl?: string; statusPageUrl?: string };
   profile?: ImportedProfile;
 }
 
 // The importer validates enum values before generating the JSON.
 export const importedResorts = records as Readonly<Record<string, ImportedResort>>;
 
-export function importedProfile(id: string, defaults: Record<ScenarioId, ScenarioSpec>): ResortProfile {
-  const { scenarios: overrides, ...profile } = importedResorts[id].profile!;
+// Vail publishes its feed on the skier-facing report page. The other configured URLs serve raw JSON.
+export function vailStatusPage(resortId: string): string | undefined {
+  const operations = importedResorts[resortId]?.operations;
+  return operations?.provider === 'vail' ? operations.url : undefined;
+}
+
+export function resortStatusPage(resortId: string): string | undefined {
+  return importedResorts[resortId]?.operations?.statusPageUrl ?? vailStatusPage(resortId);
+}
+
+export function importedProfile(id: string, defaults: Record<ScenarioId, ScenarioSpec>,
+  records: Readonly<Record<string, ImportedResort>> = importedResorts): ResortProfile {
+  const { scenarios: overrides, ...profile } = records[id].profile!;
   const scenarios = { ...defaults };
   for (const key of Object.keys(overrides ?? {}) as ScenarioId[]) {
     const override = overrides![key]!;

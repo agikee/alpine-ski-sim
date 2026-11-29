@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "ikon-blm",
+  "name": "Blue Mountain",
+  "shortName": "BLUE MOUNTAIN",
+  "location": "Ontario, Canada",
+  "region": {
+    "id": "ontario",
+    "name": "Ontario",
+    "subLabel": "Niagara Escarpment",
+    "timeZone": "America/Toronto"
+  },
+  "catalog": {
+    "place": "Blue Mountains, ON",
+    "country": "Canada",
+    "subdivision": "Ontario",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 44.505843,
+      "lon": -80.317558
+    },
+    "region": "ontario"
+  },
+  "officialTrailMapUrl": "https://www.bluemountain.ca/-/media/blue-mountain/mountain-report/maps/fy26/winter/maps/BMR-Winter-26-Mountain-WEB.pdf#view=FitH&navpanes=0&scrollbar=0",
+  "base": {
+    "lat": 44.5021854,
+    "lon": -80.3131897,
+    "elevationM": 230
+  },
+  "summit": {
+    "lat": 44.4920655,
+    "lon": -80.3172696,
+    "elevationM": 451
+  },
+  "map": {
+    "areaIds": [
+      "way/1040649718"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Orchard Express · Southern Cross"
+  },
+  "pickerOrder": 32,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=3",
+    "liftAliases": {
+      "Graduate Triple": "Graduate",
+      "Voyageur Quad": "Voyageur",
+      "Silver Bullet Express": "Silver Bullet",
+      "Southern Comfort Express": "Southern Comfort"
+    },
+    "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Orchard Express · Southern Cross"
+  }
+}

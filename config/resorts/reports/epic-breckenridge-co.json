@@ -1,0 +1,919 @@
+{
+  "id": "epic-breckenridge-co",
+  "asOf": "2026-11-26T03:06:42.018Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "untested",
+    "areas": [
+      {
+        "name": "Peak 8 · Park Lane",
+        "liftId": "1d0a84e615a859d1d60652368fe39b03f6717311",
+        "runId": "495a2948d60d7c23b080a3aa70fece4d0ce565a8",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 19.235384061671343,
+            "vertical": 2.96875
+          },
+          {
+            "horizontal": 26.627053911388693,
+            "vertical": 1.30859375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-26T03:06:40Z",
+    "areaIds": [
+      "skimap/510"
+    ],
+    "sha256": {
+      "areas": "c62255a9fd65adb0177eb4ce11c634c5765f454d3700b2dccd9407e849a409fc",
+      "runs": "1cb1226e7f1bf31be4711c27d8640e6bd58831f0e13ca4b15a98484028ec719e",
+      "lifts": "0e88b297ea5d508f1be33dfcd4cb47a43e85e10e26d7af4df32995d5ff867bcc"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 202,
+    "ratedRunLines": 158,
+    "liftLines": 35
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-26T03:06:41.625Z",
+    "stepM": 32,
+    "sha256": "1590ab21f059692cbe84620fda995804d71f4298c25fc5c25ad9dd9c2a627e6f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-breckenridge-co-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T03:06:40.967Z",
+      "sourceTime": "2026-11-26T03:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T03:06:40.963Z",
+      "sourceTime": "2026-11-26T03:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-26T03:06:40Z",
+    "listings": 261,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "6-Chair",
+        "zones": [
+          "Back Bowls"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "C-Chair",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Camelback Carpet",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "E-Chair",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Peak 8 SuperConnect",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "9 Lives",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "American Park",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Art's Bowl",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Behold",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beyond Bowl",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beyond Bowl Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blackhawk",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boundary Chutes",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boundary Chutes Gate",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Breathless",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brill's Thrill",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "C.J.'s",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chi",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Contact",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Contest Bowl",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cucumber Bowl",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dark Rider",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Deb's/Vert Gate",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Debbie's Alley",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Deja Vu",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Delirium Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Devil's Crotch",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dunes Gate",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "E-Lift Line",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "E.S.P",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eagle's Nest",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Street",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Echo",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elan",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Epiphany",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Euphoria Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Felicity",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Freeway",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Freeway Terrain Park",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "George's Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "George's Thumb",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gold King",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Goodbye Girl",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hades",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hike to",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horseshoe Bowl",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Humbug",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Inferno",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Intuition Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Irie",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Joker",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "King",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lake Chutes",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lake Chutes Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lazy Seven",
+        "zones": [
+          "Peak 7"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Serenity Bowl Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lulu",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mach 1",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magic Carpet",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle 4 O'Clock",
+        "zones": [
+          "Back Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mine Shaft",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mule",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mustang",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Bowl Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ore Bucket",
+        "zones": [
+          "Peak 7"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ore Bucket Gate 1",
+        "zones": [
+          "Peak 7"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ore Bucket Gate 2",
+        "zones": [
+          "Peak 7"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Outlaw",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peak 7 Bowl",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Purgatory",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Queen",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Quiver",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rapture",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Respite",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rustler",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sanctuary",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Savor",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Serenity Bowl",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Six Senses",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Six Senses Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snow White",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snow White Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snowbirds",
+        "zones": [
+          "Back Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Col",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Col Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Side Gate 1",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Side Gate 2",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Southern Cross",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stampede",
+        "zones": [
+          "T-Bar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sublime",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Summit Hike Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Back 9",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Back 9 Gate",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Dunes",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tiger",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tom's Baby",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tom's Mom",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Toyota Banked Slalom",
+        "zones": [
+          "Peak 8"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trinity",
+        "zones": [
+          "Peak 10"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Twin Chutes",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Psychopath",
+        "zones": [
+          "Back Bowls"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Serenity Bowl Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vertigo",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wanderlust Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wayout Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whale's Tail",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whale's Tail Gate",
+        "zones": [
+          "Peak 8 Imperial"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiff",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiskey River",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whiskey River Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Windows",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Windows Gate",
+        "zones": [
+          "Peak 9"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wonderland",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wonderland Gate",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Xanadu",
+        "zones": [
+          "Peak 6"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Y-Chute",
+        "zones": [
+          "Peak 7 Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Yugen",
+        "zones": [
+          "Peak 6"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "415:CO:SNTL",
+    "name": "Copper Mountain SNOTEL",
+    "elevationM": 3200,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "issues": []
+}

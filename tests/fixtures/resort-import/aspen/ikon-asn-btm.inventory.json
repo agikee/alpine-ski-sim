@@ -1,0 +1,274 @@
+{
+  "sources": [
+    "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",
+    "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Buttermilk"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Magic Carpet",
+      "Main"
+    ],
+    [
+      "lift",
+      "Panda Peak",
+      "Main"
+    ],
+    [
+      "lift",
+      "Summit Express",
+      "Main"
+    ],
+    [
+      "lift",
+      "Tiehack Express",
+      "Tiehack"
+    ],
+    [
+      "lift",
+      "West Buttermilk Express",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Alex's Alley (formerly Jacob's ladder)",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Baby Doe",
+      "Main"
+    ],
+    [
+      "run",
+      "Bear",
+      "Main"
+    ],
+    [
+      "run",
+      "Big Face Hollow",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Blue Grouse",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Buckskin",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Camp Bird",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Columbine",
+      "Main"
+    ],
+    [
+      "run",
+      "Eagle Hill",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Family Cross",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Friedl's",
+      "Main"
+    ],
+    [
+      "run",
+      "Government",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Homestead Road",
+      "Main"
+    ],
+    [
+      "run",
+      "Javelin",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Klaus' Way",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Larkspur",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Little Teaser",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Lover's Lane",
+      "Main"
+    ],
+    [
+      "run",
+      "Lower Larkspur",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Lower Savio",
+      "Main"
+    ],
+    [
+      "run",
+      "Magic Carpet",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Midway Avenue",
+      "Main"
+    ],
+    [
+      "run",
+      "Mini Pipe",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "No Problem",
+      "Main"
+    ],
+    [
+      "run",
+      "Northeast Passage",
+      "Main"
+    ],
+    [
+      "run",
+      "Oregon Trail",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Panda Hill",
+      "Main"
+    ],
+    [
+      "run",
+      "Panda Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Rabbit Run",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Racer's Edge",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Red's Rover",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Ridge Trail",
+      "Main"
+    ],
+    [
+      "run",
+      "Savio (Upper)",
+      "Main"
+    ],
+    [
+      "run",
+      "Spruce (Upper)",
+      "Main"
+    ],
+    [
+      "run",
+      "Spruce Face",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Sterner",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Sterner Catwalk",
+      "Main"
+    ],
+    [
+      "run",
+      "Sterner Gulch",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Super Pipe",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Teaser",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Teaser Park",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Tiehack Snow Cross",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Tiehack Trail",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Timberdoodle Glad",
+      "Tiehack"
+    ],
+    [
+      "run",
+      "Tom's Thumb",
+      "West Buttermilk"
+    ],
+    [
+      "run",
+      "Uncle Chucks Glades",
+      "Pipes/Parks"
+    ],
+    [
+      "run",
+      "Westward Ho",
+      "West Buttermilk"
+    ]
+  ],
+  "capturedAt": "2026-11-28T23:04:23Z"
+}

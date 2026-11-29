@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "epic-crested-butte-co",
+  "name": "Crested Butte",
+  "shortName": "CRESTED BUTTE",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Mount Crested Butte, Colorado, United States",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "c7ba44969ddc615ea94968125fc96d9b584c388f",
+    "point": {
+      "lat": 38.8986,
+      "lon": -106.94652
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.skicb.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 38.9059264,
+    "lon": -106.9266608,
+    "elevationM": 2782
+  },
+  "summit": {
+    "lat": 38.8873826,
+    "lon": -106.9437951,
+    "elevationM": 3488
+  },
+  "map": {
+    "areaIds": [
+      "way/530521512"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Red Lady Express Lift · Peanut to Lower Twister"
+  },
+  "pickerOrder": 48,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Red Lady Express Lift": "Red Lady Express",
+      "Gold Link LIft": "Gold Link Lift",
+      "East River Express Lift": "East River Express",
+      "Paradise Express Lift": "Paradise Express",
+      "The High Lift": "High Lift T-Bar",
+      "North Face Lift": "North Face Lift T-Bar",
+      "Silver Queen Express Lift": "Silver Queen Express",
+      "Spruce Conveyor": "Spruce Carpet"
+    },
+    "trailAliases": {
+      "Peanut to Lower Twister": [
+        "Peanut",
+        "Lower Twister"
+      ],
+      "Splains Gulch": [
+        "Splain's Gulch"
+      ],
+      "Resurrection to Lower Treasury": [
+        "Resurrection",
+        "Black Eagle",
+        "Lower Treasury"
+      ],
+      "Bubba's Shortcut to Upper Conundrum": [
+        "Bubba's Shortcut",
+        "Ruby Access",
+        "Lower Ruby Chief",
+        "Daisy",
+        "Upper Conundrum"
+      ],
+      "Upper Ruby Chief to Lower Ruby Chief": [
+        "Upper Ruby Chief",
+        "Ruby Steep",
+        "Lower Ruby Chief"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Red Lady Express Lift · Peanut to Lower Twister"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "380:CO:SNTL",
+    "name": "Butte SNOTEL",
+    "elevationM": 3106,
+    "depth": true,
+    "temperature": true
+  }
+}

@@ -15,23 +15,33 @@ export function scoringStation(resort) {
 // Called inside the same transaction as trail forecasts. Store the first eligible
 // forecast before each hour; later weather updates cannot rewrite the comparison.
 export function stationForecastRows(resort, engine, feed, local, issuedAt, version) {
-  const station = scoringStation(resort);
+  return stationForecastSamples(resort, engine, feed, local).map(({ station, hour, metric, value, weatherValue }) =>
+    [resort.id, station.id, local.date, hour, metric, issuedAt, version, feed.publication?.revision ?? null,
+      station.elevationM, value, weatherValue]);
+}
+
+export function stationForecastSamples(resort, engine, feed, local, station = scoringStation(resort)) {
   if (!station) return [];
   const { elevationFraction } = station;
   const rows = [];
   for (const slot of feed.hourlySlots) {
     if (slot.hour <= local.hour || slot.hour < 8 || slot.hour > 16) continue;
-    const snap = engine.solveAtHour(slot.hour);
+    const point = engine.snapshot.hourly.find(p => p.hour === slot.hour);
+    // Older editions lack the two depth summaries. Reconstruct those hours with the original solver.
+    const needsDepth = station.depth && feed.depthTrendAvailable;
+    const snap = !point || (needsDepth && ![point.baseDepthCm, point.summitDepthCm].every(Number.isFinite))
+      ? engine.solveAtHour(slot.hour) : undefined;
+    const depth = snap ?? point;
+    const weather = snap?.currentPoint ?? point;
     function record(metric, value, weatherValue) {
-      if (Number.isFinite(value) && Number.isFinite(weatherValue)) rows.push([resort.id, station.id, local.date,
-        slot.hour, metric, issuedAt, version, feed.publication?.revision ?? null, station.elevationM, value, weatherValue]);
+      if (Number.isFinite(value) && Number.isFinite(weatherValue)) rows.push({ station, hour: slot.hour, metric, value, weatherValue });
     }
-    if (station.depth && feed.depthTrendAvailable) {
-      record('depthCm', snap.baseDepthCm + elevationFraction * (snap.summitDepthCm - snap.baseDepthCm),
+    if (needsDepth) {
+      record('depthCm', depth.baseDepthCm + elevationFraction * (depth.summitDepthCm - depth.baseDepthCm),
         slot.baseSnowDepthCm + elevationFraction * (slot.summitSnowDepthCm - slot.baseSnowDepthCm));
     }
     if (station.temperature) {
-      record('tempC', engine.getTempAtElevation(snap.currentPoint.baseTempC, station.elevationM, snap.currentPoint.summitTempC),
+      record('tempC', engine.getTempAtElevation(weather.baseTempC, station.elevationM, weather.summitTempC),
         slot.baseTempC + elevationFraction * (slot.summitTempC - slot.baseTempC));
     }
   }

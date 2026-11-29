@@ -92,7 +92,13 @@
     }
   },
   "epic-afton-alps-mn": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "minnesota",
+      "name": "Minnesota",
+      "subLabel": "St. Croix River Valley",
+      "timeZone": "America/Chicago"
+    },
     "catalog": {
       "place": "Minnesota, United States",
       "country": "United States",
@@ -104,7 +110,61 @@
       "id": "epic-afton-alps-mn",
       "name": "Afton Alps",
       "lat": 44.85335,
-      "lon": -92.78565
+      "lon": -92.78565,
+      "region": "minnesota"
+    },
+    "profile": {
+      "id": "epic-afton-alps-mn",
+      "name": "Afton Alps",
+      "shortName": "AFTON ALPS",
+      "region": "Minnesota, United States",
+      "regionId": "minnesota",
+      "latitudeDeg": 44.8551083,
+      "longitudeDeg": -92.7795063,
+      "utcOffsetHours": -6,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.8551083,
+          "lon": -92.7795063
+        },
+        "summit": {
+          "lat": 44.8521488,
+          "lon": -92.7890116
+        }
+      },
+      "baseElevationM": 213,
+      "midElevationM": 262,
+      "summitElevationM": 310,
+      "officialTrailMapUrl": "https://www.aftonalps.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 19.393339011690898,
+      "westTrailName": "Susie's Meadow",
+      "eastTrailName": "Carol's Crib",
+      "steepPitchName": "Susie's Meadow",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "9 · Susie's Meadow"
+    },
+    "pickerOrder": 24,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.aftonalps.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "liftAliases": {
+        "1": "Chair 1",
+        "2": "Chair 2",
+        "3": "Chair 3",
+        "4": "Chair 4",
+        "5": "Chair 5",
+        "6": "Chair 6",
+        "7": "Chair 7",
+        "9": "Chair 9",
+        "10": "Chair 10",
+        "11": "Chair 11",
+        "12": "Chair 12",
+        "13": "Chair 13",
+        "15": "Chair 15",
+        "16": "Chair 16",
+        "17": "Chair 17"
+      }
     }
   },
   "epic-alpe-cimbra-it": {
@@ -137,6 +197,20 @@
       "name": "Alpine Valley",
       "lat": 41.5289,
       "lon": -81.26267
+    }
+  },
+  "epic-andermatt-sedrun-disentis": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Forecast at Andermatt-Sedrun",
+      "passes": [
+        "Epic"
+      ],
+      "id": "epic-andermatt-sedrun-disentis",
+      "name": "Andermatt-Sedrun-Disentis",
+      "lat": 46.65427,
+      "lon": 8.64945
     }
   },
   "epic-andermatt-sedrun-ur": {
@@ -172,7 +246,13 @@
     }
   },
   "epic-beaver-creek-co": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Avon, Colorado, United States",
       "country": "United States",
@@ -184,7 +264,67 @@
       "id": "epic-beaver-creek-co",
       "name": "Beaver Creek",
       "lat": 39.59953,
-      "lon": -106.52957
+      "lon": -106.52957,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "epic-beaver-creek-co",
+      "name": "Beaver Creek",
+      "shortName": "BEAVER CREEK",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.6027276,
+      "longitudeDeg": -106.5169674,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.6027276,
+          "lon": -106.5169674
+        },
+        "summit": {
+          "lat": 39.5662675,
+          "lon": -106.5084681
+        }
+      },
+      "baseElevationM": 2469,
+      "midElevationM": 2979,
+      "summitElevationM": 3488,
+      "officialTrailMapUrl": "https://www.beavercreek.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 21.226684600854185,
+      "westTrailName": "Red Buffalo",
+      "eastTrailName": "Jack Rabbit Alley",
+      "steepPitchName": "Red Buffalo",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Red Buffalo Express · Red Buffalo",
+      "snotelTriplet": "1040:CO:SNTL",
+      "snotelName": "Mccoy Park SNOTEL",
+      "snotelElevationM": 2896
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "1040:CO:SNTL",
+      "name": "Mccoy Park SNOTEL",
+      "elevationM": 2896,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 19,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "liftAliases": {
+        "Centennial Express Lift": "Centennial Express: Chair 6",
+        "Red Buffalo Express Lift": "Red Buffalo Express",
+        "Mccoy Park Express Lift": "McCoy Park Express",
+        "Bachelor Gulch Express Lift": "Bachelor Gulch Express"
+      },
+      "trailAliases": {
+        "Cabin Fever": [
+          "Cabin Fever Upper",
+          "Cabin Fever Lower"
+        ]
+      }
     }
   },
   "epic-big-boulder-pa": {
@@ -236,7 +376,13 @@
     }
   },
   "epic-breckenridge-co": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Breckenridge, Colorado, United States",
       "country": "United States",
@@ -248,7 +394,55 @@
       "id": "epic-breckenridge-co",
       "name": "Breckenridge",
       "lat": 39.47254,
-      "lon": -106.07595
+      "lon": -106.07595,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "epic-breckenridge-co",
+      "name": "Breckenridge",
+      "shortName": "BRECK",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.4754299,
+      "longitudeDeg": -106.047949,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.4754299,
+          "lon": -106.047949
+        },
+        "summit": {
+          "lat": 39.4727295,
+          "lon": -106.1013336
+        }
+      },
+      "baseElevationM": 2936,
+      "midElevationM": 3425,
+      "summitElevationM": 3914,
+      "officialTrailMapUrl": "https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 41.3442909086138,
+      "westTrailName": "Park Lane",
+      "eastTrailName": "Freeway Terrain Park & Pipe",
+      "steepPitchName": "Park Lane",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Peak 8 · Park Lane",
+      "snotelTriplet": "415:CO:SNTL",
+      "snotelName": "Copper Mountain SNOTEL",
+      "snotelElevationM": 3200
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "415:CO:SNTL",
+      "name": "Copper Mountain SNOTEL",
+      "elevationM": 3200,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 12,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
     }
   },
   "epic-brides-les-bains-fr": {
@@ -315,7 +509,13 @@
     }
   },
   "epic-crested-butte-co": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Mount Crested Butte, Colorado, United States",
       "country": "United States",
@@ -327,7 +527,91 @@
       "id": "epic-crested-butte-co",
       "name": "Crested Butte",
       "lat": 38.8986,
-      "lon": -106.94652
+      "lon": -106.94652,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "epic-crested-butte-co",
+      "name": "Crested Butte",
+      "shortName": "CRESTED BUTTE",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 38.9059264,
+      "longitudeDeg": -106.9266608,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 38.9059264,
+          "lon": -106.9266608
+        },
+        "summit": {
+          "lat": 38.8873826,
+          "lon": -106.9437951
+        }
+      },
+      "baseElevationM": 2782,
+      "midElevationM": 3135,
+      "summitElevationM": 3488,
+      "officialTrailMapUrl": "https://www.skicb.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 276.8968821693408,
+      "westTrailName": "Peanut to Lower Twister",
+      "eastTrailName": "Lower Keystone",
+      "steepPitchName": "Peanut to Lower Twister",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Red Lady Express Lift · Peanut to Lower Twister",
+      "snotelTriplet": "380:CO:SNTL",
+      "snotelName": "Butte SNOTEL",
+      "snotelElevationM": 3106
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "380:CO:SNTL",
+      "name": "Butte SNOTEL",
+      "elevationM": 3106,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 48,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "liftAliases": {
+        "Red Lady Express Lift": "Red Lady Express",
+        "Gold Link LIft": "Gold Link Lift",
+        "East River Express Lift": "East River Express",
+        "Paradise Express Lift": "Paradise Express",
+        "The High Lift": "High Lift T-Bar",
+        "North Face Lift": "North Face Lift T-Bar",
+        "Silver Queen Express Lift": "Silver Queen Express",
+        "Spruce Conveyor": "Spruce Carpet"
+      },
+      "trailAliases": {
+        "Peanut to Lower Twister": [
+          "Peanut",
+          "Lower Twister"
+        ],
+        "Splains Gulch": [
+          "Splain's Gulch"
+        ],
+        "Resurrection to Lower Treasury": [
+          "Resurrection",
+          "Black Eagle",
+          "Lower Treasury"
+        ],
+        "Bubba's Shortcut to Upper Conundrum": [
+          "Bubba's Shortcut",
+          "Ruby Access",
+          "Lower Ruby Chief",
+          "Daisy",
+          "Upper Conundrum"
+        ],
+        "Upper Ruby Chief to Lower Ruby Chief": [
+          "Upper Ruby Chief",
+          "Ruby Steep",
+          "Lower Ruby Chief"
+        ]
+      }
     }
   },
   "epic-crotched-nh": {
@@ -378,7 +662,13 @@
     }
   },
   "epic-fernie-alpine-resort-bc": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "bc_rockies",
+      "name": "BC Rockies",
+      "subLabel": "Eastern British Columbia",
+      "timeZone": "America/Edmonton"
+    },
     "catalog": {
       "place": "British Columbia, Canada",
       "country": "Canada",
@@ -390,7 +680,48 @@
       "id": "epic-fernie-alpine-resort-bc",
       "name": "Fernie Alpine Resort",
       "lat": 49.45816,
-      "lon": -115.10623
+      "lon": -115.10623,
+      "region": "bc_rockies"
+    },
+    "profile": {
+      "id": "epic-fernie-alpine-resort-bc",
+      "name": "Fernie Alpine Resort",
+      "shortName": "FERNIE ALPINE RESORT",
+      "region": "British Columbia, Canada",
+      "regionId": "bc_rockies",
+      "latitudeDeg": 49.4651559,
+      "longitudeDeg": -115.0870313,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 49.4651559,
+          "lon": -115.0870313
+        },
+        "summit": {
+          "lat": 49.451177,
+          "lon": -115.1190797
+        }
+      },
+      "baseElevationM": 1059,
+      "midElevationM": 1579,
+      "summitElevationM": 2098,
+      "officialTrailMapUrl": "https://skifernie.com/mountain-info/trail-map/",
+      "downhillCompassBearingDeg": 94.99063380346229,
+      "westTrailName": "Quite Right",
+      "eastTrailName": "Highline",
+      "steepPitchName": "Quite Right",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "White Pass Quad · Quite Right"
+    },
+    "pickerOrder": 42,
+    "operations": {
+      "provider": "rcr",
+      "url": "https://skifernie.com/refresh/refresh.php",
+      "statusPageUrl": "https://skifernie.com/conditions/snow-report/",
+      "liftAliases": {
+        "Deer Chair": "Deer Triple Chair"
+      }
     }
   },
   "epic-folgarida-marilleva-it": {
@@ -519,6 +850,20 @@
       "name": "Hakuba Sanosaka",
       "lat": 36.62187,
       "lon": 137.83598
+    }
+  },
+  "epic-hakuba-valley": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Japan",
+      "place": "Forecast at Hakuba 47",
+      "passes": [
+        "Epic"
+      ],
+      "id": "epic-hakuba-valley",
+      "name": "Hakuba Valley",
+      "lat": 36.67632,
+      "lon": 137.82255
     }
   },
   "epic-hidden-valley-mo": {
@@ -650,7 +995,13 @@
     }
   },
   "epic-keystone-co": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Keystone, Colorado, United States",
       "country": "United States",
@@ -662,11 +1013,65 @@
       "id": "epic-keystone-co",
       "name": "Keystone",
       "lat": 39.5752,
-      "lon": -105.9392
+      "lon": -105.9392,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "epic-keystone-co",
+      "name": "Keystone",
+      "shortName": "KEYSTONE",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.6045256,
+      "longitudeDeg": -105.9565314,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.6045256,
+          "lon": -105.9565314
+        },
+        "summit": {
+          "lat": 39.5633694,
+          "lon": -105.9146555
+        }
+      },
+      "baseElevationM": 2829,
+      "midElevationM": 3286,
+      "summitElevationM": 3742,
+      "officialTrailMapUrl": "https://www.keystoneresort.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 215.15627660930565,
+      "westTrailName": "Scout",
+      "eastTrailName": "Endeavor",
+      "steepPitchName": "Scout",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Dercum Mountain · Scout",
+      "snotelTriplet": "505:CO:SNTL",
+      "snotelName": "Grizzly Peak SNOTEL",
+      "snotelElevationM": 3386
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "505:CO:SNTL",
+      "name": "Grizzly Peak SNOTEL",
+      "elevationM": 3386,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 14,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
     }
   },
   "epic-kicking-horse-bc": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "bc_rockies",
+      "name": "BC Rockies",
+      "subLabel": "Eastern British Columbia",
+      "timeZone": "America/Edmonton"
+    },
     "catalog": {
       "place": "British Columbia, Canada",
       "country": "Canada",
@@ -678,7 +1083,45 @@
       "id": "epic-kicking-horse-bc",
       "name": "Kicking Horse",
       "lat": 51.2861,
-      "lon": -117.06593
+      "lon": -117.06593,
+      "region": "bc_rockies"
+    },
+    "profile": {
+      "id": "epic-kicking-horse-bc",
+      "name": "Kicking Horse",
+      "shortName": "KICKING HORSE",
+      "region": "British Columbia, Canada",
+      "regionId": "bc_rockies",
+      "latitudeDeg": 51.2975364,
+      "longitudeDeg": -117.0486709,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 51.2975364,
+          "lon": -117.0486709
+        },
+        "summit": {
+          "lat": 51.2769637,
+          "lon": -117.0912127
+        }
+      },
+      "baseElevationM": 1262,
+      "midElevationM": 1843,
+      "summitElevationM": 2424,
+      "officialTrailMapUrl": "https://kickinghorseresort.com/wp-content/uploads/2025/12/KHmap25-MAP-web.pdf",
+      "downhillCompassBearingDeg": 59.254650718226685,
+      "westTrailName": "Cloud Nine",
+      "eastTrailName": "Northern Lights",
+      "steepPitchName": "Cloud Nine",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Stairway to Heaven · Cloud Nine"
+    },
+    "pickerOrder": 43,
+    "operations": {
+      "provider": "rcr",
+      "url": "https://kickinghorseresort.com/refresh/refresh.php",
+      "statusPageUrl": "https://kickinghorseresort.com/conditions/snow-report/"
     }
   },
   "epic-kimberley-alpine-resort-bc": {
@@ -920,7 +1363,13 @@
     }
   },
   "epic-mount-snow-vt": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "vermont",
+      "name": "Vermont",
+      "subLabel": "Green Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Vermont, United States",
       "country": "United States",
@@ -932,7 +1381,68 @@
       "id": "epic-mount-snow-vt",
       "name": "Mount Snow",
       "lat": 42.96121,
-      "lon": -72.90905
+      "lon": -72.90905,
+      "region": "vermont"
+    },
+    "profile": {
+      "id": "epic-mount-snow-vt",
+      "name": "Mount Snow",
+      "shortName": "MOUNT SNOW",
+      "region": "Vermont, United States",
+      "regionId": "vermont",
+      "latitudeDeg": 42.9646736,
+      "longitudeDeg": -72.8921811,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 42.9646736,
+          "lon": -72.8921811
+        },
+        "summit": {
+          "lat": 42.9592496,
+          "lon": -72.9227614
+        }
+      },
+      "baseElevationM": 590,
+      "midElevationM": 842,
+      "summitElevationM": 1093,
+      "officialTrailMapUrl": "https://www.mountsnow.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 3.604420539175692,
+      "westTrailName": "Olympic",
+      "eastTrailName": "Chute",
+      "steepPitchName": "Olympic",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Outpost #10 · Olympic"
+    },
+    "pickerOrder": 25,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.mountsnow.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "liftAliases": {
+        "Outpost #10": "Outpost",
+        "Beartrap #14": "Bear Trap",
+        "Canyon Express #9": "Canyon Express",
+        "Challenger #18": "Challenger",
+        "Voyager #24": "Voyager",
+        "Gemini #25": "Gemini",
+        "Discovery Shuttle #28": "Discovery Shuttle",
+        "Sunbrook Express #19": "Sunbrook Express",
+        "Sundance Express #7": "Sundance Express",
+        "Grommet #1": "Grommet",
+        "Heavy Metal #3": "Heavy Metal",
+        "Covered Bridge #4": "Covered Bridge",
+        "Mercury #5": "Mercury",
+        "Nitro Express #2": "Nitro Express",
+        "Seasons #16": "Seasons",
+        "Grand Summit Express #11": "Grand Summit Express",
+        "Apollo #27": "Apollo"
+      },
+      "trailAliases": {
+        "Beartrap": [
+          "Bear Trap"
+        ]
+      }
     }
   },
   "epic-mount-sunapee-nh": {
@@ -968,7 +1478,13 @@
     }
   },
   "epic-nakiska-ab": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "alberta",
+      "name": "Alberta",
+      "subLabel": "Canadian Rockies",
+      "timeZone": "America/Edmonton"
+    },
     "catalog": {
       "place": "Alberta, Canada",
       "country": "Canada",
@@ -980,7 +1496,58 @@
       "id": "epic-nakiska-ab",
       "name": "Nakiska",
       "lat": 50.94808,
-      "lon": -115.1736
+      "lon": -115.1736,
+      "region": "alberta"
+    },
+    "profile": {
+      "id": "epic-nakiska-ab",
+      "name": "Nakiska",
+      "shortName": "NAKISKA",
+      "region": "Alberta, Canada",
+      "regionId": "alberta",
+      "latitudeDeg": 50.9452947,
+      "longitudeDeg": -115.1475191,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 50.9452947,
+          "lon": -115.1475191
+        },
+        "summit": {
+          "lat": 50.9467058,
+          "lon": -115.1888289
+        }
+      },
+      "baseElevationM": 1500,
+      "midElevationM": 1879,
+      "summitElevationM": 2257,
+      "officialTrailMapUrl": "https://skinakiska.com/wp-content/uploads/2025/12/NAKISKA-TRAIL-MAP25.pdf",
+      "downhillCompassBearingDeg": 67.61300399974209,
+      "westTrailName": "Little Hunter to Amphitheater",
+      "eastTrailName": "Red Crow",
+      "steepPitchName": "Little Hunter to Amphitheater",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Gold Chair · Little Hunter to Amphitheater"
+    },
+    "pickerOrder": 46,
+    "operations": {
+      "provider": "rcr",
+      "url": "https://skinakiska.com/refresh/refresh.php",
+      "statusPageUrl": "https://skinakiska.com/conditions/snow-report/",
+      "trailAliases": {
+        "Little Hunter to Amphitheater": [
+          "Little Hunter",
+          "Bull's Head",
+          "Amphitheater"
+        ],
+        "Ralley Alley to Lower North Axe": [
+          "Ralley Alley",
+          "North Axe",
+          "Goodstoney By-Pass",
+          "Lower North Axe"
+        ]
+      }
     }
   },
   "epic-nendaz-ch": {
@@ -1000,7 +1567,13 @@
     }
   },
   "epic-okemo-vt": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "vermont",
+      "name": "Vermont",
+      "subLabel": "Green Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Ludlow, Vermont, United States",
       "country": "United States",
@@ -1012,7 +1585,47 @@
       "id": "epic-okemo-vt",
       "name": "Okemo",
       "lat": 43.41004,
-      "lon": -72.73608
+      "lon": -72.73608,
+      "region": "vermont"
+    },
+    "profile": {
+      "id": "epic-okemo-vt",
+      "name": "Okemo",
+      "shortName": "OKEMO",
+      "region": "Vermont, United States",
+      "regionId": "vermont",
+      "latitudeDeg": 43.422415,
+      "longitudeDeg": -72.7180815,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 43.422415,
+          "lon": -72.7180815
+        },
+        "summit": {
+          "lat": 43.4036023,
+          "lon": -72.7512975
+        }
+      },
+      "baseElevationM": 353,
+      "midElevationM": 683,
+      "summitElevationM": 1013,
+      "officialTrailMapUrl": "https://www.okemo.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 146.9089558970777,
+      "westTrailName": "Open Slope",
+      "eastTrailName": "Homeward Bound",
+      "steepPitchName": "Open Slope",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "South Ridge Quad B · Open Slope"
+    },
+    "pickerOrder": 26,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "liftAliases": {
+        "Snow Star Carpet": "Snowstar Carpet"
+      }
     }
   },
   "epic-orelle-fr": {
@@ -1064,7 +1677,13 @@
     }
   },
   "epic-park-city-ut": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "utah",
+      "name": "Utah",
+      "subLabel": "Wasatch Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Park City, Utah, United States",
       "country": "United States",
@@ -1076,7 +1695,63 @@
       "id": "epic-park-city-ut",
       "name": "Park City",
       "lat": 40.65441,
-      "lon": -111.5509
+      "lon": -111.5509,
+      "region": "utah"
+    },
+    "profile": {
+      "id": "epic-park-city-ut",
+      "name": "Park City",
+      "shortName": "PARK CITY",
+      "region": "Utah, United States",
+      "regionId": "utah",
+      "latitudeDeg": 40.6878785,
+      "longitudeDeg": -111.5471961,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 40.6878785,
+          "lon": -111.5471961
+        },
+        "summit": {
+          "lat": 40.6099522,
+          "lon": -111.5531807
+        }
+      },
+      "baseElevationM": 2051,
+      "midElevationM": 2546,
+      "summitElevationM": 3041,
+      "officialTrailMapUrl": "https://www.parkcitymountain.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 51.315036275765806,
+      "westTrailName": "C.B.'s Run",
+      "eastTrailName": "Pick'n Shovel",
+      "steepPitchName": "C.B.'s Run",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Eagle Lift · C.B.'s Run",
+      "snotelTriplet": "814:UT:SNTL",
+      "snotelName": "Thaynes Canyon SNOTEL",
+      "snotelElevationM": 2822
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "814:UT:SNTL",
+      "name": "Thaynes Canyon SNOTEL",
+      "elevationM": 2822,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 27,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "liftAliases": {
+        "Flatiron": "Flat Iron",
+        "Motherlode Express": "Motherlode Lift",
+        "High Meadow Express": "High Meadow",
+        "Ripcord": "Rip Cord",
+        "King Con Express": "King Con Lift",
+        "Short Cut": "Shortcut"
+      }
     }
   },
   "epic-pejo-3000-it": {
@@ -1172,6 +1847,20 @@
       "name": "Saalbach",
       "lat": 47.39934,
       "lon": 12.62391
+    }
+  },
+  "epic-saalbach-zell-am-see-kaprun": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "place": "Forecast at Kitzsteinhorn",
+      "passes": [
+        "Epic"
+      ],
+      "id": "epic-saalbach-zell-am-see-kaprun",
+      "name": "Saalbach & Zell am See-Kaprun",
+      "lat": 47.21707,
+      "lon": 12.6944
     }
   },
   "epic-saint-martin-de-belleville-fr": {
@@ -1331,7 +2020,13 @@
     }
   },
   "epic-stevens-pass-wa": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "washington_cascades",
+      "name": "Washington",
+      "subLabel": "Cascade Range",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Washington, United States",
       "country": "United States",
@@ -1343,7 +2038,63 @@
       "id": "epic-stevens-pass-wa",
       "name": "Stevens Pass",
       "lat": 47.73654,
-      "lon": -121.08882
+      "lon": -121.08882,
+      "region": "washington_cascades"
+    },
+    "profile": {
+      "id": "epic-stevens-pass-wa",
+      "name": "Stevens Pass",
+      "shortName": "STEVENS PASS",
+      "region": "Washington, United States",
+      "regionId": "washington_cascades",
+      "latitudeDeg": 47.7307427,
+      "longitudeDeg": -121.0689986,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 47.7307427,
+          "lon": -121.0689986
+        },
+        "summit": {
+          "lat": 47.7336055,
+          "lon": -121.1039343
+        }
+      },
+      "baseElevationM": 1166,
+      "midElevationM": 1447,
+      "summitElevationM": 1727,
+      "officialTrailMapUrl": "https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 291.3590481439509,
+      "westTrailName": "Showcase",
+      "eastTrailName": "I-5",
+      "steepPitchName": "Showcase",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Kehr's Chair · Showcase",
+      "snotelTriplet": "791:WA:SNTL",
+      "snotelName": "Stevens Pass SNOTEL",
+      "snotelElevationM": 1201
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "791:WA:SNTL",
+      "name": "Stevens Pass SNOTEL",
+      "elevationM": 1201,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 22,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "trailAliases": {
+        "Haagen Hill": [
+          "Hagen Hill"
+        ],
+        "Walls Street": [
+          "Walls St."
+        ]
+      }
     }
   },
   "epic-stoneham-qc": {
@@ -1363,7 +2114,13 @@
     }
   },
   "epic-stowe-vt": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "vermont",
+      "name": "Vermont",
+      "subLabel": "Green Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Cambridge, Vermont, United States",
       "country": "United States",
@@ -1375,7 +2132,73 @@
       "id": "epic-stowe-vt",
       "name": "Stowe",
       "lat": 44.52896,
-      "lon": -72.79153
+      "lon": -72.79153,
+      "region": "vermont"
+    },
+    "profile": {
+      "id": "epic-stowe-vt",
+      "name": "Stowe",
+      "shortName": "STOWE",
+      "region": "Vermont, United States",
+      "regionId": "vermont",
+      "latitudeDeg": 44.5107423,
+      "longitudeDeg": -72.7673803,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.5107423,
+          "lon": -72.7673803
+        },
+        "summit": {
+          "lat": 44.5376287,
+          "lon": -72.8142127
+        }
+      },
+      "baseElevationM": 400,
+      "midElevationM": 758,
+      "summitElevationM": 1116,
+      "officialTrailMapUrl": "https://www.stowe.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "downhillCompassBearingDeg": 165.38051187546876,
+      "westTrailName": "Upper Sterling to Lower Sterling",
+      "eastTrailName": "Side Street",
+      "steepPitchName": "Upper Sterling to Lower Sterling",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Sensation Quad · Upper Sterling to Lower Sterling"
+    },
+    "pickerOrder": 47,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "trailAliases": {
+        "Upper Sterling to Lower Sterling": [
+          "Upper Sterling",
+          "Sterling",
+          "Lower Sterling"
+        ],
+        "Upper Meadows to Meadows": [
+          "Upper Meadows",
+          "Meadows"
+        ],
+        "Freddie's Chute to West Slope": [
+          "Freddie's Chute",
+          "West Run",
+          "Lower Smugglers",
+          "West Slope"
+        ],
+        "Upper Lord to Lower Lookout": [
+          "Upper Lord",
+          "Upper Hayride",
+          "Hayride",
+          "Lower Hayride",
+          "Lower Lookout"
+        ]
+      },
+      "liftAliases": {
+        "Lookout Double": "Fletcher's Lookout",
+        "Over Easy Transfer Gondola": "Over Easy Gondola",
+        "Sunrise": "Sunrise Lift"
+      }
     }
   },
   "epic-stuben-at": {
@@ -1443,7 +2266,13 @@
     }
   },
   "epic-vail-co": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Eagle-Vail, Colorado, United States",
       "country": "United States",
@@ -1455,7 +2284,83 @@
       "id": "epic-vail-co",
       "name": "Vail",
       "lat": 39.61138,
-      "lon": -106.35965
+      "lon": -106.35965,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "epic-vail-co",
+      "name": "Vail",
+      "shortName": "VAIL",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.6427037,
+      "longitudeDeg": -106.3881118,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.6427037,
+          "lon": -106.3881118
+        },
+        "summit": {
+          "lat": 39.5730474,
+          "lon": -106.3079236
+        }
+      },
+      "baseElevationM": 2476,
+      "midElevationM": 3001,
+      "summitElevationM": 3526,
+      "officialTrailMapUrl": "https://www.vail.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 304.87935079471583,
+      "westTrailName": "Champagne Glade",
+      "eastTrailName": "In The Wuides",
+      "steepPitchName": "Champagne Glade",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Earl's Express Lift · Champagne Glade",
+      "snotelTriplet": "842:CO:SNTL",
+      "snotelName": "Vail Mountain SNOTEL",
+      "snotelElevationM": 3136
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "842:CO:SNTL",
+      "name": "Vail Mountain SNOTEL",
+      "elevationM": 3136,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 17,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "liftAliases": {
+        "Avanti Express Lift": "Avanti Express #2",
+        "Black Forest": "Black Forest #27",
+        "Born Free Express Lift": "Born Free Express #8",
+        "Cascade Village Lift": "Cascade Village #20",
+        "Eagle Bahn Gondola": "Eagle Bahn Gondola #19",
+        "Earl's Express Lift": "Earl's Express #38",
+        "Elvis Bahn": "Elvis Bahn #25",
+        "Game Creek Express Lift": "Game Creek Express #7",
+        "High Noon Express Lift": "High Noon Express #5",
+        "Highline Express Lift": "Highline Express #10",
+        "Little Eagle": "Little Eagle #15",
+        "Mongolia": "Mongolia Platter #22",
+        "Mountain Top Express Lift": "Mountaintop Express #4",
+        "Northwoods Express Lift": "Northwoods Express #11",
+        "Orient Express Lift": "Orient Express #21",
+        "Pete's Express Lift": "Pete's Express #39",
+        "Pride Express Lift": "Pride Express #26",
+        "Rip's Ride Carpet": "Rip's Ride Carpet #29",
+        "Riva Bahn Express Lift": "Riva Bahn Express #6",
+        "Skyline Express Lift": "Skyline Express #37",
+        "Sourdough Express Lift": "Sourdough Express #14",
+        "Sun Down Express": "Sun Down Express #17",
+        "Sun Up Express Lift": "Sun Up Express #9",
+        "Tea Cup Express Lift": "Tea Cup Express #36",
+        "Wapiti": "Wapiti Platter #24",
+        "Wildwood Express Lift": "Wildwood Express #3"
+      }
     }
   },
   "epic-val-thorens-fr": {
@@ -1538,7 +2443,13 @@
     }
   },
   "epic-wildcat-nh": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "new_hampshire",
+      "name": "New Hampshire",
+      "subLabel": "White Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Beans, New Hampshire, United States",
       "country": "United States",
@@ -1550,7 +2461,68 @@
       "id": "epic-wildcat-nh",
       "name": "Wildcat",
       "lat": 44.25779,
-      "lon": -71.23221
+      "lon": -71.23221,
+      "region": "new_hampshire"
+    },
+    "profile": {
+      "id": "epic-wildcat-nh",
+      "name": "Wildcat",
+      "shortName": "WILDCAT",
+      "region": "New Hampshire, United States",
+      "regionId": "new_hampshire",
+      "latitudeDeg": 44.2644133,
+      "longitudeDeg": -71.2367308,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.2644133,
+          "lon": -71.2367308
+        },
+        "summit": {
+          "lat": 44.2493786,
+          "lon": -71.2248682
+        }
+      },
+      "baseElevationM": 588,
+      "midElevationM": 900,
+      "summitElevationM": 1211,
+      "officialTrailMapUrl": "https://www.skiwildcat.com/the-mountain/about-the-mountain/trail-map.aspx",
+      "downhillCompassBearingDeg": 335.1347166831292,
+      "westTrailName": "Lower Catapult",
+      "eastTrailName": "Bobcat",
+      "steepPitchName": "Lower Catapult",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Bobcat Triple · Lower Catapult"
+    },
+    "pickerOrder": 45,
+    "operations": {
+      "provider": "vail",
+      "url": "https://www.skiwildcat.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+      "liftAliases": {
+        "Bobcat Triple": "Bobcat",
+        "Tomcat Triple": "Tomcat",
+        "Snowcat Triple": "Snowcat",
+        "Wildcat Express Quad": "Wildcat Express"
+      },
+      "trailAliases": {
+        "Lower-Catapult": [
+          "Lower Catapult"
+        ],
+        "TopCat": [
+          "Top Cat"
+        ],
+        "Stray-Cat": [
+          "Stray Cat"
+        ],
+        "Upper Polecat to Stray Cat": [
+          "Upper Polecat",
+          "Top Cat",
+          "Catnap",
+          "Middle Polecat",
+          "Stray Cat"
+        ]
+      }
     }
   },
   "epic-wilmot-mountain-wi": {
@@ -1767,7 +2739,13 @@
     }
   },
   "ikon-aba": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Dillon, CO",
       "country": "United States",
@@ -1778,7 +2756,60 @@
       "id": "ikon-aba",
       "name": "Arapahoe Basin",
       "lat": 39.631106,
-      "lon": -105.874058
+      "lon": -105.874058,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-aba",
+      "name": "Arapahoe Basin",
+      "shortName": "ARAPAHOE BASIN",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.6415782,
+      "longitudeDeg": -105.8722922,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.6415782,
+          "lon": -105.8722922
+        },
+        "summit": {
+          "lat": 39.6244882,
+          "lon": -105.8743652
+        }
+      },
+      "baseElevationM": 3304,
+      "midElevationM": 3552,
+      "summitElevationM": 3799,
+      "officialTrailMapUrl": "https://www.arapahoebasin.com/trail-maps/",
+      "downhillCompassBearingDeg": 219.69011681956212,
+      "westTrailName": "Cooper",
+      "eastTrailName": "Gentling",
+      "steepPitchName": "Cooper",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Zuma Lift · Cooper",
+      "snotelTriplet": "505:CO:SNTL",
+      "snotelName": "Grizzly Peak SNOTEL",
+      "snotelElevationM": 3386
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "505:CO:SNTL",
+      "name": "Grizzly Peak SNOTEL",
+      "elevationM": 3386,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 18,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=93",
+      "liftAliases": {
+        "Black Mountain Express": "Black Mountain Express Lift",
+        "Lenawee Express": "Lenawee Express Lift",
+        "Pika Place": "Pika Place Carpet"
+      }
     }
   },
   "ikon-alt": {
@@ -1841,7 +2872,13 @@
     }
   },
   "ikon-asn-ajax": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Snowmass Village, CO",
       "country": "United States",
@@ -1853,11 +2890,70 @@
       "id": "ikon-asn-ajax",
       "name": "Aspen Mountain",
       "lat": 39.184793,
-      "lon": -106.818534
+      "lon": -106.818534,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-asn-ajax",
+      "name": "Aspen Mountain",
+      "shortName": "ASPEN MOUNTAIN",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.1864051,
+      "longitudeDeg": -106.8182053,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.1864051,
+          "lon": -106.8182053
+        },
+        "summit": {
+          "lat": 39.1488394,
+          "lon": -106.817805
+        }
+      },
+      "baseElevationM": 2425,
+      "midElevationM": 2928,
+      "summitElevationM": 3431,
+      "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/trail-maps",
+      "downhillCompassBearingDeg": 0.5949867069381867,
+      "westTrailName": "Ruthie's Run to Summer Road",
+      "eastTrailName": "Schiller Road",
+      "steepPitchName": "Ruthie's Run to Summer Road",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Ruthie's · Ruthie's Run to Summer Road"
+    },
+    "pickerOrder": 51,
+    "operations": {
+      "provider": "aspen",
+      "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",
+      "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenMountain",
+      "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report",
+      "liftAliases": {
+        "Silver Queen": "Silver Queen Gondola",
+        "Ruthie's": "Ruthies"
+      },
+      "trailAliases": {
+        "Upper Roch Run": [
+          "Roch Run (Upper)"
+        ],
+        "Ruthie's Run to Summer Road": [
+          "Ruthie's Run",
+          "Roch Run (Upper)",
+          "Summer Road"
+        ]
+      }
     }
   },
   "ikon-asn-btm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Snowmass Village, CO",
       "country": "United States",
@@ -1869,11 +2965,63 @@
       "id": "ikon-asn-btm",
       "name": "Buttermilk",
       "lat": 39.189904,
-      "lon": -106.874042
+      "lon": -106.874042,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-asn-btm",
+      "name": "Buttermilk",
+      "shortName": "BUTTERMILK",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.2052907,
+      "longitudeDeg": -106.8596615,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.2052907,
+          "lon": -106.8596615
+        },
+        "summit": {
+          "lat": 39.1795217,
+          "lon": -106.8804361
+        }
+      },
+      "baseElevationM": 2401,
+      "midElevationM": 2707,
+      "summitElevationM": 3012,
+      "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/buttermilk/trail-maps",
+      "downhillCompassBearingDeg": 356.60226008240284,
+      "westTrailName": "Big Face Hollow",
+      "eastTrailName": "Red's Rover",
+      "steepPitchName": "Big Face Hollow",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "West Buttermilk Express · Big Face Hollow"
+    },
+    "pickerOrder": 53,
+    "operations": {
+      "provider": "aspen",
+      "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",
+      "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Buttermilk",
+      "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/buttermilk/snow-and-grooming-report",
+      "trailAliases": {
+        "Ptarmigan to Eagle Hill": [
+          "Ptarmigan",
+          "Sterner Gulch",
+          "Eagle Hill"
+        ]
+      }
     }
   },
   "ikon-asn-hil": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Snowmass Village, CO",
       "country": "United States",
@@ -1885,11 +3033,73 @@
       "id": "ikon-asn-hil",
       "name": "Aspen Highlands",
       "lat": 39.179087,
-      "lon": -106.856506
+      "lon": -106.856506,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-asn-hil",
+      "name": "Aspen Highlands",
+      "shortName": "ASPEN HIGHLANDS",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.1877069,
+      "longitudeDeg": -106.8475023,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.1877069,
+          "lon": -106.8475023
+        },
+        "summit": {
+          "lat": 39.1427038,
+          "lon": -106.8727775
+        }
+      },
+      "baseElevationM": 2460,
+      "midElevationM": 2994,
+      "summitElevationM": 3527,
+      "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/trail-maps",
+      "downhillCompassBearingDeg": 15.978898935509903,
+      "westTrailName": "Gunbarrel to Red Onion",
+      "eastTrailName": "Scarlett's Run",
+      "steepPitchName": "Gunbarrel to Red Onion",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Cloud Nine · Gunbarrel to Red Onion"
+    },
+    "pickerOrder": 52,
+    "operations": {
+      "provider": "aspen",
+      "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",
+      "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenHighlands",
+      "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/snow-and-grooming-report",
+      "trailAliases": {
+        "Gunbarrel to Red Onion": [
+          "Gunbarrel",
+          "Alps",
+          "Kandahar",
+          "Meadows",
+          "Red Onion"
+        ],
+        "Thunder Bowl": [
+          "Thunderbowl"
+        ],
+        "Golden Horn to Smuggler": [
+          "Golden Horn",
+          "Thunderbowl",
+          "Smuggler"
+        ]
+      }
     }
   },
   "ikon-asn-sm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Snowmass Village, CO",
       "country": "United States",
@@ -1901,7 +3111,75 @@
       "id": "ikon-asn-sm",
       "name": "Snowmass",
       "lat": 39.186082,
-      "lon": -106.955408
+      "lon": -106.955408,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-asn-sm",
+      "name": "Snowmass",
+      "shortName": "SNOWMASS",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.2126962,
+      "longitudeDeg": -106.9206131,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.2126962,
+          "lon": -106.9206131
+        },
+        "summit": {
+          "lat": 39.1687636,
+          "lon": -106.9526176
+        }
+      },
+      "baseElevationM": 2474,
+      "midElevationM": 3050,
+      "summitElevationM": 3625,
+      "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/trail-maps",
+      "downhillCompassBearingDeg": 33.53706542657159,
+      "westTrailName": "Coney Glade to Fanny Hill",
+      "eastTrailName": "Lower Banzai",
+      "steepPitchName": "Coney Glade to Fanny Hill",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Coney Express · Coney Glade to Fanny Hill"
+    },
+    "pickerOrder": 54,
+    "operations": {
+      "provider": "aspen",
+      "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",
+      "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Snowmass",
+      "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report",
+      "trailAliases": {
+        "Banzai Ridge to Zugspitze": [
+          "Banzai Ridge",
+          "Zugspitze"
+        ],
+        "Coney Glade to Fanny Hill": [
+          "Coney Glade",
+          "Lunchline (Lower)",
+          "Velvet Falls (Upper)",
+          "Velvet Falls (Lower)",
+          "Dawdler",
+          "Fanny Hill"
+        ],
+        "Reidar's to Green Cabin (Lower)": [
+          "Reidar's",
+          "Granite",
+          "Green Cabin (Lower)"
+        ],
+        "Dallas Freeway to Wineskin": [
+          "Dallas Freeway",
+          "Wineskin"
+        ]
+      },
+      "liftAliases": {
+        "Elk Camp": "Elk Camp Chairlift",
+        "Meadows": "Meadows Chairlift",
+        "Scooper": "Scooper Surface Lift",
+        "Sky Cab": "Sky Cab Gondola"
+      }
     }
   },
   "ikon-bac": {
@@ -1935,7 +3213,13 @@
     }
   },
   "ikon-bbm-bm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "san_bernardino",
+      "name": "Big Bear",
+      "subLabel": "San Bernardino Mountains",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Big Bear Lake, CA",
       "country": "United States",
@@ -1947,11 +3231,58 @@
       "id": "ikon-bbm-bm",
       "name": "Bear Mountain",
       "lat": 34.223238,
-      "lon": -116.862169
+      "lon": -116.862169,
+      "region": "san_bernardino"
+    },
+    "profile": {
+      "id": "ikon-bbm-bm",
+      "name": "Bear Mountain",
+      "shortName": "BEAR MOUNTAIN",
+      "region": "California, United States",
+      "regionId": "san_bernardino",
+      "latitudeDeg": 34.2275534,
+      "longitudeDeg": -116.8596755,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 34.2275534,
+          "lon": -116.8596755
+        },
+        "summit": {
+          "lat": 34.2102209,
+          "lon": -116.8508165
+        }
+      },
+      "baseElevationM": 2177,
+      "midElevationM": 2429,
+      "summitElevationM": 2680,
+      "officialTrailMapUrl": "https://www.bigbearmountainresort.com/-/media/big-bear-mountain-resort-media/brand-assets/maps/winter-trail-maps/bear-mountain-winter-trail-map-2500x1770-v2.jpg",
+      "downhillCompassBearingDeg": 328.9019777095266,
+      "westTrailName": "Easy Street",
+      "eastTrailName": "Inspiration",
+      "steepPitchName": "Easy Street",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Access Xpress · Easy Street"
+    },
+    "pickerOrder": 28,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=57",
+      "liftAliases": {
+        "Access Xpress": "Chair 6"
+      },
+      "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
     }
   },
   "ikon-bbm-ss": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "san_bernardino",
+      "name": "Big Bear",
+      "subLabel": "San Bernardino Mountains",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Big Bear Lake, CA",
       "country": "United States",
@@ -1963,7 +3294,48 @@
       "id": "ikon-bbm-ss",
       "name": "Snow Summit",
       "lat": 34.225915,
-      "lon": -116.891162
+      "lon": -116.891162,
+      "region": "san_bernardino"
+    },
+    "profile": {
+      "id": "ikon-bbm-ss",
+      "name": "Snow Summit",
+      "shortName": "SNOW SUMMIT",
+      "region": "California, United States",
+      "regionId": "san_bernardino",
+      "latitudeDeg": 34.235683,
+      "longitudeDeg": -116.8873897,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 34.235683,
+          "lon": -116.8873897
+        },
+        "summit": {
+          "lat": 34.2207853,
+          "lon": -116.8925272
+        }
+      },
+      "baseElevationM": 2125,
+      "midElevationM": 2310,
+      "summitElevationM": 2494,
+      "officialTrailMapUrl": "https://www.bigbearmountainresort.com/-/media/big-bear-mountain-resort-media/brand-assets/maps/winter-trail-maps/2026-snow-summit-winter-trail-map-2400x1790.jpg",
+      "downhillCompassBearingDeg": 325.12467165539783,
+      "westTrailName": "Skyline Creek",
+      "eastTrailName": "Cruiser",
+      "steepPitchName": "Skyline Creek",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Chair 9 · Skyline Creek"
+    },
+    "pickerOrder": 29,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=58",
+      "liftAliases": {
+        "MC1": "MC 1"
+      },
+      "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
     }
   },
   "ikon-beid": {
@@ -1981,7 +3353,13 @@
     }
   },
   "ikon-bhr": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "michigan",
+      "name": "Michigan",
+      "subLabel": "Northern Lower Peninsula",
+      "timeZone": "America/Detroit"
+    },
     "catalog": {
       "place": "Harbor Springs, MI",
       "country": "United States",
@@ -1992,11 +3370,55 @@
       "id": "ikon-bhr",
       "name": "The Highlands",
       "lat": 45.469255,
-      "lon": -84.935349
+      "lon": -84.935349,
+      "region": "michigan"
+    },
+    "profile": {
+      "id": "ikon-bhr",
+      "name": "The Highlands",
+      "shortName": "THE HIGHLANDS",
+      "region": "Michigan, United States",
+      "regionId": "michigan",
+      "latitudeDeg": 45.4681694,
+      "longitudeDeg": -84.9359816,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 45.4681694,
+          "lon": -84.9359816
+        },
+        "summit": {
+          "lat": 45.4808176,
+          "lon": -84.9520775
+        }
+      },
+      "baseElevationM": 242,
+      "midElevationM": 321,
+      "summitElevationM": 400,
+      "officialTrailMapUrl": "https://www.highlandsharborsprings.com/resort-maps",
+      "downhillCompassBearingDeg": 119.23516741088332,
+      "westTrailName": "Lois Lane",
+      "eastTrailName": "North Peak Pass",
+      "steepPitchName": "Lois Lane",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Interconnect · Lois Lane"
+    },
+    "pickerOrder": 30,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
+      "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report"
     }
   },
   "ikon-big": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "montana",
+      "name": "Montana",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Big Sky, MT",
       "country": "United States",
@@ -2007,11 +3429,71 @@
       "id": "ikon-big",
       "name": "Big Sky Resort",
       "lat": 45.286015,
-      "lon": -111.400069
+      "lon": -111.400069,
+      "region": "montana"
+    },
+    "profile": {
+      "id": "ikon-big",
+      "name": "Big Sky Resort",
+      "shortName": "BIG SKY RESORT",
+      "region": "Montana, United States",
+      "regionId": "montana",
+      "latitudeDeg": 45.2798015,
+      "longitudeDeg": -111.3675178,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 45.2798015,
+          "lon": -111.3675178
+        },
+        "summit": {
+          "lat": 45.2782832,
+          "lon": -111.4505601
+        }
+      },
+      "baseElevationM": 2078,
+      "midElevationM": 2740,
+      "summitElevationM": 3402,
+      "officialTrailMapUrl": "https://www.bigskyresort.com/trail-maps",
+      "downhillCompassBearingDeg": 101.68696482044635,
+      "westTrailName": "Morningstar",
+      "eastTrailName": "Never Sweat",
+      "steepPitchName": "Morningstar",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Powder Seeker 6 · Morningstar",
+      "snotelTriplet": "590:MT:SNTL",
+      "snotelName": "Lone Mountain SNOTEL",
+      "snotelElevationM": 2688
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "590:MT:SNTL",
+      "name": "Lone Mountain SNOTEL",
+      "elevationM": 2688,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 31,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true",
+      "liftAliases": {
+        "Shedhorn 4 - High Speed": "Shedhorn 4",
+        "Lewis and Clark 4 - High Speed": "Lewis and Clark 4",
+        "Ramcharger 8 - High Speed": "Ramcharger 8"
+      },
+      "statusPageUrl": "https://www.bigskyresort.com/current-conditions"
     }
   },
   "ikon-blm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "ontario",
+      "name": "Ontario",
+      "subLabel": "Niagara Escarpment",
+      "timeZone": "America/Toronto"
+    },
     "catalog": {
       "place": "Blue Mountains, ON",
       "country": "Canada",
@@ -2022,7 +3504,51 @@
       "id": "ikon-blm",
       "name": "Blue Mountain",
       "lat": 44.505843,
-      "lon": -80.317558
+      "lon": -80.317558,
+      "region": "ontario"
+    },
+    "profile": {
+      "id": "ikon-blm",
+      "name": "Blue Mountain",
+      "shortName": "BLUE MOUNTAIN",
+      "region": "Ontario, Canada",
+      "regionId": "ontario",
+      "latitudeDeg": 44.5021854,
+      "longitudeDeg": -80.3131897,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.5021854,
+          "lon": -80.3131897
+        },
+        "summit": {
+          "lat": 44.4920655,
+          "lon": -80.3172696
+        }
+      },
+      "baseElevationM": 230,
+      "midElevationM": 341,
+      "summitElevationM": 451,
+      "officialTrailMapUrl": "https://www.bluemountain.ca/-/media/blue-mountain/mountain-report/maps/fy26/winter/maps/BMR-Winter-26-Mountain-WEB.pdf#view=FitH&navpanes=0&scrollbar=0",
+      "downhillCompassBearingDeg": 50.94979318486554,
+      "westTrailName": "Southern Cross",
+      "eastTrailName": "Butternut",
+      "steepPitchName": "Southern Cross",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Orchard Express · Southern Cross"
+    },
+    "pickerOrder": 32,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=3",
+      "liftAliases": {
+        "Graduate Triple": "Graduate",
+        "Voyageur Quad": "Voyageur",
+        "Silver Bullet Express": "Silver Bullet",
+        "Southern Comfort Express": "Southern Comfort"
+      },
+      "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report"
     }
   },
   "ikon-blmt": {
@@ -2041,7 +3567,13 @@
     }
   },
   "ikon-bmr": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "michigan",
+      "name": "Michigan",
+      "subLabel": "Northern Lower Peninsula",
+      "timeZone": "America/Detroit"
+    },
     "catalog": {
       "place": "Boyne Falls, MI",
       "country": "United States",
@@ -2052,11 +3584,63 @@
       "id": "ikon-bmr",
       "name": "Boyne Mountain",
       "lat": 45.162884,
-      "lon": -84.930067
+      "lon": -84.930067,
+      "region": "michigan"
+    },
+    "profile": {
+      "id": "ikon-bmr",
+      "name": "Boyne Mountain",
+      "shortName": "BOYNE MOUNTAIN",
+      "region": "Michigan, United States",
+      "regionId": "michigan",
+      "latitudeDeg": 45.1643259,
+      "longitudeDeg": -84.9324011,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 45.1643259,
+          "lon": -84.9324011
+        },
+        "summit": {
+          "lat": 45.1615545,
+          "lon": -84.9393051
+        }
+      },
+      "baseElevationM": 218,
+      "midElevationM": 285,
+      "summitElevationM": 352,
+      "officialTrailMapUrl": "https://www.boynemountain.com/mountain-maps",
+      "downhillCompassBearingDeg": 78.60709035080737,
+      "westTrailName": "The Meadows",
+      "eastTrailName": "Idiot's Delight",
+      "steepPitchName": "The Meadows",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Meadows · The Meadows"
+    },
+    "pickerOrder": 33,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.boynemountain.com/api/reportpal?resortName=bm&useReportPal=true",
+      "trailAliases": {
+        "Boyne Land": [
+          "Boyneland"
+        ]
+      },
+      "liftAliases": {
+        "Super Bowl": "Superbowl"
+      },
+      "statusPageUrl": "https://www.boynemountain.com/mountain-report"
     }
   },
   "ikon-bri": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "utah",
+      "name": "Utah",
+      "subLabel": "Wasatch Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Brighton, UT",
       "country": "United States",
@@ -2067,7 +3651,91 @@
       "id": "ikon-bri",
       "name": "Brighton",
       "lat": 40.598166,
-      "lon": -111.5829
+      "lon": -111.5829,
+      "region": "utah"
+    },
+    "profile": {
+      "id": "ikon-bri",
+      "name": "Brighton",
+      "shortName": "BRIGHTON",
+      "region": "Utah, United States",
+      "regionId": "utah",
+      "latitudeDeg": 40.5987389,
+      "longitudeDeg": -111.583054,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 40.5987389,
+          "lon": -111.583054
+        },
+        "summit": {
+          "lat": 40.5926076,
+          "lon": -111.5616197
+        }
+      },
+      "baseElevationM": 2673,
+      "midElevationM": 2929,
+      "summitElevationM": 3185,
+      "officialTrailMapUrl": "https://www.brightonresort.com/trail-maps",
+      "downhillCompassBearingDeg": 337.9116756685578,
+      "westTrailName": "Sunshine",
+      "eastTrailName": "Pioneer",
+      "steepPitchName": "Sunshine",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Snake Creek Express · Sunshine",
+      "snotelTriplet": "366:UT:SNTL",
+      "snotelName": "Brighton SNOTEL",
+      "snotelElevationM": 2679
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "366:UT:SNTL",
+      "name": "Brighton SNOTEL",
+      "elevationM": 2679,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 15,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true",
+      "liftAliases": {
+        "Crest Express": "Crest 6",
+        "Snake Creek Express": "Snake Creek"
+      }
+    }
+  },
+  "ikon-buck-hill": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "ae0e274a9fc96243d875dc6157c6608e5ed56a84",
+      "id": "ikon-buck-hill",
+      "name": "Buck Hill",
+      "lat": 44.723652,
+      "lon": -93.285519
+    }
+  },
+  "ikon-caberfae-peaks": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Michigan",
+      "place": "Michigan, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "be947d2fd75d6b470d4425f7e30387c11447c0e4",
+      "id": "ikon-caberfae-peaks",
+      "name": "Caberfae Peaks",
+      "lat": 44.241717,
+      "lon": -85.718068
     }
   },
   "ikon-cha": {
@@ -2082,6 +3750,86 @@
       "name": "Chamonix Mont-Blanc Valley",
       "lat": 45.92328,
       "lon": 6.868141
+    }
+  },
+  "ikon-cha-grands-montets": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "529fcab6ce37f59505fcbd53b7904688bc4b635f",
+      "id": "ikon-cha-grands-montets",
+      "name": "Grands Montets",
+      "lat": 45.96344,
+      "lon": 6.944456
+    }
+  },
+  "ikon-cha-la-flegere": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "c2fba992cc1711880d5f8d8ffa661f71eab950cf",
+      "id": "ikon-cha-la-flegere",
+      "name": "La Flégère",
+      "lat": 45.960051,
+      "lon": 6.885596
+    }
+  },
+  "ikon-cha-le-brevent": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "c2fba992cc1711880d5f8d8ffa661f71eab950cf",
+      "id": "ikon-cha-le-brevent",
+      "name": "Le Brévent",
+      "lat": 45.935516,
+      "lon": 6.853811
+    }
+  },
+  "ikon-cha-le-tour-balme": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "3f17bde187966cb8ca14255520bda39eb25e5baa",
+      "id": "ikon-cha-le-tour-balme",
+      "name": "Le Tour / Balme",
+      "lat": 46.023826,
+      "lon": 6.952016
+    }
+  },
+  "ikon-cha-les-houches": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "ea9dfe26da36c33e8cf007b22b628c153ac69ab4",
+      "id": "ikon-cha-les-houches",
+      "name": "Les Houches",
+      "lat": 45.88198,
+      "lon": 6.748412
     }
   },
   "ikon-cmbk": {
@@ -2100,7 +3848,13 @@
     }
   },
   "ikon-cop": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Frisco, CO",
       "country": "United States",
@@ -2111,11 +3865,88 @@
       "id": "ikon-cop",
       "name": "Copper Mountain",
       "lat": 39.502141,
-      "lon": -106.150995
+      "lon": -106.150995,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-cop",
+      "name": "Copper Mountain",
+      "shortName": "COPPER MOUNTAIN",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.499558,
+      "longitudeDeg": -106.1558169,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.499558,
+          "lon": -106.1558169
+        },
+        "summit": {
+          "lat": 39.4562646,
+          "lon": -106.1712439
+        }
+      },
+      "baseElevationM": 2946,
+      "midElevationM": 3369,
+      "summitElevationM": 3792,
+      "officialTrailMapUrl": "https://www.coppercolorado.com/the-mountain/trail-area-maps/winter-trail-map/",
+      "downhillCompassBearingDeg": 350.0206002084158,
+      "westTrailName": "Ptarmigan",
+      "eastTrailName": "CDL's Trail #20",
+      "steepPitchName": "Ptarmigan",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Excelerator · Ptarmigan",
+      "snotelTriplet": "415:CO:SNTL",
+      "snotelName": "Copper Mountain SNOTEL",
+      "snotelElevationM": 3200
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "415:CO:SNTL",
+      "name": "Copper Mountain SNOTEL",
+      "elevationM": 3200,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 20,
+    "operations": {
+      "provider": "copper",
+      "url": "https://api.coppercolorado.com/api/v1/dor/lift-trail-report?alphabetical=true",
+      "statusPageUrl": "https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/",
+      "trailAliases": {
+        "Revenge": [
+          "Revenge (U)",
+          "Revenge (L)"
+        ]
+      }
+    }
+  },
+  "ikon-cranmore-mountain-resort": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "New Hampshire",
+      "place": "New Hampshire, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "0ca8f9b88fbe461e372112f839f21ba8d01e27af",
+      "id": "ikon-cranmore-mountain-resort",
+      "name": "Cranmore Mountain Resort",
+      "lat": 44.057021,
+      "lon": -71.099117
     }
   },
   "ikon-crm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "washington_cascades",
+      "name": "Washington",
+      "subLabel": "Cascade Range",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Enumclaw, WA",
       "country": "United States",
@@ -2126,7 +3957,105 @@
       "id": "ikon-crm",
       "name": "Crystal Mountain Resort",
       "lat": 46.9351748,
-      "lon": -121.4855654
+      "lon": -121.4855654,
+      "region": "washington_cascades"
+    },
+    "profile": {
+      "id": "ikon-crm",
+      "name": "Crystal Mountain Resort",
+      "shortName": "CRYSTAL MOUNTAIN",
+      "region": "Washington, United States",
+      "regionId": "washington_cascades",
+      "latitudeDeg": 46.9356685,
+      "longitudeDeg": -121.4749026,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 46.9356685,
+          "lon": -121.4749026
+        },
+        "summit": {
+          "lat": 46.9282796,
+          "lon": -121.5047206
+        }
+      },
+      "baseElevationM": 1338,
+      "midElevationM": 1732,
+      "summitElevationM": 2125,
+      "officialTrailMapUrl": "https://www.crystalmountainresort.com/the-mountain/trail-maps",
+      "downhillCompassBearingDeg": 73.71122596994053,
+      "westTrailName": "Green Valley",
+      "eastTrailName": "Grubstake",
+      "steepPitchName": "Green Valley",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Green Valley · Green Valley",
+      "snotelTriplet": "642:WA:SNTL",
+      "snotelName": "Morse Lake SNOTEL",
+      "snotelElevationM": 1646
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "642:WA:SNTL",
+      "name": "Morse Lake SNOTEL",
+      "elevationM": 1646,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 23,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=80",
+      "statusPageUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+      "trailAliases": {
+        "Discovery Meadow": [
+          "Discover Meadow"
+        ],
+        "Kelley's Gap Road": [
+          "Kelly's Gap Road"
+        ],
+        "Middle Ferk's Run": [
+          "Middle Ferk's"
+        ],
+        "Lower Ferk's Run": [
+          "Lower Ferk's"
+        ],
+        "Upper Ferk's Run": [
+          "Upper Ferk's"
+        ]
+      }
+    }
+  },
+  "ikon-crystal-ridge": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "fd6a32313b8b32860378ba3b94dcc5037ec2e06c",
+      "id": "ikon-crystal-ridge",
+      "name": "Crystal Ridge",
+      "lat": 42.920418,
+      "lon": -88.016281
+    }
+  },
+  "ikon-devils-head-resort": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "d00cf562520aafc18cc988e8d4b0f7c53e4f63b0",
+      "id": "ikon-devils-head-resort",
+      "name": "Devil’s Head Resort",
+      "lat": 43.42259,
+      "lon": -89.628738
     }
   },
   "ikon-dos": {
@@ -2353,6 +4282,38 @@
       "lon": -105.58841
     }
   },
+  "ikon-giants-ridge-recreation-area": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "d34550723433e7a5960a8c0c70717987b13f5368",
+      "id": "ikon-giants-ridge-recreation-area",
+      "name": "Giants Ridge Recreation Area",
+      "lat": 47.571246,
+      "lon": -92.313843
+    }
+  },
+  "ikon-grouse-mountain": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Canada",
+      "subdivision": "British Columbia",
+      "place": "British Columbia, Canada",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "167ec497e42bcb658ecaa281e3569050cc073b65",
+      "id": "ikon-grouse-mountain",
+      "name": "Grouse Mountain",
+      "lat": 49.379283,
+      "lon": -123.084035
+    }
+  },
   "ikon-grpk": {
     "capability": "weather-only",
     "catalog": {
@@ -2380,6 +4341,54 @@
       "name": "Grandvalira Resorts Andorra",
       "lat": 42.53588,
       "lon": 1.58938
+    }
+  },
+  "ikon-grv-grandvalira": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "de4f884c40976fe9d18c23d0bab174c1d6b79218",
+      "id": "ikon-grv-grandvalira",
+      "name": "Grandvalira",
+      "lat": 42.54956,
+      "lon": 1.669268
+    }
+  },
+  "ikon-grv-ordino-arcalis": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "066c4b2d821452980329ab1a2fd4aee2d6251231",
+      "id": "ikon-grv-ordino-arcalis",
+      "name": "Ordino Arcalís",
+      "lat": 42.628315,
+      "lon": 1.488968
+    }
+  },
+  "ikon-grv-pal-arinsal": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "5ecb06388006e4740e7ce8234e26d036ce85edb7",
+      "id": "ikon-grv-pal-arinsal",
+      "name": "Pal Arinsal",
+      "lat": 42.545752,
+      "lon": 1.453329
     }
   },
   "ikon-isch": {
@@ -2471,6 +4480,22 @@
       "lon": -110.828267
     }
   },
+  "ikon-jiminy-peak": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Massachusetts",
+      "place": "Massachusetts, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "c72edda705173b26fcdc210933239a43de5fc7b9",
+      "id": "ikon-jiminy-peak",
+      "name": "Jiminy Peak",
+      "lat": 42.549331,
+      "lon": -73.284726
+    }
+  },
   "ikon-kil": {
     "capability": "weather-only",
     "catalog": {
@@ -2532,6 +4557,38 @@
       "lon": 12.3925
     }
   },
+  "ikon-kzs-kirchberg": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "place": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Kitzbühel",
+      "mapId": "1eeb56a80185ff1dff644357f9f747842d0f620c",
+      "id": "ikon-kzs-kirchberg",
+      "name": "Kirchberg",
+      "lat": 47.438981,
+      "lon": 12.325211
+    }
+  },
+  "ikon-kzs-mittersill": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Austria",
+      "place": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Kitzbühel",
+      "mapId": "1eeb56a80185ff1dff644357f9f747842d0f620c",
+      "id": "ikon-kzs-mittersill",
+      "name": "Mittersill",
+      "lat": 47.310946,
+      "lon": 12.405144
+    }
+  },
   "ikon-laso": {
     "capability": "weather-only",
     "catalog": {
@@ -2561,8 +4618,30 @@
       "lon": -70.609626
     }
   },
-  "ikon-loo": {
+  "ikon-little-switzerland": {
     "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "29f8e0b5cfd5534d2250b9a8060db8a3fa86c632",
+      "id": "ikon-little-switzerland",
+      "name": "Little Switzerland",
+      "lat": 43.3383,
+      "lon": -88.2807
+    }
+  },
+  "ikon-loo": {
+    "capability": "playable",
+    "region": {
+      "id": "new_hampshire",
+      "name": "New Hampshire",
+      "subLabel": "White Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Lincoln, NH",
       "country": "United States",
@@ -2573,7 +4652,49 @@
       "id": "ikon-loo",
       "name": "Loon Mountain",
       "lat": 44.056539,
-      "lon": -71.629576
+      "lon": -71.629576,
+      "region": "new_hampshire"
+    },
+    "profile": {
+      "id": "ikon-loo",
+      "name": "Loon Mountain",
+      "shortName": "LOON MOUNTAIN",
+      "region": "New Hampshire, United States",
+      "regionId": "new_hampshire",
+      "latitudeDeg": 44.0482142,
+      "longitudeDeg": -71.6540729,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.0482142,
+          "lon": -71.6540729
+        },
+        "summit": {
+          "lat": 44.0350511,
+          "lon": -71.619916
+        }
+      },
+      "baseElevationM": 262,
+      "midElevationM": 596,
+      "summitElevationM": 929,
+      "officialTrailMapUrl": "https://www.loonmtn.com/mountain-maps",
+      "downhillCompassBearingDeg": 318.7291821987397,
+      "westTrailName": "Cruiser",
+      "eastTrailName": "Rip Saw",
+      "steepPitchName": "Cruiser",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Lincoln Express Quad · Cruiser"
+    },
+    "pickerOrder": 34,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true",
+      "liftAliases": {
+        "Sarsaparilla Carpet Lift": "Sarsaparilla Carpet",
+        "River's Edge": "River's Edge Double"
+      },
+      "statusPageUrl": "https://www.loonmtn.com/mountain-report"
     }
   },
   "ikon-lot": {
@@ -2767,6 +4888,22 @@
       "region": "hokkaido"
     }
   },
+  "ikon-nordic-mountain": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wisconsin",
+      "place": "Wisconsin, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "9c2b06be97c298fc9532c5372a123f8892325473",
+      "id": "ikon-nordic-mountain",
+      "name": "Nordic Mountain",
+      "lat": 44.120109,
+      "lon": -89.182581
+    }
+  },
   "ikon-pan": {
     "capability": "weather-only",
     "catalog": {
@@ -2829,7 +4966,13 @@
     }
   },
   "ikon-sb": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Steamboat Springs, CO",
       "country": "United States",
@@ -2840,7 +4983,59 @@
       "id": "ikon-sb",
       "name": "Steamboat",
       "lat": 40.4578352,
-      "lon": -106.8020592
+      "lon": -106.8020592,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-sb",
+      "name": "Steamboat",
+      "shortName": "STEAMBOAT",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 40.457073,
+      "longitudeDeg": -106.80336,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 40.457073,
+          "lon": -106.80336
+        },
+        "summit": {
+          "lat": 40.4551078,
+          "lon": -106.7441372
+        }
+      },
+      "baseElevationM": 2103,
+      "midElevationM": 2664,
+      "summitElevationM": 3224,
+      "officialTrailMapUrl": "https://www.steamboat.com/the-mountain/trail-map",
+      "downhillCompassBearingDeg": 267.6423288259191,
+      "westTrailName": "Pony Express Liftline",
+      "eastTrailName": "Longhorn",
+      "steepPitchName": "Pony Express Liftline",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Pony Express · Pony Express Liftline",
+      "snotelTriplet": "457:CO:SNTL",
+      "snotelName": "Dry Lake SNOTEL",
+      "snotelElevationM": 2512
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "457:CO:SNTL",
+      "name": "Dry Lake SNOTEL",
+      "elevationM": 2512,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 21,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=6",
+      "statusPageUrl": "https://www.steamboat.com/the-mountain/mountain-report",
+      "liftAliases": {
+        "Morningside Lift": "Morningside"
+      }
     }
   },
   "ikon-sb3": {
@@ -3190,8 +5385,30 @@
       "lon": 138.50845
     }
   },
-  "ikon-slf": {
+  "ikon-ski-butternut": {
     "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Massachusetts",
+      "place": "Massachusetts, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "693e9c8d76f05e298edc758bb6c41d7879498a1f",
+      "id": "ikon-ski-butternut",
+      "name": "Ski Butternut",
+      "lat": 42.178524,
+      "lon": -73.319166
+    }
+  },
+  "ikon-slf": {
+    "capability": "playable",
+    "region": {
+      "id": "maine",
+      "name": "Maine",
+      "subLabel": "Western Maine",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Carrabassett Valley, Maine",
       "country": "United States",
@@ -3202,7 +5419,53 @@
       "id": "ikon-slf",
       "name": "Sugarloaf",
       "lat": 45.054181,
-      "lon": -70.308511
+      "lon": -70.308511,
+      "region": "maine"
+    },
+    "profile": {
+      "id": "ikon-slf",
+      "name": "Sugarloaf",
+      "shortName": "SUGARLOAF",
+      "region": "Maine, United States",
+      "regionId": "maine",
+      "latitudeDeg": 45.0668493,
+      "longitudeDeg": -70.3125175,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 45.0668493,
+          "lon": -70.3125175
+        },
+        "summit": {
+          "lat": 45.0317903,
+          "lon": -70.3148504
+        }
+      },
+      "baseElevationM": 425,
+      "midElevationM": 847,
+      "summitElevationM": 1269,
+      "officialTrailMapUrl": "https://www.sugarloaf.com/mountain-info/mountain-maps",
+      "downhillCompassBearingDeg": 15.945395900922847,
+      "westTrailName": "Boardwalk",
+      "eastTrailName": "L. Narrow Gauge",
+      "steepPitchName": "Boardwalk",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Double Runner East · Boardwalk"
+    },
+    "pickerOrder": 35,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.sugarloaf.com/api/reportpal?resortName=sl&useReportPal=true",
+      "trailAliases": {
+        "Haul Back": [
+          "Haulback"
+        ]
+      },
+      "liftAliases": {
+        "Moosecalator": "Moose-calator"
+      },
+      "statusPageUrl": "https://www.sugarloaf.com/mountain-report"
     }
   },
   "ikon-snb": {
@@ -3221,7 +5484,13 @@
     }
   },
   "ikon-sno": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "west_virginia",
+      "name": "West Virginia",
+      "subLabel": "Allegheny Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Snowshoe, WV",
       "country": "United States",
@@ -3232,11 +5501,84 @@
       "id": "ikon-sno",
       "name": "Snowshoe Mountain",
       "lat": 38.410135,
-      "lon": -79.991233
+      "lon": -79.991233,
+      "region": "west_virginia"
+    },
+    "profile": {
+      "id": "ikon-sno",
+      "name": "Snowshoe Mountain",
+      "shortName": "SNOWSHOE MOUNTAIN",
+      "region": "West Virginia, United States",
+      "regionId": "west_virginia",
+      "latitudeDeg": 38.4234732,
+      "longitudeDeg": -80.0159753,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 38.4234732,
+          "lon": -80.0159753
+        },
+        "summit": {
+          "lat": 38.4409029,
+          "lon": -79.9989371
+        }
+      },
+      "baseElevationM": 994,
+      "midElevationM": 1232,
+      "summitElevationM": 1470,
+      "officialTrailMapUrl": "https://www.snowshoemtn.com/discover-snowshoe/getting-here/maps-and-directions",
+      "downhillCompassBearingDeg": 35.31121343963321,
+      "westTrailName": "Cascade",
+      "eastTrailName": "Fox Chase",
+      "steepPitchName": "Cascade",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Cascade · Cascade"
+    },
+    "pickerOrder": 36,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=2",
+      "statusPageUrl": "https://www.snowshoemtn.com/mountain-info/mountain-report",
+      "trailAliases": {
+        "Ballhooter": [
+          "Lower Ballhooter",
+          "Upper Ballhooter"
+        ],
+        "Cupp Run": [
+          "Lower Cupp Run",
+          "Upper Cupp Run"
+        ]
+      },
+      "liftAliases": {
+        "Ballhooter High Speed Quad": "Ballhooter"
+      }
+    }
+  },
+  "ikon-snowy-range-ski-area": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Wyoming",
+      "place": "Wyoming, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "a02a76c30b32706348f0d6c0853c124abd4c8baa",
+      "id": "ikon-snowy-range-ski-area",
+      "name": "Snowy Range Ski Area",
+      "lat": 41.337699,
+      "lon": -106.180155
     }
   },
   "ikon-snq": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "washington_cascades",
+      "name": "Washington",
+      "subLabel": "Cascade Range",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Snoqualmie Pass, WA",
       "country": "United States",
@@ -3247,11 +5589,87 @@
       "id": "ikon-snq",
       "name": "The Summit at Snoqualmie",
       "lat": 47.417259,
-      "lon": -121.413035
+      "lon": -121.413035,
+      "region": "washington_cascades"
+    },
+    "profile": {
+      "id": "ikon-snq",
+      "name": "The Summit at Snoqualmie",
+      "shortName": "THE SUMMIT AT SNOQUALMIE",
+      "region": "Washington, United States",
+      "regionId": "washington_cascades",
+      "latitudeDeg": 47.3903003,
+      "longitudeDeg": -121.3962113,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 47.3903003,
+          "lon": -121.3962113
+        },
+        "summit": {
+          "lat": 47.401859,
+          "lon": -121.42476
+        }
+      },
+      "baseElevationM": 800,
+      "midElevationM": 992,
+      "summitElevationM": 1183,
+      "officialTrailMapUrl": "https://www.summitatsnoqualmie.com/trail-maps",
+      "downhillCompassBearingDeg": 68.23764693535145,
+      "westTrailName": "Big Bill",
+      "eastTrailName": "Dodge Ridge",
+      "steepPitchName": "Big Bill",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Pacific Crest · Big Bill",
+      "snotelTriplet": "899:WA:SNTL",
+      "snotelName": "Tinkham Creek SNOTEL",
+      "snotelElevationM": 914
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "899:WA:SNTL",
+      "name": "Tinkham Creek SNOTEL",
+      "elevationM": 914,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 37,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+      "areaNames": [
+        "Summit West",
+        "Summit Central",
+        "Summit East"
+      ],
+      "liftAliases": {
+        "Easy Street": "Easy Street Chair",
+        "Reggie's": "Reggie's Chair",
+        "Pacific Crest": "Pacific Crest Chair",
+        "Holiday": "Holiday Chair",
+        "Hidden Valley": "Hidden Valley Chair",
+        "Little Thunder": "Little Thunder Chair",
+        "Julie's": "Julie's Chair",
+        "Gallery": "Gallery Chair",
+        "Wildside": "Wildside Chair",
+        "Dodge Ridge": "Dodge Ridge Chair",
+        "East Peak": "East Peak Chair",
+        "Triple 60": "Triple 60 Chair",
+        "Silver Fir": "Silver Fir Express",
+        "Rampart": "Rampart Chair"
+      },
+      "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report"
     }
   },
   "ikon-snq-alp": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "washington_cascades",
+      "name": "Washington",
+      "subLabel": "Cascade Range",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "North Bend, WA",
       "country": "United States",
@@ -3263,7 +5681,64 @@
       "id": "ikon-snq-alp",
       "name": "Alpental",
       "lat": 47.439954,
-      "lon": -121.435699
+      "lon": -121.435699,
+      "region": "washington_cascades"
+    },
+    "profile": {
+      "id": "ikon-snq-alp",
+      "name": "Alpental",
+      "shortName": "ALPENTAL",
+      "region": "Washington, United States",
+      "regionId": "washington_cascades",
+      "latitudeDeg": 47.4448764,
+      "longitudeDeg": -121.426365,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 47.4448764,
+          "lon": -121.426365
+        },
+        "summit": {
+          "lat": 47.4388309,
+          "lon": -121.4427716
+        }
+      },
+      "baseElevationM": 958,
+      "midElevationM": 1310,
+      "summitElevationM": 1661,
+      "officialTrailMapUrl": "https://cdn.sanity.io/images/8ts88bij/summit/18cee64e6a6d6947eab0e4c979893ea393e34408-3000x1508.jpg",
+      "downhillCompassBearingDeg": 30.114564826351284,
+      "westTrailName": "Debbie's Gold",
+      "eastTrailName": "Ingrid's Inspiration",
+      "steepPitchName": "Debbie's Gold",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Armstrong Express · Debbie's Gold",
+      "snotelTriplet": "672:WA:SNTL",
+      "snotelName": "Olallie Meadows SNOTEL",
+      "snotelElevationM": 1222
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "672:WA:SNTL",
+      "name": "Olallie Meadows SNOTEL",
+      "elevationM": 1222,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 38,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+      "areaNames": [
+        "Alpental"
+      ],
+      "liftAliases": {
+        "Edelweiss": "Edelweiss Chair",
+        "Sessel": "Sessel Chair",
+        "Internationale": "Internationale Chair"
+      },
+      "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
     }
   },
   "ikon-snwr": {
@@ -3341,7 +5816,13 @@
     }
   },
   "ikon-sol": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "utah",
+      "name": "Utah",
+      "subLabel": "Wasatch Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Solitude, UT",
       "country": "United States",
@@ -3352,7 +5833,58 @@
       "id": "ikon-sol",
       "name": "Solitude Mountain Resort",
       "lat": 40.618734,
-      "lon": -111.590396
+      "lon": -111.590396,
+      "region": "utah"
+    },
+    "profile": {
+      "id": "ikon-sol",
+      "name": "Solitude Mountain Resort",
+      "shortName": "SOLITUDE",
+      "region": "Utah, United States",
+      "regionId": "utah",
+      "latitudeDeg": 40.6265232,
+      "longitudeDeg": -111.6020719,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 40.6265232,
+          "lon": -111.6020719
+        },
+        "summit": {
+          "lat": 40.5988693,
+          "lon": -111.6064411
+        }
+      },
+      "baseElevationM": 2439,
+      "midElevationM": 2745,
+      "summitElevationM": 3051,
+      "officialTrailMapUrl": "https://www.solitudemountain.com/mountain-and-village/mountain-information/maps",
+      "downhillCompassBearingDeg": 48.73950336293109,
+      "westTrailName": "TBD",
+      "eastTrailName": "Blue Spruce",
+      "steepPitchName": "TBD",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Apex Express · TBD",
+      "snotelTriplet": "366:UT:SNTL",
+      "snotelName": "Brighton SNOTEL",
+      "snotelElevationM": 2679
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "366:UT:SNTL",
+      "name": "Brighton SNOTEL",
+      "elevationM": 2679,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 16,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=65",
+      "liftAliases": {
+        "Powderhorn 2": "Powderhorn II"
+      }
     }
   },
   "ikon-spk": {
@@ -3405,7 +5937,13 @@
     }
   },
   "ikon-srv": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "maine",
+      "name": "Maine",
+      "subLabel": "Western Maine",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Newry, ME",
       "country": "United States",
@@ -3416,7 +5954,65 @@
       "id": "ikon-srv",
       "name": "Sunday River",
       "lat": 44.466947,
-      "lon": -70.846519
+      "lon": -70.846519,
+      "region": "maine"
+    },
+    "profile": {
+      "id": "ikon-srv",
+      "name": "Sunday River",
+      "shortName": "SUNDAY RIVER",
+      "region": "Maine, United States",
+      "regionId": "maine",
+      "latitudeDeg": 44.4691855,
+      "longitudeDeg": -70.8469498,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.4691855,
+          "lon": -70.8469498
+        },
+        "summit": {
+          "lat": 44.4604015,
+          "lon": -70.9054971
+        }
+      },
+      "baseElevationM": 248,
+      "midElevationM": 602,
+      "summitElevationM": 955,
+      "officialTrailMapUrl": "https://www.sundayriver.com/resort-maps",
+      "downhillCompassBearingDeg": 20.24896620560048,
+      "westTrailName": "Starburst",
+      "eastTrailName": "Moonstruck",
+      "steepPitchName": "Starburst",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Little White Cap Quad · Starburst"
+    },
+    "pickerOrder": 39,
+    "operations": {
+      "provider": "reportpal",
+      "url": "https://www.sundayriver.com/api/reportpal?resortName=sr&useReportPal=true",
+      "liftAliases": {
+        "Little White Cap Quad": "Little White Cap Quad #11",
+        "Aurora Peak Quad": "Aurora Peak Quad #12",
+        "South Ridge Express": "South Ridge Express #2",
+        "Oz Quad": "OZ Quad #15",
+        "Merrill Hill Triple": "Merrill Hill Triple #19",
+        "Quantum Leap Triple": "Quantum Leap Triple #3",
+        "North Peak Express": "North Peak Express #6",
+        "Jordan Mountain Double": "Jordan Mountain Double #13",
+        "Jordan 8": "Jordan 8 Lift #14",
+        "White Heat Quad": "White Heat Quad #10",
+        "Chondola": "Chondola #7",
+        "Upper Sundance Surface Lift": "Upper Sundance Surface Lift #18",
+        "Spruce Peak Triple": "Spruce Peak Triple #8",
+        "White Cap Quad": "White Cap Quad #9",
+        "Locke Mountain Triple": "Locke Mountain Triple #4",
+        "Middle Sundance Surface Lift": "Middle Sundance Surface Lift #17",
+        "Barker 6": "Barker 6 #1",
+        "Lower Sundance Surface Lift": "Lower Sundance Surface Lift #16"
+      },
+      "statusPageUrl": "https://www.sundayriver.com/mountain-report"
     }
   },
   "ikon-stmz": {
@@ -3433,8 +6029,157 @@
       "lon": 9.5016
     }
   },
-  "ikon-str": {
+  "ikon-stmz-corvatsch-furtschellas": {
     "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "13756027a3c85c2f3e1b8742865baa4f2469a277",
+      "id": "ikon-stmz-corvatsch-furtschellas",
+      "name": "Corvatsch / Furtschellas",
+      "lat": 46.43268,
+      "lon": 9.814589
+    }
+  },
+  "ikon-stmz-corviglia-piz-nair": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02",
+      "id": "ikon-stmz-corviglia-piz-nair",
+      "name": "Corviglia / Piz Nair",
+      "lat": 46.507565,
+      "lon": 9.81853
+    }
+  },
+  "ikon-stmz-diavolezza-lagalb": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "b46b8286189d83f14e1d35e75381a2f4ac231f9b",
+      "id": "ikon-stmz-diavolezza-lagalb",
+      "name": "Diavolezza / Lagalb",
+      "lat": 46.427583,
+      "lon": 9.976308
+    }
+  },
+  "ikon-stmz-la-punt": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "c9044985d2b2d6f89b5437b8726977a44e40455e",
+      "id": "ikon-stmz-la-punt",
+      "name": "La Punt",
+      "lat": 46.571252,
+      "lon": 9.930292
+    }
+  },
+  "ikon-stmz-maloja": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "8864d970d17b89a2c072dccb0d8ff2a55147ae54",
+      "id": "ikon-stmz-maloja",
+      "name": "Maloja",
+      "lat": 46.39798,
+      "lon": 9.706107
+    }
+  },
+  "ikon-stmz-pontresina-languard": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "c146a14616d0d831dc7ae535c1e8eb4ba21e4f69",
+      "id": "ikon-stmz-pontresina-languard",
+      "name": "Pontresina / Languard",
+      "lat": 46.491292,
+      "lon": 9.90876
+    }
+  },
+  "ikon-stmz-s-chanf": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "id": "ikon-stmz-s-chanf",
+      "name": "S-chanf",
+      "lat": 46.614125,
+      "lon": 9.995877
+    }
+  },
+  "ikon-stmz-samedan": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02",
+      "id": "ikon-stmz-samedan",
+      "name": "Samedan",
+      "lat": 46.533911,
+      "lon": 9.865449
+    }
+  },
+  "ikon-stmz-zuoz": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "2d73aefe73288de3bb47f15bdc7475846d7dfa98",
+      "id": "ikon-stmz-zuoz",
+      "name": "Zuoz",
+      "lat": 46.607006,
+      "lon": 9.947191
+    }
+  },
+  "ikon-str": {
+    "capability": "playable",
+    "region": {
+      "id": "vermont",
+      "name": "Vermont",
+      "subLabel": "Green Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Stratton Mountain, VT",
       "country": "United States",
@@ -3445,11 +6190,58 @@
       "id": "ikon-str",
       "name": "Stratton",
       "lat": 43.11344,
-      "lon": -72.9081
+      "lon": -72.9081,
+      "region": "vermont"
+    },
+    "profile": {
+      "id": "ikon-str",
+      "name": "Stratton",
+      "shortName": "STRATTON",
+      "region": "Vermont, United States",
+      "regionId": "vermont",
+      "latitudeDeg": 43.0971281,
+      "longitudeDeg": -72.8911865,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 43.0971281,
+          "lon": -72.8911865
+        },
+        "summit": {
+          "lat": 43.0957486,
+          "lon": -72.9210288
+        }
+      },
+      "baseElevationM": 608,
+      "midElevationM": 896,
+      "summitElevationM": 1183,
+      "officialTrailMapUrl": "https://www.stratton.com/the-mountain/interactive-trail-map",
+      "downhillCompassBearingDeg": 87.11578110726799,
+      "westTrailName": "Sunriser Supertrail",
+      "eastTrailName": "Lower Downeaster",
+      "steepPitchName": "Sunriser Supertrail",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Sunrise Express · Sunriser Supertrail"
+    },
+    "pickerOrder": 40,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=1",
+      "liftAliases": {
+        "Ursa Express": "URSA Express"
+      },
+      "statusPageUrl": "https://www.stratton.com/the-mountain/mountain-report"
     }
   },
   "ikon-sug": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "vermont",
+      "name": "Vermont",
+      "subLabel": "Green Mountains",
+      "timeZone": "America/New_York"
+    },
     "catalog": {
       "place": "Warren, VT",
       "country": "United States",
@@ -3460,11 +6252,55 @@
       "id": "ikon-sug",
       "name": "Sugarbush Resort",
       "lat": 44.135902,
-      "lon": -72.894414
+      "lon": -72.894414,
+      "region": "vermont"
+    },
+    "profile": {
+      "id": "ikon-sug",
+      "name": "Sugarbush Resort",
+      "shortName": "SUGARBUSH RESORT",
+      "region": "Vermont, United States",
+      "regionId": "vermont",
+      "latitudeDeg": 44.1767494,
+      "longitudeDeg": -72.899591,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 44.1767494,
+          "lon": -72.899591
+        },
+        "summit": {
+          "lat": 44.1605499,
+          "lon": -72.9291336
+        }
+      },
+      "baseElevationM": 461,
+      "midElevationM": 851,
+      "summitElevationM": 1240,
+      "officialTrailMapUrl": "https://links.imagerelay.com/cdn/1980/ql/1e2d0a58b7414ab8a5865bd07bcea90f/2025-26-Sugarbush_Trail_Map.png",
+      "downhillCompassBearingDeg": 46.98777579912712,
+      "westTrailName": "Riemergasse",
+      "eastTrailName": "Sugar Run",
+      "steepPitchName": "Riemergasse",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Sunshine Quad · Riemergasse"
+    },
+    "pickerOrder": 41,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=70",
+      "statusPageUrl": "https://www.sugarbush.com/mountain/conditions"
     }
   },
   "ikon-svmr": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "san_bernardino",
+      "name": "Big Bear",
+      "subLabel": "San Bernardino Mountains",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Running Springs, CA",
       "country": "United States",
@@ -3475,7 +6311,65 @@
       "id": "ikon-svmr",
       "name": "Snow Valley",
       "lat": 34.22511,
-      "lon": -117.03584
+      "lon": -117.03584,
+      "region": "san_bernardino"
+    },
+    "profile": {
+      "id": "ikon-svmr",
+      "name": "Snow Valley",
+      "shortName": "SNOW VALLEY",
+      "region": "California, United States",
+      "regionId": "san_bernardino",
+      "latitudeDeg": 34.2245578,
+      "longitudeDeg": -117.0351842,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 34.2245578,
+          "lon": -117.0351842
+        },
+        "summit": {
+          "lat": 34.2043308,
+          "lon": -117.0362402
+        }
+      },
+      "baseElevationM": 2049,
+      "midElevationM": 2219,
+      "summitElevationM": 2388,
+      "officialTrailMapUrl": "https://www.bigbearmountainresort.com/mountain-information/trail-maps",
+      "downhillCompassBearingDeg": 359.51100095281225,
+      "westTrailName": "Upper Wine Rock to Thunder Mountain",
+      "eastTrailName": "The Ladder",
+      "steepPitchName": "Upper Wine Rock to Thunder Mountain",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Chair 1 · Upper Wine Rock to Thunder Mountain"
+    },
+    "pickerOrder": 50,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed",
+      "resortName": "Snow Valley",
+      "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information",
+      "trailAliases": {
+        "West Slide to Nord Valley": [
+          "West Slide",
+          "Nord Valley"
+        ],
+        "Upper Wine Rock to Thunder Mountain": [
+          "Upper Wine Rock",
+          "The Chute",
+          "Big Bowl",
+          "Mambo Alley",
+          "Thunder Mountain"
+        ],
+        "Race Peak to Thunder Mountain": [
+          "Race Peak",
+          "The Ladder",
+          "Mambo Alley",
+          "Thunder Mountain"
+        ]
+      }
     }
   },
   "ikon-svr": {
@@ -3491,6 +6385,23 @@
       "name": "Sun Valley",
       "lat": 43.6956,
       "lon": -114.353
+    }
+  },
+  "ikon-svr-dollar-mountain": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "place": "Idaho, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "subdivision": "Idaho",
+      "group": "Sun Valley",
+      "mapId": "1c76331ece5818c80d76890bc674c6687e89474d",
+      "id": "ikon-svr-dollar-mountain",
+      "name": "Dollar Mountain",
+      "lat": 43.682528,
+      "lon": -114.343747
     }
   },
   "ikon-svst": {
@@ -3524,7 +6435,13 @@
     }
   },
   "ikon-szm": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "idaho_panhandle",
+      "name": "North Idaho",
+      "subLabel": "Selkirk Mountains",
+      "timeZone": "America/Los_Angeles"
+    },
     "catalog": {
       "place": "Sandpoint, ID",
       "country": "United States",
@@ -3535,7 +6452,85 @@
       "id": "ikon-szm",
       "name": "Schweitzer",
       "lat": 48.36691,
-      "lon": -116.622
+      "lon": -116.622,
+      "region": "idaho_panhandle"
+    },
+    "profile": {
+      "id": "ikon-szm",
+      "name": "Schweitzer",
+      "shortName": "SCHWEITZER",
+      "region": "Idaho, United States",
+      "regionId": "idaho_panhandle",
+      "latitudeDeg": 48.3976029,
+      "longitudeDeg": -116.6074491,
+      "utcOffsetHours": -8,
+      "forecastPoints": {
+        "base": {
+          "lat": 48.3976029,
+          "lon": -116.6074491
+        },
+        "summit": {
+          "lat": 48.3672654,
+          "lon": -116.6448083
+        }
+      },
+      "baseElevationM": 1221,
+      "midElevationM": 1585,
+      "summitElevationM": 1949,
+      "officialTrailMapUrl": "https://www.schweitzer.com/mountain-info/maps",
+      "downhillCompassBearingDeg": 86.02922197060383,
+      "westTrailName": "The Face",
+      "eastTrailName": "A Chute",
+      "steepPitchName": "The Face",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Lakeview Triple · The Face",
+      "snotelTriplet": "738:ID:SNTL",
+      "snotelName": "Schweitzer Basin SNOTEL",
+      "snotelElevationM": 1856
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "738:ID:SNTL",
+      "name": "Schweitzer Basin SNOTEL",
+      "elevationM": 1856,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 49,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed",
+      "resortName": "Schweitzer",
+      "statusPageUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
+      "liftAliases": {
+        "Sunny Side": "Sunnyside Double",
+        "Stella": "Stella Express",
+        "The Basin Express": "Basin Express"
+      },
+      "trailAliases": {
+        "Timber Cruiser to Cedar Park": [
+          "Timber Cruiser",
+          "Cathedral Aisle",
+          "Cedar Park"
+        ]
+      }
+    }
+  },
+  "ikon-tamarack-resort": {
+    "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Idaho",
+      "place": "Idaho, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "063937ba03fcc9ee00d5a60da62d664623841eec",
+      "id": "ikon-tamarack-resort",
+      "name": "Tamarack Resort",
+      "lat": 44.68512,
+      "lon": -116.142901
     }
   },
   "ikon-tao": {
@@ -3568,7 +6563,13 @@
     }
   },
   "ikon-trb": {
-    "capability": "weather-only",
+    "capability": "playable",
+    "region": {
+      "id": "quebec",
+      "name": "Quebec",
+      "subLabel": "Laurentian Mountains",
+      "timeZone": "America/Toronto"
+    },
     "catalog": {
       "place": "Mont-Tremblant, Quebec",
       "country": "Canada",
@@ -3579,7 +6580,57 @@
       "id": "ikon-trb",
       "name": "Tremblant",
       "lat": 46.209808,
-      "lon": -74.585361
+      "lon": -74.585361,
+      "region": "quebec"
+    },
+    "profile": {
+      "id": "ikon-trb",
+      "name": "Tremblant",
+      "shortName": "TREMBLANT",
+      "region": "Quebec, Canada",
+      "regionId": "quebec",
+      "latitudeDeg": 46.2139363,
+      "longitudeDeg": -74.5845237,
+      "utcOffsetHours": -5,
+      "forecastPoints": {
+        "base": {
+          "lat": 46.2139363,
+          "lon": -74.5845237
+        },
+        "summit": {
+          "lat": 46.2200158,
+          "lon": -74.551986
+        }
+      },
+      "baseElevationM": 257,
+      "midElevationM": 567,
+      "summitElevationM": 876,
+      "officialTrailMapUrl": "https://www.tremblant.ca/mountain-village/maps",
+      "downhillCompassBearingDeg": 42.05413701438107,
+      "westTrailName": "Rope Tow to Rigodon",
+      "eastTrailName": "Lowell Thomas",
+      "steepPitchName": "Rope Tow to Rigodon",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Lowell Thomas Express · Rope Tow to Rigodon"
+    },
+    "pickerOrder": 44,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=4",
+      "statusPageUrl": "https://www.tremblant.ca/mountain-village/mountain-report",
+      "trailAliases": {
+        "Rope Tow to Rigodon": [
+          "Rope Tow",
+          "Rigodon"
+        ]
+      },
+      "liftAliases": {
+        "Flying Mile Express": "Flying Mile",
+        "Équilibre I": "Tapis Magique Équilibre 1",
+        "Équilibre II": "Tapis Magique Équilibre 2",
+        "Onésime": "Tapis Magique Onésime"
+      }
     }
   },
   "ikon-vald": {
@@ -3685,8 +6736,30 @@
       "lon": -70.301476
     }
   },
-  "ikon-wp": {
+  "ikon-wild-mountain": {
     "capability": "weather-only",
+    "catalog": {
+      "country": "United States",
+      "subdivision": "Minnesota",
+      "place": "Minnesota, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "mapId": "1befbcd1d42a0dab3c38d749a0dbed538d3b6071",
+      "id": "ikon-wild-mountain",
+      "name": "Wild Mountain",
+      "lat": 45.487943,
+      "lon": -92.709
+    }
+  },
+  "ikon-wp": {
+    "capability": "playable",
+    "region": {
+      "id": "colorado",
+      "name": "Colorado",
+      "subLabel": "Rocky Mountains",
+      "timeZone": "America/Denver"
+    },
     "catalog": {
       "place": "Winter Park, CO",
       "country": "United States",
@@ -3697,7 +6770,55 @@
       "id": "ikon-wp",
       "name": "Winter Park Resort",
       "lat": 39.886822,
-      "lon": -105.76249
+      "lon": -105.76249,
+      "region": "colorado"
+    },
+    "profile": {
+      "id": "ikon-wp",
+      "name": "Winter Park Resort",
+      "shortName": "WINTER PARK",
+      "region": "Colorado, United States",
+      "regionId": "colorado",
+      "latitudeDeg": 39.8859059,
+      "longitudeDeg": -105.7630786,
+      "utcOffsetHours": -7,
+      "forecastPoints": {
+        "base": {
+          "lat": 39.8859059,
+          "lon": -105.7630786
+        },
+        "summit": {
+          "lat": 39.8442897,
+          "lon": -105.7818859
+        }
+      },
+      "baseElevationM": 2771,
+      "midElevationM": 3213,
+      "summitElevationM": 3654,
+      "officialTrailMapUrl": "https://www.winterparkresort.com/the-mountain/mountain-information/maps",
+      "downhillCompassBearingDeg": 116.44976807407227,
+      "westTrailName": "Bluebell",
+      "eastTrailName": "Edelweiss",
+      "steepPitchName": "Bluebell",
+      "summitZoneName": "Summit",
+      "baseZoneName": "Base",
+      "modeledPodLabel": "Mary Jane · Bluebell",
+      "snotelTriplet": "335:CO:SNTL",
+      "snotelName": "Berthoud Summit SNOTEL",
+      "snotelElevationM": 3444
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "335:CO:SNTL",
+      "name": "Berthoud Summit SNOTEL",
+      "elevationM": 3444,
+      "depth": true,
+      "temperature": true
+    },
+    "pickerOrder": 13,
+    "operations": {
+      "provider": "alterra",
+      "url": "https://www.mtnpowder.com/feed?resortId=5"
     }
   },
   "ikon-yund": {

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "epic-mount-snow-vt",
+  "name": "Mount Snow",
+  "shortName": "MOUNT SNOW",
+  "location": "Vermont, United States",
+  "region": {
+    "id": "vermont",
+    "name": "Vermont",
+    "subLabel": "Green Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Vermont, United States",
+    "country": "United States",
+    "subdivision": "Vermont",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "74dd4473e21693f4e2d2fdfb66ed5eee9493d4cc",
+    "point": {
+      "lat": 42.96121,
+      "lon": -72.90905
+    },
+    "region": "vermont"
+  },
+  "officialTrailMapUrl": "https://www.mountsnow.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 42.9646736,
+    "lon": -72.8921811,
+    "elevationM": 590
+  },
+  "summit": {
+    "lat": 42.9592496,
+    "lon": -72.9227614,
+    "elevationM": 1093
+  },
+  "map": {
+    "areaIds": [
+      "way/860260235"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Outpost #10 · Olympic"
+  },
+  "pickerOrder": 25,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.mountsnow.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Outpost #10": "Outpost",
+      "Beartrap #14": "Bear Trap",
+      "Canyon Express #9": "Canyon Express",
+      "Challenger #18": "Challenger",
+      "Voyager #24": "Voyager",
+      "Gemini #25": "Gemini",
+      "Discovery Shuttle #28": "Discovery Shuttle",
+      "Sunbrook Express #19": "Sunbrook Express",
+      "Sundance Express #7": "Sundance Express",
+      "Grommet #1": "Grommet",
+      "Heavy Metal #3": "Heavy Metal",
+      "Covered Bridge #4": "Covered Bridge",
+      "Mercury #5": "Mercury",
+      "Nitro Express #2": "Nitro Express",
+      "Seasons #16": "Seasons",
+      "Grand Summit Express #11": "Grand Summit Express",
+      "Apollo #27": "Apollo"
+    },
+    "trailAliases": {
+      "Beartrap": [
+        "Bear Trap"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Outpost #10 · Olympic"
+  }
+}

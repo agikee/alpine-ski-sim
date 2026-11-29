@@ -1,8 +1,12 @@
 # Add or refresh a ski resort
 
+Restore a previously archived OpenSkiData snapshot to reuse the exact global areas, lifts and runs when adding a resort. The map capture date and original file digests are preserved. [Archive and restore commands](forecast-delivery.md#private-r2-storage)
+
+Start with the [Epic and Ikon resort tracker](pass-resort-tracker.md) to find the destination, its individual ski areas, and the next edit. Use the stable ID in the [season roster](../config/pass-resorts.tsv) when adding a missing entry. A normal import updates the tracker alongside the catalog. Dry runs and staged imports leave the working tracker alone. For a new pass partner, add its season roster row after checking the pass operator’s terms and run `pnpm resort:tracker`.
+
 Copy a manifest to `config/resorts/<id>.json`. Keep the ID stable after sharing a link. Every manifest identifies the resort name, city or place, country, and pass memberships.
 
-- A [playable resort manifest](../config/resorts/zao-onsen-jp.json) specifies the region, IANA time zone, base and summit coordinates and elevations, and the OpenStreetMap area IDs from the [OpenSkiData export](https://www.openskidata.org/).
+- A [playable resort manifest](../config/resorts/zao-onsen-jp.json) specifies the region, IANA time zone, base and summit coordinates and elevations, and the source identifiers in the [OpenSkiData export](https://www.openskidata.org/). Use an OpenStreetMap area ID when available. For a ski area identified by Skimap.org alone, use its source ID, such as `skimap/510` for Breckenridge. Both resolve through the same export's explicit lift and trail memberships.
 - A [forecast-only manifest](../config/resorts/forecast-only.json) specifies `kind: "forecast-only"` and a single `point` with `lat` and `lon`. Use `catalog.region` for destinations in a named ski region. The report records the time zone returned by Open-Meteo and checks it against `timeZone` when the manifest supplies one.
 
 ```sh
@@ -29,7 +33,11 @@ The standard default sector uses a mapped lift and a rated run with mapped endpo
 
 ## Operator status and grooming
 
-A playable manifest can include `operations` with a `provider` (`vail`, `alterra`, or `reportpal`) and an HTTPS feed `url`. For a Vail feed, an optional `area` selects the operator's named trail area. `liftAliases` maps a modeled name to the operator name. `trailAliases` maps a modeled name to an array of operator names when a simulator trail spans several separately reported sections. See the [Heavenly manifest](../config/resorts/heavenly-tahoe.json).
+A playable manifest can include `operations` with a `provider` (`vail`, `alterra`, `reportpal`, or `copper`) and an HTTPS feed `url`. Set `statusPageUrl` when the operator has a separate skier-facing status page. For a Vail feed, an optional `area` selects the operator's named trail area. `liftAliases` maps a modeled name to the operator name. `trailAliases` maps a modeled name to an array of operator names when a simulator trail spans several separately reported sections. See the [Heavenly manifest](../config/resorts/heavenly-tahoe.json).
+
+During `--capture`, the importer uses the operator feed configured in the manifest to create a missing winter inventory pin. A first-time provider error appears in the coverage report. If a refresh fails after the resort already has a verified inventory, the importer preserves the existing assets. A saved pin can be replayed offline. The atlas also reads lift durations when OpenSkiData supplies seconds for a single lift line. It labels those times as mapped estimates. A curated operator or recorded duration takes precedence. For missing ride times a coverage file can supply `nominalRideEstimates.sourceUrl` and `secondsByLift` keyed by mapped lift ID. The importer uses an estimate only when a mapped or curated duration is unavailable. The atlas links the estimate to its source. [Washington example and assumptions](resort-map-coverage.md#washington-cascades)
+
+Copper’s winter feed has an update timestamp on each row. The publisher checks that timestamp and the resort-local date before using an opening or closure. Beaver Creek’s winter map supplements the opening-day operator inventory with trail and lift names. Its labels supply map coverage only. [Copper operator report](https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/) · [Beaver Creek operator map](https://grooming.lumiplan.pro/beaver-creek-grooming-map.pdf)
 
 The publisher matches names to the default modeled sector and accepts status updates up to one hour old. One confirmed closed section closes the combined trail. All sections must be reported open to show it as open. Ambiguous and missing names have unknown status. The shared engine uses confirmed grooming for the opening surface only when the report predates both 08:00 local time and the issued forecast. A feed's generic grooming designation cannot confirm what was groomed that day. Status expires independently of weather and currently applies to the default sector.
 
@@ -37,17 +45,109 @@ The first eight manifests cover Heavenly, Kirkwood, Northstar, Whistler Blackcom
 
 New publications also retain whole-resort status from the source, including Vail trail areas outside the default sector. The atlas matches names and aliases to its named runs and lifts and shows the resort-local observation time on a selected entry. It leaves duplicated or conflicting matches unverified and expires operator status independently of snow forecasts. Run `pnpm validate:coverage` to check the named atlas coverage after refreshing publications.
 
+### Vail status availability
+
+The November 26 review covered six Vail resorts, Heavenly, Kirkwood, Northstar, Whistler Blackcomb, Breckenridge and Keystone. On November 26, 2026 the publisher received HTTP 200 error pages at both 09:30 and 13:27 California time. The afternoon check found zero timestamped matches for 149 named mapped lifts and 933 named mapped trails. A separate check of each resort’s public snow report also yielded no usable named observations. An unavailable report leaves operating status unknown.
+
+The map links an unverified run or lift to that resort’s own status page. The day plan offers the same link and a second option, My Epic, including when using simulated weather. Vail’s public help identifies those two channels. We found no documented free feed for the publisher that supplied current named status across these six resorts. Whistler’s daily bulletin directs skiers to its website or app for the individual groomed runs. [Vail guest guidance](https://vail.zendesk.com/hc/en-us/articles/10715953865371-Which-base-areas-and-trails-are-open) · [My Epic](https://www.epicpass.com/app.aspx) · [Whistler bulletin](https://secure.whistlerblackcomb.com/TomPDF/Default.aspx?Season=1&Type=bg)
+
+Whistler also publishes a separate map for uphill routes and terrain zones. Its open and closed colors apply to those features. A downhill trail that crosses a zone still needs its own status. [Whistler terrain status map](https://whistlerblackcombterrainmap.com/)
+
+Mountain News and SnoCountry both document paid API access. Mountain News documents named lift statuses. Verifying coverage would require a sample for the six resorts with source timestamps and trail names that can be matched to the map. Resort-wide open counts alone cannot identify which route a skier can take. [Mountain News Partner API](https://partner.docs.onthesnow.com/) · [Mountain News snow report schema](https://partner.docs.onthesnow.com/api-reference/ski-resort-snowreport-api) · [SnoCountry feed](https://feeds.snocountry.net/)
+
 ## Coverage and replay
 
 The command prints the coverage report. Playable and undeclared entries write `config/resorts/reports/<id>.json`. Declared forecast-only entries write one record per ID in `config/resorts/reports/forecast-only.json`. It records a playable sector, a weather-only listing, or unavailable coverage. Check each dataset's status, provenance and snapshot separately. It flags forecasts older than four hours, observations older than 24 hours, and operator names that have no matching geometry. Operator openings and rider reports remain attributed evidence. The snow estimate continues to come from the shared engine.
 
-The current replay includes all 238 destinations, with 12 playable resorts and 226 forecast-only destinations. It preserves the published atlas and terrain assets, registered profiles, validation stations and prior directory metadata. Zao and Furano rebuild their existing default areas from the atlas. The other playable resorts pin their existing authored simulation sectors. The terrain and forecast archives include provenance, and the maps retain their documented gaps.
+As of November 28 the local catalog has 275 entries. Of those, 252 have their own map and 3D terrain, four link directly to a named Niseko sector, 18 open a choice of member areas, and S-chanf has a point forecast. Some entries share terrain within a ski domain. The 55 curated maps and the 197 additional mapped areas use the same simulator. All 151 destinations in the season roster have terrain available directly or through a member. [Season tracker](pass-resort-tracker.md)
+
+The import replay test rebuilds the directory, reports and curated maps from the dated snapshots and checks a second import for identical output. The mapped-area checks verify the selected trail, terrain, sector and roster coverage. Run the rider replay when changing a featured return.
 
 ```sh
-pnpm resort:import config/resorts/*.json --snapshot tests/fixtures/resort-import/full-catalog
+pnpm resort:import config/resorts/epic-breckenridge-co.json config/resorts/ikon-wp.json --snapshot tests/fixtures/resort-import/colorado --dry-run
+pnpm resort:import config/resorts/epic-keystone-co.json --snapshot tests/fixtures/resort-import/keystone --dry-run
+pnpm resort:import config/resorts/ikon-bri.json config/resorts/ikon-sol.json --snapshot tests/fixtures/resort-import/utah --dry-run
+pnpm resort:import config/resorts/epic-vail-co.json config/resorts/ikon-aba.json --snapshot tests/fixtures/resort-import/vail-arapahoe --dry-run
+pnpm resort:import config/resorts/epic-beaver-creek-co.json config/resorts/ikon-cop.json config/resorts/ikon-sb.json --snapshot tests/fixtures/resort-import/rockies --dry-run
+pnpm resort:import config/resorts/epic-stevens-pass-wa.json config/resorts/ikon-crm.json --snapshot tests/fixtures/resort-import/cascades --dry-run
+pnpm validate:resort-laps epic-stevens-pass-wa ikon-crm
+pnpm validate:resort-laps epic-beaver-creek-co ikon-cop ikon-sb
+pnpm validate:resort-laps epic-breckenridge-co ikon-wp epic-keystone-co ikon-bri ikon-sol epic-vail-co ikon-aba
 pnpm exec vitest run tests/resortImport.test.mjs
 ```
 
 The importer accepts multiple manifest files or an array of manifests in one file. Batch runs extract the requested maps in one pass over the shared OpenSkiData exports and stage the generated catalog and reports together. The full-catalog fixture contains compact exports derived from the November 23 OpenSkiData capture and pinned point and alpine forecasts. Exports and terrain pins can use gzip. A single-resort import can use the same shared snapshot.
 
 OpenSkiData extracts retain their original attribution and ODbL terms. Weather fixtures are dated Open-Meteo model output, and the operator name inventories are credited in the generated reports. [OpenSkiData attribution](https://www.openskidata.org/) · [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) · [Open-Meteo terms](https://open-meteo.com/en/terms)
+
+### Promoting a directory destination
+
+1. Preserve the directory ID and point. Stage a playable manifest with a distinct base and upper-mountain weather point, the resort clock, and a dated winter inventory. A station needs a documented location, elevation, measurement type, and clock.
+2. Compare named trails and lifts with the operator inventory for each mountain area. Pick a rated descent with surveyed access at both stations. Run the lap audit with one rider and then eight. It checks both terminal gaps and actual re-entry to the same lift queue after skiing. Use `returnToLift: true` on a named area when riders should follow its primary run back to the starting chair. The audit then requires every rider to return on the named run. Keep any failed lap out of the curated areas.
+3. Move the destination out of the forecast-only manifest when its playable import qualifies. Verify the region shortcut, original resort link, area shown in the planner, local day and first-issued forecast capture. Run the build, unit, and browser tests. Check operator freshness separately during the local polling window.
+4. Record map, terrain, lazy-loaded sector, forecast edition and validation archive sizes along with provider calls for the batch. Use these figures and nearby station coverage to prioritize the next resorts. [Colorado results](resort-map-coverage.md#colorado-pilot)
+
+
+### Importing a regional batch
+
+A manifest array can be passed anywhere the importer accepts a manifest. Extract the participating ski-area memberships from a dated OpenSkiData snapshot and stage the entire batch in one directory. The following commands use `$SNAPSHOT` for the restored source directory and `$BATCH` for a JSON array of playable candidates.
+
+```sh
+python3 scripts/extract-resort-snapshot.py --snapshot "$SNAPSHOT" --output ops/candidate-pins "$BATCH"
+pnpm resort:import "$BATCH" --snapshot ops/candidate-pins --capture --output ops/candidate-stage
+pnpm validate:resort-laps --staged ops/candidate-stage
+```
+
+The lap audit loads the staged profiles, elevation grids and maps. It reports actual queue returns, the chosen run, number of trails in the scene, station gaps and chair travel time. Select a useful default scene and remove failed alternatives before replaying locally. The extractor keeps geometry and durable source identifiers, handles ski areas with shared features and requires a new output directory. The November regional batch and Canadian Rockies fixtures replay offline.
+
+ReportPal manifests can specify exact `operations.areaNames` when one board spans independently playable mountains. RCR uses the published winter name tables for inventory and the separate lift-board timestamp for current lift status. A grooming or snow bulletin cannot establish a trail opening. See the [regional results and queued gaps](resort-map-coverage.md#north-american-regional-expansion).
+
+### Finding a lift return across several named trails
+
+Run the candidate search against a compact regional map snapshot and the resort's winter inventory. It follows directed, rated trail lines within the requested ski-area memberships. A trail change needs a shared source vertex. The output includes each component, clipped endpoints in atlas coordinates, station gaps and available map timing. A missing lift time can be supplied from the operator's dated inventory or a documented nominal source.
+
+```sh
+python3 scripts/discover-resort-laps.py --snapshot tests/fixtures/resort-import/connected --lift "Lowell Thomas Express" config/resorts/ikon-trb.json
+```
+
+An area's optional `descent` provides a stable itinerary ID, display name and ordered `sections`. Each section names the surveyed `runId` and optional `from` and `to` vertices. The importer checks that the unrounded source coordinates actually meet, even if the displayed map would round two different positions onto the same metre. The scene follows the full trace and uses the hardest component's rating. The component trail IDs remain available in the atlas. Supply all component names in the operator aliases for a composite course. Any reported closure closes the course. An open course requires current, open reports for every component.
+
+Use `pnpm validate:resort-laps --staged <directory>` before recording a featured lap. The audit checks terrain separation at both stations, the sourced chair time and a full ski-and-requeue cycle for one and eight riders. For section-based routes, every rider must cross the quarter, halfway and three-quarter points in order inside the trail corridor. A replay normally allows 25 simulated minutes. A longer mapped route can use its nominal chair time, two minutes at the stations and the line length at 3 m/s, up to one hour. Every rider on a lap exceeding 25 minutes must also cross all three checkpoints. Record measured elapsed time separately from field-verified descent times. A short walk at the bottom can connect a verified trail endpoint to the rendered queue when the surveyed station meets the 50 m horizontal and 20 m vertical limits.
+
+## Adding a mapped downhill area
+
+A pass destination can open a single mountain, a named sector on another mountain, or a choice of member areas. Give each directory entry its season-roster ID. The directory import verifies its point weather. The mapped-area process adds 3D terrain and on-demand alpine forecasts. The scheduled operator-backed cohort has separate admission and audit requirements.
+
+1. Import the directory manifest with `pnpm resort:import`. In `config/mapped-resorts.json`, record the reviewed OpenSkiData area IDs from the pinned release and the IANA time zone. For villages sharing a ski domain, identify a local lift by name. Record membership links for umbrella destinations. An entry with insufficient geometry can keep its forecast and a source-backed explanation under `unmapped`.
+2. Rebuild from the archived export. The map uses actual downhill centerlines and station locations. Neighboring-area sections must have explicit source feature IDs and a documented connection. The terrain command fetches public AWS Terrarium tiles for changed extents. Existing complete grids are reusable offline.
+3. Run the route search against the original coordinates. Test candidate returns in the shared rider engine. After a route passes, copy the successful `passed` definition from its result into `config/mapped-returns.json` and rebuild the maps and default sectors. A manually reviewed station access can use at most 50 m of a real mapped downhill line with at most 20 m of elevation change. A return must also meet the terminal tolerances at both ends and pass the solo and eight-rider replays.
+4. Verify the final map, shared URL, selector and forecast. The tracker labels a rated descent separately when the return has insufficient evidence. A passing rider test measures simulator connectivity. Field reports and held-out observations measure snow-condition accuracy.
+
+```sh
+python3 scripts/bake-mapped-areas.py "$ARCHIVE_DIR" --save-features "$REPLAY_DIR/raw"
+node scripts/bake-mapped-relief.mjs
+pnpm resort:mapped
+python3 scripts/discover-mapped-returns.py "$REPLAY_DIR/raw" "$REPLAY_DIR/candidates.json"
+node --experimental-transform-types scripts/certify-mapped-returns.mjs "$REPLAY_DIR/candidates.json" "$REPLAY_DIR/results"
+# After recording a passing route definition, rebuild the local app assets.
+python3 scripts/bake-mapped-areas.py "$ARCHIVE_DIR" --cache "$REPLAY_DIR/raw"
+pnpm resort:mapped
+pnpm validate:mapped
+pnpm validate:resort-laps <resort-id>
+pnpm resort:tracker
+```
+
+For a new map snapshot, review identities and route definitions against that release, regenerate its feature cache, and refresh terrain if required. The full export stays in the private archive. The browser downloads the selected sector, then loads its atlas and relief when needed. [Pass tracker](pass-resort-tracker.md) · [OpenSkiData](https://www.openskidata.org/) · [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+
+## Return-route checks
+
+Each playable import records a `returnRoutes` section in its coverage report. The map baker runs the same checks for on-demand resorts. Both use the terrain heights, mapped lift terminals and downhill trail line. Composite descents also need connected source sections in travel order. A declared return with broken geometry fails publication of the local package. Exploratory descents can remain playable with their gaps recorded. A map without a declared return has status `untested`, even when one of its exploratory routes happens to reach a lift.
+
+```sh
+pnpm validate:resort-laps --all --geometry-only
+pnpm validate:resort-laps --declared --staged /path/to/staged-import
+pnpm validate:resort-laps --public --diagnostics
+pnpm validate:resort-laps furano-jp niseko-jp --diagnostics --crowd 32
+```
+
+CI discovers changed atlas and elevation-grid files on pushes and pull requests, then replays their declared returns. Each rider must pass the named trail checkpoints in order and physically enter the intended queue. The audit measures arrival before the chair places a rider into a queue slot. Diagnostics include the route taken, alternate queues, skipped approaches, stalls and wall time. A stall means at least 120 simulated seconds within 15 metres after unloading. The public audit includes exploratory areas, so its exit code remains nonzero while their gaps persist. [Routing results and unresolved connections](rider-routing.md)

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "ikon-crm",
+  "name": "Crystal Mountain Resort",
+  "shortName": "CRYSTAL MOUNTAIN",
+  "location": "Washington, United States",
+  "region": {
+    "id": "washington_cascades",
+    "name": "Washington",
+    "subLabel": "Cascade Range",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Enumclaw, WA",
+    "country": "United States",
+    "subdivision": "Washington",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 46.9351748,
+      "lon": -121.4855654
+    },
+    "region": "washington_cascades"
+  },
+  "officialTrailMapUrl": "https://www.crystalmountainresort.com/the-mountain/trail-maps",
+  "base": {
+    "lat": 46.9356685,
+    "lon": -121.4749026,
+    "elevationM": 1338
+  },
+  "summit": {
+    "lat": 46.9282796,
+    "lon": -121.5047206,
+    "elevationM": 2125
+  },
+  "map": {
+    "areaIds": [
+      "relation/11518092"
+    ],
+    "coverageFile": "scripts/cascades-network-coverage.json",
+    "defaultArea": "Green Valley · Green Valley"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "642:WA:SNTL",
+    "name": "Morse Lake SNOTEL",
+    "elevationM": 1646,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 23,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=80",
+    "statusPageUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+    "trailAliases": {
+      "Discovery Meadow": [
+        "Discover Meadow"
+      ],
+      "Kelley's Gap Road": [
+        "Kelly's Gap Road"
+      ],
+      "Middle Ferk's Run": [
+        "Middle Ferk's"
+      ],
+      "Lower Ferk's Run": [
+        "Lower Ferk's"
+      ],
+      "Upper Ferk's Run": [
+        "Upper Ferk's"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Green Valley · Green Valley"
+  }
+}

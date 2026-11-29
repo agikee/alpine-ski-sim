@@ -1,0 +1,190 @@
+{
+  "id": "epic-wildcat-nh",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Bobcat Triple · Lower Catapult",
+        "liftId": "e179991afca69b0004c589e365dc85a486fda949",
+        "runId": "ddabc22d9e4e116afda94a785d303c7e4790968e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 38.897300677553446,
+            "vertical": 7.392578125
+          },
+          {
+            "horizontal": 42.43819034784589,
+            "vertical": 5.65625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Tomcat Triple · Upper Polecat to Stray Cat",
+        "liftId": "6afee8706778f369f7d1138f563d1b104fbecca2",
+        "runId": "92f159edccc6dd290ebf7795a9efc0f547374872",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 16.492422502470642,
+            "vertical": 5.859375
+          },
+          {
+            "horizontal": 44.04543109109048,
+            "vertical": 2.640625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/251260219"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 54,
+    "ratedRunLines": 50,
+    "liftLines": 4
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:02.486Z",
+    "stepM": 32,
+    "sha256": "c1f8e56de9a429d54e736301ecb68739face6b7ab48411cae1909a1b86de5c8a",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-wildcat-nh-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.skiwildcat.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:06Z",
+    "listings": 53,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Snowbelt",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Al's Folly",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cat & Mouse",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Copy Cat",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hainsville Pass",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ocelot Way",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Chute",
+        "zones": [
+          "Wildcat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tomcat",
+        "zones": [
+          "Wildcat"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skiwildcat.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Bobcat Triple": "Bobcat",
+      "Tomcat Triple": "Tomcat",
+      "Snowcat Triple": "Snowcat",
+      "Wildcat Express Quad": "Wildcat Express"
+    },
+    "trailAliases": {
+      "Lower-Catapult": [
+        "Lower Catapult"
+      ],
+      "TopCat": [
+        "Top Cat"
+      ],
+      "Stray-Cat": [
+        "Stray Cat"
+      ],
+      "Upper Polecat to Stray Cat": [
+        "Upper Polecat",
+        "Top Cat",
+        "Catnap",
+        "Middle Polecat",
+        "Stray Cat"
+      ]
+    }
+  },
+  "issues": []
+}

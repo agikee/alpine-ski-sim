@@ -1,0 +1,826 @@
+{
+  "id": "epic-kicking-horse-bc",
+  "asOf": "2026-11-28T16:26:29.395Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Stairway to Heaven · Cloud Nine",
+        "liftId": "f864e29e6f5e8fa31c39c30b4b68d09064d10490",
+        "runId": "33fa7bd3f893fe2c5a5c55e38fee4adc4532c0ed",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 12.649110640673518,
+            "vertical": 0.203125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Pioneer · Porcupine",
+        "liftId": "d8084bde5087e37ba689154837b2ab3fbfffebd5",
+        "runId": "ca52efdbdbfb919535bb2d8d576ec3d2261724c7",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 24.08318915758459,
+            "vertical": 0.8125
+          },
+          {
+            "horizontal": 10.63014581273465,
+            "vertical": 0.24609375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Golden Eagle Express · It's a Ten",
+        "liftId": "48307c781c391ecf5ff02bda478a2770f96f786d",
+        "runId": "e4ca9388233478920c66ff5041f1cd0bbee11961",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 40.24922359499622,
+            "vertical": 4.59375
+          },
+          {
+            "horizontal": 34.0147027033899,
+            "vertical": 2.662109375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/476843455"
+    ],
+    "sha256": {
+      "areas": "b2a28e08459e45a44ae41a0ddd04e874c16d9a5475c6b97f134011846f79e53b",
+      "runs": "f6745354df193463834647b0fd570142253cf400fb4ca9cdbfce3813902f8095",
+      "lifts": "dc5d52ba06142bdd079e002bcedf27eba9f22f6fbb448a7f009ae11f97d0f75b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 63,
+    "ratedRunLines": 57,
+    "liftLines": 5
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:26:29.390Z",
+    "stepM": 32,
+    "sha256": "77639df87f6c3377035a27f68d12b8efcb70daf3838ba8e763b4d2dd7d00c3da",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-kicking-horse-bc-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:26:29.212Z",
+      "sourceTime": "2026-11-28T16:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:26:29.086Z",
+      "sourceTime": "2026-11-28T16:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://kickinghorseresort.com/refresh/refresh.php"
+    ],
+    "capturedAt": "2026-11-28T16:24:23Z",
+    "listings": 133,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Jelly Bean Surface Lift",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "All Aboard",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Amen",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bail Out",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bareback",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Chute",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beaver Tail",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boxcar",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Branded",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buffalo Jump Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buffalo Jump Middle",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buffalo Jump Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cattle Prod",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Certainty",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Consequence",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Craigellachie",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crowfoot",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dare",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Derail",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dorchester",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Downshift",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eden",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Epiphany",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Euphoria Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Euphoria Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Feuz Ski Out Lower",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Feuz Ski Out Middle",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Feuz Ski-Out Upper",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flying Dutchman",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gallop",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentle Ben",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gift Horse",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glory",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gold Rush",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Spike",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Granter's Glade",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grizzly Paw Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grizzly Paw Middle",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grizzly Paw Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grouse",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hallelujah",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Horse",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highball",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horse Chute",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horse Fly",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horse Play",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horse's Mouth",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horseshoe",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Iron Horse",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jelly Bean",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jubilee",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kettle Creek",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kickback",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kicking Horse Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kicking Horse Middle",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kicking Horse Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Last Chance",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lessor's Leap",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Ben",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Local Motion",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lone Ranger",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Race Place",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Main Line",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "McFadden's Way",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mummery",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mustang Sally",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nirvana",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "One Trick Pony",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Outlaw",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pearly Gates",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Prairie Oyster",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Prosperity",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Redemption",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Saddle Sore",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Samsquanch",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shangri-La",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Show Off Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Show Off Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Side Saddle",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Silver Lining",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snow Goose",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spurline",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stallion",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stampede",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stellar Jay Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tie One On",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trigger",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Truth",
+        "zones": [
+          "bowlover"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tunnel Vision",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Trick Pony",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Valhalla",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Side",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whistle Blower",
+        "zones": [
+          "crystalbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wild Horse",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wildfire",
+        "zones": [
+          "feuzbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wiley Coyote Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wiley Coyote Middle",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wiley Coyote Upper",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wolverine Lower",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Xanadu",
+        "zones": [
+          "crystalbowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "rcr",
+    "url": "https://kickinghorseresort.com/refresh/refresh.php",
+    "statusPageUrl": "https://kickinghorseresort.com/conditions/snow-report/"
+  },
+  "issues": []
+}

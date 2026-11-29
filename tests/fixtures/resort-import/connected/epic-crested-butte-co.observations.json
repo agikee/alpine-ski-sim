@@ -1,0 +1,20 @@
+{
+  "observations": [
+    {
+      "kind": "station",
+      "station": "380:CO:SNTL",
+      "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=380%3ACO%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+      "observedAt": "2026-11-28T22:00:00.000Z",
+      "metric": "tempC",
+      "value": -5
+    },
+    {
+      "kind": "station",
+      "station": "380:CO:SNTL",
+      "source": "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?stationTriplets=380%3ACO%3ASNTL&elements=SNWD%2CTOBS&duration=HOURLY&beginDate=2026-11-27&endDate=2026-11-29&periodRef=END&returnFlags=true&returnSuspectData=false",
+      "observedAt": "2026-11-28T22:00:00.000Z",
+      "metric": "depthCm",
+      "value": 25.4
+    }
+  ]
+}

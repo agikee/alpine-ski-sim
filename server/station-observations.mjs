@@ -1,3 +1,4 @@
+import { stationHourMs } from '../src/sim/stationClock.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
@@ -7,12 +8,6 @@ export function validationStation(resort) {
   if (resort.snotelTriplet) return { provider: 'SNOTEL', id: resort.snotelTriplet, name: resort.snotelName,
     elevationM: resort.snotelElevationM, depth: true, temperature: true };
   return imported[resort.id]?.station;
-}
-
-// The station clock for these western US NRCS sites and CDEC exports is fixed PST, including summer.
-function pacificStandardHour(stamp) {
-  const parts = /^(\d{4}-\d\d-\d\d)[ T](\d{1,2}):00$/.exec(stamp);
-  return parts ? Date.parse(parts[1] + 'T' + parts[2].padStart(2, '0') + ':00:00-08:00') : NaN;
 }
 
 export function nrcsStationObservations(response, station) {
@@ -26,11 +21,11 @@ export function nrcsStationObservations(response, station) {
       throw new Error(`Unexpected NRCS element or units for ${elementCode}`);
     }
     for (const row of values) {
-      if (!Number.isFinite(row.value) || (isDepth ? row.value < 0 : row.value < -100 || row.value > 130) ||
+      if (!Number.isFinite(row.value) || (isDepth ? row.value < 0 || row.value * 2.54 >= 1500 : row.value < -100 || row.value > 130) ||
         ['M', 'S'].includes(row.qcFlag)) continue;
-      const stationClockMs = Date.parse(row.date.replace(' ', 'T') + ':00Z');
-      if (!Number.isFinite(stationClockMs)) throw new Error(`Invalid station timestamp ${row.date}`);
-      const utc = new Date(stationClockMs - station.utcOffsetHours * 3_600_000).toISOString();
+      const at = stationHourMs(row.date, station.utcOffsetHours);
+      if (!Number.isFinite(at)) continue;
+      const utc = new Date(at).toISOString();
       const valuesAtTime = byTime.get(utc) ?? {};
       if (isDepth) {
         valuesAtTime.depthCm = row.value * 2.54;
@@ -45,13 +40,16 @@ export function nrcsStationObservations(response, station) {
   return byTime;
 }
 
+function usableSample(station, at, metric, value) {
+  if (!Number.isSafeInteger(at) || at % 3600000 !== 0 || !Number.isFinite(value)) return false;
+  return metric === 'depthCm' ? station.depth && value >= 0 && value < 1500 :
+    metric === 'tempC' && station.temperature && value >= -75 && value <= 55;
+}
+
 export function parseStationData(station, raw) {
   const samples = [];
   function add(at, metric, value) {
-    if (Number.isFinite(at) && at % 3600000 === 0 && Number.isFinite(value) &&
-        (metric === 'depthCm' ? station.depth && value >= 0 && value < 1500 : station.temperature && value >= -75 && value <= 55)) {
-      samples.push({ at, metric, value });
-    }
+    if (usableSample(station, at, metric, value)) samples.push({ at, metric, value });
   }
   if (station.provider === 'SNOTEL') {
     const readings = nrcsStationObservations(raw, { id: station.id, utcOffsetHours: -8 });
@@ -63,7 +61,7 @@ export function parseStationData(station, raw) {
   } else if (station.provider === 'CDEC') {
     for (const row of raw) {
       if (row.stationId !== station.id || row.durCode !== 'H' || !Number.isFinite(row.value) || row.dataFlag?.trim()) continue;
-      const at = pacificStandardHour(row.obsDate);
+      const at = stationHourMs(row.obsDate, -8);
       if (row.SENSOR_NUM === 18 && row.units === 'INCHES') add(at, 'depthCm', row.value * 2.54);
       if (row.SENSOR_NUM === 4 && row.units === 'DEG F') add(at, 'tempC', (row.value - 32) * 5 / 9);
     }
@@ -75,34 +73,43 @@ export function parseStationData(station, raw) {
       const fields = line.split(',');
       const field = key => fields[keys.indexOf(key)];
       if (field('Location ID') !== station.id || Number(field('Elevation')) !== station.elevationM) continue;
+      const stamp = field('DateTime');
+      if (!/^\d{4}-\d\d-\d\dT\d\d:00:00(?:Z|[+-]\d\d:\d\d)$/.test(stamp) ||
+          !Number.isFinite(stationHourMs(stamp.slice(0,16), 0))) continue;
       for (const [key, metric, unit] of [['SD', 'depthCm', 'cm'], ['TA', 'tempC', 'degC']]) {
         if (field('Unit_' + key) !== unit || !field(key)?.trim() ||
             !['Good', 'Undefined', 'Unspecified'].includes(field('Grade_' + key))) continue;
-        add(Date.parse(field('DateTime')), metric, Number(field(key)));
+        add(Date.parse(stamp), metric, Number(field(key)));
       }
     }
   } else if (station.provider === 'JMA') {
     for (const [time, row] of Object.entries(raw)) {
-      if (!/^\d{10}0000$/.test(time) || row.temp?.[1] !== 0 || String(row.prefNumber) + String(row.observationNumber).padStart(3, '0') !== station.id) continue;
-      const at = Date.parse(time.slice(0, 4) + '-' + time.slice(4, 6) + '-' + time.slice(6, 8) + 'T' + time.slice(8, 10) + ':00:00+09:00');
-      add(at, 'tempC', row.temp[0]);
+      if (!/^\d{10}0000$/.test(time) || !row || String(row.prefNumber) + String(row.observationNumber).padStart(3, '0') !== station.id) continue;
+      const at = stationHourMs(time.slice(0, 4) + '-' + time.slice(4, 6) + '-' + time.slice(6, 8) + 'T' + time.slice(8, 10) + ':00', 9);
+      if (row.temp?.[1] === 0) add(at, 'tempC', row.temp[0]);
+      if (row.snow?.[1] === 0) add(at, 'depthCm', row.snow[0]);
     }
   }
   return samples;
 }
 
-async function stationUrls(db, resort, station, now) {
-  const day = delta => new Date(+now + delta * 86400000).toISOString().slice(0, 10);
+export function regionalSnowStationUrl(station, start, end) {
   if (station.provider === 'SNOTEL') {
     const query = new URLSearchParams({ stationTriplets: station.id, elements: 'SNWD,TOBS', duration: 'HOURLY',
-      beginDate: day(-2), endDate: day(1), periodRef: 'END', returnFlags: 'true', returnSuspectData: 'false' });
-    return ['https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query];
+      beginDate: start, endDate: end, periodRef: 'END', returnFlags: 'true', returnSuspectData: 'false' });
+    return 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query;
   }
   if (station.provider === 'CDEC') {
-    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: 'H', Start: day(-2), End: day(1) });
-    return ['https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query];
+    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: 'H', Start: start, End: end });
+    return 'https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query;
   }
-  if (station.provider === 'BC Snow Survey') return ['https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv'];
+  if (station.provider === 'BC Snow Survey') return 'https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv';
+}
+
+async function stationUrls(db, resort, station, now) {
+  const day = delta => new Date(+now + delta * 86400000).toISOString().slice(0, 10);
+  const snowUrl = regionalSnowStationUrl(station, day(-2), day(1));
+  if (snowUrl) return [snowUrl];
   const blocks = new Set();
   // JMA publishes 3-hour files in Japan Standard Time. Retry gaps in the last two ski days.
   const saved = await queryFeedback(db, `SELECT observedAt AS "observedAt" FROM station_observations
@@ -124,7 +131,7 @@ export async function storeStationSamples(db, resort, station, samples, now) {
   const rows = [];
   const keys = new Set();
   for (const sample of samples) {
-    if (sample.at > +now) continue;
+    if (!(sample.at <= +now) || !usableSample(station, sample.at, sample.metric, sample.value)) continue;
     const instant = new Date(sample.at);
     const { date, hour } = resortClock(resort.regionId, instant);
     if (hour < 8 || hour > 16) continue;
@@ -140,7 +147,7 @@ export async function storeStationSamples(db, resort, station, samples, now) {
   return changed;
 }
 
-export async function collectStationObservations(db, now = new Date(), request = fetch) {
+export async function collectStationObservations(db, now = new Date(), request = fetch, onPoll, onSamples) {
   const results = await Promise.allSettled(RESORT_LIST.map(async resort => {
     const station = validationStation(resort);
     if (!station) return 0;
@@ -152,12 +159,18 @@ export async function collectStationObservations(db, now = new Date(), request =
         if (response.status === 404 && station.provider === 'JMA') continue;
         if (!response.ok) throw new Error('HTTP ' + response.status);
         const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
-        saved += await storeStationSamples(db, resort, station, parseStationData(station, raw), now);
+        const samples = parseStationData(station, raw);
+        saved += await storeStationSamples(db, resort, station, samples, now);
+        onSamples?.(resort, station, samples, new Date());
       } catch (error) { failures.push(error.message); }
     }
     if (failures.length) throw new Error(resort.id + ': ' + [...new Set(failures)].join(', '));
     return saved;
   }));
+  if (onPoll) results.forEach((result, i) => {
+    const resort = RESORT_LIST[i];
+    if (validationStation(resort)) onPoll(resort, result.status === 'rejected' ? result.reason : undefined);
+  });
   const errors = results.filter(r => r.status === 'rejected');
   if (errors.length) throw new Error('Station observations: ' + errors.map(r => r.reason.message).join('; '));
   return results.reduce((sum, r) => sum + r.value, 0);

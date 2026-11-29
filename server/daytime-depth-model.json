@@ -1,0 +1,18 @@
+{
+  "version": "daytime-depth-v1",
+  "trainingThrough": "2025-04-30",
+  "resorts": [
+    "heavenly-tahoe",
+    "kirkwood-tahoe",
+    "mammoth-ca",
+    "northstar-tahoe",
+    "palisades-tahoe"
+  ],
+  "hours": 22620,
+  "weights": {
+    "snow": 0,
+    "melt": 0.1,
+    "grid": 1
+  },
+  "calibrationResortMeanMaeCm": 2.9718704926642863
+}

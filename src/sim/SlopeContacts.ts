@@ -13,7 +13,7 @@ export function queueFrontPosition(baseX: number, baseZ: number, summitX: number
   return { x: baseX - dz * BULLWHEEL_RADIUS * terminalScale - dx * apron,
     z: baseZ + dx * BULLWHEEL_RADIUS * terminalScale - dz * apron };
 }
-const BODY_RADIUS = 0.48;
+export const BODY_RADIUS = 0.48;
 
 function alignVelocity(rider: SkierAgent, maxTurn = Math.PI) {
   rider.speed = Math.hypot(rider.vx, rider.vz);
@@ -31,6 +31,8 @@ export class TerminalFootprint {
   readonly top: number;
   private readonly sin: number;
   private readonly cos: number;
+  readonly extentX: number;
+  readonly extentZ: number;
   private readonly halfX: number;
   private readonly halfZ: number;
 
@@ -43,6 +45,8 @@ export class TerminalFootprint {
     this.z = z - offset * this.sin;
     this.halfX = (STATION_DECK.boothOuterX - left) * 0.5 * scale + BODY_RADIUS;
     this.halfZ = STATION_DECK.depth * 0.5 * scale + BODY_RADIUS;
+    this.extentX = Math.abs(this.cos) * this.halfX + Math.abs(this.sin) * this.halfZ;
+    this.extentZ = Math.abs(this.sin) * this.halfX + Math.abs(this.cos) * this.halfZ;
     this.top = elevation + 5.5 * scale;
   }
 
@@ -79,6 +83,10 @@ export class TerminalFootprint {
     return true;
   }
 
+  contains(point: { x: number; z: number }, clearance = 0): boolean {
+    return this.crosses(point.x, point.z, point.x, point.z, clearance);
+  }
+
   bypass(x: number, z: number, target: { x: number; z: number }, yaw: number) {
     if (!this.crosses(x, z, target.x, target.z, 0.3) || this.crosses(target.x, target.z, target.x, target.z, 1)) return;
     const margin = 1.35;
@@ -110,15 +118,27 @@ export class TerminalFootprint {
   resolve(rider: SkierAgent, fromX: number, fromZ: number): boolean {
     if (rider.airborne && rider.y > this.top) return false;
     const dx = rider.x - this.x, dz = rider.z - this.z;
-    // Ground steps travel less than the width of a platform. Transfers onto chairs use the lift path.
-    if (Math.abs(dx) > 10 || Math.abs(dz) > 10) return false;
+    const ax = fromX - this.x, az = fromZ - this.z;
+    if (Math.min(ax, dx) > this.extentX || Math.max(ax, dx) < -this.extentX ||
+        Math.min(az, dz) > this.extentZ || Math.max(az, dz) < -this.extentZ) return false;
     const x = dx * this.cos - dz * this.sin, z = dx * this.sin + dz * this.cos;
+    const sx = ax * this.cos - az * this.sin, sz = ax * this.sin + az * this.cos;
     const overlapX = this.halfX - Math.abs(x), overlapZ = this.halfZ - Math.abs(z);
-    if (overlapX <= 0 || overlapZ <= 0) return false;
-    const sx = (fromX - this.x) * this.cos - (fromZ - this.z) * this.sin;
-    const sz = (fromX - this.x) * this.sin + (fromZ - this.z) * this.cos;
-    // Keep the entry face on glancing impacts. Starting inside (e.g. a drop-in) takes the nearest exit.
-    const useX = Math.abs(sx) >= this.halfX || (Math.abs(sz) < this.halfZ && overlapX < overlapZ);
+    let useX: boolean;
+    if (overlapX > 0 && overlapZ > 0) {
+      useX = Math.abs(sx) >= this.halfX || (Math.abs(sz) < this.halfZ && overlapX < overlapZ);
+    } else {
+      // Both ends can lie outside the platform when a fast rider crosses a corner or thin deck.
+      if (Math.abs(sx) <= this.halfX && Math.abs(sz) <= this.halfZ) return false;
+      const vx = x - sx, vz = z - sz;
+      if ((!vx && Math.abs(sx) >= this.halfX) || (!vz && Math.abs(sz) >= this.halfZ)) return false;
+      const entryX = vx ? ((vx > 0 ? -this.halfX : this.halfX) - sx) / vx : -Infinity;
+      const entryZ = vz ? ((vz > 0 ? -this.halfZ : this.halfZ) - sz) / vz : -Infinity;
+      const exitX = vx ? ((vx > 0 ? this.halfX : -this.halfX) - sx) / vx : Infinity;
+      const exitZ = vz ? ((vz > 0 ? this.halfZ : -this.halfZ) - sz) / vz : Infinity;
+      if (Math.max(entryX, entryZ, 0) >= Math.min(exitX, exitZ, 1)) return false;
+      useX = entryX >= entryZ;
+    }
     const sign = Math.sign(useX ? (sx || x) : (sz || z)) || 1;
     const nx = sign * (useX ? this.cos : this.sin);
     const nz = sign * (useX ? -this.sin : this.cos);

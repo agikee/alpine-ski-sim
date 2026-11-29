@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "ikon-bhr",
+  "name": "The Highlands",
+  "shortName": "THE HIGHLANDS",
+  "location": "Michigan, United States",
+  "region": {
+    "id": "michigan",
+    "name": "Michigan",
+    "subLabel": "Northern Lower Peninsula",
+    "timeZone": "America/Detroit"
+  },
+  "catalog": {
+    "place": "Harbor Springs, MI",
+    "country": "United States",
+    "subdivision": "Michigan",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 45.469255,
+      "lon": -84.935349
+    },
+    "region": "michigan"
+  },
+  "officialTrailMapUrl": "https://www.highlandsharborsprings.com/resort-maps",
+  "base": {
+    "lat": 45.4681694,
+    "lon": -84.9359816,
+    "elevationM": 242
+  },
+  "summit": {
+    "lat": 45.4808176,
+    "lon": -84.9520775,
+    "elevationM": 400
+  },
+  "map": {
+    "areaIds": [
+      "way/997160539"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Interconnect · Lois Lane"
+  },
+  "pickerOrder": 30,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
+    "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Interconnect · Lois Lane"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "epic-stowe-vt",
+  "name": "Stowe",
+  "shortName": "STOWE",
+  "location": "Vermont, United States",
+  "region": {
+    "id": "vermont",
+    "name": "Vermont",
+    "subLabel": "Green Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Cambridge, Vermont, United States",
+    "country": "United States",
+    "subdivision": "Vermont",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "1688ce1f44c0112805d9755f31a8e82283162cfb",
+    "point": {
+      "lat": 44.52896,
+      "lon": -72.79153
+    },
+    "region": "vermont"
+  },
+  "officialTrailMapUrl": "https://www.stowe.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 44.5107423,
+    "lon": -72.7673803,
+    "elevationM": 400
+  },
+  "summit": {
+    "lat": 44.5376287,
+    "lon": -72.8142127,
+    "elevationM": 1116
+  },
+  "map": {
+    "areaIds": [
+      "way/620836496"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Sensation Quad · Upper Sterling to Lower Sterling"
+  },
+  "pickerOrder": 47,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "trailAliases": {
+      "Upper Sterling to Lower Sterling": [
+        "Upper Sterling",
+        "Sterling",
+        "Lower Sterling"
+      ],
+      "Upper Meadows to Meadows": [
+        "Upper Meadows",
+        "Meadows"
+      ],
+      "Freddie's Chute to West Slope": [
+        "Freddie's Chute",
+        "West Run",
+        "Lower Smugglers",
+        "West Slope"
+      ],
+      "Upper Lord to Lower Lookout": [
+        "Upper Lord",
+        "Upper Hayride",
+        "Hayride",
+        "Lower Hayride",
+        "Lower Lookout"
+      ]
+    },
+    "liftAliases": {
+      "Lookout Double": "Fletcher's Lookout",
+      "Over Easy Transfer Gondola": "Over Easy Gondola",
+      "Sunrise": "Sunrise Lift"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Sensation Quad · Upper Sterling to Lower Sterling"
+  }
+}

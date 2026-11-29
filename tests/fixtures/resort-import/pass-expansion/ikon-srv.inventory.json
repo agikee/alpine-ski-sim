@@ -1,0 +1,803 @@
+{
+  "sources": [
+    "https://www.sundayriver.com/api/reportpal?resortName=sr&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Alera Group Competition Lift #5",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "lift",
+      "Aurora Peak Quad #12",
+      "AURORA PEAK"
+    ],
+    [
+      "lift",
+      "Barker 6 #1",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "lift",
+      "Chondola #7",
+      "SOUTH RIDGE"
+    ],
+    [
+      "lift",
+      "Jordan 8 Lift #14",
+      "JORDAN BOWL"
+    ],
+    [
+      "lift",
+      "Jordan Mountain Double #13",
+      "JORDAN BOWL"
+    ],
+    [
+      "lift",
+      "Little White Cap Quad #11",
+      "WHITE CAP"
+    ],
+    [
+      "lift",
+      "Locke Mountain Triple #4",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "lift",
+      "Lower Sundance Surface Lift #16",
+      "SOUTH RIDGE"
+    ],
+    [
+      "lift",
+      "Merrill Hill Triple #19",
+      "MERRILL HILL"
+    ],
+    [
+      "lift",
+      "Middle Sundance Surface Lift #17",
+      "SOUTH RIDGE"
+    ],
+    [
+      "lift",
+      "North Peak Express #6",
+      "NORTH PEAK"
+    ],
+    [
+      "lift",
+      "OZ Quad #15",
+      "OZ"
+    ],
+    [
+      "lift",
+      "Quantum Leap Triple #3",
+      "AURORA PEAK"
+    ],
+    [
+      "lift",
+      "South Ridge Express #2",
+      "SOUTH RIDGE"
+    ],
+    [
+      "lift",
+      "Spruce Peak Triple #8",
+      "SPRUCE PEAK"
+    ],
+    [
+      "lift",
+      "Upper Sundance Surface Lift #18",
+      "SOUTH RIDGE"
+    ],
+    [
+      "lift",
+      "White Cap Quad #9",
+      "WHITE CAP"
+    ],
+    [
+      "lift",
+      "White Heat Quad #10",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "3D",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Absolutely",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Agony",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Aludra",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "American Express",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Assumption",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Backside",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Bear Paw",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Bim's Whim",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Black Hole",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Blind Ambition",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Boots Off",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Boots On",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Borealis",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Brilliant",
+      "MERRILL HILL"
+    ],
+    [
+      "run",
+      "Broadway",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Broadway Connection",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Cascades",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Celestial",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Cowardly Lion",
+      "OZ"
+    ],
+    [
+      "run",
+      "Cutback",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Cutoff",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Cyclone",
+      "OZ"
+    ],
+    [
+      "run",
+      "Double Blind",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Double Dipper",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Double Refraction",
+      "MERRILL HILL"
+    ],
+    [
+      "run",
+      "Downdraft",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Dream Maker",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Ecstasy",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Emerald City",
+      "OZ"
+    ],
+    [
+      "run",
+      "Enchanted Forest",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Escapade",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Eureka",
+      "OZ"
+    ],
+    [
+      "run",
+      "Excalibur",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Exit Left",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Exit Right",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Firestar",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Flying Monkey",
+      "OZ"
+    ],
+    [
+      "run",
+      "Gnarnia",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Goat Path",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Grand Avenue",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Grand Rapids",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Green Cheese",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Heat's Off",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Heat's On",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Hollywood",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Jibe",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Jim's Whim",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Jungle Road",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Kansas",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Last Mile",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Last Tango",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Lazy River",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Lights Out",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Locke Line",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Lollapalooza",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Lost Princess",
+      "OZ"
+    ],
+    [
+      "run",
+      "Lower Airglow",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Lower Caramba",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Lower Chondi Line",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Lower Chutzpah",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Lower Downdraft",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Lower Hard Ball",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Lower Lazy River",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Lower North Woods",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Lower Risky Business",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Lower Upper Cut",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Lower Vortex",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Lower Wizard's Gulch",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Mixing Bowl",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Monday Mourning",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Moonstruck",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Northern Exposure",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Northern Lights",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Northway",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Obsession",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Outta Here",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Overdraft",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Paradigm",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Peak Easy",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Polaris",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Poma Road",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Poppy Fields",
+      "OZ"
+    ],
+    [
+      "run",
+      "Prism",
+      "MERRILL HILL"
+    ],
+    [
+      "run",
+      "Quantum Leap",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Ridge Express",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Ridge Run",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Right Stuff",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Roadrunner",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Rocking Chair",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Rogue Angel",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Roundabout",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Ruby Palace",
+      "OZ"
+    ],
+    [
+      "run",
+      "Salvation",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Second Mile",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Second Thoughts",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Sensation",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Shock Wave",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Sirius",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Ski Back",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Sluice",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Snowbound",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Southpaw",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Spectator",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Spectra",
+      "MERRILL HILL"
+    ],
+    [
+      "run",
+      "Starburst",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Starlight",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Starstruck",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Starwood",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "State Fair",
+      "OZ"
+    ],
+    [
+      "run",
+      "Sundance",
+      "SOUTH RIDGE"
+    ],
+    [
+      "run",
+      "Sunday Punch",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Super Nova",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "T2",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "T72",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Tempest (Lower)",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Tempest (Upper)",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Thataway",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Three Mile Trail",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Tightwire",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Tin Woodsman",
+      "OZ"
+    ],
+    [
+      "run",
+      "Top Gun",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Tourist Trap",
+      "BARKER MOUNTAIN"
+    ],
+    [
+      "run",
+      "Upper Airglow",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Upper Caramba",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Upper Chondi Line",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Upper Chutzpah",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Upper Cut",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Upper Hard Ball",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Upper North Woods",
+      "NORTH PEAK"
+    ],
+    [
+      "run",
+      "Upper Risky Business",
+      "SPRUCE PEAK"
+    ],
+    [
+      "run",
+      "Upper Sunday Punch",
+      "LOCKE MOUNTAIN"
+    ],
+    [
+      "run",
+      "Upper Vortex",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Upper Wizard's Gulch",
+      "JORDAN BOWL"
+    ],
+    [
+      "run",
+      "Village Trail",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "White Heat",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Wildfire",
+      "WHITE CAP"
+    ],
+    [
+      "run",
+      "Witch Way",
+      "AURORA PEAK"
+    ],
+    [
+      "run",
+      "Yetiville",
+      "NORTH PEAK"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:00Z"
+}

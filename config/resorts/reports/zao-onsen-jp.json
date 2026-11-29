@@ -11,6 +11,125 @@
       "https://www.geonames.org/"
     ]
   },
+  "returnRoutes": {
+    "status": "untested",
+    "areas": [
+      {
+        "name": "Uwanodai",
+        "liftId": "14a3642e51aae151d23b9e76ae25667fecd8e1d8",
+        "runId": "2a224bb66eea68b5330b8921ce28affa295c3e54",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 40.44749683231337,
+            "vertical": 1.3515625
+          },
+          {
+            "horizontal": 59.53990258641678,
+            "vertical": 7.8603515625
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      },
+      {
+        "name": "Chuo",
+        "liftId": "7b8bde85224f35fc73bad492641b983f89e6ef47",
+        "runId": "94052b40e05865de39c171572063fb0c484a7bcf",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 34.92849839314596,
+            "vertical": 1.703125
+          },
+          {
+            "horizontal": 55.226805085936306,
+            "vertical": 3.3759765625
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      },
+      {
+        "name": "Paradise",
+        "liftId": "0db8499905df4049af25ca40754b87e259c13324",
+        "runId": "9eaf289e6d6def40985ecc2b5eb74ac2d79a85aa",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 45,
+            "vertical": 6.814453125
+          },
+          {
+            "horizontal": 53.2634959423431,
+            "vertical": 2.61328125
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      },
+      {
+        "name": "Juhyo Summit",
+        "liftId": "1ea8b80a42c807b89ca8fa494eef63f92067f107",
+        "runId": "63dbfeb5474dce2c524e4d858b9aa601f2cf1e75",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 37.48332962798262,
+            "vertical": 0.228515625
+          },
+          {
+            "horizontal": 1398.79734057511,
+            "vertical": 200.837890625
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      },
+      {
+        "name": "Utopia",
+        "liftId": "e1299ade351f322e55aa06ef5470e56e718ebe72",
+        "runId": "632ce98d554886a1280ee74f9443e6285324b9eb",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 81,
+            "vertical": 12.4375
+          },
+          {
+            "horizontal": 34.785054261852174,
+            "vertical": 3.212890625
+          }
+        ],
+        "issues": [
+          "unreachable-unload"
+        ]
+      },
+      {
+        "name": "Yokokura & Omori",
+        "liftId": "8155512a4e2b2379ed07f37e75a788c83d092ac5",
+        "runId": "b381f7a9ab10e9ea598e30f3c73cfca0e066bb90",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 8.485281374238571,
+            "vertical": 0.1640625
+          },
+          {
+            "horizontal": 186.9598887462228,
+            "vertical": 25.234375
+          }
+        ],
+        "issues": [
+          "unreachable-base"
+        ]
+      }
+    ]
+  },
   "map": {
     "source": "https://www.openskidata.org/",
     "export": "https://tiles.openskimap.org/geojson/",

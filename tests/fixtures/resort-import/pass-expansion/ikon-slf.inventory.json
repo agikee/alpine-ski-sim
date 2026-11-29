@@ -1,0 +1,963 @@
+{
+  "sources": [
+    "https://www.sugarloaf.com/api/reportpal?resortName=sl&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "#3 T-Bar/Bateau",
+      "Skyline"
+    ],
+    [
+      "lift",
+      "Bucksaw Express",
+      "West Mountain"
+    ],
+    [
+      "lift",
+      "CVA/Colby T-Bar",
+      "SuperQuad"
+    ],
+    [
+      "lift",
+      "Double Runner East",
+      "Double Runner"
+    ],
+    [
+      "lift",
+      "Double Runner West",
+      "Double Runner"
+    ],
+    [
+      "lift",
+      "King Pine",
+      "King Pine"
+    ],
+    [
+      "lift",
+      "Moose-calator",
+      "Base Area"
+    ],
+    [
+      "lift",
+      "Sawduster",
+      "Base Area"
+    ],
+    [
+      "lift",
+      "Skidway",
+      "Base Area"
+    ],
+    [
+      "lift",
+      "Skyline",
+      "Skyline"
+    ],
+    [
+      "lift",
+      "Snubber",
+      "Base Area"
+    ],
+    [
+      "lift",
+      "SuperQuad",
+      "SuperQuad"
+    ],
+    [
+      "lift",
+      "Timberline",
+      "Timberline"
+    ],
+    [
+      "lift",
+      "West Mountain",
+      "West Mountain"
+    ],
+    [
+      "lift",
+      "Whiffletree SuperQuad",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Adrenaline Rush",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Alice's Winterland Glade",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Androscoggin Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Awesome",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Ball and Chain",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Barber Chair Glade",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Binder Ext",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Birch Hook",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Birler Glade One",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Birler Glade Two",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Blacksmith Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Blade Glade",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Blueberry's Grove Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Boardwalk",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Boomer Glade",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Boomscooter",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Branding Ax Glade",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Bridle Chain",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Broccoli Garden Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Bubblecuffer Ext",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Bucksaw",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Bucksaw X-Cut",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Buckskin",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Candy Side",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Cant Dog One",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Cant Dog Two",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Cant Hook Glade",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Chipper",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Choker",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Cinder Hoe",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Condo X-Cut",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Cribworks",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Cross Haul",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Cutter",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Double Bitter",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Drop Line",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Eastern Territory",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Edger Glade One",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Edger Glade Two",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Extreme Chute",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Feller Buncher",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Flume",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Fred's Pitch Glade",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Gin Pole",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Golden Road",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Gondi Glade",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Gondola Line",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Gondola Line Ext",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Good Chance X-Cut",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Greenhorn Glade",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Hard Tack",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Hatchet",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Haulback",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Hayburner",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Haywire",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Hell's Gate",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "High Ball Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "High Rigger",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Horseshoe",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Ignitor",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Jackpot Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Jagger",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Jill Poke",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Kerf Glade",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Kickback",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "King's Landing",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Knot Bumper",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Little Androscoggin Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Logging Road",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Lombard X-Cut",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Beaver Tail",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Lower Binder",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower Boomauger",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Lower Bubblecuffer",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Lower Buckboard",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Competition Hill",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower Cruiser",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Double Bitter",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower Glancer",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Lower Kennebec Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Lower Narrow Gauge",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Lower Pole Line",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Rookie River Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Scoot",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Lower Sheer Boom",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower Skidder",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower Spillway",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Lower Springboard",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Stub's Trail",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Timberline",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Lower Tote Road",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Lower West Mountain",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Lower Whiffletree",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Lower Windrow",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Lower Winter's Way",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Middle Narrow Gauge",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Middle Scoot",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Midstation X-Cut",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Misery Whip",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Moose Alley",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Narrow Gauge Ext",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Old Winter's Way",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Peavy X-Cut",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Picaroon",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Pick Pole",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Pinch",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Powder Keg",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Pulaski",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Pure Heat",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Raker Tooth Glade",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Ram Pasture Glade",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Ramdown",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Red Horse Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Ripsaw",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Rollway",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Rough Cut Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Schipper's Streak",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Sheer Boom",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Sidewinder",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Skid Road",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Skybound",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Slasher",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Slashfire",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Sluice",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Sluice Chute",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Sluice Headwall",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Snowbrook",
+      "Base Area"
+    ],
+    [
+      "run",
+      "Spillway X-Cut",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Spurline",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Stub's Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Stump Shot",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Swedish Fiddle Glade",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Sweeper Glade One",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Sweeper Glade Two",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "The Birches",
+      "Base Area"
+    ],
+    [
+      "run",
+      "The Landing",
+      "Base Area"
+    ],
+    [
+      "run",
+      "The Yard",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Tin Pants",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Tohaul",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Tote Road",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Tote Road Ext",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Tote Road X-Cut",
+      "Double Runner"
+    ],
+    [
+      "run",
+      "Twitcher",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Beaver Tail",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Binder",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Boomauger",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Upper Bubblecuffer",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Buckboard",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Competition Hill",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Upper Cruiser",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Double Bitter",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Glancer",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Gondola Line",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Kennebec Glade",
+      "Brackett Basin"
+    ],
+    [
+      "run",
+      "Upper Narrow Gauge",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Pole Line",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Rookie River Glade",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Scoot",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Skidder",
+      "SuperQuad"
+    ],
+    [
+      "run",
+      "Upper Spillway",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Upper Springboard",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Stub's Trail",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Timberline",
+      "Timberline"
+    ],
+    [
+      "run",
+      "Upper West Mountain",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Whiffletree",
+      "Whiffletree"
+    ],
+    [
+      "run",
+      "Upper Windrow",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Upper Winter's Way",
+      "Skyline"
+    ],
+    [
+      "run",
+      "WMXCut",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "Wedge",
+      "Skyline"
+    ],
+    [
+      "run",
+      "West Sluice Chute",
+      "Skyline"
+    ],
+    [
+      "run",
+      "Whistle Punk",
+      "West Mountain"
+    ],
+    [
+      "run",
+      "White Nitro",
+      "Skyline"
+    ],
+    [
+      "run",
+      "White Nitro Ext",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Widowmaker",
+      "King Pine"
+    ],
+    [
+      "run",
+      "Winter's Way Ext",
+      "Snowfields™ Summit"
+    ],
+    [
+      "run",
+      "Yarder",
+      "West Mountain"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:00Z"
+}

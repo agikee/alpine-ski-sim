@@ -1,0 +1,1798 @@
+{
+  "sources": [
+    "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Bear Back",
+      "Ramcharger Area"
+    ],
+    [
+      "lift",
+      "Cabin 3",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Cascade 3",
+      "Cascade Area"
+    ],
+    [
+      "lift",
+      "Challenger 3",
+      "Challenger Area"
+    ],
+    [
+      "lift",
+      "Dakota 3",
+      "Dakota Area"
+    ],
+    [
+      "lift",
+      "Derringer 4",
+      "Derringer Area"
+    ],
+    [
+      "lift",
+      "Explorer Gondola",
+      "Explorer Area"
+    ],
+    [
+      "lift",
+      "First Light Carpet",
+      "Explorer Area"
+    ],
+    [
+      "lift",
+      "Headwaters 2",
+      "Headwaters Area"
+    ],
+    [
+      "lift",
+      "Highlands 3",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Homer Poma",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Iron Horse 4",
+      "Iron Horse Area"
+    ],
+    [
+      "lift",
+      "Jayhawk 3",
+      "Derringer Area"
+    ],
+    [
+      "lift",
+      "Lewis and Clark 4",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Little Thunder 2",
+      "Cascade Area"
+    ],
+    [
+      "lift",
+      "Lone Moose 3",
+      "Lone Moose Area"
+    ],
+    [
+      "lift",
+      "Lone Peak Tram",
+      "Lone Peak Area"
+    ],
+    [
+      "lift",
+      "Lone Tree 4",
+      "Lone Tree Area"
+    ],
+    [
+      "lift",
+      "Madison 8",
+      "Madison Area"
+    ],
+    [
+      "lift",
+      "Middle Basin Carpet",
+      "Swift Current Area"
+    ],
+    [
+      "lift",
+      "One&Only Gondola",
+      "Derringer Area"
+    ],
+    [
+      "lift",
+      "Pea Shooter Carpet",
+      "Derringer Area"
+    ],
+    [
+      "lift",
+      "Pony Express 3",
+      "Pony Express Area"
+    ],
+    [
+      "lift",
+      "Portable Park Tow",
+      "Swift Current Area"
+    ],
+    [
+      "lift",
+      "Powder Seeker 6",
+      "Powder Seeker Area"
+    ],
+    [
+      "lift",
+      "Pull-Up Tow",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Ramcharger 8",
+      "Ramcharger Area"
+    ],
+    [
+      "lift",
+      "Sacajawea 3",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Shedhorn 4",
+      "Shedhorn Area"
+    ],
+    [
+      "lift",
+      "Skiwee Carpet",
+      "Derringer Area"
+    ],
+    [
+      "lift",
+      "Small Fry Carpet",
+      "Swift Current Area"
+    ],
+    [
+      "lift",
+      "Southern Comfort 4",
+      "Southern Comfort Area"
+    ],
+    [
+      "lift",
+      "Spanish Peaks Carpet",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Spanish Peaks Carpet 2",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "Stagecoach 2",
+      "Stagecoach Area"
+    ],
+    [
+      "lift",
+      "Sun Dog Carpet",
+      "Explorer Area"
+    ],
+    [
+      "lift",
+      "Swift Current 6",
+      "Swift Current Area"
+    ],
+    [
+      "lift",
+      "Thunder Wolf 4",
+      "Thunder Wolf Area"
+    ],
+    [
+      "lift",
+      "Tweener Poma",
+      "Spanish Peaks Area"
+    ],
+    [
+      "lift",
+      "White Otter 2",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "AZ Chutes",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Ace",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Africa",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Alder Gulch",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Alpine Meadows",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Ambush",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Ambush Glades",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Ambush Meadows",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Aspen Meadows",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Bacon Rind",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Bad Dog",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Badger",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Badlands",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Bavarian Forest",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Bear Back Line",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Bear's Lair",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Bearcat Gully",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Beargrass",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Big Couloir",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Big Rock Tongue",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Big Tree Cutoff",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Bighorn",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Bitterroot",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Black & Blue",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Blackfoot",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Blackrock Gully",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Blue Moon",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Blue Room",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Bobcat",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Bolivia",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Bone Crusher",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Bootlegger",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Bozeman Trail",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Broken Arrow",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Broken Heart",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Broken Promise",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Buckaroo",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Buffalo Hide",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "Buffalo Jump",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Cabin Access",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Cache Trees",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Calamity Jane (Lower)",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Calamity Jane (Upper)",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Cardio Trio",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Castro's",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Challenger Lift Line",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Chet's Knob",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Chicken Head Bowl",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Chief Gull",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "Chuck's Run",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Chuckles",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Cinnabar",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Claim Jumper",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "Clark's",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Clubhouse Loop",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Cold Spring",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Colter's Hell",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Comet",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "CommunityMatters",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Congo",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Congo Line",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Coulee",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Country Club",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Cow Flats",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Crazy Horse",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Crazy Raven",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Cron's",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Cupajo",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Cutbank",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Dakota Gully",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Dakota Road",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Daku's Dip",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Dead Goat",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Dead Top",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Deep South",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Deepwater Bowl",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Diamond Hitch",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Dictator Chutes",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Dirt Bag Wall",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Dodgeball",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Don't Tell Mama",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Double Direct",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Double Jack",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Drover",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Duck Walk",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Dude Park",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "El Dorado",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Elk Park Meadows Area",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Elk Park Ridge",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Elkhorn",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Erika's",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Everett's Anger",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Exit Chute",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Fast Lane",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Final Final",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Firehole",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Flyrock Gully",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Forbidden Forest",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Freemont's Forest",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Gambler",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Gator Way",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Giddy Up",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Glacier Way",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Great Falls",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Great Falls Gully",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Grizzly",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Grizzly Meadows",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Gun Mount",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Half Moon",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Hangman's",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Harbor's Natural Halfpipe",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Headwaters Bowl",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Hellroaring",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Hells Half Acre",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Hideaway",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "High Tide",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Highlands Access",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Highline",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Highway",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Hippy Highway",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Hollywood",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Homer Poma Line",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Hook 'em Home",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Horseshoe",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Horseshoe Bowl",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Horseshoe Cutoff",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Huntley Hollow",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Ice House",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Iron Horse",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Iron Maiden",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Jack Creek",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Jack Rabbit",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Jaws",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Jay Walk",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "K1 Return",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Kastle Rock (A-Z Chutes)",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "King",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "LRT Traverse",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Lady Yaya",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Larkspur",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Launcher Road",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Lazy Jack",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Legend",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Lenin",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Liberty Bowl",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Little Calf",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Little Dogie",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Little Ewe",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Little Gullies",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Little Tree",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Lizette",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Lobo",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Lobo Meadows",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Lois Lane",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Lone Creek",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Lone Creek Gully",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Lone Moose",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Lone Moose Access",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Lone Tree Face",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Lone Wolf",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Lookout Ridge",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Low Dog",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Lower Pinnacles",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Lower Trapline",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Lupine",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Mad Wolf",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Madagascar",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Madison Avenue",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Madison Base Learning Area",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Magic Meadows",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Marlboro Country Area",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Marmot Meadows",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Marshal",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Marx",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Meriwether",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Meriwether Cutoff",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Mid-Station Learning Area",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Middle River",
+      "Cascade Area"
+    ],
+    [
+      "run",
+      "Midnight",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Mine Shaft",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Moonlight",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Moonshine",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Moose Drop",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Morningstar",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Mountain Village Learning Area",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Mr. Ed",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Mr. K",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Mule Skinner",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Natawista",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Nebraska",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Never Sweat",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "North Summit Snowfield",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Obsidian",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Old Cow Flats",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Old Faithful",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Old Tippy's",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Orbit",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Ore Cart",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Otter Slide",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Outlook Way",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Oxbow",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "PB & J Way (Lower)",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "PB & J Way (Upper)",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "PK Ridge",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Pacifier",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Pack Saddle",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Papa Bear",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Parachute (A-Z Chutes)",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Paradise",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Park Avenue",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Patrol Trees",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Peru",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Pine Marten",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Pomp",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Ponderosa",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Pony Express",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Porcupine",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Powder River",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Powder River (Upper)",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Pull Up Tow Line",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Ram's Glade",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Ramcharger Lift Line (The Bumps)",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Rice Bowl",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Riffle",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Rips",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Rising Bull Access",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "Robbie's Runout",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Rock Creek",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Rock Pocket Area",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Rock Valley",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Rockville Bowl",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Rosebud Access",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "Rudy",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Runaway",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "SA Road",
+      "Iron Horse Area"
+    ],
+    [
+      "run",
+      "Sacajawea",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Safari",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Screaming Left",
+      "Dakota Area"
+    ],
+    [
+      "run",
+      "Secret Meadow",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Shady Chute",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Shaftway",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Shedhorn Lift Line",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Short Stack",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Silver Fox Gully",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Silverknife",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Single Jack",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Ski Time",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Skittles Road",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Smithy",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Snake Bite",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Snake Pit",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Soul Hole",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "South Wall",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Spanish Peaks Learning Area",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Spotted Elk",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "Springville",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "St. Alphonse Trees",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Stacey's Way",
+      "Stagecoach Area"
+    ],
+    [
+      "run",
+      "Stage Fright",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Steep and Deep",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Sticks & Stones",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Stillwater Bowl",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Stillwater Traverse",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Stump Farm",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Stumpy's",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Sugar n' Spice",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Summit Direct",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Sunlight",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Swift Bear",
+      "Cascade Area"
+    ],
+    [
+      "run",
+      "Take a Bough (Lower)",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Take a Bough (Upper)",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Taylor's Trees",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "Tears",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "The Bowl",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "The Gullies",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "The Nile",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "The Wave",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Three Forks",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Three Moons",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Timber Wolf",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Tippy's Tumble",
+      "Ramcharger Area"
+    ],
+    [
+      "run",
+      "To Southern Comfort",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "Tohelluride",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Trapline",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Trembler",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Trident",
+      "North Summit Area"
+    ],
+    [
+      "run",
+      "Turkey Traverse",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Tweener Poma Line",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Twin Tunnels",
+      "Pony Express Area"
+    ],
+    [
+      "run",
+      "Ulery's Trace",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Upper A-Z Chutes",
+      "Powder Seeker Area"
+    ],
+    [
+      "run",
+      "Upper Africa",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Upper Pinnacles",
+      "Challenger Area"
+    ],
+    [
+      "run",
+      "Upper Sunlight",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Vuarnet Cliffs",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Wagon Train",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Wapiti",
+      "Lone Moose Area"
+    ],
+    [
+      "run",
+      "War Dance",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Whiskey",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "White Bark",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "White Magic",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "White Otter Access",
+      "White Otter Area"
+    ],
+    [
+      "run",
+      "White Pine",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "White Tail",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "White Wing",
+      "Explorer Area"
+    ],
+    [
+      "run",
+      "White Witch",
+      "Lone Tree Area"
+    ],
+    [
+      "run",
+      "Whitewater (Class 4, 5, 6)",
+      "Headwaters Area"
+    ],
+    [
+      "run",
+      "Wild Bill",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Wolf Den",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Wolverine",
+      "Thunder Wolf Area"
+    ],
+    [
+      "run",
+      "Woodlands Return",
+      "Spanish Peaks Area"
+    ],
+    [
+      "run",
+      "Woodward",
+      "Madison Area"
+    ],
+    [
+      "run",
+      "Yaak",
+      "Derringer Area"
+    ],
+    [
+      "run",
+      "Yellow Brick Road",
+      "Southern Comfort Area"
+    ],
+    [
+      "run",
+      "Yellow Mule",
+      "Shedhorn Area"
+    ],
+    [
+      "run",
+      "Yeti Traverse",
+      "Lone Peak Area"
+    ],
+    [
+      "run",
+      "Yogi's",
+      "Swift Current Area"
+    ],
+    [
+      "run",
+      "Zucchini Patch",
+      "Challenger Area"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:00Z"
+}

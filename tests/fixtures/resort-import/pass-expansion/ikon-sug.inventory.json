@@ -1,0 +1,783 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=70"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Castlerock Double",
+      "Castlerock Peak"
+    ],
+    [
+      "lift",
+      "Easy Up",
+      "Mt. Ellen"
+    ],
+    [
+      "lift",
+      "Gate House Express Quad",
+      "North Lynx Peak"
+    ],
+    [
+      "lift",
+      "Green Mountain Express Quad",
+      "Mt. Ellen"
+    ],
+    [
+      "lift",
+      "Heaven's Gate Quad",
+      "Lincoln Peak"
+    ],
+    [
+      "lift",
+      "Inverness Quad",
+      "Inverness Peak"
+    ],
+    [
+      "lift",
+      "North Lynx Triple",
+      "North Lynx Peak"
+    ],
+    [
+      "lift",
+      "North Ridge Express Quad",
+      "Mt. Ellen"
+    ],
+    [
+      "lift",
+      "Schoolhouse Lift",
+      "North Lynx Peak"
+    ],
+    [
+      "lift",
+      "Slide Brook Express Quad",
+      "North Lynx Peak"
+    ],
+    [
+      "lift",
+      "Summit Quad",
+      "Mt. Ellen"
+    ],
+    [
+      "lift",
+      "Sunshine Quad",
+      "Mt. Ellen"
+    ],
+    [
+      "lift",
+      "Super Bravo Express Quad",
+      "Gadd Peak"
+    ],
+    [
+      "lift",
+      "Valley House Quad",
+      "Gadd Peak"
+    ],
+    [
+      "lift",
+      "Village Quad",
+      "North Lynx Peak"
+    ],
+    [
+      "lift",
+      "Welcome Mat",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Allyn's Traverse",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Bailout",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Big Birch",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Birch Run",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Birdland",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Black Diamond",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Brambles",
+      "Inverness Peak"
+    ],
+    [
+      "run",
+      "Brambles Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Bravinator Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Bravo",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Bravo Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Castlerock Connection",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Castlerock Run",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Cat's Meow",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Christmas Tree Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Coffee Run",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Cotillion",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Crackerjack",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Cruiser",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Deeper Sleeper",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Domino",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Domino Chute",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Downspout",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Easy Does It",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Easy Rider",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Eden",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Egan's Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Elbow",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Ellen's Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Encore",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Exterminator",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Exterminator Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "F.I.S.",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "First Time",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Fisher Cat",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Gangstas' Grotto",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Gondolier",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Graduation",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Graduation Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Grand Stand",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Hammerhead",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Header",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Heaven's Gate Traverse",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Hi & Lo Road",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Hot Shot",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "In Road",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Inverness",
+      "Inverness Peak"
+    ],
+    [
+      "run",
+      "Jester",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Lew's Line",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Lift Line",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Lixi's Twist",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lookin' Good",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Birdland",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Castlerock Run",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Lower Crackerjack",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Domino",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Downspout",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Elbow",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Exterminator",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower F.I.S.",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Hot Shot",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Lower Jester",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Lift Line",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Lower Moonshine",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower North Star",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Organgrinder",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Paradise",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Lower Pushover",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Lower Rim Run",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Lower Ripcord",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Lower Snowball",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Lower Snowball Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Lower Twist",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Mainstream",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Middle Earth",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Moonshine",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Moose Run Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Morning Star",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Murphy's Glades",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "North Star",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Northridge Expressway",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Northway",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Organgrinder",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Out Road",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Out to Lunch",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Overshot",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Panorama",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Paradise",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Paradise Extension",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Pushover",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Pushover Chute",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Race Course Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Racer's Edge",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Riemergasse",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Rim Run",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Rob Roy",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Ruffed Up",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Rumble",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Runout",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Sap Line",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Second Thoughts",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Semi Tough Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Semi-Tough",
+      "Inverness Peak"
+    ],
+    [
+      "run",
+      "Sigi's Ripcord",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Sleeper",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Sleeper Chutes",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Sleeper Road",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Slowpoke",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Snowball",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Snowflake",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Southbound",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Spillsville",
+      "Lincoln Peak"
+    ],
+    [
+      "run",
+      "Spin Out",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Spring Fling",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Spring Road",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Stein's Run",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Stein's Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Straight Shot",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Sugar Run",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Sugarbear Forest",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Sugarbear Road",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Sunrise",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "The Cliffs",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "The Mall",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Troll Road",
+      "Castlerock Peak"
+    ],
+    [
+      "run",
+      "Tumbler",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Tumbler Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Upper Lookin' Good",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Valley House Traverse",
+      "Gadd Peak"
+    ],
+    [
+      "run",
+      "Village Run",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Walt's Trail",
+      "Inverness Peak"
+    ],
+    [
+      "run",
+      "Walt's Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "North Lynx Peak"
+    ],
+    [
+      "run",
+      "Way Back",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Way Back Woods",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Which Way",
+      "Mt. Ellen"
+    ],
+    [
+      "run",
+      "Wild Turkey",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Witch Hazel",
+      "Wooded Areas"
+    ],
+    [
+      "run",
+      "Wood Lot",
+      "Wooded Areas"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

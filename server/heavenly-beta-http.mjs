@@ -1,4 +1,6 @@
+import { configuredArchivedEdition } from './forecast-edition.mjs';
 import { openPostgresFeedbackStore } from './feedback-postgres.mjs';
+import { googleReportAuth } from './report-auth.mjs';
 import { readBetaForecast, receiveBetaReport, refreshHeavenlyBeta } from './heavenly-beta.mjs';
 
 const noStore = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
@@ -20,7 +22,8 @@ export async function betaWeatherHandler(req, res) {
     ?? url.searchParams.get('edition');
   if (!edition || !/^(?:latest|[a-f0-9]{24})$/.test(edition)) return reply(res, 404);
   try {
-    const bytes = await withBetaStore(db => readBetaForecast(db, edition));
+    const current = await withBetaStore(db => readBetaForecast(db, edition));
+    const bytes = current ?? (edition === 'latest' ? undefined : await configuredArchivedEdition('heavenly-tahoe', edition));
     if (!bytes) return reply(res, edition === 'latest' ? 503 : 404, { error: 'Forecast edition unavailable.' });
     const cache = edition === 'latest' ? 'public, max-age=30, s-maxage=60' : 'public, max-age=31536000, immutable';
     res.writeHead(200, { 'Content-Type': noStore['Content-Type'], 'Cache-Control': cache, 'Content-Length': bytes.length });
@@ -31,9 +34,11 @@ export async function betaWeatherHandler(req, res) {
   }
 }
 
-export async function betaReportHandler(req, res) {
+export async function betaReportHandler(req, res, auth = googleReportAuth()) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'Submit reports with POST.' }, { Allow: 'POST' });
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') return reply(res, 415, { error: 'Expected a JSON report.' });
+  const identity = await auth.identity(req);
+  if (identity.status !== 200) return reply(res, identity.status, { error: identity.error, code: identity.code });
   const code = req.headers['x-heavenly-invite'];
   if (typeof code !== 'string') return reply(res, 403, { error: 'Enter a valid Heavenly beta invite code.' });
   if (Number(req.headers['content-length']) > 2048) return reply(res, 413, { error: 'Report too large.' });

@@ -1,0 +1,240 @@
+{
+  "id": "ikon-bhr",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Interconnect · Lois Lane",
+        "liftId": "f9c3c2f9500e370557853ecae34199d4e9494c6f",
+        "runId": "bf01e83ce88007a9c9ec7b9b6121565bce6a13f0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15.652475842498529,
+            "vertical": 1.08203125
+          },
+          {
+            "horizontal": 26.68332812825267,
+            "vertical": 0.9296875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Heather Express · Heather",
+        "liftId": "e85de3a9d42c40ca836dba5c803eed094cb170e2",
+        "runId": "33bcc3432252a38413978ef4bdba030a70944e79",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 11.313708498984761,
+            "vertical": 0.6875
+          },
+          {
+            "horizontal": 29.154759474226502,
+            "vertical": 0.34375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Challenger · North Challenger",
+        "liftId": "6dd33e0dcc70ed07e5dbc4761fa22828a8502a9e",
+        "runId": "998ecacc1259f38238d3575f1c9cb3d9ecef6787",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 47.095647357266465,
+            "vertical": 2.830078125
+          },
+          {
+            "horizontal": 25.455844122715714,
+            "vertical": 1.294921875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/997160539"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 59,
+    "ratedRunLines": 47,
+    "liftLines": 7
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:19.292Z",
+    "stepM": 32,
+    "sha256": "a07de842ffd9d99e1d6441e46070a11c808373ea1e6dc807d765f126afe6a2ce",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-bhr-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.102Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.099Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:05:01Z",
+    "listings": 63,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Magic Carpet",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Renate's Express",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Diamond Glades",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Everett's Escape Glade",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Loren's Lollapalooza Glade",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magic Carpet Area",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Maple Hollow",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Molly's Way",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Payson's Bypass",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sendlhofer's Legacy",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sound of Skiing",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stein's Chute Glade",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sugar & Spice",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Gulch",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tyler's Tangle Glade",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Valley Parking",
+        "zones": [
+          "Boyne Highlands"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
+    "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report"
+  },
+  "issues": []
+}

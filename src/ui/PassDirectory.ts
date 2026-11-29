@@ -1,5 +1,6 @@
+import coverage from '../../config/mapped-resorts.json' with { type: 'json' };
 import destinations from '../sim/resorts/destinations.mjs';
-import { REGION_LIST } from '../sim/resorts/resortRegistry.ts';
+import { REGION_LIST, SIMULATOR_REGISTRY } from '../sim/resorts/resortRegistry.ts';
 import type { UnitSystem } from '../sim/types.ts';
 
 export const passDestinations = new Map(destinations.map(d => [d.id, d]));
@@ -27,13 +28,19 @@ export function addDirectoryRegions(select: HTMLSelectElement): void {
   }
 }
 
-export function addWeatherRows(container: HTMLElement, modeled: Set<string>) {
+export const memberAreas: Record<string, string[]> = coverage.groups;
+export const linkedAreas: Record<string, { resortId: string; featureId: string; area: string }> = coverage.links;
+export const hasMappedSlope = (id: string) => Object.hasOwn(coverage.areas, id) || Object.hasOwn(linkedAreas, id);
+
+export function addDirectoryRows(containers: Record<'weather' | 'mapped' | 'group', HTMLElement>, modeled: Set<string>) {
   for (const dest of destinations) {
     if (modeled.has(dest.id)) continue;
+    const kind = Object.hasOwn(memberAreas, dest.id) ? 'group' : hasMappedSlope(dest.id) ? 'mapped' : 'weather';
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'resort-browse-row';
-    btn.dataset.weatherResort = dest.id;
+    btn.dataset.directoryResort = dest.id;
+    btn.dataset.directoryKind = kind;
     const region = REGION_LIST.find(item => item.id === dest.region);
     btn.dataset.keywords = searchText([
       dest.name, dest.place, dest.country, dest.subdivision, region?.name, dest.group, ...dest.passes,
@@ -49,9 +56,9 @@ export function addWeatherRows(container: HTMLElement, modeled: Set<string>) {
     text.append(title, place);
     const action = document.createElement('span');
     action.className = 'resort-browse-action';
-    action.textContent = 'View forecast';
+    action.textContent = kind === 'group' ? 'Choose ski area' : kind === 'mapped' ? 'Ski mapped slopes' : 'View forecast';
     btn.append(text, action);
-    container.append(btn);
+    containers[kind].append(btn);
   }
 }
 
@@ -66,7 +73,40 @@ export async function showPointWeather(panel: HTMLElement, id: string, units: Un
   panel.dataset.id = id;
   panel.hidden = false;
   panel.querySelector('h3')!.textContent = dest.name;
-  panel.querySelector('[data-place]')!.textContent = `${dest.place} · Forecast only`;
+  const members = memberAreas[id] ?? [];
+  panel.querySelector('[data-place]')!.textContent = members.length ? dest.place : `${dest.place} · ${hasMappedSlope(id) ? 'Point forecast' : 'Forecast only'}`;
+  const note = panel.querySelector<HTMLElement>('[data-map-note]')!;
+  const evidence = (coverage.unmapped as Record<string, {reason: string; url: string}>)[id];
+  note.replaceChildren();
+  note.hidden = !evidence;
+  if (evidence) {
+    const link = document.createElement('a');
+    link.href = evidence.url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Operator slope guide ↗';
+    note.append(evidence.reason + ' ', link);
+  }
+  const choices = panel.querySelector<HTMLElement>('[data-member-areas]')!;
+  choices.replaceChildren();
+  if (members.length && Object.hasOwn(SIMULATOR_REGISTRY,id)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'resort-browse-row';
+    button.dataset.featured = id;
+    button.textContent = 'Ski the featured run · ' + SIMULATOR_REGISTRY[id].modeledPodLabel;
+    choices.append(button);
+  }
+  for (const member of members) {
+    const child = passDestinations.get(member);
+    if (!child) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'resort-browse-row';
+    button.dataset.member = member;
+    button.textContent = child.name + (Object.hasOwn(memberAreas, member) ? ' · Choose ski area' : Object.hasOwn(SIMULATOR_REGISTRY, member) || Object.hasOwn(linkedAreas,member) ? ' · Ski in 3D' : ' · View forecast');
+    choices.append(button);
+  }
   const links = panel.querySelector<HTMLElement>('[data-pass-links]')!;
   links.replaceChildren();
   for (const pass of dest.passes) {

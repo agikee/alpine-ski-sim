@@ -1,0 +1,323 @@
+{
+  "id": "ikon-sb",
+  "asOf": "2026-11-28T15:28:11.734Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Pony Express · Pony Express Liftline",
+        "liftId": "d3764daf47377b0dad8b5ae48f341330f03528c6",
+        "runId": "2cc9beb1f64e34b155a13c3166311d5fb808381d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 8.246211251235321,
+            "vertical": 0.171875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "South Peak · Spike",
+        "liftId": "af4bb13acc7eaf5e17258cd45a407960bd091791",
+        "runId": "3e73f3405e029f07c65311fafeb93709dbb90837",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Morningside · Morningside Liftline",
+        "liftId": "f92767e6cc882e24b5247fe585debf9051894cbb",
+        "runId": "a3a68076da8148d5ff666b1ef23cf1cfdb80fb1e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15.652475842498529,
+            "vertical": 2.2421875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Mahogany Ridge Express · Edge of the World",
+        "liftId": "f26294aec419bd9a72359e4e6238a91a19d5a9bf",
+        "runId": "aa8e005eb61645b5aca2e32e40af25a2f48c26f7",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.615528128088304,
+            "vertical": 0.9248046875
+          },
+          {
+            "horizontal": 17.69180601295413,
+            "vertical": 4.103515625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/530998526"
+    ],
+    "sha256": {
+      "areas": "786c305975da2ca22e417579c41d0b840bdac6652ccc8b44584f52e9ba57849b",
+      "runs": "57cbd75de875236e48b893bfd85947fd5e27c1f054250cbbccbf7b88bcb899ba",
+      "lifts": "7d61246d0391e617f34f86d4bbd477a09561c008819987b047fc5982c3bd9131"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 223,
+    "ratedRunLines": 189,
+    "liftLines": 24
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T15:21:38.716Z",
+    "stepM": 32,
+    "sha256": "60a8a8e9eb7a305ed3407eb331c0928fe0468141d07be3e9543016aa5098ad51",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-sb-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:38.491Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:38.490Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=6"
+    ],
+    "capturedAt": "2026-11-28T15:19:54Z",
+    "listings": 220,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Bonanza",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Buckaroo Carpet",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Easy Rider",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Wild Blue Gondola Lower",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Wild Blue Gondola Upper",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bashor",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bird's Beak",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boulder Field",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crowtrack",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Endless Gully",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 1",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 2",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 3",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 4",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 5",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 6",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 7",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gate 8",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Granola Bowl",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hogan Park",
+        "zones": [
+          "Boundary Access Gates"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kit",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nostrils",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Step",
+        "zones": [
+          "Steamboat"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ultimate Glades",
+        "zones": [
+          "Steamboat"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "457:CO:SNTL",
+    "name": "Dry Lake SNOTEL",
+    "elevationM": 2512,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=6",
+    "statusPageUrl": "https://www.steamboat.com/the-mountain/mountain-report",
+    "liftAliases": {
+      "Morningside Lift": "Morningside"
+    }
+  },
+  "issues": []
+}

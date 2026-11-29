@@ -1,6 +1,6 @@
 import type { BakedSectorSpec } from './sectorTypes.ts';
 import type { ResortProfile, TrailDifficulty } from '../types.ts';
-import { displayName, unavailableItinerary, type MapPoint, type NetworkFeature, type NetworkTerrain, type NetworkTransfer, type ResortNetwork } from './resortNetwork.ts';
+import { displayName, unavailableItinerary, type MapPoint, type NetworkArea, type NetworkFeature, type NetworkSection, type NetworkTerrain, type NetworkTransfer, type ResortNetwork } from './resortNetwork.ts';
 import { getResortProfile } from './resortRegistry.ts';
 import { STATION_APPROACH_M as STATION_ACCESS_LIMIT_M } from '../trailRouting.ts';
 
@@ -21,6 +21,53 @@ function endpoints(feature: NetworkFeature, terrain: NetworkTerrain) {
 }
 const distance = (a: MapPoint, b: MapPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
+function joinSections(byId: Map<string, NetworkFeature>, id: string, name: string, sections: NetworkSection[]): NetworkFeature {
+  const path: MapPoint[] = [];
+  const difficulty = ['novice', 'easy', 'intermediate', 'advanced', 'expert'];
+  let hardest = -1;
+  for (const section of sections) {
+    const feature = byId.get(section.runId);
+    const access = section.stationAccess && (section === sections[0] || section === sections.at(-1));
+    if (!feature || feature.kind !== 'run' || feature.area || (!canModel(feature) && !(access && !feature.grade)))
+      throw new Error('Unmapped transfer section.');
+    const line = feature.paths[0];
+    const index = (point?: [number, number]) => point ? line.findIndex(p => distance(p, point) === 0) : -1;
+    const from = section.from ? index(section.from) : 0;
+    const to = section.to ? index(section.to) : line.length - 1;
+    if (from < 0 || to < 0 || from === to) throw new Error('Transfer junction no longer matches the map.');
+    const next = from < to ? line.slice(from, to + 1) : line.slice(to, from + 1).reverse();
+    if (access) {
+      const length = next.slice(1).reduce((sum, point, i) => sum + distance(next[i], point), 0);
+      const heights = next.map(point => point[2]);
+      if (sections.length < 2 || length > STATION_ACCESS_LIMIT_M.horizontal ||
+          !heights.every((h): h is number => Number.isFinite(h)) ||
+          Math.max(...heights) - Math.min(...heights) > STATION_ACCESS_LIMIT_M.vertical)
+        throw new Error('Station access exceeds the mapped approach limits.');
+    }
+    const end = path.at(-1);
+    const [start] = next;
+    // A crossing at different mapped heights does not connect the two trails.
+    if (end && (distance(end, start) !== 0 || (end[2] !== undefined && start[2] !== undefined && Math.abs(end[2] - start[2]) > 2))) throw new Error('Transfer sections are disconnected.');
+    path.push(...(end ? next.slice(1) : next));
+    hardest = Math.max(hardest, difficulty.indexOf(feature.grade));
+  }
+  if (path.length < 2) throw new Error('A descent needs at least two mapped points.');
+  if (hardest < 0) throw new Error('A descent needs a rated trail.');
+  return { id, name, ref: '', kind: 'run', grade: difficulty[hardest], area: false, paths: [path] };
+}
+
+export function areaDescent(network: ResortNetwork, area: NetworkArea): NetworkFeature {
+  const byId = new Map(network.features.map(feature => [feature.id, feature]));
+  if (area.descent) {
+    const { id, name, sections } = area.descent;
+    if (!id || byId.has(id) || !name || sections[0]?.runId !== area.runId) throw new Error('Invalid named descent.');
+    return joinSections(byId, id, name, sections);
+  }
+  const run = byId.get(area.runId);
+  if (!run || run.kind !== 'run' || !canModel(run)) throw new Error('Missing mapped descent.');
+  return run;
+}
+
 export function buildNetworkTransfer(network: ResortNetwork, terrain: NetworkTerrain, transfer: NetworkTransfer): BakedSectorSpec {
   if (unavailableItinerary(network, transfer.id)) throw new Error('This itinerary has unverified connectors.');
   const byId = new Map(network.features.map(feature => [feature.id, feature]));
@@ -29,23 +76,8 @@ export function buildNetworkTransfer(network: ResortNetwork, terrain: NetworkTer
       departure.kind !== 'lift' || arrival.kind !== 'lift' || !canModel(departure) || !canModel(arrival)) {
     throw new Error('Transfer requires two mapped lifts.');
   }
-  const path: MapPoint[] = [];
-  const difficulty = ['novice', 'easy', 'intermediate', 'advanced', 'expert'];
-  let hardest = 0;
-  for (const section of transfer.sections) {
-    const feature = byId.get(section.runId);
-    if (!feature || feature.kind !== 'run' || !canModel(feature)) throw new Error('Unmapped transfer section.');
-    const line = feature.paths[0];
-    const index = (point?: [number, number]) => point ? line.findIndex(p => distance(p, point) === 0) : -1;
-    const from = section.from ? index(section.from) : 0;
-    const to = section.to ? index(section.to) : line.length - 1;
-    if (from < 0 || to < 0 || from === to) throw new Error('Transfer junction no longer matches the map.');
-    const next = from < to ? line.slice(from, to + 1) : line.slice(to, from + 1).reverse();
-    const end = path.at(-1);
-    if (end && distance(end, next[0]) !== 0) throw new Error('Transfer sections are disconnected.');
-    path.push(...(end ? next.slice(1) : next));
-    hardest = Math.max(hardest, difficulty.indexOf(feature.grade));
-  }
+  const trace = joinSections(byId, transfer.id, transfer.name, transfer.sections);
+  const path = trace.paths[0];
   const [unload] = endpoints(departure, terrain);
   const [, board] = endpoints(arrival, terrain);
   // The operator route establishes the access at each terminal. Bound the
@@ -62,8 +94,6 @@ export function buildNetworkTransfer(network: ResortNetwork, terrain: NetworkTer
   if (hasAccess) path.unshift(unload);
   const end = path.length - 1;
   if (distance(path[end], board) > 0) path.push(board);
-  const trace: NetworkFeature = { id: transfer.id, name: transfer.name, ref: '', kind: 'run',
-    grade: difficulty[hardest], area: false, paths: [path] };
   return buildSector(network, terrain, departure, { transfer, trace, arrival, start, end });
 }
 
@@ -87,9 +117,20 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
   const nearest = (kind: string) => lines.filter(f => f.kind === kind).sort((a, b) => near(a) - near(b))[0];
   const area = network.areas?.find(item => item.liftId === selected.id);
   const lift = selected.kind === 'lift' ? selected : nearest('lift');
-  const run = route?.trace ?? (area ? lines.find(f => f.id === area.runId) : selected.kind === 'run' ? selected : nearest('run'));
+  const run = route?.trace ?? (area ? areaDescent(network, area) : selected.kind === 'run' ? selected : nearest('run'));
   if (!lift || !run) throw new Error('This area lacks a mapped lift or rated run.');
   const [summit, base] = endpoints(lift, terrain);
+  if (area?.descent && !route) {
+    const line = run.paths[0];
+    for (const [point, station] of [[line[0], summit], [line[line.length - 1], base]]) {
+      if (distance(point, station) > STATION_ACCESS_LIMIT_M.horizontal ||
+          Math.abs(terrain.height(point[0], point[1]) - terrain.height(station[0], station[1])) > STATION_ACCESS_LIMIT_M.vertical)
+        throw new Error('Named descent misses a lift terminal.');
+    }
+    const first = line[0], last = line[line.length - 1];
+    if (terrain.height(first[0], first[1]) <= terrain.height(last[0], last[1]))
+      throw new Error('Named descent must travel downhill.');
+  }
   const span = distance(summit, base);
   if (span < 1) throw new Error('Lift stations coincide.');
   const downX = (base[0] - summit[0]) / span, downY = (base[1] - summit[1]) / span;
@@ -107,13 +148,14 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     const { x, z } = project(point);
     return Math.abs(x) <= 170 && Math.abs(z) <= 275;
   });
-  const others = lines.filter(f => f.kind === 'run' && f !== run && inside(f)).sort((a, b) => near(a) - near(b));
+  const sections = new Set(area?.descent?.sections.map(section => section.runId));
+  const others = lines.filter(f => f.kind === 'run' && f !== run && !sections.has(f.id) && inside(f)).sort((a, b) => near(a) - near(b));
   const trails = (route ? [run] : [run, ...others.slice(0, 9)]).map(f => {
     if (route) return { id: f.id, name: f.name, difficulty: grades[f.grade], halfWidth: Math.max(2.0, 15 * scale),
       points: f.paths[0].map(project), coreStartIdx: route.start, coreEndIdx: route.end, mappedReturn: true };
     const line = f.paths[0];
     const downhill = endpoints(f, terrain)[0] === line[0] ? line : [...line].reverse();
-    const count = Math.min(64, line.length);
+    const count = f === run && area?.descent ? line.length : Math.min(64, line.length);
     const points = Array.from({ length: count }, (_, i) => project(downhill[Math.round(i * (line.length - 1) / (count - 1))]));
     return { id: f.id, name: displayName(f), difficulty: grades[f.grade], halfWidth: Math.max(2.0, 15 * scale), points };
   });
@@ -142,6 +184,7 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
       : area && area.name === network.defaultArea ? network.resortId + '-default' : 'network-' + selected.id,
     podName: route?.transfer.name ?? area?.name ?? displayName(selected),
     ...(route && { mappedTransfer: true }),
+    ...(!route && area?.returnToLift && { returnToLift: true as const }),
     networkElevation: { baseY: 12 + (resort.baseElevationM - low) * scale, summitY: 12 + (resort.summitElevationM - low) * scale },
     bbox: [Math.min(...bboxPoints.map(p=>p[0])), Math.min(...bboxPoints.map(p=>p[1])),
       Math.max(...bboxPoints.map(p=>p[0])), Math.max(...bboxPoints.map(p=>p[1]))],

@@ -48,7 +48,7 @@ function buildSyntheticOpenMeteoResponse(): [Record<string, unknown>, Record<str
       summitTemp.push(inv ? 1.5 : -5.5);
       baseRh.push(48);
       summitRh.push(42);
-      // Drop 24 hours of snow (0.8 cm/hr) right before 2026-02-14T11:00 -> indices 11..34 => 19.2 cm
+      // Hour-ending snow stops at 10:00. The 24-hour window ending at 11:00 includes 23 snowy hours.
       const in24hWindow = idx >= 11 && idx < 35;
       baseSnow.push(in24hWindow ? 0.4 : 0);
       summitSnow.push(in24hWindow ? 0.8 : 0);
@@ -231,8 +231,7 @@ describe('Live Resort API Feed & Coupled Snow/Weather Physics', () => {
     expect(parsed.hourlySlots[0].hour).toBe(8);
     expect(parsed.hourlySlots[8].hour).toBe(16);
 
-    // 24 hours x 0.8 cm/hr = 19.2 cm
-    expect(parsed.past24hSnowCm).toBeCloseTo(19.2, 1);
+    expect(parsed.past24hSnowCm).toBeCloseTo(23 * 0.8, 1);
 
     // Thermal inversion at 11:00 preserved (summit warmer than base)
     const slot11 = parsed.hourlySlots.find((s) => s.hour === 11)!;
@@ -246,6 +245,7 @@ describe('Live Resort API Feed & Coupled Snow/Weather Physics', () => {
     expect(opening.summitDepthCm - opening.baseDepthCm).toBeCloseTo(50);
     expect(opening.baseDepthCm + fraction * (opening.summitDepthCm - opening.baseDepthCm)).toBeCloseTo(190);
     expect(parsed.sourceLabel).toBe('Open-Meteo + SNOTEL 518');
+    expect(opening.source).toEqual({ kind: 'station', name: snotel.stationName, observedAt: snotel.observedAt });
     const snap = new MountainConditionsEngine(HEAVENLY_TAHOE_PROFILE).setLiveFeed(parsed, 8);
     expect(snap.baseDepthCm).toBeCloseTo(opening.baseDepthCm);
     expect(snap.overrides.settledBaseCm + snap.overrides.overnightFreshCm).toBeCloseTo(opening.baseDepthCm);
@@ -307,12 +307,17 @@ describe('Live Resort API Feed & Coupled Snow/Weather Physics', () => {
     raw[0].utc_offset_seconds = -7 * 3600;
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       if (!String(url).includes('wcc.sc.egov.usda.gov')) return Response.json(raw);
-      return Response.json([{ data: [
-        { stationElement: { elementCode: 'SNWD' }, values: [
+      const sensor = { ordinal: 1, durationName: 'HOURLY', storedUnitCode: 'in' };
+      return Response.json([{ stationTriplet: 'wrong:CA:SNTL', data: [
+        { stationElement: { ...sensor, elementCode: 'SNWD' }, values: [{ date: '2026-02-14 07:00', value: 300 }] },
+      ] }, { stationTriplet: resort.snotelTriplet, data: [
+        { stationElement: { ...sensor, elementCode: 'SNWD' }, values: [
           { date: '2026-02-14 07:00', value: 60 },
           { date: '2026-02-14 08:00', value: 80 },
         ] },
-        { stationElement: { elementCode: 'WTEQ' }, values: [
+        { stationElement: { ...sensor, elementCode: 'SNWD' }, values: [{ date: '2026-02-14 07:00', value: 120, qcFlag: 'S' }] },
+        { stationElement: { ...sensor, storedUnitCode: 'cm', elementCode: 'SNWD' }, values: [{ date: '2026-02-14 07:00', value: 200 }] },
+        { stationElement: { ...sensor, elementCode: 'WTEQ' }, values: [
           { date: '2026-02-14 08:00', value: 30 },
         ] },
       ] }]);
@@ -511,4 +516,21 @@ it('carries overnight cooling into an above-freezing opening at both elevations'
   expect(feed.hourlySlots[0].baseTempC).toBe(4);
   expect(feed.openingSurface?.base.coldContent).toBeGreaterThan(0.2);
   expect(feed.openingSurface?.summit.coldContent).toBeGreaterThan(0.2);
+});
+
+it('withholds complete status when either elevation has an unknown opening snowfall hour or invalid daytime forcing', () => {
+  const resort = HEAVENLY_TAHOE_PROFILE;
+  for (const [elevation, hour, value] of [[0, 23, null], [1, 27, -1], [0, 36, -2]] as const) {
+    const raw = buildSyntheticOpenMeteoResponse();
+    const hourly = raw[elevation].hourly as { snowfall: (number | null)[] };
+    hourly.snowfall[hour] = value;
+    const feed = parseOpenMeteoResortPayload(resort, raw);
+    expect(feed.completeForecast).toBe(false);
+    expect(Boolean(feed.openingSnowfallIncomplete)).toBe(hour <= 32);
+    const observation = new MountainConditionsEngine(resort, DEFAULT_BOWL_TERRAIN_PROVIDER, {feed, hour:8}).snapshot.weatherObservation;
+    expect(Boolean(observation?.openingSnowfallIncomplete)).toBe(hour <= 32);
+  }
+  const dry = buildSyntheticOpenMeteoResponse();
+  for (const block of dry) (block.hourly as { snowfall:number[] }).snowfall.fill(0);
+  expect(parseOpenMeteoResortPayload(resort, dry)).toMatchObject({completeForecast:true, openingSnowpack:{freshSnowCm:0}});
 });

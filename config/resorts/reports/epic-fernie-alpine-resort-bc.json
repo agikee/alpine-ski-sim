@@ -1,0 +1,344 @@
+{
+  "id": "epic-fernie-alpine-resort-bc",
+  "asOf": "2026-11-28T16:26:29.395Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "White Pass Quad · Quite Right",
+        "liftId": "7fe69e4da181b662cd0755d536555f86e037d698",
+        "runId": "534ee4aea85a049c1edf212df1d0729e7cfcdc5d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 11,
+            "vertical": 2.8125
+          },
+          {
+            "horizontal": 19.235384061671343,
+            "vertical": 3.9453125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Deer Chair · Meadow",
+        "liftId": "e084829f3ff910ac1db89c368a19ce171caaa305",
+        "runId": "bcef0ff368516fcbf24818970226f4b0018542d6",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 26.476404589747453,
+            "vertical": 3.001953125
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1388612283"
+    ],
+    "sha256": {
+      "areas": "b2a28e08459e45a44ae41a0ddd04e874c16d9a5475c6b97f134011846f79e53b",
+      "runs": "f6745354df193463834647b0fd570142253cf400fb4ca9cdbfce3813902f8095",
+      "lifts": "dc5d52ba06142bdd079e002bcedf27eba9f22f6fbb448a7f009ae11f97d0f75b"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 130,
+    "ratedRunLines": 118,
+    "liftLines": 10
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:26:29.039Z",
+    "stepM": 32,
+    "sha256": "3a0944b5c4ba44054dc305cfa50bcce074bb87908f20271e3a75577c05b3f241",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-fernie-alpine-resort-bc-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:26:28.456Z",
+      "sourceTime": "2026-11-28T16:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:26:28.454Z",
+      "sourceTime": "2026-11-28T16:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://skifernie.com/refresh/refresh.php"
+    ],
+    "capturedAt": "2026-11-28T16:24:23Z",
+    "listings": 94,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Boomerang Triple Chair",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Elk Quad Chair",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Haul Back T-Bar",
+        "zones": []
+      },
+      {
+        "kind": "lift",
+        "name": "Mighty Moose Platter",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Ballet",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Cub",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Heartland Lower",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Heartland Upper",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highline Lower",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highline Upper",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hot Chocolate Road",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Barracuda",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Boom",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Cedar Centre",
+        "zones": [
+          "cedar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Cruiser",
+        "zones": [
+          "cedar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Diamond Back",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Kodiak",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Linda's",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower North Ridge",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Pillow Talk",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Siberia Ridge",
+        "zones": [
+          "siberia"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Surprize",
+        "zones": [
+          "timber"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mighty Moose",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Orange Trail",
+        "zones": [
+          "lowermountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Polar Circus",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Polar Coaster",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shooting Star",
+        "zones": [
+          "siberia"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trespass Trail",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Cedar Centre",
+        "zones": [
+          "cedar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Cruiser",
+        "zones": [
+          "cedar"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Diamond Back",
+        "zones": [
+          "currie"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Kodiak",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper North Ridge",
+        "zones": [
+          "lizard"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Pillow Talk",
+        "zones": [
+          "timber"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "rcr",
+    "url": "https://skifernie.com/refresh/refresh.php",
+    "statusPageUrl": "https://skifernie.com/conditions/snow-report/",
+    "liftAliases": {
+      "Deer Chair": "Deer Triple Chair"
+    }
+  },
+  "issues": []
+}

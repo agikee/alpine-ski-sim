@@ -1,0 +1,436 @@
+{
+  "ikon-asn-ajax": {
+    "areas": [
+      {
+        "name": "Ruthie's · Ruthie's Run to Summer Road",
+        "liftId": "b65544248dde6d36373b0fdb5e8f082591df487f",
+        "runId": "26b184586b44c49cb242753f61fb008345417131",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-92224e4482ac55f5a16c",
+          "name": "Ruthie's Run to Summer Road",
+          "sections": [
+            {
+              "runId": "26b184586b44c49cb242753f61fb008345417131",
+              "to": [
+                182,
+                1912
+              ]
+            },
+            {
+              "runId": "e367fa07badcaaaa458794166dfbd170b222f471"
+            },
+            {
+              "runId": "8bfed66fee372a949fe0b75ae4521cf4a45a6975",
+              "to": [
+                185,
+                1018
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "F.I.S. · FIS Trail",
+        "liftId": "f05f926e7100062e0e83a47f77fe020cad111768",
+        "runId": "17455fb447fc35e6bc6f1a9e0e31f27703b490ae",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-1a00cb58f3f223f69652",
+          "name": "FIS Trail",
+          "sections": [
+            {
+              "runId": "17455fb447fc35e6bc6f1a9e0e31f27703b490ae"
+            },
+            {
+              "runId": "5d8b288dfadbd343b954b630832628a95be0cc74",
+              "from": [
+                319,
+                2320
+              ],
+              "to": [
+                542,
+                2201
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "publishedRideSource": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/lift-status",
+    "rideSeconds": {
+      "2c1bb658cddefc6f1a6ccce63977bbed35461680": 300,
+      "9dc5b8435a8492ddd255f1e87e2f982c1ee5dc6c": 300,
+      "b65544248dde6d36373b0fdb5e8f082591df487f": 300,
+      "bd1db4af5556cd3fb8cbbbb42da5c3afd61e43b9": 840,
+      "f05f926e7100062e0e83a47f77fe020cad111768": 240,
+      "f4c7338236e7f0655682e60d4af2781d1d8822b1": 240
+    },
+    "aliases": {
+      "b65544248dde6d36373b0fdb5e8f082591df487f": [
+        "Ruthies"
+      ],
+      "e367fa07badcaaaa458794166dfbd170b222f471": [
+        "Roch Run (Upper)"
+      ],
+      "bd1db4af5556cd3fb8cbbbb42da5c3afd61e43b9": [
+        "Silver Queen Gondola"
+      ]
+    },
+    "defaultArea": "Ruthie's · Ruthie's Run to Summer Road"
+  },
+  "ikon-asn-hil": {
+    "areas": [
+      {
+        "name": "Cloud Nine · Gunbarrel to Red Onion",
+        "liftId": "1c8ae8d94eb20bc89fc09e0da97fa78b1a821cba",
+        "runId": "ee1a092813cf582843ad1fc405e0d1d0c29fd647",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-5985508920be4825767d",
+          "name": "Gunbarrel to Red Onion",
+          "sections": [
+            {
+              "runId": "ee1a092813cf582843ad1fc405e0d1d0c29fd647",
+              "from": [
+                382,
+                4168
+              ],
+              "to": [
+                424,
+                4044
+              ]
+            },
+            {
+              "runId": "bcff5794d7ff1a86665ea00e6c6b6778118795c7"
+            },
+            {
+              "runId": "a14ad026765cd33ff17c0b67f95a40d09eb0ea14",
+              "from": [
+                653,
+                3968
+              ]
+            },
+            {
+              "runId": "cd97401f140fff1f9f4853fd18f59a78ce163371",
+              "from": [
+                793,
+                3681
+              ]
+            },
+            {
+              "runId": "0c495282741fb7a09df48521c57b3b7482e633dc",
+              "to": [
+                807,
+                2837
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Thunderbowl · Golden Horn to Smuggler",
+        "liftId": "bd64a6705831407ce52c37ff070453b1fd01e4f6",
+        "runId": "8b5967ff938f023475ccef6558dba236710f6145",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-adde736dfe9c050387d2",
+          "name": "Golden Horn to Smuggler",
+          "sections": [
+            {
+              "runId": "8b5967ff938f023475ccef6558dba236710f6145"
+            },
+            {
+              "runId": "0e02a6bae73f175d4cc9b414f8fc1e8be7198615"
+            },
+            {
+              "runId": "f375313a0b7e5fd032618d93540eac1d332ff25d"
+            }
+          ]
+        }
+      }
+    ],
+    "publishedRideSource": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/lift-status",
+    "rideSeconds": {
+      "1c8ae8d94eb20bc89fc09e0da97fa78b1a821cba": 300,
+      "4a204983aeaabd1b7e5596ac9eb6c925106b8585": 480,
+      "5eb5a4a9462e01b685f36a3a99583cf8642368e9": 540,
+      "bd64a6705831407ce52c37ff070453b1fd01e4f6": 480,
+      "c4b9443987573854340166984cc122620f6db0e8": 420
+    },
+    "aliases": {
+      "0e02a6bae73f175d4cc9b414f8fc1e8be7198615": [
+        "Thunderbowl"
+      ]
+    },
+    "defaultArea": "Cloud Nine · Gunbarrel to Red Onion"
+  },
+  "ikon-asn-btm": {
+    "areas": [
+      {
+        "name": "West Buttermilk Express · Big Face Hollow",
+        "liftId": "df9c5970987308ac7c785f9db2c1418d121a174e",
+        "runId": "c68b6dd21dcd5254d97d1630bb06157302e0e6bd",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-df4036bfb0d42258b01e",
+          "name": "Big Face Hollow",
+          "sections": [
+            {
+              "runId": "c68b6dd21dcd5254d97d1630bb06157302e0e6bd",
+              "to": [
+                355,
+                1250
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Panda Peak · Panda Hill",
+        "liftId": "525ea4d9b9d568ebe506e5721924149bea5c4f3a",
+        "runId": "db0616fb8e482b72fd650132e4d04ea9640ebcb0",
+        "returnToLift": true
+      },
+      {
+        "name": "Tiehack Express · Ptarmigan to Eagle Hill",
+        "liftId": "8fe0da884797796de3c0b5ca1a336e52579befd9",
+        "runId": "a930715960b4b76cab55caa9be216852cdf02aae",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-7efc0e0b9db53bda408f",
+          "name": "Ptarmigan to Eagle Hill",
+          "sections": [
+            {
+              "runId": "a930715960b4b76cab55caa9be216852cdf02aae",
+              "from": [
+                921,
+                2584
+              ]
+            },
+            {
+              "runId": "dcc5110eb0f50ab6e3392c5d50cc4955765affb0",
+              "from": [
+                1600,
+                1809
+              ]
+            },
+            {
+              "runId": "17260964248193fd2637861affc208db1729979c",
+              "to": [
+                2612,
+                1621
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "publishedRideSource": "https://www.aspensnowmass.com/four-mountains/buttermilk/lift-status",
+    "rideSeconds": {
+      "4b50bb88f6a64b573362b21f42eaedf9ccb58ec7": 540,
+      "525ea4d9b9d568ebe506e5721924149bea5c4f3a": 240,
+      "8fe0da884797796de3c0b5ca1a336e52579befd9": 360,
+      "df9c5970987308ac7c785f9db2c1418d121a174e": 300
+    },
+    "defaultArea": "West Buttermilk Express · Big Face Hollow"
+  },
+  "ikon-asn-sm": {
+    "areas": [
+      {
+        "name": "Coney Express · Coney Glade to Fanny Hill",
+        "liftId": "63466ec50ecb98df1a0699e365b18384be4bc716",
+        "runId": "668afdde4d0791e79d62819dae5594f378452c78",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-d224c9765d38570a7701",
+          "name": "Coney Glade to Fanny Hill",
+          "sections": [
+            {
+              "runId": "668afdde4d0791e79d62819dae5594f378452c78",
+              "from": [
+                1638,
+                2517
+              ]
+            },
+            {
+              "runId": "9131e8fe7598f95bf3aba6de5fc30f27c8be3940",
+              "to": [
+                1715,
+                2004
+              ]
+            },
+            {
+              "runId": "397857a13b97565787fbf288886658b6bbde8518"
+            },
+            {
+              "runId": "90a5e2d992a965958610289873c593f1073339e0"
+            },
+            {
+              "runId": "c2e4bdd08f36caeafd35ff92e02b40314bec491c",
+              "from": [
+                2350,
+                1011
+              ]
+            },
+            {
+              "runId": "59680e9a57d22452e8e0760ce1d5ea7ece50871d",
+              "to": [
+                2859,
+                695
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Sam's Knob · Banzai Ridge to Zugspitze",
+        "liftId": "15abd6b3b22027f9e2a87c39afc8e19b9d486ace",
+        "runId": "87d50e21e5e785fb0df4e140766b8376881b4831",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-8d7829891cb5178958ff",
+          "name": "Banzai Ridge to Zugspitze",
+          "sections": [
+            {
+              "runId": "87d50e21e5e785fb0df4e140766b8376881b4831",
+              "to": [
+                1115,
+                2781
+              ]
+            },
+            {
+              "runId": "6a61b5ef66e47ea69c8fc19dcaabfbc5f4ce8fed",
+              "to": [
+                1289,
+                1708
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Campground · Campground (Lower)",
+        "liftId": "8901fb192eb334128fac3cc2f66a0bbc096a1ae1",
+        "runId": "c3ab2e9b0a117ebde62e8220e0692af91f7b399f",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-04abbcc35824a7d14db7",
+          "name": "Campground (Lower)",
+          "sections": [
+            {
+              "runId": "c3ab2e9b0a117ebde62e8220e0692af91f7b399f",
+              "to": [
+                350,
+                630
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Alpine Springs · Lunkerville",
+        "liftId": "bb1d9f0e29300498baf241aa2fb61769d61609fc",
+        "runId": "139949faa9d96fc7a238c04137bdf5301d326353",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-8312065fecd3c698f07b",
+          "name": "Lunkerville",
+          "sections": [
+            {
+              "runId": "139949faa9d96fc7a238c04137bdf5301d326353",
+              "to": [
+                3336,
+                1506
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "High Alpine · Reidar's to Green Cabin (Lower)",
+        "liftId": "c4cb7754ba09a20ff0ad4d041d9ba14ae6f16820",
+        "runId": "76cfc1443046dc52c49e693cc44514122b494ce6",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-5802c0ec4fd2651661cb",
+          "name": "Reidar's to Green Cabin (Lower)",
+          "sections": [
+            {
+              "runId": "76cfc1443046dc52c49e693cc44514122b494ce6"
+            },
+            {
+              "runId": "51da54f279b5a3362ccf8c6a90f5c222e4869838",
+              "from": [
+                2732,
+                3565
+              ],
+              "to": [
+                2606,
+                3446
+              ]
+            },
+            {
+              "runId": "375050dd4f2045bab27bc9d4a2f728ece5f13456",
+              "to": [
+                2526,
+                3289
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Big Burn · Dallas Freeway to Wineskin",
+        "liftId": "efd40c78dd302702cac591a4666945dcaafab188",
+        "runId": "1066bf80f34bc82b5c2a929ff154299283c50d5f",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-159609b9d14f0ee1a5c1",
+          "name": "Dallas Freeway to Wineskin",
+          "sections": [
+            {
+              "runId": "1066bf80f34bc82b5c2a929ff154299283c50d5f"
+            },
+            {
+              "runId": "5bd705c1a1f229c0e8a42136eb76ec245bc59576",
+              "from": [
+                1772,
+                2793
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "publishedRideSource": "https://www.aspensnowmass.com/four-mountains/snowmass/lift-status",
+    "rideSeconds": {
+      "15abd6b3b22027f9e2a87c39afc8e19b9d486ace": 240,
+      "2ce9e415a9b294dcaf941e52ece9aa97889379e9": 600,
+      "484f31b0c587410354794f28ea566c483c3d077b": 360,
+      "503421733ac86052df2e621e60df086eb602a069": 540,
+      "63466ec50ecb98df1a0699e365b18384be4bc716": 480,
+      "761b4b81ae0276718733d4c4aa7162e76debd34a": 480,
+      "8901fb192eb334128fac3cc2f66a0bbc096a1ae1": 480,
+      "bb1d9f0e29300498baf241aa2fb61769d61609fc": 480,
+      "c4cb7754ba09a20ff0ad4d041d9ba14ae6f16820": 360,
+      "c70b740ecc8e09b72e8a41a5fa24f5a09835c02e": 540,
+      "efd40c78dd302702cac591a4666945dcaafab188": 480
+    },
+    "defaultArea": "Coney Express · Coney Glade to Fanny Hill",
+    "aliases": {
+      "f23e7fae24fd48cf21399a92713820b7d6019b1a": [
+        "Elk Camp Chairlift"
+      ],
+      "bcb32c24065c6fc6a970bbe58eb85790e6cabb13": [
+        "Meadows Chairlift"
+      ],
+      "8e9e05230bf16629a0fad57dddfeb1e1bbd2fbdd": [
+        "Scooper Surface Lift"
+      ],
+      "e4c13e05b993b15df09c7b7300d0845b36d2e89a": [
+        "Sky Cab Gondola"
+      ]
+    }
+  }
+}

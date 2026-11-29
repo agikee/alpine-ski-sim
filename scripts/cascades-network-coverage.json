@@ -1,0 +1,86 @@
+{
+  "epic-stevens-pass-wa": {
+    "areas": [
+      {
+        "name": "Kehr's Chair · Showcase",
+        "liftId": "383d26390aead820d8f65aabef3495d24ebd19ae",
+        "runId": "cc892c533749c4de866d4e7e408149c85ee45415",
+        "returnToLift": true
+      },
+      {
+        "name": "Daisy · Easy Street",
+        "liftId": "40329d9ff018152b3d97352a2e33beb89eee6d97",
+        "runId": "36264abe5036ef96df1acc42c3df33aabf5038d8",
+        "returnToLift": true
+      },
+      {
+        "name": "Skyline Express · Skyline",
+        "liftId": "1ed1322f2eae2c684f45c5af0fd1725e2bc3d50d",
+        "runId": "05b7fc473dd574f57724fa53a8443dacbc2b9072",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Kehr's Chair · Showcase",
+    "aliases": {
+      "06b6d07dd4a2f5aecba49ec373c069400481f186": [
+        "Hagen Hill"
+      ],
+      "63494f1da1aeabb69a9f149dd4035705413c28ba": [
+        "Walls St."
+      ]
+    }
+  },
+  "ikon-crm": {
+    "areas": [
+      {
+        "name": "Green Valley · Green Valley",
+        "liftId": "289a70acb1960beaaff467a160cf300c1cdfd485",
+        "runId": "e76a52905a3bdc4bc8d73a5ddad97910f155e276",
+        "returnToLift": true
+      },
+      {
+        "name": "Forest Queen Express · Queens",
+        "liftId": "4420026bd8b3084d8f4cbf4343f7524c295caa2e",
+        "runId": "1bec3a30f2b72c554704e058aa6ceb8172b1e7f0",
+        "returnToLift": true
+      },
+      {
+        "name": "Gold Hills · Gold Hills",
+        "liftId": "cfc2598a858423a8289c75b5f3d9b762c88c28c0",
+        "runId": "1e05a52010439409f485e7014f3bdfca1712b99a",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Green Valley · Green Valley",
+    "aliases": {
+      "83b8f9d0e1989480062d59bbd6dde9ba8352f069": [
+        "Discover Meadow"
+      ],
+      "feeba73dd818eec9e10584734bf6b528354c5c29": [
+        "Kelly's Gap Road"
+      ],
+      "6ef186d4130b17d1baca22fbf5b2dac8336090c1": [
+        "Middle Ferk's"
+      ],
+      "f633ced53e939f2be7805a1de9c9e021996b2b51": [
+        "Lower Ferk's"
+      ],
+      "c61c1167b94b09e4ad83084b3bc9314d98fb0de5": [
+        "Upper Ferk's"
+      ]
+    },
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/crystal-mountain-wa/",
+      "secondsByLift": {
+        "b9ea86d771064c6e9d16a7f5b174ad03b5199fed": 294,
+        "7cb630ca38376427cc942ee7241bf2741e928827": 240,
+        "e1083618ddc81e3b391f975b2a481f1618067aa0": 198,
+        "4420026bd8b3084d8f4cbf4343f7524c295caa2e": 276,
+        "cfc2598a858423a8289c75b5f3d9b762c88c28c0": 258,
+        "289a70acb1960beaaff467a160cf300c1cdfd485": 174,
+        "39d6f3e7f24c40638f3d4cd27f776a2ec99d938f": 594,
+        "c25fd8e6c618e3819bc6079386c4dbb8dc58edf3": 246
+      }
+    }
+  }
+}

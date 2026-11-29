@@ -1,5 +1,6 @@
 import type { BakedSectorSpec } from './sectorTypes.ts';
 import { IMPORTED_SECTOR_LOADERS } from './generated/sector-importers.ts';
+import mappedProfiles from './generated/mapped-profiles.json' with { type: 'json' };
 import { RESORT_LIST } from './resortRegistry.ts';
 import heavenlySector from './sectors/heavenly-tahoe.ts';
 
@@ -26,12 +27,16 @@ export function getLoadedBakedSectorSpec(resortId: string): BakedSectorSpec {
 }
 
 export async function loadBakedSectorSpec(resortId: string): Promise<BakedSectorSpec> {
-  const key = Object.hasOwn(SECTOR_IMPORTERS, resortId) ? resortId : 'heavenly-tahoe';
+  const mapped = Object.hasOwn(mappedProfiles, resortId) && !Object.hasOwn(SECTOR_IMPORTERS, resortId);
+  const key = mapped || Object.hasOwn(SECTOR_IMPORTERS, resortId) ? resortId : 'heavenly-tahoe';
   if (LOADED_SPECS[key]) return LOADED_SPECS[key];
 
   let pending = IN_FLIGHT.get(key);
   if (!pending) {
-    pending = SECTOR_IMPORTERS[key]()
+    const load: Promise<{ default: BakedSectorSpec }> = mapped
+      ? import(`./mapped-sectors/${key}.ts`)
+      : SECTOR_IMPORTERS[key]();
+    pending = load
       .then((mod) => {
         LOADED_SPECS[key] = mod.default;
         IN_FLIGHT.delete(key);

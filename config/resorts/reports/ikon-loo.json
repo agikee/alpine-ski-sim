@@ -1,0 +1,206 @@
+{
+  "id": "ikon-loo",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Lincoln Express Quad · Cruiser",
+        "liftId": "7f6cc0adcea81f8ccef8bed249bd18178937a663",
+        "runId": "d4696a282608de38696971859bfbcd683aa1df8f",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 9.899494936611665,
+            "vertical": 0.90234375
+          },
+          {
+            "horizontal": 25.455844122715714,
+            "vertical": 1.599609375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Seven Brothers Express Quad · Seven Brothers",
+        "liftId": "2b00e80c7d0abaa963691e5c9fa4ec685753cde8",
+        "runId": "493ed5c73a7990f4f701dfd4fad20fe33812337e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 26.925824035672523,
+            "vertical": 5
+          },
+          {
+            "horizontal": 30.675723300355937,
+            "vertical": 0.755859375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/334246239"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 95,
+    "ratedRunLines": 80,
+    "liftLines": 12
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:20.427Z",
+    "stepM": 32,
+    "sha256": "2841a430eee9b4a872eeaf4946d48a4be12779903e45b779fdd63199c7070839",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-loo-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.250Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.248Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:05:00Z",
+    "listings": 86,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Children's Center Carpet",
+        "zones": [
+          "West Basin"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Little Sass Carpet",
+        "zones": [
+          "West Basin"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tote Road Connector",
+        "zones": [
+          "South Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "White Mountain Express Gondola",
+        "zones": [
+          "Loon Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Big Dipper",
+        "zones": [
+          "Loon Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bucksaw",
+        "zones": [
+          "North Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Homeowner Trails",
+        "zones": [
+          "South Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Link",
+        "zones": [
+          "Loon Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Walking Boss Woods",
+        "zones": [
+          "North Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mike's Way",
+        "zones": [
+          "Loon Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sarsaparilla",
+        "zones": [
+          "West Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Skidder",
+        "zones": [
+          "Loon Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Walking Boss Woods",
+        "zones": [
+          "North Peak"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true",
+    "liftAliases": {
+      "Sarsaparilla Carpet Lift": "Sarsaparilla Carpet",
+      "River's Edge": "River's Edge Double"
+    },
+    "statusPageUrl": "https://www.loonmtn.com/mountain-report"
+  },
+  "issues": []
+}

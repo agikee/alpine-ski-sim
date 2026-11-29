@@ -1,5 +1,6 @@
 import { isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
 import type { ResortProfile } from './types.ts';
+import { publicForecastMaxAge } from './publicForecastCadence.ts';
 
 const requests = new Map<string, Promise<LiveResortWeatherPayload>>();
 const recent = new Map<string, LiveResortWeatherPayload>();
@@ -15,7 +16,8 @@ function cached(id: string) {
 
 export async function fetchPublishedWeather(resort: ResortProfile, force = false): Promise<LiveResortWeatherPayload> {
   const id = resort.id;
-  const previous = cached(id);
+  const saved = cached(id);
+  const previous = saved && saved.fetchedAtMs <= Date.now() ? saved : undefined;
   const age = previous ? Date.now() - previous.fetchedAtMs : Infinity;
   if (!force && previous && age >= 0 && age < LIVE_CACHE_TTL_MS && !previous.isStaleFallback) return previous;
   const pending = requests.get(id);
@@ -27,12 +29,16 @@ export async function fetchPublishedWeather(resort: ResortProfile, force = false
       const feed: unknown = await res.json();
       if (!isValidPayloadShape(feed) || feed.resortId !== id || !feed.publication?.revision ||
           !Array.isArray(feed.publication.hourly) || !Array.isArray(feed.publication.trails)) throw new Error('Invalid published forecast');
-      if (previous && previous.fetchedAtMs > feed.fetchedAtMs) throw new Error('Older forecast edition');
+      if (feed.fetchedAtMs > Date.now() || (previous && previous.fetchedAtMs > feed.fetchedAtMs)) throw new Error('Invalid forecast issue time');
       recent.set(id, feed);
       try { localStorage.setItem(storageKey(id), JSON.stringify(feed)); } catch { /* Quota or private browsing. */ }
-      return Date.now() - feed.fetchedAtMs >= LIVE_CACHE_TTL_MS ? { ...feed, isStaleFallback: true } : feed;
+      return Date.now() - feed.fetchedAtMs >= publicForecastMaxAge(id, LIVE_CACHE_TTL_MS) ? { ...feed, isStaleFallback: true } : feed;
     } catch (error) {
-      if (previous) return { ...previous, isStaleFallback: true };
+      if (previous) {
+        const fallback = { ...previous, isStaleFallback: true };
+        recent.set(id, fallback);
+        return fallback;
+      }
       throw error;
     }
   })().finally(() => requests.delete(id));

@@ -1,0 +1,655 @@
+{
+  "id": "ikon-asn-hil",
+  "asOf": "2026-11-29T00:01:06.116Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Cloud Nine · Gunbarrel to Red Onion",
+        "liftId": "1c8ae8d94eb20bc89fc09e0da97fa78b1a821cba",
+        "runId": "ee1a092813cf582843ad1fc405e0d1d0c29fd647",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15,
+            "vertical": 1.91796875
+          },
+          {
+            "horizontal": 29.1547594742265,
+            "vertical": 3.05078125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Thunderbowl · Golden Horn to Smuggler",
+        "liftId": "bd64a6705831407ce52c37ff070453b1fd01e4f6",
+        "runId": "8b5967ff938f023475ccef6558dba236710f6145",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 40.31128874149275,
+            "vertical": 2.580078125
+          },
+          {
+            "horizontal": 29.427877939124325,
+            "vertical": 1.248046875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/530531926"
+    ],
+    "sha256": {
+      "areas": "886c81f0c4c22ab08e17b55947c232b99855c3043f082556296ebf9e4c7d3b1a",
+      "runs": "a2309102bd4e917f497016d97d64a67b624ea7020eca9c11f331a97e4c586eb1",
+      "lifts": "2faf3d447dbe15fc7e8a8e12352efce751dc1884f1ea33e71fd274191eee9268"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 83,
+    "ratedRunLines": 76,
+    "liftLines": 6
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T23:07:01.880Z",
+    "stepM": 32,
+    "sha256": "91edcde6935a9ca2d251a6a1c299b32d1cd6f3443b763ab5747d750117212246",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-asn-hil-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:05.900Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:06.040Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",
+      "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenHighlands"
+    ],
+    "capturedAt": "2026-11-28T23:04:24Z",
+    "listings": 129,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "A+",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ace's & 8\"s",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Aerobie",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Audacious",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "B-fore",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ballroom",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Be One",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Hollow Road",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bob's Glades",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boomerang Woods",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boxcar",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cakewalk",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Canopy Cruiser",
+        "zones": [
+          "Temerity"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Child's Play",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Street",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "El's Wood",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Exhibition",
+        "zones": [
+          "Mid Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Face of Oly",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Filip's Leap",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Finale",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fran's Love",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Full Curl",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-1",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-2",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-3",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-4",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-6",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-8",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-Zero",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "GLE",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Horn Woods",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grahamster's",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Prix",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Reverse",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hines Sight",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hot Ridge",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hot Spot",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hot Y's",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hyde Park",
+        "zones": [
+          "Temerity"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jerome Park",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jug's Hill",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Log Jam Gully",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Golden Horn",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mac 6",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle Fork",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Moment Catwalk",
+        "zones": [
+          "Mid Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Moment Chutes",
+        "zones": [
+          "Mid Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Moshpit",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mystery Gully",
+        "zones": [
+          "Temerity"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "No Name Bowl",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Fork",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northwoods",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oly Bowl Catwalk",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "OZone",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "P-Chutes",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riverside Drive",
+        "zones": [
+          "Mid Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sashay",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Scarlett's",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sepperator",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sherwood Forrest",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shred It",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snyder's Ridge",
+        "zones": [
+          "Steeplechase"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Fork",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Steep & Deep",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T-Lazy-7 Catwalk",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Wall",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Thermal",
+        "zones": [
+          "Temerity"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Troyer's",
+        "zones": [
+          "Mid Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Turk's Delight",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Meadows",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Stein",
+        "zones": [
+          "Thunderbowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whip's Veneration",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "White Kitchen",
+        "zones": [
+          "Highland Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Why Not",
+        "zones": [
+          "Olympic Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Y-12",
+        "zones": [
+          "Highland Bowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenHighlands",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/snow-and-grooming-report",
+    "trailAliases": {
+      "Gunbarrel to Red Onion": [
+        "Gunbarrel",
+        "Alps",
+        "Kandahar",
+        "Meadows",
+        "Red Onion"
+      ],
+      "Thunder Bowl": [
+        "Thunderbowl"
+      ],
+      "Golden Horn to Smuggler": [
+        "Golden Horn",
+        "Thunderbowl",
+        "Smuggler"
+      ]
+    }
+  },
+  "issues": []
+}

@@ -144,12 +144,12 @@ export class TreeSpatialHash {
 
           const along = rx * dirX + rz * dirZ;
           if (along < -minSep) continue;
-          const latSigned = rx * -dirZ + rz * dirX;
-          const corridorClearance = Math.abs(latSigned) - (minSep + 1.05);
+          // Positive yaw turns toward (dirZ, -dirX), the rider's right.
+          const lateralRight = rx * dirZ - rz * dirX;
+          const corridorClearance = Math.abs(lateralRight) - (minSep + 1.05);
           if (corridorClearance < 0.75) {
             const urgency = clamp(1 - along / lookDist, 0.15, 1.0) * clamp((0.75 - corridorClearance) / 1.85, 0.25, 1.5);
-            // Cross product sign chooses the wider escape direction past the trunk
-            const turnDir = latSigned >= 0 ? -1 : 1;
+            const turnDir = lateralRight >= 0 ? -1 : 1;
             accumSteer += turnDir * urgency * 0.85;
             if (along > 0 && along < lookDist * 0.55) {
               out.speedScale = Math.min(out.speedScale, clamp(0.76 + clearance * 0.08, 0.68, 0.96));

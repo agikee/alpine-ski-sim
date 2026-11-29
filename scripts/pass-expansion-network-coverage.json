@@ -1,0 +1,942 @@
+{
+  "epic-afton-alps-mn": {
+    "areas": [
+      {
+        "name": "9 · Susie's Meadow",
+        "liftId": "7fcc2fd63d0df33d06eb6254bea5ff8b16e1f0df",
+        "runId": "569c01eca177e13d663247e849bfb7d6703a9149",
+        "returnToLift": true
+      },
+      {
+        "name": "17 · Pandora's Pass",
+        "liftId": "c4fc85dba9707d1d34c74ecb7cdd698737e3962e",
+        "runId": "61b998c28684536176e254fd962662d0216656c2",
+        "returnToLift": true
+      },
+      {
+        "name": "5 · Teresa's Trail",
+        "liftId": "0e93c2bd1a8f53b493907f4eac54e8a1b9a7c47c",
+        "runId": "9dcb5f849c894edbd4d1ded0c3c6d8a076b32404",
+        "returnToLift": true
+      },
+      {
+        "name": "12 · Andrea's Highlands",
+        "liftId": "21851bb5f2040653eb814956ecc3ee18b071c169",
+        "runId": "53b65a8aebc6bf918301038a3d7c37bb183d7a0e",
+        "returnToLift": true
+      },
+      {
+        "name": "7 · De's Dive",
+        "liftId": "2964d3e8ef9a73b3d8b0cd0bb58433827a906fc5",
+        "runId": "f3a98902ab1a7c72afd5f03d57fc618fea8f7ef7",
+        "returnToLift": true
+      },
+      {
+        "name": "3 · Barbi's Challenge",
+        "liftId": "2812b464f1011af005a19d52cf67dd94a05ff025",
+        "runId": "a54c5d2ffbb1258296605c6a079f54a65b750210",
+        "returnToLift": true
+      },
+      {
+        "name": "2 · Trudy's Schuss",
+        "liftId": "e5a23b9f49093aaaa6a9452f1fbaf382a815ce11",
+        "runId": "43ba96857a0a6e636c55990eea38320236af0d2d",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "9 · Susie's Meadow",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/afton-alps-mn/",
+      "secondsByLift": {
+        "7fcc2fd63d0df33d06eb6254bea5ff8b16e1f0df": 198,
+        "c4fc85dba9707d1d34c74ecb7cdd698737e3962e": 204,
+        "0e93c2bd1a8f53b493907f4eac54e8a1b9a7c47c": 186,
+        "21851bb5f2040653eb814956ecc3ee18b071c169": 102,
+        "2964d3e8ef9a73b3d8b0cd0bb58433827a906fc5": 126,
+        "2812b464f1011af005a19d52cf67dd94a05ff025": 150,
+        "e5a23b9f49093aaaa6a9452f1fbaf382a815ce11": 180
+      }
+    },
+    "aliases": {
+      "7fcc2fd63d0df33d06eb6254bea5ff8b16e1f0df": [
+        "Chair 9"
+      ],
+      "c4fc85dba9707d1d34c74ecb7cdd698737e3962e": [
+        "Chair 17"
+      ],
+      "0e93c2bd1a8f53b493907f4eac54e8a1b9a7c47c": [
+        "Chair 5"
+      ],
+      "21851bb5f2040653eb814956ecc3ee18b071c169": [
+        "Chair 12"
+      ],
+      "2964d3e8ef9a73b3d8b0cd0bb58433827a906fc5": [
+        "Chair 7"
+      ],
+      "2812b464f1011af005a19d52cf67dd94a05ff025": [
+        "Chair 3"
+      ],
+      "e5a23b9f49093aaaa6a9452f1fbaf382a815ce11": [
+        "Chair 2"
+      ],
+      "4ab836163e04990ba5313f09f32219681c3ee4ae": [
+        "Chair 16"
+      ],
+      "6c3de90b6cf13141787a2cc1579c9d591aa1a9ae": [
+        "Chair 10"
+      ],
+      "73d2ab132bc0ffe4addab3d822be4f16522d2354": [
+        "Chair 13"
+      ],
+      "7a92f5fe8e9f20f2df55af620b643d2205af4742": [
+        "Chair 6"
+      ],
+      "ab5e34f1e30c4bf81b62661e98fc48f045f0d120": [
+        "Chair 11"
+      ],
+      "deee28ababa5c6dadc5a6dc2117da566a37a278a": [
+        "Chair 15"
+      ],
+      "fad28a2fc744ce25f25214c2ac709a08b974267a": [
+        "Chair 1"
+      ],
+      "fc9bd0ee1a3c1ced0a2277614f29bad631c30e4e": [
+        "Chair 4"
+      ]
+    }
+  },
+  "epic-mount-snow-vt": {
+    "areas": [
+      {
+        "name": "Outpost #10 · Olympic",
+        "liftId": "c188cfa36aed81e43ee30b4af6d4cea01abba50c",
+        "runId": "4d841f7b6d9cf06c568dcbc7a6e5debb6201475a",
+        "returnToLift": true
+      },
+      {
+        "name": "Beartrap #14 · Beartrap",
+        "liftId": "a58d9a4f9f9b0951cbf7ed7e128fc4ac51b463e2",
+        "runId": "b254c31236c5658cd9a222971f784dc01dff5ef8",
+        "returnToLift": true
+      },
+      {
+        "name": "Canyon Express #9 · Canyon",
+        "liftId": "3ec90b2788e7209cc909e439cfb3c24d6eb03325",
+        "runId": "7b294297db2b63715a954514d6eb92cc990f85e3",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Outpost #10 · Olympic",
+    "aliases": {
+      "c188cfa36aed81e43ee30b4af6d4cea01abba50c": [
+        "Outpost"
+      ],
+      "a58d9a4f9f9b0951cbf7ed7e128fc4ac51b463e2": [
+        "Bear Trap"
+      ],
+      "b254c31236c5658cd9a222971f784dc01dff5ef8": [
+        "Bear Trap"
+      ],
+      "3ec90b2788e7209cc909e439cfb3c24d6eb03325": [
+        "Canyon Express"
+      ],
+      "3760c3b18ef9750b284b21c87484c418f207b1ff": [
+        "Challenger"
+      ],
+      "39bf4c1c4d029e8e64606aca435ca0fdba9a5f1f": [
+        "Voyager"
+      ],
+      "522ed3b210bc0b36635a5bfd33b20ece1aa288b1": [
+        "Gemini"
+      ],
+      "537f3894e4516e267d46db068f00506ab44519ee": [
+        "Discovery Shuttle"
+      ],
+      "6ba377fe6c9ce85d50e62de03ee7972b94e33bc3": [
+        "Sunbrook Express"
+      ],
+      "7e557ba6de854df056b2a8f8cc845a4507b953e3": [
+        "Sundance Express"
+      ],
+      "9e958875ef4c3db2c65da7d17548541395f2c8bf": [
+        "Grommet"
+      ],
+      "b3f56fe35e2bf4a48bc1787065a714554e9f99de": [
+        "Heavy Metal"
+      ],
+      "b97fa04ea1d8da953e0ad26f752185a9ed21c549": [
+        "Covered Bridge"
+      ],
+      "b9d21fce7f77b7f90f98336fa91430e13bc08007": [
+        "Mercury"
+      ],
+      "cc15272bc2a3990ac715b481452990d91da53d29": [
+        "Nitro Express"
+      ],
+      "d50890856a840cd97e89fb5a3f9dc739c8ca3b1a": [
+        "Seasons"
+      ],
+      "da2be8afa971bde6366ea6a037df3c11dfc25fa3": [
+        "Grand Summit Express"
+      ],
+      "ec997e810aa7481510585590aff5671492db9278": [
+        "Apollo"
+      ]
+    }
+  },
+  "epic-okemo-vt": {
+    "areas": [
+      {
+        "name": "South Ridge Quad B · Open Slope",
+        "liftId": "97f23cf96b6023a71dcb2d0efe13bca8882d298b",
+        "runId": "f7ff0a0371dc26ebd404fe89d06f563c39826989",
+        "returnToLift": true
+      },
+      {
+        "name": "South Ridge Quad A · Homeward Bound",
+        "liftId": "b4f85dac81c1ce5f3f105bba4d7247a53c176381",
+        "runId": "45162f12787a9fd6aac8f37df0ac9174e2919fe4",
+        "returnToLift": true
+      },
+      {
+        "name": "South Face Express Quad · Dream Weaver",
+        "liftId": "181129ca5fc286111545191ccc6ccf195a717111",
+        "runId": "5ba77f3f2b217281281fa8d415b5d13c6e8c3bff",
+        "returnToLift": true
+      },
+      {
+        "name": "Black Ridge Triple · Black Out",
+        "liftId": "44f8f110a2c6f20b7fbf70d43f05fd553f18659b",
+        "runId": "87c7d4920183a50bd0d7799f8d2d3a9ecd378237",
+        "returnToLift": true
+      },
+      {
+        "name": "Quantum Six · Quantum Leap",
+        "liftId": "aa3b8a3e5e598b1893bc81644590a3504b538569",
+        "runId": "9e335833904cd876d77a482442d6ba957939a438",
+        "returnToLift": true
+      },
+      {
+        "name": "Sunshine Quad · Suncatcher",
+        "liftId": "71829a8b127ca34fcc2833cbe4354f2d989559ee",
+        "runId": "100b3eeec343f363179516cc17788a306fcfc11e",
+        "returnToLift": true
+      },
+      {
+        "name": "Sachem Quad · Sachem",
+        "liftId": "9ea46f3b9a9f0cb799061f9acc7670422d356708",
+        "runId": "3e5474b8a19d22b91f7f2ab6a1d6c32274309479",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "South Ridge Quad B · Open Slope",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/okemo-vt/",
+      "secondsByLift": {
+        "44f8f110a2c6f20b7fbf70d43f05fd553f18659b": 336,
+        "aa3b8a3e5e598b1893bc81644590a3504b538569": 294,
+        "9ea46f3b9a9f0cb799061f9acc7670422d356708": 546
+      }
+    },
+    "aliases": {
+      "d37b29381ab2ac0532d5d0cfa9c9fe077b06b065": [
+        "Snowstar Carpet"
+      ]
+    }
+  },
+  "epic-park-city-ut": {
+    "areas": [
+      {
+        "name": "Eagle Lift · C.B.'s Run",
+        "liftId": "a40d1fe8cb2837a913c9020ddae9ef9998c31bc3",
+        "runId": "db530748b9353154f50ff801d83a106384766c1b",
+        "returnToLift": true
+      },
+      {
+        "name": "Sun Peak Express · Eclipse",
+        "liftId": "83a896225529281c010029262e3f1e4e805565ab",
+        "runId": "36ebadbe84b8eb9e2ae5b3ae9bb820a32b7c4074",
+        "returnToLift": true
+      },
+      {
+        "name": "Dreamcatcher · Pipe Dream",
+        "liftId": "0fd8a3debbfe5162386e0f7fe749a411e7d2cdd0",
+        "runId": "8423e6527ed66981bb9b9c6fd360508b573dc69a",
+        "returnToLift": true
+      },
+      {
+        "name": "Thaynes Lift · Thaynes",
+        "liftId": "409ec6031efbd771bb815d528b0927a564595800",
+        "runId": "b074c5659859637604e1b6768614253a5ba33096",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Eagle Lift · C.B.'s Run",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/park-city-ut/",
+      "secondsByLift": {
+        "a40d1fe8cb2837a913c9020ddae9ef9998c31bc3": 300,
+        "83a896225529281c010029262e3f1e4e805565ab": 222,
+        "0fd8a3debbfe5162386e0f7fe749a411e7d2cdd0": 582,
+        "409ec6031efbd771bb815d528b0927a564595800": 336
+      }
+    },
+    "aliases": {
+      "4ed7e622d6473c476c9cbe48af281dce7b40987c": [
+        "Flat Iron"
+      ],
+      "828bc7828f3e8f8bf77103c4cef386a73eca67ae": [
+        "Motherlode Lift"
+      ],
+      "8dc8990174507598c477a9eaf075211294683f8b": [
+        "High Meadow"
+      ],
+      "915371d00c8b22083057037aaf9959932e33a5b8": [
+        "Rip Cord"
+      ],
+      "925550498d65d80d98f4e7145939458d07d540b1": [
+        "King Con Lift"
+      ],
+      "f2899dfe11474a4d36a56f08a84be1be6b7238dd": [
+        "Shortcut"
+      ]
+    }
+  },
+  "ikon-bbm-bm": {
+    "areas": [
+      {
+        "name": "Access Xpress · Easy Street",
+        "liftId": "269301a891d8215adc7819a5a8862fece9da2c1d",
+        "runId": "1574c265319bb1217ebed977b0cac26b3ce45272",
+        "returnToLift": true
+      },
+      {
+        "name": "Chair 8 · Geronimo",
+        "liftId": "b99ac44a1dbc7f4df024c84a4dfb3ad044220901",
+        "runId": "cfe3a0b1ae19b111d0ab25864abfe023d9c630e8",
+        "returnToLift": true
+      },
+      {
+        "name": "Chair 3 · Outlaw",
+        "liftId": "333dc35d222ec7a1d2169f22ca42130c5c742a5a",
+        "runId": "7c14fa773c3970b4c159b4aefcb81ca1a2aee55b",
+        "returnToLift": true
+      },
+      {
+        "name": "Chair 7 · Inspiration",
+        "liftId": "7df914c00dc5d1676d0d83d9819a58d3c3baf52a",
+        "runId": "42f2dc9f8bd04825fb88570588186664bf738160",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Access Xpress · Easy Street",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/bear-mountain-ca/",
+      "secondsByLift": {
+        "b99ac44a1dbc7f4df024c84a4dfb3ad044220901": 438,
+        "333dc35d222ec7a1d2169f22ca42130c5c742a5a": 282,
+        "7df914c00dc5d1676d0d83d9819a58d3c3baf52a": 138,
+        "269301a891d8215adc7819a5a8862fece9da2c1d": 240
+      }
+    },
+    "aliases": {
+      "269301a891d8215adc7819a5a8862fece9da2c1d": [
+        "Chair 6",
+        "Access Express"
+      ]
+    }
+  },
+  "ikon-bbm-ss": {
+    "areas": [
+      {
+        "name": "Chair 9 · Skyline Creek",
+        "liftId": "38266e03693096c68ddf6919e09c6a3a6d3bcce6",
+        "runId": "1f9101f7057feaf96e60f75c1030328aaa34805a",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Chair 9 · Skyline Creek",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/snow-summit-ca/",
+      "secondsByLift": {
+        "38266e03693096c68ddf6919e09c6a3a6d3bcce6": 444
+      }
+    },
+    "aliases": {
+      "335cd28c92ff995666b4ba67cef93f499f71b5b2": [
+        "MC 1"
+      ]
+    }
+  },
+  "ikon-bhr": {
+    "areas": [
+      {
+        "name": "Interconnect · Lois Lane",
+        "liftId": "f9c3c2f9500e370557853ecae34199d4e9494c6f",
+        "runId": "bf01e83ce88007a9c9ec7b9b6121565bce6a13f0",
+        "returnToLift": true
+      },
+      {
+        "name": "Heather Express · Heather",
+        "liftId": "e85de3a9d42c40ca836dba5c803eed094cb170e2",
+        "runId": "33bcc3432252a38413978ef4bdba030a70944e79",
+        "returnToLift": true
+      },
+      {
+        "name": "Challenger · North Challenger",
+        "liftId": "6dd33e0dcc70ed07e5dbc4761fa22828a8502a9e",
+        "runId": "998ecacc1259f38238d3575f1c9cb3d9ecef6787",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Interconnect · Lois Lane",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/boyne-highlands-mi/",
+      "secondsByLift": {
+        "f9c3c2f9500e370557853ecae34199d4e9494c6f": 468,
+        "e85de3a9d42c40ca836dba5c803eed094cb170e2": 174,
+        "6dd33e0dcc70ed07e5dbc4761fa22828a8502a9e": 246
+      }
+    }
+  },
+  "ikon-big": {
+    "areas": [
+      {
+        "name": "Powder Seeker 6 · Morningstar",
+        "liftId": "ba987b64dd5619d5f26a45e21a1d07467988c371",
+        "runId": "3bef0dc265da3009e56cde25011c76c7e019874e",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Powder Seeker 6 · Morningstar",
+    "aliases": {
+      "14c27c5c42686d8952e14963829fb6a1b77b1b23": [
+        "Shedhorn 4"
+      ],
+      "39ddd1257b82ee516edbf7ee672ffa6a2c206d6d": [
+        "Lewis and Clark 4"
+      ],
+      "868a21d4bbd40643aa729b0da4dff69149c6bfb5": [
+        "Ramcharger 8"
+      ]
+    }
+  },
+  "ikon-blm": {
+    "areas": [
+      {
+        "name": "Orchard Express · Southern Cross",
+        "liftId": "1fbee1136058e12b280a3810b6bd9cffa6435762",
+        "runId": "7b6244dc3935867244d190b333d53adc1544c7a9",
+        "returnToLift": true
+      },
+      {
+        "name": "Graduate Triple · Graduate",
+        "liftId": "a05e4a75543873d6198a765aa7742515c675a7e3",
+        "runId": "5a07ab456767f0fc75e2eaf531e67254f39f4b58",
+        "returnToLift": true
+      },
+      {
+        "name": "Voyageur Quad · Big Baby",
+        "liftId": "cfca2efebd074b4e872535404f91ce5f8bc3c3fe",
+        "runId": "15e652d0f9295921add4355c2f870c298d360cdd",
+        "returnToLift": true
+      },
+      {
+        "name": "Silver Bullet Express · Tranquility",
+        "liftId": "e1841e4afb732c930773fe2ed77fd36804621d69",
+        "runId": "7089e1a239044ef6e87d270e72bb9ee5afb9ee9f",
+        "returnToLift": true
+      },
+      {
+        "name": "Valley Express · Happy Valley",
+        "liftId": "a705041418f5097c85d5ea78aa98179aa16da548",
+        "runId": "d559453a3e8dd1b8d8e4c9dc2157d4416f8c3338",
+        "returnToLift": true
+      },
+      {
+        "name": "Southern Comfort Express · Dr. Doug",
+        "liftId": "9f52f324f3b0cd3ccca5229a2d90a794226f4b0c",
+        "runId": "7e2261e2d9e4757ce119add2fe22daec0fcf9c65",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Orchard Express · Southern Cross",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/blue-mountain-on/",
+      "secondsByLift": {
+        "a05e4a75543873d6198a765aa7742515c675a7e3": 132,
+        "1fbee1136058e12b280a3810b6bd9cffa6435762": 234,
+        "cfca2efebd074b4e872535404f91ce5f8bc3c3fe": 198,
+        "e1841e4afb732c930773fe2ed77fd36804621d69": 180,
+        "a705041418f5097c85d5ea78aa98179aa16da548": 156,
+        "9f52f324f3b0cd3ccca5229a2d90a794226f4b0c": 210
+      }
+    },
+    "aliases": {
+      "a05e4a75543873d6198a765aa7742515c675a7e3": [
+        "Graduate"
+      ],
+      "cfca2efebd074b4e872535404f91ce5f8bc3c3fe": [
+        "Voyageur"
+      ],
+      "e1841e4afb732c930773fe2ed77fd36804621d69": [
+        "Silver Bullet"
+      ],
+      "9f52f324f3b0cd3ccca5229a2d90a794226f4b0c": [
+        "Southern Comfort"
+      ]
+    }
+  },
+  "ikon-bmr": {
+    "areas": [
+      {
+        "name": "Meadows · The Meadows",
+        "liftId": "1c604e745dbd7e13bd48fd86355711184dadf0bc",
+        "runId": "913eeb974e3433ef61d2bf698196a25eaab4ebbb",
+        "returnToLift": true
+      },
+      {
+        "name": "Ramshead · Ramshead",
+        "liftId": "29d83f314d97eebc1c7989778679cf1773ca2612",
+        "runId": "3b57b83e5134e8662840eef87027b5462bbd45a4",
+        "returnToLift": true
+      },
+      {
+        "name": "Boyneland · Boyne Land",
+        "liftId": "e0c621783c58754b30a59fdedb92710c8e280cad",
+        "runId": "27146e87d4736ed5b222a5004af4ac29d15cea3e",
+        "returnToLift": true
+      },
+      {
+        "name": "Super Bowl · FIS",
+        "liftId": "50da3637f666c66b74d585036bd50da318f36f95",
+        "runId": "fed357bbe742d555d6f5446afebf16386015f8e4",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Meadows · The Meadows",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/boyne-mountain-mi/",
+      "secondsByLift": {
+        "29d83f314d97eebc1c7989778679cf1773ca2612": 324,
+        "1c604e745dbd7e13bd48fd86355711184dadf0bc": 300,
+        "e0c621783c58754b30a59fdedb92710c8e280cad": 228,
+        "50da3637f666c66b74d585036bd50da318f36f95": 228
+      }
+    },
+    "aliases": {
+      "27146e87d4736ed5b222a5004af4ac29d15cea3e": [
+        "Boyneland"
+      ],
+      "50da3637f666c66b74d585036bd50da318f36f95": [
+        "Superbowl"
+      ]
+    }
+  },
+  "ikon-loo": {
+    "areas": [
+      {
+        "name": "Lincoln Express Quad · Cruiser",
+        "liftId": "7f6cc0adcea81f8ccef8bed249bd18178937a663",
+        "runId": "d4696a282608de38696971859bfbcd683aa1df8f",
+        "returnToLift": true
+      },
+      {
+        "name": "Seven Brothers Express Quad · Seven Brothers",
+        "liftId": "2b00e80c7d0abaa963691e5c9fa4ec685753cde8",
+        "runId": "493ed5c73a7990f4f701dfd4fad20fe33812337e",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Lincoln Express Quad · Cruiser",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/loon-mountain-nh/",
+      "secondsByLift": {
+        "7f6cc0adcea81f8ccef8bed249bd18178937a663": 312,
+        "2b00e80c7d0abaa963691e5c9fa4ec685753cde8": 198
+      }
+    },
+    "aliases": {
+      "92d84921ab63d2103301c08f5bac9eb2056ffb78": [
+        "Sarsaparilla Carpet"
+      ],
+      "b9119ba437a4f37f7c30389737d6cf4a13bbd8c2": [
+        "River's Edge Double"
+      ]
+    }
+  },
+  "ikon-slf": {
+    "areas": [
+      {
+        "name": "Double Runner East · Boardwalk",
+        "liftId": "bc927445329373d4ab8d8f1fa6bbb597a2b15178",
+        "runId": "4f096ae1c987e4b2e82fc5241ac01a8bea6ecd2e",
+        "returnToLift": true
+      },
+      {
+        "name": "King Pine · Haul Back",
+        "liftId": "07abc71e6265b1360b9c019fe0d8017d30b95f6c",
+        "runId": "25cf957cef4c4289ff309b3269ee3374a62485c1",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Double Runner East · Boardwalk",
+    "aliases": {
+      "25cf957cef4c4289ff309b3269ee3374a62485c1": [
+        "Haulback"
+      ],
+      "a9ce106d3a6e55194bfef8063b653f7c7f8478fa": [
+        "Moose-calator"
+      ]
+    }
+  },
+  "ikon-sno": {
+    "areas": [
+      {
+        "name": "Cascade · Cascade",
+        "liftId": "5c10a4853d4069db990d15537a3a68876ead484b",
+        "runId": "2ec7877b6b1b5a1451f3c6a1b7d607c110ce6dde",
+        "returnToLift": true
+      },
+      {
+        "name": "Flying Eagle · Flying Eagle",
+        "liftId": "14f5c7572b064f1cf4f4a662e0d574b7510c7197",
+        "runId": "00c249eb2f2b706bb90b24e68ab827fe46017a41",
+        "returnToLift": true
+      },
+      {
+        "name": "Ballhooter High Speed Quad · Ballhooter",
+        "liftId": "dc6b248213449b0c4a302df7d399fa3844261a2a",
+        "runId": "94984b40a260aea68c503c4f8a043310317fea89",
+        "returnToLift": true
+      },
+      {
+        "name": "Western Express · Cupp Run",
+        "liftId": "9ecb33ea9fb27ff01d681b68ce72271ffcdd6db6",
+        "runId": "dc1afc779cd1c535227d4622ea71dff4413917d3",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Cascade · Cascade",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/snowshoe-wv/",
+      "secondsByLift": {
+        "5c10a4853d4069db990d15537a3a68876ead484b": 330,
+        "14f5c7572b064f1cf4f4a662e0d574b7510c7197": 480,
+        "dc6b248213449b0c4a302df7d399fa3844261a2a": 192,
+        "9ecb33ea9fb27ff01d681b68ce72271ffcdd6db6": 366
+      }
+    },
+    "aliases": {
+      "94984b40a260aea68c503c4f8a043310317fea89": [
+        "Lower Ballhooter",
+        "Upper Ballhooter"
+      ],
+      "dc6b248213449b0c4a302df7d399fa3844261a2a": [
+        "Ballhooter"
+      ],
+      "dc1afc779cd1c535227d4622ea71dff4413917d3": [
+        "Lower Cupp Run",
+        "Upper Cupp Run"
+      ]
+    }
+  },
+  "ikon-snq": {
+    "areas": [
+      {
+        "name": "Pacific Crest · Big Bill",
+        "liftId": "67aa4ed5e5cfda10b0e02adeb72767addefebd09",
+        "runId": "a5c6bf0239e123994ade96f5d4f1603e37d778b2",
+        "returnToLift": true
+      },
+      {
+        "name": "Easy Street · Sunrise",
+        "liftId": "69a306a9cd7df00923d02b6f70e4564ad390804b",
+        "runId": "c57e013899029b2e21eabadaef102dd8d6becee2",
+        "returnToLift": true
+      },
+      {
+        "name": "Reggie's · Sunrise",
+        "liftId": "3b926deef8862d4939691d63f0c64c35cc4ffb8f",
+        "runId": "248f3c2020b0857c81d713a662d19a67a20eee6d",
+        "returnToLift": true
+      },
+      {
+        "name": "Holiday · Holiday",
+        "liftId": "68317022f7019c1d4663db05dda4a25769026c3a",
+        "runId": "7884b67e2a6bf716371d8c17cc192150255ec1bd",
+        "returnToLift": true
+      },
+      {
+        "name": "Central Express · Alpine",
+        "liftId": "c6c5148ffb07deb43fb7671f995d61324ec80c8d",
+        "runId": "c6e051f77c249b1c7fd73e38ac5683dfba908cb0",
+        "returnToLift": true
+      },
+      {
+        "name": "Hidden Valley · Eclipse",
+        "liftId": "1285a9113a15e58d96b44d72aecd99fbaac84b40",
+        "runId": "f34d28b77b4b40fcb14577a4f102fd86fc99a163",
+        "returnToLift": true
+      },
+      {
+        "name": "Little Thunder · Little Thunder",
+        "liftId": "d2644a6add5d3dd3d27835959a03e0693db4ae3e",
+        "runId": "783be7b46eb2417574ba5c6e7ba4ea4808c4f85a",
+        "returnToLift": true
+      },
+      {
+        "name": "Julie's · Julie's",
+        "liftId": "b388a1e292b1d97b76d3fa1f5c87c4fd95b27da3",
+        "runId": "6a9f1d606e4e554fc053dd5da1639641936d1893",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Pacific Crest · Big Bill",
+    "aliases": {
+      "69a306a9cd7df00923d02b6f70e4564ad390804b": [
+        "Easy Street Chair"
+      ],
+      "3b926deef8862d4939691d63f0c64c35cc4ffb8f": [
+        "Reggie's Chair"
+      ],
+      "67aa4ed5e5cfda10b0e02adeb72767addefebd09": [
+        "Pacific Crest Chair"
+      ],
+      "68317022f7019c1d4663db05dda4a25769026c3a": [
+        "Holiday Chair"
+      ],
+      "1285a9113a15e58d96b44d72aecd99fbaac84b40": [
+        "Hidden Valley Chair"
+      ],
+      "d2644a6add5d3dd3d27835959a03e0693db4ae3e": [
+        "Little Thunder Chair"
+      ],
+      "b388a1e292b1d97b76d3fa1f5c87c4fd95b27da3": [
+        "Julie's Chair"
+      ],
+      "3fcc21b7138f41073611e57a67fa11512f08b848": [
+        "Gallery Chair"
+      ],
+      "45dacaae14a6c09cc23b2f0acfade34e77d28c9f": [
+        "Wildside Chair"
+      ],
+      "7412ac81e65912f669b84b5b9878790817b3d13a": [
+        "Dodge Ridge Chair"
+      ],
+      "751b096d3655e3d370659c69e88e3bef8ce2a87e": [
+        "East Peak Chair"
+      ],
+      "949372253fbda168875a2bdbeeb2f70f56348ab4": [
+        "Triple 60 Chair"
+      ],
+      "a0efe4b7a859acc229e799e7bb7dc0fce43415c5": [
+        "Silver Fir Express"
+      ],
+      "c5ecfb41a061412e8ab52c515a3a9011c6c20de6": [
+        "Rampart Chair"
+      ]
+    }
+  },
+  "ikon-snq-alp": {
+    "areas": [
+      {
+        "name": "Armstrong Express · Debbie's Gold",
+        "liftId": "1b170e4cf92da332f34fd9a3999b268165c97dcb",
+        "runId": "cbc72eb1486fc89d49f1c6f80f807f4192d76d8a",
+        "returnToLift": true
+      },
+      {
+        "name": "Edelweiss · Edelweiss Bowl",
+        "liftId": "5f29913331f079f2fcf87e34ae18e83cd3ee12ea",
+        "runId": "d0a524ca55707648dc49af77089312a54349ac98",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Armstrong Express · Debbie's Gold",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/the-summit-at-snoqualmie-wa/",
+      "secondsByLift": {
+        "5f29913331f079f2fcf87e34ae18e83cd3ee12ea": 342
+      }
+    },
+    "aliases": {
+      "5f29913331f079f2fcf87e34ae18e83cd3ee12ea": [
+        "Edelweiss Chair"
+      ],
+      "a081ee38c2029bb8f754aa6a06f85b3369ef49de": [
+        "Sessel Chair"
+      ],
+      "ff105b564d9580fc3c71dc36de697d1522b371ca": [
+        "Internationale Chair"
+      ]
+    }
+  },
+  "ikon-srv": {
+    "areas": [
+      {
+        "name": "Little White Cap Quad · Starburst",
+        "liftId": "f364ffcdfd9a0beb63c1bea4c9cd93f36e447e83",
+        "runId": "4f313c11615a99d3a0b2173e7dfe659fc1aac55b",
+        "returnToLift": true
+      },
+      {
+        "name": "Aurora Peak Quad · Northern Lights",
+        "liftId": "c81a872a03ddc44b280b605eed57023acc900616",
+        "runId": "0fb896d9f5f1615511e9f422069c60c6099d1935",
+        "returnToLift": true
+      },
+      {
+        "name": "South Ridge Express · Broadway",
+        "liftId": "29aef7aa1235ff1367ea861b9d10f71f5e8509ad",
+        "runId": "86e795c051dd534f7fad0ef1ce0be2ad670431a4",
+        "returnToLift": true
+      },
+      {
+        "name": "Oz Quad · Ruby Palace",
+        "liftId": "132b1e7cc2975e93cbae2a293762554c7b3e0926",
+        "runId": "9a84a94a07a6b27d09ba7378db756bab30e81a7d",
+        "returnToLift": true
+      },
+      {
+        "name": "Merrill Hill Triple · Double Refraction",
+        "liftId": "71d60ae0efb879e4d1897e5a68b6346c77f2d4d7",
+        "runId": "133452c77f58186e78826f73e8f71b14f081f1eb",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Little White Cap Quad · Starburst",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/sunday-river-me/",
+      "secondsByLift": {
+        "f364ffcdfd9a0beb63c1bea4c9cd93f36e447e83": 420,
+        "c81a872a03ddc44b280b605eed57023acc900616": 438,
+        "29aef7aa1235ff1367ea861b9d10f71f5e8509ad": 228,
+        "132b1e7cc2975e93cbae2a293762554c7b3e0926": 372,
+        "71d60ae0efb879e4d1897e5a68b6346c77f2d4d7": 246
+      }
+    },
+    "aliases": {
+      "f364ffcdfd9a0beb63c1bea4c9cd93f36e447e83": [
+        "Little White Cap Quad #11"
+      ],
+      "c81a872a03ddc44b280b605eed57023acc900616": [
+        "Aurora Peak Quad #12"
+      ],
+      "29aef7aa1235ff1367ea861b9d10f71f5e8509ad": [
+        "South Ridge Express #2"
+      ],
+      "132b1e7cc2975e93cbae2a293762554c7b3e0926": [
+        "OZ Quad #15"
+      ],
+      "71d60ae0efb879e4d1897e5a68b6346c77f2d4d7": [
+        "Merrill Hill Triple #19"
+      ],
+      "03bf237630c93c56d5430bf44575a0fc6053d137": [
+        "Quantum Leap Triple #3"
+      ],
+      "13ea6b6ee0e6765b662a15c5d3a18b4bd3e738ed": [
+        "North Peak Express #6"
+      ],
+      "38a566f275e3af092b9642c80d871091b643efa6": [
+        "Jordan Mountain Double #13"
+      ],
+      "47509965395e70d26de69dd792bcc5ddde1b8586": [
+        "Jordan 8 Lift #14"
+      ],
+      "86ccc291f2694c08ccda122c7909f395f9ab6442": [
+        "White Heat Quad #10"
+      ],
+      "99406bb89bd2e3111b1a6ce10785e09e24001567": [
+        "Chondola #7"
+      ],
+      "9c325c468c16103da5e3b0973b8a4177b7b07dc2": [
+        "Upper Sundance Surface Lift #18"
+      ],
+      "9ec6d35a2d8c4b7221f80677297cc9d0977b007c": [
+        "Spruce Peak Triple #8"
+      ],
+      "a3cdb6179d4ce316aa7052cd8c024978b1924684": [
+        "White Cap Quad #9"
+      ],
+      "b2dcc490d985d859392c8d078257b419ea342fbd": [
+        "Locke Mountain Triple #4"
+      ],
+      "be3534b588876811d39c5945946592b37950e632": [
+        "Middle Sundance Surface Lift #17"
+      ],
+      "f9f5416e1d9d41abf5b4eb342c6a362a13c498b8": [
+        "Barker 6 #1"
+      ],
+      "fa87487136db23407bac7e9a975222b8fbbe7e5a": [
+        "Lower Sundance Surface Lift #16"
+      ]
+    }
+  },
+  "ikon-str": {
+    "areas": [
+      {
+        "name": "Sunrise Express · Sunriser Supertrail",
+        "liftId": "44e383c44e12c655e0a562227fe34e902afe44fc",
+        "runId": "52bb94d71d9e499d161eb4a3a54a05b2759e34f0",
+        "returnToLift": true
+      },
+      {
+        "name": "Villager · Downtowner",
+        "liftId": "e19c30ffe877b386888bd84c6491b0855db7e9ff",
+        "runId": "ef814825390a7e272b9c8ba28ed930e4b84d502b",
+        "returnToLift": true
+      },
+      {
+        "name": "Tamarack · Craig's Run",
+        "liftId": "d17d5bcfbe71c57f66a4db1dd1f392a7c06f1e6e",
+        "runId": "318b34210109eb20f637c7521134bc267096cef7",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Sunrise Express · Sunriser Supertrail",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/stratton-vt/",
+      "secondsByLift": {
+        "44e383c44e12c655e0a562227fe34e902afe44fc": 258,
+        "d17d5bcfbe71c57f66a4db1dd1f392a7c06f1e6e": 468
+      }
+    },
+    "aliases": {
+      "bd8dbbf18682a8b154e1d8bc0fe976293b313066": [
+        "URSA Express"
+      ]
+    }
+  },
+  "ikon-sug": {
+    "areas": [
+      {
+        "name": "Sunshine Quad · Riemergasse",
+        "liftId": "222f648e56daf759cd22a54e5daac21846d6a0fb",
+        "runId": "64e31b4f4c4af6023177fce1606a444603be4f46",
+        "returnToLift": true
+      },
+      {
+        "name": "Village Quad · Easy Rider",
+        "liftId": "a8a0ba34613ea8250032d51aa2711a533345f2d9",
+        "runId": "f36a7ad03adbda7e81158ccdb8c7084e228c5860",
+        "returnToLift": true
+      },
+      {
+        "name": "Inverness Quad · Inverness",
+        "liftId": "bac4284c090331b17a6076d689912a5a4a974078",
+        "runId": "5fa3c630b234aea46c64cce01adcce96a40b8e4e",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Sunshine Quad · Riemergasse",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/sugarbush-vt/",
+      "secondsByLift": {
+        "222f648e56daf759cd22a54e5daac21846d6a0fb": 288,
+        "a8a0ba34613ea8250032d51aa2711a533345f2d9": 252,
+        "bac4284c090331b17a6076d689912a5a4a974078": 480
+      }
+    }
+  }
+}

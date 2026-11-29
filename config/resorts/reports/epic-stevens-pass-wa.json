@@ -1,0 +1,269 @@
+{
+  "id": "epic-stevens-pass-wa",
+  "asOf": "2026-11-28T15:49:09.318Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Kehr's Chair · Showcase",
+        "liftId": "383d26390aead820d8f65aabef3495d24ebd19ae",
+        "runId": "cc892c533749c4de866d4e7e408149c85ee45415",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 25.317977802344327,
+            "vertical": 3.2490234375
+          },
+          {
+            "horizontal": 24.698178070456937,
+            "vertical": 2.11328125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Daisy · Easy Street",
+        "liftId": "40329d9ff018152b3d97352a2e33beb89eee6d97",
+        "runId": "36264abe5036ef96df1acc42c3df33aabf5038d8",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 10,
+            "vertical": 1.0546875
+          },
+          {
+            "horizontal": 31,
+            "vertical": 1.4375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Skyline Express · Skyline",
+        "liftId": "1ed1322f2eae2c684f45c5af0fd1725e2bc3d50d",
+        "runId": "05b7fc473dd574f57724fa53a8443dacbc2b9072",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 42.42640687119285,
+            "vertical": 0.7734375
+          },
+          {
+            "horizontal": 37.16180835212409,
+            "vertical": 2.7578125
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1564558952"
+    ],
+    "sha256": {
+      "areas": "84bcb55a78f02ec9d280813a7192cfdb6f2840a753a9b5c5c455967cbe7754c3",
+      "runs": "e40b71b15c8ad008217bd3f925395af46235b427f25160269f732289b6bdab69",
+      "lifts": "bd8cb3d0b350d0cb60b55bfd7c554b229f61f6f507a141749b07746137540c1e"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 94,
+    "ratedRunLines": 74,
+    "liftLines": 14
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T15:46:22.385Z",
+    "stepM": 32,
+    "sha256": "c735434e119a12dd6990b7468f5de5b4f86f03cb97270b13273326524bef8466",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-stevens-pass-wa-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:49:09.309Z",
+      "sourceTime": "2026-11-28T15:45:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:49:09.307Z",
+      "sourceTime": "2026-11-28T15:45:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx",
+      "https://www.stevenspass.com/-/aemasset/sitecore/stevens-pass/maps/winter-2024-2025/20241115_SV_winter-trail_map_001.pdf"
+    ],
+    "capturedAt": "2026-11-28T15:43:31Z",
+    "listings": 67,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Barrier Bowl",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bobby Chute",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cloud 9",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hog Wild",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Tree",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Diamond",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Mavericks",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Rock Garden",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Terminal",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Midway",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Nancy Chute",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parachute 2",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock Garden",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roller Coaster",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Solitude",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Training Grounds",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Mavericks",
+        "zones": [
+          "Front Side"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wild Katz",
+        "zones": [
+          "Front Side"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "791:WA:SNTL",
+    "name": "Stevens Pass SNOTEL",
+    "elevationM": 1201,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.stevenspass.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "trailAliases": {
+      "Haagen Hill": [
+        "Hagen Hill"
+      ],
+      "Walls Street": [
+        "Walls St."
+      ]
+    }
+  },
+  "issues": []
+}

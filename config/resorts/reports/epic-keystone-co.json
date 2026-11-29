@@ -1,0 +1,337 @@
+{
+  "id": "epic-keystone-co",
+  "asOf": "2026-11-26T05:29:09.094Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Dercum Mountain · Scout",
+        "liftId": "463ffb7edf7d1dbd14dd0432b7142efccb32776a",
+        "runId": "e5cd9de35918c061299c0b8097d6b4f6968de665",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 49.92995093127972,
+            "vertical": 5.09765625
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "A51 · Main Street",
+        "liftId": "241650d131644abfd703e1e19a386c9af9e3de89",
+        "runId": "dd25620c3113750434795ae835669929787bc4c3",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 23.40939982143925,
+            "vertical": 3.69140625
+          },
+          {
+            "horizontal": 33.1058907144937,
+            "vertical": 3.5263671875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Mountain House · Learning Area",
+        "liftId": "173334c09bc5497274e1e7af341c08ec301ce261",
+        "runId": "34a5b423495d31366186f8d426d6d2ef2274bea4",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-26T05:27:43Z",
+    "areaIds": [
+      "way/531000583"
+    ],
+    "sha256": {
+      "areas": "fe0c138f512913221de07cadc403fdb10ba48acdc4f331f4648417e41f59e087",
+      "runs": "c57e0b6e0f2a641a988383ceab9860ddec21381469aaa6989a40bf5bae8f5058",
+      "lifts": "3f7add9eee7650738790c1bdb78e73d56f13d2e62e072245568a5f3a29152463"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 203,
+    "ratedRunLines": 182,
+    "liftLines": 20
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-26T05:29:09.083Z",
+    "stepM": 32,
+    "sha256": "b32b1a394330217364f184b8fe661358d80f436c8b8609813826d050b7b7ce54",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-keystone-co-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T05:29:08.422Z",
+      "sourceTime": "2026-11-26T05:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T05:29:08.421Z",
+      "sourceTime": "2026-11-26T05:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-26T05:29:07Z",
+    "listings": 165,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Double Barrel 1",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Double Barrel 2",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Sun Kid",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Triangle",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Forest",
+        "zones": [
+          "Outback"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Jack",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brahma",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buck Shot",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crap Game",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Discovery",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Glades",
+        "zones": [
+          "North Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Go Devil - Lower",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Go Devil - Upper",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gun Barrel",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "H&H Mine",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "I-70 Cross Course",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jackwacker",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lost Mine",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Windows",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mouse Trap",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Murphy's Mine",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Narrow Gauge",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oh Bob",
+        "zones": [
+          "Outback"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riperoo's Forest",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riperoo's Glade",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roulette",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snake Pit",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tornado Alley",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Sled Road",
+        "zones": [
+          "Dercum Mountain"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "505:CO:SNTL",
+    "name": "Grizzly Peak SNOTEL",
+    "elevationM": 3386,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "issues": []
+}

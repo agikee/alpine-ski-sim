@@ -1,0 +1,383 @@
+{
+  "id": "ikon-crm",
+  "asOf": "2026-11-28T15:49:09.318Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Green Valley · Green Valley",
+        "liftId": "289a70acb1960beaaff467a160cf300c1cdfd485",
+        "runId": "e76a52905a3bdc4bc8d73a5ddad97910f155e276",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 45.48626166217663,
+            "vertical": 0.53125
+          },
+          {
+            "horizontal": 14.317821063276352,
+            "vertical": 0.6630859375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Forest Queen Express · Queens",
+        "liftId": "4420026bd8b3084d8f4cbf4343f7524c295caa2e",
+        "runId": "1bec3a30f2b72c554704e058aa6ceb8172b1e7f0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 48.703182647543684,
+            "vertical": 2.302734375
+          },
+          {
+            "horizontal": 29.832867780352593,
+            "vertical": 2.66015625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Gold Hills · Gold Hills",
+        "liftId": "cfc2598a858423a8289c75b5f3d9b762c88c28c0",
+        "runId": "1e05a52010439409f485e7014f3bdfca1712b99a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/11518092"
+    ],
+    "sha256": {
+      "areas": "84bcb55a78f02ec9d280813a7192cfdb6f2840a753a9b5c5c455967cbe7754c3",
+      "runs": "e40b71b15c8ad008217bd3f925395af46235b427f25160269f732289b6bdab69",
+      "lifts": "bd8cb3d0b350d0cb60b55bfd7c554b229f61f6f507a141749b07746137540c1e"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 99,
+    "ratedRunLines": 85,
+    "liftLines": 11
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T15:46:23.049Z",
+    "stepM": 32,
+    "sha256": "0174872927470827fc54d18e6025230accd08465ea0204f70eaaa36c115d7e92",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-crm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:46:22.435Z",
+      "sourceTime": "2026-11-28T15:45:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:46:22.433Z",
+      "sourceTime": "2026-11-28T15:45:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=80"
+    ],
+    "capturedAt": "2026-11-28T15:43:45Z",
+    "listings": 97,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Discovery Conveyor",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "A-Basin",
+        "zones": [
+          "South"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Pits",
+        "zones": [
+          "High Campbell"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brand X",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bruce's Bowl",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bull Run",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Campbell Basin",
+        "zones": [
+          "High Campbell"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Employee Housing",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Exterminator",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "I-5",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Left Angle Trees",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Brand-X Cliff",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Chappelle's",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Melby's",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Morning Glory Bowl",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Niagaras",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northway",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "O-Meadows",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Paradise Bowl",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Paradise Trees",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Penny Dawg's",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powder Bowl",
+        "zones": [
+          "High Campbell"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pucker's Gulch",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Right Angle",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Right Angle Trees",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sheppard",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Silver King",
+        "zones": [
+          "South"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sluiceway",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snorting Elk Bowl",
+        "zones": [
+          "Frontside"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Nose",
+        "zones": [
+          "North"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Throne",
+        "zones": [
+          "High Campbell"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Three Way Peak",
+        "zones": [
+          "South"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Chappelle's",
+        "zones": [
+          "Lower Mountain"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "642:WA:SNTL",
+    "name": "Morse Lake SNOTEL",
+    "elevationM": 1646,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=80",
+    "statusPageUrl": "https://www.crystalmountainresort.com/the-mountain/mountain-report-and-webcams",
+    "trailAliases": {
+      "Discovery Meadow": [
+        "Discover Meadow"
+      ],
+      "Kelley's Gap Road": [
+        "Kelly's Gap Road"
+      ],
+      "Middle Ferk's Run": [
+        "Middle Ferk's"
+      ],
+      "Lower Ferk's Run": [
+        "Lower Ferk's"
+      ],
+      "Upper Ferk's Run": [
+        "Upper Ferk's"
+      ]
+    }
+  },
+  "issues": []
+}

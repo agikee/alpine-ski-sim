@@ -1,0 +1,65 @@
+{
+  "ikon-bri": {
+    "areas": [
+      {
+        "name": "Snake Creek Express · Sunshine",
+        "liftId": "5e81e54da3cce47294bd23752fbdc734fb14db84",
+        "runId": "0a2eee14f091efd59a7e4d496cadcdafacf5f7cb",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Snake Creek Express · Sunshine",
+    "aliases": {
+      "6dbaff2bce45181e145e2b885f8a4882d487c15f": [
+        "Crest 6"
+      ],
+      "5e81e54da3cce47294bd23752fbdc734fb14db84": [
+        "Snake Creek"
+      ]
+    },
+    "rideSeconds": {
+      "5e81e54da3cce47294bd23752fbdc734fb14db84": 320
+    },
+    "recordedRideUrls": {
+      "5e81e54da3cce47294bd23752fbdc734fb14db84": "https://www.youtube.com/watch?v=6dw4pCt4Jx8"
+    }
+  },
+  "ikon-sol": {
+    "areas": [
+      {
+        "name": "Sunrise · Roller Coaster",
+        "liftId": "65a6f4db1494f861d8c510965f5572c99df7acc2",
+        "runId": "23794c4ad5b9538d41eae741a2dae9dbcfaed651",
+        "returnToLift": true
+      },
+      {
+        "name": "Link · Easy Street",
+        "liftId": "641b8c925f6cc7020c35560c9903aa0339463ce3",
+        "runId": "df941ef91ff05538e8dccda7401e97b5fcd02e22",
+        "returnToLift": true
+      },
+      {
+        "name": "Apex Express · TBD",
+        "liftId": "4801d5e366d78849eab279ef0387171b5492159e",
+        "runId": "5337e1b1235f2da968b127f5d2aeb7f67a256846",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Apex Express · TBD",
+    "aliases": {
+      "be3e64cb79ffa6ec430af48cd26f2057d28f33fc": [
+        "Powderhorn II"
+      ]
+    },
+    "rideSeconds": {
+      "65a6f4db1494f861d8c510965f5572c99df7acc2": 475,
+      "641b8c925f6cc7020c35560c9903aa0339463ce3": 230,
+      "4801d5e366d78849eab279ef0387171b5492159e": 200
+    },
+    "recordedRideUrls": {
+      "65a6f4db1494f861d8c510965f5572c99df7acc2": "https://www.youtube.com/watch?v=i8kWPmxO1T8",
+      "641b8c925f6cc7020c35560c9903aa0339463ce3": "https://www.youtube.com/watch?v=bMWyirREBYI",
+      "4801d5e366d78849eab279ef0387171b5492159e": "https://www.youtube.com/watch?v=skU84jb82ew"
+    }
+  }
+}

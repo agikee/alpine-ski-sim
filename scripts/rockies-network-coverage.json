@@ -1,0 +1,112 @@
+{
+  "epic-beaver-creek-co": {
+    "areas": [
+      {
+        "name": "Red Buffalo Express · Red Buffalo",
+        "liftId": "7718bbccdac26f6520b2eed29b1cb2acf326bf38",
+        "runId": "97b19528f74c9609aec1b41bbf0432e68159b64c",
+        "returnToLift": true
+      },
+      {
+        "name": "McCoy Park Express · Journey",
+        "liftId": "8dc9086d65983f7120cc8b0146d42b7c160e1484",
+        "runId": "27b08b94cea6f8149c1873eb15ac8894058c5567",
+        "returnToLift": true
+      },
+      {
+        "name": "Bachelor Gulch Express · Cabin Fever",
+        "liftId": "b5a6a9fbc0ecf9957321f26789583da061a288b8",
+        "runId": "054d0ff85109b80c4baf07448ba70dd33b105fe4",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Red Buffalo Express · Red Buffalo",
+    "aliases": {
+      "29426ea62f5e74d187b1870851c3298ab8ad90bb": [
+        "Centennial Express: Chair 6"
+      ],
+      "7718bbccdac26f6520b2eed29b1cb2acf326bf38": [
+        "Red Buffalo Express"
+      ],
+      "8dc9086d65983f7120cc8b0146d42b7c160e1484": [
+        "McCoy Park Express"
+      ],
+      "b5a6a9fbc0ecf9957321f26789583da061a288b8": [
+        "Bachelor Gulch Express"
+      ],
+      "054d0ff85109b80c4baf07448ba70dd33b105fe4": [
+        "Cabin Fever Upper",
+        "Cabin Fever Lower"
+      ]
+    }
+  },
+  "ikon-cop": {
+    "areas": [
+      {
+        "name": "Excelerator · Ptarmigan",
+        "liftId": "3540738128b0b645bdeed1dbaee17ba092767ed1",
+        "runId": "8bc5028d28d47a752620d88d9fe420f803de3fec",
+        "returnToLift": true
+      },
+      {
+        "name": "Timberline Express · Windsong",
+        "liftId": "8b43cd061e5ccb2db64a71d05c12be8fcf226524",
+        "runId": "527bc1342775534dbcfa6e29b0251c10b17bb025",
+        "returnToLift": true
+      },
+      {
+        "name": "Sierra · Revenge",
+        "liftId": "9e00998a7c97f12d3b3294301a3b958f403d714f",
+        "runId": "8e91a51c41a2569505f1ac11573760fde6de104c",
+        "returnToLift": true
+      },
+      {
+        "name": "Storm King · Bariloche",
+        "liftId": "090411716c380528671bbaaaf25d3b613f65ebd1",
+        "runId": "e25b999d52b6e197cf9ac4f75e6da453e2e29038",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Excelerator · Ptarmigan",
+    "aliases": {
+      "8e91a51c41a2569505f1ac11573760fde6de104c": [
+        "Revenge (U)",
+        "Revenge (L)"
+      ]
+    }
+  },
+  "ikon-sb": {
+    "areas": [
+      {
+        "name": "Pony Express · Pony Express Liftline",
+        "liftId": "d3764daf47377b0dad8b5ae48f341330f03528c6",
+        "runId": "2cc9beb1f64e34b155a13c3166311d5fb808381d",
+        "returnToLift": true
+      },
+      {
+        "name": "South Peak · Spike",
+        "liftId": "af4bb13acc7eaf5e17258cd45a407960bd091791",
+        "runId": "3e73f3405e029f07c65311fafeb93709dbb90837",
+        "returnToLift": true
+      },
+      {
+        "name": "Morningside · Morningside Liftline",
+        "liftId": "f92767e6cc882e24b5247fe585debf9051894cbb",
+        "runId": "a3a68076da8148d5ff666b1ef23cf1cfdb80fb1e",
+        "returnToLift": true
+      },
+      {
+        "name": "Mahogany Ridge Express · Edge of the World",
+        "liftId": "f26294aec419bd9a72359e4e6238a91a19d5a9bf",
+        "runId": "aa8e005eb61645b5aca2e32e40af25a2f48c26f7",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Pony Express · Pony Express Liftline",
+    "aliases": {
+      "f92767e6cc882e24b5247fe585debf9051894cbb": [
+        "Morningside"
+      ]
+    }
+  }
+}

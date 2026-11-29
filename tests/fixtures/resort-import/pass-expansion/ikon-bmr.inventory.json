@@ -1,0 +1,383 @@
+{
+  "sources": [
+    "https://www.boynemountain.com/api/reportpal?resortName=bm&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Alpine",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Boyneland",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Disciples 8",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Estelle's Way",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Hemlock",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Meadows",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Mountain Express",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Ramshead",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Superbowl",
+      "Boyne Mountain"
+    ],
+    [
+      "lift",
+      "Victor",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Audie's Alley",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Aurora",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Be Keen",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Black Diamond Rush",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Bob Sled",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Boynehof Pass",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Boyneland",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Campbell's Alley",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Center McLouth",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Chmielew-ski",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Cold Springs",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Crazy Mustache",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Dave's Glade",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Deer Run",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Devil's Dive",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Doc's Canal",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Donna's Delight",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Easy Access",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Easy Does-it",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Escape",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Express",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "FIS",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Glades",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Grice's Way",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Hemingway",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Hemlock",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Hemlock Glade",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Hilda's Hideaway",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Idiot's Delight",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "In The Woods",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Johnny Mac",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Kircher's Corner",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Klaus' Laufen",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Kunkle's Cut",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Miller's Time",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Mr. Moll",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Mrs. K's",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "North Boyne",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "North McLouth",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Nose Dive",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Pat's Knob",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Patty Lane",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Pierson",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Pritchard's Pass",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Ramshead",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Ron's Run",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "See-No-Land",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Shepard's Glade",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Short Cut",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Skop-Ski",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "South McLouth",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Stein's Mambo",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Superbowl",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Te-Bowl",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "The Bowl",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "The Meadows",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Thunder",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "To Disciples Ridge",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Top Notch",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Victor",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Wesley O.",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "William J.",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Zipline",
+      "Boyne Mountain"
+    ],
+    [
+      "run",
+      "Zippie's",
+      "Boyne Mountain"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:01Z"
+}

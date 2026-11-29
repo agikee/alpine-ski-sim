@@ -1,0 +1,982 @@
+{
+  "id": "epic-vail-co",
+  "asOf": "2026-11-27T08:59:10Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Earl's Express Lift · Champagne Glade",
+        "liftId": "c803fac7ac922362a2ae501657b53e8a65c16756",
+        "runId": "ae60242f057c73281f6ad66167f9ba621aa64782",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17.46424919657298,
+            "vertical": 0.5576171875
+          },
+          {
+            "horizontal": 22.847319317591726,
+            "vertical": 1.60546875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/531009607"
+    ],
+    "sha256": {
+      "areas": "44399f859da27119a9444666d31183780ebc052ebcf5d685a944260cf4daa525",
+      "runs": "da5b20eff1bb04eb41c1f80079f354f8a62da9befa3d145767d3071287ab7600",
+      "lifts": "abb25f2d26ab626fbc304ac54c89072df99edf9caf79b21581b4c2465c222dcf"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 356,
+    "ratedRunLines": 323,
+    "liftLines": 32
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-27T08:54:35.635Z",
+    "stepM": 32,
+    "sha256": "8c4091150880a6fb2e0829d64ae1a4028764d2975a89ef020f878538ecd796f0",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-vail-co-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-27T08:54:34.883Z",
+      "sourceTime": "2026-11-27T08:45:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-27T08:54:34.877Z",
+      "sourceTime": "2026-11-27T08:45:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-27T08:54:34Z",
+    "listings": 311,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Adventure Ridge Tubing #28",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Golden Peak T-Bar",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Gopher Hill #12",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Lightning Coyote #18",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Lionshead Magic Carpet #34",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Patty Bahn",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Thunder Cat Carpet #35",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "10% Road",
+        "zones": [
+          "Game Creek Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "12 to 1 Connector",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Avanti - Middle",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Avanti - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Avanti Terrain Park",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Tree - Lower",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Tree - Middle",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Tree - Upper",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Berries - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Berries - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Born Free - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Born Free - Lower Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Born Free - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Born Free - Upper Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brisk Walk - Lower",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Brisk Walk - Upper",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckskin Glade",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bwana - Expert Face",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bwana - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bwana - Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bwana - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bwana Junction",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cady's Café",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Columbine - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Columbine - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cub's Way - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cub's Way - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Emperor's Choice - Lower",
+        "zones": [
+          "Tea Cup Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Emperor's Choice - Upper",
+        "zones": [
+          "Tea Cup Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fall Line - Race Trail",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Faro Glade",
+        "zones": [
+          "Game Creek Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flap Jack - Lower",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Flap Jack - Upper",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Frontside Chutes",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "G-Force Alley",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gandy Dancer - Lower",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gandy Dancer - Middle",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gandy Dancer - Upper",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gitalong Road - Lower",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gitalong Road - Middle",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gitalong Road - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Peak Race - Race Trail",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Peak Terrain Park - Small Features",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Peak Terrain Park - Upper",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Junction CW",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ha Ha - West",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Headwall Ridge",
+        "zones": [
+          "Sun Up Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Noon Ridge",
+        "zones": [
+          "Sun Up Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highline",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highline Runout",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Inner Mongolia",
+        "zones": [
+          "Mongolia Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ledges - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ledges - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lindsey's - Lower",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lindsey's - Middle",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lindsey's - Upper",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lionshead Catwalk - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lionshead Catwalk - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lionsway - Lower",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lionsway - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lodgepole - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lodgepole - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lodgepole Gulch Cutoff",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lost Boy Catwalk",
+        "zones": [
+          "Game Creek Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Marmot South Gate",
+        "zones": [
+          "Tea Cup Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Meadows - Lower",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Meadows - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mil Creek Road",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mudslide",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northwoods - Yeti's Face",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Outer Mongolia",
+        "zones": [
+          "Mongolia Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ouzo - Lower",
+        "zones": [
+          "Game Creek Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Owl's Roost 1",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Owl's Roost 2",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pickeroon - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pickeroon - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Poker Flats",
+        "zones": [
+          "Game Creek Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Express - Lower",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Express - Upper",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powerline",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pride - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pride - Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pride - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Prima - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Prima Cornice",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pronto",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pumphouse",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ramshorn - Lower",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ramshorn - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Resolution Road",
+        "zones": [
+          "Blue Sky Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ricky's Tube",
+        "zones": [
+          "Sun Down Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rip's Ride Teaching Area",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riva Ridge - Lower",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riva Ridge - Middle",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Riva Ridge - Upper",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ruder's - Lower",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ruder's - Upper",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Safari - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Safari - Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Simba - Expert Face",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Simba - Lower",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Simba - Middle",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Simba - Upper",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slalom Alley - Race Trail",
+        "zones": [
+          "Golden Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sourdough - Lower",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spring Catwalk",
+        "zones": [
+          "Lionshead"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Steep and Deep",
+        "zones": [
+          "Blue Sky Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Swingsville Ridge",
+        "zones": [
+          "Mid-Vail"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Divide Ridge",
+        "zones": [
+          "Blue Sky Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timberline Face - East",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timberline Face - South",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tin Pants Connector",
+        "zones": [
+          "North East Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Elk Ridge",
+        "zones": [
+          "Tea Cup Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vail Village Catwalk - Middle",
+        "zones": [
+          "Vail Village"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Yonder Road",
+        "zones": [
+          "Sun Up Bowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "842:CO:SNTL",
+    "name": "Vail Mountain SNOTEL",
+    "elevationM": 3136,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Avanti Express Lift": "Avanti Express #2",
+      "Black Forest": "Black Forest #27",
+      "Born Free Express Lift": "Born Free Express #8",
+      "Cascade Village Lift": "Cascade Village #20",
+      "Eagle Bahn Gondola": "Eagle Bahn Gondola #19",
+      "Earl's Express Lift": "Earl's Express #38",
+      "Elvis Bahn": "Elvis Bahn #25",
+      "Game Creek Express Lift": "Game Creek Express #7",
+      "High Noon Express Lift": "High Noon Express #5",
+      "Highline Express Lift": "Highline Express #10",
+      "Little Eagle": "Little Eagle #15",
+      "Mongolia": "Mongolia Platter #22",
+      "Mountain Top Express Lift": "Mountaintop Express #4",
+      "Northwoods Express Lift": "Northwoods Express #11",
+      "Orient Express Lift": "Orient Express #21",
+      "Pete's Express Lift": "Pete's Express #39",
+      "Pride Express Lift": "Pride Express #26",
+      "Rip's Ride Carpet": "Rip's Ride Carpet #29",
+      "Riva Bahn Express Lift": "Riva Bahn Express #6",
+      "Skyline Express Lift": "Skyline Express #37",
+      "Sourdough Express Lift": "Sourdough Express #14",
+      "Sun Down Express": "Sun Down Express #17",
+      "Sun Up Express Lift": "Sun Up Express #9",
+      "Tea Cup Express Lift": "Tea Cup Express #36",
+      "Wapiti": "Wapiti Platter #24",
+      "Wildwood Express Lift": "Wildwood Express #3"
+    }
+  },
+  "issues": []
+}

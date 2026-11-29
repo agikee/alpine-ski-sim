@@ -1,51 +1,4 @@
 {
-  "epic-afton-alps-mn": {
-    "id": "epic-afton-alps-mn",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.751Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Chicago",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-alpe-cimbra-it": {
     "id": "epic-alpe-cimbra-it",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -140,6 +93,44 @@
     "station": null,
     "issues": []
   },
+  "epic-andermatt-sedrun-disentis": {
+    "id": "epic-andermatt-sedrun-disentis",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "epic-andermatt-sedrun-ur": {
     "id": "epic-andermatt-sedrun-ur",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -218,53 +209,6 @@
         "capturedAt": "2026-11-24T11:15:18.751Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-beaver-creek-co": {
-    "id": "epic-beaver-creek-co",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -406,53 +350,6 @@
         "capturedAt": "2026-11-24T11:15:18.735Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-breckenridge-co": {
-    "id": "epic-breckenridge-co",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -657,53 +554,6 @@
     "station": null,
     "issues": []
   },
-  "epic-crested-butte-co": {
-    "id": "epic-crested-butte-co",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.766Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-crotched-nh": {
     "id": "epic-crotched-nh",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -829,53 +679,6 @@
         "capturedAt": "2026-11-24T11:15:18.766Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Australia/Melbourne",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-fernie-alpine-resort-bc": {
-    "id": "epic-fernie-alpine-resort-bc",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.766Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Edmonton",
         "status": "ready"
       }
     },
@@ -1268,6 +1071,44 @@
     "station": null,
     "issues": []
   },
+  "epic-hakuba-valley": {
+    "id": "epic-hakuba-valley",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Asia/Tokyo",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "epic-hidden-valley-mo": {
     "id": "epic-hidden-valley-mo",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -1628,100 +1469,6 @@
         "capturedAt": "2026-11-24T11:15:18.855Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Asia/Tokyo",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-keystone-co": {
-    "id": "epic-keystone-co",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.855Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-kicking-horse-bc": {
-    "id": "epic-kicking-horse-bc",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.855Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Edmonton",
         "status": "ready"
       }
     },
@@ -2443,53 +2190,6 @@
     "station": null,
     "issues": []
   },
-  "epic-mount-snow-vt": {
-    "id": "epic-mount-snow-vt",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.941Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-mount-sunapee-nh": {
     "id": "epic-mount-sunapee-nh",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -2584,53 +2284,6 @@
     "station": null,
     "issues": []
   },
-  "epic-nakiska-ab": {
-    "id": "epic-nakiska-ab",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.941Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Edmonton",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-nendaz-ch": {
     "id": "epic-nendaz-ch",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -2662,53 +2315,6 @@
         "capturedAt": "2026-11-24T11:15:18.941Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Europe/Zurich",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-okemo-vt": {
-    "id": "epic-okemo-vt",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.965Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
         "status": "ready"
       }
     },
@@ -2850,53 +2456,6 @@
         "capturedAt": "2026-11-24T11:15:18.965Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "America/Indiana/Indianapolis",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-park-city-ut": {
-    "id": "epic-park-city-ut",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.965Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -3178,6 +2737,44 @@
         "source": "https://open-meteo.com/en/docs",
         "capturedAt": "2026-11-24T11:15:18.973Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
+        "timeZone": "Europe/Vienna",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "epic-saalbach-zell-am-see-kaprun": {
+    "id": "epic-saalbach-zell-am-see-kaprun",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
         "timeZone": "Europe/Vienna",
         "status": "ready"
       }
@@ -3665,53 +3262,6 @@
     "station": null,
     "issues": []
   },
-  "epic-stevens-pass-wa": {
-    "id": "epic-stevens-pass-wa",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-stoneham-qc": {
     "id": "epic-stoneham-qc",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -3743,53 +3293,6 @@
         "capturedAt": "2026-11-24T11:15:19.043Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "America/Toronto",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-stowe-vt": {
-    "id": "epic-stowe-vt",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
         "status": "ready"
       }
     },
@@ -3978,53 +3481,6 @@
         "capturedAt": "2026-11-24T11:15:19.064Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Asia/Tokyo",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "epic-vail-co": {
-    "id": "epic-vail-co",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.064Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -4276,53 +3732,6 @@
     "station": null,
     "issues": []
   },
-  "epic-wildcat-nh": {
-    "id": "epic-wildcat-nh",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.073Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "epic-wilmot-mountain-wi": {
     "id": "epic-wilmot-mountain-wi",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -4448,53 +3857,6 @@
         "capturedAt": "2026-11-24T11:15:19.073Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Europe/Vienna",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-aba": {
-    "id": "ikon-aba",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.751Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -4699,194 +4061,6 @@
     "station": null,
     "issues": []
   },
-  "ikon-asn-ajax": {
-    "id": "ikon-asn-ajax",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.751Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-asn-btm": {
-    "id": "ikon-asn-btm",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-asn-hil": {
-    "id": "ikon-asn-hil",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.751Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-asn-sm": {
-    "id": "ikon-asn-sm",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "ikon-bac": {
     "id": "ikon-bac",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -4981,100 +4155,6 @@
     "station": null,
     "issues": []
   },
-  "ikon-bbm-bm": {
-    "id": "ikon-bbm-bm",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-bbm-ss": {
-    "id": "ikon-bbm-ss",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.973Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "ikon-beid": {
     "id": "ikon-beid",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -5106,147 +4186,6 @@
         "capturedAt": "2026-11-24T11:15:18.735Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Asia/Shanghai",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-bhr": {
-    "id": "ikon-bhr",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.064Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Detroit",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-big": {
-    "id": "ikon-big",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-blm": {
-    "id": "ikon-blm",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Toronto",
         "status": "ready"
       }
     },
@@ -5310,19 +4249,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-bmr": {
-    "id": "ikon-bmr",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-buck-hill": {
+    "id": "ikon-buck-hill",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -5338,9 +4268,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Detroit",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
         "status": "ready"
       }
     },
@@ -5357,19 +4287,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-bri": {
-    "id": "ikon-bri",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-caberfae-peaks": {
+    "id": "ikon-caberfae-peaks",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -5385,9 +4306,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.735Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Detroit",
         "status": "ready"
       }
     },
@@ -5434,6 +4355,196 @@
         "source": "https://open-meteo.com/en/docs",
         "capturedAt": "2026-11-24T11:15:18.735Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
+        "timeZone": "Europe/Paris",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-cha-grands-montets": {
+    "id": "ikon-cha-grands-montets",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Paris",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-cha-la-flegere": {
+    "id": "ikon-cha-la-flegere",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Paris",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-cha-le-brevent": {
+    "id": "ikon-cha-le-brevent",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Paris",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-cha-le-tour-balme": {
+    "id": "ikon-cha-le-tour-balme",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Paris",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-cha-les-houches": {
+    "id": "ikon-cha-les-houches",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
         "timeZone": "Europe/Paris",
         "status": "ready"
       }
@@ -5498,19 +4609,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-cop": {
-    "id": "ikon-cop",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-cranmore-mountain-resort": {
+    "id": "ikon-cranmore-mountain-resort",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -5526,9 +4628,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.766Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/New_York",
         "status": "ready"
       }
     },
@@ -5545,19 +4647,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-crm": {
-    "id": "ikon-crm",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-crystal-ridge": {
+    "id": "ikon-crystal-ridge",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -5573,9 +4666,47 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.766Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-devils-head-resort": {
+    "id": "ikon-devils-head-resort",
+    "asOf": "2026-11-29T00:49:24.200Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
         "status": "ready"
       }
     },
@@ -6297,6 +5428,82 @@
     "station": null,
     "issues": []
   },
+  "ikon-giants-ridge-recreation-area": {
+    "id": "ikon-giants-ridge-recreation-area",
+    "asOf": "2026-11-29T00:49:24.200Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-grouse-mountain": {
+    "id": "ikon-grouse-mountain",
+    "asOf": "2026-11-29T00:49:24.200Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Vancouver",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "ikon-grpk": {
     "id": "ikon-grpk",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -6374,6 +5581,120 @@
         "source": "https://open-meteo.com/en/docs",
         "capturedAt": "2026-11-24T11:15:18.828Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
+        "timeZone": "Europe/Andorra",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-grv-grandvalira": {
+    "id": "ikon-grv-grandvalira",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Andorra",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-grv-ordino-arcalis": {
+    "id": "ikon-grv-ordino-arcalis",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Andorra",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-grv-pal-arinsal": {
+    "id": "ikon-grv-pal-arinsal",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
         "timeZone": "Europe/Andorra",
         "status": "ready"
       }
@@ -6673,6 +5994,44 @@
     "station": null,
     "issues": []
   },
+  "ikon-jiminy-peak": {
+    "id": "ikon-jiminy-peak",
+    "asOf": "2026-11-29T00:49:24.200Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/New_York",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "ikon-kil": {
     "id": "ikon-kil",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -6861,6 +6220,82 @@
     "station": null,
     "issues": []
   },
+  "ikon-kzs-kirchberg": {
+    "id": "ikon-kzs-kirchberg",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Vienna",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-kzs-mittersill": {
+    "id": "ikon-kzs-mittersill",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Vienna",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "ikon-laso": {
     "id": "ikon-laso",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -6955,19 +6390,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-loo": {
-    "id": "ikon-loo",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-little-switzerland": {
+    "id": "ikon-little-switzerland",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -6983,9 +6409,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.868Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
         "status": "ready"
       }
     },
@@ -7613,6 +7039,44 @@
     "station": null,
     "issues": []
   },
+  "ikon-nordic-mountain": {
+    "id": "ikon-nordic-mountain",
+    "asOf": "2026-11-29T00:49:24.200Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
   "ikon-pan": {
     "id": "ikon-pan",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -7785,53 +7249,6 @@
         "capturedAt": "2026-11-24T11:15:18.973Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "America/Los_Angeles",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-sb": {
-    "id": "ikon-sb",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -8929,19 +8346,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-slf": {
-    "id": "ikon-slf",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-ski-butternut": {
+    "id": "ikon-ski-butternut",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -8957,8 +8365,8 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
         "timeZone": "America/New_York",
         "status": "ready"
       }
@@ -9023,19 +8431,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-sno": {
-    "id": "ikon-sno",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-snowy-range-ski-area": {
+    "id": "ikon-snowy-range-ski-area",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -9051,103 +8450,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-snq": {
-    "id": "ikon-snq",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.064Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-snq-alp": {
-    "id": "ikon-snq-alp",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.751Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Denver",
         "status": "ready"
       }
     },
@@ -9399,53 +8704,6 @@
     "station": null,
     "issues": []
   },
-  "ikon-sol": {
-    "id": "ikon-sol",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "ikon-spk": {
     "id": "ikon-spk",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -9587,53 +8845,6 @@
     "station": null,
     "issues": []
   },
-  "ikon-srv": {
-    "id": "ikon-srv",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.064Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
   "ikon-stmz": {
     "id": "ikon-stmz",
     "asOf": "2026-11-24T11:15:19.219Z",
@@ -9681,19 +8892,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-str": {
-    "id": "ikon-str",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-stmz-corvatsch-furtschellas": {
+    "id": "ikon-stmz-corvatsch-furtschellas",
+    "asOf": "2026-11-29T01:02:03.066Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -9709,9 +8911,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
         "status": "ready"
       }
     },
@@ -9728,19 +8930,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-sug": {
-    "id": "ikon-sug",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-stmz-corviglia-piz-nair": {
+    "id": "ikon-stmz-corviglia-piz-nair",
+    "asOf": "2026-11-29T01:02:03.066Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -9756,9 +8949,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/New_York",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
         "status": "ready"
       }
     },
@@ -9775,19 +8968,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-svmr": {
-    "id": "ikon-svmr",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-stmz-diavolezza-lagalb": {
+    "id": "ikon-stmz-diavolezza-lagalb",
+    "asOf": "2026-11-29T01:02:03.066Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -9803,9 +8987,237 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.043Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-la-punt": {
+    "id": "ikon-stmz-la-punt",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-maloja": {
+    "id": "ikon-stmz-maloja",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-pontresina-languard": {
+    "id": "ikon-stmz-pontresina-languard",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-s-chanf": {
+    "id": "ikon-stmz-s-chanf",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:02.967Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-samedan": {
+    "id": "ikon-stmz-samedan",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:03.064Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-stmz-zuoz": {
+    "id": "ikon-stmz-zuoz",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:03.064Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
+        "timeZone": "Europe/Zurich",
         "status": "ready"
       }
     },
@@ -9852,6 +9264,44 @@
         "source": "https://open-meteo.com/en/docs",
         "capturedAt": "2026-11-24T11:15:19.043Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
+        "timeZone": "America/Boise",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "ikon-svr-dollar-mountain": {
+    "id": "ikon-svr-dollar-mountain",
+    "asOf": "2026-11-29T01:02:03.066Z",
+    "capability": "weather-only",
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T01:02:03.064Z",
+        "sourceTime": "2026-11-29T01:00:00.000Z",
         "timeZone": "America/Boise",
         "status": "ready"
       }
@@ -9963,19 +9413,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-szm": {
-    "id": "ikon-szm",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-tamarack-resort": {
+    "id": "ikon-tamarack-resort",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -9991,9 +9432,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.973Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Los_Angeles",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Boise",
         "status": "ready"
       }
     },
@@ -10088,53 +9529,6 @@
         "capturedAt": "2026-11-24T11:15:19.064Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Australia/Sydney",
-        "status": "ready"
-      }
-    },
-    "operatorInventory": {
-      "status": "missing",
-      "sources": [],
-      "listings": 0,
-      "unmatched": []
-    },
-    "observations": {
-      "status": "missing",
-      "observations": []
-    },
-    "station": null,
-    "issues": []
-  },
-  "ikon-trb": {
-    "id": "ikon-trb",
-    "asOf": "2026-11-24T11:15:19.219Z",
-    "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
-    "map": {
-      "status": "not-requested"
-    },
-    "terrain": {
-      "status": "not-requested"
-    },
-    "simulation": {
-      "status": "not-requested"
-    },
-    "weather": {
-      "alpine": {
-        "status": "not-requested"
-      },
-      "directory": {
-        "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.064Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Toronto",
         "status": "ready"
       }
     },
@@ -10480,19 +9874,10 @@
     "station": null,
     "issues": []
   },
-  "ikon-wp": {
-    "id": "ikon-wp",
-    "asOf": "2026-11-24T11:15:19.219Z",
+  "ikon-wild-mountain": {
+    "id": "ikon-wild-mountain",
+    "asOf": "2026-11-29T00:49:24.200Z",
     "capability": "weather-only",
-    "catalog": {
-      "reviewedAt": "2026-11-23",
-      "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
-      ]
-    },
     "map": {
       "status": "not-requested"
     },
@@ -10508,9 +9893,9 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:19.073Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
-        "timeZone": "America/Denver",
+        "capturedAt": "2026-11-29T00:49:24.197Z",
+        "sourceTime": "2026-11-29T00:45:00.000Z",
+        "timeZone": "America/Chicago",
         "status": "ready"
       }
     },

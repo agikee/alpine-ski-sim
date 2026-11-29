@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "id": "epic-wildcat-nh",
+  "name": "Wildcat",
+  "shortName": "WILDCAT",
+  "location": "New Hampshire, United States",
+  "region": {
+    "id": "new_hampshire",
+    "name": "New Hampshire",
+    "subLabel": "White Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Beans, New Hampshire, United States",
+    "country": "United States",
+    "subdivision": "New Hampshire",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "0df6f2636ac79f4cfabf19a4d6954d6b8e00d01a",
+    "point": {
+      "lat": 44.25779,
+      "lon": -71.23221
+    },
+    "region": "new_hampshire"
+  },
+  "officialTrailMapUrl": "https://www.skiwildcat.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 44.2644133,
+    "lon": -71.2367308,
+    "elevationM": 588
+  },
+  "summit": {
+    "lat": 44.2493786,
+    "lon": -71.2248682,
+    "elevationM": 1211
+  },
+  "map": {
+    "areaIds": [
+      "way/251260219"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Bobcat Triple · Lower Catapult"
+  },
+  "pickerOrder": 45,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.skiwildcat.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Bobcat Triple": "Bobcat",
+      "Tomcat Triple": "Tomcat",
+      "Snowcat Triple": "Snowcat",
+      "Wildcat Express Quad": "Wildcat Express"
+    },
+    "trailAliases": {
+      "Lower-Catapult": [
+        "Lower Catapult"
+      ],
+      "TopCat": [
+        "Top Cat"
+      ],
+      "Stray-Cat": [
+        "Stray Cat"
+      ],
+      "Upper Polecat to Stray Cat": [
+        "Upper Polecat",
+        "Top Cat",
+        "Catnap",
+        "Middle Polecat",
+        "Stray Cat"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Bobcat Triple · Lower Catapult"
+  }
+}

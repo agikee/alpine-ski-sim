@@ -2,7 +2,8 @@ import { fetchPublishedRegion } from './sim/publishedWeather.ts';
 import './style.css';
 import './ui/mountain-atlas.css';
 import * as THREE from 'three';
-import { IS_SITES_DEMO, liveWeatherAvailable } from './deployment.ts';
+import { passDestinations } from './ui/PassDirectory.ts';
+import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable } from './deployment.ts';
 import { AlpineAudio } from './audio/AlpineAudio.ts';
 import { AlpineAtmosphere } from './render/AlpineAtmosphere.ts';
 import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
@@ -33,6 +34,9 @@ async function bootstrap(): Promise<void> {
   const bootSplash = document.getElementById('boot-splash');
   const bootStatusEl = document.getElementById('boot-status');
   const urlInit = parseSimUrlState(window.location.search);
+  const requestedId = new URLSearchParams(window.location.search).get('resort');
+  let directoryEntry = !IS_SITES_DEMO && !IS_HEAVENLY_BETA && !urlInit.resort && requestedId && passDestinations.has(requestedId)
+    ? requestedId : undefined;
   let followLiveClock = urlInit.hour === undefined;
   const setBootStatus = (msg: string): void => {
     if (bootStatusEl) bootStatusEl.textContent = msg;
@@ -141,7 +145,7 @@ async function bootstrap(): Promise<void> {
   };
 
   const syncUrlToHistory = (): void => {
-    if (!urlSyncReady) return;
+    if (!urlSyncReady || directoryEntry) return;
     const url = getShareUrl();
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   };
@@ -396,11 +400,17 @@ async function bootstrap(): Promise<void> {
 
   let resortSwitchSeq = 0;
 
-  const applyResortSector = async (resortId: string, spec?: BakedSectorSpec, preserveWeather = false): Promise<MountainConditionsSnapshot | null> => {
+  const applyResortSector = async (resortId: string, spec?: BakedSectorSpec, preserveWeather = false, mappedLiftId?: string): Promise<MountainConditionsSnapshot | null> => {
     const seq = ++resortSwitchSeq;
     const profile = getResortProfile(resortId);
     let sector;
     try {
+      if (mappedLiftId) {
+        const network = await loadNetwork(resortId);
+        const lift = network.features.find(f => f.kind === 'lift' && f.id === mappedLiftId);
+        if (!lift) throw new Error('Mapped lift is unavailable');
+        spec = buildNetworkSector(network, await loadNetworkTerrain(network), lift, profile);
+      }
       sector = spec ? new ResortSectorTerrain(spec) : await loadResortSectorTerrain(resortId);
     } catch (error) {
       if (seq !== resortSwitchSeq) return null;
@@ -506,17 +516,24 @@ async function bootstrap(): Promise<void> {
       if (snap && spec && spec.podId === `network-${spec.trails[0].id}`) selectTrail(0, true);
       if (snap) syncUrlToHistory();
     },
-    onResortChange: (resortId) => {
+    onPickerClosed: () => {
+      if (directoryEntry) {
+        directoryEntry = undefined;
+        syncUrlToHistory();
+      }
+    },
+    onResortChange: (resortId, mappedLiftId) => {
+      directoryEntry = undefined;
       hud.cancelTimeScrub();
       hud.showResortLoadError(null);
-      if (resortId === sim.conditions.resort.id) {
+      if (resortId === sim.conditions.resort.id && !mappedLiftId) {
         resortSwitchSeq++;
         hud.setResortLoading(null);
         hud.setDayPlanOpen(true);
         return;
       }
       const profile = getResortProfile(resortId);
-      const switchRequest = applyResortSector(resortId);
+      const switchRequest = applyResortSector(resortId, undefined, false, mappedLiftId);
       const seq = resortSwitchSeq;
       const showOpening = window.setTimeout(() => {
         if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
@@ -530,6 +547,8 @@ async function bootstrap(): Promise<void> {
         console.error('Resort switch failed', error);
         const retryUrl = getShareUrl();
         retryUrl.searchParams.set('resort', resortId);
+        if (mappedLiftId) retryUrl.searchParams.set('area', mappedLiftId);
+        else retryUrl.searchParams.delete('area');
         retryUrl.searchParams.delete('weather');
         if (seq === resortSwitchSeq) hud.showResortLoadError(`Could not load ${profile.name}.`, retryUrl.href);
       }).finally(() => {
@@ -962,12 +981,13 @@ async function bootstrap(): Promise<void> {
   urlSyncReady = true;
   syncUrlToHistory();
   dismissBootSplash();
+  if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   if (liveModeActive) void applyLiveForActiveResort();
   const checkLiveWeatherAge = (): void => {
     if (!document.hidden) hud.refreshForecastTrust();
     const feed = sim.conditions.liveFeed;
     if (!document.hidden && liveModeActive && liveWeatherAvailable(sim.conditions.resort.id) && pendingActiveLiveSeq === null &&
-      (!feed || Date.now() - feed.fetchedAtMs >= LIVE_CACHE_TTL_MS)) {
+      (!feed || feed.isStaleFallback || Date.now() - feed.fetchedAtMs >= LIVE_CACHE_TTL_MS)) {
       void applyLiveForActiveResort();
     }
   };

@@ -27,10 +27,10 @@ export async function savePilotForecast(db, sector, feed, now = new Date()) {
   const window = pilotWindow(now);
   const local = resortClock(resort.regionId, now);
   const age = now.getTime() - feed.fetchedAtMs;
-  if (!window || !feed.completeForecast || feed.resortId !== resort.id || feed.isStaleFallback ||
+  if (!window || feed.elevationWeather || !feed.completeForecast || feed.resortId !== resort.id || feed.isStaleFallback ||
       feed.forecastDate !== window.date || !Number.isFinite(age) || age < 0 || age > 20 * 60_000 ||
       feed.localTimeIso.slice(0, 10) !== local.date || Math.abs(local.hour - feed.localHour) > 1) return 0;
-  const snap = new MountainConditionsEngine(sector.resortProfile(resort), sector).setLiveFeed(feed, 8);
+  const snap = new MountainConditionsEngine(sector.resortProfile(resort), sector, { feed, hour: 8 }).snapshot;
   const [row] = await queryFeedback(db, 'SELECT date, hour, observedAt AS "observedAt", trails FROM pilot_operations WHERE observedAt <= ? ORDER BY observedAt DESC LIMIT 1',
     now.toISOString());
   const operations = currentOperations(snap.operations ?? (row && { ...row, ...JSON.parse(row.trails) }), snap, now.getTime());
@@ -62,7 +62,7 @@ export async function savePilotForecast(db, sector, feed, now = new Date()) {
   return saved;
 }
 
-export async function capturePilot(db, now = new Date(), published) {
+export async function capturePilot(db, now = new Date(), published, requestWeather = weatherJson) {
   const window = pilotWindow(now);
   const { hour } = resortClock(resort.regionId, now);
   const sector = await loadResortSectorTerrain(resort.id);
@@ -71,18 +71,18 @@ export async function capturePilot(db, now = new Date(), published) {
     try { await captureOperations(db, sector, now, published?.[resort.id]?.operations); }
     catch (error) { statusFailure = error; }
   }
-  const saved = window ? await captureEdition(db, sector, window, now, published) : 0;
+  const saved = window ? await captureEdition(db, sector, window, now, published, requestWeather) : 0;
   if (statusFailure) throw new Error('Pilot operations capture unavailable', { cause: statusFailure });
   return saved;
 }
 
-async function captureEdition(db, sector, window, now, published) {
+async function captureEdition(db, sector, window, now, published, requestWeather) {
   if ((await queryFeedback(db, 'SELECT 1 FROM pilot_forecasts WHERE date=? AND edition=? LIMIT 1', window.date, window.edition)).length) return 0;
   const publishedFeed = published?.[resort.id];
   if (publishedFeed?.forecastDate === window.date) return savePilotForecast(db, sector, publishedFeed, now);
   let feed;
   if (window.edition === 'evening') {
-    feed = parseOpenMeteoResortPayload(resort, await weatherJson(buildOpenMeteoResortUrl(resort)), null, window.date);
+    feed = parseOpenMeteoResortPayload(resort, await requestWeather(buildOpenMeteoResortUrl(resort)), null, window.date);
   } else {
     feed = published ? published[resort.id] : await fetchLiveResortWeather(resort, true);
     if (!feed) return 0;

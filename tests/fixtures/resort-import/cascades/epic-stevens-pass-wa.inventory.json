@@ -1,0 +1,345 @@
+{
+  "capturedAt": "2026-11-28T15:43:31Z",
+  "sources": [
+    "https://www.stevenspass.com/the-mountain/about-the-mountain/trail-maps.aspx",
+    "https://www.stevenspass.com/-/aemasset/sitecore/stevens-pass/maps/winter-2024-2025/20241115_SV_winter-trail_map_001.pdf"
+  ],
+  "mapSha256": "1af2fcca3c2381897e0a658ffc8e6b32ab0cca7065ee866d892f03ae2ddaeb30",
+  "listings": [
+    [
+      "lift",
+      "7th Heaven",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Brooks Express",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Daisy",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Double Diamond",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Hogsback Express",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Jupiter Express",
+      "Mill Valley"
+    ],
+    [
+      "lift",
+      "Kehr's Chair",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Skyline Express",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Southern Cross",
+      "Mill Valley"
+    ],
+    [
+      "lift",
+      "Tye Mill",
+      "Front Side"
+    ],
+    [
+      "run",
+      "76 Road",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Aquarius",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Barrier Bowl",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Barrier Ridge",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Blue Trail",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Bobby Chute",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Brennan's Trail",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Broadway",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Cloud 9",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Corona Bowl",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Crest Trail",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Double Diamond",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Exhibition",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Gemini",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Hagen Hill",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Hog Heaven",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Hog Wild",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Hoot'n Holler",
+      "Front Side"
+    ],
+    [
+      "run",
+      "I-5",
+      "Front Side"
+    ],
+    [
+      "run",
+      "International",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Little Tree",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Aquarius",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Lower Diamond",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Gemini",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Lower Mavericks",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Rock Garden",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Terminal",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Voltage",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Marmot Meadows",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Midway",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Nancy Chute",
+      "Front Side"
+    ],
+    [
+      "run",
+      "One Light",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Orion",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Outer Limits",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Panorama",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Parachute 1",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Parachute 2",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Pegasus",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Promenade",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Rock Garden",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Rock'n Blue",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Roller Coaster",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Shooting Star",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Showcase",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Skid Road",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Skyline",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Slow Poke",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Solitude",
+      "Front Side"
+    ],
+    [
+      "run",
+      "South Divide",
+      "Mill Valley"
+    ],
+    [
+      "run",
+      "Training Grounds",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Trapper",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Tye Creek",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Mavericks",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Walls St.",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Wild Katz",
+      "Front Side"
+    ]
+  ]
+}

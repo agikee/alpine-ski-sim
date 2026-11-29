@@ -1,14 +1,21 @@
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import { resortClock, SURFACES } from '../sim/trailReports.ts';
 import type { ResortProfile } from '../sim/types.ts';
-import { IS_HEAVENLY_BETA, liveWeatherAvailable } from '../deployment.ts';
+import { IS_HEAVENLY_BETA, trailReportingAvailable } from '../deployment.ts';
+import { ReportSignIn } from './ReportSignIn.ts';
 
 export const trailReportMarkup = `
   <details id="trail-report" class="plan-explanation">
     <summary>Report trail conditions</summary>
     <form>
-      <p>Skied <strong data-report-resort></strong> in person? Share the snow you found to help train the trail forecasts.</p>
-      <fieldset class="report-fields">
+      <p>Skied <strong data-report-resort></strong> in person? Share the snow you found so we can check the forecast.${IS_HEAVENLY_BETA ? ' You’ll also need your beta invite code.' : ''}</p>
+      <div class="report-account">
+        <p data-google-message aria-live="polite">Sign in with a verified Google account to share a report.</p>
+        <button type="button" class="hud-btn" data-google-button hidden>Sign in with Google</button>
+        <button type="button" class="hud-btn" data-google-retry hidden>Retry sign-in</button>
+        <button type="button" class="hud-btn" data-google-signout hidden>Sign out</button>
+      </div>
+      <fieldset class="report-fields" hidden disabled>
         <label>Trail<select name="trail" required></select></label>
         <div class="report-when">
           <label>Date skied<input type="date" name="date" required></label>
@@ -28,7 +35,7 @@ export const trailReportMarkup = `
 export class TrailReportForm {
   private resort?: ResortProfile;
   private generation = 0;
-  private readonly ids = new Map<string, string>();
+  private readonly signIn: ReportSignIn;
   private readonly form: HTMLFormElement;
   private readonly fields: HTMLFieldSetElement;
   private readonly date: HTMLInputElement;
@@ -45,9 +52,16 @@ export class TrailReportForm {
     this.trail = this.form.elements.namedItem('trail') as HTMLSelectElement;
     this.surface = this.form.elements.namedItem('surface') as HTMLSelectElement;
     this.status = panel.querySelector('[role=status]')!;
+    this.signIn = new ReportSignIn(panel, () => {
+      this.generation++;
+      this.fields.hidden = this.fields.disabled = !this.signIn.authenticated;
+      this.status.textContent = '';
+    });
     this.date.addEventListener('input', () => this.setHours());
     this.form.addEventListener('input', () => { this.status.textContent = ''; });
-    this.panel.addEventListener('toggle', () => { if (this.panel.open) this.setHours(); });
+    this.panel.addEventListener('toggle', () => {
+      if (this.panel.open && !this.panel.hidden) { this.setHours(); void this.signIn.prepare(); }
+    });
     this.form.addEventListener('submit', (event) => { event.preventDefault(); void this.send(); });
   }
 
@@ -56,8 +70,8 @@ export class TrailReportForm {
     this.generation++;
     this.resort = resort;
     this.panel.open = false;
-    this.panel.hidden = !liveWeatherAvailable(resort.id);
-    this.fields.disabled = false;
+    this.panel.hidden = !trailReportingAvailable(resort.id);
+    this.fields.hidden = this.fields.disabled = !this.signIn.authenticated;
     this.status.textContent = '';
     this.panel.querySelector('[data-report-resort]')!.textContent = resort.name;
     this.trail.replaceChildren(new Option('Choose a trail', ''),
@@ -66,6 +80,12 @@ export class TrailReportForm {
     this.surface.value = '';
     this.hour.replaceChildren();
     this.setHours();
+  }
+
+  resume(hash: string) {
+    this.signIn.resume(hash);
+    this.panel.open = true;
+    this.panel.querySelector('summary')?.focus();
   }
 
   private setHours() {
@@ -83,20 +103,9 @@ export class TrailReportForm {
     if (options.some((option) => option.value === previous && !option.disabled)) this.hour.value = previous;
   }
 
-  private reportId(slot: string) {
-    // Each trail-hour has its own retry key. Reports from different runs share no user identifier.
-    const key = 'alpine-trail-report:' + slot;
-    let id = this.ids.get(key);
-    if (id) return id;
-    try { id = localStorage.getItem(key) ?? undefined; } catch { /* Storage may be disabled. */ }
-    id ??= crypto.randomUUID();
-    this.ids.set(key, id);
-    try { localStorage.setItem(key, id); } catch { /* Keep this session's retry key. */ }
-    return id;
-  }
-
   private async send() {
     if (!this.resort || this.panel.hidden || this.fields.disabled || !this.form.reportValidity()) return;
+    if (!this.signIn.authenticated) return this.signIn.clear('Sign in again to share your report.');
     const generation = this.generation;
     const { id: resortId } = this.resort;
     const date = this.date.value, hour = Number(this.hour.value), trail = this.trail.value, surface = this.surface.value;
@@ -104,13 +113,14 @@ export class TrailReportForm {
     this.fields.disabled = true;
     this.status.textContent = 'Sending your report…';
     try {
-      const id = this.reportId([resortId, trail, date, hour].join('/'));
       const response = await fetch('/api/trail-reports', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', ...(invite ? { 'X-Heavenly-Invite': invite } : {}) },
-        body: JSON.stringify({ id, resortId, trail, date, hour, surface }), signal: AbortSignal.timeout(15000),
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json',
+          ...(invite ? { 'X-Heavenly-Invite': invite } : {}) },
+        body: JSON.stringify({ resortId, trail, date, hour, surface }), signal: AbortSignal.timeout(15000),
       });
       const result = await response.json();
       if (generation !== this.generation) return;
+      if (response.status === 401 || result.code === 'email_unverified') return this.signIn.clear(result.error || 'Sign in again.');
       if (!response.ok || result.received !== true) throw new Error('unconfirmed', { cause: result.error });
       this.status.textContent = 'Report received. Thanks for sharing what you skied.';
       this.surface.value = '';

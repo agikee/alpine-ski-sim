@@ -2,11 +2,10 @@ import { TerrariumSampler } from '../terrain-dem.mjs';
 
 export const TERRARIUM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
 
-export async function buildTerrariumGrid(network) {
+export async function buildTerrariumGrid(network, { zoom = 13, step = 32, margin = 768 } = {}) {
   const [west, north] = network.origin;
   const [width, height] = network.size;
-  const dem = new TerrariumSampler(13);
-  const step = 32, margin = 768;
+  const dem = new TerrariumSampler(zoom);
   const cols = Math.ceil((width + 2 * margin) / step) + 1;
   const rows = Math.ceil((height + 2 * margin) / step) + 1;
   const lat = y => north - (y * step - margin) / 111195;

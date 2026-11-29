@@ -1,0 +1,204 @@
+{
+  "id": "ikon-bbm-bm",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Access Xpress · Easy Street",
+        "liftId": "269301a891d8215adc7819a5a8862fece9da2c1d",
+        "runId": "1574c265319bb1217ebed977b0cac26b3ce45272",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 8 · Geronimo",
+        "liftId": "b99ac44a1dbc7f4df024c84a4dfb3ad044220901",
+        "runId": "cfe3a0b1ae19b111d0ab25864abfe023d9c630e8",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 3 · Outlaw",
+        "liftId": "333dc35d222ec7a1d2169f22ca42130c5c742a5a",
+        "runId": "7c14fa773c3970b4c159b4aefcb81ca1a2aee55b",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Chair 7 · Inspiration",
+        "liftId": "7df914c00dc5d1676d0d83d9819a58d3c3baf52a",
+        "runId": "42f2dc9f8bd04825fb88570588186664bf738160",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 38.8329756778952,
+            "vertical": 2.6357421875
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/4642684"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 37,
+    "ratedRunLines": 26,
+    "liftLines": 11
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:18.781Z",
+    "stepM": 32,
+    "sha256": "fd128b878ba163e072e92b4edcb5992be65453ba1cdb5b3cfc72a03b1a3d0611",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-bbm-bm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:18.515Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:18.443Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=57"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 35,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Chair 5",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Chair 9",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Half Pipe (13ft)",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Modified Pipe (18ft)",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Park Run (Face)",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Park Run (Lower)",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Park Run (Upper)",
+        "zones": [
+          "Bear Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pipeline",
+        "zones": [
+          "Bear Mountain"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=57",
+    "liftAliases": {
+      "Access Xpress": "Chair 6"
+    },
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
+  },
+  "issues": []
+}

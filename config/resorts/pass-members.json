@@ -1,0 +1,433 @@
+[
+  {
+    "version": 1,
+    "id": "epic-saalbach-zell-am-see-kaprun",
+    "name": "Saalbach & Zell am See-Kaprun",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 47.21707,
+      "lon": 12.6944
+    },
+    "catalog": {
+      "country": "Austria",
+      "place": "Forecast at Kitzsteinhorn",
+      "passes": [
+        "Epic"
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "id": "epic-hakuba-valley",
+    "name": "Hakuba Valley",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 36.67632,
+      "lon": 137.82255
+    },
+    "catalog": {
+      "country": "Japan",
+      "place": "Forecast at Hakuba 47",
+      "passes": [
+        "Epic"
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "id": "epic-andermatt-sedrun-disentis",
+    "name": "Andermatt-Sedrun-Disentis",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.65427,
+      "lon": 8.64945
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Forecast at Andermatt-Sedrun",
+      "passes": [
+        "Epic"
+      ]
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-grv-grandvalira",
+    "name": "Grandvalira",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.54956,
+      "lon": 1.669268
+    },
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "de4f884c40976fe9d18c23d0bab174c1d6b79218"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-grv-ordino-arcalis",
+    "name": "Ordino Arcalís",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.628315,
+      "lon": 1.488968
+    },
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "066c4b2d821452980329ab1a2fd4aee2d6251231"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-grv-pal-arinsal",
+    "name": "Pal Arinsal",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 42.545752,
+      "lon": 1.453329
+    },
+    "catalog": {
+      "country": "Andorra",
+      "place": "Andorra",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Grandvalira Resorts Andorra",
+      "mapId": "5ecb06388006e4740e7ce8234e26d036ce85edb7"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-kzs-kirchberg",
+    "name": "Kirchberg",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 47.438981,
+      "lon": 12.325211
+    },
+    "catalog": {
+      "country": "Austria",
+      "place": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Kitzbühel",
+      "mapId": "1eeb56a80185ff1dff644357f9f747842d0f620c"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-kzs-mittersill",
+    "name": "Mittersill",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 47.310946,
+      "lon": 12.405144
+    },
+    "catalog": {
+      "country": "Austria",
+      "place": "Austria",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Kitzbühel",
+      "mapId": "1eeb56a80185ff1dff644357f9f747842d0f620c"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cha-grands-montets",
+    "name": "Grands Montets",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 45.96344,
+      "lon": 6.944456
+    },
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "529fcab6ce37f59505fcbd53b7904688bc4b635f"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cha-la-flegere",
+    "name": "La Flégère",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 45.960051,
+      "lon": 6.885596
+    },
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "c2fba992cc1711880d5f8d8ffa661f71eab950cf"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cha-le-brevent",
+    "name": "Le Brévent",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 45.935516,
+      "lon": 6.853811
+    },
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "c2fba992cc1711880d5f8d8ffa661f71eab950cf"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cha-le-tour-balme",
+    "name": "Le Tour / Balme",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.023826,
+      "lon": 6.952016
+    },
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "3f17bde187966cb8ca14255520bda39eb25e5baa"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-cha-les-houches",
+    "name": "Les Houches",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 45.88198,
+      "lon": 6.748412
+    },
+    "catalog": {
+      "country": "France",
+      "place": "France",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "Chamonix Mont-Blanc Valley",
+      "mapId": "ea9dfe26da36c33e8cf007b22b628c153ac69ab4"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-corvatsch-furtschellas",
+    "name": "Corvatsch / Furtschellas",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.43268,
+      "lon": 9.814589
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "13756027a3c85c2f3e1b8742865baa4f2469a277"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-corviglia-piz-nair",
+    "name": "Corviglia / Piz Nair",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.507565,
+      "lon": 9.81853
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-diavolezza-lagalb",
+    "name": "Diavolezza / Lagalb",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.427583,
+      "lon": 9.976308
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "b46b8286189d83f14e1d35e75381a2f4ac231f9b"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-la-punt",
+    "name": "La Punt",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.571252,
+      "lon": 9.930292
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "c9044985d2b2d6f89b5437b8726977a44e40455e"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-maloja",
+    "name": "Maloja",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.39798,
+      "lon": 9.706107
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "8864d970d17b89a2c072dccb0d8ff2a55147ae54"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-pontresina-languard",
+    "name": "Pontresina / Languard",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.491292,
+      "lon": 9.90876
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "c146a14616d0d831dc7ae535c1e8eb4ba21e4f69"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-s-chanf",
+    "name": "S-chanf",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.614125,
+      "lon": 9.995877
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-samedan",
+    "name": "Samedan",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.533911,
+      "lon": 9.865449
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "f9beaf4e37ef88b422b9ee4aa2ae9224f10afd02"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-stmz-zuoz",
+    "name": "Zuoz",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 46.607006,
+      "lon": 9.947191
+    },
+    "catalog": {
+      "country": "Switzerland",
+      "place": "Switzerland",
+      "passes": [
+        "Ikon"
+      ],
+      "group": "St. Moritz",
+      "mapId": "2d73aefe73288de3bb47f15bdc7475846d7dfa98"
+    }
+  },
+  {
+    "version": 1,
+    "id": "ikon-svr-dollar-mountain",
+    "name": "Dollar Mountain",
+    "kind": "forecast-only",
+    "point": {
+      "lat": 43.682528,
+      "lon": -114.343747
+    },
+    "catalog": {
+      "country": "United States",
+      "place": "Idaho, United States",
+      "passes": [
+        "Ikon"
+      ],
+      "subdivision": "Idaho",
+      "group": "Sun Valley",
+      "mapId": "1c76331ece5818c80d76890bc674c6687e89474d"
+    }
+  }
+]

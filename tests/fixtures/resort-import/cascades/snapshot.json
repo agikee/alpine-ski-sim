@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "asOf": "2026-11-28T15:49:09.318Z",
+  "map": {
+    "capturedAt": "2026-11-23",
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/"
+  }
+}

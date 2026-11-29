@@ -1,24 +1,46 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { feedbackBatchWindow } from './feedback-batch-clock.mjs';
+import { PUBLIC_FORECAST_REFRESH_MINUTES } from '../src/sim/publicForecastCadence.ts';
 
 export function scheduleFeedbackMaintenance() {
   if (process.env.ALPINE_SCHEDULE === '0') return () => {};
-  const stopFeedback = schedule('../scripts/feedback.mjs', ['maintain'], 30);
+  // The daily worker checks for catch-up on startup, then waits for the next Pacific cutoff.
+  const stopDailyBatch = schedule('../scripts/feedback.mjs', ['pipeline','--summary']);
+  const stopStations = schedule('../scripts/feedback.mjs', ['maintain'], 30);
   const stopPublisher = schedule('../scripts/publish-forecasts.mjs', [], 15);
-  return () => { stopFeedback(); stopPublisher(); };
+  const stopMapped = process.env.ALPINE_R2_OFFLOAD === '1'
+    ? schedule('../scripts/publish-public-mapped.mjs', [], PUBLIC_FORECAST_REFRESH_MINUTES)
+    : undefined;
+  const stopArchive = process.env.ALPINE_R2_OFFLOAD === '1'
+    ? schedule('../scripts/mirror-forecast-archive.mjs', ['--cloud', '--backfill', '--offload'], 60)
+    : undefined;
+  return () => { stopDailyBatch(); stopStations(); stopPublisher(); stopMapped?.(); stopArchive?.(); };
 }
 
 function schedule(path, args, minutes) {
   const script = fileURLToPath(new URL(path, import.meta.url));
-  let worker;
+  let worker, timer, stopped = false;
   function run() {
-    if (worker) return;
+    if (worker || stopped) return;
+    const started = minutes ? null : feedbackBatchWindow();
     worker = spawn(process.execPath, [script, ...args], { stdio: ['ignore', 'inherit', 'inherit'] });
     worker.once('error', (error) => console.error('Feedback maintenance unavailable.', error.message));
-    worker.once('close', () => { worker = undefined; });
+    worker.once('close', code => {
+      worker = undefined;
+      if (minutes || stopped) return;
+      const now = new Date(), window = feedbackBatchWindow(now);
+      let delay = Math.max(0, window.nextAt - now.getTime());
+      if (window.throughSkiDate !== started.throughSkiDate) delay = 0;
+      if (code !== 0) delay = Math.min(delay, 15 * 60_000);
+      timer = setTimeout(run, delay);
+      timer.unref();
+    });
   }
   run();
-  const timer = setInterval(run, minutes * 60 * 1000);
-  timer.unref();
-  return () => { clearInterval(timer); worker?.kill(); };
+  if (minutes) {
+    timer = setInterval(run, minutes * 60 * 1000);
+    timer.unref();
+  }
+  return () => { stopped = true; clearTimeout(timer); worker?.kill(); };
 }

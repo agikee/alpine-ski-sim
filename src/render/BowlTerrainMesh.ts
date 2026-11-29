@@ -804,18 +804,20 @@ export class BowlTerrainMesh {
     this.uniforms.uWindVec.value.set(dirX / len, dirZ / len, speed01);
   }
 
-  /** Throttles frequent 256x256 snow wear uploads (~12 Hz) to minimize WebGL bandwidth. */
+  /** Share the upload cadence between snow wear and congestion; either texture can change on its own. */
   public syncTextures(dt = 0.085, forceNow = false): void {
     this.uniforms.uSimTime.value += dt;
     this.syncAccumS += dt;
-    if (this.snowField.dirty && (forceNow || this.syncAccumS >= 0.082)) {
-      this.snowTexture.needsUpdate = true;
-      this.snowField.dirty = false;
+    if ((this.snowField.dirty || this.snowField.ttcDirty) && (forceNow || this.syncAccumS >= 0.082)) {
       this.syncAccumS = 0;
-    }
-    if (this.snowField.ttcDirty && (forceNow || this.syncAccumS === 0)) {
-      this.ttcTexture.needsUpdate = true;
-      this.snowField.ttcDirty = false;
+      if (this.snowField.dirty) {
+        this.snowTexture.needsUpdate = true;
+        this.snowField.dirty = false;
+      }
+      if (this.snowField.ttcDirty) {
+        this.ttcTexture.needsUpdate = true;
+        this.snowField.ttcDirty = false;
+      }
     }
     if (this.conditions && this.conditions.weatherDirty) {
       this.weatherTexture.needsUpdate = true;

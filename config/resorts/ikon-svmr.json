@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "ikon-svmr",
+  "name": "Snow Valley",
+  "shortName": "SNOW VALLEY",
+  "location": "California, United States",
+  "region": {
+    "id": "san_bernardino",
+    "name": "Big Bear",
+    "subLabel": "San Bernardino Mountains",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Running Springs, CA",
+    "country": "United States",
+    "subdivision": "California",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 34.22511,
+      "lon": -117.03584
+    },
+    "region": "san_bernardino"
+  },
+  "officialTrailMapUrl": "https://www.bigbearmountainresort.com/mountain-information/trail-maps",
+  "base": {
+    "lat": 34.2245578,
+    "lon": -117.0351842,
+    "elevationM": 2049
+  },
+  "summit": {
+    "lat": 34.2043308,
+    "lon": -117.0362402,
+    "elevationM": 2388
+  },
+  "map": {
+    "areaIds": [
+      "relation/10534510"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Chair 1 · Upper Wine Rock to Thunder Mountain"
+  },
+  "pickerOrder": 50,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed",
+    "resortName": "Snow Valley",
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information",
+    "trailAliases": {
+      "West Slide to Nord Valley": [
+        "West Slide",
+        "Nord Valley"
+      ],
+      "Upper Wine Rock to Thunder Mountain": [
+        "Upper Wine Rock",
+        "The Chute",
+        "Big Bowl",
+        "Mambo Alley",
+        "Thunder Mountain"
+      ],
+      "Race Peak to Thunder Mountain": [
+        "Race Peak",
+        "The Ladder",
+        "Mambo Alley",
+        "Thunder Mountain"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Chair 1 · Upper Wine Rock to Thunder Mountain"
+  }
+}

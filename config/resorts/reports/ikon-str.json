@@ -1,0 +1,258 @@
+{
+  "id": "ikon-str",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Sunrise Express · Sunriser Supertrail",
+        "liftId": "44e383c44e12c655e0a562227fe34e902afe44fc",
+        "runId": "52bb94d71d9e499d161eb4a3a54a05b2759e34f0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 39.92492955535426,
+            "vertical": 3.384765625
+          },
+          {
+            "horizontal": 31,
+            "vertical": 0.7568359375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Villager · Downtowner",
+        "liftId": "e19c30ffe877b386888bd84c6491b0855db7e9ff",
+        "runId": "ef814825390a7e272b9c8ba28ed930e4b84d502b",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 27.730849247724095,
+            "vertical": 3.34375
+          },
+          {
+            "horizontal": 13,
+            "vertical": 0.8125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Tamarack · Craig's Run",
+        "liftId": "d17d5bcfbe71c57f66a4db1dd1f392a7c06f1e6e",
+        "runId": "318b34210109eb20f637c7521134bc267096cef7",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 43.68065933568311,
+            "vertical": 8.77734375
+          },
+          {
+            "horizontal": 17.26267650163207,
+            "vertical": 0.3955078125
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/682228180",
+      "way/1367311040"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 173,
+    "ratedRunLines": 147,
+    "liftLines": 17
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:23.286Z",
+    "stepM": 32,
+    "sha256": "d3cc3f3027881272b529410957be64d085d7d5e23451f836ebd38d5fe97dfe96",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-str-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:23.080Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:23.078Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=1"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 131,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Gondola",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tyro Tube",
+        "zones": [
+          "Learning Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Diamond in the Rough",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "East Byrnes Side",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Free Fall Gully",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Janeway Junction",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kidderbrook Ravine",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Liftline Cut Through",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Moondance",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shred Wood Forest",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Squirrel's Nest",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stevek",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Test Pilot",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Chute",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Down Easter",
+        "zones": [
+          "Upper Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vertigo",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Why Not",
+        "zones": [
+          "Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "World Cup",
+        "zones": [
+          "Upper Mountain"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=1",
+    "liftAliases": {
+      "Ursa Express": "URSA Express"
+    },
+    "statusPageUrl": "https://www.stratton.com/the-mountain/mountain-report"
+  },
+  "issues": []
+}

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "ikon-szm",
+  "name": "Schweitzer",
+  "shortName": "SCHWEITZER",
+  "location": "Idaho, United States",
+  "region": {
+    "id": "idaho_panhandle",
+    "name": "North Idaho",
+    "subLabel": "Selkirk Mountains",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Sandpoint, ID",
+    "country": "United States",
+    "subdivision": "Idaho",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 48.36691,
+      "lon": -116.622
+    },
+    "region": "idaho_panhandle"
+  },
+  "officialTrailMapUrl": "https://www.schweitzer.com/mountain-info/maps",
+  "base": {
+    "lat": 48.3976029,
+    "lon": -116.6074491,
+    "elevationM": 1221
+  },
+  "summit": {
+    "lat": 48.3672654,
+    "lon": -116.6448083,
+    "elevationM": 1949
+  },
+  "map": {
+    "areaIds": [
+      "way/1388583977"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Lakeview Triple · The Face"
+  },
+  "pickerOrder": 49,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed",
+    "resortName": "Schweitzer",
+    "statusPageUrl": "https://www.schweitzer.com/mountain-info/mountain-report",
+    "liftAliases": {
+      "Sunny Side": "Sunnyside Double",
+      "Stella": "Stella Express",
+      "The Basin Express": "Basin Express"
+    },
+    "trailAliases": {
+      "Timber Cruiser to Cedar Park": [
+        "Timber Cruiser",
+        "Cathedral Aisle",
+        "Cedar Park"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Lakeview Triple · The Face"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "738:ID:SNTL",
+    "name": "Schweitzer Basin SNOTEL",
+    "elevationM": 1856,
+    "depth": true,
+    "temperature": true
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "ikon-asn-ajax",
+  "name": "Aspen Mountain",
+  "shortName": "ASPEN MOUNTAIN",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Snowmass Village, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "Aspen Snowmass",
+    "point": {
+      "lat": 39.184793,
+      "lon": -106.818534
+    },
+    "region": "colorado"
+  },
+  "base": {
+    "lat": 39.1864051,
+    "lon": -106.8182053,
+    "elevationM": 2425
+  },
+  "summit": {
+    "lat": 39.1488394,
+    "lon": -106.817805,
+    "elevationM": 3431
+  },
+  "map": {
+    "areaIds": [
+      "way/530531925"
+    ],
+    "coverageFile": "scripts/aspen-network-coverage.json",
+    "defaultArea": "Ruthie's · Ruthie's Run to Summer Road"
+  },
+  "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/trail-maps",
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenMountain",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report",
+    "liftAliases": {
+      "Silver Queen": "Silver Queen Gondola",
+      "Ruthie's": "Ruthies"
+    },
+    "trailAliases": {
+      "Upper Roch Run": [
+        "Roch Run (Upper)"
+      ],
+      "Ruthie's Run to Summer Road": [
+        "Ruthie's Run",
+        "Roch Run (Upper)",
+        "Summer Road"
+      ]
+    }
+  },
+  "pickerOrder": 51,
+  "simulation": {
+    "modeledPodLabel": "Ruthie's · Ruthie's Run to Summer Road"
+  }
+}

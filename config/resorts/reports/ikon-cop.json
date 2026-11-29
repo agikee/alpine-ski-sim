@@ -1,0 +1,473 @@
+{
+  "id": "ikon-cop",
+  "asOf": "2026-11-28T15:28:11.734Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Excelerator · Ptarmigan",
+        "liftId": "3540738128b0b645bdeed1dbaee17ba092767ed1",
+        "runId": "8bc5028d28d47a752620d88d9fe420f803de3fec",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17.4928556845359,
+            "vertical": 3.48828125
+          },
+          {
+            "horizontal": 32.01562118716424,
+            "vertical": 0.3046875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Timberline Express · Windsong",
+        "liftId": "8b43cd061e5ccb2db64a71d05c12be8fcf226524",
+        "runId": "527bc1342775534dbcfa6e29b0251c10b17bb025",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 35.22782990761707,
+            "vertical": 0.986328125
+          },
+          {
+            "horizontal": 26.570660511172843,
+            "vertical": 1.421875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sierra · Revenge",
+        "liftId": "9e00998a7c97f12d3b3294301a3b958f403d714f",
+        "runId": "8e91a51c41a2569505f1ac11573760fde6de104c",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.68164415931166,
+            "vertical": 2.603515625
+          },
+          {
+            "horizontal": 18.35755975068582,
+            "vertical": 0.017578125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Storm King · Bariloche",
+        "liftId": "090411716c380528671bbaaaf25d3b613f65ebd1",
+        "runId": "e25b999d52b6e197cf9ac4f75e6da453e2e29038",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17.804493814764854,
+            "vertical": 0.4013671875
+          },
+          {
+            "horizontal": 30.610455730027933,
+            "vertical": 2.1875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/531005986"
+    ],
+    "sha256": {
+      "areas": "786c305975da2ca22e417579c41d0b840bdac6652ccc8b44584f52e9ba57849b",
+      "runs": "57cbd75de875236e48b893bfd85947fd5e27c1f054250cbbccbf7b88bcb899ba",
+      "lifts": "7d61246d0391e617f34f86d4bbd477a09561c008819987b047fc5982c3bd9131"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 180,
+    "ratedRunLines": 153,
+    "liftLines": 23
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T15:21:38.445Z",
+    "stepM": 32,
+    "sha256": "a653e64fe9f89b144115ceceab85f1cf8d9b45a25cb2372a311bbdf181aeb46e",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-cop-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:38.121Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T15:21:38.119Z",
+      "sourceTime": "2026-11-28T15:15:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://api.coppercolorado.com/api/v1/dor/lift-trail-report?alphabetical=true"
+    ],
+    "capturedAt": "2026-11-28T15:19:54Z",
+    "listings": 189,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Slingshot/Glide",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tubing Hill",
+        "zones": [
+          "East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Andy's Encore (L)",
+        "zones": [
+          "East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Andy's Encore (U)",
+        "zones": [
+          "East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bittersweet (L)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bittersweet (U)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bouncer (L)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bouncer (U)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bucksaw",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Carefree (L)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Carefree (U)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Central Park on Loverly",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Collage (L)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Collage (U)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Road",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Easy Road Traverse",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "EZ Rider/Learning Area",
+        "zones": [
+          "Beginner Learning"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Family Cross on High Point",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Green Acres Progression Park",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Guthrie’s Chute",
+        "zones": [
+          "Union Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kid’s Arena",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Koko's Progression Park on Roundabout",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kokomo Glade",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Leap Frog (L)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Leap Frog (U)",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lillie G (L)",
+        "zones": [
+          "Copper Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lillie G (U)",
+        "zones": [
+          "Spaulding & Resolution"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lillie G Traverse",
+        "zones": [
+          "Spaulding & Resolution"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Marvin Garden",
+        "zones": [
+          "Spaulding & Resolution"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Miner’s Progression Park on Roundabout",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oh No (L)",
+        "zones": [
+          "East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oh No (U)",
+        "zones": [
+          "East"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peace Park on American Flyer Trail",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pipe Dream on Vein Glory",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Red's Backyard on Loverly Lane",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roundabout (L)",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roundabout (U)",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sail Away Glades",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "See and Ski",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slip Not",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spillway",
+        "zones": [
+          "Center"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Superpipe on Main Vein",
+        "zones": [
+          "Woodward Mountain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Taco",
+        "zones": [
+          "Tucker Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vein Glory (L)",
+        "zones": [
+          "West"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Vein Glory (U)",
+        "zones": [
+          "West"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "415:CO:SNTL",
+    "name": "Copper Mountain SNOTEL",
+    "elevationM": 3200,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "copper",
+    "url": "https://api.coppercolorado.com/api/v1/dor/lift-trail-report?alphabetical=true",
+    "statusPageUrl": "https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/",
+    "trailAliases": {
+      "Revenge": [
+        "Revenge (U)",
+        "Revenge (L)"
+      ]
+    }
+  },
+  "issues": []
+}

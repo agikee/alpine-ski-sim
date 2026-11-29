@@ -1,0 +1,518 @@
+{
+  "sources": [
+    "https://www.mountsnow.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Apollo",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Bear Trap",
+      "Sunbrook"
+    ],
+    [
+      "lift",
+      "Canyon Express",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Challenger",
+      "North Face"
+    ],
+    [
+      "lift",
+      "Covered Bridge",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Discovery Shuttle",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Gemini",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Grand Summit Express",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Grommet",
+      "Carinthia"
+    ],
+    [
+      "lift",
+      "Heavy Metal",
+      "Carinthia"
+    ],
+    [
+      "lift",
+      "Mercury",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Nitro Express",
+      "Carinthia"
+    ],
+    [
+      "lift",
+      "Outpost",
+      "North Face"
+    ],
+    [
+      "lift",
+      "Seasons",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Sunbrook Express",
+      "Sunbrook"
+    ],
+    [
+      "lift",
+      "Sundance Express",
+      "Main Face"
+    ],
+    [
+      "lift",
+      "Voyager",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Bear Paw",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Bear Trap",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Beaver Hill",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Big Dipper",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Boulder Pile",
+      "North Face"
+    ],
+    [
+      "run",
+      "Canyon",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Cascade",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Challenger",
+      "North Face"
+    ],
+    [
+      "run",
+      "Charlie's Chase",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Choke",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Chute",
+      "North Face"
+    ],
+    [
+      "run",
+      "Cloud Nine",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Committed",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Cooper's Junction",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Cut-Off",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Deer Run",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Drifter",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Drop",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Ego Alley",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Fallen Timbers",
+      "North Face"
+    ],
+    [
+      "run",
+      "Free Fall",
+      "North Face"
+    ],
+    [
+      "run",
+      "Grommet",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "High Traverse",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Hop",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Illusion",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Inferno",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Iron Run",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Jaws",
+      "North Face"
+    ],
+    [
+      "run",
+      "Junkyard",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Launch Pad",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Ledge",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Link",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Little Dipper",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Little John",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Little Steep",
+      "North Face"
+    ],
+    [
+      "run",
+      "Lodge",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Long John",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Low Traverse",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Exhibition",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Lower Fool's Gold",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Milky Way",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Mineshaft",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Moonbeam",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Moonwalk",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "N.E. Time",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Narrow Gauge",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Nitro",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Olympic",
+      "North Face"
+    ],
+    [
+      "run",
+      "One More Time",
+      "Main Face"
+    ],
+    [
+      "run",
+      "One Small Step",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Overbrook",
+      "Main Face"
+    ],
+    [
+      "run",
+      "PDF",
+      "North Face"
+    ],
+    [
+      "run",
+      "Pat's Pitch",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Plummet",
+      "North Face"
+    ],
+    [
+      "run",
+      "Prospector",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Ridge",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Ripcord",
+      "North Face"
+    ],
+    [
+      "run",
+      "River Run",
+      "North Face"
+    ],
+    [
+      "run",
+      "Roller Coaster",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Rusty Nail",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Sap Bucket",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Seasons Pass",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Second Thoughts",
+      "North Face"
+    ],
+    [
+      "run",
+      "Shooting Star",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Shootout",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Short Fuse",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Skyline",
+      "North Face"
+    ],
+    [
+      "run",
+      "Snowdance",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Snowdance Pitch",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Somerset Road",
+      "Main Face"
+    ],
+    [
+      "run",
+      "South Bowl",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Sunspot",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "Sweet Sixteen",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Switchback",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Thanks Walt",
+      "Sunbrook"
+    ],
+    [
+      "run",
+      "The Farm",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "The Gulch",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Tin Lizzy",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Tramline",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Tunnel Vision",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Uncles",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Under Pressure",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Exhibition",
+      "Main Face"
+    ],
+    [
+      "run",
+      "Upper Fool's Gold",
+      "Carinthia"
+    ],
+    [
+      "run",
+      "Yard Sale",
+      "Main Face"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:06Z"
+}

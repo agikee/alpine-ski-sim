@@ -11,6 +11,45 @@
       "https://www.geonames.org/"
     ]
   },
+  "returnRoutes": {
+    "status": "untested",
+    "areas": [
+      {
+        "name": "Furano Zone",
+        "liftId": "a5892aaae4e3f55c87eec359296d98e768aa0c81",
+        "runId": "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 45.31004303683677,
+            "vertical": 9.34765625
+          },
+          {
+            "horizontal": 41.617304093369626,
+            "vertical": 2.02734375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Kitanomine Zone",
+        "liftId": "a0750f97167cc5d439c82a3b796b65c45de609c6",
+        "runId": "6c96872ff899e18678cd0762a882a70035abe25d",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
   "map": {
     "source": "https://www.openskidata.org/",
     "export": "https://tiles.openskimap.org/geojson/",

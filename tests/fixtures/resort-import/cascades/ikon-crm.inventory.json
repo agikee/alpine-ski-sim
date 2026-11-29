@@ -1,0 +1,493 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=80"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Chair 6",
+      "South"
+    ],
+    [
+      "lift",
+      "Chinook Express",
+      "Frontside"
+    ],
+    [
+      "lift",
+      "Discovery",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Discovery Conveyor",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Forest Queen Express",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Gold Hills",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Green Valley",
+      "Frontside"
+    ],
+    [
+      "lift",
+      "Mt. Rainier Gondola",
+      "Frontside"
+    ],
+    [
+      "lift",
+      "Northway",
+      "North"
+    ],
+    [
+      "lift",
+      "Quicksilver",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Rainier Express",
+      "Frontside"
+    ],
+    [
+      "run",
+      "A-Basin",
+      "South"
+    ],
+    [
+      "run",
+      "After Burn",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Bear Pits",
+      "High Campbell"
+    ],
+    [
+      "run",
+      "Berry Patch",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Bill's Face",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Blazing Elk",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Boondoggle",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Brand X",
+      "North"
+    ],
+    [
+      "run",
+      "Broadway",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Bruce's Bowl",
+      "North"
+    ],
+    [
+      "run",
+      "Buck",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Bull Run",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Campbell Basin",
+      "High Campbell"
+    ],
+    [
+      "run",
+      "Deer Fly",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Discover Meadow",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Downhill",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Employee Housing",
+      "North"
+    ],
+    [
+      "run",
+      "Exterminator",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Gandy's Run",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Glory Days",
+      "North"
+    ],
+    [
+      "run",
+      "Gold Hills",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Green Valley",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Grubstake",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Howeirds",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Huckleberry",
+      "Frontside"
+    ],
+    [
+      "run",
+      "I-5",
+      "North"
+    ],
+    [
+      "run",
+      "Kelly's Gap Road",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Left Angle Trees",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Little Magoo",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Little Portillo",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Little Shot",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Lower Arwine's",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lower Brand-X Cliff",
+      "North"
+    ],
+    [
+      "run",
+      "Lower Chappelle's",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lower Ferk's",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Lower Magoo",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lower Otto Bahn",
+      "North"
+    ],
+    [
+      "run",
+      "Lucky Shot",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Mel's Left",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Mel's Right",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Melby's",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Memorial Forest",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Middle Ferk's",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Morning Glory Bowl",
+      "North"
+    ],
+    [
+      "run",
+      "Mr. Magoo",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Niagaras",
+      "North"
+    ],
+    [
+      "run",
+      "Northway",
+      "North"
+    ],
+    [
+      "run",
+      "O-Meadows",
+      "North"
+    ],
+    [
+      "run",
+      "Paradise",
+      "North"
+    ],
+    [
+      "run",
+      "Paradise Bowl",
+      "North"
+    ],
+    [
+      "run",
+      "Paradise Trees",
+      "North"
+    ],
+    [
+      "run",
+      "Penny Dawg's",
+      "North"
+    ],
+    [
+      "run",
+      "Powder Bowl",
+      "High Campbell"
+    ],
+    [
+      "run",
+      "Pro Course",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Pucker's Gulch",
+      "North"
+    ],
+    [
+      "run",
+      "Queens",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Quicksilver",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Right Angle",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Right Angle Trees",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Rolling Knolls",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Sheppard",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Sideburn",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Silver Basin",
+      "South"
+    ],
+    [
+      "run",
+      "Silver King",
+      "South"
+    ],
+    [
+      "run",
+      "Sled Face",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Sluiceway",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Snorting Elk",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Snorting Elk Bowl",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Snow Garden",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Spook Hill",
+      "North"
+    ],
+    [
+      "run",
+      "Stump Farm",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Sunnyside",
+      "Frontside"
+    ],
+    [
+      "run",
+      "The Doors",
+      "Frontside"
+    ],
+    [
+      "run",
+      "The Nose",
+      "North"
+    ],
+    [
+      "run",
+      "The Throne",
+      "High Campbell"
+    ],
+    [
+      "run",
+      "Three Way Peak",
+      "South"
+    ],
+    [
+      "run",
+      "Tinkerbell",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Upper Arwine's",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Upper Chappelle's",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Upper Ferk's",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Upper Northway",
+      "North"
+    ],
+    [
+      "run",
+      "Upper Otto Bahn",
+      "North"
+    ],
+    [
+      "run",
+      "Wally's Way",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "West Face",
+      "Frontside"
+    ],
+    [
+      "run",
+      "Whit's End",
+      "North"
+    ],
+    [
+      "run",
+      "Willie's Run",
+      "Frontside"
+    ]
+  ],
+  "capturedAt": "2026-11-28T15:43:45Z"
+}

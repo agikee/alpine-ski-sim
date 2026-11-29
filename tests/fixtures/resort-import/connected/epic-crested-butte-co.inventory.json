@@ -1,0 +1,923 @@
+{
+  "sources": [
+    "https://www.skicb.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Aspen Carpet",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "East River Express",
+      "Back Side"
+    ],
+    [
+      "lift",
+      "Gold Link Lift",
+      "Ten Peaks"
+    ],
+    [
+      "lift",
+      "High Lift T-Bar",
+      "High Lift"
+    ],
+    [
+      "lift",
+      "North Face Lift T-Bar",
+      "North Face"
+    ],
+    [
+      "lift",
+      "Painter Boy Lift",
+      "Ten Peaks"
+    ],
+    [
+      "lift",
+      "Paradise Express",
+      "Back Side"
+    ],
+    [
+      "lift",
+      "Peachtree Lift",
+      "Learning Area"
+    ],
+    [
+      "lift",
+      "Pine Carpet",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Prospect Lift",
+      "Ten Peaks"
+    ],
+    [
+      "lift",
+      "Red Lady Express",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Silver Queen Express",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Spruce Carpet",
+      "Front Side"
+    ],
+    [
+      "lift",
+      "Teocalli Lift",
+      "Back Side"
+    ],
+    [
+      "lift",
+      "West Wall Lift",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Ally Loop",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Aspen Park Road",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Augusta",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Avery",
+      "North Face"
+    ],
+    [
+      "run",
+      "Bakery Trees",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Banana",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Banana Exit",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Banana High Entrance",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Bear",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Beginner Area - Aspen Conveyor",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Beginner Area - Pine Conveyor",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Beginner Area - Spruce Conveyor",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Belleview",
+      "North Face"
+    ],
+    [
+      "run",
+      "Big Al's",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Big Chute",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Black Eagle",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Breakfast Trail",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Bubba's Shortcut",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Bubba's Way Jib Park",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Buckley",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Bushwacker",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Cascade",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Columbine Hill",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Conundrum",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Crystal",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Daisy",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Deer Pass",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Double Top Glades",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Duey's",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Easy Out",
+      "North Face"
+    ],
+    [
+      "run",
+      "Eflin's Way",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Elk Ave.",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Elko Park",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Fallaway",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Flatiron",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Floresta",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Forest",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Fredo's North Face Cliffs",
+      "North Face"
+    ],
+    [
+      "run",
+      "Funnel",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Git Some Glades",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Grand Traverse",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Grounds",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Gully Glades",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Gunsight Pass",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Gus' Way",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Halfpipe",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Hard Slab",
+      "North Face"
+    ],
+    [
+      "run",
+      "Hawk's Nest",
+      "North Face"
+    ],
+    [
+      "run",
+      "Headwall",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Headwall Glades",
+      "High Lift"
+    ],
+    [
+      "run",
+      "High Nowhere",
+      "North Face"
+    ],
+    [
+      "run",
+      "High Tide",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Highlife",
+      "North Face"
+    ],
+    [
+      "run",
+      "Hockey Rink",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Homeowners",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Horseshoe",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Horseshoe Springs",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Hot Rocks",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Houston",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Houston Canyon",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Houston's Access",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Jack In The Box Glades",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Jokerville",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Keystone Ridge",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Kubler",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Last Steep",
+      "North Face"
+    ],
+    [
+      "run",
+      "Liar's Bench",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Little Lizzy",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Little Queen",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Lower Canaan",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Lower Championship",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Forest Queen",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Lower Gallowich",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Lower International",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Keystone",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower North Star",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Ruby Chief",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Lower Smith Hill",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Third Bowl",
+      "North Face"
+    ],
+    [
+      "run",
+      "Lower Treasury",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Lower Twister",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Lower Twister Terrain Park",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Mach 1",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Main Street",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Mary Jo",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Meander",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Middle Gallowich",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Middle International",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Middle Twister",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Mineral Point",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Monument",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Morning Glory",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Morning Woods",
+      "High Lift"
+    ],
+    [
+      "run",
+      "North Pass",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Old Pro",
+      "North Face"
+    ],
+    [
+      "run",
+      "Painter Boy Park",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Panion's Run",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Paradise Access",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Paradise Bowl",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Paradise Cliffs",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Peach Pit",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Peak",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Peanut",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Peel",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Peoria",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Phoenix Bowl",
+      "North Face"
+    ],
+    [
+      "run",
+      "Phoenix Steps",
+      "North Face"
+    ],
+    [
+      "run",
+      "Pinball",
+      "North Face"
+    ],
+    [
+      "run",
+      "Poverty Gulch",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Powder 8 Gully",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Prospector",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Rachel's",
+      "North Face"
+    ],
+    [
+      "run",
+      "Rambo",
+      "North Face"
+    ],
+    [
+      "run",
+      "Resurrection",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Robel's",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Rollercoaster",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Roosters Run",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Rosebush Glades",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Ruby Access",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Ruby Road",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Ruby Steep",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Rustler's Gulch",
+      "Learning Area"
+    ],
+    [
+      "run",
+      "Schofield Road",
+      "North Face"
+    ],
+    [
+      "run",
+      "Short Cut",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Silver Queen Road",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Sock-It-To-Me Ridge",
+      "North Face"
+    ],
+    [
+      "run",
+      "Solar Glaze",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Spellbound Bowl",
+      "North Face"
+    ],
+    [
+      "run",
+      "Spellbound Glade",
+      "North Face"
+    ],
+    [
+      "run",
+      "Splain's Gulch",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Staircase",
+      "North Face"
+    ],
+    [
+      "run",
+      "Sunset Ridge",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Sylvanite",
+      "Front Side"
+    ],
+    [
+      "run",
+      "T-Bar Road",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Teo 2",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Teo Tongue",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Teocalli Bowl",
+      "High Lift"
+    ],
+    [
+      "run",
+      "The Glades",
+      "North Face"
+    ],
+    [
+      "run",
+      "The North Face",
+      "North Face"
+    ],
+    [
+      "run",
+      "Third Bowl",
+      "North Face"
+    ],
+    [
+      "run",
+      "Topsy",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Tower 11 Chutes",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Town Park",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Triangle",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Tulsa",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Twin Bridges",
+      "Ten Peaks"
+    ],
+    [
+      "run",
+      "Twister",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Uecker Glades",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Upper Canaan",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Upper Championship",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Conundrum",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Upper Forest",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Forest Queen",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Upper Gallowich",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Upper International",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Keystone",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Park",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Peel",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Roller Coaster",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Ruby Chief",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Upper Smith Hill",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Upper Third Bowl",
+      "North Face"
+    ],
+    [
+      "run",
+      "Upper Treasury",
+      "Back Side"
+    ],
+    [
+      "run",
+      "Warming House Hill",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Windy Gap",
+      "Front Side"
+    ],
+    [
+      "run",
+      "Wolf's Lair",
+      "High Lift"
+    ],
+    [
+      "run",
+      "Yellow Brick Road",
+      "Back Side"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:03Z"
+}

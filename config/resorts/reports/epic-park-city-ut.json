@@ -1,0 +1,719 @@
+{
+  "id": "epic-park-city-ut",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Eagle Lift · C.B.'s Run",
+        "liftId": "a40d1fe8cb2837a913c9020ddae9ef9998c31bc3",
+        "runId": "db530748b9353154f50ff801d83a106384766c1b",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sun Peak Express · Eclipse",
+        "liftId": "83a896225529281c010029262e3f1e4e805565ab",
+        "runId": "36ebadbe84b8eb9e2ae5b3ae9bb820a32b7c4074",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 14.212670403551897,
+            "vertical": 4.134765625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Dreamcatcher · Pipe Dream",
+        "liftId": "0fd8a3debbfe5162386e0f7fe749a411e7d2cdd0",
+        "runId": "8423e6527ed66981bb9b9c6fd360508b573dc69a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 16.278820596099706,
+            "vertical": 2.80078125
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Thaynes Lift · Thaynes",
+        "liftId": "409ec6031efbd771bb815d528b0927a564595800",
+        "runId": "b074c5659859637604e1b6768614253a5ba33096",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 21.54065922853802,
+            "vertical": 3.09375
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/918681867"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 437,
+    "ratedRunLines": 361,
+    "liftLines": 43
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:18.120Z",
+    "stepM": 32,
+    "sha256": "8156a87551996a6da617a6585bc89818b800d257ffda0c5db6e9b23cb645c60f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-park-city-ut-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:17.504Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:17.497Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:03Z",
+    "listings": 393,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "9990 Express",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Bonanza Lift",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Crescent Lift",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Iron Mtn. Express",
+        "zones": [
+          "Iron Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "McConkey's Lift",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Mine Cart",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Mule Train",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "PayDay Lift",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Quicksilver CV Side",
+        "zones": [
+          "Iron Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Quicksilver MV Side",
+        "zones": [
+          "Iron Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Silver Lining",
+        "zones": [
+          "Iron Mountain"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Silverlode Lift",
+        "zones": [
+          "Silverlode/Thaynes/Motherlode"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Skyway Gondola",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Sweet Pea",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tommy Knocker",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Alloy Alley",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Assessment",
+        "zones": [
+          "Silverlode/Thaynes/Motherlode"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Berg's Bowl",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blueslip Bowl",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bonanza Access",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boogeyman",
+        "zones": [
+          "Day Break / Dreamscape / Dreamcatcher"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckeye",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Canis Lupus",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Déjà Vu",
+        "zones": [
+          "Day Break / Dreamscape / Dreamcatcher"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Deschutes",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dutch Hollow",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ecstasy",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "First Time Run",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Half Pipe",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Homelite",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Homerun (Full)",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Homerun (Lower)",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hurricane Alley",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "King Con Access",
+        "zones": [
+          "King Con"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "King Con Run",
+        "zones": [
+          "King Con"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ladies' Slalom",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ligety Split",
+        "zones": [
+          "King Con"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Limelite",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lite's Out",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Kings",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Boa",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower East Face",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Harmony",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Men's Slalom",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mid-Mountain",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mid-Mountain Cutoff",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle Crowning Glory",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mini Pipe",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Murdock Bowl",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "One Hundred Turns",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "OO2",
+        "zones": [
+          "Day Break / Dreamscape / Dreamcatcher"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Paradise Bowl",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "PayDay Run",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Picabo's",
+        "zones": [
+          "King Con"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pick Axe",
+        "zones": [
+          "King Con"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pinecone Bowl",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pinyon Ridge",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Portuguese Gap",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Power Alley",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Red Pine Chutes",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rendezvous Bowl",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sam's Knob",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Silverado Bowl",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snowonder",
+        "zones": [
+          "Iron Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sticks & Stones",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stope",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sweet Pea",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Abyss",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Chutes",
+        "zones": [
+          "Bonanza/McConkey's/Pioneer"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Drain",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tombstone Alley",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Town Run",
+        "zones": [
+          "Payday/Town/Crescent"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Transitions Terrain Park",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tube",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tunnel of Fun",
+        "zones": [
+          "OBX/Saddleback/Sun Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Two Goons",
+        "zones": [
+          "Jupiter"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Boa",
+        "zones": [
+          "Condor"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper East Face",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Harmony",
+        "zones": [
+          "Peak 5/9990/Tombstone"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Scott's Bowl",
+        "zones": [
+          "Jupiter"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "814:UT:SNTL",
+    "name": "Thaynes Canyon SNOTEL",
+    "elevationM": 2822,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Flatiron": "Flat Iron",
+      "Motherlode Express": "Motherlode Lift",
+      "High Meadow Express": "High Meadow",
+      "Ripcord": "Rip Cord",
+      "King Con Express": "King Con Lift",
+      "Short Cut": "Shortcut"
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,363 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=3"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Easy Rider",
+      "Village"
+    ],
+    [
+      "lift",
+      "Explorer",
+      "South"
+    ],
+    [
+      "lift",
+      "Graduate",
+      "Village"
+    ],
+    [
+      "lift",
+      "Little Ripper",
+      "South"
+    ],
+    [
+      "lift",
+      "Orchard Express",
+      "Orchard"
+    ],
+    [
+      "lift",
+      "Silver Bullet",
+      "Village"
+    ],
+    [
+      "lift",
+      "Southern Comfort",
+      "South"
+    ],
+    [
+      "lift",
+      "Undergrad",
+      "Village"
+    ],
+    [
+      "lift",
+      "Valley Express",
+      "Valley"
+    ],
+    [
+      "lift",
+      "Voyageur",
+      "South"
+    ],
+    [
+      "lift",
+      "Weider Express",
+      "North"
+    ],
+    [
+      "run",
+      "Apple Bowl",
+      "Valley"
+    ],
+    [
+      "run",
+      "Avalanche",
+      "North"
+    ],
+    [
+      "run",
+      "Badlands Terrain Park",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Bear Trail Glades",
+      "South"
+    ],
+    [
+      "run",
+      "Big Baby",
+      "South"
+    ],
+    [
+      "run",
+      "Burner",
+      "Valley"
+    ],
+    [
+      "run",
+      "Butternut",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Calamity Lane",
+      "Valley"
+    ],
+    [
+      "run",
+      "Crooked Oak",
+      "South"
+    ],
+    [
+      "run",
+      "Cruiser",
+      "South"
+    ],
+    [
+      "run",
+      "Dieppe",
+      "North"
+    ],
+    [
+      "run",
+      "Dog Sled",
+      "North"
+    ],
+    [
+      "run",
+      "Dr. Doug",
+      "South"
+    ],
+    [
+      "run",
+      "Due North",
+      "Valley"
+    ],
+    [
+      "run",
+      "Easy Rider",
+      "Village"
+    ],
+    [
+      "run",
+      "Elevator Shaft",
+      "North"
+    ],
+    [
+      "run",
+      "Enchanted Forest",
+      "South"
+    ],
+    [
+      "run",
+      "Explorer",
+      "South"
+    ],
+    [
+      "run",
+      "Finally",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Founders",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Going South",
+      "North"
+    ],
+    [
+      "run",
+      "Going South Glades",
+      "North"
+    ],
+    [
+      "run",
+      "Gord's Groove",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Graduate",
+      "Village"
+    ],
+    [
+      "run",
+      "Grove Terrain Park",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Happy Valley",
+      "Valley"
+    ],
+    [
+      "run",
+      "Hog's Back",
+      "North"
+    ],
+    [
+      "run",
+      "Juicer",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Kandahar",
+      "North"
+    ],
+    [
+      "run",
+      "L-Hill",
+      "Village"
+    ],
+    [
+      "run",
+      "L-Park",
+      "Village"
+    ],
+    [
+      "run",
+      "Legacy",
+      "Valley"
+    ],
+    [
+      "run",
+      "Little Devil",
+      "North"
+    ],
+    [
+      "run",
+      "Little Ripper",
+      "South"
+    ],
+    [
+      "run",
+      "Lone Rider",
+      "North"
+    ],
+    [
+      "run",
+      "Lower Orchard Glades",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Mary Jane's Lane",
+      "South"
+    ],
+    [
+      "run",
+      "Memory Lane",
+      "Village"
+    ],
+    [
+      "run",
+      "North Glades",
+      "North"
+    ],
+    [
+      "run",
+      "Old South Glades",
+      "South"
+    ],
+    [
+      "run",
+      "Rabbits Run",
+      "North"
+    ],
+    [
+      "run",
+      "Rinus Run",
+      "Village"
+    ],
+    [
+      "run",
+      "Schuss",
+      "North"
+    ],
+    [
+      "run",
+      "Senator / Larway",
+      "North"
+    ],
+    [
+      "run",
+      "Showcase Glades",
+      "Village"
+    ],
+    [
+      "run",
+      "Smart Alec",
+      "Village"
+    ],
+    [
+      "run",
+      "Southern Cross",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Spectacular",
+      "North"
+    ],
+    [
+      "run",
+      "Starting Gate",
+      "North"
+    ],
+    [
+      "run",
+      "Sunrise",
+      "South"
+    ],
+    [
+      "run",
+      "Susan's Hideaway",
+      "Village"
+    ],
+    [
+      "run",
+      "Tranquility",
+      "Village"
+    ],
+    [
+      "run",
+      "Undergrad",
+      "Village"
+    ],
+    [
+      "run",
+      "Upper Orchard Glades",
+      "Orchard"
+    ],
+    [
+      "run",
+      "Village Glades",
+      "Village"
+    ],
+    [
+      "run",
+      "Village Way",
+      "Village"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "South"
+    ],
+    [
+      "run",
+      "Willy's",
+      "Valley"
+    ],
+    [
+      "run",
+      "Yahoo Terrain Park",
+      "Village"
+    ],
+    [
+      "run",
+      "Yahoo Trail",
+      "Village"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

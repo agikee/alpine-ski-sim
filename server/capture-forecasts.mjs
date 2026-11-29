@@ -11,12 +11,12 @@ import { PILOT_RESORT } from '../src/sim/forecastTrust.ts';
 
 export function forecastCaptureBatches(resort, sector, feed, now = new Date()) {
   const local = resortClock(resort.regionId, now);
-  if (feed?.resortId !== resort.id || !feed.completeForecast || feed.isStaleFallback || feed.localTimeIso.slice(0, 10) !== local.date ||
+  if (feed?.resortId !== resort.id || feed.elevationWeather || !feed.completeForecast || feed.isStaleFallback || feed.localTimeIso.slice(0, 10) !== local.date ||
       feed.forecastDate !== local.date || !Number.isFinite(feed.localHour) || Math.floor(feed.localHour) > local.hour ||
       local.hour - Math.floor(feed.localHour) > 1 ||
       !Number.isFinite(feed.fetchedAtMs) || feed.fetchedAtMs > now.getTime() || now.getTime() - feed.fetchedAtMs > 3600000) return [];
-  const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector);
-  const snapshot = engine.setLiveFeed(feed, 8);
+  const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector, { feed, hour: 8 });
+  const snapshot = engine.snapshot;
   const version = `${FORECAST_ENGINE_VERSION}/${activeCalibration.version}`;
   const issuedAt = now.toISOString();
   const rows = [];

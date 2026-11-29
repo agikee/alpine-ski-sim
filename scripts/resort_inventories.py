@@ -2,10 +2,11 @@
 import json
 import re
 from html import unescape
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 
-def inventory(resort, cache):
+def inventory(resort, cache, operations=None):
     rows = set()
     sources = []
 
@@ -23,13 +24,16 @@ def inventory(resort, cache):
         if name:
             rows.add((kind, name, zone))
 
-    vail = {"heavenly-tahoe": "skiheavenly", "kirkwood-tahoe": "kirkwood",
-            "northstar-tahoe": "northstarcalifornia", "whistler-bc": "whistlerblackcomb"}
-    alterra = {"mammoth-ca": 60, "june-ca": 59, "palisades-tahoe": 61}
-    if resort in vail:
-        url = f"https://www.{vail[resort]}.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
-        page = read(resort, url)
-        report = json.loads(re.search(r"FR\.TerrainStatusFeed\s*=\s*(\{[^\r\n]+?\});", page)[1])
+    if operations is None:
+        manifest = Path(__file__).resolve().parents[1] / "config" / "resorts" / (resort + ".json")
+        operations = json.loads(manifest.read_text()).get("operations", {}) if manifest.exists() else {}
+    provider = operations.get("provider")
+    if provider == "vail":
+        page = read(resort, operations["url"])
+        start = re.search(r"FR\.TerrainStatusFeed\s*=\s*", page)
+        if not start:
+            raise ValueError("The operator page did not provide its terrain inventory")
+        report, _ = json.JSONDecoder().raw_decode(page, start.end())
         for a in report["GroomingAreas"]:
             zone = a["Name"]
             if any(word in zone.lower() for word in ("cross country", "summer", "uphill")):
@@ -38,23 +42,60 @@ def inventory(resort, cache):
                 add(t["Name"], "run", zone)
         for lift in report["Lifts"]:
             add(lift["Name"], "lift", lift.get("Mountain") or "")
-    elif resort in alterra:
-        report = json.loads(read(resort, f"https://www.mtnpowder.com/feed?resortId={alterra[resort]}"))
+    elif provider == "aspen":
+        lifts = json.loads(read(resort, operations["url"]))
+        trails = json.loads(read(resort + "-trails", operations["inventoryUrl"]))
+        for lift in lifts["liftStatuses"]:
+            add(lift["liftName"], "lift", lift.get("area") or "")
+        for area in trails["areas"]:
+            for trail in area["trails"]:
+                if not re.search(r"\b(uphill|nordic|snowshoe)\b", trail["name"] + " " + area["name"], re.I):
+                    add(trail["name"], "run", area["name"])
+    elif provider == "rcr":
+        page = read(resort, operations["url"])
+        # Read the published markup as text. The update script is never executed.
+        for zone, table in re.findall(r"""getElementById\('([\w-]+)-element(?:-[a-zA-Z]+)?'\)\.innerHTML\s*=\s*"([^"\n]*)""", page):
+            if re.search(r"xcountry|nordic|uphill", zone, re.I):
+                continue
+            for label in re.findall(r"<span class='run-name'>([^<]+)</span>", table):
+                add(label, "run", zone)
+        for field, label in re.findall(r"""getElementById\('(snowReport\w+Status)'\)\.innerHTML\s*=\s*"\s*([^<>":]+):\s*<span""", page):
+            if not re.search(r"park|tube", field, re.I):
+                add(label.strip().title(), "lift", "")
+    elif provider == "alterra":
+        report = json.loads(read(resort, operations["url"]))
+        if "resortName" in operations:
+            matches = [row for row in report.get("Resorts", []) if row.get("Name") == operations["resortName"]]
+            if len(matches) != 1:
+                raise ValueError("Expected one winter board for " + operations["resortName"])
+            report = matches[0]
         for a in report["MountainAreas"]:
-            if any(word in a["Name"].lower() for word in ("bike", "hiking", "summer")):
+            zone = a["Name"].strip().lower()
+            if (zone in ("nordic", "night session") or
+                    (zone == "snowshoe" and report.get("Name", "").strip().lower() != "snowshoe") or
+                    any(word in zone for word in ("bike", "hiking", "summer", "uphill"))):
                 continue
             for t in a["Trails"]:
-                if t.get("Nordic") != "Yes":
+                if t.get("Nordic") != "Yes" and (t.get("Difficulty") or "").lower() != "snowshoe":
                     add(t["Name"], "run", a["Name"])
             for lift in a["Lifts"]:
                 add(lift["Name"], "lift", a["Name"])
-    elif resort == "cypress-bc":
-        url = "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true"
-        for a in json.loads(read(resort, url))["facilities"]["areas"]["area"]:
-            if "Nordic" in a["name"]:
+    elif provider == "copper":
+        report = json.loads(read(resort, operations["url"]))
+        for field, kind in (("lift", "lift"), ("trail", "run")):
+            for item in report[field]:
+                if item.get("season") not in ("all", "winter"):
+                    continue
+                if kind == "run" and (item.get("include") is not True or item.get("type") not in ("alpine_trail", "terrain_park_trail")):
+                    continue
+                add(item["name"], kind, (item.get("sector") or {}).get("name", ""))
+    elif provider == "reportpal":
+        for a in json.loads(read(resort, operations["url"]))["facilities"]["areas"]["area"]:
+            if (re.search(r"nordic|uphill|snowshoe", a["name"], re.I) or
+                    ("areaNames" in operations and a["name"] not in operations["areaNames"])):
                 continue
             for field, kind in [("lifts", "lift"), ("trails", "trail")]:
-                for item in a[field][kind] or []:
+                for item in (a.get(field) or {}).get(kind) or []:
                     add(item["name"], "run" if kind == "trail" else kind, a["name"])
     elif resort == "niseko-jp":
         for name, slug in [("Annupuri", "annupuri"), ("Hanazono", "hanazono"), ("Grand Hirafu", "grand-hirafu"), ("Niseko Village", "village")]:
@@ -130,3 +171,17 @@ def inventory(resort, cache):
     if not rows:
         raise ValueError(f"No operator inventory for {resort}")
     return {"sources": sources, "listings": sorted(rows)}
+
+
+if __name__ == "__main__":
+    import argparse
+    import sys
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", required=True, type=Path)
+    args = parser.parse_args()
+    manifest = json.load(sys.stdin)
+    try:
+        print(json.dumps(inventory(manifest["id"], args.cache, manifest.get("operations")), ensure_ascii=False))
+    except (ValueError, OSError, KeyError, TypeError) as error:
+        sys.exit(str(error))

@@ -1,17 +1,18 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PORT = 5189;
-const URL = `http://localhost:${PORT}/`;
-const PID_FILE = '/tmp/alpine-ski-5189.pid';
-const LOG_FILE = '/tmp/alpine-ski-5189.log';
+const backend = process.argv[3] === 'backend';
+const PORT = backend ? 5191 : 5189;
+const URL = backend ? `http://127.0.0.1:${PORT}/api/report-auth` : `http://localhost:${PORT}/`;
+const PID_FILE = `/tmp/alpine-ski-${PORT}.pid`;
+const LOG_FILE = `/tmp/alpine-ski-${PORT}.log`;
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const VITE_BIN = path.join(PROJECT_ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-const VITE_ARGS = [VITE_BIN, '--port', String(PORT), '--strictPort'];
-const EXEC_ARGS = ` ${VITE_ARGS.join(' ')}`;
+const args = backend ? ['--env-file-if-exists=server/.env', path.join(PROJECT_ROOT, 'server/feedback-service.mjs')] : [VITE_BIN, '--port', String(PORT), '--strictPort'];
+const EXEC_ARGS = ` ${args.join(' ')}`;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -96,13 +97,13 @@ async function stopServer() {
   const deadline = Date.now() + 3000;
   while (targets.some(isWorkspaceServer) && Date.now() < deadline) await sleep(150);
   if (targets.some(isWorkspaceServer)) {
-    console.error(`Alpine Vite server did not stop on port ${PORT}.`);
+    console.error(`Alpine server did not stop on port ${PORT}.`);
     return 1;
   }
   removePidFileIfCurrent(filePid);
   console.log(targets.length > 0
-    ? `Stopped Alpine Vite server on port ${PORT}.`
-    : `No Alpine Vite server from this workspace is running on port ${PORT}.`);
+    ? `Stopped Alpine server on port ${PORT}.`
+    : `No Alpine server from this workspace is running on port ${PORT}.`);
   return 0;
 }
 
@@ -122,7 +123,7 @@ async function startServer() {
     const serverPid = portPids.find(isWorkspaceServer);
     if (serverPid && await checkHttpReady()) {
       fs.writeFileSync(PID_FILE, `${serverPid}\n`, 'utf8');
-      console.log(`Detached Alpine Vite server already running (PID ${serverPid}) at ${URL}`);
+      console.log(`Detached Alpine server already running (PID ${serverPid}) at ${URL}`);
       return 0;
     }
     console.error(`Port ${PORT} is occupied or the Alpine server is still starting.`);
@@ -130,11 +131,11 @@ async function startServer() {
   }
 
   const logFd = fs.openSync(LOG_FILE, 'a');
-  const child = spawn(process.execPath, VITE_ARGS, {
+  const child = spawn(process.execPath, args, {
     cwd: PROJECT_ROOT,
     detached: true,
     stdio: ['ignore', logFd, logFd],
-    env: process.env,
+    env: backend ? { ...process.env, ALPINE_FEEDBACK_PORT: String(PORT), ALPINE_FEEDBACK_HOST: '127.0.0.1' } : process.env,
   });
   child.on('error', (error) => console.error(error.message));
   child.unref();
@@ -144,19 +145,19 @@ async function startServer() {
   while (Date.now() < deadline && isPidAlive(child.pid)) {
     if (getPortPids().includes(child.pid) && await checkHttpReady()) {
       fs.writeFileSync(PID_FILE, `${child.pid}\n`, 'utf8');
-      console.log(`Started detached Alpine Vite server (PID ${child.pid}) at ${URL} (log: ${LOG_FILE})`);
+      console.log(`Started detached Alpine server (PID ${child.pid}) at ${URL} (log: ${LOG_FILE})`);
       return 0;
     }
     await sleep(150);
   }
   if (isWorkspaceServer(child.pid)) child.kill('SIGTERM');
 
-  console.error(`Failed to start detached Alpine Vite server on port ${PORT}. Recent log output:`);
+  console.error(`Failed to start detached Alpine server on port ${PORT}. Recent log output:`);
   printLogTail();
   return 1;
 }
 
-async function statusServer() {
+async function statusServer(backendStatus) {
   const filePid = readPidFile();
   const filePidAlive = filePid !== null && isPidAlive(filePid);
   const portPids = getPortPids();
@@ -172,25 +173,41 @@ async function statusServer() {
         filePidAlive,
         portPids,
         serverPids,
-        httpReady: ready,
+        httpReady: Boolean(ready && (!backendStatus || backendStatus.httpReady)),
         logFile: LOG_FILE,
+        ...(backendStatus && { backend: backendStatus }),
       },
       null,
       2,
     ),
   );
 
-  return ready ? 0 : 1;
+  return ready && (!backendStatus || backendStatus.httpReady) ? 0 : 1;
 }
 
 async function main() {
   const command = process.argv[2] ?? 'start';
+  if (!backend && command === 'status') {
+    const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), 'status', 'backend'], { encoding: 'utf8' });
+    const api = result.stdout?.trim() ? JSON.parse(result.stdout) : { httpReady: false };
+    process.exitCode = await statusServer(api);
+    return;
+  }
+  if (!backend && ['start', 'restart', 'stop'].includes(command)) {
+    // Both detached processes use the same ownership and health checks.
+    try {
+      execFileSync(process.execPath, [fileURLToPath(import.meta.url), command, 'backend'], { stdio: 'inherit' });
+    } catch {
+      if (command !== 'stop') { process.exitCode = 1; return; }
+      process.exitCode = 1;
+    }
+  }
   switch (command) {
     case 'start':
       process.exitCode = await startServer();
       break;
     case 'stop':
-      process.exitCode = await stopServer();
+      process.exitCode = await stopServer() || process.exitCode;
       break;
     case 'restart':
       process.exitCode = await stopServer() || await startServer();

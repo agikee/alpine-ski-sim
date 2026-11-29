@@ -1,0 +1,364 @@
+{
+  "id": "ikon-srv",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Little White Cap Quad · Starburst",
+        "liftId": "f364ffcdfd9a0beb63c1bea4c9cd93f36e447e83",
+        "runId": "4f313c11615a99d3a0b2173e7dfe659fc1aac55b",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 13.038404810405298,
+            "vertical": 0.966796875
+          },
+          {
+            "horizontal": 22.561028345356952,
+            "vertical": 2.15234375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Aurora Peak Quad · Northern Lights",
+        "liftId": "c81a872a03ddc44b280b605eed57023acc900616",
+        "runId": "0fb896d9f5f1615511e9f422069c60c6099d1935",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 9.219544457292887,
+            "vertical": 1.7265625
+          },
+          {
+            "horizontal": 22.472205054244228,
+            "vertical": 0.53515625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "South Ridge Express · Broadway",
+        "liftId": "29aef7aa1235ff1367ea861b9d10f71f5e8509ad",
+        "runId": "86e795c051dd534f7fad0ef1ce0be2ad670431a4",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.591260281974,
+            "vertical": 3
+          },
+          {
+            "horizontal": 23.769728648009423,
+            "vertical": 1.333984375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Oz Quad · Ruby Palace",
+        "liftId": "132b1e7cc2975e93cbae2a293762554c7b3e0926",
+        "runId": "9a84a94a07a6b27d09ba7378db756bab30e81a7d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 11.045361017187261,
+            "vertical": 2.4931640625
+          },
+          {
+            "horizontal": 26.68332812825267,
+            "vertical": 1.875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Merrill Hill Triple · Double Refraction",
+        "liftId": "71d60ae0efb879e4d1897e5a68b6346c77f2d4d7",
+        "runId": "133452c77f58186e78826f73e8f71b14f081f1eb",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 7.0710678118654755,
+            "vertical": 0.5791015625
+          },
+          {
+            "horizontal": 37.21558813185679,
+            "vertical": 1.857421875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/10817722"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 166,
+    "ratedRunLines": 143,
+    "liftLines": 20
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:23.028Z",
+    "stepM": 32,
+    "sha256": "8685c4e79e90366a6fbf389d9e180f14fd344ab7a89bb3042b343f497f59ca58",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-srv-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:22.748Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:22.746Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.sundayriver.com/api/reportpal?resortName=sr&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:05:00Z",
+    "listings": 159,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Alera Group Competition Lift #5",
+        "zones": [
+          "LOCKE MOUNTAIN"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Broadway Connection",
+        "zones": [
+          "NORTH PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cutoff",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hollywood",
+        "zones": [
+          "BARKER MOUNTAIN"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Airglow",
+        "zones": [
+          "AURORA PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Caramba",
+        "zones": [
+          "JORDAN BOWL"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Chutzpah",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Downdraft",
+        "zones": [
+          "NORTH PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Hard Ball",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Risky Business",
+        "zones": [
+          "SPRUCE PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Vortex",
+        "zones": [
+          "AURORA PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Wizard's Gulch",
+        "zones": [
+          "JORDAN BOWL"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northern Exposure",
+        "zones": [
+          "NORTH PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ski Back",
+        "zones": [
+          "NORTH PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Starstruck",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Starwood",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tempest (Lower)",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tempest (Upper)",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Airglow",
+        "zones": [
+          "AURORA PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Caramba",
+        "zones": [
+          "JORDAN BOWL"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Chutzpah",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Hard Ball",
+        "zones": [
+          "WHITE CAP"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper North Woods",
+        "zones": [
+          "NORTH PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Risky Business",
+        "zones": [
+          "SPRUCE PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Vortex",
+        "zones": [
+          "AURORA PEAK"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Wizard's Gulch",
+        "zones": [
+          "JORDAN BOWL"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.sundayriver.com/api/reportpal?resortName=sr&useReportPal=true",
+    "liftAliases": {
+      "Little White Cap Quad": "Little White Cap Quad #11",
+      "Aurora Peak Quad": "Aurora Peak Quad #12",
+      "South Ridge Express": "South Ridge Express #2",
+      "Oz Quad": "OZ Quad #15",
+      "Merrill Hill Triple": "Merrill Hill Triple #19",
+      "Quantum Leap Triple": "Quantum Leap Triple #3",
+      "North Peak Express": "North Peak Express #6",
+      "Jordan Mountain Double": "Jordan Mountain Double #13",
+      "Jordan 8": "Jordan 8 Lift #14",
+      "White Heat Quad": "White Heat Quad #10",
+      "Chondola": "Chondola #7",
+      "Upper Sundance Surface Lift": "Upper Sundance Surface Lift #18",
+      "Spruce Peak Triple": "Spruce Peak Triple #8",
+      "White Cap Quad": "White Cap Quad #9",
+      "Locke Mountain Triple": "Locke Mountain Triple #4",
+      "Middle Sundance Surface Lift": "Middle Sundance Surface Lift #17",
+      "Barker 6": "Barker 6 #1",
+      "Lower Sundance Surface Lift": "Lower Sundance Surface Lift #16"
+    },
+    "statusPageUrl": "https://www.sundayriver.com/mountain-report"
+  },
+  "issues": []
+}

@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
 import { openFeedbackStore } from '../server/feedback-store.mjs';
 import { parseOperations } from '../server/heavenly-operations.mjs';
-import { parseResortOperations } from '../server/resort-operations.mjs';
+import { fetchResortOperations, parseResortOperations } from '../server/resort-operations.mjs';
 import { pilotReport, pilotWindow, savePilotForecast } from '../server/forecast-pilot.mjs';
 import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
-import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
+import { getResortProfile, RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { importedResorts, vailStatusPage } from '../src/sim/resorts/importedResorts.ts';
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { buildDayPlan, recommendedTripHour } from '../src/sim/dayPlan.ts';
@@ -12,6 +13,24 @@ import { currentOperations, forecastSource } from '../src/sim/forecastTrust.ts';
 
 const resort = getResortProfile('heavenly-tahoe');
 const issue = new Date('2026-02-14T03:00:00Z'); // 19:00 local on the 13th
+
+it('links to each Vail resort report and leaves a successful HTTP error page unverified', async () => {
+  const now = new Date('2026-11-26T21:27:00Z');
+  for (const profile of RESORT_LIST) {
+    const config = importedResorts[profile.id].operations;
+    if (config?.provider !== 'vail') {
+      expect(vailStatusPage(profile.id)).toBeUndefined();
+      continue;
+    }
+    expect(vailStatusPage(profile.id)).toBe(config.url);
+    const result = await fetchResortOperations(profile, now, async url => {
+      expect(url).toBe(config.url);
+      return new Response('<p>The system cannot process your request.</p>', { status: 200 });
+    });
+    expect(result).toBeNull();
+  }
+});
+
 function weather(clock, wetNight = false) {
   const time = ['2026-02-13', '2026-02-14'].flatMap(date =>
     Array.from({ length: 24 }, (_, h) => date + 'T' + String(h).padStart(2, '0') + ':00'));

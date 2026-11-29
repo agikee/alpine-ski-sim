@@ -1,0 +1,1313 @@
+{
+  "sources": [
+    "https://www.breckenridge.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "6-Chair",
+      "Back Bowls"
+    ],
+    [
+      "lift",
+      "A-Chair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Admin Carpet 1",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Admin Carpet 2",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "BR Adult Carpet",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "BR Kids Carpet",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Beaver Run SuperChair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "BreckConnect Gondola",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "C-Chair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Camelback Carpet",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Camelback Platter",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Colorado SuperChair",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "E-Chair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "El Dorado Carpet",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "El Dorado Platter",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Falcon SuperChair",
+      "Peak 10"
+    ],
+    [
+      "lift",
+      "Five SuperChair",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Freedom SuperChair",
+      "Peak 7"
+    ],
+    [
+      "lift",
+      "Horseshoe Bowl T-Bar",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Imperial SuperChair",
+      "Peak 8 Imperial"
+    ],
+    [
+      "lift",
+      "Independence SuperChair",
+      "Peak 7"
+    ],
+    [
+      "lift",
+      "Kensho SuperChair",
+      "Peak 6"
+    ],
+    [
+      "lift",
+      "Mercury SuperChair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Peak 8 Kids Carpet 1",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Peak 8 Kids Carpet 2",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Peak 8 SuperConnect",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Quicksilver SuperChair",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Rip's Ride",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Rocky Mountain SuperChair",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Snowflake",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Trygve's Platter",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Tweener Carpet",
+      "Peak 8"
+    ],
+    [
+      "lift",
+      "Village Carpet A",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Village Carpet B",
+      "Peak 9"
+    ],
+    [
+      "lift",
+      "Zendo Chair",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "4 O'Clock",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "9 Lives",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "A Lift Line",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Adios",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Alpine Alley",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Amen",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "American",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "American Park",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Angel's Rest",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Art's Bowl",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Barton's Breezeway",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Behold",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Beyond Bowl",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Beyond Bowl Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Blackhawk",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Bliss",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Bonanza",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Boneyard",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Boreas",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Boundary Chutes",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Boundary Chutes Gate",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Breathless",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Briar Rose",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Brill's Thrill",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Bronc",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "C.J.'s",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Callie's Alley",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Cashier",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Centennial",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Chi",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Cimarron",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Claimjumper",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Columbia",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Columbine",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Contact",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Contest Bowl",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Corsair",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Country Boy",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Crescendo",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Crosscut",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Crystal",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Cucumber Bowl",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Dark Rider",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Daydream",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Deb's/Vert Gate",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Debbie's Alley",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Deja Vu",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Delirium",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Delirium Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Devil's Crotch",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Double Barrel",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Doublejack",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Duke's Run",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Dunes Gate",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Dyersville",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "E-Lift Line",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "E.S.P",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Eagle's Nest",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Echo",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Elan",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Eldorado",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Eldorado Terrain Park",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Elysian Fields",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Epiphany",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Euphoria",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Euphoria Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Felicity",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Flapjack",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Forget-Me-Not",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Fort Mary B",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Freeway",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Freeway Terrain Park",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Frontier",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Frosty's Freeway",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "George's Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "George's Thumb",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Gold King",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Gondola Ski Back",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Goodbye Girl",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Grits",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Hades",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "High Anxiety",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Hike to",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Hombre",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Horseshoe Bowl",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Humbug",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Imperial Bowl",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Imperial Ridge",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Inferno",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Intuition",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Intuition Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Irie",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Joker",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "King",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "King's Way",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lake Chutes",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Lake Chutes Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Lazy Seven",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Lincoln Meadows",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Little Burn",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Little Johnny",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lobo",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Lost Horizon",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Lower 4 O'Clock",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lower American",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Bonanza",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Boneyard",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lower Cashier",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Duke's Run",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lower Forget-Me-Not",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Lower Lehman",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Peerless",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Psychopath",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lower Sawmill",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lower Serenity Bowl Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Lower Sundown",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Lowest 4 O'Clock",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Lulu",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Mach 1",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Magic Carpet",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Middle 4 O'Clock",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Mine Shaft",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Monte Cristo",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Mule",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Mustang",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Needle's Eye",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Nirvana",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "No Name",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "North Bowl Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Northstar",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Ore Bucket",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Ore Bucket Gate 1",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Ore Bucket Gate 2",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Outlaw",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Park Lane",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Pathfinder",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Peak 6 Parkway",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Peak 7 Bowl",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Peak 8 Transfer",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Peerless",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Pika",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Pioneer",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Powerline",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Psychopath",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Ptarmigan",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Purgatory",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Quandary",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Queen",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Quiver",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Rapture",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Red Rover",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Rendezvous",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Respite",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Reverie",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Rounders",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Rustler",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Sanctuary",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Savor",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Sawmill",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Serenity Bowl",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Shock",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Silverthorne",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Six Senses",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Six Senses Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Sizzler",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Snow White",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Snow White Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Snowbirds",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Snowflake",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Solitude",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "South Col",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "South Col Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "South Side Gate 1",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "South Side Gate 2",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Southern Cross",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Spitfire",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Springmeier",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Spruce",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Stampede",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Sublime",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Summit Hike Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Sundown",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Sundown Access",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Swan City",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Swinger",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "The Back 9",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "The Back 9 Gate",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "The Burn",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "The Dunes",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Tiger",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Tom's Baby",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Tom's Mom",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Too Much",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Toyota Banked Slalom",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Trinity",
+      "Peak 10"
+    ],
+    [
+      "run",
+      "Trygve's",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Tunnel",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Twin Chutes",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Twister",
+      "Peak 8"
+    ],
+    [
+      "run",
+      "Upper 4 O'Clock",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Upper Lehman",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Upper Psychopath",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Upper Serenity Bowl Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Vertigo",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Volunteer",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Wacky's Chute",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Wanderlust",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Wanderlust Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Way Out",
+      "Back Bowls"
+    ],
+    [
+      "run",
+      "Wayout Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Whale's Tail",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Whale's Tail Gate",
+      "Peak 8 Imperial"
+    ],
+    [
+      "run",
+      "Whiff",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Whiskey River",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Whiskey River Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "White Crown",
+      "T-Bar"
+    ],
+    [
+      "run",
+      "Windows",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Windows Gate",
+      "Peak 9"
+    ],
+    [
+      "run",
+      "Wirepatch",
+      "Peak 7"
+    ],
+    [
+      "run",
+      "Wonderland",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Wonderland Gate",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Xanadu",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Y-Chute",
+      "Peak 7 Alpine"
+    ],
+    [
+      "run",
+      "Yugen",
+      "Peak 6"
+    ],
+    [
+      "run",
+      "Zoot Chute",
+      "Peak 8 Imperial"
+    ]
+  ],
+  "capturedAt": "2026-11-26T03:06:40Z"
+}

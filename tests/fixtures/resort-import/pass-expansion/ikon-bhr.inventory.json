@@ -1,0 +1,323 @@
+{
+  "sources": [
+    "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Amy's",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Camelot 6",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Challenger",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Heather Express",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Interconnect",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Magic Carpet",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "North Face",
+      "Boyne Highlands"
+    ],
+    [
+      "lift",
+      "Renate's Express",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Ablaze",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Ambush",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Amy's Escape",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Amy's Run",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Andrew's Alley",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Black Diamond Glades",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Boardwalk",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Bucky's",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Camelot Bowl",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Couloir",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Everett's Escape Glade",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Floradora",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Heather",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Joust",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "K-2",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Lazy Way",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Leprechaun",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Leslie's Quest",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Little John",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Lois Lane",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Loren's Lollapalooza Glade",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "MacGully",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Magic Carpet Area",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Maple Hollow",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Maple Valley",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Molly's Way",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Moor Trail",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Nastar",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "North Camelot",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "North Challenger",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "North Peak Pass",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "North Tournament",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Olympic",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Payson's Bypass",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Rattle Snake Run",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Rebel Yell",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Ridge Run",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Rob Roy",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Ross Ravine",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Sendlhofer's Legacy",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Sound of Skiing",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "South Camelot",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "South Challenger",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "South Fork",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "South Tournament",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Stein's Chute Glade",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Stephen's Pass",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Sugar & Spice",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "The Gulch",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "The Slot",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Tournament Pass",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Tyler's Tangle Glade",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Upper Camelot",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Valley Parking",
+      "Boyne Highlands"
+    ],
+    [
+      "run",
+      "Valley View",
+      "Boyne Highlands"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:01Z"
+}

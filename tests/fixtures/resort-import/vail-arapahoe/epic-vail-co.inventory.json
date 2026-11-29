@@ -1,0 +1,1563 @@
+{
+  "sources": [
+    "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Adventure Ridge Tubing #28",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Avanti Express #2",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Black Forest #27",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Born Free Express #8",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Cascade Village #20",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Eagle Bahn Gondola #19",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Earl's Express #38",
+      "Blue Sky Basin"
+    ],
+    [
+      "lift",
+      "Elvis Bahn #25",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Game Creek Express #7",
+      "Game Creek Bowl"
+    ],
+    [
+      "lift",
+      "Golden Peak T-Bar",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Gondola One",
+      "Vail Village"
+    ],
+    [
+      "lift",
+      "Gopher Hill #12",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "High Noon Express #5",
+      "Sun Up Bowl"
+    ],
+    [
+      "lift",
+      "Highline Express #10",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Lightning Coyote #18",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Lionshead Magic Carpet #34",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Little Eagle #15",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Mongolia Platter #22",
+      "Mongolia Bowl"
+    ],
+    [
+      "lift",
+      "Mountaintop Express #4",
+      "Mid-Vail"
+    ],
+    [
+      "lift",
+      "Northwoods Express #11",
+      "North East Bowl"
+    ],
+    [
+      "lift",
+      "Orient Express #21",
+      "China Bowl"
+    ],
+    [
+      "lift",
+      "Patty Bahn",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Pete's Express #39",
+      "Blue Sky Basin"
+    ],
+    [
+      "lift",
+      "Pride Express #26",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Rip's Ride Carpet #29",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Riva Bahn Express #6",
+      "Golden Peak"
+    ],
+    [
+      "lift",
+      "Skyline Express #37",
+      "Blue Sky Basin"
+    ],
+    [
+      "lift",
+      "Sourdough Express #14",
+      "North East Bowl"
+    ],
+    [
+      "lift",
+      "Sun Down Express #17",
+      "Sun Down Bowl"
+    ],
+    [
+      "lift",
+      "Sun Up Express #9",
+      "Sun Up Bowl"
+    ],
+    [
+      "lift",
+      "Tea Cup Express #36",
+      "China Bowl"
+    ],
+    [
+      "lift",
+      "Thunder Cat Carpet #35",
+      "Lionshead"
+    ],
+    [
+      "lift",
+      "Wapiti Platter #24",
+      "China Bowl"
+    ],
+    [
+      "lift",
+      "Wildwood Express #3",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "10% Road",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "12 to 1 Connector",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "38",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Apres Vous",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Avanti - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Avanti - Middle",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Avanti - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Avanti Terrain Park",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Baccarat",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Bear Tree - Lower",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Bear Tree - Middle",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Bear Tree - Upper",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Ben's Face",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Berries - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Berries - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Big Rock Park - East",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Big Rock Park - West",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Black Forest",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Blue Ox",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Bolshoi Ballroom",
+      "Siberia Bowl"
+    ],
+    [
+      "run",
+      "Boomer",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Born Free - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Born Free - Lower Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Born Free - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Born Free - Upper Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Brisk Walk",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Brisk Walk - Lower",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Brisk Walk - Upper",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Buckskin Glade",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Bwana - Expert Face",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Bwana - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Bwana - Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Bwana - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Bwana Junction",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Bwana Loop",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "CJ's Glades",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Cady's Café",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Campbells",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Cappuccino",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Cascade Way",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Chair 15",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Challenge",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Champagne Glade",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Chaos Canyon",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Cheetah",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Chicken Yard",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "China Bowl to Two Elk",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "China Spur",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Choker Cutoff",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Christmas",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Cloud 9 - Lower",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Cloud 9 - Middle",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Cloud 9 - Upper",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Club Walk",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Cold Feet",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Columbine - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Columbine - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Compromise",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Cookshack",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Cow's Face",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Coyote Crossing",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Cub's Way - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Cub's Way - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Dealer's Choice",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Deuces Wild",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Dragons Teeth",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Eagle's Nest Ridge",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Emperor's Choice - Lower",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Emperor's Choice - Upper",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Encore",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Fall Line - Race Trail",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Faro",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Faro Glade",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "First Step",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Flap Jack - Lower",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Flap Jack - Upper",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Forever",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Frontside Chutes",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "G-Force Alley",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Game Trail",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Gandy Dancer - Lower",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Gandy Dancer - Middle",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Gandy Dancer - Upper",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Genghis Kahn",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Giant Steps",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Gillett's Dream",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Gitalong Road - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Gitalong Road - Middle",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Gitalong Road - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Golden Peak Race - Race Trail",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Golden Peak Terrain Park",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Golden Peak Terrain Park - Small Features",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Golden Peak Terrain Park - Upper",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Gopher Hill",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Gorky Park",
+      "Siberia Bowl"
+    ],
+    [
+      "run",
+      "Grand Junction CW",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Grand Review",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Grand Review - Lower",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Ha Ha - West",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Hairbag Alley",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Head First",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Headwall",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Headwall Ridge",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Heavy Metal",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "High Noon Ridge",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Highline",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Highline Runout",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Hornsilver",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Hunky Dory",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "In The Wuides",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Inner Mongolia",
+      "Mongolia Bowl"
+    ],
+    [
+      "run",
+      "Iron Mask",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Jade Glade",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Kangaroo Cornice",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Kelly's Toll Road",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Klickity Klack",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Ledges - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Ledges - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lindsey's - Lower",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Lindsey's - Middle",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Lindsey's - Upper",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Lionshead Catwalk - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lionshead Catwalk - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lionsway - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Lionsway - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Little Ollie",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Lodgepole - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lodgepole - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lodgepole Gulch",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Lodgepole Gulch Cutoff",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Log Chute",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Look Ma",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Lost Boy",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Lost Boy Catwalk",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Lovers Leap",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Marmot South Gate",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Marmot Valley",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Meadows - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Meadows - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Mid-Vail Express",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Mil Creek Road",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Milts Face",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Minnie Ha Ha",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Minnie's - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Minnie's - Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Minnie's - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Morning Thunder",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Morningside Ridge",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Mudslide",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Never",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "North Rim",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Northface Catwalk",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Northstar",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Northwoods",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Northwoods - Yeti's Face",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "O.S.",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Old 9 Line",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Orient Express",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Outer Mongolia",
+      "Mongolia Bowl"
+    ],
+    [
+      "run",
+      "Ouzo",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Ouzo - Lower",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Ouzo Glade",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Over Yonder",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Overeasy",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Owl's Roost 1",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Owl's Roost 2",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pepi's Face",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Pickeroon - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pickeroon - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pika",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Poker Flats",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Pony Express - Lower",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Pony Express - Upper",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Poppy Fields East",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Poppy Fields West",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Post Road",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Powerline",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Powerline Glade",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Practice Parkway",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pride - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pride - Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Pride - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Prima - Brown's Face",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Prima - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Prima - Middle",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Prima - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Prima Cornice",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Pronto",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Ptarmigan Ridge",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Pumphouse",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Ramshorn - Lower",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Ramshorn - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Rasputins Revenge",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Red Square",
+      "Siberia Bowl"
+    ],
+    [
+      "run",
+      "Red Zinger",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Resolution",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Resolution Road",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Ricky's Ridge",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Ricky's Tube",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Ridge Route",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Rip's Ride Teaching Area",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Riva Catwalk",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Riva Glade",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Riva Ridge - Lower",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Riva Ridge - Middle",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Riva Ridge - Tourist Trap",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Riva Ridge - Upper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Rogers Run",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Ruder's - Lower",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Ruder's - Upper",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Safari - East",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Safari - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Safari - Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Safari - West",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Seldom",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Shangri-La",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Showboat",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Silk Road - East",
+      "Siberia Bowl"
+    ],
+    [
+      "run",
+      "Silk Road - West",
+      "Siberia Bowl"
+    ],
+    [
+      "run",
+      "Simba - Expert Face",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Simba - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Simba - Middle",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Simba - Upper",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Ski School Ledges",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Skid Road",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Skree Field",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Slalom Alley - Race Trail",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Sleepytime Road",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Slifer Express",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Snag Park",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Sourdough",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Sourdough - Lower",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "South Look Ma",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "South Rim",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Spring Catwalk",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "Spruce Face",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Steep and Deep",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "Straight Shot",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Sun Down Catwalk",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Sun Up Catwalk",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Sweet N Sour",
+      "China Bowl"
+    ],
+    [
+      "run",
+      "Swingsville",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Swingsville Ridge",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Tea Cup Glades",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "The Divide",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "The Divide Ridge",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "The Preserve",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "The Preserve - Lower",
+      "Lionshead"
+    ],
+    [
+      "run",
+      "The Skipper",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "The Slot",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "The Star",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "The Star - Lower",
+      "Blue Sky Basin"
+    ],
+    [
+      "run",
+      "The Woods",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Timberline Catwalk",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Timberline Face - East",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Timberline Face - South",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Tin Pants",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Tin Pants Connector",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Trans Montane",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Two Elk Ridge",
+      "Tea Cup Bowl"
+    ],
+    [
+      "run",
+      "Vail Village Catwalk - Lower",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Vail Village Catwalk - Middle",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Vail Village Catwalk - Upper",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "WFO",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Whippersnapper",
+      "Golden Peak"
+    ],
+    [
+      "run",
+      "Whiskey Jack",
+      "North East Bowl"
+    ],
+    [
+      "run",
+      "Whistle Pig",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Widge's",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Wild Card",
+      "Game Creek Bowl"
+    ],
+    [
+      "run",
+      "Windisch Way",
+      "Vail Village"
+    ],
+    [
+      "run",
+      "Windows",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Windows Road",
+      "Mid-Vail"
+    ],
+    [
+      "run",
+      "Wow",
+      "Sun Down Bowl"
+    ],
+    [
+      "run",
+      "Yonder",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Yonder Gully",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Yonder Road",
+      "Sun Up Bowl"
+    ],
+    [
+      "run",
+      "Zot",
+      "Mid-Vail"
+    ]
+  ],
+  "capturedAt": "2026-11-27T08:54:34Z"
+}

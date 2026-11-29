@@ -1,0 +1,450 @@
+{
+  "id": "ikon-wp",
+  "asOf": "2026-11-26T03:06:42.018Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "untested",
+    "areas": [
+      {
+        "name": "Mary Jane · Bluebell",
+        "liftId": "5c2774cb99d5826bdcd01b1d7fcf598374c31976",
+        "runId": "3bb07f1bca1786e89a78805153ea51b6d35210dc",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 45.221676218380054,
+            "vertical": 2.0634765625
+          },
+          {
+            "horizontal": 13.601470508735444,
+            "vertical": 6.943359375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-26T03:06:40Z",
+    "areaIds": [
+      "way/460246666"
+    ],
+    "sha256": {
+      "areas": "c62255a9fd65adb0177eb4ce11c634c5765f454d3700b2dccd9407e849a409fc",
+      "runs": "1cb1226e7f1bf31be4711c27d8640e6bd58831f0e13ca4b15a98484028ec719e",
+      "lifts": "0e88b297ea5d508f1be33dfcd4cb47a43e85e10e26d7af4df32995d5ff867bcc"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 183,
+    "ratedRunLines": 147,
+    "liftLines": 25
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-26T03:06:42.008Z",
+    "stepM": 32,
+    "sha256": "49106a2ca8e3e3be85455e4c2f2477f24655785478c2c5ae3c0c518cc5f3c9ca",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-wp-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T03:06:41.679Z",
+      "sourceTime": "2026-11-26T03:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-26T03:06:41.675Z",
+      "sourceTime": "2026-11-26T03:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=5"
+    ],
+    "capturedAt": "2026-11-26T03:06:40Z",
+    "listings": 198,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Cabriolet",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Cirque Sled",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Endeavour",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Gondola",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Hi-Lonesome Express",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Wild Spur Express Mid-Way Station",
+        "zones": [
+          "Vasquez Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "100s",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Alphabet Chutes",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ashcat",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Awe Chute",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Baldys Chute",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Belle Fourche",
+        "zones": [
+          "Eagle Wind"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Better Not",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bouncer",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Corridor Mary Jane to Winter Park",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eldorado",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Freeriders",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gangway",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hole in the Wall",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Iron Horse Trail",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jeffs Chute",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jelly Roll",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jelly Roll Glades",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Johnstones Junction",
+        "zones": [
+          "Parsenn Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Key Hole",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Railyard",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "March Hare Upper",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parkway",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pony Express Trail",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rail Yard®, including Halfpipe",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rollover",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roundhouse Face",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roundhouse Upper",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shadow Chute",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sluice Box",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sorensen Park",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Headwall",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Starter Park",
+        "zones": [
+          "Terrain Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Turnpike - Parkway Bypass",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Bowl",
+        "zones": [
+          "Parsenn Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Mountain Road",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Parkway Bypass",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Switchyard",
+        "zones": [
+          "Mary Jane"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Switchyard to Mountain Road",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Village Way - Tunnel to Parkway",
+        "zones": [
+          "Winter Park"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Waterfall",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Headwall",
+        "zones": [
+          "The Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wild Spur Trail Lower",
+        "zones": [
+          "Vasquez Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wild Spur Trail Upper",
+        "zones": [
+          "Vasquez Ridge"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Willets Way",
+        "zones": [
+          "Parsenn Bowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "335:CO:SNTL",
+    "name": "Berthoud Summit SNOTEL",
+    "elevationM": 3444,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=5"
+  },
+  "issues": []
+}

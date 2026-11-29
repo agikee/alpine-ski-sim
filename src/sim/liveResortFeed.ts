@@ -1,4 +1,6 @@
-import type { HourlyWeatherPoint, ResortProfile } from './types.ts';
+import { stationHourMs } from './stationClock.ts';
+import { resortClock } from './trailReports.ts';
+import type { HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
 import type { OperationsObservation } from './forecastTrust.ts';
 
 export interface SnotelReading {
@@ -29,11 +31,17 @@ export interface LiveHourlySlot {
   windGustKmh: number;
   windDirectionDeg: number;
   shortwaveWm2: number;
+  // Private elevation trial. Amounts are for the hour ending at this slot.
+  shortwaveMissing?: true;
+  elevationPrecip?: { baseSnow: number; summitSnow: number; baseRain: number; summitRain: number };
 }
 
 export interface LiveResortWeatherPayload {
+  openingSnowfallIncomplete?: true;
   resortId: string;
   fetchedAtMs: number;
+  /** Receipt of the hourly weather series when current conditions were refreshed separately. */
+  hourlyFetchedAtMs?: number;
   publication?: {
     revision: string;
     model: string;
@@ -51,9 +59,11 @@ export interface LiveResortWeatherPayload {
   depthTrendAvailable?: boolean;
   operations?: OperationsObservation;
   openingGrooming?: OperationsObservation;
+  elevationWeather?: { freshBaseCm: number; freshSummitCm: number };
   openingSurface?: { base: OpeningSurface; summit: OpeningSurface };
   snotel: SnotelReading | null;
   openingSnowpack?: {
+    source?: WeatherObservation['openingDepth'];
     baseDepthCm: number;
     summitDepthCm: number;
     freshSnowCm: number;
@@ -106,7 +116,7 @@ interface OpenMeteoBlock {
 
 export const LIVE_CACHE_TTL_MS = 20 * 60 * 1000;
 export const LIVE_STORAGE_KEY = 'alpine_sim_live_wx_v3';
-const SNOTEL_STANDARD_OFFSET = '-08:00';
+const SNOTEL_DATA_UTC_OFFSET_HOURS = -8;
 const MAX_OPENING_STATION_AGE_MS = 12 * 3_600_000;
 const liveWeatherCache = new Map<string, LiveResortWeatherPayload>();
 const inFlightRevalidations = new Map<string, Promise<void>>();
@@ -169,7 +179,7 @@ function hydrateLiveWeatherCacheFromStorage(): number {
     if (!parsed || typeof parsed !== 'object') return 0;
     let loaded = 0;
     for (const [id, payload] of Object.entries(parsed as Record<string, unknown>)) {
-      if (isValidPayloadShape(payload)) {
+      if (isValidPayloadShape(payload) && payload.resortId === id) {
         liveWeatherCache.set(id, payload);
         loaded++;
       }
@@ -374,7 +384,7 @@ function toWeatherTimeMs(localTime: string, block: OpenMeteoBlock, resort: Resor
   return Date.parse(localTime.slice(0, 16) + ':00Z') - offsetSeconds * 1000;
 }
 
-function openingStationCutoff(block: OpenMeteoBlock, resort: ResortProfile, localTime: string): number {
+export function openingStationCutoff(block: OpenMeteoBlock, resort: ResortProfile, localTime: string): number {
   return Math.min(
     toWeatherTimeMs(localTime, block, resort),
     toWeatherTimeMs(`${localTime.slice(0, 10)}T08:00`, block, resort),
@@ -392,7 +402,7 @@ function openingSurface(hourly: NonNullable<OpenMeteoBlock['hourly']>, end: numb
   let coldContent = 0;
   for (let i = end - 23; i <= end; i++) {
     const temp = hourly.temperature_2m?.[i], rain = hourly.rain?.[i], snow = hourly.snowfall?.[i];
-    if (temp == null || rain == null || snow == null || ![temp, rain, snow].every(Number.isFinite)) return undefined;
+    if (temp == null || rain == null || snow == null || rain < 0 || snow < 0 || ![temp, rain, snow].every(Number.isFinite)) return undefined;
     // Snow retains some of its overnight cooling when air warms quickly at first chair.
     const equilibriumCold = clamp((-temp - 0.5) / 11, 0, 1);
     coldContent += (equilibriumCold - coldContent) * 0.30;
@@ -405,11 +415,49 @@ function openingSurface(hourly: NonNullable<OpenMeteoBlock['hourly']>, end: numb
   return { wetness, crust, coldContent };
 }
 
+type HourlyBlock = NonNullable<OpenMeteoBlock['hourly']>;
+
+function alignSummitHours(base: string[], summit: HourlyBlock): HourlyBlock {
+  const times = summit.time!;
+  if (base.length === times.length && base.every((time, i) => time === times[i])) return summit;
+  const byTime = new Map<string, number>();
+  for (const [i, time] of times.entries()) byTime.set(time, byTime.has(time) ? -1 : i);
+  const indices = base.map(time => byTime.get(time) ?? -1);
+  const aligned: HourlyBlock = { time: indices.map(i => times[i] ?? '') };
+  for (const key of Object.keys(summit) as (keyof HourlyBlock)[]) {
+    if (key !== 'time' && Array.isArray(summit[key])) aligned[key] = indices.map(i => summit[key]![i] ?? null);
+  }
+  return aligned;
+}
+
+function continuousOpening(time: string[], end: number, resort: ResortProfile) {
+  if (end < 23) return false;
+  const hourMs = 3600000;
+  const wall = (at: number) => {
+    const local = resortClock(resort.regionId, new Date(at));
+    return local.date + 'T' + String(local.hour).padStart(2, '0') + ':00';
+  };
+  const opening = Date.parse(time[end] + ':00Z');
+  if (!Number.isFinite(opening)) return false;
+  let at = opening - resort.utcOffsetHours * hourMs;
+  at += opening - Date.parse(wall(at) + ':00Z');
+  const startAt = at - 23 * hourMs;
+  if (wall(startAt) !== time[end - 23]) return false;
+  const first = Date.parse(time[end - 23] + ':00Z');
+  const uniformOffset = opening - first === 23 * hourMs;
+  for (let i = 0; i < 24; i++) {
+    const stamp = time[end - 23 + i];
+    if (uniformOffset ? Date.parse(stamp + ':00Z') !== first + i * hourMs : stamp !== wall(startAt + i * hourMs)) return false;
+  }
+  return true;
+}
+
 export function parseOpenMeteoResortPayload(
   resort: ResortProfile,
   rawJson: unknown,
   snotel: SnotelReading | null = null,
   targetDate?: string,
+  elevationTrial = false,
 ): LiveResortWeatherPayload {
   if (!Array.isArray(rawJson) || rawJson.length < 2) {
     throw new Error(`Invalid multi-elevation Open-Meteo response for ${resort.id}`);
@@ -417,11 +465,12 @@ export function parseOpenMeteoResortPayload(
   const baseObj = rawJson[0] as OpenMeteoBlock;
   const summitObj = rawJson[1] as OpenMeteoBlock;
   const bh = baseObj.hourly;
-  const sh = summitObj.hourly;
-  if (!bh?.time?.length || !sh?.time?.length) {
+  if (!bh?.time?.length || !summitObj.hourly?.time?.length) {
     throw new Error(`Missing hourly telemetry arrays for ${resort.id}`);
   }
 
+  const sh = alignSummitHours(bh.time, summitObj.hourly);
+  const summitCurrent = summitObj.current?.time === baseObj.current?.time ? summitObj.current : undefined;
   const localTimeIso = baseObj.current?.time ?? bh.time[Math.min(24, bh.time.length - 1)];
   const datePrefix = targetDate ?? localTimeIso.slice(0, 10);
   const timePart = localTimeIso.slice(11, 16);
@@ -433,37 +482,39 @@ export function parseOpenMeteoResortPayload(
   const currentHourPrefix = `${localTimeIso.slice(0, 10)}T${String(hh).padStart(2, '0')}:00`;
   let nowIdx = bh.time.indexOf(currentHourPrefix);
   if (nowIdx < 0) {
-    nowIdx = Math.min(24, bh.time.length - 1);
+    nowIdx = 0;
+    for (let i = 0; i < bh.time.length; i++) if (bh.time[i] <= currentHourPrefix) nowIdx = i;
   }
 
-  // Compute past 24h mountain new snow total (cm) prior to current local hour
+  // Hour-ending amounts include the current hour and exclude the hour ending 24 hours earlier.
   let past24hSnowCm = 0;
-  const startPast = Math.max(0, nowIdx - 24);
-  for (let k = startPast; k < nowIdx; k++) {
+  const startPast = Math.max(0, nowIdx - 23);
+  for (let k = startPast; k <= nowIdx; k++) {
     const sfBase = numAt(bh.snowfall, k, 0);
     const sfSum = numAt(sh.snowfall, k, 0);
     past24hSnowCm += Math.max(sfBase, sfSum);
   }
   past24hSnowCm = Math.round(past24hSnowCm * 10) / 10;
 
-  let completeForecast = Boolean(baseObj.current?.time);
+  let completeForecast = Boolean(baseObj.current?.time && bh.time[nowIdx] === currentHourPrefix);
   let depthTrendAvailable = true;
   const slots: LiveHourlySlot[] = [];
   for (let hour = 8; hour <= 16; hour++) {
     const stamp = `${datePrefix}T${String(hour).padStart(2, '0')}:00`;
     let idx = bh.time.indexOf(stamp);
-    const aligned = idx >= 0 && sh.time[idx] === stamp;
+    const aligned = idx >= 0 && idx === bh.time.lastIndexOf(stamp) && sh.time![idx] === stamp;
     if (targetDate && !aligned) throw new Error(`Missing requested forecast hour ${stamp}`);
     const hasDepth = aligned && [bh.snow_depth?.[idx], sh.snow_depth?.[idx]].every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
     depthTrendAvailable &&= hasDepth;
-    completeForecast &&= hasDepth && [bh.temperature_2m?.[idx], sh.temperature_2m?.[idx],
-      bh.snowfall?.[idx], sh.snowfall?.[idx], bh.rain?.[idx], sh.wind_speed_10m?.[idx]].every(Number.isFinite);
+    completeForecast &&= hasDepth && [bh.temperature_2m?.[idx], sh.temperature_2m?.[idx]].every(Number.isFinite) &&
+      [bh.snowfall?.[idx], sh.snowfall?.[idx], bh.rain?.[idx], sh.wind_speed_10m?.[idx]]
+        .every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
     if (idx < 0) {
       idx = clamp(nowIdx + (hour - hh), 0, bh.time.length - 1);
     }
 
     const baseTempC = numAt(bh.temperature_2m, idx, baseObj.current?.temperature_2m ?? 0);
-    const summitTempC = numAt(sh.temperature_2m, idx, summitObj.current?.temperature_2m ?? baseTempC - 6);
+    const summitTempC = numAt(sh.temperature_2m, idx, summitCurrent?.temperature_2m ?? baseTempC - 6);
     const relativeHumidityPct = clamp(
       numAt(bh.relative_humidity_2m, idx, baseObj.current?.relative_humidity_2m ?? 60),
       5,
@@ -480,8 +531,8 @@ export function parseOpenMeteoResortPayload(
 
     const baseSnowDepthCm = Math.max(0, Math.round(numAt(bh.snow_depth, idx, baseObj.current?.snow_depth ?? 0.5) * 100));
     const summitSnowDepthCm = Math.max(
-      baseSnowDepthCm,
-      Math.round(numAt(sh.snow_depth, idx, summitObj.current?.snow_depth ?? 0.8) * 100),
+      elevationTrial ? 0 : baseSnowDepthCm,
+      Math.round(numAt(sh.snow_depth, idx, summitCurrent?.snow_depth ?? 0.8) * 100),
     );
     const freezingLevelM = Math.max(
       0,
@@ -490,13 +541,13 @@ export function parseOpenMeteoResortPayload(
     const cloudCover = clamp(numAt(bh.cloud_cover, idx, baseObj.current?.cloud_cover ?? 20) / 100, 0, 1);
     const visibilityKm = clamp(numAt(bh.visibility, idx, 16000) / 1000, 0.2, 25);
 
-    const summitWindKmh = Math.max(0, numAt(sh.wind_speed_10m, idx, summitObj.current?.wind_speed_10m ?? 20));
+    const summitWindKmh = Math.max(0, numAt(sh.wind_speed_10m, idx, summitCurrent?.wind_speed_10m ?? 20));
     const windGustKmh = Math.max(
       summitWindKmh,
-      numAt(sh.wind_gusts_10m, idx, summitObj.current?.wind_gusts_10m ?? summitWindKmh * 1.35),
+      numAt(sh.wind_gusts_10m, idx, summitCurrent?.wind_gusts_10m ?? summitWindKmh * 1.35),
     );
     const windDirectionDeg =
-      ((numAt(sh.wind_direction_10m, idx, summitObj.current?.wind_direction_10m ?? 235) % 360) + 360) % 360;
+      ((numAt(sh.wind_direction_10m, idx, summitCurrent?.wind_direction_10m ?? 235) % 360) + 360) % 360;
     const shortwaveWm2 = Math.max(0, numAt(sh.shortwave_radiation, idx, 0));
 
     slots.push({
@@ -508,6 +559,8 @@ export function parseOpenMeteoResortPayload(
       wetBulbSummitC,
       snowfallCmHr,
       rainMmHr,
+      ...(elevationTrial && [bh.snowfall?.[idx], sh.snowfall?.[idx], bh.rain?.[idx], sh.rain?.[idx]].every(v => typeof v === 'number' && v >= 0 && Number.isFinite(v))
+        ? { elevationPrecip: { baseSnow: sfBase, summitSnow: sfSum, baseRain: rainMmHr, summitRain: sh.rain![idx]! } } : {}),
       baseSnowDepthCm,
       summitSnowDepthCm,
       freezingLevelM,
@@ -517,6 +570,7 @@ export function parseOpenMeteoResortPayload(
       windGustKmh,
       windDirectionDeg,
       shortwaveWm2,
+      ...(elevationTrial && !Number.isFinite(sh.shortwave_radiation?.[idx]) ? { shortwaveMissing: true as const } : {}),
     });
   }
 
@@ -527,20 +581,35 @@ export function parseOpenMeteoResortPayload(
     ),
   );
   const summitSnowDepthCm = Math.max(
-    settledBaseCm,
+    elevationTrial ? 0 : settledBaseCm,
     Math.round(
-      (summitObj.current?.snow_depth ?? numAt(sh.snow_depth, nowIdx, 0)) * 100,
+      (summitCurrent?.snow_depth ?? numAt(sh.snow_depth, nowIdx, 0)) * 100,
     ),
   );
 
   const openingIdx = bh.time.indexOf(`${datePrefix}T08:00`);
-  const baseSurface = openingSurface(bh, openingIdx);
-  const summitSurface = openingSurface(sh, openingIdx);
+  const hasOpeningDepth = openingIdx >= 0 && sh.time![openingIdx] === bh.time[openingIdx] &&
+    [bh.snow_depth?.[openingIdx], sh.snow_depth?.[openingIdx]].every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  const contiguous = continuousOpening(bh.time, openingIdx, resort) && sh.time!.slice(openingIdx - 23, openingIdx + 1)
+    .every((stamp, i) => stamp === bh.time![openingIdx - 23 + i]);
+  const baseSurface = contiguous ? openingSurface(bh, openingIdx) : undefined;
+  const summitSurface = contiguous ? openingSurface(sh, openingIdx) : undefined;
+  // Planning depends on the overnight accumulation. An absent mountain-hour
+  // cannot establish zero snowfall, even with a complete daytime forecast.
+  let completeOpeningSnowfall = contiguous;
+  let freshBaseCm = 0, freshSummitCm = 0;
   let openingFreshCm = 0;
   // Open-Meteo hourly snowfall is the accumulation ending at the stated hour.
   for (let index = Math.max(0, openingIdx - 23); index <= openingIdx; index++) {
-    openingFreshCm += Math.max(0, numAt(bh.snowfall, index, 0), numAt(sh.snowfall, index, 0));
+    completeOpeningSnowfall &&= [bh.snowfall?.[index], sh.snowfall?.[index]]
+      .every(v => typeof v === 'number' && Number.isFinite(v) && v >= 0);
+    const baseSnow = Math.max(0, numAt(bh.snowfall, index, 0));
+    const summitSnow = Math.max(0, numAt(sh.snowfall, index, 0));
+    openingFreshCm += Math.max(baseSnow, summitSnow);
+    freshBaseCm += baseSnow;
+    freshSummitCm += summitSnow;
   }
+  completeForecast &&= completeOpeningSnowfall;
   const observedMs = snotel?.observedAt ? Date.parse(snotel.observedAt) : NaN;
   const age = openingStationCutoff(baseObj, resort, localTimeIso) - observedMs;
   const stationElevation = resort.snotelElevationM;
@@ -549,6 +618,7 @@ export function parseOpenMeteoResortPayload(
   let sourceLabel = 'Open-Meteo Multi-Elev';
   if ((!targetDate || targetDate === localTimeIso.slice(0, 10)) && snotel && snotel.triplet === resort.snotelTriplet && Number.isFinite(snotel.snowDepthCm) &&
     snotel.snowDepthCm >= 0 && stationElevation !== undefined && Number.isFinite(stationElevation) &&
+    stationElevation >= resort.baseElevationM && stationElevation <= resort.summitElevationM &&
     age >= 0 && age <= MAX_OPENING_STATION_AGE_MS) {
     const fraction = clamp(
       (stationElevation - resort.baseElevationM) / (resort.summitElevationM - resort.baseElevationM), 0, 1,
@@ -562,20 +632,23 @@ export function parseOpenMeteoResortPayload(
     snotel = null;
   }
 
+  if (elevationTrial && (!completeForecast || !baseSurface || !summitSurface || slots.some(slot => !slot.elevationPrecip))) {
+    throw new Error('Incomplete elevation weather for ' + resort.id + ' on ' + datePrefix);
+  }
   const currentBaseTempC = baseObj.current?.temperature_2m ?? numAt(bh.temperature_2m, nowIdx, 0);
-  const currentSummitTempC = summitObj.current?.temperature_2m ?? numAt(sh.temperature_2m, nowIdx, currentBaseTempC - 6);
+  const currentSummitTempC = summitCurrent?.temperature_2m ?? numAt(sh.temperature_2m, nowIdx, currentBaseTempC - 6);
   const currentRhPct = clamp(
     baseObj.current?.relative_humidity_2m ?? numAt(bh.relative_humidity_2m, nowIdx, 60),
     5,
     100,
   );
-  const currentWindKmh = Math.max(0, summitObj.current?.wind_speed_10m ?? numAt(sh.wind_speed_10m, nowIdx, 20));
+  const currentWindKmh = Math.max(0, summitCurrent?.wind_speed_10m ?? numAt(sh.wind_speed_10m, nowIdx, 20));
   const currentWindGustKmh = Math.max(
     currentWindKmh,
-    summitObj.current?.wind_gusts_10m ?? numAt(sh.wind_gusts_10m, nowIdx, currentWindKmh * 1.35),
+    summitCurrent?.wind_gusts_10m ?? numAt(sh.wind_gusts_10m, nowIdx, currentWindKmh * 1.35),
   );
   const currentWindDirDeg =
-    ((summitObj.current?.wind_direction_10m ?? numAt(sh.wind_direction_10m, nowIdx, 235)) % 360 + 360) % 360;
+    ((summitCurrent?.wind_direction_10m ?? numAt(sh.wind_direction_10m, nowIdx, 235)) % 360 + 360) % 360;
   const currentVisibilityKm = clamp(numAt(bh.visibility, nowIdx, 16000) / 1000, 0.2, 25);
 
   return {
@@ -584,12 +657,16 @@ export function parseOpenMeteoResortPayload(
     forecastDate: datePrefix,
     completeForecast: completeForecast && Boolean(baseSurface && summitSurface),
     depthTrendAvailable,
+    ...(elevationTrial ? { elevationWeather: { freshBaseCm, freshSummitCm } } : {}),
+    ...(!completeOpeningSnowfall && { openingSnowfallIncomplete:true as const }),
     openingSurface: baseSurface && summitSurface ? { base: baseSurface, summit: summitSurface } : undefined,
     localTimeIso,
     localHour,
     sourceLabel,
     snotel,
-    openingSnowpack: { baseDepthCm, summitDepthCm, freshSnowCm: openingFreshCm },
+    openingSnowpack: { baseDepthCm, summitDepthCm, freshSnowCm: openingFreshCm,
+      source: snotel ? { kind: 'station', name: snotel.stationName, observedAt: snotel.observedAt! }
+        : hasOpeningDepth ? { kind: 'weather', forecastTimeLocal: baseObj.current?.time } : { kind: 'fallback' } },
     settledBaseCm,
     summitSnowDepthCm,
     past24hSnowCm,
@@ -624,26 +701,30 @@ export async function fetchSnotelTelemetry(
     const url =
       `https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data` +
       `?stationTriplets=${encodeURIComponent(resort.snotelTriplet)}` +
-      `&elements=SNWD,WTEQ&duration=HOURLY&beginDate=${beginDate}&endDate=${endDate}&periodRef=END&returnSuspectData=false`;
+      `&elements=SNWD,WTEQ&duration=HOURLY&beginDate=${beginDate}&endDate=${endDate}&periodRef=END&returnFlags=true&returnSuspectData=false`;
     const res = await fetch(url, { signal: controller.signal });
     if (!res.ok) return null;
     const json = (await res.json()) as Array<{
+      stationTriplet?: string;
       data?: Array<{
-        stationElement?: { elementCode?: string };
-        values?: Array<{ date?: string; value?: number | null }>;
+        stationElement?: { elementCode?: string; storedUnitCode?: string; ordinal?: number; durationName?: string };
+        values?: Array<{ date?: string; value?: number | null; qcFlag?: string }>;
       }>;
     }>;
-    const elements = json?.[0]?.data;
+    const elements = json.find(station => station.stationTriplet === resort.snotelTriplet)?.data;
     if (!Array.isArray(elements) || elements.length === 0) return null;
 
     const depths = new Map<number, { value: number; date: string }>();
     const waterEquivalents = new Map<number, number>();
     for (const el of elements) {
-      const code = el.stationElement?.elementCode;
+      const sensor = el.stationElement;
+      if (sensor?.ordinal !== 1 || sensor.durationName !== 'HOURLY' || sensor.storedUnitCode !== 'in') continue;
+      const code = sensor.elementCode;
       const vals = el.values;
-      for (const { date, value } of vals ?? []) {
+      for (const { date, value, qcFlag } of vals ?? []) {
+        if (qcFlag === 'S' || qcFlag === 'M') continue;
         if (!date || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value >= 400) continue;
-        const observedMs = Date.parse(date.replace(' ', 'T') + ':00' + SNOTEL_STANDARD_OFFSET);
+        const observedMs = stationHourMs(date, SNOTEL_DATA_UTC_OFFSET_HOURS);
         if (!Number.isFinite(observedMs) || observedMs > cutoffMs) continue;
         if (code === 'SNWD') depths.set(observedMs, { value, date });
         if (code === 'WTEQ') waterEquivalents.set(observedMs, value);

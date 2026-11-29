@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "epic-beaver-creek-co",
+  "name": "Beaver Creek",
+  "shortName": "BEAVER CREEK",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Avon, Colorado, United States",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "1185f0916cf0cbf03f6b75c9d1449b86afb1516d",
+    "point": {
+      "lat": 39.59953,
+      "lon": -106.52957
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.beavercreek.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 39.6027276,
+    "lon": -106.5169674,
+    "elevationM": 2469
+  },
+  "summit": {
+    "lat": 39.5662675,
+    "lon": -106.5084681,
+    "elevationM": 3488
+  },
+  "map": {
+    "areaIds": [
+      "skimap/497"
+    ],
+    "coverageFile": "scripts/rockies-network-coverage.json",
+    "defaultArea": "Red Buffalo Express · Red Buffalo"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1040:CO:SNTL",
+    "name": "Mccoy Park SNOTEL",
+    "elevationM": 2896,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 19,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.beavercreek.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Centennial Express Lift": "Centennial Express: Chair 6",
+      "Red Buffalo Express Lift": "Red Buffalo Express",
+      "Mccoy Park Express Lift": "McCoy Park Express",
+      "Bachelor Gulch Express Lift": "Bachelor Gulch Express"
+    },
+    "trailAliases": {
+      "Cabin Fever": [
+        "Cabin Fever Upper",
+        "Cabin Fever Lower"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Red Buffalo Express · Red Buffalo"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "id": "ikon-asn-btm",
+  "name": "Buttermilk",
+  "shortName": "BUTTERMILK",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Snowmass Village, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "Aspen Snowmass",
+    "point": {
+      "lat": 39.189904,
+      "lon": -106.874042
+    },
+    "region": "colorado"
+  },
+  "base": {
+    "lat": 39.2052907,
+    "lon": -106.8596615,
+    "elevationM": 2401
+  },
+  "summit": {
+    "lat": 39.1795217,
+    "lon": -106.8804361,
+    "elevationM": 3012
+  },
+  "map": {
+    "areaIds": [
+      "way/530538581"
+    ],
+    "coverageFile": "scripts/aspen-network-coverage.json",
+    "defaultArea": "West Buttermilk Express · Big Face Hollow"
+  },
+  "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/buttermilk/trail-maps",
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Buttermilk",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/buttermilk/snow-and-grooming-report",
+    "trailAliases": {
+      "Ptarmigan to Eagle Hill": [
+        "Ptarmigan",
+        "Sterner Gulch",
+        "Eagle Hill"
+      ]
+    }
+  },
+  "pickerOrder": 53,
+  "simulation": {
+    "modeledPodLabel": "West Buttermilk Express · Big Face Hollow"
+  }
+}

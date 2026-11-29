@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "id": "ikon-asn-sm",
+  "name": "Snowmass",
+  "shortName": "SNOWMASS",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Snowmass Village, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "Aspen Snowmass",
+    "point": {
+      "lat": 39.186082,
+      "lon": -106.955408
+    },
+    "region": "colorado"
+  },
+  "base": {
+    "lat": 39.2126962,
+    "lon": -106.9206131,
+    "elevationM": 2474
+  },
+  "summit": {
+    "lat": 39.1687636,
+    "lon": -106.9526176,
+    "elevationM": 3625
+  },
+  "map": {
+    "areaIds": [
+      "way/1144096092"
+    ],
+    "coverageFile": "scripts/aspen-network-coverage.json",
+    "defaultArea": "Coney Express · Coney Glade to Fanny Hill"
+  },
+  "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/trail-maps",
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Snowmass",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report",
+    "trailAliases": {
+      "Banzai Ridge to Zugspitze": [
+        "Banzai Ridge",
+        "Zugspitze"
+      ],
+      "Coney Glade to Fanny Hill": [
+        "Coney Glade",
+        "Lunchline (Lower)",
+        "Velvet Falls (Upper)",
+        "Velvet Falls (Lower)",
+        "Dawdler",
+        "Fanny Hill"
+      ],
+      "Reidar's to Green Cabin (Lower)": [
+        "Reidar's",
+        "Granite",
+        "Green Cabin (Lower)"
+      ],
+      "Dallas Freeway to Wineskin": [
+        "Dallas Freeway",
+        "Wineskin"
+      ]
+    },
+    "liftAliases": {
+      "Elk Camp": "Elk Camp Chairlift",
+      "Meadows": "Meadows Chairlift",
+      "Scooper": "Scooper Surface Lift",
+      "Sky Cab": "Sky Cab Gondola"
+    }
+  },
+  "pickerOrder": 54,
+  "simulation": {
+    "modeledPodLabel": "Coney Express · Coney Glade to Fanny Hill"
+  }
+}

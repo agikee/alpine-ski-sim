@@ -368,6 +368,7 @@ export interface SnapshotSurfaceStats {
 }
 
 export interface MountainConditionsSnapshot {
+  upperPisteSampleCount: number;
   baseDepthCm: number;
   summitDepthCm: number;
   snowLineM: number;
@@ -1044,6 +1045,7 @@ export class MountainConditionsEngine {
   private cellSteepWear!: Float32Array;
   private cellInitMogul!: Float32Array;
   private cellTrailIdx!: Int16Array;
+  private summitPisteCells: number[] = [];
   private trailSampleCells: number[][] = [];
   private trailDifficulties: TrailDifficulty[] = [];
   private readonly packedState = new Float32Array(WEATHER_GRID_SIZE * WEATHER_GRID_SIZE * 8);
@@ -1054,11 +1056,11 @@ export class MountainConditionsEngine {
   private cachedStepIdx = -1;
   private cachedBaseDepthCm = 0;
   private dailyForecast: HourlyWeatherPoint[] = [];
-  private readonly diurnalCheckpoints = [0, 8, 16, 24].map((stepIdx) => ({
-    stepIdx,
+  private readonly diurnalCheckpoints = Array.from({ length: 9 }, (_, hour) => ({
+    stepIdx: hour * 4,
     valid: false,
     baseDepthCm: 0,
-    packedState: new Float32Array(WEATHER_GRID_SIZE * WEATHER_GRID_SIZE * 8),
+    packedState: undefined as Float32Array | undefined,
   }));
   private readonly elevBinsBuf = new Float32Array(17 * 6);
   private readonly kernelParams = new Float32Array(20);
@@ -1083,6 +1085,7 @@ export class MountainConditionsEngine {
   constructor(
     resort: ResortProfile = HEAVENLY_TAHOE_PROFILE,
     terrain: TerrainSurfaceProvider = DEFAULT_BOWL_TERRAIN_PROVIDER,
+    initialWeather?: { feed: LiveResortWeatherPayload; hour: number },
   ) {
     this.resort = resort;
     this.terrain = terrain;
@@ -1091,13 +1094,19 @@ export class MountainConditionsEngine {
     this.overrides = scenarioInputs(spec, 100, resort);
 
     this.applyTerrainLut(buildStaticTerrainLut(resort, terrain), terrain);
-    this.solveAtHour(this.selectedHour);
+    if (initialWeather) this.setLiveFeed(initialWeather.feed, initialWeather.hour);
+    else this.solveAtHour(this.selectedHour);
   }
 
   private applyTerrainLut(lut: StaticTerrainLut, terrain: TerrainSurfaceProvider = this.terrain): void {
     this.currentLut = lut;
     this.packedStatic = lut.packedStatic;
     this.cellElevM = lut.cellElevM;
+    const summitCut = this.resort.midElevationM + (this.resort.summitElevationM - this.resort.midElevationM) * 0.55;
+    this.summitPisteCells = [];
+    for (let i = 0; i < lut.cellElevM.length; i++) {
+      if (lut.cellElevM[i] >= summitCut && lut.packedStatic[i * 10 + 1] > 0.3) this.summitPisteCells.push(i);
+    }
     this.cellElevBin = lut.cellElevBin;
     this.cellSteepWear = lut.cellSteepWear;
     this.cellInitMogul = lut.cellInitMogul;
@@ -1273,6 +1282,7 @@ export class MountainConditionsEngine {
     const f = clamp(hour - (8 + idxLo), 0, 1);
     const a = slots[idxLo];
     const b = slots[idxHi];
+    if (hour === a.hour || a === b) return a;
     const lerp = (u: number, v: number): number => u + (v - u) * f;
     return {
       hour,
@@ -1311,11 +1321,16 @@ export class MountainConditionsEngine {
     summitWindKmh: number;
     windGustKmh: number;
     windDirectionDeg: number;
+    wetBulbBaseC?: number;
+    wetBulbSummitC?: number;
+    precip?: LiveHourlySlot['elevationPrecip'];
     liveFreezingLevelM?: number;
     liveShortwaveWm2?: number;
   } {
     if (this.liveFeed && this.dataSource === 'live_api') {
       const slot = this.interpolateLiveSlot(this.liveFeed.hourlySlots, hour);
+      const trial = this.liveFeed.elevationWeather;
+      const precip = trial ? this.liveFeed.hourlySlots[clamp(Math.ceil(hour) - 8, 0, 8)]?.elevationPrecip : undefined;
       const ridgeExp = this.resort.ridgeExposure ?? 1.0;
       return {
         baseTempC: slot.baseTempC,
@@ -1323,13 +1338,16 @@ export class MountainConditionsEngine {
         relativeHumidityPct: slot.relativeHumidityPct,
         cloudCover: slot.cloudCover,
         visibilityKm: slot.visibilityKm,
-        snowfallCmHr: slot.snowfallCmHr,
-        rainMmHr: slot.rainMmHr,
+        snowfallCmHr: precip ? Math.max(precip.baseSnow, precip.summitSnow) : slot.snowfallCmHr,
+        rainMmHr: precip?.baseRain ?? slot.rainMmHr,
+        precip,
+        wetBulbBaseC: trial ? slot.wetBulbBaseC : undefined,
+        wetBulbSummitC: trial ? slot.wetBulbSummitC : undefined,
         summitWindKmh: clamp(slot.summitWindKmh * ridgeExp, 0, 140),
         windGustKmh: clamp(slot.windGustKmh * ridgeExp, 0, 165),
         windDirectionDeg: slot.windDirectionDeg,
         liveFreezingLevelM: slot.freezingLevelM,
-        liveShortwaveWm2: slot.shortwaveWm2,
+        liveShortwaveWm2: trial && slot.shortwaveMissing ? undefined : slot.shortwaveWm2,
       };
     }
 
@@ -1539,7 +1557,17 @@ export class MountainConditionsEngine {
 
   private getWeatherObservation(): WeatherObservation | undefined {
     if (!this.liveFeed) return this.editedWeatherObservation;
+    const { openingSnowpack, snotel, depthTrendAvailable } = this.liveFeed;
+    // Older publications also cleared rejected station readings in the parser.
+    const openingDepth = openingSnowpack?.source ?? (openingSnowpack && snotel?.observedAt &&
+      snotel.triplet === this.resort.snotelTriplet && this.liveFeed.sourceLabel === `Open-Meteo + SNOTEL ${snotel.triplet.split(':')[0]}`
+      ? { kind: 'station' as const, name: snotel.stationName, observedAt: snotel.observedAt }
+      : openingSnowpack && !snotel && depthTrendAvailable
+        ? { kind: 'weather' as const, forecastTimeLocal: this.liveFeed.completeForecast ? this.liveFeed.localTimeIso : undefined }
+        : undefined);
     return {
+      openingDepth,
+      ...(this.liveFeed.openingSnowfallIncomplete && { openingSnowfallIncomplete:true as const }),
       localTimeIso: this.liveFeed.localTimeIso.slice(0, 16),
       cached: Boolean(this.liveFeed.isStaleFallback),
       fetchedAtMs: this.liveFeed.fetchedAtMs,
@@ -1585,20 +1613,19 @@ export class MountainConditionsEngine {
       this.cachedLiveRef = this.liveFeed;
       const published = this.dataSource === 'live_api' && this.liveFeed?.publication;
       const trails = this.terrain instanceof ResortSectorTerrain ? this.terrain.compiledTrails : undefined;
-      if (published && published.model === `${FORECAST_ENGINE_VERSION}/${activeCalibration.version}` &&
+      if (published && !this.liveFeed?.elevationWeather && published.model === `${FORECAST_ENGINE_VERSION}/${activeCalibration.version}` &&
           published.terrain === this.terrain.id && published.solveKey === solveKey &&
           trails && published.trails.length === trails.length && published.trails.every((id, i) => id === trails[i].spec.id) &&
           published.hourly.length === 9 && published.hourly.every((point, i) => point.hour === i + 8 && point.trailSnow?.length === trails.length)) {
         this.dailyForecast = published.hourly;
       } else {
-        const closing = this.solveSelectedHour(16, true);
-        if (targetHour === 16) return closing;
+        return this.solveSelectedHour(16, true, targetHour);
       }
     }
     return this.solveSelectedHour(targetHour, false);
   }
 
-  private solveSelectedHour(targetHour: number, buildForecast: boolean): MountainConditionsSnapshot {
+  private solveSelectedHour(targetHour: number, buildForecast: boolean, displayHour = targetHour): MountainConditionsSnapshot {
     this.selectedHour = targetHour;
     const subStepsPerHr = 4;
     const exactStep = (targetHour - 8) * subStepsPerHr;
@@ -1634,7 +1661,8 @@ export class MountainConditionsEngine {
     let baseDepthCm = opening?.baseDepthCm ?? (this.overrides.settledBaseCm + this.overrides.overnightFreshCm);
     const elevSpanM = Math.max(100, this.resort.summitElevationM - this.resort.baseElevationM);
     const liveBaseCm = opening?.baseDepthCm ?? live?.settledBaseCm ?? 0;
-    const liveSummitDiff = Math.max(0, (opening?.summitDepthCm ?? live?.summitSnowDepthCm ?? 0) - liveBaseCm);
+    const depthDifference = (opening?.summitDepthCm ?? live?.summitSnowDepthCm ?? 0) - liveBaseCm;
+    const liveSummitDiff = live?.elevationWeather ? depthDifference : Math.max(0, depthDifference);
     const lapseCPerM = (this.resort.lapseRateCPerKm ?? 6.5) / 1000;
     const hw0BaseT = hw0.baseTempC;
     const hw0SpanT =
@@ -1642,9 +1670,6 @@ export class MountainConditionsEngine {
     const settledBase = this.overrides.settledBaseCm;
     const overnightFresh = this.overrides.overnightFreshCm;
     const history = live?.openingSurface;
-    const powUn = initPow * 1.05 + 0.08;
-    const initPowUngroomed = powUn <= 0 ? 0 : powUn >= 1 ? 1 : powUn;
-    const initPowGroomed = initPow * 0.72;
     const initCordGroomed = initPow > 0.45 ? 0.35 : 0.96;
 
     const {
@@ -1675,7 +1700,7 @@ export class MountainConditionsEngine {
 
     if (canResumeCheckpoint) {
       if (bestRingSlot) {
-        packedState.set(bestRingSlot.packedState);
+        packedState.set(bestRingSlot.packedState!);
         baseDepthCm = bestRingSlot.baseDepthCm;
         startStepIdx = bestRingSlot.stepIdx + 1;
       } else {
@@ -1712,13 +1737,18 @@ export class MountainConditionsEngine {
         const iceRaw = (groomed ? initCrustVal * steepWear * 0.32 : 0) + thinInitIce;
 
         packedState[ko] = openingWetness;
-        packedState[ko + 1] = groomed ? initPowGroomed : initPowUngroomed;
+        let localPowder = initPow;
+        if (live?.elevationWeather) {
+          const { freshBaseCm, freshSummitCm } = live.elevationWeather;
+          localPowder = clamp((freshBaseCm + elevFrac * (freshSummitCm - freshBaseCm)) / 32, 0, 1);
+        }
+        packedState[ko + 1] = groomed ? localPowder * 0.72 : clamp(localPowder * 1.05 + 0.08, 0, 1);
         packedState[ko + 2] = groomed ? initCrustVal * (0.35 + 0.5 * steepWear) : initCrustVal;
-        packedState[ko + 3] = groomed ? initCordGroomed : 0;
+        packedState[ko + 3] = groomed ? (localPowder > 0.45 ? 0.35 : 0.96) : 0;
         packedState[ko + 4] = groomed
           ? 0
           : tIdx >= 0
-            ? Math.max(cellInitMogul[i], initPow > 0.45 ? 0.05 : 0.18 * (0.45 + steepWear))
+            ? Math.max(cellInitMogul[i], localPowder > 0.45 ? 0.05 : 0.18 * (0.45 + steepWear))
             : onPiste
               ? cellInitMogul[i]
               : 0;
@@ -1737,11 +1767,12 @@ export class MountainConditionsEngine {
       this.groomedBaselineHour > 8.001 ? Math.round((this.groomedBaselineHour - 8.0) * subStepsPerHr) : -1;
 
     for (let stepIdx = startStepIdx; stepIdx <= finalStep; stepIdx++) {
-      const h = 8.0 + stepIdx * stepDtH;
+      const boundary = 8.0 + stepIdx * stepDtH;
+      const h = Math.min(targetHour, boundary);
       const hw = this.sampleHourWeather(h);
       const isHourlyMark = buildForecast && stepIdx % subStepsPerHr === 0;
-      const elapsed = stepIdx === 0 ? 0 : clamp(targetHour - (h - stepDtH), 0, stepDtH);
-      const canEvolve = stepIdx <= newCheckpointStep;
+      const elapsed = stepIdx === 0 ? 0 : clamp(targetHour - (boundary - stepDtH), 0, stepDtH);
+      const fullStep = stepIdx <= newCheckpointStep;
 
       // Slot depths are point estimates, so their difference represents one hour of change.
       const rightIndex = Math.max(1, Math.ceil(h) - 8);
@@ -1749,7 +1780,7 @@ export class MountainConditionsEngine {
       const baseTrend = trendWeight && before && after ? after.baseSnowDepthCm - before.baseSnowDepthCm : 0;
       const summitTrend = trendWeight && before && after ? after.summitSnowDepthCm - before.summitSnowDepthCm : 0;
       if (elapsed > 0) {
-        const midHour = h - stepDtH + elapsed / 2;
+        const midHour = boundary - stepDtH + elapsed / 2;
         const mid = this.sampleHourWeather(midHour);
         const midSolar = computeSolarPosition(
           this.resort.latitudeDeg,
@@ -1760,13 +1791,14 @@ export class MountainConditionsEngine {
           this.resort.utcOffsetHours,
           solarTerms,
         );
-        const midBaseWb = computeWetBulbTempC(mid.baseTempC, mid.relativeHumidityPct);
+        const midBaseWb = mid.wetBulbBaseC ?? computeWetBulbTempC(mid.baseTempC, mid.relativeHumidityPct);
         const baseSnowFrac = clamp((0.85 - midBaseWb) / 1.5, 0, 1);
         const midBeam =
           midSolar.elevationDeg > 2
             ? (1 - mid.cloudCover * 0.85) * Math.sin(degToRad(midSolar.elevationDeg))
             : 0;
-        const rainRate = mid.snowfallCmHr * (1 - baseSnowFrac) + mid.rainMmHr;
+        const rainRate = mid.precip?.baseRain ?? (mid.snowfallCmHr * (1 - baseSnowFrac) + mid.rainMmHr);
+        const newSnow = mid.precip?.baseSnow ?? mid.snowfallCmHr * baseSnowFrac;
         const windMeltBoost = 1 + clamp((mid.summitWindKmh * 0.42) / 60, 0, 0.55);
         const clearSkyChill = (1 - mid.cloudCover) * 0.35;
         const warmDeg = Math.max(0, mid.baseTempC - clearSkyChill);
@@ -1776,12 +1808,10 @@ export class MountainConditionsEngine {
             : warmDeg * 0.085 * windMeltBoost +
               midBeam * (mid.baseTempC > 0.5 ? 0.14 : 0) +
               rainRate * 0.16 * Math.max(0, mid.baseTempC);
-        baseDepthCm = Math.max(0, baseDepthCm + elapsed * ((1 - trendWeight) * (mid.snowfallCmHr * baseSnowFrac - meltCmHr) + trendWeight * baseTrend));
+        baseDepthCm = Math.max(0, baseDepthCm + elapsed * ((1 - trendWeight) * (newSnow - meltCmHr) + trendWeight * baseTrend));
       }
 
-      if (!canEvolve && !isHourlyMark) {
-        continue;
-      }
+
 
       const solar = computeSolarPosition(
         this.resort.latitudeDeg,
@@ -1817,17 +1847,21 @@ export class MountainConditionsEngine {
         const bf = b / 16;
         const bTemp = baseTempC + bf * tempSpanC;
         const bRh = clamp(hw.relativeHumidityPct + bf * 8, 5, 100);
-        const bWb = computeWetBulbTempC(bTemp, bRh);
+        const bWb = hw.wetBulbBaseC !== undefined && hw.wetBulbSummitC !== undefined
+          ? hw.wetBulbBaseC + bf * (hw.wetBulbSummitC - hw.wetBulbBaseC) : computeWetBulbTempC(bTemp, bRh);
         const bo = b * 6;
         const bSnowFrac = clamp((0.85 - bWb) / 1.5, 0, 1);
-        elevBinsBuf[bo] = bSnowFrac;
-        elevBinsBuf[bo + 1] = 1 - bSnowFrac;
+        // The provider already separated snow (cm) and rain (mm) at both elevations.
+        const precip = hw.precip;
+        elevBinsBuf[bo] = precip ? (hw.snowfallCmHr > 0
+          ? (precip.baseSnow + bf * (precip.summitSnow - precip.baseSnow)) / hw.snowfallCmHr : 0) : bSnowFrac;
+        elevBinsBuf[bo + 1] = precip ? 0 : 1 - bSnowFrac;
         if (hasSnowfall) {
           const uDg = (bTemp + 9.5) / 5.5;
           const dgBell = Math.exp(-(uDg * uDg));
           const loftMult = 0.78 + 0.38 * dgBell;
           const orogMult = 1.0 + bf * (0.22 + 0.10 * wind60);
-          elevBinsBuf[bo + 2] = loftMult * orogMult;
+          elevBinsBuf[bo + 2] = precip ? 1 : loftMult * orogMult;
           const rimedTemp = Math.max(bWb, bTemp - 0.6);
           elevBinsBuf[bo + 3] = clamp((rimedTemp + 0.9) / 2.3, 0, 1);
           elevBinsBuf[bo + 4] = clamp((rimedTemp + 0.6) / 2.1, 0, 1) * 0.38;
@@ -1836,7 +1870,7 @@ export class MountainConditionsEngine {
           elevBinsBuf[bo + 3] = 0;
           elevBinsBuf[bo + 4] = 0;
         }
-        elevBinsBuf[bo + 5] = hasExplicitRain ? hw.rainMmHr * clamp((bWb + 1.1) / 2.2, 0, 1) * 0.75 : 0;
+        elevBinsBuf[bo + 5] = precip ? precip.baseRain + bf * (precip.summitRain - precip.baseRain) : hasExplicitRain ? hw.rainMmHr * clamp((bWb + 1.1) / 2.2, 0, 1) * 0.75 : 0;
       }
 
       const rushMult = 0.65 + 0.55 * Math.sin(clamp((h - 8.2) / 6.2, 0, 1) * Math.PI);
@@ -1860,13 +1894,13 @@ export class MountainConditionsEngine {
       const lwCanopySlope = clearFrac * 0.66 * 0.55 + 0.07;
       const beamScale = (directBeam * 1.45) / 255;
       const shadowBase = stepIdx * total;
-      const doEvolve = canEvolve && stepIdx > 0;
+      const doEvolve = elapsed > 0;
 
       kernelParams[0] = beamScale;
       kernelParams[1] = diffusePool;
       kernelParams[2] = baseTempC;
       kernelParams[3] = tempSpanC;
-      kernelParams[4] = stepDtH;
+      kernelParams[4] = elapsed;
       kernelParams[5] = hw.snowfallCmHr;
       kernelParams[6] = hw.summitWindKmh;
       kernelParams[7] = windNorm;
@@ -1875,13 +1909,13 @@ export class MountainConditionsEngine {
       kernelParams[10] = lwBase;
       kernelParams[11] = lwCanopySlope;
       kernelParams[12] = qLatent;
-      kernelParams[13] = this.crowdFactor * rushMult * stepDtH;
+      kernelParams[13] = this.crowdFactor * rushMult * elapsed;
       kernelParams[14] = cordWearMult;
       kernelParams[15] = iceEquipMult;
       kernelParams[16] = mogulEquipMult;
       kernelParams[17] = trendWeight;
-      kernelParams[18] = baseTrend * stepDtH;
-      kernelParams[19] = summitTrend * stepDtH;
+      kernelParams[18] = baseTrend * elapsed;
+      kernelParams[19] = summitTrend * elapsed;
 
       const flags =
         (doEvolve ? 1 : 0) |
@@ -1904,7 +1938,7 @@ export class MountainConditionsEngine {
         );
       }
 
-      if (doEvolve && baselineStepIdx > 0 && stepIdx === baselineStepIdx) {
+      if (doEvolve && fullStep && baselineStepIdx > 0 && stepIdx === baselineStepIdx) {
         for (let ci = 0; ci < total; ci++) {
           const cso = ci * 10;
           if (packedStatic[cso + 1] > 0.02) {
@@ -1946,7 +1980,7 @@ export class MountainConditionsEngine {
         const midTempC = this.getTempAtElevation(hw.baseTempC, this.resort.midElevationM, hw.summitTempOverrideC);
         const summitTempC = hw.summitTempOverrideC ?? this.getTempAtElevation(hw.baseTempC, this.resort.summitElevationM);
         const freezingLevelM = hw.liveFreezingLevelM ?? this.getFreezingLevelM(hw.baseTempC, hw.summitTempOverrideC);
-        const hBaseWb = computeWetBulbTempC(hw.baseTempC, hw.relativeHumidityPct);
+        const hBaseWb = hw.wetBulbBaseC ?? computeWetBulbTempC(hw.baseTempC, hw.relativeHumidityPct);
         const snowLineM = Math.max(0, freezingLevelM - 180 - Math.max(0, hw.baseTempC - hBaseWb) * 90);
         const visContrast = Math.min(
           clamp(1 - hw.cloudCover * 0.68 - Math.min(0.25, hw.snowfallCmHr * 0.06), 0.18, 1),
@@ -1990,8 +2024,11 @@ export class MountainConditionsEngine {
           conditionIcon = 'partly';
         }
 
+        let upperDepth = 0;
+        for (const i of this.summitPisteCells) upperDepth += packedState[i * 8 + 6];
         hourly.push({
-          hour: h,
+          hour: h, baseDepthCm,
+          summitDepthCm: this.summitPisteCells.length ? upperDepth / this.summitPisteCells.length : baseDepthCm,
           trailSnow: this.forecastTrailSnow(hw.baseTempC, summitTempC),
           patrolDelayActive: this.hasPatrolDelay(h),
           baseTempC: hw.baseTempC,
@@ -2003,7 +2040,7 @@ export class MountainConditionsEngine {
           snowfallCmHr: hw.snowfallCmHr,
           rainMmHr: hw.rainMmHr,
           relativeHumidityPct: hw.relativeHumidityPct,
-          wetBulbTempC: Number(computeWetBulbTempC(hw.baseTempC, hw.relativeHumidityPct).toFixed(1)),
+          wetBulbTempC: Number(hBaseWb.toFixed(1)),
           visibilityKm: hw.visibilityKm,
           shortwaveWm2: hw.liveShortwaveWm2 ?? Math.round(directBeam * 780),
           summitWindKmh: hw.summitWindKmh,
@@ -2018,14 +2055,16 @@ export class MountainConditionsEngine {
         });
       }
 
-      if (canEvolve) {
-        if (stepIdx === 0 || stepIdx === 8 || stepIdx === 16 || stepIdx === 24) {
-          const slotIdx = stepIdx >> 3;
-          const slot = this.diurnalCheckpoints[slotIdx];
-          if (slot) {
-            slot.valid = true;
-            slot.baseDepthCm = baseDepthCm;
+      if (fullStep) {
+        // Keep the original two-hour checkpoints during publication. Fill intermediate
+        // hours lazily on scrubs, at most five additional 512 KiB buffers per active engine.
+        if (stepIdx % 4 === 0 && (!buildForecast || (stepIdx < 32 && stepIdx % 8 === 0))) {
+          const slot = this.diurnalCheckpoints[stepIdx / 4];
+          if (!slot.valid) {
+            slot.packedState ??= new Float32Array(packedState.length);
             slot.packedState.set(packedState);
+            slot.baseDepthCm = baseDepthCm;
+            slot.valid = true;
           }
         }
         if (stepIdx === newCheckpointStep) {
@@ -2036,7 +2075,11 @@ export class MountainConditionsEngine {
       }
     }
 
-    if (buildForecast) this.dailyForecast = hourly.slice();
+    if (buildForecast) {
+      this.dailyForecast = hourly.slice();
+      // The full-day solve has already produced its strip and checkpoints.
+      if (displayHour !== targetHour) return this.solveSelectedHour(displayHour, false);
+    }
 
     // 3. Evaluate exact selectedHour irradiance & pack 128x128 weather texture
     const curSolar = computeSolarPosition(
@@ -2204,7 +2247,7 @@ export class MountainConditionsEngine {
     const f = clamp(targetHour - 8 - idxLo, 0, 1);
     const hLo = hourly[idxLo];
     const hHi = hourly[idxHi];
-    const wetBulbTempC = Number(computeWetBulbTempC(curWeather.baseTempC, curWeather.relativeHumidityPct).toFixed(1));
+    const wetBulbTempC = Number((curWeather.wetBulbBaseC ?? computeWetBulbTempC(curWeather.baseTempC, curWeather.relativeHumidityPct)).toFixed(1));
     const snowLineM =
       curWeather.liveFreezingLevelM !== undefined
         ? Math.max(0, curWeather.liveFreezingLevelM - 180 - Math.max(0, curWeather.baseTempC - wetBulbTempC) * 90)
@@ -2213,7 +2256,7 @@ export class MountainConditionsEngine {
             this.getFreezingLevelM(curWeather.baseTempC - 1.35, curWeather.summitTempOverrideC) -
               Math.max(0, curWeather.baseTempC - wetBulbTempC) * 95,
           );
-    const isRainingAtBase =
+    const isRainingAtBase = curWeather.precip ? curWeather.precip.baseRain >= 0.2 :
       (wetBulbTempC > 0.8 && curWeather.snowfallCmHr > 0.25) || curWeather.rainMmHr >= 0.2;
     const visContrast = Math.min(
       clamp(1 - curWeather.cloudCover * 0.68 - Math.min(0.25, curWeather.snowfallCmHr * 0.06), 0.18, 1),
@@ -2296,6 +2339,7 @@ export class MountainConditionsEngine {
     const patrolDelayActive = this.hasPatrolDelay(targetHour);
 
     const tempSnap: MountainConditionsSnapshot = {
+      upperPisteSampleCount: sumDepthN,
       baseDepthCm,
       summitDepthCm,
       snowLineM,

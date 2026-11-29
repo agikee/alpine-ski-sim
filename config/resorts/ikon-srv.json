@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "ikon-srv",
+  "name": "Sunday River",
+  "shortName": "SUNDAY RIVER",
+  "location": "Maine, United States",
+  "region": {
+    "id": "maine",
+    "name": "Maine",
+    "subLabel": "Western Maine",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Newry, ME",
+    "country": "United States",
+    "subdivision": "Maine",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 44.466947,
+      "lon": -70.846519
+    },
+    "region": "maine"
+  },
+  "officialTrailMapUrl": "https://www.sundayriver.com/resort-maps",
+  "base": {
+    "lat": 44.4691855,
+    "lon": -70.8469498,
+    "elevationM": 248
+  },
+  "summit": {
+    "lat": 44.4604015,
+    "lon": -70.9054971,
+    "elevationM": 955
+  },
+  "map": {
+    "areaIds": [
+      "relation/10817722"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Little White Cap Quad · Starburst"
+  },
+  "pickerOrder": 39,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.sundayriver.com/api/reportpal?resortName=sr&useReportPal=true",
+    "liftAliases": {
+      "Little White Cap Quad": "Little White Cap Quad #11",
+      "Aurora Peak Quad": "Aurora Peak Quad #12",
+      "South Ridge Express": "South Ridge Express #2",
+      "Oz Quad": "OZ Quad #15",
+      "Merrill Hill Triple": "Merrill Hill Triple #19",
+      "Quantum Leap Triple": "Quantum Leap Triple #3",
+      "North Peak Express": "North Peak Express #6",
+      "Jordan Mountain Double": "Jordan Mountain Double #13",
+      "Jordan 8": "Jordan 8 Lift #14",
+      "White Heat Quad": "White Heat Quad #10",
+      "Chondola": "Chondola #7",
+      "Upper Sundance Surface Lift": "Upper Sundance Surface Lift #18",
+      "Spruce Peak Triple": "Spruce Peak Triple #8",
+      "White Cap Quad": "White Cap Quad #9",
+      "Locke Mountain Triple": "Locke Mountain Triple #4",
+      "Middle Sundance Surface Lift": "Middle Sundance Surface Lift #17",
+      "Barker 6": "Barker 6 #1",
+      "Lower Sundance Surface Lift": "Lower Sundance Surface Lift #16"
+    },
+    "statusPageUrl": "https://www.sundayriver.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Little White Cap Quad · Starburst"
+  }
+}

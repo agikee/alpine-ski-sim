@@ -1,4 +1,4 @@
-import { buildDirectedJunctions, liftTrailAccess, type LiftTrailAccess } from './trailRouting.ts';
+import { buildDirectedJunctions, liftReachability, liftTrailAccess, remainingTrailChanges, type LiftTrailAccess } from './trailRouting.ts';
 import { withHeavenlyReturns } from './resorts/heavenlyReturns.ts';
 import { LIFT_PYLON_COUNT, type LiftPylonSpec, type TrailSample, type Vec3Tuple } from './BowlTerrain.ts';
 import type { BakedSectorSpec, BakedTrailSpec } from './resorts/sectorTypes.ts';
@@ -140,6 +140,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
   public readonly trailCallouts: TrailCallout[];
   public readonly junctions: TrailJunction[];
   public readonly liftExits: readonly (readonly LiftTrailAccess[])[];
+  private readonly liftRoutes = new Map<number, Float64Array[]>();
   public readonly liftEntries: readonly (readonly LiftTrailAccess[])[];
   public readonly podLifts: PodLiftSpec[];
 
@@ -366,7 +367,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     this.podLifts = this.buildPodLifts();
     this.liftExits = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, true));
     this.liftEntries = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, false,
-      spec.mappedTransfer ? spec.worldUnitsPerMeter : 1));
+      spec.mappedTransfer ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift));
     this.podPylonElevs = this.podLifts.map((pod, pIdx) => {
       if (pIdx === 0) return this.pylonBaseElevs;
       const samples = 10; // 8 interior pylons + 2 terminal anchors
@@ -987,11 +988,22 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     return Math.max(groundY, spanEnvelopeY) + 3.45 + endDrop * (podIdx === 0 ? 10.2 : 8.4) - catenarySag;
   }
 
+  private readonly preferredTrails = new Map<SkierArchetype, number[]>();
+
   public pickTrailForArchetype(archetype: SkierArchetype, uRand: number): number {
     const n = this.compiledTrails.length;
     if (n <= 1) return 0;
 
-    let preferred: number[] = [];
+    let pool = this.preferredTrails.get(archetype);
+    if (!pool) {
+      pool = this.rankTrailsForArchetype(archetype);
+      this.preferredTrails.set(archetype, pool);
+    }
+    return pool[Math.floor(clamp(uRand, 0, 0.9999) * pool.length)];
+  }
+
+  private rankTrailsForArchetype(archetype: SkierArchetype): number[] {
+    let preferred: number[];
     if (archetype === 'beginner' || archetype === 'snake_leader' || archetype === 'snake_kid') {
       preferred = this.compiledTrails
         .map((c, idx) => ({ c, idx }))
@@ -1023,8 +1035,36 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     } else {
       preferred = this.compiledTrails.map((_, idx) => idx);
     }
-    const pool = preferred.length > 0 ? preferred : [0];
-    return pool[Math.floor(clamp(uRand, 0, 0.9999) * pool.length)];
+    return preferred.length ? preferred : [0];
+  }
+
+  public routesToOpenLifts(openMask: number): readonly Float64Array[] {
+    let levels = this.liftRoutes.get(openMask);
+    if (!levels) {
+      const entries = this.liftEntries.map((items, i) => this.liftExits[i].length ? items : []);
+      levels = liftReachability(this.compiledTrails.length, this.junctions, entries, openMask);
+      this.liftRoutes.set(openMask, levels);
+    }
+    return levels;
+  }
+
+  public nextLiftTurn(trail: number, progress: number, openMask: number, previous?: number) {
+    const levels = this.routesToOpenLifts(openMask);
+    const hops = remainingTrailChanges(levels, trail, progress);
+    if (hops === 0 || !Number.isFinite(hops)) return;
+    // Stay on the chosen run until a downstream junction can cut the remaining
+    // number of turns. Never undo the turn that put the rider on this trail.
+    let turn;
+    for (const junction of this.junctions) {
+      if (junction.id === previous) continue;
+      const branch = junction.branches.find(b => b.trailIdx === trail);
+      if (!branch || branch.progress01 < progress || (turn && turn.progress >= branch.progress01)) continue;
+      const exit = junction.exits.find(e => e.fromTrailIdx === trail &&
+        remainingTrailChanges(levels, e.trailIdx, e.progress01, true) < hops);
+      if (exit) turn = { junctionId: junction.id, targetTrail: exit.trailIdx, progress: branch.progress01,
+        x: junction.worldX, z: junction.worldZ, radius: junction.radius };
+    }
+    return turn;
   }
 
   public canJoinLiftFromTrail(liftIdx: number, trailIdx: number, progress: number): boolean {
@@ -1064,8 +1104,15 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const pts = ct.spec.points;
     const targetDist = clamp(progress01, 0, 1) * ct.totalLen;
     let seg = 0;
-    while (seg < pts.length - 2 && ct.cumDist[seg + 1] < targetDist) {
-      seg++;
+    if (pts.length > 24) {
+      let hi = pts.length - 2;
+      while (seg < hi) {
+        const mid = (seg + hi) >>> 1;
+        if (ct.cumDist[mid + 1] < targetDist) seg = mid + 1;
+        else hi = mid;
+      }
+    } else {
+      while (seg < pts.length - 2 && ct.cumDist[seg + 1] < targetDist) seg++;
     }
     const d0 = ct.cumDist[seg];
     const d1 = ct.cumDist[seg + 1];

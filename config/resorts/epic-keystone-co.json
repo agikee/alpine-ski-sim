@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "epic-keystone-co",
+  "name": "Keystone",
+  "shortName": "KEYSTONE",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Keystone, Colorado, United States",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "7d855b81e131f7cb7bdbc7b55e47a18d3ccb5e67",
+    "point": {
+      "lat": 39.5752,
+      "lon": -105.9392
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.keystoneresort.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 39.6045256,
+    "lon": -105.9565314,
+    "elevationM": 2829
+  },
+  "summit": {
+    "lat": 39.5633694,
+    "lon": -105.9146555,
+    "elevationM": 3742
+  },
+  "map": {
+    "areaIds": [
+      "way/531000583"
+    ],
+    "coverageFile": "scripts/colorado-network-coverage.json",
+    "defaultArea": "Dercum Mountain · Scout"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "505:CO:SNTL",
+    "name": "Grizzly Peak SNOTEL",
+    "elevationM": 3386,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 14,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  },
+  "simulation": {
+    "modeledPodLabel": "Dercum Mountain · Scout"
+  }
+}

@@ -1,0 +1,4597 @@
+{
+  "epic-alpe-cimbra-it": {
+    "liftId": "1cfac12d871632858c93bea2bfbe855f352eeccd",
+    "runId": "c67fb43ebf551d26434a4d175fb383e43ad6429f",
+    "name": "Dosso del gallo",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-alpe-cimbra-it-1cfac12d871632858c93bea2bfbe855f352eeccd",
+      "name": "Dosso del gallo",
+      "sections": [
+        {
+          "runId": "c67fb43ebf551d26434a4d175fb383e43ad6429f",
+          "from": [
+            7641,
+            8373
+          ],
+          "to": [
+            7741,
+            6767
+          ]
+        }
+      ]
+    }
+  },
+  "epic-alpine-valley-oh": {
+    "liftId": "0aeb212d146291de2da4b7d25e1aa240f587147c",
+    "runId": "8a9b9c741f6d6515368172ce424cf39e4dd7c210",
+    "name": "Mainstreet",
+    "returnToLift": true
+  },
+  "epic-andermatt-sedrun-ur": {
+    "liftId": "a4cf2a1d12746b265e058d101409d76881dd5480",
+    "runId": "aaa0d889a2b6f180bd2341918e3c9df2c5192cdc",
+    "name": "Steilstufe → Platten",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-andermatt-sedrun-ur-a4cf2a1d12746b265e058d101409d76881dd5480",
+      "name": "Steilstufe → Platten",
+      "sections": [
+        {
+          "runId": "aaa0d889a2b6f180bd2341918e3c9df2c5192cdc",
+          "from": [
+            4655,
+            335
+          ],
+          "to": [
+            4715,
+            472
+          ]
+        },
+        {
+          "runId": "f34b0ee592ae96cdf2c1b10c4083c6d7d625ae6c"
+        }
+      ]
+    }
+  },
+  "epic-attitash-nh": {
+    "liftId": "cea05fc931dcde2c3065a9c1f80aa015c3194e75",
+    "runId": "3e5c2f37f780ff55897402df8bae7fcc0b8236fb",
+    "name": "Upper Saco → Upper Ptarmigan → Middle Ptarmigan",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-attitash-nh-cea05fc931dcde2c3065a9c1f80aa015c3194e75",
+      "name": "Upper Saco → Upper Ptarmigan → Middle Ptarmigan",
+      "sections": [
+        {
+          "runId": "3e5c2f37f780ff55897402df8bae7fcc0b8236fb",
+          "from": [
+            2717,
+            1514
+          ]
+        },
+        {
+          "runId": "594d25573f646325921943b87ae36de9671e41e0"
+        },
+        {
+          "runId": "c0931806b7a92d7f15782e3a3d9c2eb2999384a7"
+        }
+      ]
+    }
+  },
+  "epic-big-boulder-pa": {
+    "liftId": "ab27313e9ad64e5ab802fc74de4f6fc062502541",
+    "runId": "60e686deaa1b308d672e0195050d6795db0049ee",
+    "name": "Hickory Run",
+    "returnToLift": true
+  },
+  "epic-boston-mills-oh": {
+    "liftId": "bec2f70a93fc9f22cbd7db0decb7d17ba517637c",
+    "runId": "4dd3145f2980421a0908242e2d855b334a54c3b6",
+    "name": "Buttermilk",
+    "returnToLift": true
+  },
+  "epic-brandywine-oh": {
+    "liftId": "a8ffe5587342b8816564d2fca02b72d8ea25c24e",
+    "runId": "e3140c5c24616191fb4ccbbbe1222747ffde2fd1",
+    "name": "Outer Limits",
+    "returnToLift": true
+  },
+  "epic-bruson-ch": {
+    "liftId": "30e6df7e9254ab7536dfe936e2947680469fca1f",
+    "runId": "62ab41ab2f1933b44253abf38488cbde66399e50",
+    "name": "La Pasay → Moneyeu → Moneyeu, Pissevache",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-bruson-ch-30e6df7e9254ab7536dfe936e2947680469fca1f",
+      "name": "La Pasay → Moneyeu → Moneyeu, Pissevache",
+      "sections": [
+        {
+          "runId": "62ab41ab2f1933b44253abf38488cbde66399e50"
+        },
+        {
+          "runId": "8edbd91dd085411e41c91b7528d9713a2f3c2102"
+        },
+        {
+          "runId": "a93f37a74721060224919a492aa52348e2849a68",
+          "from": [
+            482,
+            1035
+          ]
+        },
+        {
+          "runId": "c9f5d756f65410600009713b73465d47afc85206"
+        },
+        {
+          "runId": "facf8bde9458c72f55fbdf7fa5cc841f623e39fb",
+          "to": [
+            1006,
+            726
+          ]
+        },
+        {
+          "runId": "0d0c1dedbc9d488aef4c4b4cbd742a2556644e52",
+          "to": [
+            1314,
+            515
+          ]
+        }
+      ]
+    }
+  },
+  "epic-courchevel-fr": {
+    "liftId": "0f0cc9904f784173cee852ee24f3398934c7f489",
+    "runId": "5cd36985c1d4a2d9a32237e7161c5025ba7c66e3",
+    "name": "Col de la Loze → Dou des Lanches",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-courchevel-fr-0f0cc9904f784173cee852ee24f3398934c7f489",
+      "name": "Col de la Loze → Dou des Lanches",
+      "sections": [
+        {
+          "runId": "5cd36985c1d4a2d9a32237e7161c5025ba7c66e3",
+          "from": [
+            775,
+            2828
+          ],
+          "to": [
+            1106,
+            2955
+          ]
+        },
+        {
+          "runId": "99f6659f0cdddff7493072219742f186660ea1cd",
+          "to": [
+            1101,
+            1877
+          ]
+        }
+      ]
+    }
+  },
+  "epic-crans-montana-vs": {
+    "liftId": "0be9c40d94a6185d44e6f0c81a2444a40621ff15",
+    "runId": "afd59d84041cc2e337f0518f171a31722549382e",
+    "name": "Piste Nationale → Ancienne Nationale",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-crans-montana-vs-0be9c40d94a6185d44e6f0c81a2444a40621ff15",
+      "name": "Piste Nationale → Ancienne Nationale",
+      "sections": [
+        {
+          "runId": "afd59d84041cc2e337f0518f171a31722549382e",
+          "to": [
+            2199,
+            4551
+          ]
+        },
+        {
+          "runId": "73ef470a646fcff982ef891a28620d3db1dcd8a4",
+          "to": [
+            2796,
+            5125
+          ]
+        }
+      ]
+    }
+  },
+  "epic-crotched-nh": {
+    "liftId": "e2611c608df00aa47c9e79a4baa659d60a49a806",
+    "runId": "e1eaf2ee4850f118e35e47c2bd9b3d6450639206",
+    "name": "Blastoff → Pluto's Plunge → Shooting Star",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-crotched-nh-e2611c608df00aa47c9e79a4baa659d60a49a806",
+      "name": "Blastoff → Pluto's Plunge → Shooting Star",
+      "sections": [
+        {
+          "runId": "e1eaf2ee4850f118e35e47c2bd9b3d6450639206"
+        },
+        {
+          "runId": "6a2ace5a1bd9b42b90792deadd2855d36fb2ee95"
+        },
+        {
+          "runId": "5576cf02a2d0d1235da19558a53e8c227169a067",
+          "from": [
+            518,
+            507
+          ]
+        }
+      ]
+    }
+  },
+  "epic-disentis-gr": {
+    "liftId": "5c0c5cd7ca7d387fe205184c3e8596c2839be7ac",
+    "runId": "f1bf050d9d9e2f2cd005829e5c84ce26dde5c31d",
+    "name": "Coligiaziun ost → Cuolm da Vi → Parlets",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-disentis-gr-5c0c5cd7ca7d387fe205184c3e8596c2839be7ac",
+      "name": "Coligiaziun ost → Cuolm da Vi → Parlets",
+      "sections": [
+        {
+          "runId": "f1bf050d9d9e2f2cd005829e5c84ce26dde5c31d",
+          "to": [
+            1070,
+            2643
+          ]
+        },
+        {
+          "runId": "f0ca3f488431273d4efe6968275c4d1669fe8a2c",
+          "from": [
+            1070,
+            2643
+          ],
+          "to": [
+            1476,
+            3014
+          ]
+        },
+        {
+          "runId": "07664a15e73eab6396f02357723a2ffd34cf6228"
+        }
+      ]
+    }
+  },
+  "epic-falls-creek-vic": {
+    "liftId": "2e6c7a50ae59a7a97069cc4c125fa68b2acf6e80",
+    "runId": "7148e8d949d2147130b0102a9725428015f00512",
+    "name": "Day's End → Stiletto → Broadway",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-falls-creek-vic-2e6c7a50ae59a7a97069cc4c125fa68b2acf6e80",
+      "name": "Day's End → Stiletto → Broadway",
+      "sections": [
+        {
+          "runId": "7148e8d949d2147130b0102a9725428015f00512",
+          "to": [
+            1017,
+            1306
+          ]
+        },
+        {
+          "runId": "fa607f63521b3df59c8c8f303305122c83241653"
+        },
+        {
+          "runId": "a96138091a31ac624e3e0c090d87bc17a8beef11",
+          "from": [
+            946,
+            1062
+          ],
+          "to": [
+            1002,
+            871
+          ]
+        }
+      ]
+    }
+  },
+  "epic-folgarida-marilleva-it": {
+    "liftId": "07e081ee2a5649bb80f35c969b69d01ed35444b4",
+    "runId": "3d809e23ead5be16476309728945306da445ea82",
+    "name": "Orti → Nera Marilleva → Panciana",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-folgarida-marilleva-it-07e081ee2a5649bb80f35c969b69d01ed35444b4",
+      "name": "Orti → Nera Marilleva → Panciana",
+      "sections": [
+        {
+          "runId": "3d809e23ead5be16476309728945306da445ea82",
+          "from": [
+            414,
+            3205
+          ]
+        },
+        {
+          "runId": "95d06cd4076b370365667fc0df693b3350f4d47f"
+        },
+        {
+          "runId": "d5c2b5a352d89c918fb07be6fb6afdadd94af305",
+          "from": [
+            282,
+            2144
+          ],
+          "to": [
+            272,
+            1972
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hakuba-47-20": {
+    "liftId": "0b73192f2d7868458fe1207d8fc0e5716cfa671e",
+    "runId": "d348a705a139835fc0641967f19b317d4164b79d",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-47-20-0b73192f2d7868458fe1207d8fc0e5716cfa671e",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "d348a705a139835fc0641967f19b317d4164b79d",
+          "from": [
+            1172,
+            875
+          ],
+          "to": [
+            1500,
+            470
+          ]
+        },
+        {
+          "runId": "19bf61f063d74c69ad252cf751047491aa996aca",
+          "from": [
+            1500,
+            470
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hakuba-cortina-20": {
+    "liftId": "1a6a7e82e03b835ef00b4aa2150708159bd7ce2d",
+    "runId": "ef4a1dc1e75d283e9e671356a253716fbb31e664",
+    "name": "稗田山間コース, Mt Hieda Forest Course → 稗田コース1, Mt. Hieda Course 1",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-cortina-20-1a6a7e82e03b835ef00b4aa2150708159bd7ce2d",
+      "name": "稗田山間コース, Mt Hieda Forest Course → 稗田コース1, Mt. Hieda Course 1",
+      "sections": [
+        {
+          "runId": "ef4a1dc1e75d283e9e671356a253716fbb31e664",
+          "to": [
+            115,
+            300
+          ]
+        },
+        {
+          "runId": "28a64dd0279fa9a6f3218ac4ee142816c87db454"
+        }
+      ]
+    }
+  },
+  "epic-hakuba-goryu-20": {
+    "liftId": "8178f333deba8a3409286ba4a1d92ca93ebbb2d6",
+    "runId": "19519d49dc384e3aa3f9d227a9a4d4b73f4722a1",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-goryu-20-8178f333deba8a3409286ba4a1d92ca93ebbb2d6",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "19519d49dc384e3aa3f9d227a9a4d4b73f4722a1",
+          "to": [
+            1653,
+            226
+          ]
+        },
+        {
+          "runId": "3d148fbb0016b3b3b323606b367b255bb562e720",
+          "to": [
+            1671,
+            202
+          ]
+        },
+        {
+          "runId": "7853d223a3e096875d63bc7b3df487f1e6f0924d",
+          "to": [
+            2147,
+            40
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hakuba-happo-one-20": {
+    "liftId": "65d769db2c26e406343a35c630c17655adfe08c3",
+    "runId": "55c03ce2741248f016dec7572c80afc3b05a0cf7",
+    "name": "リーゼンスラロームコース → 兎平ゲレンデ",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-happo-one-20-65d769db2c26e406343a35c630c17655adfe08c3",
+      "name": "リーゼンスラロームコース → 兎平ゲレンデ",
+      "sections": [
+        {
+          "runId": "55c03ce2741248f016dec7572c80afc3b05a0cf7",
+          "to": [
+            722,
+            1696
+          ]
+        },
+        {
+          "runId": "a370fd3f5aa53350b0e14c9dafc4d9a00e531fed",
+          "to": [
+            1361,
+            1742
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hakuba-iwatake-20": {
+    "liftId": "205ac7717a62349b1ea3b97cc1d2918a020660ac",
+    "runId": "3c8bf4258de33df31c23dba5ca63206e52aad3c7",
+    "name": "ViewC",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-iwatake-20-205ac7717a62349b1ea3b97cc1d2918a020660ac",
+      "name": "ViewC",
+      "sections": [
+        {
+          "runId": "3c8bf4258de33df31c23dba5ca63206e52aad3c7",
+          "from": [
+            657,
+            586
+          ],
+          "to": [
+            41,
+            341
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hakuba-norikura-20": {
+    "liftId": "01c148daeb60148e7e66c66d5ec865dbd9af471c",
+    "runId": "6e4e22da83534162390590f2b3ba0ac0e843af58",
+    "name": "ハイウエイコース, Highway Course → カモシカコース, Kamoshika Course",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hakuba-norikura-20-01c148daeb60148e7e66c66d5ec865dbd9af471c",
+      "name": "ハイウエイコース, Highway Course → カモシカコース, Kamoshika Course",
+      "sections": [
+        {
+          "runId": "6e4e22da83534162390590f2b3ba0ac0e843af58",
+          "to": [
+            984,
+            1334
+          ]
+        },
+        {
+          "runId": "0872106e44c19686a1ee1abb38030d3807d52dd6"
+        }
+      ]
+    }
+  },
+  "epic-hakuba-sanosaka-20": {
+    "liftId": "24d08ae76efbd1bff38882b9f758e9f8955e1dc6",
+    "runId": "ff1ef1b7c513cc4729abad3debbec739a203d4dc",
+    "name": "パラダイスダウンヒル",
+    "returnToLift": true
+  },
+  "epic-hidden-valley-mo": {
+    "liftId": "f68b7401ad6fc4bff9a7189c24e406a2d3e36df3",
+    "runId": "b582c3762d1352d289ff6cb189fa12a1eaa8dfc2",
+    "name": "Ice Man's Ridge → Gold Rush",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hidden-valley-mo-f68b7401ad6fc4bff9a7189c24e406a2d3e36df3",
+      "name": "Ice Man's Ridge → Gold Rush",
+      "sections": [
+        {
+          "runId": "b582c3762d1352d289ff6cb189fa12a1eaa8dfc2"
+        },
+        {
+          "runId": "2289864b97fd46d28c4ae6b3dd50693dfd62f832",
+          "from": [
+            258,
+            223
+          ],
+          "to": [
+            324,
+            82
+          ]
+        }
+      ]
+    }
+  },
+  "epic-hidden-valley-pa": {
+    "liftId": "2bd5b1a8e17390522798c7ffbf8b14bb78d9fcaf",
+    "runId": "e9f809935b9a07ac88049347a2124d144eb7ec9e",
+    "name": "Barracuda → Comet",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hidden-valley-pa-2bd5b1a8e17390522798c7ffbf8b14bb78d9fcaf",
+      "name": "Barracuda → Comet",
+      "sections": [
+        {
+          "runId": "e9f809935b9a07ac88049347a2124d144eb7ec9e",
+          "to": [
+            903,
+            555
+          ]
+        },
+        {
+          "runId": "7e6cc1b145d2bfe3b667545230f83eeb6c51297e"
+        },
+        {
+          "runId": "c4b4ad70a8d711062fd37bf4f9e33865b0dc190f"
+        }
+      ]
+    }
+  },
+  "epic-hintertux-at": {
+    "liftId": "70a0e62edac5ee2fec9bf76144a3cdab83c7bb6e",
+    "runId": "b0ad4a17696615d26de8a8cb2db3bd8f44d58bcd",
+    "name": "Eissattel → Tuxer Fernerhaus → 3",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hintertux-at-70a0e62edac5ee2fec9bf76144a3cdab83c7bb6e",
+      "name": "Eissattel → Tuxer Fernerhaus → 3",
+      "sections": [
+        {
+          "runId": "b0ad4a17696615d26de8a8cb2db3bd8f44d58bcd",
+          "to": [
+            1506,
+            5351
+          ]
+        },
+        {
+          "runId": "5080a9f6a08b9fdb4c32c7aaef869215dcb50381",
+          "from": [
+            1506,
+            5351
+          ]
+        },
+        {
+          "runId": "62fa2955788c770c691f2ed84ab830324b78a383"
+        },
+        {
+          "runId": "0990e4045ce1e7eda0449a9a41c0a2db9a0da4ed"
+        },
+        {
+          "runId": "1b681e5f633b4487f3f0a0336c481ad337b364dc"
+        }
+      ]
+    }
+  },
+  "epic-hochfugen-hochzillertal-at": {
+    "liftId": "4508874a5f69a0a6b98199d3e2843fa7f7b33525",
+    "runId": "a6dc0e2c4c112655e4f5d3af073d6186e83320e4",
+    "name": "10 → Gilfert, Pfaffenbichl → Gilfert, Pfaffenbichl, 8er Jet Berg zu Tal",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hochfugen-hochzillertal-at-4508874a5f69a0a6b98199d3e2843fa7f7b33525",
+      "name": "10 → Gilfert, Pfaffenbichl → Gilfert, Pfaffenbichl, 8er Jet Berg zu Tal",
+      "sections": [
+        {
+          "runId": "a6dc0e2c4c112655e4f5d3af073d6186e83320e4"
+        },
+        {
+          "runId": "bb915643efcc1d6121c70e3c16ba985fedc04fc1"
+        },
+        {
+          "runId": "3358522a9bd2643eb56d74a8e62476c58ef69886"
+        }
+      ]
+    }
+  },
+  "epic-hunter-mountain-ny": {
+    "liftId": "26aa2af2614aba7149cd6333404e37796202f6cc",
+    "runId": "6a7adefd70df39f9bf19501785944aed6fc5ef35",
+    "name": "Way In → Way Out → Twilight",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-hunter-mountain-ny-26aa2af2614aba7149cd6333404e37796202f6cc",
+      "name": "Way In → Way Out → Twilight",
+      "sections": [
+        {
+          "runId": "6a7adefd70df39f9bf19501785944aed6fc5ef35",
+          "from": [
+            952,
+            778
+          ]
+        },
+        {
+          "runId": "493837460a67f122c49ccc32acdf8ac78cfa4d95",
+          "to": [
+            741,
+            711
+          ]
+        },
+        {
+          "runId": "2ab280b0f0832e4038d1cb46e4488e1d5f9a18ae"
+        }
+      ]
+    }
+  },
+  "epic-jack-frost-pa": {
+    "liftId": "719b31ef050f134847706095ac57f69141ac3be5",
+    "runId": "974fc07509094f42e0311ff7879fd6bc9ce83cef",
+    "name": "Thunderbolt",
+    "returnToLift": true
+  },
+  "epic-jigatake-20": {
+    "liftId": "7dcf0aa6d3efe602587f758afceaff8c93a49743",
+    "runId": "612de6a7ea8fee36850d30c6a76950f75b4c7141",
+    "name": "ラビットコース → エコーゲレンデ",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-jigatake-20-7dcf0aa6d3efe602587f758afceaff8c93a49743",
+      "name": "ラビットコース → エコーゲレンデ",
+      "sections": [
+        {
+          "runId": "612de6a7ea8fee36850d30c6a76950f75b4c7141",
+          "from": [
+            396,
+            229
+          ]
+        },
+        {
+          "runId": "c74c187a8276cafa6ccf8e5ba185df5d36363a99"
+        }
+      ]
+    }
+  },
+  "epic-kashimayari-20": {
+    "liftId": "e5aa05968deb37324fe0d528b7f874a07fc441b8",
+    "runId": "b55c46dae4eb951d465c00d4865415e7a384d87b",
+    "name": "コース5-A → コース5-C",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-kashimayari-20-e5aa05968deb37324fe0d528b7f874a07fc441b8",
+      "name": "コース5-A → コース5-C",
+      "sections": [
+        {
+          "runId": "b55c46dae4eb951d465c00d4865415e7a384d87b",
+          "from": [
+            26,
+            1530
+          ],
+          "to": [
+            112,
+            1469
+          ]
+        },
+        {
+          "runId": "1aeacc1535bd48610e0cfa1c8909345f2c58efe5"
+        }
+      ]
+    }
+  },
+  "epic-kimberley-alpine-resort-bc": {
+    "liftId": "09e764361310cbf376b623cae355e058e51e40c3",
+    "runId": "7059d96ba26cbb27870f30703479288b39f3ead1",
+    "name": "Main",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-kimberley-alpine-resort-bc-09e764361310cbf376b623cae355e058e51e40c3",
+      "name": "Main",
+      "sections": [
+        {
+          "runId": "7059d96ba26cbb27870f30703479288b39f3ead1"
+        },
+        {
+          "runId": "5281a4925a9e77e5327ec820e6c29fbc780c6107"
+        },
+        {
+          "runId": "c6ee3aa05271edbfcc183d2f27e76facaa899097"
+        }
+      ]
+    }
+  },
+  "epic-kitzsteinhorn-5": {
+    "liftId": "6c0f30078b38f75e2610c48bc0330818963aba40",
+    "runId": "626bdb83ed9e54d1b5257845e2b33fc2c92da88c",
+    "name": "12",
+    "returnToLift": true
+  },
+  "epic-la-tzoumaz-ch": {
+    "liftId": "f2fa7886baa04f87c89cb34257cd2bd51b8f28df",
+    "runId": "73a0b11483a531a53b186057372efcc35688b0c7",
+    "name": "Cœur supérieur → Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-la-tzoumaz-ch-f2fa7886baa04f87c89cb34257cd2bd51b8f28df",
+      "name": "Cœur supérieur → Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "73a0b11483a531a53b186057372efcc35688b0c7",
+          "from": [
+            1102,
+            1647
+          ]
+        },
+        {
+          "runId": "3adc845a21613e7d4e622da0ae03b0aacd34d6d6",
+          "to": [
+            962,
+            1241
+          ]
+        },
+        {
+          "runId": "dace15537815ba7621ccad25ff8396e4ca9432b1",
+          "to": [
+            1780,
+            530
+          ]
+        },
+        {
+          "runId": "ded652e84b034d09e50905cb90c77e054d448249"
+        }
+      ]
+    }
+  },
+  "epic-laurel-mountain-pa": {
+    "liftId": "92890cc02f3ef90182de6c5621315e3a225e87b0",
+    "runId": "b808efdc3918af4ba09ad8078e3946df31f7b285",
+    "name": "Ski Top → Woodland Trail → Upper Wildcat → Lower Wildcat",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-laurel-mountain-pa-92890cc02f3ef90182de6c5621315e3a225e87b0",
+      "name": "Ski Top → Woodland Trail → Upper Wildcat → Lower Wildcat",
+      "sections": [
+        {
+          "runId": "b808efdc3918af4ba09ad8078e3946df31f7b285"
+        },
+        {
+          "runId": "6f76fe52a731951ca1dc8b2cdadbee42808cca49",
+          "to": [
+            651,
+            515
+          ]
+        },
+        {
+          "runId": "2ea8c1fc12889e7415db37ef81bf930df44de89e"
+        },
+        {
+          "runId": "85aa623882dfa8ff20b27e39d2fc6c3ed24e402a"
+        }
+      ]
+    }
+  },
+  "epic-lechzurs-at": {
+    "liftId": "10bb2a702c7d13233c5730a8fceae1edbb17678f",
+    "runId": "aa03073d7562e8874da6f859475f7041a26614df",
+    "name": "Steinmähder",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-lechzurs-at-10bb2a702c7d13233c5730a8fceae1edbb17678f",
+      "name": "Steinmähder",
+      "sections": [
+        {
+          "runId": "aa03073d7562e8874da6f859475f7041a26614df",
+          "from": [
+            613,
+            2176
+          ],
+          "to": [
+            573,
+            2728
+          ]
+        },
+        {
+          "runId": "f8618581de92606e6e47e8c7cd5ae491c3b8f4d7"
+        }
+      ]
+    }
+  },
+  "epic-les-menuires-fr": {
+    "liftId": "4f7365cbf5186fefa3d045698e4d1b4684c3f3d7",
+    "runId": "ac9f4068a9bf270b29687f362a9b88aa63a33e00",
+    "name": "Unnamed mapped run → Montagnette → Menuires",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-les-menuires-fr-4f7365cbf5186fefa3d045698e4d1b4684c3f3d7",
+      "name": "Unnamed mapped run → Montagnette → Menuires",
+      "sections": [
+        {
+          "runId": "ac9f4068a9bf270b29687f362a9b88aa63a33e00",
+          "to": [
+            2332,
+            1629
+          ]
+        },
+        {
+          "runId": "bd09ae6e1937d82d803e791de6921b416653f709",
+          "to": [
+            2252,
+            1607
+          ]
+        },
+        {
+          "runId": "734f9429847893d30dfb9294abbf9331af8bb688"
+        },
+        {
+          "runId": "f997ea4f9d20f9c7641f007e5f54b7cb88e0dc18",
+          "to": [
+            1420,
+            1242
+          ]
+        },
+        {
+          "runId": "8dcbbebad09189463d7ef86560d2ad92595d9426"
+        }
+      ]
+    }
+  },
+  "epic-liberty-mountain-pa": {
+    "liftId": "d6a8f6b35e49401fa4c31453520480af0935d009",
+    "runId": "70e0ead64463868b6ce76a76456dda33855f8b1f",
+    "name": "White Lightning",
+    "returnToLift": true
+  },
+  "epic-mad-river-mountain-oh": {
+    "liftId": "831cdc43292c55abb118064cb1fc30ee73a6d344",
+    "runId": "e02b8c6d87e0bade0208527a5c57935e0205938d",
+    "name": "Mad River",
+    "returnToLift": true
+  },
+  "epic-madonna-di-campiglio-it": {
+    "liftId": "7c44e54c1276f6e0d57834c49b0908ba884995e6",
+    "runId": "786ff0b88188ca08ddd69db64841901a6d66e153",
+    "name": "Fis 3 TRE → Fis 3 TRE, Nambino",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-madonna-di-campiglio-it-7c44e54c1276f6e0d57834c49b0908ba884995e6",
+      "name": "Fis 3 TRE → Fis 3 TRE, Nambino",
+      "sections": [
+        {
+          "runId": "786ff0b88188ca08ddd69db64841901a6d66e153"
+        },
+        {
+          "runId": "db6f8428a6d3e7d34977792a34282302042e0d6a"
+        },
+        {
+          "runId": "8505eefb7f4649a9da630d21e4dcf76979c9409a"
+        }
+      ]
+    }
+  },
+  "epic-mayrhofen-at": {
+    "liftId": "039fa186b8a780295596b51deea87313563a12ef",
+    "runId": "636c4196cc35de2a88ef6266747b4b2aa808f046",
+    "name": "Ahorn AlbertAdler Tour → Ahorn Ebenwald → 4a",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-mayrhofen-at-039fa186b8a780295596b51deea87313563a12ef",
+      "name": "Ahorn AlbertAdler Tour → Ahorn Ebenwald → 4a",
+      "sections": [
+        {
+          "runId": "636c4196cc35de2a88ef6266747b4b2aa808f046",
+          "from": [
+            12339,
+            7769
+          ]
+        },
+        {
+          "runId": "01c1aba181b5119a8009b049ff3b73c167b55457"
+        },
+        {
+          "runId": "c8aabcfc6889cb0eb954426c936960e495e1753f"
+        }
+      ]
+    }
+  },
+  "epic-meribel-fr": {
+    "liftId": "81b4ebfd5782888a5427e8aaf040811e7e66c89d",
+    "runId": "ca5bd5cf2f181307d3cd86a76d8962dc1953a52f",
+    "name": "Bartavelle",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-meribel-fr-81b4ebfd5782888a5427e8aaf040811e7e66c89d",
+      "name": "Bartavelle",
+      "sections": [
+        {
+          "runId": "ca5bd5cf2f181307d3cd86a76d8962dc1953a52f",
+          "to": [
+            2510,
+            9656
+          ]
+        }
+      ]
+    }
+  },
+  "epic-mont-sainte-anne-qc": {
+    "liftId": "36af2bfb6543e4f115e3a9582d60940587007e28",
+    "runId": "60c464c6173319ae03b090a34caaaf038d3f2632",
+    "name": "L'Express → La Familliale",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-mont-sainte-anne-qc-36af2bfb6543e4f115e3a9582d60940587007e28",
+      "name": "L'Express → La Familliale",
+      "sections": [
+        {
+          "runId": "60c464c6173319ae03b090a34caaaf038d3f2632"
+        },
+        {
+          "runId": "82458cf4ce0bdbfb41dba88103aa61dd3d0a0b28",
+          "from": [
+            2884,
+            2350
+          ]
+        }
+      ]
+    }
+  },
+  "epic-monte-bondone-it": {
+    "liftId": "05c69307c6aa650c60bfaec747a4041f49ecc918",
+    "runId": "ca2a2e97ad04c9a8ad55a4cba7b1caa1789e55b5",
+    "name": "3-Tre Panoramica → Lavaman → Cordela",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-monte-bondone-it-05c69307c6aa650c60bfaec747a4041f49ecc918",
+      "name": "3-Tre Panoramica → Lavaman → Cordela",
+      "sections": [
+        {
+          "runId": "ca2a2e97ad04c9a8ad55a4cba7b1caa1789e55b5",
+          "from": [
+            2310,
+            1214
+          ],
+          "to": [
+            2500,
+            1161
+          ]
+        },
+        {
+          "runId": "80a5f01fdc1c0ad76110c490b3e8fffa1cedb2ce"
+        },
+        {
+          "runId": "6401f03845a262f835e49115fd9ae52a3add6aab",
+          "from": [
+            2374,
+            634
+          ]
+        }
+      ]
+    }
+  },
+  "epic-mount-hotham-vic": {
+    "liftId": "838db43c58f7b6979405f5db86a9b6392b5bbb9c",
+    "runId": "c18343e5f9090057c5182708bbf4818a6b6796bb",
+    "name": "Peach Bowl → The Canyon → Slalom Gully",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-mount-hotham-vic-838db43c58f7b6979405f5db86a9b6392b5bbb9c",
+      "name": "Peach Bowl → The Canyon → Slalom Gully",
+      "sections": [
+        {
+          "runId": "c18343e5f9090057c5182708bbf4818a6b6796bb",
+          "from": [
+            782,
+            1570
+          ]
+        },
+        {
+          "runId": "aabe8c57180d8f468d647275638ea699eff305b4",
+          "from": [
+            896,
+            1758
+          ]
+        },
+        {
+          "runId": "da5cf0bdea2c990014a55cacb751e2ed76b8c0fb",
+          "to": [
+            1574,
+            1844
+          ]
+        }
+      ]
+    }
+  },
+  "epic-mount-sunapee-nh": {
+    "liftId": "ab0f8ab2e51e22ba3e2b4f19d275ec33bf72316c",
+    "runId": "5e8c45b5879546a2bead94bf5d1d1fd63c487d7a",
+    "name": "Jet Stream",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-mount-sunapee-nh-ab0f8ab2e51e22ba3e2b4f19d275ec33bf72316c",
+      "name": "Jet Stream",
+      "sections": [
+        {
+          "runId": "5e8c45b5879546a2bead94bf5d1d1fd63c487d7a",
+          "from": [
+            1349,
+            516
+          ],
+          "to": [
+            954,
+            168
+          ]
+        }
+      ]
+    }
+  },
+  "epic-mt-brighton-mi": {
+    "liftId": "a048e6532a38ff82bb31a8971c8980d1c114bf44",
+    "runId": "086849aa8c93d210cc263321f920205e0a68619d",
+    "name": "Thalackers",
+    "returnToLift": true
+  },
+  "epic-nendaz-ch": {
+    "liftId": "9e7728161e053365311d46eb87dec21d48a08f88",
+    "runId": "346b365716170fb6ea534609aceea5a9f555bf7c",
+    "name": "Alpage",
+    "returnToLift": true
+  },
+  "epic-orelle-fr": {
+    "liftId": "022ec6825da781460309b03bdaa2b8fda79dd319",
+    "runId": "72c7f520804fda0812c722122354d87b2a4338c6",
+    "name": "Mauriennaise",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-orelle-fr-022ec6825da781460309b03bdaa2b8fda79dd319",
+      "name": "Mauriennaise",
+      "sections": [
+        {
+          "runId": "72c7f520804fda0812c722122354d87b2a4338c6",
+          "to": [
+            1889,
+            3293
+          ]
+        }
+      ]
+    }
+  },
+  "epic-paganella-ski-it": {
+    "liftId": "7a141897e1bda125e374c9ecc35c739899ce00d3",
+    "runId": "3545ba0c024c451304b7779ab3bef536a56c1528",
+    "name": "Campo Scuola Rolly Marchi",
+    "returnToLift": true
+  },
+  "epic-paoli-peaks-in": {
+    "liftId": "4dedeec2d0613a80bb324a56da27b0abb49d4660",
+    "runId": "950f7de53cf6ed7dc92ba6b194356bfe6cc14995",
+    "name": "Graber's Express",
+    "returnToLift": true
+  },
+  "epic-pejo-3000-it": {
+    "liftId": "a951e668a410f60cd1aeedc1c376665100d43350",
+    "runId": "b351d429090ea799fefd1a19076e55bf670a73d4",
+    "name": "Saroden",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-pejo-3000-it-a951e668a410f60cd1aeedc1c376665100d43350",
+      "name": "Saroden",
+      "sections": [
+        {
+          "runId": "b351d429090ea799fefd1a19076e55bf670a73d4",
+          "from": [
+            2522,
+            567
+          ]
+        }
+      ]
+    }
+  },
+  "epic-perisher-nsw": {
+    "liftId": "63143acf7ce0723710ed08b9a8a583eeff65eb34",
+    "runId": "eef8370070cefb5ecd24220fa290702a3f416620",
+    "name": "Excelerator",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-perisher-nsw-63143acf7ce0723710ed08b9a8a583eeff65eb34",
+      "name": "Excelerator",
+      "sections": [
+        {
+          "runId": "eef8370070cefb5ecd24220fa290702a3f416620",
+          "to": [
+            3115,
+            550
+          ]
+        }
+      ]
+    }
+  },
+  "epic-pinzolo-it": {
+    "liftId": "7a901f5a8516b5b04431e6a569d4c005028e534d",
+    "runId": "da753d682505ba39a4535f60c75577248c425b9a",
+    "name": "Cioca 1",
+    "returnToLift": true
+  },
+  "epic-pontedilegno-tonale-it": {
+    "liftId": "20cbae54b2528b8469165d07a0f7a10f9099f176",
+    "runId": "f255146dff6837aff7f268a78011cc89cd0d5844",
+    "name": "Contrabbandieri",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-pontedilegno-tonale-it-20cbae54b2528b8469165d07a0f7a10f9099f176",
+      "name": "Contrabbandieri",
+      "sections": [
+        {
+          "runId": "f255146dff6837aff7f268a78011cc89cd0d5844",
+          "to": [
+            8457,
+            1187
+          ]
+        }
+      ]
+    }
+  },
+  "epic-roundtop-mountain-pa": {
+    "liftId": "f0d4133d2d6108a88802736e1ab1772b4cf816ba",
+    "runId": "2452e123b3a950f89fefcb2da340d722b0713bc7",
+    "name": "Upper Gunbarrel → Lower Gunbarrel",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-roundtop-mountain-pa-f0d4133d2d6108a88802736e1ab1772b4cf816ba",
+      "name": "Upper Gunbarrel → Lower Gunbarrel",
+      "sections": [
+        {
+          "runId": "2452e123b3a950f89fefcb2da340d722b0713bc7",
+          "from": [
+            509,
+            742
+          ]
+        },
+        {
+          "runId": "55eaad234260da9d6e2f23ac97f6bfc541f996c0",
+          "to": [
+            906,
+            317
+          ]
+        }
+      ]
+    }
+  },
+  "epic-saalbach-7": {
+    "liftId": "03417faafa8e8c295951531c03c5857d61dd714e",
+    "runId": "7669a796405b2421fcc4e44f0d6d47aeb2e51e36",
+    "name": "Hinterglemm-Runde, Westabfahrt → Westabfahrt",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-saalbach-7-03417faafa8e8c295951531c03c5857d61dd714e",
+      "name": "Hinterglemm-Runde, Westabfahrt → Westabfahrt",
+      "sections": [
+        {
+          "runId": "7669a796405b2421fcc4e44f0d6d47aeb2e51e36",
+          "from": [
+            6711,
+            11453
+          ]
+        },
+        {
+          "runId": "a5904417401bf425449b343434fff2974ac70270"
+        }
+      ]
+    }
+  },
+  "epic-saint-martin-de-belleville-fr": {
+    "liftId": "c1a296f4bcf83fee66c351845b9f22bd0a636cd6",
+    "runId": "4dcda5c6bb3582260b93944fc81812b72ca3bae4",
+    "name": "Crêtes → Jérusalem → Liberty Ride La Riondaz → Pelozet → Planes",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-saint-martin-de-belleville-fr-c1a296f4bcf83fee66c351845b9f22bd0a636cd6",
+      "name": "Crêtes → Jérusalem → Liberty Ride La Riondaz → Pelozet → Planes",
+      "sections": [
+        {
+          "runId": "4dcda5c6bb3582260b93944fc81812b72ca3bae4",
+          "from": [
+            3351,
+            2263
+          ],
+          "to": [
+            3025,
+            1872
+          ]
+        },
+        {
+          "runId": "b49693887917c4e8ee832bcd3c24748a2dd14d0e",
+          "to": [
+            2801,
+            1660
+          ]
+        },
+        {
+          "runId": "1df0c0ee4eb118e785636fd3998c32c047ca7901"
+        },
+        {
+          "runId": "434f263bccdfef533e46f9002555fbfad2a5850c",
+          "from": [
+            1738,
+            1720
+          ]
+        },
+        {
+          "runId": "cdc11c6ff708cbbe9ca172198ce5a5424a64da24"
+        },
+        {
+          "runId": "b6a30e3517454d15bcac07919d38c3a7d71ed913",
+          "to": [
+            1153,
+            1364
+          ]
+        }
+      ]
+    }
+  },
+  "epic-schmittenhohe-5": {
+    "liftId": "8209d3a1911e3f0ac042e0f0e162d9e89076cedb",
+    "runId": "516edaeee324452204b1723e5ca70b0e4f3b9a24",
+    "name": "Nordabfahrt → 7",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-schmittenhohe-5-8209d3a1911e3f0ac042e0f0e162d9e89076cedb",
+      "name": "Nordabfahrt → 7",
+      "sections": [
+        {
+          "runId": "516edaeee324452204b1723e5ca70b0e4f3b9a24",
+          "from": [
+            3869,
+            5366
+          ]
+        },
+        {
+          "runId": "e6db274ad565113fb1e16a525d2cc7b4b3a285ac"
+        },
+        {
+          "runId": "75203efe0c657225b8cc696ab7fda9567abba25e"
+        },
+        {
+          "runId": "0871d1c060377553faff65e11c277302fe4361af",
+          "from": [
+            5448,
+            4579
+          ]
+        }
+      ]
+    }
+  },
+  "epic-seven-springs-pa": {
+    "liftId": "187df7c124c06b237eb107a7d3a123f938c1a7d6",
+    "runId": "db0adae5813428389de5d7f683a432d0e2d95118",
+    "name": "Gunnar Chair Line Slope → Giant Steps Slope → North Face Lifts",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-seven-springs-pa-187df7c124c06b237eb107a7d3a123f938c1a7d6",
+      "name": "Gunnar Chair Line Slope → Giant Steps Slope → North Face Lifts",
+      "sections": [
+        {
+          "runId": "db0adae5813428389de5d7f683a432d0e2d95118"
+        },
+        {
+          "runId": "8388f0f834ffaaedcf08bd99966efd319a15b4f6",
+          "from": [
+            490,
+            97
+          ]
+        },
+        {
+          "runId": "170eff58ac3add93bc2f0d5fe46e54b5e41da714",
+          "from": [
+            477,
+            65
+          ],
+          "to": [
+            438,
+            30
+          ]
+        }
+      ]
+    }
+  },
+  "epic-silvretta-montafon-8": {
+    "liftId": "271aea28dd79f5be7b0cf8b4770c74ceebb23492",
+    "runId": "0ea76f7201dc4178d9814b273bee6e822e87859d",
+    "name": "2a → 3 → 1b",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-silvretta-montafon-8-271aea28dd79f5be7b0cf8b4770c74ceebb23492",
+      "name": "2a → 3 → 1b",
+      "sections": [
+        {
+          "runId": "0ea76f7201dc4178d9814b273bee6e822e87859d",
+          "from": [
+            3775,
+            3007
+          ],
+          "to": [
+            3774,
+            2933
+          ]
+        },
+        {
+          "runId": "7d2fbea9c82edaa8f43f61eca7b632a8238e623c"
+        },
+        {
+          "runId": "7a8163d34f1a859674d28e1b2bbbd862165a94fe",
+          "from": [
+            3059,
+            2310
+          ]
+        }
+      ]
+    }
+  },
+  "epic-snow-creek-mo": {
+    "liftId": "90f5a9dd23b7ab1f2994610a8140c2dbf9325ba5",
+    "runId": "76cfffc52e936e2e8b234e39e9eda6be8ddf357b",
+    "name": "Holiday Bowl → Grenier's Gamble",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-snow-creek-mo-90f5a9dd23b7ab1f2994610a8140c2dbf9325ba5",
+      "name": "Holiday Bowl → Grenier's Gamble",
+      "sections": [
+        {
+          "runId": "76cfffc52e936e2e8b234e39e9eda6be8ddf357b",
+          "from": [
+            315,
+            403
+          ]
+        },
+        {
+          "runId": "9e18df7ca82057b33987c91a6a5d512c0f7cf525",
+          "from": [
+            274,
+            353
+          ],
+          "to": [
+            265,
+            261
+          ]
+        },
+        {
+          "runId": "e76301a1dec48b085e694935544294f96d6efaeb",
+          "to": [
+            305,
+            130
+          ]
+        }
+      ]
+    }
+  },
+  "epic-solden-7": {
+    "liftId": "07338b55bdcba428e315e6e24d86feb0633a431d",
+    "runId": "0e18e94d7acdf95b1333b863fa55493c244aad5b",
+    "name": "14",
+    "returnToLift": true
+  },
+  "epic-spieljoch-at": {
+    "liftId": "66f3e25e29a1ab2f3fa694d237a63f24f2e7ee0a",
+    "runId": "cebf99e8992d8c18e7f57304f974a1c90ca3cf4f",
+    "name": "2",
+    "returnToLift": true
+  },
+  "epic-st-antonst-christoph-at": {
+    "liftId": "05ee6c380c669220a7c07edad163cd0afceea3e8",
+    "runId": "0833654799544bcb85a1f52a07bf9ddbb086793c",
+    "name": "Grün → Hoppelweg, Grün → Hoppelweg → Platti Standard → Zammermoos - St. Anton",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-st-antonst-christoph-at-05ee6c380c669220a7c07edad163cd0afceea3e8",
+      "name": "Grün → Hoppelweg, Grün → Hoppelweg → Platti Standard → Zammermoos - St. Anton",
+      "sections": [
+        {
+          "runId": "0833654799544bcb85a1f52a07bf9ddbb086793c",
+          "from": [
+            1334,
+            1284
+          ]
+        },
+        {
+          "runId": "588273c5844866ceba96d4ea64a5dc5dd96b03b8"
+        },
+        {
+          "runId": "b98e4b8e135302afb6232e0669b859525b388c31",
+          "to": [
+            1760,
+            1694
+          ]
+        },
+        {
+          "runId": "5c73bb546b6ff13fdb809b4d2e2c2c1bf6d74895",
+          "from": [
+            1760,
+            1694
+          ]
+        },
+        {
+          "runId": "2acd7ba988285e29f875c3b4663253bd50dc72b1",
+          "from": [
+            2290,
+            2112
+          ],
+          "to": [
+            2261,
+            2194
+          ]
+        },
+        {
+          "runId": "8656a89d3099f3525ab3c343c1a6f11b9a5002e3",
+          "from": [
+            2261,
+            2194
+          ],
+          "to": [
+            2321,
+            2187
+          ]
+        }
+      ]
+    }
+  },
+  "epic-stoneham-qc": {
+    "liftId": "c66bde63b5cdf9410ea2399e26b9a2fb1ae2ee2b",
+    "runId": "97ae7406cbb4da1054c5300119f902da4be64c2e",
+    "name": "La Bomba → La Grande-Virée",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-stoneham-qc-c66bde63b5cdf9410ea2399e26b9a2fb1ae2ee2b",
+      "name": "La Bomba → La Grande-Virée",
+      "sections": [
+        {
+          "runId": "97ae7406cbb4da1054c5300119f902da4be64c2e"
+        },
+        {
+          "runId": "5831059683b1f6e486babe7698b14d98015e700c",
+          "from": [
+            1548,
+            1025
+          ]
+        }
+      ]
+    }
+  },
+  "epic-stuben-at": {
+    "liftId": "049a6ee9a7caff47b1ae37a77158edc9286eaf94",
+    "runId": "9aa1b534c36193d14a385274544a621fde027e6c",
+    "name": "Mittelstation - Rauz - Stuben → Rauztobel",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-stuben-at-049a6ee9a7caff47b1ae37a77158edc9286eaf94",
+      "name": "Mittelstation - Rauz - Stuben → Rauztobel",
+      "sections": [
+        {
+          "runId": "9aa1b534c36193d14a385274544a621fde027e6c",
+          "from": [
+            979,
+            1431
+          ],
+          "to": [
+            1476,
+            1006
+          ]
+        },
+        {
+          "runId": "6785233e7d7401ea7f1abeaa0c5bca0e3ba4fdc1"
+        },
+        {
+          "runId": "21d103d3244ddc7a0ffaff17672b4ef3091e799d",
+          "from": [
+            1301,
+            683
+          ]
+        }
+      ]
+    }
+  },
+  "epic-telluride-co": {
+    "liftId": "3a7da425ace81c4039fd61ebb826c1ffddfe8e01",
+    "runId": "f7f27dae7a6f558cd2bb987cf765168a482b7c35",
+    "name": "Milk Run → Cimarron → Telluride Trail",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-telluride-co-3a7da425ace81c4039fd61ebb826c1ffddfe8e01",
+      "name": "Milk Run → Cimarron → Telluride Trail",
+      "sections": [
+        {
+          "runId": "f7f27dae7a6f558cd2bb987cf765168a482b7c35",
+          "from": [
+            2824,
+            893
+          ]
+        },
+        {
+          "runId": "6eeca99c63fa4fe193e307b04543e9eb889583d2",
+          "from": [
+            3309,
+            815
+          ]
+        },
+        {
+          "runId": "3945dd21ff1507332affc0ae94deadba6f992af1",
+          "from": [
+            3407,
+            792
+          ],
+          "to": [
+            4447,
+            402
+          ]
+        }
+      ]
+    }
+  },
+  "epic-thyon-ch": {
+    "liftId": "df9de433e21b5490980beaee329b00c5fec982b3",
+    "runId": "fc01a2a76551a3c7854dff63d81a568bece0dda6",
+    "name": "Unnamed mapped run → Theytaz 2 → Snowpark → Trabanta → L'Etherolla → Les Masses",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-thyon-ch-df9de433e21b5490980beaee329b00c5fec982b3",
+      "name": "Unnamed mapped run → Theytaz 2 → Snowpark → Trabanta → L'Etherolla → Les Masses",
+      "sections": [
+        {
+          "runId": "fc01a2a76551a3c7854dff63d81a568bece0dda6"
+        },
+        {
+          "runId": "6ad643d929349d18f2a3cae39dec387a6d9468c9",
+          "to": [
+            1356,
+            1205
+          ]
+        },
+        {
+          "runId": "cbc52589626528bfbdfa87b5d6d2b357d86cc299",
+          "to": [
+            2062,
+            1213
+          ]
+        },
+        {
+          "runId": "3202dd4a07d3ed6ac52c93cd7f36ad6cd3876c3f",
+          "from": [
+            2062,
+            1213
+          ]
+        },
+        {
+          "runId": "7b9aa276ea971f4e1355f82c1eafbd3e9fd853ad",
+          "from": [
+            2179,
+            1343
+          ]
+        },
+        {
+          "runId": "5d7815ff3983a607db1501500dbfca836ff6efd3",
+          "from": [
+            2294,
+            1285
+          ],
+          "to": [
+            2316,
+            1267
+          ]
+        },
+        {
+          "runId": "5a865bf8f25fe1ec4bbf5f0f9a5d66b5d8bf7060"
+        },
+        {
+          "runId": "1ade91369260d468301e4dff9c2651c3360182b5"
+        },
+        {
+          "runId": "4327fb6d5adb0a00fb023cb0e9365b276dc2bbbe",
+          "to": [
+            2421,
+            1204
+          ]
+        },
+        {
+          "runId": "76a92957e570562a555d4e82c65f236c0bcafd8b",
+          "to": [
+            2533,
+            771
+          ]
+        }
+      ]
+    }
+  },
+  "epic-tsugaike-20": {
+    "liftId": "968ac6c475337045b29c740bcb66bfc595ba8164",
+    "runId": "d283bd6ec87d6aa3ce923c4b836486efa4dc04c0",
+    "name": "Champion Slope",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-tsugaike-20-968ac6c475337045b29c740bcb66bfc595ba8164",
+      "name": "Champion Slope",
+      "sections": [
+        {
+          "runId": "d283bd6ec87d6aa3ce923c4b836486efa4dc04c0",
+          "to": [
+            3682,
+            1817
+          ]
+        }
+      ]
+    }
+  },
+  "epic-val-thorens-fr": {
+    "liftId": "c6d8239ec39a8026c87656ffdf55d1ec4a395a5f",
+    "runId": "8b76acb9b49f82a87cd6ee7d0674547deade05b3",
+    "name": "Linotte → Arolles → Hermine → Gentiane",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-val-thorens-fr-c6d8239ec39a8026c87656ffdf55d1ec4a395a5f",
+      "name": "Linotte → Arolles → Hermine → Gentiane",
+      "sections": [
+        {
+          "runId": "8b76acb9b49f82a87cd6ee7d0674547deade05b3",
+          "to": [
+            2947,
+            3992
+          ]
+        },
+        {
+          "runId": "18c3d174ec3598649de250dfd1a181f4bec71791"
+        },
+        {
+          "runId": "b983b689950ee393357be8b77a0843faa12aa257",
+          "from": [
+            2531,
+            3468
+          ]
+        },
+        {
+          "runId": "99e9fef665db1b186aa88bfda282a27613189187",
+          "from": [
+            2224,
+            2998
+          ]
+        }
+      ]
+    }
+  },
+  "epic-verbier-ch": {
+    "liftId": "6321b5790cf0bba40526d08a563075bd57bb7ce8",
+    "runId": "3c6eb0e0ca4e3f20dd27e2ad185c14d8a2491eaa",
+    "name": "Mix → Etiértses, skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Route des Ruinettes → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Les Profs → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Combe → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-verbier-ch-6321b5790cf0bba40526d08a563075bd57bb7ce8",
+      "name": "Mix → Etiértses, skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Route des Ruinettes → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Les Profs → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Combe → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier",
+      "sections": [
+        {
+          "runId": "3c6eb0e0ca4e3f20dd27e2ad185c14d8a2491eaa",
+          "from": [
+            2117,
+            1657
+          ]
+        },
+        {
+          "runId": "b7865d7240a1efbb434fe5e6f535dbb7cbd86967",
+          "from": [
+            1954,
+            1756
+          ]
+        },
+        {
+          "runId": "c390114d6bfd8b56a320069ce7b1d66780cac8b5"
+        },
+        {
+          "runId": "3df85529760a69929d478549c24d39190b56402d"
+        },
+        {
+          "runId": "d726aa13ce9fbcd169cd69f7219ff11af09f6905"
+        }
+      ]
+    }
+  },
+  "epic-veysonnaz-ch": {
+    "liftId": "4c741e198f0555ce0f94b8c56d872580070784cc",
+    "runId": "354c715411dd949e1b25b43ffec5d7779af76d70",
+    "name": "Bambino",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-veysonnaz-ch-4c741e198f0555ce0f94b8c56d872580070784cc",
+      "name": "Bambino",
+      "sections": [
+        {
+          "runId": "354c715411dd949e1b25b43ffec5d7779af76d70"
+        },
+        {
+          "runId": "c4ead6e6dbdd734b71a341d6b78b9e9f1371bce7",
+          "from": [
+            1881,
+            1909
+          ],
+          "to": [
+            2034,
+            1868
+          ]
+        }
+      ]
+    }
+  },
+  "epic-whitetail-pa": {
+    "liftId": "6a860744e8c990ed3ca54740853357a5963905dc",
+    "runId": "c564ebd91fccf2461906f367c1afcb51d94a63a4",
+    "name": "Snow Dancer → Limelight",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-whitetail-pa-6a860744e8c990ed3ca54740853357a5963905dc",
+      "name": "Snow Dancer → Limelight",
+      "sections": [
+        {
+          "runId": "c564ebd91fccf2461906f367c1afcb51d94a63a4",
+          "to": [
+            131,
+            450
+          ]
+        },
+        {
+          "runId": "79744aeff7ec2553edfbe0f80a7204e15cda51da"
+        }
+      ]
+    }
+  },
+  "epic-wilmot-mountain-wi": {
+    "liftId": "5081f52c2afa67d0abfa84e4f2d287347381884c",
+    "runId": "0fc7613b42caacef16104990ec7d394bf00f9a97",
+    "name": "Shenanigan",
+    "returnToLift": true
+  },
+  "epic-zillertal-arena-at": {
+    "liftId": "43e7152b5bec249fe635dbf0a6914b4ce426c0a0",
+    "runId": "83938947308b88bb512961e2b06960823b6f27a0",
+    "name": "40a → 38",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-epic-zillertal-arena-at-43e7152b5bec249fe635dbf0a6914b4ce426c0a0",
+      "name": "40a → 38",
+      "sections": [
+        {
+          "runId": "83938947308b88bb512961e2b06960823b6f27a0",
+          "to": [
+            13357,
+            1681
+          ]
+        },
+        {
+          "runId": "75edfe5a92687d9bd858d2dccbe441f0d136889f",
+          "to": [
+            12083,
+            2582
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-alt": {
+    "liftId": "8d75f82feb4e0f70ed2595e4bf483ce8dc23fc88",
+    "runId": "eace208967bf64aa253f2ba3e2499bf1faa2609d",
+    "name": "High Traverse → Alf's High Rustler → Lower Rustler",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-alt-8d75f82feb4e0f70ed2595e4bf483ce8dc23fc88",
+      "name": "High Traverse → Alf's High Rustler → Lower Rustler",
+      "sections": [
+        {
+          "runId": "eace208967bf64aa253f2ba3e2499bf1faa2609d",
+          "from": [
+            2036,
+            2277
+          ],
+          "to": [
+            2004,
+            1118
+          ]
+        },
+        {
+          "runId": "dc253434ca7b2be99c51976793b98311f87936c9"
+        },
+        {
+          "runId": "b696cc87e148283ea3b7393b3f447f72f86f8b3e",
+          "to": [
+            1517,
+            561
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-alyk": {
+    "liftId": "5d58169bb4ed7e856bd98863733bbf9f1916e521",
+    "runId": "12d6b62bab37fddda5447303389cb62a2caf4194",
+    "name": "Blueberry Hill",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-alyk-5d58169bb4ed7e856bd98863733bbf9f1916e521",
+      "name": "Blueberry Hill",
+      "sections": [
+        {
+          "runId": "12d6b62bab37fddda5447303389cb62a2caf4194",
+          "from": [
+            644,
+            1389
+          ],
+          "to": [
+            824,
+            590
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-apik": {
+    "liftId": "92e95ae8573fd6fbacbfb3677da8f3f9f717dcee",
+    "runId": "af060d24443f478b377cb9d3f1cd3ffc7498755a",
+    "name": "オオタカ, Otaka → Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-apik-92e95ae8573fd6fbacbfb3677da8f3f9f717dcee",
+      "name": "オオタカ, Otaka → Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "af060d24443f478b377cb9d3f1cd3ffc7498755a",
+          "from": [
+            1105,
+            1660
+          ]
+        },
+        {
+          "runId": "bc70fa22fab1a7ffbed582fc65209506ebd2f7dd"
+        },
+        {
+          "runId": "b0b4a030d73347d5f37c6ff8fb325c1397d51a51",
+          "to": [
+            1329,
+            744
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-bac": {
+    "liftId": "6328b896e26aacba07a30a493d0c5a5edd503005",
+    "runId": "79b4010b9ae956992739ae1b67f0ca6fc1a77264",
+    "name": "Kangaroo",
+    "returnToLift": true
+  },
+  "ikon-beid": {
+    "liftId": "9c3047083ae0411dbd38b7311291ea5ac980a408",
+    "runId": "2cca09702bde6bc98481e297f1f97d71729cff5d",
+    "name": "D14青云大道 → D25",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-beid-9c3047083ae0411dbd38b7311291ea5ac980a408",
+      "name": "D14青云大道 → D25",
+      "sections": [
+        {
+          "runId": "2cca09702bde6bc98481e297f1f97d71729cff5d",
+          "from": [
+            1898,
+            2635
+          ],
+          "to": [
+            1499,
+            1563
+          ]
+        },
+        {
+          "runId": "cb1bdfbcce48fe684a4868342debf7bdaabf358c"
+        }
+      ]
+    }
+  },
+  "ikon-blmt": {
+    "liftId": "79e3f526c22c1885d769913ac0ea2290b3250e82",
+    "runId": "8e065cacd4df4c76bb4a6de7865cd321a50e9bbb",
+    "name": "Skytop → Razor's Edge → Home Stretch",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-blmt-79e3f526c22c1885d769913ac0ea2290b3250e82",
+      "name": "Skytop → Razor's Edge → Home Stretch",
+      "sections": [
+        {
+          "runId": "8e065cacd4df4c76bb4a6de7865cd321a50e9bbb",
+          "to": [
+            977,
+            1351
+          ]
+        },
+        {
+          "runId": "a3a73cc9549c3c1dbd7fb75d80ea824bed880260"
+        },
+        {
+          "runId": "af1c4b8052d293419823b22bed3fd50734504dbe",
+          "from": [
+            783,
+            355
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-buck-hill": {
+    "liftId": "cf1ae80d1278b8e2c9d9fb128e3b2f86e370f370",
+    "runId": "9fa2410e0cae97e60937cd530209ac10c8c85d6d",
+    "name": "Milk Run",
+    "returnToLift": true
+  },
+  "ikon-caberfae-peaks": {
+    "liftId": "19eea833e5e1da50dbde25c4b0bcad04e77e9dea",
+    "runId": "843c6f9e5ed448bf3dcfe779ecd6dacfa1eb8719",
+    "name": "Canyon",
+    "returnToLift": true
+  },
+  "ikon-cha": {
+    "liftId": "58cf14e6ea1dc8c75cc431a785931dade4074c41",
+    "runId": "40645cc5e06d3d9a8e6362e08e2d29294f66267e",
+    "name": "François Bonlieu → Retour Flégère",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-58cf14e6ea1dc8c75cc431a785931dade4074c41",
+      "name": "François Bonlieu → Retour Flégère",
+      "sections": [
+        {
+          "runId": "40645cc5e06d3d9a8e6362e08e2d29294f66267e",
+          "from": [
+            2825,
+            985
+          ]
+        },
+        {
+          "runId": "99446a36b760bb7bc75b603f87eaae3b969255b0",
+          "from": [
+            3576,
+            1773
+          ]
+        },
+        {
+          "runId": "ad1fe8c464400a3d248e9f294a08045cbab05e4f",
+          "from": [
+            3642,
+            1771
+          ],
+          "to": [
+            3791,
+            1901
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-cha-grands-montets": {
+    "liftId": "0352ae0763d8fa6f87a0c5a1e21d39e74fb5e425",
+    "runId": "9d0cd6e37681fccf2821bbd7255032c4fbc32bf4",
+    "name": "Combes",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-grands-montets-0352ae0763d8fa6f87a0c5a1e21d39e74fb5e425",
+      "name": "Combes",
+      "sections": [
+        {
+          "runId": "9d0cd6e37681fccf2821bbd7255032c4fbc32bf4",
+          "from": [
+            2272,
+            2421
+          ],
+          "to": [
+            1627,
+            1303
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-cha-la-flegere": {
+    "liftId": "58cf14e6ea1dc8c75cc431a785931dade4074c41",
+    "runId": "40645cc5e06d3d9a8e6362e08e2d29294f66267e",
+    "name": "François Bonlieu → Retour Flégère",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-la-flegere-58cf14e6ea1dc8c75cc431a785931dade4074c41",
+      "name": "François Bonlieu → Retour Flégère",
+      "sections": [
+        {
+          "runId": "40645cc5e06d3d9a8e6362e08e2d29294f66267e",
+          "from": [
+            1343,
+            985
+          ]
+        },
+        {
+          "runId": "99446a36b760bb7bc75b603f87eaae3b969255b0",
+          "from": [
+            2093,
+            1773
+          ]
+        },
+        {
+          "runId": "ad1fe8c464400a3d248e9f294a08045cbab05e4f",
+          "from": [
+            2159,
+            1771
+          ],
+          "to": [
+            2308,
+            1901
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-cha-le-brevent": {
+    "liftId": "deab333392f0a55fc26d39d528d49dcbf2c6b478",
+    "runId": "b781b80f96a9e52a09db18b33c0455095f1a8605",
+    "name": "Blanchots → Combe Vioz",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-le-brevent-deab333392f0a55fc26d39d528d49dcbf2c6b478",
+      "name": "Blanchots → Combe Vioz",
+      "sections": [
+        {
+          "runId": "b781b80f96a9e52a09db18b33c0455095f1a8605",
+          "from": [
+            980,
+            1019
+          ],
+          "to": [
+            1719,
+            523
+          ]
+        },
+        {
+          "runId": "80d425bf6c2f54d6cffd393871426a2c7de8da39",
+          "from": [
+            1719,
+            523
+          ],
+          "to": [
+            1872,
+            371
+          ]
+        },
+        {
+          "runId": "738815d6ef4399d82f5205d5c55b03e533d7b94e"
+        }
+      ]
+    }
+  },
+  "ikon-cha-le-tour-balme": {
+    "liftId": "0417a287a6386dd7c1fad2ee2c0196dbb037e204",
+    "runId": "8b7951539ece2da447a37e081feb7ee77471ffbc",
+    "name": "Ecuries → Arve",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-le-tour-balme-0417a287a6386dd7c1fad2ee2c0196dbb037e204",
+      "name": "Ecuries → Arve",
+      "sections": [
+        {
+          "runId": "8b7951539ece2da447a37e081feb7ee77471ffbc",
+          "from": [
+            2894,
+            2586
+          ]
+        },
+        {
+          "runId": "f8d066b0654ba0a5272801cd4c1cf5a1cf767176",
+          "from": [
+            1799,
+            3223
+          ],
+          "to": [
+            1767,
+            3275
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-cha-les-houches": {
+    "liftId": "ce6018bcdfa2591172c52906970bab279e97e890",
+    "runId": "d3f97f67a015eb3fac15fafcff1a2bc9c7dc85f0",
+    "name": "Abbaye → Fontaines",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cha-les-houches-ce6018bcdfa2591172c52906970bab279e97e890",
+      "name": "Abbaye → Fontaines",
+      "sections": [
+        {
+          "runId": "d3f97f67a015eb3fac15fafcff1a2bc9c7dc85f0",
+          "to": [
+            2610,
+            1868
+          ]
+        },
+        {
+          "runId": "3a383c8d2117673a0ae28b8092650133f2a8c491"
+        }
+      ]
+    }
+  },
+  "ikon-cmbk": {
+    "liftId": "f3073c5490390397acc606da593c537b4b6e6be3",
+    "runId": "851ff83187c5bdab673b8d6d42514a612db3b3f5",
+    "name": "Cliffhanger → Nile Mile",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cmbk-f3073c5490390397acc606da593c537b4b6e6be3",
+      "name": "Cliffhanger → Nile Mile",
+      "sections": [
+        {
+          "runId": "851ff83187c5bdab673b8d6d42514a612db3b3f5"
+        },
+        {
+          "runId": "9cb3d7786805aa1fb17e5a28f9a6198285df69fe",
+          "from": [
+            1335,
+            317
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-cranmore-mountain-resort": {
+    "liftId": "beb4c88963c77686ba1c29fbb002e23eb66d0140",
+    "runId": "5d7eac1bfc96a4e7df33866bb9e14b4b3abd30ba",
+    "name": "Split Decision → Middle → North Slope",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-cranmore-mountain-resort-beb4c88963c77686ba1c29fbb002e23eb66d0140",
+      "name": "Split Decision → Middle → North Slope",
+      "sections": [
+        {
+          "runId": "5d7eac1bfc96a4e7df33866bb9e14b4b3abd30ba",
+          "from": [
+            1378,
+            545
+          ],
+          "to": [
+            1184,
+            530
+          ]
+        },
+        {
+          "runId": "ff8c8dd80d63333c0fa9886e3410abb276a89ed5"
+        },
+        {
+          "runId": "871e791e07e4ec3c25f95717e97ddcfac0928c3d"
+        }
+      ]
+    }
+  },
+  "ikon-crystal-ridge": {
+    "liftId": "d946090a5c4c538f89ca73dbe3e6d81593575a6e",
+    "runId": "6ebf069d9eb2c883eee4832a1158d7cb9fef49de",
+    "name": "Whitnall Way",
+    "returnToLift": true
+  },
+  "ikon-devils-head-resort": {
+    "liftId": "9fa61a36d77c19d23aff61c96e6594f3a96094b9",
+    "runId": "eb555737895a3328207c091a768d118ad5a475d7",
+    "name": "Cyclops",
+    "returnToLift": true
+  },
+  "ikon-dos-alp": {
+    "liftId": "0d25797f6d6683993e7262f007a0be85f6fcfe98",
+    "runId": "caf1d21281d34e8bc2a6908435e471f0a894ff25",
+    "name": "Lago Cavia",
+    "returnToLift": true
+  },
+  "ikon-dos-alt": {
+    "liftId": "3dd66e5937c8b970b50ec914b286489d47fe58a5",
+    "runId": "9cd7df010b3c2a3fa564a5282cd7775e78598fb4",
+    "name": "La Crusc",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-alt-3dd66e5937c8b970b50ec914b286489d47fe58a5",
+      "name": "La Crusc",
+      "sections": [
+        {
+          "runId": "9cd7df010b3c2a3fa564a5282cd7775e78598fb4",
+          "from": [
+            9063,
+            216
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-ara": {
+    "liftId": "ab9abeaec9bec14187328ecd71faa7943d9f334e",
+    "runId": "dc861043a2661bd8cefe52a1ee2aec4d28aac7a1",
+    "name": "Sellaronda Arancione, Sellaronda orange → Sellaronda Arancione, Sellaronda orange, Salere → Fodoma → Sellaronda Arancione, Sellaronda orange, Portados",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-ara-ab9abeaec9bec14187328ecd71faa7943d9f334e",
+      "name": "Sellaronda Arancione, Sellaronda orange → Sellaronda Arancione, Sellaronda orange, Salere → Fodoma → Sellaronda Arancione, Sellaronda orange, Portados",
+      "sections": [
+        {
+          "runId": "dc861043a2661bd8cefe52a1ee2aec4d28aac7a1"
+        },
+        {
+          "runId": "f22f175db6b6d4163f27910cd020966ed1021088",
+          "to": [
+            3860,
+            3997
+          ]
+        },
+        {
+          "runId": "73eefae74581651c3d7142b732853877f4037a09",
+          "to": [
+            3645,
+            3048
+          ]
+        },
+        {
+          "runId": "99b392c81a8c2feaa77295fe6d31f191df178ec9",
+          "from": [
+            3645,
+            3048
+          ],
+          "to": [
+            3476,
+            2914
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-civ": {
+    "liftId": "6be398d7f72cc5e3c2092f8ba3fe3743433ba223",
+    "runId": "6874d31ea348df24b934c6295916e53801c21b57",
+    "name": "Unnamed mapped run → Cristelin → Foppe",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-civ-6be398d7f72cc5e3c2092f8ba3fe3743433ba223",
+      "name": "Unnamed mapped run → Cristelin → Foppe",
+      "sections": [
+        {
+          "runId": "6874d31ea348df24b934c6295916e53801c21b57",
+          "to": [
+            5460,
+            6958
+          ]
+        },
+        {
+          "runId": "c623d222721627de2845e0df60d318f84704cc71",
+          "to": [
+            5568,
+            6859
+          ]
+        },
+        {
+          "runId": "ce35c7b277e7815fba684bcafde2c00a45c25a0d"
+        }
+      ]
+    }
+  },
+  "ikon-dos-cor": {
+    "liftId": "385a6b1588691c799d1238c475811c83281b15f0",
+    "runId": "154ca1356a097ce332fb8238f1e89b4be7ddcc18",
+    "name": "Super8, Gebirgsjäger - Grande Guerra CCW, Gebirgsjäger-Skitour entgegen dem Uhrzeigersinn, First World War ski tour counterclockwise, Grande Guerra in senso antiorario, Gebirgsjäger - Grande Guerra CW, Gebirgsjäger-Skitour im Uhrzeigersinn, First World War ski tour clockwise, Grande Guerra in senso orario, Nuvolau → Gebirgsjäger - Grande Guerra CW, Gebirgsjäger-Skitour im Uhrzeigersinn, First World War ski tour clockwise, Grande Guerra in senso orario, Nuvolau",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-cor-385a6b1588691c799d1238c475811c83281b15f0",
+      "name": "Super8, Gebirgsjäger - Grande Guerra CCW, Gebirgsjäger-Skitour entgegen dem Uhrzeigersinn, First World War ski tour counterclockwise, Grande Guerra in senso antiorario, Gebirgsjäger - Grande Guerra CW, Gebirgsjäger-Skitour im Uhrzeigersinn, First World War ski tour clockwise, Grande Guerra in senso orario, Nuvolau → Gebirgsjäger - Grande Guerra CW, Gebirgsjäger-Skitour im Uhrzeigersinn, First World War ski tour clockwise, Grande Guerra in senso orario, Nuvolau",
+      "sections": [
+        {
+          "runId": "154ca1356a097ce332fb8238f1e89b4be7ddcc18",
+          "from": [
+            5488,
+            10416
+          ]
+        },
+        {
+          "runId": "49852cc63950fc5bd81d2251f40d35a5c7b7e762"
+        }
+      ]
+    }
+  },
+  "ikon-dos-kro": {
+    "liftId": "467de597b9ee11b15dddca6afb655c0aef170787",
+    "runId": "76f48d34ca680415aa81031564b65d142fdebf5b",
+    "name": "2a",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-kro-467de597b9ee11b15dddca6afb655c0aef170787",
+      "name": "2a",
+      "sections": [
+        {
+          "runId": "76f48d34ca680415aa81031564b65d142fdebf5b",
+          "from": [
+            4933,
+            5633
+          ],
+          "to": [
+            4538,
+            4643
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-pea": {
+    "liftId": "3dcbc1cd95f57feb6f3c625331689bcba688a0f0",
+    "runId": "645e44a673d41320bcd560f6c2c24c07c3023426",
+    "name": "Giro delle Cime, Stiergarten - Orto del Toro, Stiergarten, Orto del Toro",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-pea-3dcbc1cd95f57feb6f3c625331689bcba688a0f0",
+      "name": "Giro delle Cime, Stiergarten - Orto del Toro, Stiergarten, Orto del Toro",
+      "sections": [
+        {
+          "runId": "645e44a673d41320bcd560f6c2c24c07c3023426",
+          "from": [
+            18168,
+            4100
+          ]
+        },
+        {
+          "runId": "28d11de48f62343d8371e75e8ad7c42b53a4a375"
+        }
+      ]
+    }
+  },
+  "ikon-dos-rio": {
+    "liftId": "b8d186c026c7653d94f67cb36dd0e3cf03e2136d",
+    "runId": "579eb68b6e76c955fe68245ff12597494ae63d3a",
+    "name": "Gitsch",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-rio-b8d186c026c7653d94f67cb36dd0e3cf03e2136d",
+      "name": "Gitsch",
+      "sections": [
+        {
+          "runId": "579eb68b6e76c955fe68245ff12597494ae63d3a",
+          "to": [
+            7196,
+            751
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-san": {
+    "liftId": "3dc58f44a161a5f362a726a21ba7a83d5055efd9",
+    "runId": "fa8606cd97c823e47f4b2ff66223fe2f8215f704",
+    "name": "Scandola → Rododendro",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-san-3dc58f44a161a5f362a726a21ba7a83d5055efd9",
+      "name": "Scandola → Rododendro",
+      "sections": [
+        {
+          "runId": "fa8606cd97c823e47f4b2ff66223fe2f8215f704"
+        },
+        {
+          "runId": "c9a1244903106eebe182551785915095309c71d9",
+          "from": [
+            1442,
+            6932
+          ],
+          "to": [
+            1350,
+            6836
+          ]
+        },
+        {
+          "runId": "e5e503b78acf6ad92a004a5b893e057056a168fe"
+        }
+      ]
+    }
+  },
+  "ikon-dos-vad": {
+    "liftId": "589889cee56aa6f62aa2d6886c7d2b8d1a0ccaba",
+    "runId": "e57dbfca5a2feb087b5dce3da7073390b98fa093",
+    "name": "Valvacin",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-vad-589889cee56aa6f62aa2d6886c7d2b8d1a0ccaba",
+      "name": "Valvacin",
+      "sections": [
+        {
+          "runId": "e57dbfca5a2feb087b5dce3da7073390b98fa093",
+          "to": [
+            5740,
+            3106
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-vag": {
+    "liftId": "475071d309c540585a500a47a2e61685f03a2f67",
+    "runId": "17388fde6da26b9714363389b6ad85594add1c68",
+    "name": "Fermeda 1",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-vag-475071d309c540585a500a47a2e61685f03a2f67",
+      "name": "Fermeda 1",
+      "sections": [
+        {
+          "runId": "17388fde6da26b9714363389b6ad85594add1c68",
+          "from": [
+            4180,
+            36
+          ],
+          "to": [
+            5169,
+            1554
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dos-vdf": {
+    "liftId": "b0d4dbb5b4b60d6679290ab854544bc1b6210321",
+    "runId": "e7ed365154a8ca3385f2402f49d699a5cef2b7a2",
+    "name": "Campanil 1 → Val Todesca",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dos-vdf-b0d4dbb5b4b60d6679290ab854544bc1b6210321",
+      "name": "Campanil 1 → Val Todesca",
+      "sections": [
+        {
+          "runId": "e7ed365154a8ca3385f2402f49d699a5cef2b7a2",
+          "from": [
+            2058,
+            3763
+          ],
+          "to": [
+            1722,
+            3917
+          ]
+        },
+        {
+          "runId": "2d2f8296e0b1471b2c39652afe89a07f5ae6f377",
+          "from": [
+            1722,
+            3917
+          ],
+          "to": [
+            1553,
+            4681
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-dvr": {
+    "liftId": "1bf0799e264d19f38687e96fd208019986bd45ba",
+    "runId": "74a3c6d32becaaaf71d27789ba8f6a1b0503f558",
+    "name": "Lost Boulder",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-dvr-1bf0799e264d19f38687e96fd208019986bd45ba",
+      "name": "Lost Boulder",
+      "sections": [
+        {
+          "runId": "74a3c6d32becaaaf71d27789ba8f6a1b0503f558",
+          "to": [
+            1932,
+            2395
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-eld": {
+    "liftId": "26a28ae29b3cd9daead10694baa5cb0905a4a17b",
+    "runId": "dabe3afbb281b4fad4ee05a5e90ff82dcc183d56",
+    "name": "Corona",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-eld-26a28ae29b3cd9daead10694baa5cb0905a4a17b",
+      "name": "Corona",
+      "sections": [
+        {
+          "runId": "dabe3afbb281b4fad4ee05a5e90ff82dcc183d56",
+          "from": [
+            158,
+            914
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-giants-ridge-recreation-area": {
+    "liftId": "d05541de338c4e03d276ba598fa3a6f1c3b8ecc5",
+    "runId": "8844521a200db1350e0c96dd8f33a8684cf9fd55",
+    "name": "Calgary → Sarajevo",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-giants-ridge-recreation-area-d05541de338c4e03d276ba598fa3a6f1c3b8ecc5",
+      "name": "Calgary → Sarajevo",
+      "sections": [
+        {
+          "runId": "8844521a200db1350e0c96dd8f33a8684cf9fd55",
+          "to": [
+            325,
+            574
+          ]
+        },
+        {
+          "runId": "6b52fccd59ac8414fd539ac3f6c1a038befa7478"
+        }
+      ]
+    }
+  },
+  "ikon-grouse-mountain": {
+    "liftId": "f679ccf8c12eb0e19958d1452903d9ed67be7022",
+    "runId": "7600135a617d0e80e83bb53d669b77b076e754f0",
+    "name": "Heaven's Sake → Inferno",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-grouse-mountain-f679ccf8c12eb0e19958d1452903d9ed67be7022",
+      "name": "Heaven's Sake → Inferno",
+      "sections": [
+        {
+          "runId": "7600135a617d0e80e83bb53d669b77b076e754f0",
+          "from": [
+            1686,
+            121
+          ],
+          "to": [
+            1732,
+            299
+          ]
+        },
+        {
+          "runId": "e38fa8e2788a7a4b34d07dee14ebee23e110cc2f",
+          "to": [
+            2236,
+            701
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-grpk": {
+    "liftId": "64f701dcb0e1de764e142a1e606b35ac6a14c99a",
+    "runId": "ad3c5d4808f043efb08a371fe03cb921052599b1",
+    "name": "Main Event",
+    "returnToLift": true
+  },
+  "ikon-grv": {
+    "liftId": "c5ead378465179af6c4845d889dc2eacdbcf4df5",
+    "runId": "096c25f8dfa1c58bd57a7cb68bdc7bee140a6cd3",
+    "name": "La Font → Seig",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-grv-c5ead378465179af6c4845d889dc2eacdbcf4df5",
+      "name": "La Font → Seig",
+      "sections": [
+        {
+          "runId": "096c25f8dfa1c58bd57a7cb68bdc7bee140a6cd3"
+        },
+        {
+          "runId": "33ecc9fe66440dabc25e504e3b05d5be3bd778e5",
+          "from": [
+            14724,
+            2138
+          ],
+          "to": [
+            14674,
+            2042
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-grv-grandvalira": {
+    "liftId": "c5ead378465179af6c4845d889dc2eacdbcf4df5",
+    "runId": "096c25f8dfa1c58bd57a7cb68bdc7bee140a6cd3",
+    "name": "La Font → Seig",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-grv-grandvalira-c5ead378465179af6c4845d889dc2eacdbcf4df5",
+      "name": "La Font → Seig",
+      "sections": [
+        {
+          "runId": "096c25f8dfa1c58bd57a7cb68bdc7bee140a6cd3"
+        },
+        {
+          "runId": "33ecc9fe66440dabc25e504e3b05d5be3bd778e5",
+          "from": [
+            3000,
+            2138
+          ],
+          "to": [
+            2951,
+            2042
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-grv-ordino-arcalis": {
+    "liftId": "19a6aa00b2cbba00def5f6c6b5db08dcbd94354f",
+    "runId": "0e96bbe07e7a07f9b5fe4e24e1a3d31c30179f44",
+    "name": "les Congestes → l'Hortell",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-grv-ordino-arcalis-19a6aa00b2cbba00def5f6c6b5db08dcbd94354f",
+      "name": "les Congestes → l'Hortell",
+      "sections": [
+        {
+          "runId": "0e96bbe07e7a07f9b5fe4e24e1a3d31c30179f44",
+          "from": [
+            2354,
+            2024
+          ]
+        },
+        {
+          "runId": "8a5552a6b1ad97777d3d67f85aaeb70cb9c1185d",
+          "from": [
+            2241,
+            1541
+          ],
+          "to": [
+            2124,
+            774
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-grv-pal-arinsal": {
+    "liftId": "464fcb51c949ffdf1655deb3756d6c796e1068ed",
+    "runId": "957a40420b5d1f7c8b0fcdc241ce5215327cec4a",
+    "name": "Estadi Joan Carchat → Font Roja",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-grv-pal-arinsal-464fcb51c949ffdf1655deb3756d6c796e1068ed",
+      "name": "Estadi Joan Carchat → Font Roja",
+      "sections": [
+        {
+          "runId": "957a40420b5d1f7c8b0fcdc241ce5215327cec4a",
+          "to": [
+            631,
+            4274
+          ]
+        },
+        {
+          "runId": "186d4a0bab9de6d16bf02411ebf23a666fd212a7"
+        }
+      ]
+    }
+  },
+  "ikon-isch-g": {
+    "liftId": "bc0ce2f3a62a8ed5afdd808d0f7057b4838e9bbe",
+    "runId": "888dc0f364c82e76e7f2e544d3a7fa484982a21d",
+    "name": "19 → 10",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-isch-g-bc0ce2f3a62a8ed5afdd808d0f7057b4838e9bbe",
+      "name": "19 → 10",
+      "sections": [
+        {
+          "runId": "888dc0f364c82e76e7f2e544d3a7fa484982a21d",
+          "from": [
+            1687,
+            1643
+          ]
+        },
+        {
+          "runId": "9dcc07016b1b9deac3963a65ea2aa02233d27f09",
+          "from": [
+            688,
+            349
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-isch-k": {
+    "liftId": "4374e1eea01f23e6a3648297415177b3bdbfab51",
+    "runId": "825b81bf4f1d268fa0cae0917fe51b3eae8b70d5",
+    "name": "Bergwiesenabfahrt → Mardinaabfahrt → Mardinaabfahrt, Almabfahrt",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-isch-k-4374e1eea01f23e6a3648297415177b3bdbfab51",
+      "name": "Bergwiesenabfahrt → Mardinaabfahrt → Mardinaabfahrt, Almabfahrt",
+      "sections": [
+        {
+          "runId": "825b81bf4f1d268fa0cae0917fe51b3eae8b70d5",
+          "to": [
+            1327,
+            1312
+          ]
+        },
+        {
+          "runId": "8d8096a9af6d263de115a0b7c6dbf3be321fa49e",
+          "from": [
+            1327,
+            1312
+          ]
+        },
+        {
+          "runId": "fc8fb3321cfcb0c3f41c03e885c7df645338179b"
+        }
+      ]
+    }
+  },
+  "ikon-isch-s": {
+    "liftId": "59d11ba4a0ef805eb4beb8cd9c84b314c2d39048",
+    "runId": "c5d88719c7202b3e715d5af84c55d1e376270eeb",
+    "name": "Zeinisabfahrt, Zeiniswaldabfahrt → Panoramaabfahrt → Rossmooswaldabfahrt",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-isch-s-59d11ba4a0ef805eb4beb8cd9c84b314c2d39048",
+      "name": "Zeinisabfahrt, Zeiniswaldabfahrt → Panoramaabfahrt → Rossmooswaldabfahrt",
+      "sections": [
+        {
+          "runId": "c5d88719c7202b3e715d5af84c55d1e376270eeb",
+          "from": [
+            3372,
+            1446
+          ]
+        },
+        {
+          "runId": "9f8a54d94603b142b62b1f16ea9a0fc72da5f6ad"
+        },
+        {
+          "runId": "01533359f9ba70dcda1aec186f865322806941b6"
+        }
+      ]
+    }
+  },
+  "ikon-isch-sam": {
+    "liftId": "6c40f90159ef690a83547654853d317d196341e6",
+    "runId": "8c4601b754f7f8a31e6786cd36044ec13294fb2a",
+    "name": "35 → 30",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-isch-sam-6c40f90159ef690a83547654853d317d196341e6",
+      "name": "35 → 30",
+      "sections": [
+        {
+          "runId": "8c4601b754f7f8a31e6786cd36044ec13294fb2a"
+        },
+        {
+          "runId": "6eb41813d085f262e807e0b2c200c03f59d9d7ec",
+          "from": [
+            4472,
+            4545
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-jax": {
+    "liftId": "4593a002877825bada2b6ab4e6de4908b263b871",
+    "runId": "7748c3841dab62d90313049fe093e3b831bd3173",
+    "name": "Kemmerer (Upper) → Kemmerer (Lower)",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-jax-4593a002877825bada2b6ab4e6de4908b263b871",
+      "name": "Kemmerer (Upper) → Kemmerer (Lower)",
+      "sections": [
+        {
+          "runId": "7748c3841dab62d90313049fe093e3b831bd3173"
+        },
+        {
+          "runId": "f25d2f62fa15633ff996f1dd44e03a2290144dc5",
+          "to": [
+            3354,
+            1150
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-jiminy-peak": {
+    "liftId": "9f2985a783f1537531a18c4660f34849d212dd09",
+    "runId": "a1873da5d794dd7fdea49a8988e28a80be74204b",
+    "name": "Whitetail",
+    "returnToLift": true
+  },
+  "ikon-kil-kil": {
+    "liftId": "bcd9cdeb68d64760a560bf0d29b1ad07408b72e9",
+    "runId": "4d936448ac151e8e76c1793de16822e5cb1b028c",
+    "name": "Cascade - Headwall → Cascade → Cascade Runout",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-kil-kil-bcd9cdeb68d64760a560bf0d29b1ad07408b72e9",
+      "name": "Cascade - Headwall → Cascade → Cascade Runout",
+      "sections": [
+        {
+          "runId": "4d936448ac151e8e76c1793de16822e5cb1b028c",
+          "from": [
+            198,
+            2917
+          ]
+        },
+        {
+          "runId": "0d54a1a89b959a029cefb66a60f55ee0b6f71c31",
+          "to": [
+            637,
+            2086
+          ]
+        },
+        {
+          "runId": "8dbeeb9f9540386a7e54fc7046d351688d7c0807"
+        }
+      ]
+    }
+  },
+  "ikon-kil-pic": {
+    "liftId": "4935c9cd755ccc75ebcd417e10426d023fe2d9a7",
+    "runId": "1015ae6c25bcf2f0f7bd41bad57cccc4ca058dde",
+    "name": "Upper Pike → Mid Pike",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-kil-pic-4935c9cd755ccc75ebcd417e10426d023fe2d9a7",
+      "name": "Upper Pike → Mid Pike",
+      "sections": [
+        {
+          "runId": "1015ae6c25bcf2f0f7bd41bad57cccc4ca058dde"
+        },
+        {
+          "runId": "53bd92faa8d1edd9b9a3e1b8a5cfeee461e9a277"
+        }
+      ]
+    }
+  },
+  "ikon-kzs": {
+    "liftId": "133b269ac2b83ec211b26903ecd61f396e53b758",
+    "runId": "4cd5585192c6023f82a901747d5aebb522ad29ed",
+    "name": "Pengelstein II",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-kzs-133b269ac2b83ec211b26903ecd61f396e53b758",
+      "name": "Pengelstein II",
+      "sections": [
+        {
+          "runId": "4cd5585192c6023f82a901747d5aebb522ad29ed",
+          "from": [
+            3612,
+            9661
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-kzs-kirchberg": {
+    "liftId": "0ef88dd470a4e56fc1d8fd544875b4faba8be268",
+    "runId": "05968cb1c1c92fd4260ab89b493151acefa1e458",
+    "name": "Kaser",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-kzs-kirchberg-0ef88dd470a4e56fc1d8fd544875b4faba8be268",
+      "name": "Kaser",
+      "sections": [
+        {
+          "runId": "05968cb1c1c92fd4260ab89b493151acefa1e458"
+        },
+        {
+          "runId": "cfbbad123454be28b43d36715d1650e672aafa74",
+          "from": [
+            2579,
+            3754
+          ],
+          "to": [
+            2409,
+            3582
+          ]
+        },
+        {
+          "runId": "e5c886d0df9416602850cf7457423e0883bac880",
+          "to": [
+            1086,
+            1344
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-kzs-mittersill": {
+    "liftId": "c8c4931c5dfeac76c9caf366ee1fa69098a5a433",
+    "runId": "947efc1faf5e3fd5a33b1fea05c503835fcedb3f",
+    "name": "Resterhöhe",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-kzs-mittersill-c8c4931c5dfeac76c9caf366ee1fa69098a5a433",
+      "name": "Resterhöhe",
+      "sections": [
+        {
+          "runId": "947efc1faf5e3fd5a33b1fea05c503835fcedb3f",
+          "from": [
+            1365,
+            1156
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-laso": {
+    "liftId": "073eb2da7f24ec4064d4bb7c45a2f5c2f115001c",
+    "runId": "fb39c06244cddeb6b34919914f8bb82a0d0c9cc8",
+    "name": "D1 → D7",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-laso-073eb2da7f24ec4064d4bb7c45a2f5c2f115001c",
+      "name": "D1 → D7",
+      "sections": [
+        {
+          "runId": "fb39c06244cddeb6b34919914f8bb82a0d0c9cc8"
+        },
+        {
+          "runId": "fde9d315f860627d33bf2eeb99083bd72f73755d",
+          "from": [
+            1343,
+            264
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-lema": {
+    "liftId": "c9c1d74e3e9b3a5d5403d8ac4669a41d401aa5f6",
+    "runId": "e58fb03021109428131b146ca937b009dac50b84",
+    "name": "La Bouchard → La Desjardins",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-lema-c9c1d74e3e9b3a5d5403d8ac4669a41d401aa5f6",
+      "name": "La Bouchard → La Desjardins",
+      "sections": [
+        {
+          "runId": "e58fb03021109428131b146ca937b009dac50b84"
+        },
+        {
+          "runId": "bb1877d9c7c399256d3beefd6a5a4222422e1871",
+          "from": [
+            1058,
+            131
+          ],
+          "to": [
+            1203,
+            32
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-little-switzerland": {
+    "liftId": "890ea0e84368184c7ea37c8c46d9f0c9ab419685",
+    "runId": "aeb14469be5235ab5056a997ed39658748844941",
+    "name": "Big Deal",
+    "returnToLift": true
+  },
+  "ikon-lot": {
+    "liftId": "847ee17b7a0489d2bf9658cdb85a334770a23161",
+    "runId": "53aba358eb4521e25f344af9211055c97fac5e24",
+    "name": "妙高ロングラン → タテガミ → 六本木ロード",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-lot-847ee17b7a0489d2bf9658cdb85a334770a23161",
+      "name": "妙高ロングラン → タテガミ → 六本木ロード",
+      "sections": [
+        {
+          "runId": "53aba358eb4521e25f344af9211055c97fac5e24",
+          "from": [
+            866,
+            898
+          ],
+          "to": [
+            1773,
+            1503
+          ]
+        },
+        {
+          "runId": "71d83279bb1fb82adcd934100874b1b97df3e722"
+        },
+        {
+          "runId": "aaeba0ce848b66737cc26fed38246c738d0ce907",
+          "to": [
+            1889,
+            813
+          ]
+        },
+        {
+          "runId": "6f5e8b325d0dba3f96751dfec639076e33d475b2",
+          "to": [
+            2050,
+            807
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-luts": {
+    "liftId": "eee2ba2ea366e2ac240f207bc8667507e18e6645",
+    "runId": "df7fa61f5dd5e55b73b2eba7733efc337407f6e4",
+    "name": "Caribou",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-luts-eee2ba2ea366e2ac240f207bc8667507e18e6645",
+      "name": "Caribou",
+      "sections": [
+        {
+          "runId": "df7fa61f5dd5e55b73b2eba7733efc337407f6e4",
+          "from": [
+            133,
+            1872
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-mada": {
+    "liftId": "24412dc4ebd51e78f429e8a01d081cdfffeea195",
+    "runId": "540ddd053b3b37d1e5d84802dbbba7124a756b75",
+    "name": "Traverse → Giant → Carving",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-mada-24412dc4ebd51e78f429e8a01d081cdfffeea195",
+      "name": "Traverse → Giant → Carving",
+      "sections": [
+        {
+          "runId": "540ddd053b3b37d1e5d84802dbbba7124a756b75",
+          "from": [
+            728,
+            1297
+          ],
+          "to": [
+            705,
+            1257
+          ]
+        },
+        {
+          "runId": "1821eede51a48841b52ecae26ec2545d30aecd4d",
+          "to": [
+            825,
+            1106
+          ]
+        },
+        {
+          "runId": "14572052b398bc35e552edf9c50b102a14670635"
+        },
+        {
+          "runId": "f10eae050df61a85720484963c1516c8e8be8285",
+          "to": [
+            1312,
+            531
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-mege": {
+    "liftId": "447d5ca6a45b07f7795905f2649627f9b88db675",
+    "runId": "3cdfcb73e2b13bfdd90eda127fa5959d8d21dc76",
+    "name": "Cabri → Petite Épaule → Chattrix",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-mege-447d5ca6a45b07f7795905f2649627f9b88db675",
+      "name": "Cabri → Petite Épaule → Chattrix",
+      "sections": [
+        {
+          "runId": "3cdfcb73e2b13bfdd90eda127fa5959d8d21dc76",
+          "from": [
+            8862,
+            5961
+          ],
+          "to": [
+            8930,
+            5753
+          ]
+        },
+        {
+          "runId": "fb7f1c3e12a68510200f16db3204215a42eba5e2"
+        },
+        {
+          "runId": "887e81f5930814f96dd2c4f5ed3fc73cb4049f1e",
+          "from": [
+            9282,
+            4946
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-mntt": {
+    "liftId": "432d00539b4f3f0f32d76b972869c7c099f19dca",
+    "runId": "914662db8f111e3d4466c918f252830ba7c8b4ea",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-mntt-432d00539b4f3f0f32d76b972869c7c099f19dca",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "914662db8f111e3d4466c918f252830ba7c8b4ea",
+          "from": [
+            46,
+            2284
+          ],
+          "to": [
+            53,
+            2244
+          ]
+        },
+        {
+          "runId": "e8e6296c0c5e141716f6cd1e49268dcdd04fb977"
+        },
+        {
+          "runId": "c39a13fdac0b37f78e881cf914dce8cf036d32fb",
+          "from": [
+            279,
+            2040
+          ],
+          "to": [
+            310,
+            2020
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-mnyp": {
+    "liftId": "9d7cc36c5d09c3da51e7218e8e472d1e331ace1a",
+    "runId": "8dc15a961d54369ec7a5d0e3c5fc4c2a561edf28",
+    "name": "실버, Silver",
+    "returnToLift": true
+  },
+  "ikon-mtb": {
+    "liftId": "4b1265d88eb91d2c634c04cf157ceb845a7e5cb7",
+    "runId": "76e693924f7394c40f00a13cf265bda72ac1c817",
+    "name": "Federation",
+    "returnToLift": true
+  },
+  "ikon-myok": {
+    "liftId": "a90ac7af82a5ebb44e13b3c2cad99c58b7374fb6",
+    "runId": "760810e97fc2bae61de66a94f3a4b8b932c40c30",
+    "name": "スーパーモーグル, Super Mogul Trail → Suginohara Trail → Park Connection",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-myok-a90ac7af82a5ebb44e13b3c2cad99c58b7374fb6",
+      "name": "スーパーモーグル, Super Mogul Trail → Suginohara Trail → Park Connection",
+      "sections": [
+        {
+          "runId": "760810e97fc2bae61de66a94f3a4b8b932c40c30"
+        },
+        {
+          "runId": "717a46714b98df7e2de844a3fa3fb17f636cf415",
+          "from": [
+            891,
+            1061
+          ]
+        },
+        {
+          "runId": "c4e817c3de20bb953352297d43536ef0e3ec7acc",
+          "to": [
+            1135,
+            1385
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-neko": {
+    "liftId": "aa28cfc51a0e403e76ad0994b047daaa90618290",
+    "runId": "16fc3b0ca1b318db68090c2a08db09ef53e05703",
+    "name": "Black Valley 3 → Black Valley 4",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-neko-aa28cfc51a0e403e76ad0994b047daaa90618290",
+      "name": "Black Valley 3 → Black Valley 4",
+      "sections": [
+        {
+          "runId": "16fc3b0ca1b318db68090c2a08db09ef53e05703"
+        },
+        {
+          "runId": "a6e963d69ace3a26a4a0abd0fe613bc21d48c4bd"
+        }
+      ]
+    }
+  },
+  "ikon-nordic-mountain": {
+    "liftId": "0841bb465461938142b870456ff4ad6dd6339999",
+    "runId": "c7269e014bf9effedb311fd9c6a0ebd91487aa89",
+    "name": "Lightning",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-nordic-mountain-0841bb465461938142b870456ff4ad6dd6339999",
+      "name": "Lightning",
+      "sections": [
+        {
+          "runId": "c7269e014bf9effedb311fd9c6a0ebd91487aa89",
+          "from": [
+            306,
+            420
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-pan": {
+    "liftId": "a9e7d46076fa1ea6aaf48b54aff81d8ad33cb2e2",
+    "runId": "780397e257c069e30f447bfc28b28b7271c83b23",
+    "name": "Little Dipper → Heaven Can Wait → Out Rider",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-pan-a9e7d46076fa1ea6aaf48b54aff81d8ad33cb2e2",
+      "name": "Little Dipper → Heaven Can Wait → Out Rider",
+      "sections": [
+        {
+          "runId": "780397e257c069e30f447bfc28b28b7271c83b23",
+          "to": [
+            1118,
+            2022
+          ]
+        },
+        {
+          "runId": "225782fe19becd1d7a6a946b955433baba8c0490"
+        },
+        {
+          "runId": "a877daa59192587625dd0b64a93e01c0df4e59ff",
+          "from": [
+            171,
+            1613
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-red": {
+    "liftId": "5020c0c15c2fcba1e72f4300795b1f03a008ab0c",
+    "runId": "13200e616c6ca627cb396680b20c58117d9fae6b",
+    "name": "Upper Belle → Link's Line → Main Run → Centre Star",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-red-5020c0c15c2fcba1e72f4300795b1f03a008ab0c",
+      "name": "Upper Belle → Link's Line → Main Run → Centre Star",
+      "sections": [
+        {
+          "runId": "13200e616c6ca627cb396680b20c58117d9fae6b",
+          "from": [
+            1192,
+            2277
+          ],
+          "to": [
+            1219,
+            2288
+          ]
+        },
+        {
+          "runId": "269964856c013aef3a9a214e7a267cd3b410e60e"
+        },
+        {
+          "runId": "6171254b30afad49c7a147f089a16d2ac1c09b63",
+          "from": [
+            1674,
+            2191
+          ],
+          "to": [
+            1784,
+            2208
+          ]
+        },
+        {
+          "runId": "14c7936e4b9e2049964b61939977e5545d31c4f9"
+        }
+      ]
+    }
+  },
+  "ikon-rvs": {
+    "liftId": "3eeca01d44b278032e6547e4b51408971486305c",
+    "runId": "951cd21933e6c0919af8093980373cfadd0b99b4",
+    "name": "Denver Dollars → Chopper",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-rvs-3eeca01d44b278032e6547e4b51408971486305c",
+      "name": "Denver Dollars → Chopper",
+      "sections": [
+        {
+          "runId": "951cd21933e6c0919af8093980373cfadd0b99b4",
+          "from": [
+            4216,
+            1685
+          ]
+        },
+        {
+          "runId": "7663481bda582d924a3ed671082cd0a820488713",
+          "from": [
+            3626,
+            105
+          ],
+          "to": [
+            3587,
+            26
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-satt": {
+    "liftId": "8933d5799df791e19cf51796051066e6690f6b67",
+    "runId": "ca7a85732ad8ab79a474aa1315be5d6ca9b19561",
+    "name": "Aspen",
+    "returnToLift": true
+  },
+  "ikon-sb3-ll": {
+    "liftId": "16bafd71878a3b368e3c77e8700e3096e0dfe458",
+    "runId": "03b690d69ef5bf32388546e22f42746b4c6689d5",
+    "name": "Corridor → Paradise Bowl → Pika",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-sb3-ll-16bafd71878a3b368e3c77e8700e3096e0dfe458",
+      "name": "Corridor → Paradise Bowl → Pika",
+      "sections": [
+        {
+          "runId": "03b690d69ef5bf32388546e22f42746b4c6689d5",
+          "to": [
+            2290,
+            1664
+          ]
+        },
+        {
+          "runId": "a7abac48c8a6105c5a7553e27e333232baf24403",
+          "to": [
+            2813,
+            1582
+          ]
+        },
+        {
+          "runId": "40912cf9fb24c181fc5452d486c7f1e5de6197e2"
+        },
+        {
+          "runId": "d08bbeac80af8bb66264c12f08aa6de48d9a51fe",
+          "from": [
+            3008,
+            1439
+          ],
+          "to": [
+            3245,
+            1712
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-sb3-nrq": {
+    "liftId": "4914a5684ba936ef4e07ff1a69bc5ae78a4830a3",
+    "runId": "bb74ad1ce6a3029d49428cff0bbfee59b80dec98",
+    "name": "Steelpipes → Black Magic → Unnamed mapped run → Mystic Trail",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-sb3-nrq-4914a5684ba936ef4e07ff1a69bc5ae78a4830a3",
+      "name": "Steelpipes → Black Magic → Unnamed mapped run → Mystic Trail",
+      "sections": [
+        {
+          "runId": "bb74ad1ce6a3029d49428cff0bbfee59b80dec98"
+        },
+        {
+          "runId": "717226b32fb811fc54987e72c878ec5fa70705b2",
+          "from": [
+            662,
+            594
+          ]
+        },
+        {
+          "runId": "a7bf81ddb8b731dcbde63057832f1e3054e5d8c4"
+        },
+        {
+          "runId": "820df8692f225ed0197f4b3ea6c71e4eca44da46",
+          "from": [
+            1004,
+            462
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-sb3-sun": {
+    "liftId": "4b6c7f6479fffe15fa38853f76009cd06a7e5c08",
+    "runId": "3921dabfff2292467de03988c578b406c96b24e0",
+    "name": "Ecstasy → The Shoulder → Bushwackers → Miss Gratz",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-sb3-sun-4b6c7f6479fffe15fa38853f76009cd06a7e5c08",
+      "name": "Ecstasy → The Shoulder → Bushwackers → Miss Gratz",
+      "sections": [
+        {
+          "runId": "3921dabfff2292467de03988c578b406c96b24e0",
+          "from": [
+            2162,
+            4558
+          ],
+          "to": [
+            1636,
+            4292
+          ]
+        },
+        {
+          "runId": "34a091cf1c3e44a5f8a06537a1212870aa8bf742",
+          "to": [
+            1639,
+            4201
+          ]
+        },
+        {
+          "runId": "1e645e4fd63f07740ef0b0216d564ec8ddc5c430"
+        },
+        {
+          "runId": "f9c74cc08e4caa870487c15c016880bef3c2045b",
+          "from": [
+            1204,
+            3875
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-big": {
+    "liftId": "e963081e0a7502fc7772c99d8d3e597c002c98de",
+    "runId": "367519ccd0ae682f69fe2ee9dca5fe7f923c4085",
+    "name": "ジャイアントゲレンデ, Giant Gelende → ジャイアント七曲りコース, Giant Nanamagari Course",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-big-e963081e0a7502fc7772c99d8d3e597c002c98de",
+      "name": "ジャイアントゲレンデ, Giant Gelende → ジャイアント七曲りコース, Giant Nanamagari Course",
+      "sections": [
+        {
+          "runId": "367519ccd0ae682f69fe2ee9dca5fe7f923c4085"
+        },
+        {
+          "runId": "68e7fb99cc0ba3d1d2a017c377fe2aa17ebc4684"
+        },
+        {
+          "runId": "d21f2665ab34100bf838ac0e304137cd9138afc1",
+          "from": [
+            443,
+            221
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-hopp": {
+    "liftId": "5d37aed8804652e5e0cb4595608b384ea470ecab",
+    "runId": "557f72ecf9f5011cc879e4482dd032252a1b4ca4",
+    "name": "ブナ平ゲレンデ",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-hopp-5d37aed8804652e5e0cb4595608b384ea470ecab",
+      "name": "ブナ平ゲレンデ",
+      "sections": [
+        {
+          "runId": "557f72ecf9f5011cc879e4482dd032252a1b4ca4",
+          "from": [
+            987,
+            2
+          ]
+        },
+        {
+          "runId": "fddc45ebef280f189b37b152c58dd48fa714ec13"
+        }
+      ]
+    }
+  },
+  "ikon-shig-hsk": {
+    "liftId": "f05694efc851aa413be683a1a60e6aec6d631221",
+    "runId": "7c8741bb7afb7732f63218e0d3915053fce1d27b",
+    "name": "蓮池Aコース, Hasuike A Course → Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-hsk-f05694efc851aa413be683a1a60e6aec6d631221",
+      "name": "蓮池Aコース, Hasuike A Course → Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "7c8741bb7afb7732f63218e0d3915053fce1d27b"
+        },
+        {
+          "runId": "f18c4249bc1d0edf54fbe23c2170442ee0695f8a",
+          "from": [
+            1223,
+            983
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-ichd": {
+    "liftId": "428694ff3f702e796c82bd76630d794a9cc97782",
+    "runId": "5779fac6fa6bd9392b8bf09a4209121fc01e0464",
+    "name": "ダイヤモンドゲレンデ",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-ichd-428694ff3f702e796c82bd76630d794a9cc97782",
+      "name": "ダイヤモンドゲレンデ",
+      "sections": [
+        {
+          "runId": "5779fac6fa6bd9392b8bf09a4209121fc01e0464",
+          "from": [
+            212,
+            1380
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-ichf": {
+    "name": "Ichinose Family Front (lower)",
+    "liftId": "4dff3873ed5d374813376c9e3e7ed452c0211ef3",
+    "runId": "3a630ce35ff62b1b2577a54e2428ced3054ce0d1",
+    "returnToLift": true,
+    "descent": {
+      "name": "Ichinose Family Front (lower)",
+      "id": "lap-ikon-shig-ichf-4dff3873ed5d374813376c9e3e7ed452c0211ef3",
+      "sections": [
+        {
+          "runId": "3a630ce35ff62b1b2577a54e2428ced3054ce0d1"
+        },
+        {
+          "runId": "3dbb076801e592429cb71684dd0319d0976855bd",
+          "to": [
+            15,
+            175
+          ],
+          "stationAccess": true
+        }
+      ]
+    }
+  },
+  "ikon-shig-ichy": {
+    "liftId": "8fadfbed394c7d14dd01e241f60b1fa3dd5b0a31",
+    "runId": "5779fac6fa6bd9392b8bf09a4209121fc01e0464",
+    "name": "ダイヤモンドゲレンデ → モンキーコース → かもしかコース",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-ichy-8fadfbed394c7d14dd01e241f60b1fa3dd5b0a31",
+      "name": "ダイヤモンドゲレンデ → モンキーコース → かもしかコース",
+      "sections": [
+        {
+          "runId": "5779fac6fa6bd9392b8bf09a4209121fc01e0464",
+          "from": [
+            65,
+            391
+          ],
+          "to": [
+            126,
+            409
+          ]
+        },
+        {
+          "runId": "4eda02c33acc2553dddbaa7b2750f89abd729288",
+          "from": [
+            126,
+            409
+          ],
+          "to": [
+            541,
+            288
+          ]
+        },
+        {
+          "runId": "5884b54ea2fc6de1f6a334020da587f99be1519c",
+          "to": [
+            745,
+            152
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-kyu": {
+    "liftId": "2e7c1a18d6f418db23d0930769e444541d75218e",
+    "runId": "a5b1d4ae9374c6a3c74744b3de1179dd550861a7",
+    "name": "第3Aコース → 第3初級コース",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-kyu-2e7c1a18d6f418db23d0930769e444541d75218e",
+      "name": "第3Aコース → 第3初級コース",
+      "sections": [
+        {
+          "runId": "a5b1d4ae9374c6a3c74744b3de1179dd550861a7"
+        },
+        {
+          "runId": "e1872375739973e6331e2b831b515889f5e4e771"
+        },
+        {
+          "runId": "b87ae6c5a22d28ab848570952ce1abbc55eacf95",
+          "from": [
+            523,
+            522
+          ],
+          "to": [
+            345,
+            177
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-mke": {
+    "liftId": "12623e54668553b263a1852c35a5ea4d5d9f0911",
+    "runId": "14d2095bace34553218a8f173ac904a6aff62965",
+    "name": "丸池Aコース, Maruike A Course",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-mke-12623e54668553b263a1852c35a5ea4d5d9f0911",
+      "name": "丸池Aコース, Maruike A Course",
+      "sections": [
+        {
+          "runId": "14d2095bace34553218a8f173ac904a6aff62965",
+          "to": [
+            168,
+            140
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-nhy": {
+    "liftId": "3328ea333145e86cc214b78bfe431f40ea6606ef",
+    "runId": "6a434991c6fef49c1be1bacd07498f913dd88a77",
+    "name": "西館山高天ヶ原側ゲレンデ, Nishitateyama Gelende",
+    "returnToLift": true
+  },
+  "ikon-shig-oshk": {
+    "liftId": "02a81a4b1a8068b76f38afa8b69df9d1c0790f03",
+    "runId": "db39e6826e86dc5296c859ff56fd3d1cfa2ae678",
+    "name": "第3ゲレンデ, Course No. 3",
+    "returnToLift": true
+  },
+  "ikon-shig-shib": {
+    "liftId": "02a7b41de17a92474f83d5ecf458a6c5f076b08d",
+    "runId": "25ca1ce7869269b94738fc36fb5f89a996d4d2be",
+    "name": "Unnamed mapped run → 渋峠ウェーバーコース, Shibutoge Weber Course",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-shib-02a7b41de17a92474f83d5ecf458a6c5f076b08d",
+      "name": "Unnamed mapped run → 渋峠ウェーバーコース, Shibutoge Weber Course",
+      "sections": [
+        {
+          "runId": "25ca1ce7869269b94738fc36fb5f89a996d4d2be",
+          "from": [
+            71,
+            11
+          ]
+        },
+        {
+          "runId": "4f884ba6a8f9efedacadafe95b1feb7f12a1fdbf"
+        }
+      ]
+    }
+  },
+  "ikon-shig-sun": {
+    "liftId": "418f0d51ce7b96a07d6ac104db0d3bd74739262c",
+    "runId": "700a4b3e58425cdd7ae2881fab3f09b3c22481fa",
+    "name": "白熊コース",
+    "returnToLift": true
+  },
+  "ikon-shig-takm": {
+    "liftId": "517c8ce46455cb1fd3723303c9ab2372c219a593",
+    "runId": "eadc4b437cbda3a7db2b8ce11acb6a17ad2879b3",
+    "name": "高天ヶ原マンモスゲレンデ(上部) → 高天ヶ原マンモスゲレンデ(下部)",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-takm-517c8ce46455cb1fd3723303c9ab2372c219a593",
+      "name": "高天ヶ原マンモスゲレンデ(上部) → 高天ヶ原マンモスゲレンデ(下部)",
+      "sections": [
+        {
+          "runId": "eadc4b437cbda3a7db2b8ce11acb6a17ad2879b3"
+        },
+        {
+          "runId": "02af963f1d0b8b3e857c9ff90d09593e6af17ed5",
+          "from": [
+            370,
+            175
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-tano": {
+    "liftId": "6fe985bc75afb8d73de63b987692e419b67f9758",
+    "runId": "821e9b2620b6a675d6cd6a35a85a07ede963a8fa",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-tano-6fe985bc75afb8d73de63b987692e419b67f9758",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "821e9b2620b6a675d6cd6a35a85a07ede963a8fa"
+        },
+        {
+          "runId": "1dd984525d950b9f01b01246dfdfd5a704eaa5f9",
+          "from": [
+            180,
+            229
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-teky": {
+    "liftId": "cb745dc431897bfebc45e9d87df837194c8d26d7",
+    "runId": "b2feff9d06715827f4cbd6feb2e244d6a3cbec4d",
+    "name": "LIPSコース, LIPS Course",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-shig-teky-cb745dc431897bfebc45e9d87df837194c8d26d7",
+      "name": "LIPSコース, LIPS Course",
+      "sections": [
+        {
+          "runId": "b2feff9d06715827f4cbd6feb2e244d6a3cbec4d",
+          "from": [
+            843,
+            724
+          ],
+          "to": [
+            480,
+            127
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-shig-yabt": {
+    "liftId": "dd1479c13ad54848d733a0ed628dc59dc7d74a94",
+    "runId": "5dc6ea927a15236ff20d03ee353aa7b38d7bfd02",
+    "name": "ジャイアントスラロームコース",
+    "returnToLift": true
+  },
+  "ikon-shig-yokt": {
+    "liftId": "c3639505470d5979b0679dcac48afa81d3348bf3",
+    "runId": "20f021b7a5d9e10de51f6e9779fa35aa97e663e1",
+    "name": "横手山第1ゲレンデ, Yokoteyama 1st Gelande",
+    "returnToLift": true
+  },
+  "ikon-ski-butternut": {
+    "liftId": "4ea4ba3241ddfdf577530ca80d2dc11e360a4024",
+    "runId": "3df6ea20922a0554e5dca090fc268401a5c0c8eb",
+    "name": "Lucifer's Leap → Hob Nob",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-ski-butternut-4ea4ba3241ddfdf577530ca80d2dc11e360a4024",
+      "name": "Lucifer's Leap → Hob Nob",
+      "sections": [
+        {
+          "runId": "3df6ea20922a0554e5dca090fc268401a5c0c8eb",
+          "from": [
+            931,
+            1361
+          ]
+        },
+        {
+          "runId": "34b3f9c978166653f15920d0bfffa7d09d518c6d",
+          "to": [
+            516,
+            243
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-snb": {
+    "liftId": "45155b7a791c88b3cfe1acdac18ab87f402feb2a",
+    "runId": "b0612453d4a8372ef3737075ba8ed5dc9e9038a9",
+    "name": "Road To Provo → Old Ladies → Mark Malu Fork → Goblin Gully",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-snb-45155b7a791c88b3cfe1acdac18ab87f402feb2a",
+      "name": "Road To Provo → Old Ladies → Mark Malu Fork → Goblin Gully",
+      "sections": [
+        {
+          "runId": "b0612453d4a8372ef3737075ba8ed5dc9e9038a9",
+          "to": [
+            2511,
+            2800
+          ]
+        },
+        {
+          "runId": "bfe3c11362526d29ed1d4b5e2ba659f18a1d1cf2"
+        },
+        {
+          "runId": "f4105207d370b1a5c210300406c4edc86faf8b4b",
+          "from": [
+            2114,
+            2788
+          ]
+        },
+        {
+          "runId": "859b04011d8c7ffd4933d039d28ef426ab595bfc",
+          "to": [
+            1602,
+            2374
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-snowy-range-ski-area": {
+    "liftId": "d9bdc8c4ee834403bb23099e4948056c46cd97d4",
+    "runId": "6dabb19fac2d1184d41bb612c3288494baf2de72",
+    "name": "Sundance → Lower Drifter",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-snowy-range-ski-area-d9bdc8c4ee834403bb23099e4948056c46cd97d4",
+      "name": "Sundance → Lower Drifter",
+      "sections": [
+        {
+          "runId": "6dabb19fac2d1184d41bb612c3288494baf2de72"
+        },
+        {
+          "runId": "d4daff571d43b18fff81b500e2b2cb17472b725d",
+          "from": [
+            1972,
+            458
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-snwr": {
+    "liftId": "d5943535e4a6ef80f3d7984a187d3b37d478abc7",
+    "runId": "0ce7ae454d396a95ba5b6d758e3601340ce5811b",
+    "name": "Superior",
+    "returnToLift": true
+  },
+  "ikon-snz-cor": {
+    "liftId": "6181539e6811f2365e94b7f1de9324cc255740ea",
+    "runId": "16c80e89a902892759432759fde0e18b7c45a9e1",
+    "name": "M1 → Sugar's Run → Pro Am",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-snz-cor-6181539e6811f2365e94b7f1de9324cc255740ea",
+      "name": "M1 → Sugar's Run → Pro Am",
+      "sections": [
+        {
+          "runId": "16c80e89a902892759432759fde0e18b7c45a9e1",
+          "to": [
+            878,
+            240
+          ]
+        },
+        {
+          "runId": "64f98b6946a094307c4648ecf05889a6774ae5cd"
+        },
+        {
+          "runId": "2b315b2cbfc0306c17d1bb9df388cd063c460cec"
+        },
+        {
+          "runId": "38a810edc19745988dcca0027c8548d8dd6c6feb",
+          "from": [
+            786,
+            1142
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-snz-hut": {
+    "liftId": "4d457f18a7bf09fb66ddfbe0c5d501ffdc569653",
+    "runId": "ba3408346113c43150cea6518a99eb400936a4f8",
+    "name": "Chair Bowl → Mid Towers 1 → Mid Towers 3 → International Express → International",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-snz-hut-4d457f18a7bf09fb66ddfbe0c5d501ffdc569653",
+      "name": "Chair Bowl → Mid Towers 1 → Mid Towers 3 → International Express → International",
+      "sections": [
+        {
+          "runId": "ba3408346113c43150cea6518a99eb400936a4f8",
+          "to": [
+            279,
+            583
+          ]
+        },
+        {
+          "runId": "3610f21a1d497818c0ae8cadded4eb254e83c7ce",
+          "to": [
+            224,
+            711
+          ]
+        },
+        {
+          "runId": "3a5c1d2226fe2b92bbf2feed8d7fde46e881768e"
+        },
+        {
+          "runId": "5c37b797511570d6935526a3832db2a563db6fd7",
+          "from": [
+            325,
+            901
+          ]
+        },
+        {
+          "runId": "d251e6364fe54c05ceb4eaa45e109807ac55dc0c"
+        }
+      ]
+    }
+  },
+  "ikon-snz-rmk": {
+    "liftId": "a5d15b3103385a471dbac3e90a37ad342ad95a76",
+    "runId": "b291e5269301f7b2c5389201c4091eacf6b7d87a",
+    "name": "Calypso",
+    "returnToLift": true
+  },
+  "ikon-spk": {
+    "liftId": "03ab5f0400ee5838488745c9e433476bc51434bc",
+    "runId": "3d9ed55bcb86b27bece4324f05cf193d9628722c",
+    "name": "Front Door → Crystal Run → Highway 22 → Expo",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-spk-03ab5f0400ee5838488745c9e433476bc51434bc",
+      "name": "Front Door → Crystal Run → Highway 22 → Expo",
+      "sections": [
+        {
+          "runId": "3d9ed55bcb86b27bece4324f05cf193d9628722c",
+          "from": [
+            1005,
+            2029
+          ]
+        },
+        {
+          "runId": "b89893404d462dba114b5b06f964b3bc91315d78",
+          "from": [
+            1079,
+            2125
+          ],
+          "to": [
+            1055,
+            2347
+          ]
+        },
+        {
+          "runId": "fc3521499cfb1ae2ffd4ca503486acd726700501",
+          "to": [
+            1182,
+            2713
+          ]
+        },
+        {
+          "runId": "5ff7769edbf9ee196e11e9814fddec9149eb1c0a",
+          "to": [
+            1597,
+            4657
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-sqa-am": {
+    "liftId": "e6b80acf7fa91472d8264369fc784c67cb4349fc",
+    "runId": "171632528282bce40128b33b0bc26eb1fe0a1e6a",
+    "name": "Werner's Schuss → East Runout",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-sqa-am-e6b80acf7fa91472d8264369fc784c67cb4349fc",
+      "name": "Werner's Schuss → East Runout",
+      "sections": [
+        {
+          "runId": "171632528282bce40128b33b0bc26eb1fe0a1e6a"
+        },
+        {
+          "runId": "a0db1bb025a03e507694c12d2c4f37eef7450d77",
+          "to": [
+            2276,
+            3603
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-sqa-pal": {
+    "liftId": "1f307bbeb2f3feafa22c3633c6aad01cd6f37924",
+    "runId": "47c8944090b35420ea5cbb4a3f53983792134a54",
+    "name": "The Saddle → Dead Tree → Mountain Run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-sqa-pal-1f307bbeb2f3feafa22c3633c6aad01cd6f37924",
+      "name": "The Saddle → Dead Tree → Mountain Run",
+      "sections": [
+        {
+          "runId": "47c8944090b35420ea5cbb4a3f53983792134a54",
+          "from": [
+            3476,
+            2393
+          ],
+          "to": [
+            3282,
+            2405
+          ]
+        },
+        {
+          "runId": "fbed551be6b23894232db941701f90ae9e04db3d"
+        },
+        {
+          "runId": "a851efd539895caea239fb9523423aedcceafc82",
+          "from": [
+            2995,
+            1927
+          ],
+          "to": [
+            3949,
+            1079
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz": {
+    "liftId": "62b7ec29e8169cfcb46c9f00124e1415bc193d22",
+    "runId": "afd3eb307bc09b99595e9946676e0501d8e75f21",
+    "name": "Corviglia Run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-62b7ec29e8169cfcb46c9f00124e1415bc193d22",
+      "name": "Corviglia Run",
+      "sections": [
+        {
+          "runId": "afd3eb307bc09b99595e9946676e0501d8e75f21",
+          "to": [
+            4048,
+            4645
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-corvatsch-furtschellas": {
+    "liftId": "518ba8c1a236290df29d24b6e499593bcb204d74",
+    "runId": "a435d85dd52c1f06323c54e794474926dd6b2506",
+    "name": "Curtinella Run → Chastelets unten → Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-corvatsch-furtschellas-518ba8c1a236290df29d24b6e499593bcb204d74",
+      "name": "Curtinella Run → Chastelets unten → Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "a435d85dd52c1f06323c54e794474926dd6b2506"
+        },
+        {
+          "runId": "49c7eaaa16bdb21c96d0938f1b4ca047b0b70830"
+        },
+        {
+          "runId": "2f6f5c58c87a76ab0b0d5bb41268f12f1c2fcc36",
+          "from": [
+            3245,
+            4452
+          ]
+        },
+        {
+          "runId": "6d92ab5ed415e5208c6cd3ccc95f3d83b5ae9093",
+          "to": [
+            3165,
+            4196
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-corviglia-piz-nair": {
+    "liftId": "62b7ec29e8169cfcb46c9f00124e1415bc193d22",
+    "runId": "afd3eb307bc09b99595e9946676e0501d8e75f21",
+    "name": "Corviglia Run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-corviglia-piz-nair-62b7ec29e8169cfcb46c9f00124e1415bc193d22",
+      "name": "Corviglia Run",
+      "sections": [
+        {
+          "runId": "afd3eb307bc09b99595e9946676e0501d8e75f21",
+          "to": [
+            4048,
+            4645
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-diavolezza-lagalb": {
+    "liftId": "41dee83d1ef4a2306b904b48bae9a5251bc26405",
+    "runId": "3a184074a216c1f1f23e963740733d497fe23c51",
+    "name": "Firn",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-diavolezza-lagalb-41dee83d1ef4a2306b904b48bae9a5251bc26405",
+      "name": "Firn",
+      "sections": [
+        {
+          "runId": "3a184074a216c1f1f23e963740733d497fe23c51",
+          "from": [
+            559,
+            3477
+          ]
+        },
+        {
+          "runId": "67296285a3400e710c9af0553a57d1a9c9fe7e25",
+          "to": [
+            56,
+            2710
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-la-punt": {
+    "liftId": "7e621eba92220bb66ee05bb08c4265cdbc484cdd",
+    "runId": "86413f53a2865a6699e17514678cd003bda639aa",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-la-punt-7e621eba92220bb66ee05bb08c4265cdbc484cdd",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "86413f53a2865a6699e17514678cd003bda639aa",
+          "to": [
+            9,
+            11
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-maloja": {
+    "liftId": "c8f44823f1b0f59a66fdb8bcf9575ed5299c9b5d",
+    "runId": "c921901057729b29ec909318ac8c0c0f56f95166",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-maloja-c8f44823f1b0f59a66fdb8bcf9575ed5299c9b5d",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "c921901057729b29ec909318ac8c0c0f56f95166",
+          "from": [
+            890,
+            565
+          ],
+          "to": [
+            101,
+            139
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-stmz-pontresina-languard": {
+    "liftId": "e9415e4ee040d674a59b6963d3229b234f22763e",
+    "runId": "1fe841a30688561adee67754a6fd6624687269dc",
+    "name": "Unnamed mapped run",
+    "returnToLift": true
+  },
+  "ikon-stmz-samedan": {
+    "liftId": "2701c3342881df86fc10b01e3c50f8e6e02758ac",
+    "runId": "73ac84cf5b8b1a21e2526bcae2356baddc59d796",
+    "name": "Survih Ost",
+    "returnToLift": true
+  },
+  "ikon-stmz-zuoz": {
+    "liftId": "0ae8b988a2295b5dca61bfe81ee792462c55784a",
+    "runId": "0c400e08eacce0268e2d192bfac1bae0cff5bcb8",
+    "name": "Muntatsch → Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-stmz-zuoz-0ae8b988a2295b5dca61bfe81ee792462c55784a",
+      "name": "Muntatsch → Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "0c400e08eacce0268e2d192bfac1bae0cff5bcb8",
+          "from": [
+            12,
+            553
+          ]
+        },
+        {
+          "runId": "22d6ed12a0220c3fabc520cea852cf38e1bfa3f3",
+          "from": [
+            938,
+            1597
+          ],
+          "to": [
+            1053,
+            1623
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-svr": {
+    "liftId": "9e4d46106a9c1767d27613eddc26c35528d4525b",
+    "runId": "6746eb0bc07f79432ca1b6ebd37dc19cbb3e6062",
+    "name": "Gretchen's Gold → Hour Glass → Broadway",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-svr-9e4d46106a9c1767d27613eddc26c35528d4525b",
+      "name": "Gretchen's Gold → Hour Glass → Broadway",
+      "sections": [
+        {
+          "runId": "6746eb0bc07f79432ca1b6ebd37dc19cbb3e6062",
+          "to": [
+            1109,
+            3572
+          ]
+        },
+        {
+          "runId": "1e88a44d7aacb2abb5948a24a154ce3e93eb5a99"
+        },
+        {
+          "runId": "98e5ba3159adf2e05a66e346e77982d66cb0cc0e",
+          "from": [
+            1241,
+            3268
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-svr-dollar-mountain": {
+    "liftId": "539d79084bc486c79b3a85bc8721daca1d12b88a",
+    "runId": "f06c2cd2e7e10d8f17052537c05a73af9db35b3f",
+    "name": "New Bowl",
+    "returnToLift": true
+  },
+  "ikon-svst": {
+    "liftId": "56bbd569da0f4ce6dbededc458b1088dcec2fe0b",
+    "runId": "c7c7d3e45560ce7272fbb871f8409ab51a76f3ee",
+    "name": "Whiskey Jack → Big Dipper",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-svst-56bbd569da0f4ce6dbededc458b1088dcec2fe0b",
+      "name": "Whiskey Jack → Big Dipper",
+      "sections": [
+        {
+          "runId": "c7c7d3e45560ce7272fbb871f8409ab51a76f3ee",
+          "to": [
+            1037,
+            3314
+          ]
+        },
+        {
+          "runId": "091adeba35e402f794af79e3785e3acde24699d0"
+        }
+      ]
+    }
+  },
+  "ikon-swb": {
+    "liftId": "a1e704a49442a96bd784f06cc9da696b6a11836a",
+    "runId": "bb7322c91e049ac97993a87b9d79f468ad38234e",
+    "name": "Dogleg → Sweet Revenge → Bullwinkle",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-swb-a1e704a49442a96bd784f06cc9da696b6a11836a",
+      "name": "Dogleg → Sweet Revenge → Bullwinkle",
+      "sections": [
+        {
+          "runId": "bb7322c91e049ac97993a87b9d79f468ad38234e",
+          "from": [
+            864,
+            3157
+          ]
+        },
+        {
+          "runId": "f41be6299496717a42e8701057c9c8243eaec379",
+          "to": [
+            1735,
+            2608
+          ]
+        },
+        {
+          "runId": "38e629aad17f1ca56b437125cc1d0851e9acf4ad"
+        }
+      ]
+    }
+  },
+  "ikon-tamarack-resort": {
+    "liftId": "69f565128d4da523d87e69de7e003cbf66d575f8",
+    "runId": "d181ded4e19234ae1c08d506e5febd89b5ef2b54",
+    "name": "La Bamba → Enigma",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-tamarack-resort-69f565128d4da523d87e69de7e003cbf66d575f8",
+      "name": "La Bamba → Enigma",
+      "sections": [
+        {
+          "runId": "d181ded4e19234ae1c08d506e5febd89b5ef2b54"
+        },
+        {
+          "runId": "f16c01b340d2de1f6db0385ccbf171769687070b",
+          "from": [
+            2408,
+            691
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-tao": {
+    "liftId": "292c0741ec28027f91d22732989d4ddb6ec7b696",
+    "runId": "bf77a05beb99252ea95e0f95d0c6cb92a96c2f72",
+    "name": "Porcupine → Al's Run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-tao-292c0741ec28027f91d22732989d4ddb6ec7b696",
+      "name": "Porcupine → Al's Run",
+      "sections": [
+        {
+          "runId": "bf77a05beb99252ea95e0f95d0c6cb92a96c2f72",
+          "from": [
+            856,
+            1322
+          ],
+          "to": [
+            872,
+            1183
+          ]
+        },
+        {
+          "runId": "1b2fdffff3ede863f6012b95e675259ed01fbac4"
+        }
+      ]
+    }
+  },
+  "ikon-tbo": {
+    "liftId": "2b8c91fc8a14220bd55251414ab8f2406e27e9e0",
+    "runId": "0a55d9555e425e80fb87260fb25a05f563e2a9ec",
+    "name": "True Blue → Lower True Blue → Supertrail → Supertrail, Lower Village Trail",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-tbo-2b8c91fc8a14220bd55251414ab8f2406e27e9e0",
+      "name": "True Blue → Lower True Blue → Supertrail → Supertrail, Lower Village Trail",
+      "sections": [
+        {
+          "runId": "0a55d9555e425e80fb87260fb25a05f563e2a9ec"
+        },
+        {
+          "runId": "5d89bb6e0aedc26aa7e7c25649abef007995ccd5",
+          "from": [
+            1721,
+            1618
+          ]
+        },
+        {
+          "runId": "76df48480f7c39274b152765fff73470472886d6",
+          "from": [
+            2365,
+            2271
+          ]
+        },
+        {
+          "runId": "f61523fbe520b72dcdc95fa669dd254e4f0fc14a"
+        }
+      ]
+    }
+  },
+  "ikon-vald-cer": {
+    "liftId": "45e149a4d960da72aa7f5ca2d0b60d61c795ccfd",
+    "runId": "61025677793d3a673f1d3691bad92eb704543da9",
+    "name": "Baby Cretaz",
+    "returnToLift": true
+  },
+  "ikon-vald-cou": {
+    "liftId": "1562a75abcd8a0fc03908582bbaf56c48f9c8a3b",
+    "runId": "df03321e03af4783c7b3401de64f4fbc1ca8864a",
+    "name": "Lavechon → Checrouit → Pra Neyron",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-vald-cou-1562a75abcd8a0fc03908582bbaf56c48f9c8a3b",
+      "name": "Lavechon → Checrouit → Pra Neyron",
+      "sections": [
+        {
+          "runId": "df03321e03af4783c7b3401de64f4fbc1ca8864a",
+          "from": [
+            993,
+            7041
+          ]
+        },
+        {
+          "runId": "b88cc9bd756f0bc71fd90bdbdd6fe11dee59beb8",
+          "from": [
+            1107,
+            6948
+          ]
+        },
+        {
+          "runId": "2aade87e346df1cdae697770c6dff252c329bd60",
+          "from": [
+            2437,
+            6213
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-vald-esp": {
+    "liftId": "1fade759a3966db2e2053564596176c3afe82266",
+    "runId": "099c72b79f83b953ace114f9773e89067af13399",
+    "name": "San Bernardo → Primavera → Primavera, Belvedere Bassa → Belvedere Bassa",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-vald-esp-1fade759a3966db2e2053564596176c3afe82266",
+      "name": "San Bernardo → Primavera → Primavera, Belvedere Bassa → Belvedere Bassa",
+      "sections": [
+        {
+          "runId": "099c72b79f83b953ace114f9773e89067af13399",
+          "to": [
+            2407,
+            2888
+          ]
+        },
+        {
+          "runId": "39d7b7c20809128aa6e70d40e93ac7bd2fe9f630"
+        },
+        {
+          "runId": "822ca0e6eb399077b46e065bdca45a3e1413e00f"
+        },
+        {
+          "runId": "53f2705c1ae5c3172ccca09f95e97c2802e2d094",
+          "to": [
+            2001,
+            1576
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-vald-mos": {
+    "liftId": "2b989007687cc4caac2a9cb2ee52e14d82307b4d",
+    "runId": "12b69828f0bc14a0146fa5ed0e3ccbb604933e63",
+    "name": "Del Monte → Dei Larici",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-vald-mos-2b989007687cc4caac2a9cb2ee52e14d82307b4d",
+      "name": "Del Monte → Dei Larici",
+      "sections": [
+        {
+          "runId": "12b69828f0bc14a0146fa5ed0e3ccbb604933e63"
+        },
+        {
+          "runId": "dc5cdf1e10141fafe24003d5e3cf97b4034b9f97",
+          "from": [
+            937,
+            3832
+          ],
+          "to": [
+            922,
+            3844
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-vald-pil": {
+    "liftId": "0429f14102f836e53f0d34b42b8be8ed8707229b",
+    "runId": "98a4431d98dbb193f59611a78a8b2c600babb684",
+    "name": "Couis 2 → Lo Goil",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-vald-pil-0429f14102f836e53f0d34b42b8be8ed8707229b",
+      "name": "Couis 2 → Lo Goil",
+      "sections": [
+        {
+          "runId": "98a4431d98dbb193f59611a78a8b2c600babb684"
+        },
+        {
+          "runId": "e68a440d87e2d5954b1661494c520e094b724840",
+          "to": [
+            1032,
+            8043
+          ]
+        },
+        {
+          "runId": "3a377e315ed70ba3a45ff6295c0586cbb3658986",
+          "to": [
+            587,
+            6811
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-vnv": {
+    "liftId": "042c8513a834be79f95a1dcdf514340882c27d1c",
+    "runId": "6a221c40e9db7276b05aa45017869d14770a9d10",
+    "name": "Momia → Camino Bajo",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-vnv-042c8513a834be79f95a1dcdf514340882c27d1c",
+      "name": "Momia → Camino Bajo",
+      "sections": [
+        {
+          "runId": "6a221c40e9db7276b05aa45017869d14770a9d10"
+        },
+        {
+          "runId": "9ef2dabbf631b5fba447f536ac8470757f75b8bb",
+          "from": [
+            652,
+            3011
+          ],
+          "to": [
+            657,
+            3811
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-wild-mountain": {
+    "liftId": "9bee57366cfa2fbaa3ed117df4498cf66a91355a",
+    "runId": "a4c2c5616d1325af1e85b44a6f26b3057efd9f2e",
+    "name": "North Wild",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-wild-mountain-9bee57366cfa2fbaa3ed117df4498cf66a91355a",
+      "name": "North Wild",
+      "sections": [
+        {
+          "runId": "a4c2c5616d1325af1e85b44a6f26b3057efd9f2e",
+          "from": [
+            247,
+            425
+          ],
+          "to": [
+            524,
+            232
+          ]
+        }
+      ]
+    }
+  },
+  "ikon-yund": {
+    "liftId": "07c15168335bc08f9ace0f180cd363c23b8ccb3f",
+    "runId": "e09934e1b810800127d6d1b5f301c167e57302a4",
+    "name": "22D 百里香, 22D Thymus → 22B 野蔷薇, 22B Field Rose → 22A 蓝刺头/迪桑特挑战之道, 22A Globe Thistle/Descente",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-yund-07c15168335bc08f9ace0f180cd363c23b8ccb3f",
+      "name": "22D 百里香, 22D Thymus → 22B 野蔷薇, 22B Field Rose → 22A 蓝刺头/迪桑特挑战之道, 22A Globe Thistle/Descente",
+      "sections": [
+        {
+          "runId": "e09934e1b810800127d6d1b5f301c167e57302a4",
+          "from": [
+            882,
+            2251
+          ],
+          "to": [
+            980,
+            2455
+          ]
+        },
+        {
+          "runId": "4fd31cee0f726f0d0e607a338c47def67dbbc235"
+        },
+        {
+          "runId": "b953bb449513f789f4e9bccb28ef31c402f7626d"
+        }
+      ]
+    }
+  },
+  "ikon-zer": {
+    "liftId": "2d97d315cfd1570e193c4167c44658d80ac6456d",
+    "runId": "3d8262dc95152c54284ea24723aba8fd568f0da7",
+    "name": "Unnamed mapped run → Standard",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-ikon-zer-2d97d315cfd1570e193c4167c44658d80ac6456d",
+      "name": "Unnamed mapped run → Standard",
+      "sections": [
+        {
+          "runId": "3d8262dc95152c54284ea24723aba8fd568f0da7",
+          "from": [
+            2490,
+            1287
+          ]
+        },
+        {
+          "runId": "d59cfa09f8c52d8025eea3c0ccae6b2377420fab",
+          "from": [
+            2513,
+            1233
+          ],
+          "to": [
+            1414,
+            1225
+          ]
+        },
+        {
+          "runId": "1ed3f21b3c36947234b3ac00791656ecbfadb403",
+          "to": [
+            1291,
+            1235
+          ]
+        }
+      ]
+    }
+  }
+}

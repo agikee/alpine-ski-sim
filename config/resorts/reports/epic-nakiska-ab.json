@@ -1,0 +1,273 @@
+{
+  "id": "epic-nakiska-ab",
+  "asOf": "2026-11-29T00:01:05.060Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Gold Chair · Little Hunter to Amphitheater",
+        "liftId": "de03898e051625933addb78dd292e4acaf1ba6c5",
+        "runId": "2f17bee0504d9ede22ad03606319b83f4d2651ff",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 33.54101966249684,
+            "vertical": 8.6455078125
+          },
+          {
+            "horizontal": 28.600699292150182,
+            "vertical": 0.5
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Silver Chair · Ralley Alley to Lower North Axe",
+        "liftId": "6f7a2f8aec3e9dff649fd1cfe443c2eaf119c52a",
+        "runId": "8627d9c9f79727e08da2c2a52e54f969aaa3de52",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.615528128088304,
+            "vertical": 1.15625
+          },
+          {
+            "horizontal": 38.01315561749642,
+            "vertical": 0.5
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/4080380"
+    ],
+    "sha256": {
+      "areas": "26db70b6d0b30d42959fe9f920c95b813a9fe3ec9a988cf3998f4211e1b1af33",
+      "runs": "7a7d247a3557889240d5f831ef45d2b448a7fb078114894a7bf44965210ea75f",
+      "lifts": "1e40fd127a41e962b282b2272141d0227dbd2952707c38965a0c11fda443aade"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 62,
+    "ratedRunLines": 55,
+    "liftLines": 7
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T22:51:02.739Z",
+    "stepM": 32,
+    "sha256": "dba4057e3ec475ed6b0cb9e212e015f0cf5a538de3b1afb856b5b353a13f1faa",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-nakiska-ab-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.834Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:04.954Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://skinakiska.com/refresh/refresh.php",
+      "https://skinakiska.com/wp-content/uploads/2025/12/NAKISKA-TRAIL-MAP25.pdf"
+    ],
+    "capturedAt": "2026-11-28T16:24:23Z",
+    "listings": 75,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "Boundary",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cougar",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cutthroat",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Goat",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grizzly Paw",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gully",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hallo",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Highway 40",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Elbow",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "M-9",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Magpie",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Marmot",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Boundary",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Osprey Alley",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ribbon Creek",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rye Whiskey",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rye Whisky",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sparrowhawk",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sweetgrass",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Switchback",
+        "zones": [
+          "Monster Glades"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Elbow",
+        "zones": []
+      },
+      {
+        "kind": "run",
+        "name": "Upper Gully",
+        "zones": [
+          "Monster Glades"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "rcr",
+    "url": "https://skinakiska.com/refresh/refresh.php",
+    "statusPageUrl": "https://skinakiska.com/conditions/snow-report/",
+    "trailAliases": {
+      "Little Hunter to Amphitheater": [
+        "Little Hunter",
+        "Bull's Head",
+        "Amphitheater"
+      ],
+      "Ralley Alley to Lower North Axe": [
+        "Ralley Alley",
+        "North Axe",
+        "Goodstoney By-Pass",
+        "Lower North Axe"
+      ]
+    }
+  },
+  "issues": []
+}

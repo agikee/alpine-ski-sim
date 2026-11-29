@@ -1,0 +1,219 @@
+{
+  "id": "ikon-sug",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Sunshine Quad · Riemergasse",
+        "liftId": "222f648e56daf759cd22a54e5daac21846d6a0fb",
+        "runId": "64e31b4f4c4af6023177fce1606a444603be4f46",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 14.560219778561038,
+            "vertical": 2.0625
+          },
+          {
+            "horizontal": 9.486832980505138,
+            "vertical": 0.615234375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Village Quad · Easy Rider",
+        "liftId": "a8a0ba34613ea8250032d51aa2711a533345f2d9",
+        "runId": "f36a7ad03adbda7e81158ccdb8c7084e228c5860",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.73213749463701,
+            "vertical": 2.86328125
+          },
+          {
+            "horizontal": 21.840329667841555,
+            "vertical": 1.634765625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Inverness Quad · Inverness",
+        "liftId": "bac4284c090331b17a6076d689912a5a4a974078",
+        "runId": "5fa3c630b234aea46c64cce01adcce96a40b8e4e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 24.351591323771842,
+            "vertical": 3.77734375
+          },
+          {
+            "horizontal": 36.345563690772494,
+            "vertical": 1.787109375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1094579154"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 160,
+    "ratedRunLines": 142,
+    "liftLines": 18
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:23.554Z",
+    "stepM": 32,
+    "sha256": "ba8032807c9eef729b94dd8f68bd04f1fa5822b92bc0034ed5a60a5f9df9beb9",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-sug-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:23.334Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:23.332Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=70"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 155,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Easy Up",
+        "zones": [
+          "Mt. Ellen"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Schoolhouse Lift",
+        "zones": [
+          "North Lynx Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Big Birch",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fisher Cat",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grand Stand",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Snowball Woods",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Murphy's Glades",
+        "zones": [
+          "Gadd Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rob Roy",
+        "zones": [
+          "Mt. Ellen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ruffed Up",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Runout",
+        "zones": [
+          "Castlerock Peak"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wild Turkey",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Witch Hazel",
+        "zones": [
+          "Wooded Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wood Lot",
+        "zones": [
+          "Wooded Areas"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=70",
+    "statusPageUrl": "https://www.sugarbush.com/mountain/conditions"
+  },
+  "issues": []
+}

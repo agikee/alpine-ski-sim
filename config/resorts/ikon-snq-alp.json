@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "id": "ikon-snq-alp",
+  "name": "Alpental",
+  "shortName": "ALPENTAL",
+  "location": "Washington, United States",
+  "region": {
+    "id": "washington_cascades",
+    "name": "Washington",
+    "subLabel": "Cascade Range",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "North Bend, WA",
+    "country": "United States",
+    "subdivision": "Washington",
+    "passes": [
+      "Ikon"
+    ],
+    "group": "The Summit at Snoqualmie",
+    "point": {
+      "lat": 47.439954,
+      "lon": -121.435699
+    },
+    "region": "washington_cascades"
+  },
+  "officialTrailMapUrl": "https://cdn.sanity.io/images/8ts88bij/summit/18cee64e6a6d6947eab0e4c979893ea393e34408-3000x1508.jpg",
+  "base": {
+    "lat": 47.4448764,
+    "lon": -121.426365,
+    "elevationM": 958
+  },
+  "summit": {
+    "lat": 47.4388309,
+    "lon": -121.4427716,
+    "elevationM": 1661
+  },
+  "map": {
+    "areaIds": [
+      "relation/6855067"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Armstrong Express · Debbie's Gold"
+  },
+  "pickerOrder": 38,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+    "areaNames": [
+      "Alpental"
+    ],
+    "liftAliases": {
+      "Edelweiss": "Edelweiss Chair",
+      "Sessel": "Sessel Chair",
+      "Internationale": "Internationale Chair"
+    },
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Armstrong Express · Debbie's Gold"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "672:WA:SNTL",
+    "name": "Olallie Meadows SNOTEL",
+    "elevationM": 1222,
+    "depth": true,
+    "temperature": true
+  }
+}

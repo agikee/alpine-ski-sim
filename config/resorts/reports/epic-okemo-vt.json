@@ -1,0 +1,261 @@
+{
+  "id": "epic-okemo-vt",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "South Ridge Quad B · Open Slope",
+        "liftId": "97f23cf96b6023a71dcb2d0efe13bca8882d298b",
+        "runId": "f7ff0a0371dc26ebd404fe89d06f563c39826989",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 18.027756377319946,
+            "vertical": 1.65625
+          },
+          {
+            "horizontal": 19.1049731745428,
+            "vertical": 0.537109375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "South Ridge Quad A · Homeward Bound",
+        "liftId": "b4f85dac81c1ce5f3f105bba4d7247a53c176381",
+        "runId": "45162f12787a9fd6aac8f37df0ac9174e2919fe4",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 11.704699910719626,
+            "vertical": 0.25
+          },
+          {
+            "horizontal": 21.213203435596427,
+            "vertical": 1.822265625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "South Face Express Quad · Dream Weaver",
+        "liftId": "181129ca5fc286111545191ccc6ccf195a717111",
+        "runId": "5ba77f3f2b217281281fa8d415b5d13c6e8c3bff",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 23.3238075793812,
+            "vertical": 2.1015625
+          },
+          {
+            "horizontal": 26.92582403567252,
+            "vertical": 0.38671875
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Black Ridge Triple · Black Out",
+        "liftId": "44f8f110a2c6f20b7fbf70d43f05fd553f18659b",
+        "runId": "87c7d4920183a50bd0d7799f8d2d3a9ecd378237",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.427877939124325,
+            "vertical": 6.66796875
+          },
+          {
+            "horizontal": 12.529964086141668,
+            "vertical": 1.9375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Quantum Six · Quantum Leap",
+        "liftId": "aa3b8a3e5e598b1893bc81644590a3504b538569",
+        "runId": "9e335833904cd876d77a482442d6ba957939a438",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 35.05709628591621,
+            "vertical": 5.171875
+          },
+          {
+            "horizontal": 34.205262752974136,
+            "vertical": 2.6142578125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sunshine Quad · Suncatcher",
+        "liftId": "71829a8b127ca34fcc2833cbe4354f2d989559ee",
+        "runId": "100b3eeec343f363179516cc17788a306fcfc11e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 36.124783736376884,
+            "vertical": 2.2109375
+          },
+          {
+            "horizontal": 11.704699910719626,
+            "vertical": 0.53125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sachem Quad · Sachem",
+        "liftId": "9ea46f3b9a9f0cb799061f9acc7670422d356708",
+        "runId": "3e5474b8a19d22b91f7f2ab6a1d6c32274309479",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 19.235384061671347,
+            "vertical": 3.5810546875
+          },
+          {
+            "horizontal": 47.80167361086848,
+            "vertical": 1.326171875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1236284348"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 159,
+    "ratedRunLines": 126,
+    "liftLines": 21
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:17.395Z",
+    "stepM": 32,
+    "sha256": "e2a546991e6e0c7b1aa1a4b94fd23fbf912ec576132f39d376143e1a5ef58572",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "epic-okemo-vt-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:17.106Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:17.092Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx"
+    ],
+    "capturedAt": "2026-11-28T16:05:04Z",
+    "listings": 151,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Ski and Ride School Carpet",
+        "zones": [
+          "South Ridge"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Stargazer",
+        "zones": [
+          "Jackson Gore"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Starlight",
+        "zones": [
+          "Jackson Gore"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kettle Brook Trail",
+        "zones": [
+          "Clock Tower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ledgewood Trail",
+        "zones": [
+          "Clock Tower"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Mtn Road",
+        "zones": [
+          "Main Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Sel's",
+        "zones": [
+          "Main Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tomahawk",
+        "zones": [
+          "Main Face"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Mtn Road",
+        "zones": [
+          "Main Face"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Snow Star Carpet": "Snowstar Carpet"
+    }
+  },
+  "issues": []
+}

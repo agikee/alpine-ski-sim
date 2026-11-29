@@ -6786,7 +6786,8 @@ summary {
 .plan-arrow { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
 .plan-pause, .plan-footer { font-size: 12px; line-height: 1.45; color: #bac6cd; }
 .plan-pause { padding-block: 14px; }
-.plan-footer a { color: #a6e9d2; white-space: nowrap; }
+.plan-footer a:any-link { color: #a6e9d2; }
+.plan-footer #plan-official-map { white-space: nowrap; }
 @media (max-width: 640px) {
   .mountain-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .day-plan { width: auto; }
@@ -6816,6 +6817,8 @@ summary {
 #plan-why:not([open]) ~ #plan-legs .plan-reason { display: none; }
 
 #trail-report { border-top: 1px solid #ffffff26; padding-top: 6px; }
+.report-account { display: grid; justify-items: start; gap: 6px; margin: 8px 0; }
+#trail-report [hidden] { display: none; }
 .report-fields, .report-fields label { display: grid; gap: 5px; min-width: 0; }
 .report-fields { border: 0; padding: 6px 0; margin: 0; gap: 10px; }
 .report-when { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

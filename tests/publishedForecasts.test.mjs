@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { expect, it, vi } from 'vitest';
 import { pointForecast, publishResort } from '../server/publish-forecasts.mjs';
 import { publishedFiles } from '../server/published-files.mjs';
@@ -39,7 +39,10 @@ it('publishes one consistent record, serves it without upstream work and preserv
     await expect(publishResort(root, resort, { ...feed, completeForecast: false })).rejects.toThrow();
     const dir = join(root, resort.id);
     expect(await readdir(dir)).toHaveLength(2);
-    expect(await readFile(join(dir, 'latest.json'), 'utf8')).toBe(await readFile(join(dir, revision + '.json'), 'utf8'));
+    const latest = await readFile(join(dir, 'latest.json'));
+    const stored = await readFile(join(dir, revision + '.json.br'));
+    expect(brotliDecompressSync(stored)).toEqual(latest);
+    expect(stored.length).toBeLessThan(latest.length);
     const later = await publishResort(root, resort, { ...feed, fetchedAtMs: feed.fetchedAtMs + 60_000 });
     expect(later.publication.inputHash).toBe(output.publication.inputHash);
     expect(later.publication.revision).not.toBe(revision);
@@ -50,6 +53,10 @@ it('publishes one consistent record, serves it without upstream work and preserv
     await read({ url: `/forecasts/${resort.id}/${revision}.json`, method: 'GET' }, res, vi.fn());
     expect(res.writeHead).toHaveBeenCalledWith(200, expect.objectContaining({ 'Cache-Control': expect.stringContaining('immutable') }));
     expect(JSON.parse(res.end.mock.calls[0][0]).publication.revision).toBe(revision);
+    await rm(join(dir, revision + '.json.br'));
+    await writeFile(join(dir, revision + '.json'), latest);
+    await read({ url: `/forecasts/${resort.id}/${revision}.json`, method: 'GET' }, res, vi.fn());
+    expect(res.end.mock.lastCall[0]).toEqual(latest);
 
     const network = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(output));
     const [a, b] = await Promise.all([fetchPublishedWeather(resort, true), fetchPublishedWeather(resort, true)]);

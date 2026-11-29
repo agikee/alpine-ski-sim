@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "id": "epic-park-city-ut",
+  "name": "Park City",
+  "shortName": "PARK CITY",
+  "location": "Utah, United States",
+  "region": {
+    "id": "utah",
+    "name": "Utah",
+    "subLabel": "Wasatch Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Park City, Utah, United States",
+    "country": "United States",
+    "subdivision": "Utah",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "3dad9d62b112c018cb658fd1eb49bcd41c96f257",
+    "point": {
+      "lat": 40.65441,
+      "lon": -111.5509
+    },
+    "region": "utah"
+  },
+  "officialTrailMapUrl": "https://www.parkcitymountain.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lat": 40.6878785,
+    "lon": -111.5471961,
+    "elevationM": 2051
+  },
+  "summit": {
+    "lat": 40.6099522,
+    "lon": -111.5531807,
+    "elevationM": 3041
+  },
+  "map": {
+    "areaIds": [
+      "way/918681867"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Eagle Lift · C.B.'s Run"
+  },
+  "pickerOrder": 27,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Flatiron": "Flat Iron",
+      "Motherlode Express": "Motherlode Lift",
+      "High Meadow Express": "High Meadow",
+      "Ripcord": "Rip Cord",
+      "King Con Express": "King Con Lift",
+      "Short Cut": "Shortcut"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Eagle Lift · C.B.'s Run"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "814:UT:SNTL",
+    "name": "Thaynes Canyon SNOTEL",
+    "elevationM": 2822,
+    "depth": true,
+    "temperature": true
+  }
+}

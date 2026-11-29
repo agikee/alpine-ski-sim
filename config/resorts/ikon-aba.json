@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "ikon-aba",
+  "name": "Arapahoe Basin",
+  "shortName": "ARAPAHOE BASIN",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Dillon, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 39.631106,
+      "lon": -105.874058
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.arapahoebasin.com/trail-maps/",
+  "base": {
+    "lon": -105.8722922,
+    "lat": 39.6415782,
+    "elevationM": 3304
+  },
+  "summit": {
+    "lon": -105.8743652,
+    "lat": 39.6244882,
+    "elevationM": 3799
+  },
+  "map": {
+    "areaIds": [
+      "way/461239598"
+    ],
+    "coverageFile": "scripts/colorado-network-coverage.json",
+    "defaultArea": "Zuma Lift · Cooper"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "505:CO:SNTL",
+    "name": "Grizzly Peak SNOTEL",
+    "elevationM": 3386,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 18,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=93",
+    "liftAliases": {
+      "Black Mountain Express": "Black Mountain Express Lift",
+      "Lenawee Express": "Lenawee Express Lift",
+      "Pika Place": "Pika Place Carpet"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Zuma Lift · Cooper"
+  }
+}

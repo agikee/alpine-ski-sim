@@ -1,0 +1,235 @@
+{
+  "id": "ikon-asn-btm",
+  "asOf": "2026-11-29T00:01:06.116Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "West Buttermilk Express · Big Face Hollow",
+        "liftId": "df9c5970987308ac7c785f9db2c1418d121a174e",
+        "runId": "c68b6dd21dcd5254d97d1630bb06157302e0e6bd",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 29.017236257093817,
+            "vertical": 6.0322265625
+          },
+          {
+            "horizontal": 40.36087214122114,
+            "vertical": 5.7724609375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Panda Peak · Panda Hill",
+        "liftId": "525ea4d9b9d568ebe506e5721924149bea5c4f3a",
+        "runId": "db0616fb8e482b72fd650132e4d04ea9640ebcb0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 8.54400374531753,
+            "vertical": 0.0849609375
+          },
+          {
+            "horizontal": 16.492422502470642,
+            "vertical": 0.5
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Tiehack Express · Ptarmigan to Eagle Hill",
+        "liftId": "8fe0da884797796de3c0b5ca1a336e52579befd9",
+        "runId": "a930715960b4b76cab55caa9be216852cdf02aae",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 45.221676218380054,
+            "vertical": 7.322265625
+          },
+          {
+            "horizontal": 44.598206241955516,
+            "vertical": 6.45703125
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/530538581"
+    ],
+    "sha256": {
+      "areas": "886c81f0c4c22ab08e17b55947c232b99855c3043f082556296ebf9e4c7d3b1a",
+      "runs": "a2309102bd4e917f497016d97d64a67b624ea7020eca9c11f331a97e4c586eb1",
+      "lifts": "2faf3d447dbe15fc7e8a8e12352efce751dc1884f1ea33e71fd274191eee9268"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 58,
+    "ratedRunLines": 50,
+    "liftLines": 8
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T23:07:02.183Z",
+    "stepM": 32,
+    "sha256": "05e6c59eaba77cdae48db8248241c8a3f8d9eca944c9e97d15cda6ed51aeba33",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-asn-btm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:05.900Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:06.040Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",
+      "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Buttermilk"
+    ],
+    "capturedAt": "2026-11-28T23:04:23Z",
+    "listings": 53,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Magic Carpet",
+        "zones": [
+          "Main"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Alex's Alley (formerly Jacob's ladder)",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Family Cross",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Klaus' Way",
+        "zones": [
+          "Tiehack"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Midway Avenue",
+        "zones": [
+          "Main"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mini Pipe",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northeast Passage",
+        "zones": [
+          "Main"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oregon Trail",
+        "zones": [
+          "Tiehack"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Panda Park",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Savio (Upper)",
+        "zones": [
+          "Main"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spruce (Upper)",
+        "zones": [
+          "Main"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Teaser Park",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tiehack Snow Cross",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timberdoodle Glad",
+        "zones": [
+          "Tiehack"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Buttermilk",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/buttermilk/snow-and-grooming-report",
+    "trailAliases": {
+      "Ptarmigan to Eagle Hill": [
+        "Ptarmigan",
+        "Sterner Gulch",
+        "Eagle Hill"
+      ]
+    }
+  },
+  "issues": []
+}

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "ikon-cop",
+  "name": "Copper Mountain",
+  "shortName": "COPPER MOUNTAIN",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Frisco, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 39.502141,
+      "lon": -106.150995
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.coppercolorado.com/the-mountain/trail-area-maps/winter-trail-map/",
+  "base": {
+    "lat": 39.499558,
+    "lon": -106.1558169,
+    "elevationM": 2946
+  },
+  "summit": {
+    "lat": 39.4562646,
+    "lon": -106.1712439,
+    "elevationM": 3792
+  },
+  "map": {
+    "areaIds": [
+      "way/531005986"
+    ],
+    "coverageFile": "scripts/rockies-network-coverage.json",
+    "defaultArea": "Excelerator · Ptarmigan"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "415:CO:SNTL",
+    "name": "Copper Mountain SNOTEL",
+    "elevationM": 3200,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 20,
+  "operations": {
+    "provider": "copper",
+    "url": "https://api.coppercolorado.com/api/v1/dor/lift-trail-report?alphabetical=true",
+    "statusPageUrl": "https://www.coppercolorado.com/the-mountain/trail-lift-info/winter-trail-report/",
+    "trailAliases": {
+      "Revenge": [
+        "Revenge (U)",
+        "Revenge (L)"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Excelerator · Ptarmigan"
+  }
+}

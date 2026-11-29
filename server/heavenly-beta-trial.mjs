@@ -1,5 +1,6 @@
 import { gunzipSync } from 'node:zlib';
-import { currentOperations, forecastSource, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
+import { currentOperations, forecastSource, OPERATIONS_MAX_AGE_MS, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
+import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock, SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
 import { queryFeedback } from './feedback-store.mjs';
@@ -11,6 +12,15 @@ const dayMs = 86_400_000;
 const stepMs = 15 * 60_000;
 const asDay = value => new Date(value).toISOString().slice(0, 10);
 const skiHour = row => JSON.stringify([row.date, row.hour, row.trail]);
+
+function unknownLiftReason(edition, current, tick) {
+  if (!edition) return 'noEdition';
+  if (!edition.operations) return 'noPublishedObservation';
+  if (current?.lift === 'scheduled') return 'scheduledOnly';
+  if (current) return 'noConfirmedPrimaryLift';
+  if (tick - Date.parse(edition.operations.observedAt) > OPERATIONS_MAX_AGE_MS) return 'expiredObservation';
+  return 'inapplicableObservation';
+}
 
 export function trialWindow(from, days, now = new Date()) {
   if (!Number.isInteger(days) || days < 1 || days > 14) throw new Error('Choose a trial length from one to 14 days.');
@@ -26,7 +36,7 @@ export function measureBetaAvailability(editions, { from, through, start, now })
   const days = {};
   for (let day = start; asDay(day) <= through; day += dayMs) {
     days[asDay(day)] = { editions: 0, skiCheckpoints: 0, freshForecasts: 0,
-      staleOrMissingForecasts: 0, confirmedLiftStatus: 0, unknownLiftStatus: 0 };
+      staleOrMissingForecasts: 0, confirmedLiftStatus: 0, unknownLiftStatus: 0, unknownLiftReasons: {} };
   }
   for (const feed of editions) {
     const day = days[resortClock(resort.regionId, new Date(feed.fetchedAtMs)).date];
@@ -51,12 +61,16 @@ export function measureBetaAvailability(editions, { from, through, start, now })
     if (fresh) day.freshForecasts++;
     else day.staleOrMissingForecasts++;
     if (operation?.lift === 'open' || operation?.lift === 'closed') day.confirmedLiftStatus++;
-    else day.unknownLiftStatus++;
+    else {
+      day.unknownLiftStatus++;
+      const reason = unknownLiftReason(latest, operation, tick);
+      day.unknownLiftReasons[reason] = (day.unknownLiftReasons[reason] ?? 0) + 1;
+    }
   }
   return { from, through, days };
 }
 
-export async function heavenlyBetaTrialReport(db, window) {
+export async function heavenlyBetaTrialReport(db, window, { includeComparisons = false } = {}) {
   const { from, through, start, now } = window;
   return db.transaction(async connection => {
     const blobs = await queryFeedback(connection, 'SELECT payload FROM heavenly_beta_editions WHERE fetched_at >= ? AND fetched_at <= ? ORDER BY fetched_at',
@@ -79,7 +93,17 @@ export async function heavenlyBetaTrialReport(db, window) {
       stats.matchedTrailHours = matches.filter(row => row.date === day).length;
     }
     const { samples, ...softening } = await softeningReport(connection, matches);
-    return { ...coverage, archivedTrailHours: archives.length, firsthandReports: received.reduce((sum, row) => sum + row.n, 0),
+    const report = { ...coverage, archivedTrailHours: archives.length, firsthandReports: received.reduce((sum, row) => sum + row.n, 0),
       matches: scoreTrailHours(matches), softening };
+    if (includeComparisons) {
+      const trails = matches.length ? (await loadResortSectorTerrain(PILOT_RESORT)).trailSummaries : [];
+      const names = new Map(trails.map(trail => [trail.id, trail.name]));
+      report.trailComparisons = matches.map(row => ({
+        date: row.date, hour: row.hour, trail: row.trail, trailName: names.get(row.trail) ?? row.trail,
+        issuedAt: row.capturedAt, forecast: SURFACE_CATEGORY[row.issuedSurface],
+        baseline: row.baseline ?? null, observed: row.surface,
+      }));
+    }
+    return report;
   }, { readOnly: true });
 }

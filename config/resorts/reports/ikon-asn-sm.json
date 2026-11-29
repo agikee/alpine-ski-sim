@@ -1,0 +1,567 @@
+{
+  "id": "ikon-asn-sm",
+  "asOf": "2026-11-29T00:01:06.116Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Coney Express · Coney Glade to Fanny Hill",
+        "liftId": "63466ec50ecb98df1a0699e365b18384be4bc716",
+        "runId": "668afdde4d0791e79d62819dae5594f378452c78",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 25,
+            "vertical": 4.529296875
+          },
+          {
+            "horizontal": 19.4164878389476,
+            "vertical": 1.4443359375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Sam's Knob · Banzai Ridge to Zugspitze",
+        "liftId": "15abd6b3b22027f9e2a87c39afc8e19b9d486ace",
+        "runId": "87d50e21e5e785fb0df4e140766b8376881b4831",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 28.442925306655788,
+            "vertical": 0.58203125
+          },
+          {
+            "horizontal": 42.05948168962618,
+            "vertical": 3.9755859375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Campground · Campground (Lower)",
+        "liftId": "8901fb192eb334128fac3cc2f66a0bbc096a1ae1",
+        "runId": "c3ab2e9b0a117ebde62e8220e0692af91f7b399f",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 43.18564576337837,
+            "vertical": 4.404296875
+          },
+          {
+            "horizontal": 36.235341863986875,
+            "vertical": 0.837890625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Alpine Springs · Lunkerville",
+        "liftId": "bb1d9f0e29300498baf241aa2fb61769d61609fc",
+        "runId": "139949faa9d96fc7a238c04137bdf5301d326353",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 13.601470508735444,
+            "vertical": 0.501953125
+          },
+          {
+            "horizontal": 40,
+            "vertical": 3.984375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "High Alpine · Reidar's to Green Cabin (Lower)",
+        "liftId": "c4cb7754ba09a20ff0ad4d041d9ba14ae6f16820",
+        "runId": "76cfc1443046dc52c49e693cc44514122b494ce6",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17.46424919657298,
+            "vertical": 1.0009765625
+          },
+          {
+            "horizontal": 28.30194339616981,
+            "vertical": 2.830078125
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Big Burn · Dallas Freeway to Wineskin",
+        "liftId": "efd40c78dd302702cac591a4666945dcaafab188",
+        "runId": "1066bf80f34bc82b5c2a929ff154299283c50d5f",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 11.6619037896906,
+            "vertical": 0.18359375
+          },
+          {
+            "horizontal": 42.720018726587654,
+            "vertical": 2.060546875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1144096092"
+    ],
+    "sha256": {
+      "areas": "886c81f0c4c22ab08e17b55947c232b99855c3043f082556296ebf9e4c7d3b1a",
+      "runs": "a2309102bd4e917f497016d97d64a67b624ea7020eca9c11f331a97e4c586eb1",
+      "lifts": "2faf3d447dbe15fc7e8a8e12352efce751dc1884f1ea33e71fd274191eee9268"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 128,
+    "ratedRunLines": 104,
+    "liftLines": 19
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T23:07:02.724Z",
+    "stepM": 32,
+    "sha256": "ed36d6fdc8f7c21fff399821bbbfc292e28d10cdb1557046432cba854af25901",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-asn-sm-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:05.900Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:06.040Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",
+      "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Snowmass"
+    ],
+    "capturedAt": "2026-11-28T23:04:25Z",
+    "listings": 150,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Assay Hill Carpet",
+        "zones": [
+          "Elk Camp"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Bear Bottom Carpet",
+        "zones": [
+          "Elk Camp"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Meadows Carpet",
+        "zones": [
+          "Elk Camp"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Treehouse Carpet",
+        "zones": [
+          "Coney Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "13' Pipe",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "A.M.F.",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Baby Ruth",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Banzai (Lower)",
+        "zones": [
+          "Coney Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blue Grouse (Lower)",
+        "zones": [
+          "Coney Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blue Grouse (Upper)",
+        "zones": [
+          "Coney Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckskin",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckskin Cliffs",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Burn Cliffs",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Burnt Mountain Glades",
+        "zones": [
+          "Elk Camp"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cabin Cut Off",
+        "zones": [
+          "Coney Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cirque Cornice",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cirque Dikes",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cirque Headwall",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Coffee Pot (Lower)",
+        "zones": [
+          "Alpine Springs"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Coffee Pot (Upper)",
+        "zones": [
+          "Alpine Springs"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cookies",
+        "zones": [
+          "High Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Coyote Hollow",
+        "zones": [
+          "Big Burn"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "East Wall",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elk Camp Meadows (Beginner)",
+        "zones": [
+          "Elk Camp"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fanny Hill Park",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Free Fall Glades",
+        "zones": [
+          "Big Burn"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gowdy's",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Grinder",
+        "zones": [
+          "High Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hang On Halvin's",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hanging Vly Glades",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hanging Vly Headwall",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Pass (Lower BD)",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "K.T. Gully",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Headwall",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Low Down Mini Pipe",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Low Down Park",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Ladder",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Makaha Park",
+        "zones": [
+          "Pipes/Parks"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mousetrap",
+        "zones": [
+          "Sam's Knob"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Possible",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powerline",
+        "zones": [
+          "Big Burn"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ptarmigan",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roberto's",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock Band Chute",
+        "zones": [
+          "High Alpine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock Island",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slider (Lower)",
+        "zones": [
+          "Alpine Springs"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slider (Upper)",
+        "zones": [
+          "Alpine Springs"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sunkiss Glades",
+        "zones": [
+          "Cirque"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West 1 & 2",
+        "zones": [
+          "Hanging Valley"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Garrett",
+        "zones": [
+          "Big Burn"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Wildcat (Upper)",
+        "zones": [
+          "Sam's Knob"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=Snowmass",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report",
+    "trailAliases": {
+      "Banzai Ridge to Zugspitze": [
+        "Banzai Ridge",
+        "Zugspitze"
+      ],
+      "Coney Glade to Fanny Hill": [
+        "Coney Glade",
+        "Lunchline (Lower)",
+        "Velvet Falls (Upper)",
+        "Velvet Falls (Lower)",
+        "Dawdler",
+        "Fanny Hill"
+      ],
+      "Reidar's to Green Cabin (Lower)": [
+        "Reidar's",
+        "Granite",
+        "Green Cabin (Lower)"
+      ],
+      "Dallas Freeway to Wineskin": [
+        "Dallas Freeway",
+        "Wineskin"
+      ]
+    },
+    "liftAliases": {
+      "Elk Camp": "Elk Camp Chairlift",
+      "Meadows": "Meadows Chairlift",
+      "Scooper": "Scooper Surface Lift",
+      "Sky Cab": "Sky Cab Gondola"
+    }
+  },
+  "issues": []
+}

@@ -8,6 +8,10 @@ export interface NetworkFeature {
   label?: string;
   aliases?: string[];
   rideSeconds?: number;
+  rideTimeSource?: 'map';
+  recordedRideUrl?: string;
+  publishedRideUrl?: string;
+  nominalRideUrl?: string;
   ref: string;
   kind: 'run' | 'park' | 'lift';
   grade: string;
@@ -18,14 +22,17 @@ export interface NetworkArea {
   name: string;
   liftId: string;
   runId: string;
+  returnToLift?: true;
+  descent?: { id: string; name: string; sections: NetworkSection[] };
 }
+export interface NetworkSection { runId: string; stationAccess?: true; from?: [number, number]; to?: [number, number] }
 export interface NetworkTransfer {
   id: string;
   name: string;
   source: string;
   fromLiftId: string;
   toLiftId: string;
-  sections: Array<{ runId: string; from?: [number, number]; to?: [number, number] }>;
+  sections: NetworkSection[];
 }
 interface NetworkTransferGap {
   name: string;

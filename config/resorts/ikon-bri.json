@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "ikon-bri",
+  "name": "Brighton",
+  "shortName": "BRIGHTON",
+  "location": "Utah, United States",
+  "region": {
+    "id": "utah",
+    "name": "Utah",
+    "subLabel": "Wasatch Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Brighton, UT",
+    "country": "United States",
+    "subdivision": "Utah",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 40.598166,
+      "lon": -111.5829
+    },
+    "region": "utah"
+  },
+  "officialTrailMapUrl": "https://www.brightonresort.com/trail-maps",
+  "base": {
+    "lat": 40.5987389,
+    "lon": -111.583054,
+    "elevationM": 2673
+  },
+  "summit": {
+    "lat": 40.5926076,
+    "lon": -111.5616197,
+    "elevationM": 3185
+  },
+  "map": {
+    "areaIds": [
+      "way/682230007"
+    ],
+    "coverageFile": "scripts/utah-network-coverage.json",
+    "defaultArea": "Snake Creek Express · Sunshine"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "366:UT:SNTL",
+    "name": "Brighton SNOTEL",
+    "elevationM": 2679,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 15,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.brightonresort.com/api/reportpal?resortName=br&useReportPal=true",
+    "liftAliases": {
+      "Crest Express": "Crest 6",
+      "Snake Creek Express": "Snake Creek"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Snake Creek Express · Sunshine"
+  }
+}

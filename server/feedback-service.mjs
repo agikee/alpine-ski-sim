@@ -1,16 +1,41 @@
-import { publishedFiles } from './published-files.mjs';
 import { createServer } from 'node:http';
-import { feedbackMiddleware } from './feedback-api.mjs';
+import { closeArchivedReader } from './forecast-edition.mjs';
+import { mappedForecastReader } from './mapped-forecast.mjs';
+import { forecastDirectory, publishedFiles } from './published-files.mjs';
+import { feedbackMiddleware, reportPath } from './feedback-api.mjs';
+import { googleReportAuth, isReportAuthPath } from './report-auth.mjs';
+import { betaReportHandler } from './heavenly-beta-http.mjs';
 import { openConfiguredFeedbackStore } from './feedback-store.mjs';
 import { scheduleFeedbackMaintenance } from './forecast-schedule.mjs';
 
-const db = await openConfiguredFeedbackStore();
-const handler = feedbackMiddleware(() => db);
-const publications = publishedFiles();
-const server = createServer((req, res) => publications(req, res, () => handler(req, res, () => {
-  res.writeHead(404);
-  res.end();
-})));
-server.listen(Number(process.env.ALPINE_FEEDBACK_PORT || 5190), process.env.ALPINE_FEEDBACK_HOST || '127.0.0.1');
-server.on('close', scheduleFeedbackMaintenance());
-server.on('close', () => { void Promise.resolve(db.close()).catch(console.error); });
+const mode = process.env.ALPINE_REPORT_MODE || (process.env.NODE_ENV === 'production' ? 'heavenly-beta' : 'local');
+if (!['local', 'heavenly-beta'].includes(mode)) throw new Error('Unknown ALPINE_REPORT_MODE.');
+const auth = googleReportAuth();
+let db, stopSchedule;
+const handler = feedbackMiddleware(() => (db = openConfiguredFeedbackStore()), auth);
+const publications = publishedFiles(forecastDirectory(), undefined, mappedForecastReader(forecastDirectory()));
+const server = createServer(async (req, res) => {
+  const missing = () => { res.writeHead(404); res.end(); };
+  try {
+    const path = req.url?.split('?')[0];
+    if (mode === 'heavenly-beta') {
+      if (isReportAuthPath(path)) return await auth.handle(req, res);
+      if (path === reportPath) return await betaReportHandler(req, res, auth);
+      return missing();
+    }
+    await publications(req, res, () => handler(req, res, missing));
+  } catch {
+    if (!res.headersSent) res.writeHead(503, { 'Cache-Control': 'no-store' });
+    res.end();
+  }
+});
+const port = Number(process.env.ALPINE_FEEDBACK_PORT || process.env.PORT || 5191);
+server.listen(port, process.env.ALPINE_FEEDBACK_HOST || '127.0.0.1', () => {
+  if (mode === 'local') stopSchedule = scheduleFeedbackMaintenance();
+});
+function shutdown() {
+  stopSchedule?.();
+  server.close(() => { void Promise.allSettled([db?.then(store => store.close()), closeArchivedReader()]); });
+}
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);

@@ -1,0 +1,673 @@
+{
+  "sources": [
+    "https://kickinghorseresort.com/refresh/refresh.php"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Catamount",
+      ""
+    ],
+    [
+      "lift",
+      "Golden Eagle Express",
+      ""
+    ],
+    [
+      "lift",
+      "Jelly Bean Surface Lift",
+      ""
+    ],
+    [
+      "lift",
+      "Pioneer",
+      ""
+    ],
+    [
+      "lift",
+      "Stairway To Heaven",
+      ""
+    ],
+    [
+      "run",
+      "All Aboard",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Amen",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Bail Out",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Bareback",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Bear Chute",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Beaver Tail",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Big Ben",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Big Ol' Bear",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Blaster",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Blow Down",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Boxcar",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Branded",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Briggs Brag",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Bubbly",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Buffalo Jump Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Buffalo Jump Middle",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Buffalo Jump Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Cattle Prod",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Certainty",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Cloud Nine Lower",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Cloud Nine Upper",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Consequence",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Craigellachie",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Crowfoot",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Dare",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Derail",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Dorchester",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Double Header",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Downshift",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Eden",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Epiphany",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Euphoria Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Euphoria Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Feuz Ski Out Lower",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Feuz Ski Out Middle",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Feuz Ski-Out Upper",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Flying Dutchman",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Gallop",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Gentle Ben",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Gift Horse",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Glory",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Gold Rush",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Golden Spike",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Got Your Goat",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Granter's Glade",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Grizzly Paw Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Grizzly Paw Middle",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Grizzly Paw Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Grouse",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Hallelujah",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "High Horse",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Highball",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Home Run",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Horse Chute",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Horse Fly",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Horse Play",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Horse's Mouth",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Horseshoe",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Huckleberry",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Iron Horse",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "It's A Ten",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Jelly Bean",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Jubilee",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Kettle Creek",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Kickback",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Kicking Horse Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Kicking Horse Middle",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Kicking Horse Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Knee Deep",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Last Chance",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Lessor's Leap",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Liberty",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Little Ben",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Local Motion",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Lone Ranger",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Lower Race Place",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Lynx",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Main Line",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "McFadden's Way",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Milly Goat Traverse",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Mummery",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Mustang Sally",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "My Blue Heaven",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Nirvana",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Northern Lights",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Nose Dive",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "One Trick Pony",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Outlaw",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Pearly Gates",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Pioneer",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Porcupine",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Prairie Oyster",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Prosperity",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Redemption",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Redemption Ridge Traverse",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Saddle Sore",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Samsquanch",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Shangri-La",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Show Off Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Show Off Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Side Saddle",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Silver Lining",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Sluiceway",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Snow Goose",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Spurline",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Stallion",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Stampede",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Stellar Jay Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Tail Spin",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Terminator",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Think Twice",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Tie One On",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Trigger",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Truth",
+      "bowlover"
+    ],
+    [
+      "run",
+      "Tunnel Vision",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Two Trick Pony",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Valhalla",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "Wapiti",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "West Side",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Whistle Blower",
+      "crystalbowl"
+    ],
+    [
+      "run",
+      "White Tail",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Wild Horse",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Wildfire",
+      "feuzbowl"
+    ],
+    [
+      "run",
+      "Wiley Coyote Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Wiley Coyote Middle",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Wiley Coyote Upper",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Wolverine Lower",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Xanadu",
+      "crystalbowl"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:24:23Z"
+}

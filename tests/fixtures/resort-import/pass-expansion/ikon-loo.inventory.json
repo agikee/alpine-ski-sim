@@ -1,0 +1,438 @@
+{
+  "sources": [
+    "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Children's Center Carpet",
+      "West Basin"
+    ],
+    [
+      "lift",
+      "East Basin Double",
+      "Loon Peak"
+    ],
+    [
+      "lift",
+      "Kancamagus 8",
+      "West Basin"
+    ],
+    [
+      "lift",
+      "Kissin' Cousin Double",
+      "West Basin"
+    ],
+    [
+      "lift",
+      "Lincoln Express Quad",
+      "South Peak"
+    ],
+    [
+      "lift",
+      "Little Sass Carpet",
+      "West Basin"
+    ],
+    [
+      "lift",
+      "North Peak Express Quad",
+      "North Peak"
+    ],
+    [
+      "lift",
+      "River's Edge Double",
+      "South Peak"
+    ],
+    [
+      "lift",
+      "Sarsaparilla Carpet",
+      "West Basin"
+    ],
+    [
+      "lift",
+      "Seven Brothers Express Quad",
+      "Loon Peak"
+    ],
+    [
+      "lift",
+      "Timbertown Quad",
+      "South Peak"
+    ],
+    [
+      "lift",
+      "Tote Road Connector",
+      "South Peak"
+    ],
+    [
+      "lift",
+      "White Mountain Express Gondola",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Angel Street",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Basin Street",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Bear Claw Extension",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Bear Island Bypass",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Bear Pause",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Big Dipper",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Blazer",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Blue Ox",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Boom Run",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Brookway",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Brookway Extension",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Bucksaw",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Camp Out",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Cant Dog",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Chipper",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Coolidge Street",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Crosscut",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Cruiser",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Dropline",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Escape Route",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Exodus",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Flying Fox",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Fox Run",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Grand Junction",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Hannah's Bypass",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Harder Way",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Haulback",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Homeowner Trails",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Jack Pot",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Jobber",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Lincoln Woods",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Link",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Little Sister",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Loon Mountain Park",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Lower Bear Claw",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Lower Flume",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Lower Northstar",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Lower Picked Rock",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Lower Rumrunner",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Lower Speakeasy",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Lower Stinger",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Lower Twitcher",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Lower Walking Boss",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Lower Walking Boss Woods",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Mike's Way",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Missing Link",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Off The Grid",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Picaroon",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Rampasture",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Ripsaw",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Rolling Bear",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Sarsaparilla",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Seven Brothers",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Sidewinder",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Skidder",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Snubber",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Springboard",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Stillwater",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Summit Loop",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Sunset",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Triple Trouble",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Undercut",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Upper Bear Claw",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Upper Flume",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Upper Northstar",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Upper Picked Rock",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Upper Rumrunner",
+      "West Basin"
+    ],
+    [
+      "run",
+      "Upper Speakeasy",
+      "Loon Peak"
+    ],
+    [
+      "run",
+      "Upper Stinger",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Upper Twitcher",
+      "South Peak"
+    ],
+    [
+      "run",
+      "Upper Walking Boss",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Upper Walking Boss Woods",
+      "North Peak"
+    ],
+    [
+      "run",
+      "Wildwood",
+      "South Peak"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:00Z"
+}

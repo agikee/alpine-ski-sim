@@ -21,6 +21,49 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
       'rusutsu-jp': 'Isola Gondola',
       'furano-jp': 'Downhill Romance No. 2',
       'zao-onsen-jp': 'Sunrise Pair',
+      'epic-breckenridge-co': 'FIVE SuperChair',
+      'ikon-wp': 'Sunnyside Express',
+      'epic-keystone-co': 'Ranger',
+      'ikon-bri': 'Snake Creek Express',
+      'ikon-sol': 'Apex Express',
+      'epic-vail-co': "Earl's Express Lift",
+      'ikon-aba': 'Zuma Lift',
+      'epic-beaver-creek-co': 'Red Buffalo Express Lift',
+      'ikon-cop': 'Excelerator',
+      'ikon-sb': 'Pony Express',
+      'epic-stevens-pass-wa': "Kehr's Chair",
+      'ikon-crm': 'Green Valley',
+      'epic-afton-alps-mn': '9',
+      'epic-mount-snow-vt': 'Outpost #10',
+      'epic-okemo-vt': 'South Ridge Quad B',
+      'epic-park-city-ut': 'Eagle Lift',
+      'ikon-bbm-bm': 'Access Xpress',
+      'ikon-bbm-ss': 'Chair 9',
+      'ikon-bhr': 'Interconnect',
+      'ikon-big': 'Powder Seeker 6',
+      'ikon-blm': 'Orchard Express',
+      'ikon-bmr': 'Meadows',
+      'ikon-loo': 'Lincoln Express Quad',
+      'ikon-slf': 'Double Runner East',
+      'ikon-sno': 'Cascade',
+      'ikon-snq': 'Pacific Crest',
+      'ikon-snq-alp': 'Armstrong Express',
+      'ikon-srv': 'Little White Cap Quad',
+      'ikon-str': 'Sunrise Express',
+      'ikon-sug': 'Sunshine Quad',
+      'epic-fernie-alpine-resort-bc': 'White Pass Quad',
+      'epic-kicking-horse-bc': 'Stairway to Heaven',
+      'ikon-trb': 'Lowell Thomas Express',
+      'epic-wildcat-nh': 'Bobcat Triple',
+      'epic-nakiska-ab': 'Gold Chair',
+      'epic-stowe-vt': 'Sensation Quad',
+      'epic-crested-butte-co': 'Red Lady Express Lift',
+      'ikon-szm': 'Lakeview Triple',
+      'ikon-svmr': 'Chair 1',
+      'ikon-asn-ajax': "Ruthie's",
+      'ikon-asn-hil': "Cloud Nine",
+      'ikon-asn-btm': "West Buttermilk Express",
+      'ikon-asn-sm': "Coney Express",
     };
 
     const bearings = new Set<number>();
@@ -122,7 +165,7 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
       samples.sort((a, b) => a - b);
       checkLocalSolveTarget(resort.id, samples[2]);
     }
-  }, runnerTimeout(15_000, 60_000));
+  }, runnerTimeout(1_000 * RESORT_LIST.length, 4_000 * RESORT_LIST.length));
 
   it('grooms all slopes instantaneously without live snowcat and keeps them smooth until Natural Wear is restored', () => {
     const sim = new SkierSimulation();

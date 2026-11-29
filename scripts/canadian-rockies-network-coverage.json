@@ -1,0 +1,77 @@
+{
+  "epic-fernie-alpine-resort-bc": {
+    "areas": [
+      {
+        "name": "White Pass Quad · Quite Right",
+        "liftId": "7fe69e4da181b662cd0755d536555f86e037d698",
+        "runId": "534ee4aea85a049c1edf212df1d0729e7cfcdc5d",
+        "returnToLift": true
+      },
+      {
+        "name": "Deer Chair · Meadow",
+        "liftId": "e084829f3ff910ac1db89c368a19ce171caaa305",
+        "runId": "bcef0ff368516fcbf24818970226f4b0018542d6",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "White Pass Quad · Quite Right",
+    "aliases": {
+      "534ee4aea85a049c1edf212df1d0729e7cfcdc5d": [
+        "Quite Right"
+      ],
+      "7fe69e4da181b662cd0755d536555f86e037d698": [
+        "White Pass Quad"
+      ],
+      "bcef0ff368516fcbf24818970226f4b0018542d6": [
+        "Meadow"
+      ],
+      "e084829f3ff910ac1db89c368a19ce171caaa305": [
+        "Deer Triple Chair"
+      ]
+    }
+  },
+  "epic-kicking-horse-bc": {
+    "areas": [
+      {
+        "name": "Stairway to Heaven · Cloud Nine",
+        "liftId": "f864e29e6f5e8fa31c39c30b4b68d09064d10490",
+        "runId": "33fa7bd3f893fe2c5a5c55e38fee4adc4532c0ed",
+        "returnToLift": true
+      },
+      {
+        "name": "Pioneer · Porcupine",
+        "liftId": "d8084bde5087e37ba689154837b2ab3fbfffebd5",
+        "runId": "ca52efdbdbfb919535bb2d8d576ec3d2261724c7",
+        "returnToLift": true
+      },
+      {
+        "name": "Golden Eagle Express · It's a Ten",
+        "liftId": "48307c781c391ecf5ff02bda478a2770f96f786d",
+        "runId": "e4ca9388233478920c66ff5041f1cd0bbee11961",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "Stairway to Heaven · Cloud Nine",
+    "aliases": {
+      "33fa7bd3f893fe2c5a5c55e38fee4adc4532c0ed": [
+        "Cloud Nine Lower",
+        "Cloud Nine Upper"
+      ],
+      "f864e29e6f5e8fa31c39c30b4b68d09064d10490": [
+        "Stairway To Heaven"
+      ],
+      "ca52efdbdbfb919535bb2d8d576ec3d2261724c7": [
+        "Porcupine"
+      ],
+      "d8084bde5087e37ba689154837b2ab3fbfffebd5": [
+        "Pioneer"
+      ],
+      "e4ca9388233478920c66ff5041f1cd0bbee11961": [
+        "It's A Ten"
+      ],
+      "48307c781c391ecf5ff02bda478a2770f96f786d": [
+        "Golden Eagle Express"
+      ]
+    }
+  }
+}

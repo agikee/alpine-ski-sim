@@ -254,17 +254,17 @@ test('browse filters, global search, and a saved home resort work together', asy
   await expect(results.getByRole('region', { name: 'Playable in 3D' })).toBeVisible();
   await expect(results.locator('[data-open-resort]:visible')).toHaveCount(4);
   await expect(chooser.getByLabel('Season pass')).toBeVisible();
-  await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(0);
+  await expect(results.locator('[data-directory-resort]:visible')).toHaveCount(0);
   await expect(chooser.locator('[data-open-resort="kirkwood-tahoe"][aria-current="true"]')).toBeVisible();
   await chooser.getByRole('button', { name: 'All regions' }).click();
   await expect(results.locator('[data-open-resort]:visible')).toHaveCount(RESORT_LIST.length);
-  await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(0);
-  await results.locator('#pass-weather-group summary').click();
-  await expect(results.locator('[data-open-resort]:visible, [data-weather-resort]:visible')).toHaveCount(destinations.length);
+  await expect(results.locator('[data-directory-resort]:visible')).toHaveCount(0);
+  for (const group of ['mapped','group','weather']) await results.locator('#pass-'+group+'-group summary').click();
+  await expect(results.locator('[data-open-resort]:visible, [data-directory-resort]:visible')).toHaveCount(destinations.length);
   await search.fill('Tahoe');
-  await expect(chooser.getByRole('status')).toContainText(/4 playable · \d+ forecast only/);
+  await expect(chooser.getByRole('status')).toContainText(/4 playable · \d+ mapped/);
   await expect(results.getByRole('button', { name: /Palisades Tahoe.*Play in 3D/ })).toBeVisible();
-  await expect(results.getByRole('button', { name: /Sierra-at-Tahoe.*View forecast/ })).toBeVisible();
+  await expect(results.getByRole('button', { name: /Sierra-at-Tahoe.*Ski mapped slopes/ })).toBeVisible();
   await chooser.getByRole('button', { name: 'BC Coast', exact: true }).click();
   await expect(results.locator('[data-open-resort]:visible')).toHaveCount(2);
 
@@ -295,27 +295,112 @@ test('browsing by state, province and country keeps the chosen region when retur
   const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
   const region = chooser.getByRole('combobox', { name: 'More regions' });
   const results = chooser.locator('#resort-browse-results');
-  for (const area of ['Italy', 'Alberta', 'Colorado']) {
+  for (const area of ['Italy', 'Wyoming']) {
     await region.selectOption(area);
     await expect(chooser.getByRole('heading', { name: area, exact: true })).toBeVisible();
     await expect(results.locator('[data-open-resort]:visible')).toHaveCount(0);
     await expect(chooser.getByRole('button', { name: 'Compare conditions' })).toBeHidden();
-    await expect(results.locator('[data-weather-resort]:visible')).toHaveCount(
+    await expect(results.locator('[data-directory-resort]:visible')).toHaveCount(
       destinations.filter(d => d.country === area || d.subdivision === area).length);
   }
   await expect(results.getByRole('region', { name: 'Playable in 3D' })).toBeHidden();
-  await expect(results.locator('#pass-weather-group summary')).toContainText('Forecast only');
-  const vail = results.getByRole('button', { name: /Vail.*View forecast/ });
-  await vail.click();
-  await expect(chooser.locator('#picker-weather h3')).toHaveText('Vail');
+  await region.selectOption('Colorado');
+  await expect(results.locator('[data-open-resort]:visible')).toHaveCount(RESORT_LIST.filter(r => r.regionId === 'colorado').length);
+  await results.locator('#pass-group-group summary').click();
+  const aspen = results.getByRole('button', { name: /Aspen Snowmass.*Choose ski area/ });
+  await aspen.click();
+  await expect(chooser.locator('#picker-weather h3')).toHaveText(/Aspen Snowmass/);
+  await expect(chooser.locator('[data-member]')).toHaveCount(4);
   await chooser.getByRole('button', { name: 'Back to resorts' }).click();
   await expect(region).toHaveValue('Colorado');
-  await expect(vail).toBeFocused();
+  await expect(aspen).toBeFocused();
   await region.selectOption('British Columbia');
   await expect(results.getByRole('button', { name: /Whistler Blackcomb/ })).toBeVisible();
   await chooser.getByRole('button', { name: 'Compare conditions' }).click();
   await expect(chooser.getByRole('button', { name: 'BC Coast' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('Colorado shows its curated and mapped ski areas', async ({ page }) => {
+  await openMountain(page);
+  for (const [id, area] of [['epic-breckenridge-co', 'Peak 8 · Park Lane'], ['ikon-wp', 'Mary Jane · Bluebell'], ['epic-keystone-co', 'Dercum Mountain · Scout'],
+    ['epic-vail-co', "Earl's Express Lift · Champagne Glade"], ['ikon-aba', 'Zuma Lift · Cooper'],
+    ['epic-beaver-creek-co', 'Red Buffalo Express · Red Buffalo'], ['ikon-cop', 'Excelerator · Ptarmigan'],
+    ['ikon-sb', 'Pony Express · Pony Express Liftline']]) {
+    await page.locator('#btn-resort-picker').click();
+    const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+    await chooser.getByRole('button', { name: 'Colorado', exact: true }).click();
+    const results = chooser.locator('#resort-browse-results');
+    await expect(results.locator('#pass-mapped-group [data-result-count]')).not.toHaveText('0');
+    const resort = results.locator('[data-open-resort="' + id + '"]');
+    await expect(resort).toContainText(area);
+    await resort.click();
+    await expect(page).toHaveURL(new RegExp('resort=' + id));
+    await expect(page.locator('#plan-source')).toContainText(area);
+    await page.locator('#btn-close-plan').click();
+  }
+});
+
+for (const [id, region, expected] of [
+  ['epic-stevens-pass-wa', 'Washington', ["Kehr's Chair · Showcase", 'Daisy · Easy Street', 'Skyline Express · Skyline']],
+  ['ikon-snq-alp', 'Washington', ["Armstrong Express · Debbie's Gold", 'Edelweiss · Edelweiss Bowl']],
+  ['epic-fernie-alpine-resort-bc', 'BC Rockies', ['White Pass Quad · Quite Right', 'Deer Chair · Meadow']],
+  ['epic-kicking-horse-bc', 'BC Rockies', ['Stairway to Heaven · Cloud Nine', 'Pioneer · Porcupine', "Golden Eagle Express · It's a Ten"]],
+  ['ikon-sug', 'Vermont', ['Sunshine Quad · Riemergasse', 'Village Quad · Easy Rider', 'Inverness Quad · Inverness']],
+  ["ikon-trb", "Quebec", ["Lowell Thomas Express · Rope Tow to Rigodon"]],
+  ["epic-wildcat-nh", "New Hampshire", ["Bobcat Triple · Lower Catapult", "Tomcat Triple · Upper Polecat to Stray Cat"]],
+  ["epic-nakiska-ab", "Alberta", ["Gold Chair · Little Hunter to Amphitheater", "Silver Chair · Ralley Alley to Lower North Axe"]],
+  ["epic-stowe-vt", "Vermont", ["Sensation Quad · Upper Sterling to Lower Sterling", "Meadows Quad · Upper Meadows to Meadows", "Sunny Spruce Quad · Freddie's Chute to West Slope", "Adventure Triple · Inspiration", "Lookout Double · Upper Lord to Lower Lookout"]],
+  ["epic-crested-butte-co", "Colorado", ["Red Lady Express Lift · Peanut to Lower Twister", "Gold Link LIft · North Pass", "Painter Boy Lift · Splain's Gulch", "East River Express Lift · Resurrection to Lower Treasury", "West Wall Lift · Lower Championship", "Peachtree Lift · High Tide", "Teocalli Lift · Bubba's Shortcut to Upper Conundrum", "Paradise Express Lift · Upper Ruby Chief to Lower Ruby Chief"]],
+  ["ikon-szm", "North Idaho", ["Lakeview Triple · The Face", "Sunny Side · Abracadabra", "Stella · Timber Cruiser to Cedar Park"]],
+  ["ikon-svmr", "Big Bear", ["Chair 1 · Upper Wine Rock to Thunder Mountain", "Chair 8 · Richard's", "Chair 6 · Thunder Mountain", "Chair 13 · Graduation", "Chair 11 · West Slide to Nord Valley", "Chair 2 · Race Peak to Thunder Mountain"]],
+  ["ikon-asn-ajax", "Colorado", ["Ruthie's · Ruthie's Run to Summer Road", "F.I.S. · FIS Trail"]],
+  ["ikon-asn-hil", "Colorado", ["Cloud Nine · Gunbarrel to Red Onion", "Thunderbowl · Golden Horn to Smuggler"]],
+  ["ikon-asn-btm", "Colorado", ["West Buttermilk Express · Big Face Hollow", "Panda Peak · Panda Hill", "Tiehack Express · Ptarmigan to Eagle Hill"]],
+  ["ikon-asn-sm", "Colorado", ["Coney Express · Coney Glade to Fanny Hill", "Sam's Knob · Banzai Ridge to Zugspitze", "Campground · Campground (Lower)", "Alpine Springs · Lunkerville", "High Alpine · Reidar's to Green Cabin (Lower)", "Big Burn · Dallas Freeway to Wineskin"]],
+  ['ikon-str', 'Vermont', ['Sunrise Express · Sunriser Supertrail', 'Villager · Downtowner', "Tamarack · Craig's Run"]],
+  ['ikon-crm', 'Washington', ['Green Valley · Green Valley', 'Forest Queen Express · Queens', 'Gold Hills · Gold Hills']],
+  ['ikon-bri', 'Utah', ['Snake Creek Express · Sunshine']],
+  ['ikon-sol', 'Utah', ['Apex Express · TBD', 'Link · Easy Street', 'Sunrise · Roller Coaster']],
+  ['epic-beaver-creek-co', 'Colorado', ['Red Buffalo Express · Red Buffalo', 'McCoy Park Express · Journey', 'Bachelor Gulch Express · Cabin Fever']],
+  ['ikon-cop', 'Colorado', ['Excelerator · Ptarmigan', 'Timberline Express · Windsong', 'Sierra · Revenge', 'Storm King · Bariloche']],
+  ['ikon-sb', 'Colorado', ['Pony Express · Pony Express Liftline', 'South Peak · Spike', 'Morningside · Morningside Liftline', 'Mahogany Ridge Express · Edge of the World']],
+]) {
+  test(id + ' opens and restores its featured return laps', async ({ page }) => {
+    await openMountain(page);
+    const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+    const map = page.locator('#trail-map-card');
+    await page.locator('#btn-resort-picker').click();
+    await chooser.getByRole('button', { name: region, exact: true }).click();
+    const results = chooser.locator('#resort-browse-results');
+    await expect(results.locator('[data-open-resort]:visible')).toHaveCount(RESORT_LIST.filter(r => r.regionId === RESORT_LIST.find(r => r.id === id).regionId).length);
+    await results.locator('[data-open-resort="' + id + '"]').click();
+    await expect(page.locator('#plan-source')).toContainText(expected[0]);
+    const statusSites = { 'ikon-cop': 'www.coppercolorado.com', 'ikon-sb': 'www.steamboat.com', 'ikon-crm': 'www.crystalmountainresort.com' };
+    if (statusSites[id]) {
+      const hostname = statusSites[id];
+      const statusPage = await page.locator('#plan-official-status').getAttribute('href');
+      expect(new URL(statusPage).hostname).toBe(hostname);
+      await expect(page.locator('#plan-epic-app')).toBeHidden();
+    }
+    await page.locator('#btn-close-plan').click();
+    await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+    await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+    if (id === 'ikon-crm') {
+      await map.getByRole('combobox', { name: 'Map feature type' }).selectOption('lift');
+      await map.getByRole('searchbox', { name: 'Find a run or lift' }).fill('Forest Queen');
+      await map.locator('.network-results').getByRole('button', { name: /Forest Queen Express/ }).click();
+      await expect(map.getByRole('link', { name: 'Nominal ride estimate ≈ 4m 36s' })).toHaveAttribute('href', 'https://liftblog.com/crystal-mountain-wa/');
+    }
+    const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
+    await expect(areas.getByRole('button')).toHaveCount(expected.length);
+    for (const name of expected) await expect(areas.getByRole('button', { name, exact: true })).toBeVisible();
+    await areas.getByRole('button', { name: expected.at(-1), exact: true }).click();
+    await expect(map.locator('#trail-map-lift')).toHaveText(expected.at(-1));
+    await page.reload();
+    await expect(page.locator('#boot-splash')).toBeHidden();
+    expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.podName)).toBe(expected.at(-1));
+  });
+}
 
 test('comparison shows the requested region and keeps resort browsing one click away', async ({ page }) => {
   await openMountain(page);
@@ -500,7 +585,8 @@ test('resort selection opens its day plan and previews the suggested run at its 
   const panel = page.locator('#day-plan');
   await expect(panel).toBeVisible();
   await expect(panel.locator('#plan-resort')).toContainText('Heavenly');
-  await expect(panel.locator('#plan-source')).toHaveText('Weather preset · simulated day');
+  await expect(panel.locator('#plan-source')).toContainText('Weather preset · simulated day');
+  await expect(panel.locator('#plan-depth-source')).toContainText('Opening depth comes from the weather preset');
   const why = panel.getByText('Why this plan?', { exact: true });
   const reason = panel.locator('.plan-reason').first();
   await expect(reason).toBeHidden();
@@ -525,9 +611,21 @@ test('resort selection opens its day plan and previews the suggested run at its 
   await expect(page.locator('#ride-active-trail')).toHaveText(name);
 });
 
-test('reports firsthand snow for the selected resort and retries an unconfirmed delivery', async ({ page }) => {
+test('signs in to report firsthand snow and retries an unconfirmed delivery', async ({ page }) => {
   const reports = [];
+  let signedIn = false;
+  await page.route('**/api/report-auth', route => {
+    if (route.request().method() === 'POST') signedIn = false;
+    return route.fulfill({ json: { enabled: true, authenticated: signedIn, expiresAt: signedIn ? Date.now() + 3600000 : null } });
+  });
+  await page.route('**/api/auth/google/start?*', route => {
+    signedIn = true;
+    const original = new URL(route.request().url()).searchParams.get('query');
+    return route.fulfill({ status: 303, headers: { Location: '/' + original + '#trail-report' } });
+  });
   await page.route('**/api/trail-reports', async (route) => {
+    expect(signedIn).toBe(true);
+    expect(route.request().headers().authorization).toBeUndefined();
     reports.push(route.request().postDataJSON());
     if (reports.length === 1) await route.abort();
     else await route.fulfill({ status: 201, json: { received: true } });
@@ -537,6 +635,14 @@ test('reports firsthand snow for the selected resort and retries an unconfirmed 
   const report = page.locator('#trail-report');
   await report.locator('summary').click();
   await expect(report.locator('[data-report-resort]')).toContainText('Kirkwood');
+  const share = report.getByRole('button', { name: 'Share my report' });
+  await expect(share).toBeHidden();
+  await report.getByRole('button', { name: 'Sign in with Google' }).click();
+  await expect(report.locator('[data-google-message]')).toHaveText('Google account verified.');
+  await page.reload();
+  await page.locator('#btn-day-plan').click();
+  await report.locator('summary').click();
+  await expect(share).toBeVisible();
   await report.getByRole('combobox', { name: 'Trail', exact: true }).selectOption({ index: 1 });
   await report.getByLabel('Date skied').fill('2025-01-01');
   await report.getByRole('combobox', { name: 'Hour at resort' }).selectOption('11');
@@ -548,6 +654,31 @@ test('reports firsthand snow for the selected resort and retries an unconfirmed 
   await expect(report.getByRole('status')).toContainText('Report received');
   expect(reports[1]).toEqual(reports[0]);
   expect(reports[1]).toMatchObject({ resortId: 'kirkwood-tahoe', date: '2025-01-01', hour: 11, surface: 'firm' });
+  await report.getByRole('button', { name: 'Sign out' }).click();
+  await expect(share).toBeHidden();
+  await expect(report.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+});
+
+test('the whole-resort map colors just the surveyed joined descent and lists its component runs', async ({ page }) => {
+  await openMountain(page, '/?resort=ikon-svmr&wx=bluebird_corn&hour=10');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  const course = map.locator('path[data-course]');
+  await expect(course).toHaveCount(1);
+  await expect(course).toHaveAttribute('data-rating', /^(good|warn|low)$/);
+  const network = await (await page.request.get('/resort-networks/ikon-svmr.json')).json();
+  const area = network.areas.find(row => row.name === network.defaultArea);
+  expect(await course.getAttribute('data-course')).toBe(area.descent.id);
+  for (const section of area.descent.sections) await expect(map.locator('path[data-feature="' + section.runId + '"]')).not.toHaveAttribute('data-rating', /.+/);
+  const filter = map.getByRole('combobox', { name: 'Map feature type' });
+  await filter.selectOption('lift');
+  await expect(course).toBeHidden();
+  await map.getByRole('searchbox', { name: 'Find a run or lift' }).fill('Chair 1');
+  await map.locator('.network-results').getByRole('button', { name: /^Chair 1 Lift$/ }).click();
+  await expect(map.locator('[data-descent-sections]')).toHaveText('Return route · Upper Wine Rock → The Chute → Big Bowl → Mambo Alley → Thunder Mountain');
+  await filter.selectOption('all');
+  await expect(course).toBeVisible();
 });
 
 test('the map colors the runs by current conditions and names the rating on keyboard selection', async ({ page }) => {
@@ -616,17 +747,27 @@ test('Heavenly day plans honor published lift hours and show verified pilot pick
   await expect(page.locator('#alpine-canvas')).toBeHidden();
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#plan-legs li').first()).toContainText('published lift hours');
+  const official = 'https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx';
+  await expect(page.locator('#plan-official-status')).toHaveAttribute('href', official);
+  await expect(page.getByRole('link', { name: 'My Epic', exact: true })).toHaveAttribute('href', 'https://www.epicpass.com/app.aspx');
   const accuracy = page.locator('#forecast-pilot summary');
   await expect(accuracy).toBeVisible();
   await accuracy.press('Enter');
   const evidence = page.locator('#pilot-evidence');
   await expect(evidence).toBeVisible();
   await expect(evidence).toContainText('model 1/4 (25%)');
+  await page.locator('#btn-close-plan').click();
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('searchbox', { name: 'Find a run or lift' }).fill('Canyon Express');
+  await map.getByRole('button', { name: /Canyon Express/ }).press('Enter');
+  await expect(map.locator('[data-operator-status]')).toHaveText('Resort status unverified');
+  await expect(map.getByRole('link', { name: 'Check the resort’s lift and trail status' })).toHaveAttribute('href', official);
 });
 
-test('Epic and Ikon filters show destination weather without switching to unrelated terrain', async ({ page }) => {
-  await page.route('**/forecasts/weather/epic-vail-co.json', route => route.fulfill({ json: {
-    id: 'epic-vail-co', time: '2026-02-14T09:00', fetchedAtMs: 1, tempC: -5, elevationM: 3200,
+test('Epic and Ikon filters open the mapped resort and retain its point weather', async ({ page }) => {
+  await page.route('**/forecasts/weather/epic-telluride-co.json', route => route.fulfill({ json: {
+    id: 'epic-telluride-co', time: '2026-02-14T09:00', fetchedAtMs: 1, tempC: -5, elevationM: 3200,
     days: [{ date: '2026-02-14', lowC: -8, highC: 0, snowfallCm: 2 }],
   } }));
   await openMountain(page);
@@ -634,16 +775,19 @@ test('Epic and Ikon filters show destination weather without switching to unrela
   const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
   const pass = chooser.getByRole('combobox', { name: 'Season pass' });
   await pass.selectOption('Ikon');
-  await chooser.getByRole('searchbox').fill('Vail');
+  await chooser.getByRole('searchbox').fill('Telluride');
   await expect(chooser.locator('#resort-search-empty')).toBeVisible();
   await pass.selectOption('Epic');
   await chooser.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/resort=epic-telluride-co/);
+  await expect(page.locator('#plan-resort')).toHaveText('Telluride');
+  await page.locator('#plan-point-forecast').click();
   await expect(chooser.locator('#picker-weather')).toContainText('Last available forecast');
   await expect(chooser.locator('#picker-weather')).toContainText('2 cm snow');
   await expect(chooser.locator('#btn-pin-home')).toBeHidden();
   await chooser.getByRole('button', { name: 'Back to resorts' }).click();
-  await expect(chooser.getByRole('button', { name: /Vail.*View forecast/ })).toBeFocused();
-  await expect(page).toHaveURL(/resort=kirkwood-tahoe/);
+  await expect(chooser.locator('#picker-browse')).toBeVisible();
+  await expect(page).toHaveURL(/resort=epic-telluride-co/);
 });
 
 test('opens the new Japan resorts from the Ikon picker and can share a named area', async ({ page }) => {
@@ -691,6 +835,8 @@ test('imported Cypress is available in the regional picker and downloads its atl
   await chooser.getByRole('button', { name: /Cypress Mountain.*Play in 3D/ }).click();
   await expect(page).toHaveURL(/resort=cypress-bc/);
   await expect(page.locator('#plan-resort')).toHaveText('Cypress Mountain');
+  await expect(page.getByRole('link', { name: 'My Epic', exact: true })).toHaveCount(0);
+  await expect(page.locator('#plan-official-status')).not.toHaveAttribute('href', /.+/);
   await page.locator('#btn-close-plan').click();
   const map = page.locator('#trail-map-card');
   await page.getByRole('button', { name: 'Trail map', exact: true }).click();
@@ -725,6 +871,7 @@ test('the whole-resort map distinguishes a reported lift hold from unverified st
   await search.fill('Sky Quad');
   await map.getByRole('button', { name: /Sky Quad/ }).press('Enter');
   await expect(status).toHaveText('Resort status unverified');
+  await expect(map.locator('[data-operator-link]')).toHaveCount(0);
 });
 
 for (const { id } of RESORT_LIST) {
@@ -734,6 +881,28 @@ for (const { id } of RESORT_LIST) {
     expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.resortId)).toBe(id);
   });
 }
+
+test('Keystone atlas opens its three return laps and identifies mapped chair times', async ({ page }) => {
+  await openMountain(page, '/?resort=epic-keystone-co&wx=bluebird_corn&hour=9&crowd=80');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  const atlas = map.getByRole('button', { name: 'Whole resort', exact: true });
+  await atlas.click();
+  await map.getByRole('searchbox', { name: 'Find a run or lift' }).fill('Ranger');
+  await map.getByRole('button', { name: /^Ranger(?:$| )/ }).first().click();
+  await expect(map.locator('.network-detail')).toContainText('2.6 min mapped ride estimate');
+  const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
+  await expect(areas.getByRole('button')).toHaveCount(3);
+  for (const name of ['Dercum Mountain · Scout', 'A51 · Main Street', 'Mountain House · Learning Area']) {
+    await atlas.click();
+    await areas.getByRole('button', { name, exact: true }).click();
+    await expect(map.locator('#trail-map-lift')).toHaveText(name);
+  }
+  await expect(page).toHaveURL(/[?&]area=/);
+  await page.reload();
+  await expect(page.locator('#boot-splash')).toBeHidden();
+  expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.podName)).toBe('Mountain House · Learning Area');
+});
 
 test('Niseko atlas opens all four mountain areas', async ({ page }) => {
   await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80');
@@ -1025,4 +1194,35 @@ test('explores the full mountain, simulates a mapped run and reopens a shared ar
   await expect(page.locator('#atlas-sector-name')).toHaveText('Canyon & Ridge Sector');
   await expect(page.locator('#plan-lift')).toContainText('Canyon');
   await expect(page).not.toHaveURL(/[?&]area=/);
+});
+
+test('shows a single modeled base depth when the sector has no upper-run sample', async ({page}) => {
+  await openMountain(page, '/?resort=ikon-sol&wx=bluebird_corn&hour=8');
+  await expect(page.locator('#cond-snow-label')).toHaveText('Base snowpack');
+  await expect(page.locator('#cond-snow-main')).toHaveText(/^\d+\s*(?:cm|in|")$/);
+  await openMountain(page, '/?resort=ikon-bri&wx=bluebird_corn&hour=8');
+  await expect(page.locator('#cond-snow-label')).toHaveText('Base / upper-run snowpack');
+  await expect(page.locator('#cond-snow-main')).toContainText(' / ');
+});
+
+test('opens a pass group from a link and starts its actual member simulation', async ({page}) => {
+  await openMountain(page,'/?resort=epic-hakuba-valley&wx=cold_powder&crowd=80');
+  const dialog=page.getByRole('dialog',{name:'Choose a resort'});
+  await expect(dialog.locator('#picker-weather h3')).toHaveText('Hakuba Valley');
+  await expect(dialog.locator('[data-member]')).toHaveCount(10);
+  await dialog.locator('[data-member="epic-hakuba-goryu-20"]').click();
+  await expect(page).toHaveURL(/resort=epic-hakuba-goryu-20/);
+  await expect(page.locator('#plan-source')).toContainText('Rider-tested lift return');
+  expect(await page.evaluate(()=>window.__alpineApp.sim.sectorTerrain.spec.resortId)).toBe('epic-hakuba-goryu-20');
+});
+
+test('opens the named Niseko sub-area from its pass ID and identifies the Swiss map gap', async ({page}) => {
+  await openMountain(page,'/?resort=ikon-nis-han&wx=cold_powder&crowd=80');
+  await expect(page).toHaveURL(/resort=niseko-jp/);
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Hanazono');
+  await openMountain(page,'/?resort=ikon-stmz-s-chanf&wx=cold_powder&crowd=80');
+  const detail=page.locator('#picker-weather');
+  await expect(detail.locator('h3')).toHaveText('S-chanf');
+  await expect(detail.locator('[data-map-note]')).toContainText('Bügls');
+  await expect(detail.locator('[data-member]')).toHaveCount(0);
 });

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "epic-okemo-vt",
+  "name": "Okemo",
+  "shortName": "OKEMO",
+  "location": "Vermont, United States",
+  "region": {
+    "id": "vermont",
+    "name": "Vermont",
+    "subLabel": "Green Mountains",
+    "timeZone": "America/New_York"
+  },
+  "catalog": {
+    "place": "Ludlow, Vermont, United States",
+    "country": "United States",
+    "subdivision": "Vermont",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "f6908eabbb258d109d1b4c9f86f83620dcd69380",
+    "point": {
+      "lat": 43.41004,
+      "lon": -72.73608
+    },
+    "region": "vermont"
+  },
+  "officialTrailMapUrl": "https://www.okemo.com/the-mountain/about-the-mountain/trail-maps.aspx",
+  "base": {
+    "lat": 43.422415,
+    "lon": -72.7180815,
+    "elevationM": 353
+  },
+  "summit": {
+    "lat": 43.4036023,
+    "lon": -72.7512975,
+    "elevationM": 1013
+  },
+  "map": {
+    "areaIds": [
+      "way/1236284348"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "South Ridge Quad B · Open Slope"
+  },
+  "pickerOrder": 26,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.okemo.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
+    "liftAliases": {
+      "Snow Star Carpet": "Snowstar Carpet"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "South Ridge Quad B · Open Slope"
+  }
+}

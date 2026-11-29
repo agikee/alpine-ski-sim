@@ -1,0 +1,714 @@
+{
+  "id": "ikon-slf",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Double Runner East · Boardwalk",
+        "liftId": "bc927445329373d4ab8d8f1fa6bbb597a2b15178",
+        "runId": "4f096ae1c987e4b2e82fc5241ac01a8bea6ecd2e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 31.064449134018133,
+            "vertical": 4.12890625
+          },
+          {
+            "horizontal": 10,
+            "vertical": 0.21484375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "King Pine · Haul Back",
+        "liftId": "07abc71e6265b1360b9c019fe0d8017d30b95f6c",
+        "runId": "25cf957cef4c4289ff309b3269ee3374a62485c1",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 14.142135623730951,
+            "vertical": 6.296875
+          },
+          {
+            "horizontal": 37.21558813185679,
+            "vertical": 3.234375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/18484946"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 152,
+    "ratedRunLines": 136,
+    "liftLines": 15
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:20.689Z",
+    "stepM": 32,
+    "sha256": "e7bbab62a2f0c5ce3878c207e335833ea218359eb35cded3adf743287f4a99ab",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-slf-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.478Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:20.476Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.sugarloaf.com/api/reportpal?resortName=sl&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:05:00Z",
+    "listings": 191,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "#3 T-Bar/Bateau",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "CVA/Colby T-Bar",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Double Runner West",
+        "zones": [
+          "Double Runner"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "SuperQuad",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Adrenaline Rush",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Alice's Winterland Glade",
+        "zones": [
+          "Double Runner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Androscoggin Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Awesome",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ball and Chain",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Barber Chair Glade",
+        "zones": [
+          "Timberline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Binder Ext",
+        "zones": [
+          "Timberline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Birler Glade One",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Birler Glade Two",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blacksmith Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blade Glade",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Blueberry's Grove Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boomer Glade",
+        "zones": [
+          "King Pine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Boomscooter",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Branding Ax Glade",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Broccoli Garden Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bubblecuffer Ext",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cant Dog One",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cant Dog Two",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cant Hook Glade",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Drop Line",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Eastern Territory",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Edger Glade One",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Edger Glade Two",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Extreme Chute",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Fred's Pitch Glade",
+        "zones": [
+          "King Pine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Golden Road",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gondi Glade",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gondola Line Ext",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Greenhorn Glade",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hard Tack",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hayburner",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hell's Gate",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Ball Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "High Rigger",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ignitor",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jackpot Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jagger",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kerf Glade",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kickback",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Androscoggin Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Logging Road",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Beaver Tail",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Boomauger",
+        "zones": [
+          "King Pine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Bubblecuffer",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Cruiser",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Double Bitter",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Kennebec Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Narrow Gauge",
+        "zones": [
+          "Double Runner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Rookie River Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Sheer Boom",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Skidder",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Stub's Trail",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Windrow",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle Narrow Gauge",
+        "zones": [
+          "Double Runner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Misery Whip",
+        "zones": [
+          "King Pine"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Narrow Gauge Ext",
+        "zones": [
+          "Timberline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powder Keg",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pure Heat",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Raker Tooth Glade",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ram Pasture Glade",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Red Horse Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Skid Road",
+        "zones": [
+          "Timberline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Slashfire",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stub's Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Stump Shot",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Swedish Fiddle Glade",
+        "zones": [
+          "SuperQuad"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sweeper Glade One",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Sweeper Glade Two",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Birches",
+        "zones": [
+          "Base Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Yard",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tote Road Ext",
+        "zones": [
+          "Timberline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tote Road X-Cut",
+        "zones": [
+          "Double Runner"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Beaver Tail",
+        "zones": [
+          "West Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Bubblecuffer",
+        "zones": [
+          "Skyline"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Cruiser",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Kennebec Glade",
+        "zones": [
+          "Brackett Basin"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Rookie River Glade",
+        "zones": [
+          "Whiffletree"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "White Nitro Ext",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Winter's Way Ext",
+        "zones": [
+          "Snowfields™ Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "WMXCut",
+        "zones": [
+          "West Mountain"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.sugarloaf.com/api/reportpal?resortName=sl&useReportPal=true",
+    "trailAliases": {
+      "Haul Back": [
+        "Haulback"
+      ]
+    },
+    "liftAliases": {
+      "Moosecalator": "Moose-calator"
+    },
+    "statusPageUrl": "https://www.sugarloaf.com/mountain-report"
+  },
+  "issues": []
+}

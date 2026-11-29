@@ -1,0 +1,850 @@
+{
+  "ikon-trb": {
+    "areas": [
+      {
+        "name": "Lowell Thomas Express · Rope Tow to Rigodon",
+        "liftId": "88c59f83325afb40b1e7e1b38ab3194cf54117a9",
+        "runId": "9002f3870db6dbf94bc752cacfe7bb6145f06c64",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-60aee837a6828f80dfaa",
+          "name": "Rope Tow to Rigodon",
+          "sections": [
+            {
+              "runId": "9002f3870db6dbf94bc752cacfe7bb6145f06c64",
+              "from": [
+                2834,
+                1410
+              ]
+            },
+            {
+              "runId": "591cc741a109cf9d5a72d6a0111487f1493226ec",
+              "to": [
+                3479,
+                683
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Lowell Thomas Express · Rope Tow to Rigodon",
+    "aliases": {
+      "d6b54da3ecd1bfaabbb4d534ad0bbbe4fae81fa2": [
+        "Flying Mile"
+      ],
+      "91bb946414b8bbc119c19b38f093ec73181e980e": [
+        "Tapis Magique Équilibre 1"
+      ],
+      "6b1e0cb13110dc37d9da73287c886f84f2e570ab": [
+        "Tapis Magique Équilibre 2"
+      ],
+      "3052b033d31f5e7681e099fc7eb9605e3d5f645d": [
+        "Tapis Magique Onésime"
+      ]
+    }
+  },
+  "epic-wildcat-nh": {
+    "areas": [
+      {
+        "name": "Bobcat Triple · Lower Catapult",
+        "liftId": "e179991afca69b0004c589e365dc85a486fda949",
+        "runId": "ddabc22d9e4e116afda94a785d303c7e4790968e",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-ce6d81be9bb3d6c28f6e",
+          "name": "Lower Catapult",
+          "sections": [
+            {
+              "runId": "ddabc22d9e4e116afda94a785d303c7e4790968e",
+              "from": [
+                722,
+                986
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Tomcat Triple · Upper Polecat to Stray Cat",
+        "liftId": "6afee8706778f369f7d1138f563d1b104fbecca2",
+        "runId": "92f159edccc6dd290ebf7795a9efc0f547374872",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-5c7ae92b0ba7173fdb5c",
+          "name": "Upper Polecat to Stray Cat",
+          "sections": [
+            {
+              "runId": "92f159edccc6dd290ebf7795a9efc0f547374872",
+              "from": [
+                1384,
+                1021
+              ],
+              "to": [
+                1348,
+                1079
+              ]
+            },
+            {
+              "runId": "fef781e7e2aa5f51763989db1fad11b8752669cf",
+              "from": [
+                1348,
+                1079
+              ]
+            },
+            {
+              "runId": "edac8b1d83b5a907456932ead37184ed9a5eac8d"
+            },
+            {
+              "runId": "bc83c2fb377d9a23e5aff92572de1757c2c23aca",
+              "from": [
+                1783,
+                325
+              ]
+            },
+            {
+              "runId": "f46a5c5d977fb6dac155c6d06bfeca1640c5444c",
+              "to": [
+                584,
+                118
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Bobcat Triple · Lower Catapult",
+    "aliases": {
+      "e179991afca69b0004c589e365dc85a486fda949": [
+        "Bobcat"
+      ],
+      "ddabc22d9e4e116afda94a785d303c7e4790968e": [
+        "Lower Catapult"
+      ],
+      "6afee8706778f369f7d1138f563d1b104fbecca2": [
+        "Tomcat"
+      ],
+      "fef781e7e2aa5f51763989db1fad11b8752669cf": [
+        "Top Cat"
+      ],
+      "f46a5c5d977fb6dac155c6d06bfeca1640c5444c": [
+        "Stray Cat"
+      ],
+      "e03ec9c137017e54899b693ec0d5a9400d7e7cd1": [
+        "Snowcat"
+      ],
+      "b45eabf803d46a001b2ed84dc72c684b89391abb": [
+        "Wildcat Express"
+      ]
+    },
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/wildcat-nh/",
+      "secondsByLift": {
+        "e179991afca69b0004c589e365dc85a486fda949": 384,
+        "6afee8706778f369f7d1138f563d1b104fbecca2": 588
+      }
+    }
+  },
+  "epic-nakiska-ab": {
+    "areas": [
+      {
+        "name": "Gold Chair · Little Hunter to Amphitheater",
+        "liftId": "de03898e051625933addb78dd292e4acaf1ba6c5",
+        "runId": "2f17bee0504d9ede22ad03606319b83f4d2651ff",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-a70e1d68d4a9eb8ef702",
+          "name": "Little Hunter to Amphitheater",
+          "sections": [
+            {
+              "runId": "2f17bee0504d9ede22ad03606319b83f4d2651ff"
+            },
+            {
+              "runId": "ce63126fc4908a404cdc0bb26c64f21f2f5f8ba3"
+            },
+            {
+              "runId": "78729871347684ca93f599d3c208fdcb64318aa0",
+              "to": [
+                1443,
+                393
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Silver Chair · Ralley Alley to Lower North Axe",
+        "liftId": "6f7a2f8aec3e9dff649fd1cfe443c2eaf119c52a",
+        "runId": "8627d9c9f79727e08da2c2a52e54f969aaa3de52",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-3f42aa9e95af718d6f02",
+          "name": "Ralley Alley to Lower North Axe",
+          "sections": [
+            {
+              "runId": "8627d9c9f79727e08da2c2a52e54f969aaa3de52",
+              "to": [
+                1261,
+                1052
+              ]
+            },
+            {
+              "runId": "82274108776a2aa8d9ba6c529e8f71d3a98d128a",
+              "to": [
+                1643,
+                1144
+              ]
+            },
+            {
+              "runId": "071506dd63aea1f29fb19b515f8d5010b3368db1",
+              "to": [
+                1916,
+                1244
+              ]
+            },
+            {
+              "runId": "2debd99b03b1cce193e241eb323b61d43e941980",
+              "to": [
+                2701,
+                1357
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Gold Chair · Little Hunter to Amphitheater"
+  },
+  "epic-stowe-vt": {
+    "areas": [
+      {
+        "name": "Sensation Quad · Upper Sterling to Lower Sterling",
+        "liftId": "bfee925334e633e464b1f1453b40a5f3aacf47bd",
+        "runId": "e1e6df5d2958c973a84bf91ef7588d17affd0e0c",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-aaf6cafe9c2b74fd2e37",
+          "name": "Upper Sterling to Lower Sterling",
+          "sections": [
+            {
+              "runId": "e1e6df5d2958c973a84bf91ef7588d17affd0e0c",
+              "from": [
+                2637,
+                11
+              ]
+            },
+            {
+              "runId": "3958cb439f2e1e31cc5630e771a2a306da0d8396"
+            },
+            {
+              "runId": "f5d023c7f72accf4849f20ee40258894f8efd1ee"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Meadows Quad · Upper Meadows to Meadows",
+        "liftId": "d38d44fcce321c4511448f0e52bf25319748ba7a",
+        "runId": "0fd2138554a44f409cc535248b99be3f50a6efbf",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-40db88fe9fe1cca1a429",
+          "name": "Upper Meadows to Meadows",
+          "sections": [
+            {
+              "runId": "0fd2138554a44f409cc535248b99be3f50a6efbf"
+            },
+            {
+              "runId": "a3040ea22259d54e5ef4f0c21e0d42d988950a81"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Sunny Spruce Quad · Freddie's Chute to West Slope",
+        "liftId": "f85c6723ec5bc00865c4e8f027cdb840573c1ebb",
+        "runId": "a3b0dbd957c7084875916ad59e2829cea2b5c1bd",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-7fd5584e376b25881b9c",
+          "name": "Freddie's Chute to West Slope",
+          "sections": [
+            {
+              "runId": "a3b0dbd957c7084875916ad59e2829cea2b5c1bd",
+              "from": [
+                2490,
+                1112
+              ]
+            },
+            {
+              "runId": "ba6952addfee3d5f77091686013572e3909dabc9",
+              "from": [
+                2532,
+                1318
+              ]
+            },
+            {
+              "runId": "7c1b3fe6204b41e2250e31f57dad336b85b1f1ac"
+            },
+            {
+              "runId": "521fc0578ccf33129d48483852d9fb48b0b10a3c"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Adventure Triple · Inspiration",
+        "liftId": "4c8b741430c4cdbc95b087bfae724fe52f39eeda",
+        "runId": "4470f5b6221a0291ab31408e28982f300bab6752",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-2942565a68eb71f00ed9",
+          "name": "Inspiration",
+          "sections": [
+            {
+              "runId": "4470f5b6221a0291ab31408e28982f300bab6752",
+              "to": [
+                2783,
+                2231
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Lookout Double · Upper Lord to Lower Lookout",
+        "liftId": "e73275e3af63390d6ba880e384d33348269169a4",
+        "runId": "6aa4232accf01d42425fc176ea06dbe2102652a5",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-b8344477db5dba147683",
+          "name": "Upper Lord to Lower Lookout",
+          "sections": [
+            {
+              "runId": "6aa4232accf01d42425fc176ea06dbe2102652a5",
+              "from": [
+                1007,
+                3132
+              ],
+              "to": [
+                1062,
+                3170
+              ]
+            },
+            {
+              "runId": "f670aff9c3026c1e85df012420047719b36741c4"
+            },
+            {
+              "runId": "7cb35b4d5e6287a12076c9c511fa864117c58d18"
+            },
+            {
+              "runId": "3ecf046c8ed4c88583b921e33187c3269a1c8e9d"
+            },
+            {
+              "runId": "1e372520aec23b3f56cb21b28b5e474c1d01732c",
+              "to": [
+                2049,
+                2712
+              ]
+            },
+            {
+              "runId": "2a7126d02158a53dc268f25c68b90401c7caa4c7",
+              "from": [
+                2049,
+                2712
+              ],
+              "to": [
+                2334,
+                2564
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Sensation Quad · Upper Sterling to Lower Sterling",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/stowe-vt/",
+      "secondsByLift": {
+        "bfee925334e633e464b1f1453b40a5f3aacf47bd": 324,
+        "d38d44fcce321c4511448f0e52bf25319748ba7a": 258,
+        "f85c6723ec5bc00865c4e8f027cdb840573c1ebb": 204,
+        "4c8b741430c4cdbc95b087bfae724fe52f39eeda": 198,
+        "e73275e3af63390d6ba880e384d33348269169a4": 642
+      }
+    },
+    "aliases": {
+      "e73275e3af63390d6ba880e384d33348269169a4": [
+        "Fletcher's Lookout"
+      ],
+      "dfec2c7389bcaa0cdc27de08e9af35a60f027607": [
+        "Over Easy Gondola"
+      ],
+      "7b5c73513589e343a03b3a099aed45db6c81f235": [
+        "Sunrise Lift"
+      ]
+    }
+  },
+  "epic-crested-butte-co": {
+    "areas": [
+      {
+        "name": "Red Lady Express Lift · Peanut to Lower Twister",
+        "liftId": "3d5cc065f3826c44ad703a714667ec82013ddcea",
+        "runId": "557c4763024a4586156c8de6e20994ca5f23bb80",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-f3684d6205ea69ca17f3",
+          "name": "Peanut to Lower Twister",
+          "sections": [
+            {
+              "runId": "557c4763024a4586156c8de6e20994ca5f23bb80",
+              "from": [
+                1751,
+                1854
+              ]
+            },
+            {
+              "runId": "8699d4cc17cc8f69d4247383b3adfd761d3806ab"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Gold Link LIft · North Pass",
+        "liftId": "c00678465e60b38d84d7ff8aa0b81a5806c6b944",
+        "runId": "e8394c0934737c8be683dac07706311aa99f2878",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-4e5ea0c5d3836ccad927",
+          "name": "North Pass",
+          "sections": [
+            {
+              "runId": "e8394c0934737c8be683dac07706311aa99f2878",
+              "from": [
+                1178,
+                725
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Painter Boy Lift · Splain's Gulch",
+        "liftId": "7871538060aeb002b0e967fde842d2a182647a04",
+        "runId": "ce85e4c5a0084ef35a797879d289ebb32d186226",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-8897f52d8cbef2cae56a",
+          "name": "Splain's Gulch",
+          "sections": [
+            {
+              "runId": "ce85e4c5a0084ef35a797879d289ebb32d186226",
+              "to": [
+                1051,
+                1272
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "East River Express Lift · Resurrection to Lower Treasury",
+        "liftId": "42627a1070b05b45fe9c7910e678177e0c4a7fdb",
+        "runId": "c70ac2579e3a25415825d9dab908170cca343362",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-0cb960fdf7f10ba662db",
+          "name": "Resurrection to Lower Treasury",
+          "sections": [
+            {
+              "runId": "c70ac2579e3a25415825d9dab908170cca343362"
+            },
+            {
+              "runId": "0d4af3c97370aa524325b278752eca194bc21779",
+              "from": [
+                3322,
+                1168
+              ]
+            },
+            {
+              "runId": "4e908bf428f2f7f0eb894e5aab0202d03735464b",
+              "from": [
+                3336,
+                971
+              ],
+              "to": [
+                3416,
+                930
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "West Wall Lift · Lower Championship",
+        "liftId": "6b64846b3042302592d4b69035f21588cbe819b0",
+        "runId": "47a4755b6d3e0adec42d225164efa32fe1345315",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-d1bbf0456a0c1fbd5c01",
+          "name": "Lower Championship",
+          "sections": [
+            {
+              "runId": "47a4755b6d3e0adec42d225164efa32fe1345315",
+              "to": [
+                16,
+                2127
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Peachtree Lift · High Tide",
+        "liftId": "f095dab44dddee21d958a1fa5a44247a7ae5e9aa",
+        "runId": "369dc9e8e955b7396b4cd1f6c7f4870ba6cf5b43",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-3f7c8ba5adeb960aa545",
+          "name": "High Tide",
+          "sections": [
+            {
+              "runId": "369dc9e8e955b7396b4cd1f6c7f4870ba6cf5b43",
+              "to": [
+                16,
+                2003
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Teocalli Lift · Bubba's Shortcut to Upper Conundrum",
+        "liftId": "f8f5e5e58eea433568522de27b24d4e7e9844967",
+        "runId": "cedbe6090b6c7f1b6115180732c98db3d3bd00c9",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-10cbff79a1f906d9b085",
+          "name": "Bubba's Shortcut to Upper Conundrum",
+          "sections": [
+            {
+              "runId": "cedbe6090b6c7f1b6115180732c98db3d3bd00c9"
+            },
+            {
+              "runId": "7925879a505c5165da6d81ed807297b4510bff66"
+            },
+            {
+              "runId": "db56225193d33d1e9c33fd9cf1cf01fe0f84d1a1",
+              "from": [
+                2242,
+                1706
+              ]
+            },
+            {
+              "runId": "7db9f7dd7d1808b066a740b8a91ea4244d648e39",
+              "from": [
+                2595,
+                1239
+              ]
+            },
+            {
+              "runId": "0ad2cd8993c77f4be2e6cb93c3c75add915d4e01",
+              "to": [
+                2517,
+                1004
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Paradise Express Lift · Upper Ruby Chief to Lower Ruby Chief",
+        "liftId": "781329f47880394b780ded629a921ec6a4598b80",
+        "runId": "ec6800bb0568aa1c1026ac43d9954dbe38e47ef3",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-251af8219d6dab5a4b26",
+          "name": "Upper Ruby Chief to Lower Ruby Chief",
+          "sections": [
+            {
+              "runId": "ec6800bb0568aa1c1026ac43d9954dbe38e47ef3"
+            },
+            {
+              "runId": "207531a1b56d8b56c63b6253d2cc602f460c535d"
+            },
+            {
+              "runId": "db56225193d33d1e9c33fd9cf1cf01fe0f84d1a1"
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Red Lady Express Lift · Peanut to Lower Twister",
+    "aliases": {
+      "3d5cc065f3826c44ad703a714667ec82013ddcea": [
+        "Red Lady Express"
+      ],
+      "c00678465e60b38d84d7ff8aa0b81a5806c6b944": [
+        "Gold Link Lift"
+      ],
+      "ce85e4c5a0084ef35a797879d289ebb32d186226": [
+        "Splain's Gulch"
+      ],
+      "42627a1070b05b45fe9c7910e678177e0c4a7fdb": [
+        "East River Express"
+      ],
+      "781329f47880394b780ded629a921ec6a4598b80": [
+        "Paradise Express"
+      ],
+      "9216794ad4d2086f4732039af3e23c00127f80c7": [
+        "High Lift T-Bar"
+      ],
+      "7f8108fd0854c17acc8183e95f44aba95aa47bc9": [
+        "North Face Lift T-Bar"
+      ],
+      "27cd35158c8f4f3122085a82cea95466cb7e0cba": [
+        "Silver Queen Express"
+      ],
+      "5af59835d457f35d0585816451f62a3462b4882c": [
+        "Spruce Carpet"
+      ]
+    },
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/crested-butte-co/",
+      "secondsByLift": {
+        "3d5cc065f3826c44ad703a714667ec82013ddcea": 306,
+        "c00678465e60b38d84d7ff8aa0b81a5806c6b944": 330,
+        "7871538060aeb002b0e967fde842d2a182647a04": 240,
+        "42627a1070b05b45fe9c7910e678177e0c4a7fdb": 210,
+        "6b64846b3042302592d4b69035f21588cbe819b0": 174,
+        "f095dab44dddee21d958a1fa5a44247a7ae5e9aa": 138,
+        "f8f5e5e58eea433568522de27b24d4e7e9844967": 504,
+        "781329f47880394b780ded629a921ec6a4598b80": 312
+      }
+    }
+  },
+  "ikon-szm": {
+    "areas": [
+      {
+        "name": "Lakeview Triple · The Face",
+        "liftId": "4e016e506071b9f8cccc2dd8db9bf835c13343e4",
+        "runId": "029ba89f39e633fc80e0b5d1df6c058d45ab9b62",
+        "returnToLift": true
+      },
+      {
+        "name": "Sunny Side · Abracadabra",
+        "liftId": "52cf724007611d8f8eb373861a3369673f35034d",
+        "runId": "06c7a938e801226d5e7b38c1011f991af359090c",
+        "returnToLift": true
+      },
+      {
+        "name": "Stella · Timber Cruiser to Cedar Park",
+        "liftId": "9c28e8762c50d3ce473e2abd25903f0cf818569d",
+        "runId": "f0ba0e8b772a6ff6a2668e83d697253a371da869",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-9465ecdfdc3d430a1ddd",
+          "name": "Timber Cruiser to Cedar Park",
+          "sections": [
+            {
+              "runId": "f0ba0e8b772a6ff6a2668e83d697253a371da869"
+            },
+            {
+              "runId": "c049222018fd300d52174a2fbca24fd44e9e9162",
+              "from": [
+                2682,
+                1289
+              ]
+            },
+            {
+              "runId": "8eb54042c5e8f3d16a78b9259e15060e94e78839",
+              "from": [
+                2727,
+                8
+              ],
+              "to": [
+                2743,
+                2
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Lakeview Triple · The Face",
+    "aliases": {
+      "52cf724007611d8f8eb373861a3369673f35034d": [
+        "Sunnyside Double"
+      ],
+      "9c28e8762c50d3ce473e2abd25903f0cf818569d": [
+        "Stella Express"
+      ],
+      "8582c281c4aa03248332c92a81408191587323fe": [
+        "Basin Express"
+      ]
+    },
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/schweitzer-mountain-resort-id/",
+      "secondsByLift": {
+        "9c28e8762c50d3ce473e2abd25903f0cf818569d": 336
+      }
+    }
+  },
+  "ikon-svmr": {
+    "areas": [
+      {
+        "name": "Chair 1 · Upper Wine Rock to Thunder Mountain",
+        "liftId": "a50f7199391e4e854eac389558725a0e6fa23714",
+        "runId": "6513bf5ca82edf19bbdae6e88f0a868a18174220",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-1857320e9bd30ebc84ee",
+          "name": "Upper Wine Rock to Thunder Mountain",
+          "sections": [
+            {
+              "runId": "6513bf5ca82edf19bbdae6e88f0a868a18174220"
+            },
+            {
+              "runId": "06ab390d4dfa705da469a47743015029b2d19f6a"
+            },
+            {
+              "runId": "cb0d4afde12624c6dbd6de703937854baa670994"
+            },
+            {
+              "runId": "cb0e8cafb0061083fad51bc626159f76cb05acbb",
+              "from": [
+                505,
+                581
+              ]
+            },
+            {
+              "runId": "9b189f0729070b9435a6aec96aecb82927d9dc81",
+              "from": [
+                548,
+                379
+              ],
+              "to": [
+                539,
+                74
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Chair 8 · Richard's",
+        "liftId": "30495fb0fedf9b12812cbbcf770c83ecc89846d6",
+        "runId": "244ae0091d192f57f2b182471faa14f7828404db",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-ff705d6b04f14ecf2008",
+          "name": "Richard's",
+          "sections": [
+            {
+              "runId": "244ae0091d192f57f2b182471faa14f7828404db",
+              "to": [
+                362,
+                1432
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Chair 6 · Thunder Mountain",
+        "liftId": "ff32c0e14030f76739f1181418e17d64ddf90df2",
+        "runId": "9b189f0729070b9435a6aec96aecb82927d9dc81",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-4c5642384df914e16e3e",
+          "name": "Thunder Mountain",
+          "sections": [
+            {
+              "runId": "9b189f0729070b9435a6aec96aecb82927d9dc81",
+              "to": [
+                539,
+                74
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Chair 13 · Graduation",
+        "liftId": "00320521ff82687b67ba789854c971e29c31d016",
+        "runId": "4125a6863e4ae7f8d46b926b20c2023ba57f11bf",
+        "returnToLift": true
+      },
+      {
+        "name": "Chair 11 · West Slide to Nord Valley",
+        "liftId": "2550517209a6cc67e24084f3ce8b3afe5d4e6411",
+        "runId": "20759229831b286c635ffbde7f23ec9fbb62da8d",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-0bd31f37097cdfce0206",
+          "name": "West Slide to Nord Valley",
+          "sections": [
+            {
+              "runId": "20759229831b286c635ffbde7f23ec9fbb62da8d"
+            },
+            {
+              "runId": "1802b2f691ac8e73ecb42471dc57d4747d605680",
+              "from": [
+                101,
+                2069
+              ],
+              "to": [
+                176,
+                2011
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "name": "Chair 2 · Race Peak to Thunder Mountain",
+        "liftId": "a64eed6465f57806477c609f962fa8fbdf6ae77b",
+        "runId": "eca95be7bc0b56e64389304e935d86c80dd02045",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-ecc27818de1faff08512",
+          "name": "Race Peak to Thunder Mountain",
+          "sections": [
+            {
+              "runId": "eca95be7bc0b56e64389304e935d86c80dd02045"
+            },
+            {
+              "runId": "5ca5ab1b19a9fe4f5a42133459d9c5f75704b288"
+            },
+            {
+              "runId": "cb0e8cafb0061083fad51bc626159f76cb05acbb"
+            },
+            {
+              "runId": "9b189f0729070b9435a6aec96aecb82927d9dc81",
+              "from": [
+                548,
+                379
+              ],
+              "to": [
+                539,
+                74
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "defaultArea": "Chair 1 · Upper Wine Rock to Thunder Mountain",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://liftblog.com/snow-valley-ca/",
+      "secondsByLift": {
+        "30495fb0fedf9b12812cbbcf770c83ecc89846d6": 108,
+        "ff32c0e14030f76739f1181418e17d64ddf90df2": 216,
+        "00320521ff82687b67ba789854c971e29c31d016": 210,
+        "2550517209a6cc67e24084f3ce8b3afe5d4e6411": 162,
+        "a50f7199391e4e854eac389558725a0e6fa23714": 276,
+        "a64eed6465f57806477c609f962fa8fbdf6ae77b": 558
+      }
+    }
+  }
+}

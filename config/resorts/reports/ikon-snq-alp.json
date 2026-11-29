@@ -1,0 +1,182 @@
+{
+  "id": "ikon-snq-alp",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Armstrong Express · Debbie's Gold",
+        "liftId": "1b170e4cf92da332f34fd9a3999b268165c97dcb",
+        "runId": "cbc72eb1486fc89d49f1c6f80f807f4192d76d8a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Edelweiss · Edelweiss Bowl",
+        "liftId": "5f29913331f079f2fcf87e34ae18e83cd3ee12ea",
+        "runId": "d0a524ca55707648dc49af77089312a54349ac98",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 14.422205101855958,
+            "vertical": 2.908203125
+          },
+          {
+            "horizontal": 30.26549190084311,
+            "vertical": 9.9609375
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/6855067"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 41,
+    "ratedRunLines": 32,
+    "liftLines": 6
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:22.648Z",
+    "stepM": 32,
+    "sha256": "ee64db73f8d5d5f8e043b0a2949b05cfd63294d8b1cf15e72383960814bf3c9f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-snq-alp-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:21.412Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:21.410Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 25,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Alpental Magic",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "St. Bernard Chair",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Adrenaline",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower International",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Schluct",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snake Dance",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "St. Bernard",
+        "zones": [
+          "Alpental"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper International",
+        "zones": [
+          "Alpental"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "672:WA:SNTL",
+    "name": "Olallie Meadows SNOTEL",
+    "elevationM": 1222,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+    "areaNames": [
+      "Alpental"
+    ],
+    "liftAliases": {
+      "Edelweiss": "Edelweiss Chair",
+      "Sessel": "Sessel Chair",
+      "Internationale": "Internationale Chair"
+    },
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
+  },
+  "issues": []
+}

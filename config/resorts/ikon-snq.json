@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "ikon-snq",
+  "name": "The Summit at Snoqualmie",
+  "shortName": "THE SUMMIT AT SNOQUALMIE",
+  "location": "Washington, United States",
+  "region": {
+    "id": "washington_cascades",
+    "name": "Washington",
+    "subLabel": "Cascade Range",
+    "timeZone": "America/Los_Angeles"
+  },
+  "catalog": {
+    "place": "Snoqualmie Pass, WA",
+    "country": "United States",
+    "subdivision": "Washington",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 47.417259,
+      "lon": -121.413035
+    },
+    "region": "washington_cascades"
+  },
+  "officialTrailMapUrl": "https://www.summitatsnoqualmie.com/trail-maps",
+  "base": {
+    "lat": 47.3903003,
+    "lon": -121.3962113,
+    "elevationM": 800
+  },
+  "summit": {
+    "lat": 47.401859,
+    "lon": -121.42476,
+    "elevationM": 1183
+  },
+  "map": {
+    "areaIds": [
+      "way/1361868120"
+    ],
+    "coverageFile": "scripts/pass-expansion-network-coverage.json",
+    "defaultArea": "Pacific Crest · Big Bill"
+  },
+  "pickerOrder": 37,
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.summitatsnoqualmie.com/api/reportpal?resortName=ss&useReportPal=true",
+    "areaNames": [
+      "Summit West",
+      "Summit Central",
+      "Summit East"
+    ],
+    "liftAliases": {
+      "Easy Street": "Easy Street Chair",
+      "Reggie's": "Reggie's Chair",
+      "Pacific Crest": "Pacific Crest Chair",
+      "Holiday": "Holiday Chair",
+      "Hidden Valley": "Hidden Valley Chair",
+      "Little Thunder": "Little Thunder Chair",
+      "Julie's": "Julie's Chair",
+      "Gallery": "Gallery Chair",
+      "Wildside": "Wildside Chair",
+      "Dodge Ridge": "Dodge Ridge Chair",
+      "East Peak": "East Peak Chair",
+      "Triple 60": "Triple 60 Chair",
+      "Silver Fir": "Silver Fir Express",
+      "Rampart": "Rampart Chair"
+    },
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report"
+  },
+  "simulation": {
+    "modeledPodLabel": "Pacific Crest · Big Bill"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "899:WA:SNTL",
+    "name": "Tinkham Creek SNOTEL",
+    "elevationM": 914,
+    "depth": true,
+    "temperature": true
+  }
+}

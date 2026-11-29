@@ -1,4 +1,5 @@
-import { RESORT_REGISTRY } from './resorts/resortRegistry.ts';
+import coverage from '../../config/mapped-resorts.json' with { type: 'json' };
+import { SIMULATOR_REGISTRY } from './resorts/resortRegistry.ts';
 import type { RiderProfile, ScenarioId, SkillMixPreset, WeatherEditContext, WeatherOverrides } from './types.ts';
 
 interface SharedWeather extends WeatherEditContext {
@@ -77,10 +78,16 @@ export function parseSimUrlState(search: string): SimUrlState {
 
   const params = new URLSearchParams(clean);
   const resort = params.get('resort');
-  if (resort && Object.hasOwn(RESORT_REGISTRY, resort)) {
+  if (resort && Object.hasOwn(SIMULATOR_REGISTRY, resort)) {
     out.resort = resort;
     const area = params.get('area');
     if (area && /^(?:[a-f0-9]{40}(?:-\d+)?|transfer-[a-z0-9-]{1,48})$/.test(area)) out.area = area;
+  }
+
+  if (resort && Object.hasOwn(coverage.links, resort)) {
+    const link = coverage.links[resort as keyof typeof coverage.links];
+    out.resort = link.resortId;
+    out.area = link.featureId;
   }
 
   const profile = params.get('profile') as RiderProfile | null;
@@ -134,7 +141,7 @@ export function buildSimUrlSearch(
 ): string {
   const cleanBase = baseSearch.startsWith('?') ? baseSearch.slice(1) : baseSearch;
   const params = new URLSearchParams(cleanBase);
-  if (Object.hasOwn(RESORT_REGISTRY, state.resort)) {
+  if (Object.hasOwn(SIMULATOR_REGISTRY, state.resort)) {
     params.set('resort', state.resort);
   }
   if (state.area) params.set('area', state.area);

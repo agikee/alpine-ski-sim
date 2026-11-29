@@ -2,9 +2,12 @@ import { SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { replayWeather, simpleSurface } from './condition-replay.mjs';
+import { replayWeather, simpleSurface, withOpeningEnergy } from './condition-replay.mjs';
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { historicalDepthStation } from './regional-depth-archive.mjs';
+import { scoringStation } from '../server/engine-validation.mjs';
+import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { SkierSimulation } from '../src/sim/SkierSimulation.ts';
 
 const DEFAULT_DATASET = new URL('../tests/fixtures/heavenlyConditionsValidation.json.gz', import.meta.url);
@@ -75,9 +78,9 @@ function summarizeBy(rows, key) {
     summarize(group).map((item) => ({ [key]: value, ...item })));
 }
 
-function scoreStationDay(sim, dataset, day) {
+function scoreStationDay(conditions, dataset, day) {
   const { station } = dataset;
-  const resort = sim.conditions.resort;
+  const resort = conditions.resort;
   const elevationFraction = (station.elevationM - resort.baseElevationM) /
     (resort.summitElevationM - resort.baseElevationM);
   if (!(elevationFraction >= 0 && elevationFraction <= 1)) {
@@ -88,26 +91,27 @@ function scoreStationDay(sim, dataset, day) {
   const persistenceMethod = day.openingInput ? '07:00 station depth carried forward' : '08:00 station depth carried forward';
   const depthAtStationElevation = (snap) =>
     snap.baseDepthCm + elevationFraction * (snap.summitDepthCm - snap.baseDepthCm);
-  const initialModelDepth = depthAtStationElevation(sim.conditions.solveAtHour(8));
+  const hourly = new Map(conditions.snapshot.hourly.map(point => [point.hour, point]));
+  const initialModelDepth = depthAtStationElevation(hourly.get(8));
   const rows = [];
   for (const observation of day.observations) {
     const hour = Number(observation.local.slice(11, 13));
     if (!Number.isInteger(hour) || hour <= 8 || hour > 16 || (!Number.isFinite(observation.tempC) &&
       !Number.isFinite(observation.depthCm))) continue;
-    const snap = sim.conditions.solveAtHour(hour);
-    const { baseTempC, summitTempC } = snap.currentPoint;
+    const snap = hourly.get(hour);
+    const { baseTempC, summitTempC } = snap;
     const location = {
       station: station.id, latitude: station.lat, longitude: station.lon, elevationM: station.elevationM,
       comparison: 'Resort elevation proxy',
     };
     const metadata = {
       date: day.date, split: day.split, season: day.season, weatherRegime: day.weatherRegime,
-      initialization: sim.conditions.liveFeed?.snotel ? 'pre-opening station depth' : 'weather only',
+      initialization: conditions.liveFeed?.snotel ? 'pre-opening station depth' : 'weather only',
       localTime: observation.local, utc: observation.utc,
       source: day.observationSource, inputSource: day.inputSource, location,
     };
     if (Number.isFinite(observation.tempC)) {
-      const modeled = sim.conditions.getTempAtElevation(baseTempC, station.elevationM, summitTempC);
+      const modeled = conditions.getTempAtElevation(baseTempC, station.elevationM, summitTempC);
       rows.push(reportValue(metadata, 'airTemperatureC', observation.tempC, modeled,
         observation.archiveTempC, 'Open-Meteo reanalysis at the station', { qualityFlag: observation.tempFlag }));
     }
@@ -218,12 +222,14 @@ async function main() {
       dataset: { type: 'string' }, output: { type: 'string' },
       'trail-observations': { type: 'string' }, 'list-trails': { type: 'boolean' },
       split: { type: 'string' }, 'weather-only': { type: 'boolean' }, 'physics-depth-only': { type: 'boolean' }, 'previous-snowpack': { type: 'boolean' },
+      'opening-energy': { type: 'boolean' }, 'elevation-weather': { type: 'boolean' },
     },
   });
   const dataset = await loadJson(values.dataset ?? DEFAULT_DATASET);
   const resort = RESORT_LIST.find((entry) => entry.id === dataset.resortId);
-  if (dataset.version !== 1 || !dataset.days?.length || !resort?.snotelTriplet ||
-    dataset.station?.id !== resort.snotelTriplet) throw new Error('Expected a version 1 dataset matching the resort and its configured station');
+  const station = resort && historicalDepthStation(resort, scoringStation(resort));
+  if (dataset.version !== 1 || !dataset.days?.length || !station?.depth ||
+    dataset.station?.id !== station.id) throw new Error('Expected a version 1 dataset matching the resort and its configured station');
   if (values.split) {
     dataset.days = dataset.days.filter(({ split }) => split === values.split);
     if (!dataset.days.length) throw new Error(`No replay days for split ${values.split}`);
@@ -236,19 +242,24 @@ async function main() {
   const { ready, unmatched } = values['trail-observations']
     ? readTrailReports(await loadJson(values['trail-observations']), dataset, sector)
     : { ready: [], unmatched: [] };
-  const sim = new SkierSimulation();
-  sim.setResortWithSector(resort, sector);
+  const sim = ready.length ? new SkierSimulation() : null;
+  sim?.setResortWithSector(resort, sector);
+  const conditions = sim?.conditions ?? new MountainConditionsEngine(sector.resortProfile(resort), sector);
   const stationRows = [];
   const trailRows = [];
   let anchorDays = 0;
   for (const input of dataset.days) {
-    const parsed = replayWeather(resort, dataset.station, input, !values['weather-only']);
+    const parsed = replayWeather(resort, dataset.station, input, !!resort.snotelTriplet && !values['weather-only'], values['elevation-weather']);
+    if (values['elevation-weather'] && !parsed.elevationWeather) throw new Error('Incomplete elevation trial inputs for ' + input.date);
     if (values['physics-depth-only']) parsed.depthTrendAvailable = false;
-    const feed = values['previous-snowpack'] ? previousSnowpack(parsed) : parsed;
+    const initialFeed = values['previous-snowpack'] ? previousSnowpack(parsed) : parsed;
+    const feed = values['opening-energy'] ? withOpeningEnergy(initialFeed, input) : initialFeed;
+    if (!feed) throw new Error(`Missing opening energy inputs for ${input.date}`);
     if (feed.snotel) anchorDays++;
     const day = { ...input, weatherRegime: classifyWeather(feed) };
-    sim.setLiveFeed(feed, 8);
-    stationRows.push(...scoreStationDay(sim, dataset, day));
+    if (sim) sim.setLiveFeed(feed, 8);
+    else conditions.setLiveFeed(feed, 8);
+    stationRows.push(...scoreStationDay(conditions, dataset, day));
     for (const report of ready.filter(({ date }) => date === day.date).sort((a, b) => a.hour - b.hour)) {
       trailRows.push(scoreTrail(sim, day, report));
     }
@@ -273,6 +284,8 @@ async function main() {
     const report = {
       resortId: resort.id, timeZone: dataset.timeZone, forcing: dataset.forcing,
       retrievedAt: dataset.retrievedAt, station: dataset.station, anchorDays, snowpackMethod,
+      elevationWeather: Boolean(values['elevation-weather']),
+      openingSurfaceMethod: values['opening-energy'] ? 'candidate energy balance' : 'current',
       summary, bySeason: summarizeBy(rows, 'season'), byWeatherRegime: summarizeBy(rows, 'weatherRegime'),
       unmatched, rows,
     };

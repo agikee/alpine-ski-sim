@@ -1,0 +1,109 @@
+import { SIMULATOR_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
+
+// Keep the human scorecard small. The sibling JSON has all per-date counts, timestamps and revisions.
+export function dailyScorecard(report) {
+  const counts = report.currentOpenings;
+  const lines = ['# Daily resort validation', '', 'Generated ' + report.generatedAt + '. All opening times use the resort’s local clock.',
+    '', `Current openings · ${counts.timely} timely, ${counts.missed} missed, ${counts.pending} pending, ${counts.unmonitored} unmonitored.`,
+    `Common seven-day trial · ${report.trial.firstDate} to ${report.trial.lastDate}. ${report.trial.settledDays} of 7 opening dates assessed for every resort.`,
+    '', '## Opening coverage', '', '| Resort | Local date | Cutoff | Mac edition | First saved (UTC) | Scoring archive¹ |',
+    '|---|---|---|---|---|---|'];
+  for (const resort of report.resorts) {
+    const day = resort.days.at(-1), o = day.opening, archive = day.trailForecastArchive;
+    const archiveLabel = !archive ? 'Unavailable' : archive.issuedTrailHours
+      ? (archive.beforeOpening ? 'Before opening' : 'After cutoff') + ' · ' + archive.issuedTrailHours + ' trail-hours' : 'No issued trail-hours';
+    lines.push(`| ${resort.name} | ${day.date} | ${o.cutoffLocal} (${o.cutoffSource === 'modeled-08:00' ? 'modeled' : 'primary lift'}) | ${o.status}${o.reason ? ' · ' + o.reason : ''} | ${o.firstSavedAt ?? '—'} | ${archiveLabel} |`);
+  }
+  lines.push('', '¹ The archive freezes forecasts for later trail scoring. Local capture begins at 06:00. Heavenly has a separate cloud capture.',
+    '', '## Independent observations over the last seven local dates', '',
+    'Each station cell gives the matched hours and mean absolute errors for the model and weather baseline on those same hours. A dash means the evidence could not be scored.',
+    '', '| Resort | Last depth / temperature reading (UTC) | Last station poll | Depth · n, model / baseline (cm) | Temperature · n, model / baseline (°C) | Firsthand reports / matched trail-hours |',
+    '|---|---|---|---|---|---|');
+  const metric = m => !m ? 'Unavailable' : !m.matched ? '0 · — (' + m.gap + ')' :
+    m.matched + ' · ' + m.modelMae.toFixed(2) + ' / ' + m.weatherBaselineMae.toFixed(2);
+  for (const resort of report.resorts) {
+    const last = resort.lastIndependentReading, metrics = resort.stationMetrics, trail = resort.trailSurfaces;
+    lines.push(`| ${resort.name} | ${last?.depthCm ?? '—'} / ${last?.tempC ?? '—'} | ${resort.lastStationPoll ? resort.lastStationPoll.outcome + ' · ' + resort.lastStationPoll.at : 'No recorded poll'} | ${metric(metrics?.depthCm)} | ${metric(metrics?.tempC)} | ${trail ? trail.firsthandReports + ' / ' + trail.matchedTrailHours : 'Unavailable'} |`);
+  }
+  lines.push('', 'The JSON includes each local date, forecast revision, station polling result, and firsthand surface scores. Station errors describe conditions at the measuring station.', '');
+  lines.push('## Morning snow-depth inputs', '',
+    'Latest resort-local opening. Times of observation and receipt are UTC. Age is measured at first chair, or at report time for a pending opening.',
+    '', '| Resort | Date / local cutoff | Availability | Observed / received by (UTC) | Age (min) | First saved forecast used |',
+    '|---|---|---|---|---:|---|');
+  for (const resort of report.resorts) {
+    const day = resort.days.at(-1), m = day.morningDepth;
+    if (!m) continue;
+    const first = m.firstEdition;
+    const detail = first?.station ?? first?.reason?.replaceAll('-', ' ');
+    const source = first ? [first.basis, detail, first.beforeOpening ? null : 'late edition'].filter(Boolean).join(' · ')
+      : 'Edition evidence unavailable';
+    lines.push(`| ${resort.name} | ${day.date} / ${day.opening.cutoffLocal} | ${m.status.replaceAll('-', ' ')} | ${m.observedAt ?? '—'} / ${m.receivedBy ?? '—'} | ${m.ageMinutes ?? '—'} | ${source} |`);
+  }
+  lines.push('');
+  const learning = report.feedbackLearning;
+  if (report.depthShadow?.resorts) {
+    lines.push('### Opening snow depth experiment', '', 'Forecasts issued in the last seven days. Errors in cm use the same independently observed station-hours. The two Utah resorts share a station.',
+      '', '| Resort | Issued | Matched (dates) | Matched with station input | Candidate MAE | Current MAE | Weather MAE | Better / worse / tied hours |',
+      '|---|---:|---:|---:|---:|---:|---:|---|');
+    for (const row of report.depthShadow.resorts) {
+      const errors = [row.candidate, row.current, row.weather].map(n => n?.toFixed(2) ?? '—').join(' | ');
+      const outcomes = row.outcomes;
+      lines.push(`| ${SIMULATOR_REGISTRY[row.resort].name} | ${row.depthStation ? row.issued : 'No eligible depth station'} | ${row.matched} (${row.days}) | ${row.stationAnchored} | ${errors} | ${outcomes ? [outcomes.improved,outcomes.worsened,outcomes.tied].join(' / ') : '—'} |`);
+    }
+    lines.push('');
+  } else if (report.depthShadow) lines.push('Opening snow depth comparison unavailable.', '');
+  const june = report.juneStationTrial?.resorts?.[0];
+  if (june) lines.push(`June private station trial · Virginia Lakes Ridge input, Mammoth Pass scoring station. ${june.issued} issued hours, ${june.matched} matched, ${june.stationAnchored} matched with station input. Candidate / current / weather MAE (cm): ${[june.candidate,june.current,june.weather].map(v=>v?.toFixed(2) ?? '—').join(' / ')}.`, '');
+  if (report.japanDepthTrial?.resorts?.length) {
+    lines.push('## Japan snow-depth trial', '',
+      'Errors use later hourly measurements at the named gauge. The last column shows how far readings differed at a second, lower station closer to the resort.', '',
+      '| Resort · gauge | Issued | Matched (dates) | Matches with pre-opening input | Candidate / current / weather / unchanged morning depth MAE (cm) | Mean gauge difference (cm) |',
+      '|---|---:|---:|---:|---|---|');
+    for (const row of report.japanDepthTrial.resorts) {
+      const anchored = row.withOpeningInput;
+      const errors = [anchored.candidate, anchored.current, anchored.weather, anchored.persistence].map(v => v?.toFixed(2) ?? '—').join(' / ');
+      const difference = row.meanGaugeDifferenceCm?.toFixed(2) ?? '—';
+      lines.push(`| ${SIMULATOR_REGISTRY[row.resort].name} · ${row.station} | ${row.issued} | ${row.matched} (${row.days}) | ${anchored.matched} | ${errors} | ${difference} · ${row.nearbyStation}, ${row.pairedGaugeHours} paired hours |`);
+    }
+    lines.push('');
+  } else if (report.japanDepthTrial?.status === 'unavailable') lines.push('Japan snow-depth trial unavailable.', '');
+  if (report.daytimeDepth?.resorts) {
+    lines.push('## Daytime depth forecast from the 07:00 gauge', '',
+      'All errors in a row use the same issued weather edition, morning reading and later measured hours. The JSON includes per-date and forecast precipitation breakdowns.', '',
+      '| Resort | Issued | Paired | Dates | Current / elevation / fitted / constant morning depth error (cm) |',
+      '|---|---:|---:|---:|---|');
+    for (const row of report.daytimeDepth.resorts) {
+      const s = row.paired;
+      const errors = [s?.current, s?.elevation, s?.candidate, s?.persistence].map(v => v?.toFixed(2) ?? '—').join(' / ');
+      const evidence = !row.depthStation ? 'No eligible gauge' : row.observationsAvailable === false ? 'Observation store unavailable' : errors;
+      lines.push(`| ${SIMULATOR_REGISTRY[row.resort].name} | ${row.issued} | ${s?.hours ?? 0} | ${s?.dates ?? 0} | ${evidence} |`);
+    }
+    lines.push('');
+  } else if (report.daytimeDepth?.status === 'unavailable') lines.push('Daytime depth comparison unavailable.', '');
+  if (report.operatorDepth?.length) {
+    lines.push('## Operator-reported snow depth by area', '',
+      'Each value comes from the resort’s own daily report. Hourly gauge scores and firsthand trail scores use separate observations.', '',
+      '| Resort | Latest local poll | Latest source date | Reporting areas on poll date |',
+      '|---|---|---|---|');
+    for (const resort of report.operatorDepth) {
+      const last = resort.polls.at(-1);
+      const areas = resort.readings.filter(r => r.date === last?.date).map(r => r.area + ' ' + r.depthCm + ' cm');
+      lines.push(`| ${SIMULATOR_REGISTRY[resort.resort].name} | ${last ? last.date + ' · ' + last.status : 'Awaiting first poll'} | ${last?.sourceDate ?? '—'} | ${areas.length}/${resort.areaCount} · ${areas.join(', ') || '—'} |`);
+    }
+    lines.push('');
+  }
+  lines.push('## Learning from skier reports', '');
+  if (learning) {
+    if (learning.batch) lines.push(`Daily batch through ${learning.batch.throughSkiDate} · ${learning.batch.newReports} newly included reports.`, '');
+    lines.push(`Calibration v${learning.activeVersion} · evaluated ${learning.assessedAt}. ${learning.reason}`, '',
+      `${learning.received} firsthand reports received. ${learning.usableTrailHours} distinct trail-hours have a majority observation and usable pre-ride inputs.`, '',
+      '| Sample | Trail-hours | Ski dates | Surface categories |', '|---|---:|---:|---:|');
+    for (const [key, label] of [['fit','Fitting'], ['laterDates','Later dates'], ['heldOutResort',SIMULATOR_REGISTRY[learning.holdoutResort]?.name ?? learning.holdoutResort]]) {
+      const part = learning.splits[key];
+      if (part) lines.push(`| ${label} | ${part.hours} / ${part.requiredHours} | ${part.dates} / ${part.requiredDates} | ${part.categories.length} / ${part.requiredCategories} |`);
+    }
+    if (learning.candidateId) lines.push('', 'Candidate for review · `' + learning.candidateId + '`');
+  } else lines.push('A current feedback evaluation is unavailable.');
+  lines.push('');
+  return lines.join('\n');
+}

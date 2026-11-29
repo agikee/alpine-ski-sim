@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "epic-kicking-horse-bc",
+  "name": "Kicking Horse",
+  "shortName": "KICKING HORSE",
+  "location": "British Columbia, Canada",
+  "catalog": {
+    "place": "British Columbia, Canada",
+    "country": "Canada",
+    "subdivision": "British Columbia",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "64e116daf22181604ec3123222b9e6757d0d6ebb",
+    "point": {
+      "lat": 51.2861,
+      "lon": -117.06593
+    },
+    "region": "bc_rockies"
+  },
+  "region": {
+    "id": "bc_rockies",
+    "name": "BC Rockies",
+    "subLabel": "Eastern British Columbia",
+    "timeZone": "America/Edmonton"
+  },
+  "officialTrailMapUrl": "https://kickinghorseresort.com/wp-content/uploads/2025/12/KHmap25-MAP-web.pdf",
+  "base": {
+    "lat": 51.2975364,
+    "lon": -117.0486709,
+    "elevationM": 1262
+  },
+  "summit": {
+    "lat": 51.2769637,
+    "lon": -117.0912127,
+    "elevationM": 2424
+  },
+  "map": {
+    "areaIds": [
+      "way/476843455"
+    ],
+    "coverageFile": "scripts/canadian-rockies-network-coverage.json",
+    "defaultArea": "Stairway to Heaven · Cloud Nine"
+  },
+  "pickerOrder": 43,
+  "simulation": {
+    "modeledPodLabel": "Stairway to Heaven · Cloud Nine"
+  },
+  "operations": {
+    "provider": "rcr",
+    "url": "https://kickinghorseresort.com/refresh/refresh.php",
+    "statusPageUrl": "https://kickinghorseresort.com/conditions/snow-report/"
+  }
+}

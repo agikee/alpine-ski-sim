@@ -1,0 +1,504 @@
+{
+  "id": "ikon-aba",
+  "asOf": "2026-11-27T08:59:10Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Zuma Lift · Cooper",
+        "liftId": "ef3343517ac7b0b7d771ec2f8faa0fc59c61972a",
+        "runId": "358d9a0a4f0fb6b9259ff58dd3e220a82c11aadb",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 10,
+            "vertical": 2.03125
+          },
+          {
+            "horizontal": 13.152946437965904,
+            "vertical": 1.9541015625
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/461239598"
+    ],
+    "sha256": {
+      "areas": "44399f859da27119a9444666d31183780ebc052ebcf5d685a944260cf4daa525",
+      "runs": "da5b20eff1bb04eb41c1f80079f354f8a62da9befa3d145767d3071287ab7600",
+      "lifts": "abb25f2d26ab626fbc304ac54c89072df99edf9caf79b21581b4c2465c222dcf"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 121,
+    "ratedRunLines": 102,
+    "liftLines": 9
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-27T08:54:36.025Z",
+    "stepM": 32,
+    "sha256": "5d53becf2b72ed06c45bc2a97203d9eea793f8202319feb1959641df9e0781e5",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-aba-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-27T08:54:35.693Z",
+      "sourceTime": "2026-11-27T08:45:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-27T08:54:35.690Z",
+      "sourceTime": "2026-11-27T08:45:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=93"
+    ],
+    "capturedAt": "2026-11-27T08:59:10Z",
+    "listings": 164,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "1st Alley - David's Run",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "3rd Alley",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "4th Alley (West Alley)",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bailey Bros.",
+        "zones": [
+          "The Beavers"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bald Spot",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Below the Traverse",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Black Forest",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cabins Glades",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Christmas Trees",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Corner Chute",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Crags",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Davo",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Durrance",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elephant's Trunk - Lower",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elephant's Trunk - Upper",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "End Zone",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Faculty Club",
+        "zones": [
+          "The Beavers"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentling -Upper",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentlings -Meadow",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentlings-Fingers",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentlings-Gully",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Groswold",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Janitors Only",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jump",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Land of the Giants",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lightning Trees",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Chisholm Trail",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Max",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Middle Columbine",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Fork",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Glade",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Pole",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "North Y Chute",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pika Place",
+        "zones": [
+          "Molly Hogan"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Schauffler",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Scudder",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SG 1",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SG 2",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SG 3",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SG 4",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "SG 5",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snorkel Nose",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Y Chute",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Steep Gullies Hike Back Trail",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "TB Glades",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Cellar",
+        "zones": [
+          "Steep Gullies"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Last Waltz",
+        "zones": [
+          "The Beavers"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timber Glades",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tree Chutes 1-8",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Turbo",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Chisholm Trail",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper Columbine",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Gully",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Turbo",
+        "zones": [
+          "Pallavicini"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "West Wall Road",
+        "zones": [
+          "Front Side Terrain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Willy's Wide",
+        "zones": [
+          "East Wall"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zuma Cornice",
+        "zones": [
+          "Montezuma Bowl"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "505:CO:SNTL",
+    "name": "Grizzly Peak SNOTEL",
+    "elevationM": 3386,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=93",
+    "liftAliases": {
+      "Black Mountain Express": "Black Mountain Express Lift",
+      "Lenawee Express": "Lenawee Express Lift",
+      "Pika Place": "Pika Place Carpet"
+    }
+  },
+  "issues": []
+}

@@ -43,5 +43,23 @@
     "surface": "soft",
     "source": "https://www.firsttracksonline.com/boards/threads/mammoth-may-5-7-2026.15567/",
     "note": "Reported corn on Stump Alley after getting on the hill at 08:50."
+  },
+  {
+    "resortId": "mammoth-ca",
+    "date": "2023-11-27",
+    "trail": "Mambo",
+    "window": [8, 10],
+    "surface": "firm",
+    "source": "https://www.mammothsnowman.com/2023/11/28/mammoth-mountain-photo-snow-report-6/",
+    "note": "The skier reported firm and locally icy snow on Mambo early in the morning. The report gives no exact time and describes substantial area snowmaking."
+  },
+  {
+    "resortId": "cypress-bc",
+    "date": "2024-02-12",
+    "trail": "Collins",
+    "window": [8, 12],
+    "surface": "groomed",
+    "source": "https://www.wtfbc.ca/viewtopic.php?p=44706",
+    "note": "The rider reported corduroy on Collins. The thread places the rides in the morning and lacks an exact time for Collins."
   }
 ]

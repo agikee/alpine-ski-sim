@@ -1,0 +1,806 @@
+{
+  "id": "ikon-big",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Powder Seeker 6 · Morningstar",
+        "liftId": "ba987b64dd5619d5f26a45e21a1d07467988c371",
+        "runId": "3bef0dc265da3009e56cde25011c76c7e019874e",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 15.811388300841898,
+            "vertical": 5.99609375
+          },
+          {
+            "horizontal": 15.132745950421555,
+            "vertical": 0.138671875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/1254863688"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 497,
+    "ratedRunLines": 433,
+    "liftLines": 45
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:19.719Z",
+    "stepM": 32,
+    "sha256": "0bbcb764c92b702d72e99a9b6141b6f872474e68a96154a9eab218f644d19c1f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-big-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.337Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:19.335Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true"
+    ],
+    "capturedAt": "2026-11-28T16:05:00Z",
+    "listings": 358,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Bear Back",
+        "zones": [
+          "Ramcharger Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Explorer Gondola",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "First Light Carpet",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Highlands 3",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Homer Poma",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Jayhawk 3",
+        "zones": [
+          "Derringer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Lone Moose 3",
+        "zones": [
+          "Lone Moose Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Middle Basin Carpet",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "One&Only Gondola",
+        "zones": [
+          "Derringer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Pea Shooter Carpet",
+        "zones": [
+          "Derringer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Portable Park Tow",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Pull-Up Tow",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Skiwee Carpet",
+        "zones": [
+          "Derringer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Small Fry Carpet",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Southern Comfort 4",
+        "zones": [
+          "Southern Comfort Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Spanish Peaks Carpet",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Spanish Peaks Carpet 2",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Stagecoach 2",
+        "zones": [
+          "Stagecoach Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Sun Dog Carpet",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Thunder Wolf 4",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Tweener Poma",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Alder Gulch",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "AZ Chutes",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Badger",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Back Line",
+        "zones": [
+          "Ramcharger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bearcat Gully",
+        "zones": [
+          "Iron Horse Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bitterroot",
+        "zones": [
+          "Shedhorn Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bolivia",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bone Crusher",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buffalo Hide",
+        "zones": [
+          "White Otter Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cache Trees",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Calamity Jane (Lower)",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Calamity Jane (Upper)",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Challenger Lift Line",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Chief Gull",
+        "zones": [
+          "White Otter Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Claim Jumper",
+        "zones": [
+          "White Otter Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cold Spring",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Cutbank",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dead Goat",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Deepwater Bowl",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dictator Chutes",
+        "zones": [
+          "Lone Peak Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dirt Bag Wall",
+        "zones": [
+          "Lone Peak Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Don't Tell Mama",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Double Direct",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Elk Park Meadows Area",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Final Final",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Firehole",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Half Moon",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hellroaring",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hells Half Acre",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Homer Poma Line",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Horseshoe Bowl",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Jack Creek",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kastle Rock (A-Z Chutes)",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lady Yaya",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Launcher Road",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Gullies",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Tree",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lone Tree Face",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Madison Base Learning Area",
+        "zones": [
+          "Derringer Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Marlboro Country Area",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Marshal",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Meriwether Cutoff",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mid-Station Learning Area",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mountain Village Learning Area",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mr. Ed",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Obsidian",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Orbit",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ore Cart",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Oxbow",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pack Saddle",
+        "zones": [
+          "Shedhorn Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Parachute (A-Z Chutes)",
+        "zones": [
+          "Challenger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "PB & J Way (Lower)",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "PB & J Way (Upper)",
+        "zones": [
+          "Lone Tree Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Peru",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "PK Ridge",
+        "zones": [
+          "Swift Current Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powder River (Upper)",
+        "zones": [
+          "Iron Horse Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pull Up Tow Line",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Ramcharger Lift Line (The Bumps)",
+        "zones": [
+          "Ramcharger Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock Creek",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Rock Pocket Area",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Secret Meadow",
+        "zones": [
+          "Explorer Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shedhorn Lift Line",
+        "zones": [
+          "Shedhorn Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Snake Pit",
+        "zones": [
+          "Thunder Wolf Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "South Wall",
+        "zones": [
+          "Powder Seeker Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Spanish Peaks Learning Area",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Steep and Deep",
+        "zones": [
+          "Powder Seeker Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Summit Direct",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Take a Bough (Lower)",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Take a Bough (Upper)",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tears",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Bowl",
+        "zones": [
+          "Powder Seeker Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "The Gullies",
+        "zones": [
+          "Lone Peak Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Three Forks",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Trident",
+        "zones": [
+          "North Summit Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tweener Poma Line",
+        "zones": [
+          "Spanish Peaks Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Upper A-Z Chutes",
+        "zones": [
+          "Powder Seeker Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "White Tail",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Whitewater (Class 4, 5, 6)",
+        "zones": [
+          "Headwaters Area"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Zucchini Patch",
+        "zones": [
+          "Challenger Area"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "590:MT:SNTL",
+    "name": "Lone Mountain SNOTEL",
+    "elevationM": 2688,
+    "depth": true,
+    "temperature": true
+  },
+  "operations": {
+    "provider": "reportpal",
+    "url": "https://www.bigskyresort.com/api/reportpal?resortName=bs&useReportPal=true",
+    "liftAliases": {
+      "Shedhorn 4 - High Speed": "Shedhorn 4",
+      "Lewis and Clark 4 - High Speed": "Lewis and Clark 4",
+      "Ramcharger 8 - High Speed": "Ramcharger 8"
+    },
+    "statusPageUrl": "https://www.bigskyresort.com/current-conditions"
+  },
+  "issues": []
+}

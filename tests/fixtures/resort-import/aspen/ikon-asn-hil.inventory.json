@@ -1,0 +1,654 @@
+{
+  "sources": [
+    "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",
+    "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenHighlands"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Cloud Nine",
+      "Mid Mountain"
+    ],
+    [
+      "lift",
+      "Deep Temerity",
+      "Temerity"
+    ],
+    [
+      "lift",
+      "Exhibition",
+      "Lower Mountain"
+    ],
+    [
+      "lift",
+      "Loge Peak",
+      "Upper Mountain"
+    ],
+    [
+      "lift",
+      "Thunderbowl",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "A+",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Ace's & 8\"s",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Aerobie",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Alps",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Apple Strudel",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Audacious",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "B-fore",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Ballroom",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Be One",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Bear Hollow Road",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Bob's Glades",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Boomerang",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Boomerang Woods",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Boxcar",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Broadway",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Cakewalk",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Canopy Cruiser",
+      "Temerity"
+    ],
+    [
+      "run",
+      "Child's Play",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Deane's",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Deception",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Easy Street",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "El's Wood",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Epicure",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Exhibition",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Face of Oly",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Filip's Leap",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Finale",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Fran's Love",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Full Curl",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-1",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-2",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-3",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-4",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-6",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-8",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "G-Zero",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "GLE",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Garmisch",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Golden Barrel",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Golden Horn",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Golden Horn Woods",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Grahamster's",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Grand Prix",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Grand Reverse",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Gunbarrel",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Hayden",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Heatherbedlam",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Hines Sight",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Hot Ridge",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Hot Spot",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Hot Y's",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Hyde Park",
+      "Temerity"
+    ],
+    [
+      "run",
+      "I-70",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Jerome Bowl",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Jerome Park",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Jug's Hill",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Kandahar",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Kessler's",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Lady Luck",
+      "Temerity"
+    ],
+    [
+      "run",
+      "Le Chamonix",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Limelight",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Log Jam Gully",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Lower Golden Horn",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Lower Olympic",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Lower Stein",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Lucky Find",
+      "Temerity"
+    ],
+    [
+      "run",
+      "Mac 6",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Meadows",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Memory Lane",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Middle Fork",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Midway",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Moment Catwalk",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Moment Chutes",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Moment of Truth",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Moshpit",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Mousetrap",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Mushroom",
+      "Temerity"
+    ],
+    [
+      "run",
+      "Mystery Gully",
+      "Temerity"
+    ],
+    [
+      "run",
+      "No Name Bowl",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "North Fork",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Northwoods",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Nugget",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "OZone",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Oly Bowl Catwalk",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "P-Chutes",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Park Avenue",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Powder Bowl",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Prospector",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Prospector Gulch",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Pyramid Park",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Red Onion",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Riverside Drive",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Robinson's Run",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Sashay",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Scarlett's",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Sepperator",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Sherwood Forrest",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Shred It",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Smuggler",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Snyder's Ridge",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Soddbuster",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "South Castle",
+      "Temerity"
+    ],
+    [
+      "run",
+      "South Fork",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Spring Time",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "St. Moritz",
+      "Steeplechase"
+    ],
+    [
+      "run",
+      "Steep & Deep",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Suzi Q",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "T-Lazy-7 Catwalk",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "The Wall",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Thermal",
+      "Temerity"
+    ],
+    [
+      "run",
+      "Thunderbowl",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Troyer's",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Turk's Delight",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Jerome",
+      "Lower Mountain"
+    ],
+    [
+      "run",
+      "Upper Meadows",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Robinson's",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Upper Stein",
+      "Thunderbowl"
+    ],
+    [
+      "run",
+      "Whip's Veneration",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "White Kitchen",
+      "Highland Bowl"
+    ],
+    [
+      "run",
+      "Why",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Why Not",
+      "Olympic Side"
+    ],
+    [
+      "run",
+      "Willy's",
+      "Mid Mountain"
+    ],
+    [
+      "run",
+      "Wine Ridge",
+      "Upper Mountain"
+    ],
+    [
+      "run",
+      "Y-12",
+      "Highland Bowl"
+    ]
+  ],
+  "capturedAt": "2026-11-28T23:04:24Z"
+}

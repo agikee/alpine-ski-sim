@@ -8,14 +8,14 @@ import { Client } from 'pg';
 import { captureForecasts, saveForecast } from '../server/capture-forecasts.mjs';
 import { engineValidationReport } from '../server/engine-validation.mjs';
 import { receiveReport } from '../server/feedback-api.mjs';
-import { maintainFeedback } from '../server/feedback-maintenance.mjs';
+import { evaluateFeedback } from '../server/feedback-maintenance.mjs';
 import { neonConnectionString, openPostgresFeedbackStore } from '../server/feedback-postgres.mjs';
 import { fingerprintFeedback, readFeedbackSnapshot, restoreFeedbackSnapshot } from '../server/feedback-snapshot.mjs';
 import { openFeedbackStore, writeFeedbackBatches } from '../server/feedback-store.mjs';
 import { capturePilot, pilotReport, savePilotForecast } from '../server/forecast-pilot.mjs';
 import { parseOperations } from '../server/heavenly-operations.mjs';
 import { publishResort } from '../server/publish-forecasts.mjs';
-import { validationStation } from '../server/station-observations.mjs';
+import { collectStationObservations, validationStation } from '../server/station-observations.mjs';
 import { trailAccuracyReport } from '../server/trail-accuracy.mjs';
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
@@ -104,10 +104,11 @@ async function runCycle(db, sector, { night, first, later }) {
   const firstCapture = await capture(first, morning);
   assert.ok(Object.values(firstCapture).every(value => value > 0));
   assert.equal((await receiveReport(db, beforeSwitchReport, afterSkiing)).status, 201);
-  const maintain = () => maintainFeedback(db, { now: afterSkiing, request: stationFixture, holdoutResort: 'furano-jp' });
-  const maintenance = await maintain();
-  assert.equal(maintenance.stationChanges, 5);
-  assert.equal(maintenance.applied, false);
+  const stations = () => collectStationObservations(db, afterSkiing, stationFixture);
+  const stationChanges = await stations();
+  assert.equal(stationChanges, 5);
+  const batch = () => evaluateFeedback(db, { now: new Date(+afterSkiing + 86400000), persist: true });
+  assert.equal((await batch()).applied, false);
   const snapshot = await readFeedbackSnapshot(db);
   const hashes = fingerprintFeedback(snapshot);
   assert.ok(Object.values(hashes).every(table => table.rows > 0));
@@ -116,13 +117,14 @@ async function runCycle(db, sector, { night, first, later }) {
   // Exercise the database constraints as well as the fast path for existing captures.
   assert.equal(await saveForecast(db, resort, sector, later, revised), 0);
   assert.equal(await savePilotForecast(db, sector, later, revised), 0);
-  assert.equal((await maintain()).stationChanges, 0);
+  assert.equal(await stations(), 0);
+  assert.equal((await batch()).reused, true);
   await assert.rejects(writeFeedbackBatches(db, [
     { table: 'reports', rows: [[randomUUID(), resort.id, beforeSwitchReport.trail, day, 11, 'wet']] },
     { table: 'station_observations', rows: [[resort.id, null, day, 11, 'depthCm', afterSkiing.toISOString(), 50]] },
   ]));
   assert.deepEqual(fingerprintFeedback(await readFeedbackSnapshot(db)), hashes);
-  return { snapshot, firstCapture, stationChanges: maintenance.stationChanges };
+  return { snapshot, firstCapture, stationChanges };
 }
 
 async function validations(db) {

@@ -15,6 +15,7 @@ import {
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { FIXED_PHYSICS_DT, SkierSimulation } from '../src/sim/SkierSimulation.ts';
 import { SnowField } from '../src/sim/SnowField.ts';
+import { TreeSpatialHash } from '../src/sim/AlpineForestLayout.ts';
 import {
   LIVE_CACHE_TTL_MS,
   LIVE_STORAGE_KEY,
@@ -360,6 +361,20 @@ describe('Goal 10 Next-Generation Alpine Simulation Upgrades', () => {
     const p1 = sim60.getInterpolatedAgentPoseInto(activeIdx, 1.0, { x: 0, y: 0, z: 0, yaw: 0, carveLean: 0, headYaw: 0, boardSlideAngle: 0 });
     expect(pHalf.x).toBeCloseTo((p0.x + p1.x) * 0.5, 4);
     expect(pHalf.z).toBeCloseTo((p0.z + p1.z) * 0.5, 4);
+  });
+
+  it('steers away from a trunk on either side of a moving rider at any compass heading', () => {
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const fx = Math.sin(yaw), fz = Math.cos(yaw);
+      for (const side of [-1, 1]) {
+        const tree = { x: 3 * fx + side * fz, z: 3 * fz - side * fx, y:0, scale:1, rot:0,
+          leanX:0, leanZ:0, tint:0, trunkRadius:0.36 };
+        const forest = new TreeSpatialHash([tree], { minX:-10, maxX:10, minZ:-10, maxZ:10 });
+        const avoidance = forest.computeAvoidanceInto(0,0,6*fx,6*fz,0.85,0.45,
+          { steerYawDelta:0, speedScale:1, nearestClearanceM:0 });
+        expect(Math.sign(avoidance.steerYawDelta)).toBe(-side);
+      }
+    }
   });
 
   it('8. Adds micro-terrain relief (zero at terminals) and enforces zero tree-trunk penetrations', () => {

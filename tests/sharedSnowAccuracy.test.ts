@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeSolarPosition } from '../src/sim/MountainConditionsEngine.ts';
+import { REGION_TIME_ZONES } from '../src/sim/trailReports.ts';
 import { datedSolarTerms } from '../src/sim/datedSolarTerms.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { classifySurface } from '../src/sim/surfaceCalibration.ts';
@@ -7,6 +8,12 @@ import { SnowField } from '../src/sim/SnowField.ts';
 
 describe('shared dated snow physics', () => {
   it('uses the local forecast date and daylight-saving offset for every modeled resort', () => {
+    const expectedOffsets: Record<string, [number, number]> = {
+      'America/Denver': [-7, -6], 'America/Edmonton': [-7, -6], 'America/Los_Angeles': [-8, -7],
+      'America/Vancouver': [-8, -7], 'Asia/Tokyo': [9, 9],
+      'America/Chicago': [-6, -5], 'America/Detroit': [-5, -4],
+      'America/New_York': [-5, -4], 'America/Toronto': [-5, -4],
+    };
     for (const resort of RESORT_LIST) {
       const winter = datedSolarTerms('2026-01-18', resort.regionId)!;
       const spring = datedSolarTerms('2026-04-18', resort.regionId)!;
@@ -15,11 +22,13 @@ describe('shared dated snow physics', () => {
         resort.longitudeDeg, resort.utcOffsetHours, terms,
       ).elevationDeg;
       expect(elevation(spring) - elevation(winter), resort.id).toBeGreaterThan(23);
-      const japan = resort.regionId === 'hokkaido' || resort.regionId === 'tohoku';
-      expect(winter.utcOffsetHours, resort.id).toBe(japan ? 9 : -8);
-      expect(spring.utcOffsetHours, resort.id).toBe(japan ? 9 : -7);
+      const zone = REGION_TIME_ZONES[resort.regionId ?? 'lake_tahoe'];
+      expect([winter.utcOffsetHours, spring.utcOffsetHours], resort.id).toEqual(expectedOffsets[zone]);
     }
     expect(datedSolarTerms('2026-11-23', 'bc_coast')?.utcOffsetHours).toBe(-7);
+    expect(datedSolarTerms('2025-11-23', 'bc_rockies')?.utcOffsetHours).toBe(-7);
+    expect(datedSolarTerms('2026-11-23', 'bc_rockies')?.utcOffsetHours).toBe(-6);
+    expect(datedSolarTerms('2026-11-23', 'colorado')?.utcOffsetHours).toBe(-7);
     expect(datedSolarTerms('2026-11-23', 'lake_tahoe')?.utcOffsetHours).toBe(-8);
     expect(datedSolarTerms('2026-02-29', 'hokkaido')).toBeUndefined();
   });

@@ -95,7 +95,7 @@ export function validateManifest(raw) {
   check(!raw.officialTrailMapUrl || httpsUrl(raw.officialTrailMapUrl), 'Invalid officialTrailMapUrl');
   if (map) {
     check(Array.isArray(map.areaIds) && map.areaIds.length > 0 && new Set(map.areaIds).size === map.areaIds.length &&
-      map.areaIds.every(key => typeof key === 'string' && /^(node|way|relation)\/[1-9]\d*$/.test(key)), 'Expected OpenStreetMap area IDs');
+      map.areaIds.every(key => typeof key === 'string' && /^(node|way|relation|skimap)\/[1-9]\d*$/.test(key)), 'Expected OpenStreetMap or Skimap.org area IDs');
     check(!map.coverageFile || (text(map.coverageFile) && !map.coverageFile.split('/').includes('..') && !map.coverageFile.startsWith('/')),
       'coverageFile must be a repository-relative path');
     check(!map.defaultArea || text(map.defaultArea), 'Invalid defaultArea');
@@ -121,8 +121,13 @@ export function validateManifest(raw) {
   if (operations) {
     const liftAliases = Object.values(operations.liftAliases ?? {});
     const trailAliases = Object.values(operations.trailAliases ?? {});
-    check(['vail', 'alterra', 'reportpal'].includes(operations.provider) && httpsUrl(operations.url) &&
+    check(['vail', 'alterra', 'reportpal', 'copper', 'rcr', 'aspen'].includes(operations.provider) && httpsUrl(operations.url) &&
+      (operations.provider === 'aspen' ? httpsUrl(operations.inventoryUrl) : operations.inventoryUrl === undefined) &&
+      (operations.statusPageUrl === undefined || httpsUrl(operations.statusPageUrl)) &&
       (operations.area === undefined || text(operations.area)) &&
+      (operations.resortName === undefined || (operations.provider === 'alterra' && text(operations.resortName))) &&
+      (operations.areaNames === undefined || (operations.provider === 'reportpal' && Array.isArray(operations.areaNames) &&
+        operations.areaNames.length > 0 && operations.areaNames.every(text))) &&
       liftAliases.every(text) && trailAliases.every(names => Array.isArray(names) && names.length && names.every(text)),
     'Invalid operations provider or aliases');
   }

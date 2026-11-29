@@ -23,6 +23,8 @@ jobs:
       ALPINE_SCHEDULE: '0'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: ${{ matrix.suite == 'unit' && '0' || '1' }}
       - uses: pnpm/action-setup@v4
         with:
           version: 10.34.7
@@ -35,6 +37,13 @@ jobs:
         run: pnpm build
       - if: matrix.suite == 'unit'
         run: pnpm test
+      - if: matrix.suite == 'unit'
+        name: Verify changed maps and replay their declared lift returns
+        env:
+          MAP_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/check-map-changes.mjs "$MAP_BASE" > "$RUNNER_TEMP/return-routes.json"
+      - if: failure() && matrix.suite == 'unit'
+        run: cat "$RUNNER_TEMP/return-routes.json" 2>/dev/null || true
       - if: matrix.suite == 'browser'
         run: pnpm exec playwright install --with-deps chromium
       - if: matrix.suite == 'browser'

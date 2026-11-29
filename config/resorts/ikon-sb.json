@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "ikon-sb",
+  "name": "Steamboat",
+  "shortName": "STEAMBOAT",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Steamboat Springs, CO",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Ikon"
+    ],
+    "point": {
+      "lat": 40.4578352,
+      "lon": -106.8020592
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.steamboat.com/the-mountain/trail-map",
+  "base": {
+    "lat": 40.457073,
+    "lon": -106.80336,
+    "elevationM": 2103
+  },
+  "summit": {
+    "lat": 40.4551078,
+    "lon": -106.7441372,
+    "elevationM": 3224
+  },
+  "map": {
+    "areaIds": [
+      "way/530998526"
+    ],
+    "coverageFile": "scripts/rockies-network-coverage.json",
+    "defaultArea": "Pony Express · Pony Express Liftline"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "457:CO:SNTL",
+    "name": "Dry Lake SNOTEL",
+    "elevationM": 2512,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 21,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=6",
+    "statusPageUrl": "https://www.steamboat.com/the-mountain/mountain-report",
+    "liftAliases": {
+      "Morningside Lift": "Morningside"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Pony Express · Pony Express Liftline"
+  }
+}

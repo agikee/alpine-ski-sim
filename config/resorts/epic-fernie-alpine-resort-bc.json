@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "epic-fernie-alpine-resort-bc",
+  "name": "Fernie Alpine Resort",
+  "shortName": "FERNIE ALPINE RESORT",
+  "location": "British Columbia, Canada",
+  "catalog": {
+    "place": "British Columbia, Canada",
+    "country": "Canada",
+    "subdivision": "British Columbia",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "ecea3ea316650e534c05c56dca021977818dc214",
+    "point": {
+      "lat": 49.45816,
+      "lon": -115.10623
+    },
+    "region": "bc_rockies"
+  },
+  "region": {
+    "id": "bc_rockies",
+    "name": "BC Rockies",
+    "subLabel": "Eastern British Columbia",
+    "timeZone": "America/Edmonton"
+  },
+  "officialTrailMapUrl": "https://skifernie.com/mountain-info/trail-map/",
+  "base": {
+    "lat": 49.4651559,
+    "lon": -115.0870313,
+    "elevationM": 1059
+  },
+  "summit": {
+    "lat": 49.451177,
+    "lon": -115.1190797,
+    "elevationM": 2098
+  },
+  "map": {
+    "areaIds": [
+      "way/1388612283"
+    ],
+    "coverageFile": "scripts/canadian-rockies-network-coverage.json",
+    "defaultArea": "White Pass Quad · Quite Right"
+  },
+  "pickerOrder": 42,
+  "simulation": {
+    "modeledPodLabel": "White Pass Quad · Quite Right"
+  },
+  "operations": {
+    "provider": "rcr",
+    "url": "https://skifernie.com/refresh/refresh.php",
+    "statusPageUrl": "https://skifernie.com/conditions/snow-report/",
+    "liftAliases": {
+      "Deer Chair": "Deer Triple Chair"
+    }
+  }
+}

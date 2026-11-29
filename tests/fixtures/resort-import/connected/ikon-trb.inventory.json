@@ -1,0 +1,733 @@
+{
+  "sources": [
+    "https://www.mtnpowder.com/feed?resortId=4"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Cabriolet",
+      "Pedestrian Village"
+    ],
+    [
+      "lift",
+      "Duncan Express",
+      "North Side"
+    ],
+    [
+      "lift",
+      "Edge",
+      "The Edge"
+    ],
+    [
+      "lift",
+      "Expo Express",
+      "North Side"
+    ],
+    [
+      "lift",
+      "Flying Mile",
+      "South Side"
+    ],
+    [
+      "lift",
+      "Le Soleil",
+      "Versant Soleil"
+    ],
+    [
+      "lift",
+      "Lowell Thomas Express",
+      "North Side"
+    ],
+    [
+      "lift",
+      "Porte du Soleil",
+      "South Side"
+    ],
+    [
+      "lift",
+      "TGV",
+      "South Side"
+    ],
+    [
+      "lift",
+      "Tapis Magique Onésime",
+      "South Side"
+    ],
+    [
+      "lift",
+      "Tapis Magique Orée",
+      "Versant Soleil"
+    ],
+    [
+      "lift",
+      "Tapis Magique Équilibre 1",
+      "South Side"
+    ],
+    [
+      "lift",
+      "Tapis Magique Équilibre 2",
+      "South Side"
+    ],
+    [
+      "lift",
+      "Télécabine Casino Express",
+      "Pedestrian Village"
+    ],
+    [
+      "lift",
+      "Télécabine Express",
+      "South Side"
+    ],
+    [
+      "run",
+      "Action",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Algonquin",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Algonquin (Ascension)",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Andy Moe",
+      "North Side"
+    ],
+    [
+      "run",
+      "Archipel Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Archipel Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Axel",
+      "North Side"
+    ],
+    [
+      "run",
+      "Banzaï",
+      "North Side"
+    ],
+    [
+      "run",
+      "Beauchemin (Ascension)",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Beauchemin Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Beauchemin Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Beauvallon Bas",
+      "South Side"
+    ],
+    [
+      "run",
+      "Beauvallon Haut",
+      "South Side"
+    ],
+    [
+      "run",
+      "Belvédère",
+      "South Side"
+    ],
+    [
+      "run",
+      "Bière-en-Bas",
+      "South Side"
+    ],
+    [
+      "run",
+      "Boiling Kettle",
+      "North Side"
+    ],
+    [
+      "run",
+      "Bon Vieux Temps",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Bon Vivant",
+      "South Side"
+    ],
+    [
+      "run",
+      "Boomerang",
+      "North Side"
+    ],
+    [
+      "run",
+      "Brasse-Camarades",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Buzz",
+      "North Side"
+    ],
+    [
+      "run",
+      "C.B.C.",
+      "North Side"
+    ],
+    [
+      "run",
+      "Caps",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Cascades",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Chalumeau",
+      "South Side"
+    ],
+    [
+      "run",
+      "Charron",
+      "South Side"
+    ],
+    [
+      "run",
+      "Cossak",
+      "North Side"
+    ],
+    [
+      "run",
+      "Curé Deslauriers",
+      "South Side"
+    ],
+    [
+      "run",
+      "DeSerres",
+      "South Side"
+    ],
+    [
+      "run",
+      "Dernier Cri",
+      "South Side"
+    ],
+    [
+      "run",
+      "Devil's River",
+      "North Side"
+    ],
+    [
+      "run",
+      "Duncan Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Duncan Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Dunzee",
+      "South Side"
+    ],
+    [
+      "run",
+      "Dynagriffe",
+      "North Side"
+    ],
+    [
+      "run",
+      "Dynamite",
+      "North Side"
+    ],
+    [
+      "run",
+      "Détour",
+      "North Side"
+    ],
+    [
+      "run",
+      "Erik Guay",
+      "South Side"
+    ],
+    [
+      "run",
+      "Escapade",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Expo Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Expo Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Extension",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Flying Mile Bas",
+      "South Side"
+    ],
+    [
+      "run",
+      "Flying Mile Haut",
+      "South Side"
+    ],
+    [
+      "run",
+      "Franc Sud",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Fripp",
+      "South Side"
+    ],
+    [
+      "run",
+      "Fuddle Duddle Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Fuddle Duddle Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Gagnon Bas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Gagnon Haut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Gaétan Boucher",
+      "South Side"
+    ],
+    [
+      "run",
+      "Grand-Nord",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Haute Tension",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Jasey-Jay Anderson",
+      "North Side"
+    ],
+    [
+      "run",
+      "Johannsen",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Johannsen",
+      "South Side"
+    ],
+    [
+      "run",
+      "Kandahar",
+      "South Side"
+    ],
+    [
+      "run",
+      "LTE",
+      "North Side"
+    ],
+    [
+      "run",
+      "La Carriole",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "La Crête",
+      "South Side"
+    ],
+    [
+      "run",
+      "La Garette",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "La Griffe",
+      "North Side"
+    ],
+    [
+      "run",
+      "La Jamme",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "La Passe",
+      "South Side"
+    ],
+    [
+      "run",
+      "La Traverse",
+      "North Side"
+    ],
+    [
+      "run",
+      "Laurentienne",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Le P'tit Parc",
+      "South Side"
+    ],
+    [
+      "run",
+      "Le Plateau",
+      "South Side"
+    ],
+    [
+      "run",
+      "Les Bouleaux",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Les Rapides",
+      "North Side"
+    ],
+    [
+      "run",
+      "Les Vallons",
+      "North Side"
+    ],
+    [
+      "run",
+      "Letendre",
+      "North Side"
+    ],
+    [
+      "run",
+      "Lowell Thomas",
+      "North Side"
+    ],
+    [
+      "run",
+      "Lucille Wheeler",
+      "South Side"
+    ],
+    [
+      "run",
+      "Marie-Claude Asselin",
+      "North Side"
+    ],
+    [
+      "run",
+      "McCulloch",
+      "South Side"
+    ],
+    [
+      "run",
+      "Mi-Chemin",
+      "South Side"
+    ],
+    [
+      "run",
+      "Nansen",
+      "South Side"
+    ],
+    [
+      "run",
+      "Nansen (Ascension)",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Nansen Bas",
+      "South Side"
+    ],
+    [
+      "run",
+      "Nansen Haut",
+      "South Side"
+    ],
+    [
+      "run",
+      "Nord-Sud",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Onésime",
+      "South Side"
+    ],
+    [
+      "run",
+      "Orée",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "P'Tit Bonheur",
+      "North Side"
+    ],
+    [
+      "run",
+      "Panache",
+      "South Side"
+    ],
+    [
+      "run",
+      "Parben",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Parc Adrénaline",
+      "South Side"
+    ],
+    [
+      "run",
+      "Parc Mitik",
+      "North Side"
+    ],
+    [
+      "run",
+      "Parc Progression",
+      "South Side"
+    ],
+    [
+      "run",
+      "Porc-à-Pic",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Promenade",
+      "South Side"
+    ],
+    [
+      "run",
+      "Rigodon",
+      "North Side"
+    ],
+    [
+      "run",
+      "Roger McCarthy",
+      "South Side"
+    ],
+    [
+      "run",
+      "Rope Tow",
+      "North Side"
+    ],
+    [
+      "run",
+      "Roy Scott",
+      "South Side"
+    ],
+    [
+      "run",
+      "Ryan Bas",
+      "South Side"
+    ],
+    [
+      "run",
+      "Ryan Haut",
+      "South Side"
+    ],
+    [
+      "run",
+      "Réaction",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Sasquatch Bas",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Sasquatch Haut",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Saute-Moutons",
+      "North Side"
+    ],
+    [
+      "run",
+      "Sensation Bas",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Sensation Haut",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Sentier des Pruches",
+      "South Side"
+    ],
+    [
+      "run",
+      "Sentier du refuge",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Short Cut",
+      "North Side"
+    ],
+    [
+      "run",
+      "Sissy Schuss",
+      "North Side"
+    ],
+    [
+      "run",
+      "Sommets",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "St-Bernard",
+      "South Side"
+    ],
+    [
+      "run",
+      "Standard",
+      "South Side"
+    ],
+    [
+      "run",
+      "Supérieur",
+      "North Side"
+    ],
+    [
+      "run",
+      "TAM-TAM",
+      "South Side"
+    ],
+    [
+      "run",
+      "Tapecul",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Taschereau",
+      "South Side"
+    ],
+    [
+      "run",
+      "Taïga",
+      "North Side"
+    ],
+    [
+      "run",
+      "Tiguidou",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Toboggan",
+      "Versant Soleil"
+    ],
+    [
+      "run",
+      "Toufou",
+      "South Side"
+    ],
+    [
+      "run",
+      "Tour du Timber",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Tunnel",
+      "North Side"
+    ],
+    [
+      "run",
+      "Vanier",
+      "North Side"
+    ],
+    [
+      "run",
+      "Vertige",
+      "South Side"
+    ],
+    [
+      "run",
+      "Vertigo Bas",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Vertigo Haut",
+      "Alpine Touring & Snowshoeing"
+    ],
+    [
+      "run",
+      "Voyageur",
+      "South Side"
+    ],
+    [
+      "run",
+      "Windigo",
+      "North Side"
+    ],
+    [
+      "run",
+      "Zig-Zag",
+      "South Side"
+    ],
+    [
+      "run",
+      "Émotion",
+      "The Edge"
+    ],
+    [
+      "run",
+      "Équilibre",
+      "South Side"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:04:59Z"
+}

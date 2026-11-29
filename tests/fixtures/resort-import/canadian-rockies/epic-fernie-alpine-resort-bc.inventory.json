@@ -1,0 +1,478 @@
+{
+  "sources": [
+    "https://skifernie.com/refresh/refresh.php"
+  ],
+  "listings": [
+    [
+      "lift",
+      "Boomerang Triple Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Deer Triple Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Elk Quad Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Great Bear Express Quad",
+      ""
+    ],
+    [
+      "lift",
+      "Haul Back T-Bar",
+      ""
+    ],
+    [
+      "lift",
+      "Mighty Moose Platter",
+      ""
+    ],
+    [
+      "lift",
+      "Mini Moose",
+      ""
+    ],
+    [
+      "lift",
+      "Polar Peak Chair",
+      ""
+    ],
+    [
+      "lift",
+      "Timber Bowl Express Quad",
+      ""
+    ],
+    [
+      "lift",
+      "White Pass Quad",
+      ""
+    ],
+    [
+      "run",
+      "100%",
+      "timber"
+    ],
+    [
+      "run",
+      "Alpine Way",
+      "cedar"
+    ],
+    [
+      "run",
+      "Arrow",
+      "lizard"
+    ],
+    [
+      "run",
+      "Ballet",
+      "lizard"
+    ],
+    [
+      "run",
+      "Bambi",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Bear",
+      "lizard"
+    ],
+    [
+      "run",
+      "Bear Connector",
+      "currie"
+    ],
+    [
+      "run",
+      "Bear Cub",
+      "lizard"
+    ],
+    [
+      "run",
+      "Bear Ridge",
+      "lizard"
+    ],
+    [
+      "run",
+      "Bear Right",
+      "lizard"
+    ],
+    [
+      "run",
+      "Blueberry",
+      "cedar"
+    ],
+    [
+      "run",
+      "Bow",
+      "lizard"
+    ],
+    [
+      "run",
+      "Cascade",
+      "lizard"
+    ],
+    [
+      "run",
+      "Cedar High Traverse",
+      "cedar"
+    ],
+    [
+      "run",
+      "Cedar Trail",
+      "lizard"
+    ],
+    [
+      "run",
+      "China Might",
+      "lizard"
+    ],
+    [
+      "run",
+      "China Wall",
+      "lizard"
+    ],
+    [
+      "run",
+      "Currie Powder",
+      "currie"
+    ],
+    [
+      "run",
+      "Dancer",
+      "lizard"
+    ],
+    [
+      "run",
+      "Deep Sea",
+      "timber"
+    ],
+    [
+      "run",
+      "Deer",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Deer Trail",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Dipsy",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Down Right",
+      "currie"
+    ],
+    [
+      "run",
+      "Downhill",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Elk",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Emily's",
+      "cedar"
+    ],
+    [
+      "run",
+      "Fall Out",
+      "siberia"
+    ],
+    [
+      "run",
+      "Falling Star",
+      "siberia"
+    ],
+    [
+      "run",
+      "Falling Star",
+      "timber"
+    ],
+    [
+      "run",
+      "Freeway",
+      "lizard"
+    ],
+    [
+      "run",
+      "Giggly Gully",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Gilmar Trail",
+      "currie"
+    ],
+    [
+      "run",
+      "Heartland Lower",
+      "timber"
+    ],
+    [
+      "run",
+      "Heartland Upper",
+      "timber"
+    ],
+    [
+      "run",
+      "Highline Lower",
+      "timber"
+    ],
+    [
+      "run",
+      "Highline Upper",
+      "timber"
+    ],
+    [
+      "run",
+      "Holiday",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Holo Hike",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Hot Chocolate Road",
+      "timber"
+    ],
+    [
+      "run",
+      "Incline",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Incline Trail",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Lizard",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Lizard Traverse",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower Barracuda",
+      "currie"
+    ],
+    [
+      "run",
+      "Lower Bear",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower Boom",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower Cedar Centre",
+      "cedar"
+    ],
+    [
+      "run",
+      "Lower Cruiser",
+      "cedar"
+    ],
+    [
+      "run",
+      "Lower Diamond Back",
+      "currie"
+    ],
+    [
+      "run",
+      "Lower Kodiak",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower Linda's",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower North Ridge",
+      "lizard"
+    ],
+    [
+      "run",
+      "Lower Pillow Talk",
+      "timber"
+    ],
+    [
+      "run",
+      "Lower Siberia Ridge",
+      "siberia"
+    ],
+    [
+      "run",
+      "Lower Surprize",
+      "timber"
+    ],
+    [
+      "run",
+      "Meadow",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Mighty Moose",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Milky Way",
+      "timber"
+    ],
+    [
+      "run",
+      "North Road",
+      "cedar"
+    ],
+    [
+      "run",
+      "Orange Trail",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Polar Circus",
+      "currie"
+    ],
+    [
+      "run",
+      "Polar Coaster",
+      "currie"
+    ],
+    [
+      "run",
+      "Power Trip",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Puff",
+      "timber"
+    ],
+    [
+      "run",
+      "Quite Right",
+      "timber"
+    ],
+    [
+      "run",
+      "Shooting Star",
+      "siberia"
+    ],
+    [
+      "run",
+      "Silver Fox",
+      "lowermountain"
+    ],
+    [
+      "run",
+      "Silver Lining",
+      "timber"
+    ],
+    [
+      "run",
+      "Spruce Lee",
+      "cedar"
+    ],
+    [
+      "run",
+      "Summer Road",
+      "timber"
+    ],
+    [
+      "run",
+      "Sun Up",
+      "lizard"
+    ],
+    [
+      "run",
+      "Timber Trail",
+      "timber"
+    ],
+    [
+      "run",
+      "Tower 6 Trail",
+      "lizard"
+    ],
+    [
+      "run",
+      "Trespass Trail",
+      "currie"
+    ],
+    [
+      "run",
+      "Trillium",
+      "cedar"
+    ],
+    [
+      "run",
+      "Upper Cedar Centre",
+      "cedar"
+    ],
+    [
+      "run",
+      "Upper Cruiser",
+      "cedar"
+    ],
+    [
+      "run",
+      "Upper Diamond Back",
+      "currie"
+    ],
+    [
+      "run",
+      "Upper Kodiak",
+      "lizard"
+    ],
+    [
+      "run",
+      "Upper North Ridge",
+      "lizard"
+    ],
+    [
+      "run",
+      "Upper Pillow Talk",
+      "timber"
+    ],
+    [
+      "run",
+      "View Trail",
+      "lizard"
+    ],
+    [
+      "run",
+      "Wallaby",
+      "lizard"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:24:23Z"
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "epic-vail-co",
+  "name": "Vail",
+  "shortName": "VAIL",
+  "location": "Colorado, United States",
+  "region": {
+    "id": "colorado",
+    "name": "Colorado",
+    "subLabel": "Rocky Mountains",
+    "timeZone": "America/Denver"
+  },
+  "catalog": {
+    "place": "Eagle-Vail, Colorado, United States",
+    "country": "United States",
+    "subdivision": "Colorado",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "88a22ba23468cf120025366ef40f004c9043546e",
+    "point": {
+      "lat": 39.61138,
+      "lon": -106.35965
+    },
+    "region": "colorado"
+  },
+  "officialTrailMapUrl": "https://www.vail.com/the-mountain/about-the-mountain/trail-map.aspx",
+  "base": {
+    "lon": -106.3881118,
+    "lat": 39.6427037,
+    "elevationM": 2476
+  },
+  "summit": {
+    "lon": -106.3079236,
+    "lat": 39.5730474,
+    "elevationM": 3526
+  },
+  "map": {
+    "areaIds": [
+      "way/531009607"
+    ],
+    "coverageFile": "scripts/colorado-network-coverage.json",
+    "defaultArea": "Earl's Express Lift · Champagne Glade"
+  },
+  "station": {
+    "provider": "SNOTEL",
+    "id": "842:CO:SNTL",
+    "name": "Vail Mountain SNOTEL",
+    "elevationM": 3136,
+    "depth": true,
+    "temperature": true
+  },
+  "pickerOrder": 17,
+  "operations": {
+    "provider": "vail",
+    "url": "https://www.vail.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "liftAliases": {
+      "Avanti Express Lift": "Avanti Express #2",
+      "Black Forest": "Black Forest #27",
+      "Born Free Express Lift": "Born Free Express #8",
+      "Cascade Village Lift": "Cascade Village #20",
+      "Eagle Bahn Gondola": "Eagle Bahn Gondola #19",
+      "Earl's Express Lift": "Earl's Express #38",
+      "Elvis Bahn": "Elvis Bahn #25",
+      "Game Creek Express Lift": "Game Creek Express #7",
+      "High Noon Express Lift": "High Noon Express #5",
+      "Highline Express Lift": "Highline Express #10",
+      "Little Eagle": "Little Eagle #15",
+      "Mongolia": "Mongolia Platter #22",
+      "Mountain Top Express Lift": "Mountaintop Express #4",
+      "Northwoods Express Lift": "Northwoods Express #11",
+      "Orient Express Lift": "Orient Express #21",
+      "Pete's Express Lift": "Pete's Express #39",
+      "Pride Express Lift": "Pride Express #26",
+      "Rip's Ride Carpet": "Rip's Ride Carpet #29",
+      "Riva Bahn Express Lift": "Riva Bahn Express #6",
+      "Skyline Express Lift": "Skyline Express #37",
+      "Sourdough Express Lift": "Sourdough Express #14",
+      "Sun Down Express": "Sun Down Express #17",
+      "Sun Up Express Lift": "Sun Up Express #9",
+      "Tea Cup Express Lift": "Tea Cup Express #36",
+      "Wapiti": "Wapiti Platter #24",
+      "Wildwood Express Lift": "Wildwood Express #3"
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Earl's Express Lift · Champagne Glade"
+  }
+}

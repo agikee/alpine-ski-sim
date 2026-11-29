@@ -1,0 +1,1973 @@
+{
+  "sources": [
+    "https://www.parkcitymountain.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+  ],
+  "listings": [
+    [
+      "lift",
+      "3 Kings Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "9990 Express",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "lift",
+      "Bonanza Lift",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "lift",
+      "Crescent Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Day Break",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "lift",
+      "Dreamcatcher",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "lift",
+      "Dreamscape",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "lift",
+      "Eagle Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Eaglet Lift",
+      "King Con"
+    ],
+    [
+      "lift",
+      "First Time Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Flat Iron",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Frostwood Gondola",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "High Meadow",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Iron Mtn. Express",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Jupiter Lift",
+      "Jupiter"
+    ],
+    [
+      "lift",
+      "King Con Lift",
+      "King Con"
+    ],
+    [
+      "lift",
+      "McConkey's Lift",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "lift",
+      "Mine Cart",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Motherlode Lift",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "lift",
+      "Mule Train",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Orange Bubble Express",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Over and Out",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "lift",
+      "PayDay Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Peak 5",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "lift",
+      "Pioneer Lift",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "lift",
+      "Quicksilver CV Side",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Quicksilver MV Side",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Red Pine Gondola",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Rip Cord",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Saddleback Express",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Shortcut",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Silver Lining",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Silver Star Lift",
+      "King Con"
+    ],
+    [
+      "lift",
+      "Silverlode Lift",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "lift",
+      "Skyway Gondola",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Sun Peak Express",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Sunrise Gondola",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Super Condor Express",
+      "Condor"
+    ],
+    [
+      "lift",
+      "Sweet Pea",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "lift",
+      "Thaynes Lift",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "lift",
+      "Timberline",
+      "Iron Mountain"
+    ],
+    [
+      "lift",
+      "Tombstone Express",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "lift",
+      "Tommy Knocker",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "lift",
+      "Town Lift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "1/2 Load",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "1/4 Load",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "10th Mountain",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "1st Bowl",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "3 Kings",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "3/4 Load",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "6 Bells",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "94 Turns",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "A-Chute",
+      "Condor"
+    ],
+    [
+      "run",
+      "After Shock",
+      "Condor"
+    ],
+    [
+      "run",
+      "Alley",
+      "Condor"
+    ],
+    [
+      "run",
+      "Alley Cat",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Alloy Alley",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Alpenglow",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Another World",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Apex Ridge",
+      "Condor"
+    ],
+    [
+      "run",
+      "Aplande",
+      "Condor"
+    ],
+    [
+      "run",
+      "Apparition",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Arrowhead",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Aspen Grove",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Assessment",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Backstreet",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Badger's Bypass",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Badlands",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Belmont",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Berg's Bowl",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Black Forest",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Black Hole",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Blaise's Way",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Blanche",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Blaster",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Bliss",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Blueslip Bowl",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Bonanza",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Bonanza Access",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Boogeyman",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Boomer",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Broadway",
+      "King Con"
+    ],
+    [
+      "run",
+      "Broken Arrow",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Buckeye",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Bugle Ridge",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Bugle Ridge Bypass",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "C.B.'s Run",
+      "King Con"
+    ],
+    [
+      "run",
+      "Canis Lupus",
+      "Condor"
+    ],
+    [
+      "run",
+      "Carbide Cut",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Cascade",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Chance",
+      "King Con"
+    ],
+    [
+      "run",
+      "Charlie Brown",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Chicane",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Chimera",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Chrome Alley",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Claimjumper",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Climax",
+      "King Con"
+    ],
+    [
+      "run",
+      "Cloud 9",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Cobalt Woods",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Combustion",
+      "King Con"
+    ],
+    [
+      "run",
+      "Commitment",
+      "King Con"
+    ],
+    [
+      "run",
+      "Comstock",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Condor Woods",
+      "Condor"
+    ],
+    [
+      "run",
+      "Constellation",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Copperhead",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Courchevel",
+      "King Con"
+    ],
+    [
+      "run",
+      "Creole",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Crescent",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Dawn",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Day Dream",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Dead Tree",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Deschutes",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Detonator",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Devil's Friend",
+      "Condor"
+    ],
+    [
+      "run",
+      "Diablo",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Diamond Ridge",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Dividend",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Doc's Run",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Double Jack",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Double Nickel",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Drift",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Dutch Hollow",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Dynamite",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Déjà Vu",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "EZ Street",
+      "Condor"
+    ],
+    [
+      "run",
+      "Eagle",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Echo",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Eclipse",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Ecstasy",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Elk Dance",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Elk Ridge",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Encore",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "End Zone",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Erika's Gold",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Escapade Woods",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Escape",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Eureka",
+      "King Con"
+    ],
+    [
+      "run",
+      "First Time Run",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Five Trees",
+      "Condor"
+    ],
+    [
+      "run",
+      "Flat Iron",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Flume",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Flying Salmon",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Fool's Gold",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Fools Paradise",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Fortune Teller",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Fright Gully",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Funnel Cloud",
+      "Condor"
+    ],
+    [
+      "run",
+      "G-Force",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Gallery",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Georgeanna",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Glory Hole",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Golden Glades",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Golden Spruce",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Goldfinger",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Gotcha Cut-Off",
+      "King Con"
+    ],
+    [
+      "run",
+      "Grande",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Grizzly",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Half Moon",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Half Pipe",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Hawkeye",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Heavy Metal",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Heckler",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Hidden Bear",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Hidden Splendor",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "High Card",
+      "King Con"
+    ],
+    [
+      "run",
+      "High Peak",
+      "Condor"
+    ],
+    [
+      "run",
+      "Homelite",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Homerun (Full)",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Homerun (Lower)",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Hot Spot",
+      "King Con"
+    ],
+    [
+      "run",
+      "Hurricane Alley",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Illusion",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Indicator",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Iron Man",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Jonesy's",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Junipers",
+      "Condor"
+    ],
+    [
+      "run",
+      "Jupiter Access",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Kestrel",
+      "Condor"
+    ],
+    [
+      "run",
+      "Keystone",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "King Con Access",
+      "King Con"
+    ],
+    [
+      "run",
+      "King Con Ridge",
+      "King Con"
+    ],
+    [
+      "run",
+      "King Con Run",
+      "King Con"
+    ],
+    [
+      "run",
+      "King's Crown",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Kokopelli",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Ladies' Slalom",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Lazy Day",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Lead Foot",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Liberty",
+      "King Con"
+    ],
+    [
+      "run",
+      "Ligety Split",
+      "King Con"
+    ],
+    [
+      "run",
+      "Lightning",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Limelite",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Lite's Out",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Little Kings",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Lone Pine",
+      "Condor"
+    ],
+    [
+      "run",
+      "Lookout Ridge",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Lost Prospector",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Lower Boa",
+      "Condor"
+    ],
+    [
+      "run",
+      "Lower Crowning Glory",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Lower East Face",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Lower Harmony",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Lower Silver Skis",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Lucky Boy",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Lynx",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Magic Line",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Main Bowl",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Mainline",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Massacre",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "McConkey's Bowl",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "McDonalds Meadow",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Mel's Alley",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Mellow Moose",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Men's Slalom",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Mercury",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Mid-Mountain",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Mid-Mountain Cutoff",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Mid-Mountain Meadows",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Middle Crowning Glory",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Mikey's",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Mimi's Way",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Mine Shaft",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Mini Pipe",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Mirage",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Molly's",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Monitor",
+      "King Con"
+    ],
+    [
+      "run",
+      "Moraine",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Motherlode Meadows",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Muckers",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Murdock Bowl",
+      "Condor"
+    ],
+    [
+      "run",
+      "Mystic Pines",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Nail Driver",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "New Moon",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Newport",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "O-Zone",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "OO2",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "One Hundred Turns",
+      "Condor"
+    ],
+    [
+      "run",
+      "Oops",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Outlaw",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "P-Zone",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Painted Horse",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Panorama",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Paradise",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Paradise Bowl",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Paradise Chutes",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Parley's Park",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "PayDay Run",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Peace",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Phantasm",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Picabo's",
+      "King Con"
+    ],
+    [
+      "run",
+      "Pick 'N Shovel",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Pick Axe",
+      "King Con"
+    ],
+    [
+      "run",
+      "Pinball Alley",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Pine Draw",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Pinecone Bowl",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Pinecone Ridge",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Pinyon Ridge",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Pioneer",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Pioneer Ridge",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Pipe Dream",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Platinum Woods",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Portuguese Gap",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Powder Keg",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Powder Monkey",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Power Alley",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Prospector",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Puma Bowl",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Quarter Moon",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Quit 'N Time",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "RDR",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Raptor Way",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Reaper",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Red Fox",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Red Pine Chutes",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Red Pine Road",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Rendezvous Bowl",
+      "Condor"
+    ],
+    [
+      "run",
+      "Rendezvous Ridge",
+      "Condor"
+    ],
+    [
+      "run",
+      "Renegade",
+      "Condor"
+    ],
+    [
+      "run",
+      "Renny's Ridge",
+      "Condor"
+    ],
+    [
+      "run",
+      "Retreat",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Rhapsody",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Rhino",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Ripsaw",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Road D.O.",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Road to Thaynes Canyon",
+      "King Con"
+    ],
+    [
+      "run",
+      "Rosebud",
+      "King Con"
+    ],
+    [
+      "run",
+      "Royal",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "STH",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Saddle Chutes",
+      "Condor"
+    ],
+    [
+      "run",
+      "Sam's Knob",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Sampson",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Sanctuary",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Sandman",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Scott's Bowl",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Seldom Seen",
+      "King Con"
+    ],
+    [
+      "run",
+      "Serenity",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Shadow Lands",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Shadow Ridge",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Shadows",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Shaft",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Shamus",
+      "King Con"
+    ],
+    [
+      "run",
+      "Short Fuse",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Shortline",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Showcase",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Sidewinder",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Silver Cliff",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Silver Hollow",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Silver Horse",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Silver King",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Silver Queen",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Silver Skis",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Silver Spur",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Silver Star",
+      "King Con"
+    ],
+    [
+      "run",
+      "Silver Streak",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Silverado",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Silverado Bowl",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Single Jack",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Sitka",
+      "King Con"
+    ],
+    [
+      "run",
+      "Sixes",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Sleeper",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Snow Dancer",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Snow Draw",
+      "Condor"
+    ],
+    [
+      "run",
+      "Snow Meadow",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Snowonder",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Solace",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "South Fork",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Specter",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Spider Monkey",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Spiro",
+      "King Con"
+    ],
+    [
+      "run",
+      "Spur",
+      "Condor"
+    ],
+    [
+      "run",
+      "Sticks & Stones",
+      "Condor"
+    ],
+    [
+      "run",
+      "Stope",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Sundog",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Sunnyside",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Sunrise",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Super Fury",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Sweet Pea",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "TNT",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Talus Garden",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Temptation",
+      "King Con"
+    ],
+    [
+      "run",
+      "Thaynes",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "Thaynes Canyon",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "The Abyss",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "The Aspens",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "The Chutes",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "The Drain",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "The Drop",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "The Highway",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "The Hoist",
+      "Silverlode/Thaynes/Motherlode"
+    ],
+    [
+      "run",
+      "The Pines",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Thrasher",
+      "Condor"
+    ],
+    [
+      "run",
+      "Thunder",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Thunder Rd.",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Tin Cup",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Tombstone Alley",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Tower",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Town Run",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Trance",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Tranquility",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Transitions Terrain Park",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Treasure Hollow",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Tree Time",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Tube",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Tunnel of Fun",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Turtle Trail",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Twilight",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Twister",
+      "Condor"
+    ],
+    [
+      "run",
+      "Two Goons",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Tycoon",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Upper Apex Ridge",
+      "Condor"
+    ],
+    [
+      "run",
+      "Upper Boa",
+      "Condor"
+    ],
+    [
+      "run",
+      "Upper Crowning Glory",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Upper East Face",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Upper First Time",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Upper Harmony",
+      "Peak 5/9990/Tombstone"
+    ],
+    [
+      "run",
+      "Upper Lookout Ridge",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Upper Mainline",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Upper White Pine",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Vista",
+      "King Con"
+    ],
+    [
+      "run",
+      "Wapiti",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "War Zone",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Waterfall",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "West Face",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "West Scott's Bowl",
+      "Jupiter"
+    ],
+    [
+      "run",
+      "Western Boundary",
+      "Condor"
+    ],
+    [
+      "run",
+      "Whippets Chutes",
+      "Condor"
+    ],
+    [
+      "run",
+      "White Pine",
+      "Iron Mountain"
+    ],
+    [
+      "run",
+      "Whitewater",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Widowmaker",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Willow Draw",
+      "OBX/Saddleback/Sun Peak"
+    ],
+    [
+      "run",
+      "Willy's Run",
+      "Payday/Town/Crescent"
+    ],
+    [
+      "run",
+      "Winter Way",
+      "Day Break / Dreamscape / Dreamcatcher"
+    ],
+    [
+      "run",
+      "Woodside",
+      "Bonanza/McConkey's/Pioneer"
+    ],
+    [
+      "run",
+      "Yard Sale",
+      "Condor"
+    ],
+    [
+      "run",
+      "Zeke's Road",
+      "Silverlode/Thaynes/Motherlode"
+    ]
+  ],
+  "capturedAt": "2026-11-28T16:05:03Z"
+}

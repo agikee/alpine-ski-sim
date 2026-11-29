@@ -1,0 +1,484 @@
+{
+  "id": "ikon-asn-ajax",
+  "asOf": "2026-11-29T00:01:06.116Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Ruthie's · Ruthie's Run to Summer Road",
+        "liftId": "b65544248dde6d36373b0fdb5e8f082591df487f",
+        "runId": "26b184586b44c49cb242753f61fb008345417131",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 8.246211251235321,
+            "vertical": 1.15234375
+          },
+          {
+            "horizontal": 42.720018726587654,
+            "vertical": 3.583984375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "F.I.S. · FIS Trail",
+        "liftId": "f05f926e7100062e0e83a47f77fe020cad111768",
+        "runId": "17455fb447fc35e6bc6f1a9e0e31f27703b490ae",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 12.165525060596437,
+            "vertical": 0.69921875
+          },
+          {
+            "horizontal": 36.40054944640259,
+            "vertical": 10.79296875
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "way/530531925"
+    ],
+    "sha256": {
+      "areas": "886c81f0c4c22ab08e17b55947c232b99855c3043f082556296ebf9e4c7d3b1a",
+      "runs": "a2309102bd4e917f497016d97d64a67b624ea7020eca9c11f331a97e4c586eb1",
+      "lifts": "2faf3d447dbe15fc7e8a8e12352efce751dc1884f1ea33e71fd274191eee9268"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 150,
+    "ratedRunLines": 138,
+    "liftLines": 6
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T23:07:01.314Z",
+    "stepM": 32,
+    "sha256": "9929547a75f710e0c8c722658b5d512cd248d28bf989266aacd58d596843454f",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-asn-ajax-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:05.900Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-29T00:01:06.040Z",
+      "sourceTime": "2026-11-29T00:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",
+      "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenMountain"
+    ],
+    "capturedAt": "2026-11-28T23:04:24Z",
+    "listings": 144,
+    "unmatched": [
+      {
+        "kind": "run",
+        "name": "5th Avenue (West)",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Beattie Way",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bellissimo (Lower)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bellissimo (Upper)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bingo Glades",
+        "zones": [
+          "Gated Areas"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckhorn (Lower)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckhorn (Upper)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buckhorn Cutoff",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buddy System (Lower)",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Buddy System (Upper)",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Copper (Lower)",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Copper (Upper)",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dipsy Doodle (Lower)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Dipsy Doodle (Upper)",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Franklin Dump",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gent's Flats",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Gentleman's Ridge",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Here's to...",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hero's Chutes #1",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Hero's Chutes #2",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "International (Lower)",
+        "zones": [
+          "F.I.S."
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "International (Upper)",
+        "zones": [
+          "F.I.S."
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Kleenex Corner",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Legal Tender",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Little Nell",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Kristi",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Lower Walsh’s",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Midnight Glades",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Mike Drop",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Niagara",
+        "zones": [
+          "Lower Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northstar (Upper)",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Northstar Steeps",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Norway",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "One And Two Leaf",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pancake House Glade",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Perry's Prowl",
+        "zones": [
+          "F.I.S."
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Powerline",
+        "zones": [
+          "Hero's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pussyfoot Flats",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Pussyfoot Steeps",
+        "zones": [
+          "Ajax Express"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Red's",
+        "zones": [
+          "Ruthie's"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Roch Run (Lower)",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Shoulder of Bell",
+        "zones": [
+          "Silver Queen"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Silver Rush",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T1",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T2",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T3",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T4",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T5",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "T6",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Tower 7 Road",
+        "zones": [
+          "Shadow Mountain"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Traynor Ridge",
+        "zones": [
+          "Gated Areas"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "aspen",
+    "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",
+    "inventoryUrl": "https://www.aspensnowmass.com/AspenSnowmass/GroomingReport/Feed?mountain=AspenMountain",
+    "statusPageUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report",
+    "liftAliases": {
+      "Silver Queen": "Silver Queen Gondola",
+      "Ruthie's": "Ruthies"
+    },
+    "trailAliases": {
+      "Upper Roch Run": [
+        "Roch Run (Upper)"
+      ],
+      "Ruthie's Run to Summer Road": [
+        "Ruthie's Run",
+        "Roch Run (Upper)",
+        "Summer Road"
+      ]
+    }
+  },
+  "issues": []
+}

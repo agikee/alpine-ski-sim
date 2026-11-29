@@ -1,0 +1,195 @@
+{
+  "id": "ikon-bbm-ss",
+  "asOf": "2026-11-28T16:13:23.560Z",
+  "capability": "playable",
+  "returnRoutes": {
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Chair 9 · Skyline Creek",
+        "liftId": "38266e03693096c68ddf6919e09c6a3a6d3bcce6",
+        "runId": "1f9101f7057feaf96e60f75c1030328aaa34805a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
+  },
+  "map": {
+    "source": "https://www.openskidata.org/",
+    "export": "https://tiles.openskimap.org/geojson/",
+    "capturedAt": "2026-11-23",
+    "areaIds": [
+      "relation/4642556"
+    ],
+    "sha256": {
+      "areas": "ac2d0256b421823cefa42a49be7e09fbd71853e6205873c13d8121a99602641f",
+      "runs": "f11e702fe4610a4afbde98e53521750f3255b4d9d25abe0bfd5872dc9ce652ee",
+      "lifts": "cc73f87041b4f0a2ab5616c070b0e3772a0966f01c442f68932ad602ca79d49c"
+    },
+    "status": "ready",
+    "missingAreaIds": [],
+    "features": 51,
+    "ratedRunLines": 36,
+    "liftLines": 15
+  },
+  "terrain": {
+    "status": "ready",
+    "kind": "terrarium",
+    "source": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/",
+    "capturedAt": "2026-11-28T16:13:19.053Z",
+    "stepM": 32,
+    "sha256": "efb78eeadbfca03eb2c08e3c938dfb6396bc6811b99443a38c6a3f75c519e346",
+    "localTerrain": "missing"
+  },
+  "simulation": {
+    "status": "ready",
+    "sector": "ikon-bbm-ss-default",
+    "source": "atlas"
+  },
+  "weather": {
+    "alpine": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:18.828Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    },
+    "directory": {
+      "source": "https://open-meteo.com/en/docs",
+      "capturedAt": "2026-11-28T16:13:18.820Z",
+      "sourceTime": "2026-11-28T16:00:00.000Z",
+      "status": "ready"
+    }
+  },
+  "operatorInventory": {
+    "status": "ready",
+    "sources": [
+      "https://www.mtnpowder.com/feed?resortId=58"
+    ],
+    "capturedAt": "2026-11-28T16:04:59Z",
+    "listings": 44,
+    "unmatched": [
+      {
+        "kind": "lift",
+        "name": "Chair 1",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "lift",
+        "name": "Chair 2",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Bear Bottom Beginner Area",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Log Chute (Lower)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Log Chute (Upper)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Miracle Mile (Lower)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Miracle Mile (Upper)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Summit Connection",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Summit Run (Lower)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Summit Run (Upper)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timber Ridge (Lower)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Timber Ridge (Upper)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Westridge Park (Lower)",
+        "zones": [
+          "Snow Summit"
+        ]
+      },
+      {
+        "kind": "run",
+        "name": "Westridge Park (Upper)",
+        "zones": [
+          "Snow Summit"
+        ]
+      }
+    ]
+  },
+  "observations": {
+    "status": "missing",
+    "observations": []
+  },
+  "station": null,
+  "operations": {
+    "provider": "alterra",
+    "url": "https://www.mtnpowder.com/feed?resortId=58",
+    "liftAliases": {
+      "MC1": "MC 1"
+    },
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
+  },
+  "issues": []
+}

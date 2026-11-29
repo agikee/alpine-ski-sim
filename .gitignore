@@ -26,6 +26,7 @@ __pycache__/
 # Credentials and private runtime data
 .env
 .env.*
+!server/.env.example
 .envrc
 .dev.vars
 .dev.vars.*
@@ -34,6 +35,7 @@ __pycache__/
 .pgpass
 .htpasswd
 credentials*.json
+client_secret*.json
 secrets*.json
 *.pem
 *.key

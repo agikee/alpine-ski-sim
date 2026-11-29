@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "epic-nakiska-ab",
+  "name": "Nakiska",
+  "shortName": "NAKISKA",
+  "location": "Alberta, Canada",
+  "region": {
+    "id": "alberta",
+    "name": "Alberta",
+    "subLabel": "Canadian Rockies",
+    "timeZone": "America/Edmonton"
+  },
+  "catalog": {
+    "place": "Alberta, Canada",
+    "country": "Canada",
+    "subdivision": "Alberta",
+    "passes": [
+      "Epic"
+    ],
+    "mapId": "629f41736fe9e223bb92ecae332e0d736721da14",
+    "point": {
+      "lat": 50.94808,
+      "lon": -115.1736
+    },
+    "region": "alberta"
+  },
+  "officialTrailMapUrl": "https://skinakiska.com/wp-content/uploads/2025/12/NAKISKA-TRAIL-MAP25.pdf",
+  "base": {
+    "lat": 50.9452947,
+    "lon": -115.1475191,
+    "elevationM": 1500
+  },
+  "summit": {
+    "lat": 50.9467058,
+    "lon": -115.1888289,
+    "elevationM": 2257
+  },
+  "map": {
+    "areaIds": [
+      "relation/4080380"
+    ],
+    "coverageFile": "scripts/connected-network-coverage.json",
+    "defaultArea": "Gold Chair · Little Hunter to Amphitheater"
+  },
+  "pickerOrder": 46,
+  "operations": {
+    "provider": "rcr",
+    "url": "https://skinakiska.com/refresh/refresh.php",
+    "statusPageUrl": "https://skinakiska.com/conditions/snow-report/",
+    "trailAliases": {
+      "Little Hunter to Amphitheater": [
+        "Little Hunter",
+        "Bull's Head",
+        "Amphitheater"
+      ],
+      "Ralley Alley to Lower North Axe": [
+        "Ralley Alley",
+        "North Axe",
+        "Goodstoney By-Pass",
+        "Lower North Axe"
+      ]
+    }
+  },
+  "simulation": {
+    "modeledPodLabel": "Gold Chair · Little Hunter to Amphitheater"
+  }
+}
