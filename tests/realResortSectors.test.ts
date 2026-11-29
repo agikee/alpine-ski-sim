@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { runnerTimeout } from './runnerTimeout.ts';
 import { checkLocalSolveTarget } from './solveLatency.ts';
 import { describe, expect, it } from 'vitest';
@@ -113,9 +114,11 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
     expect(bearings.size).toBe(RESORT_LIST.length);
   });
 
-  it('simulates multi-trail skier routing, snowcat behavior, and cached conditions across all real sectors', () => {
+  it('simulates multi-trail skier routing, snowcat behavior, and cached conditions across all real sectors', async () => {
     const sim = new SkierSimulation();
     for (const resort of RESORT_LIST) {
+      // Allow the worker to acknowledge runner messages between resort replays.
+      await setImmediate();
       const sector = getResortSectorTerrain(resort.id);
       const snap = sim.setResortWithSector(resort, sector);
       expect(snap.resort.downhillCompassBearingDeg).toBe(Math.round(sector.spec.bearingDeg));

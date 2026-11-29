@@ -24,8 +24,9 @@ async function expectPublishedAsset(path, staged) {
     const network = JSON.parse(staged);
     const reference = JSON.parse(published).metersPerDegreeLon;
     expect(Math.abs(network.metersPerDegreeLon - reference), path).toBeLessThanOrEqual(Number.EPSILON * reference);
-    network.metersPerDegreeLon = reference;
-    staged = Buffer.from(JSON.stringify(network) + '\n');
+    staged = Buffer.from(staged.toString().replace(
+      '"metersPerDegreeLon":' + network.metersPerDegreeLon + ',', '"metersPerDegreeLon":' + reference + ',',
+    ));
   }
   expect(staged.equals(published), path).toBe(true);
 }

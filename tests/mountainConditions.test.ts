@@ -1,3 +1,4 @@
+import { setImmediate } from 'node:timers/promises';
 import { describe, expect, it } from 'vitest';
 import { runnerTimeout } from './runnerTimeout.ts';
 import {
@@ -162,7 +163,7 @@ describe('MountainConditionsEngine (Solar, Lapse Rate, Wind & Snowpack Physics)'
     ).toBeGreaterThan(1.0);
   });
 
-  it('registers all modeled resorts by region and computes comparative scores', () => {
+  it('registers all modeled resorts by region and computes comparative scores', async () => {
     const ids = [
       'heavenly-tahoe',
       'palisades-tahoe',
@@ -239,6 +240,7 @@ describe('MountainConditionsEngine (Solar, Lapse Rate, Wind & Snowpack Physics)'
     expect(getResortProfile('heavenly-tahoe').hasDistantLakeVista).toBe(true);
 
     const powScores = computeResortComparisonScores('cold_powder', 'jan');
+    await setImmediate();
     const cornScores = computeResortComparisonScores('bluebird_corn', 'mar');
 
     for (const id of ids) {

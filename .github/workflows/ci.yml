@@ -5,7 +5,8 @@ on: [push, pull_request]
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The full map-picker shard takes about 30 minutes with software-rendered WebGL.
+    timeout-minutes: ${{ matrix.suite == 'browser' && 40 || 20 }}
     strategy:
       fail-fast: false
       matrix:
