@@ -52,15 +52,18 @@ jobs:
       - if: matrix.suite == 'browser'
         id: browser
         name: Run browser scenarios
-        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD" --reporter=list,./scripts/interleave-browser-shards.mjs --global-timeout=2100000
+        run: pnpm test:browser --fully-parallel --shard="$BROWSER_SHARD" --reporter=list,github,./scripts/interleave-browser-shards.mjs --global-timeout=2100000
         env:
           BROWSER_SHARD: ${{ matrix.shard }}
-      - if: failure() && steps.browser.outcome == 'failure'
-        name: Save browser failure screenshots and page context
+      - if: "!cancelled() && (steps.browser.outcome == 'success' || steps.browser.outcome == 'failure')"
+        name: Save evidence for failed and retried browser scenarios
         uses: actions/upload-artifact@v7
         with:
           name: browser-failure-${{ strategy.job-index }}-attempt-${{ github.run_attempt }}
-          path: test-results/
+          path: |
+            test-results/**/error-context.md
+            test-results/**/test-failed-*.png
+            test-results/**/trace.zip
           retention-days: 3
           if-no-files-found: ignore
       - if: always() && matrix.suite == 'browser'

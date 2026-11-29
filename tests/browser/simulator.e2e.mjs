@@ -736,6 +736,8 @@ async function mockFreshHeavenlyPlan(page) {
 test('a fresh Heavenly forecast recommends an hour within published lift hours', async ({ page }) => {
   await mockFreshHeavenlyPlan(page);
   await openMountain(page, '/?resort=heavenly-tahoe&wx=live&hour=9.75&crowd=80');
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
   await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast · 2026-02-14 09:00 local');
   const best = page.locator('#btn-jump-best-hour');
   await expect(best).toBeVisible();
