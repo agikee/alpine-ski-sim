@@ -239,8 +239,15 @@ describe('MountainConditionsEngine (Solar, Lapse Rate, Wind & Snowpack Physics)'
     expect(getResortProfile('mammoth-ca').hasDistantLakeVista).toBe(false);
     expect(getResortProfile('heavenly-tahoe').hasDistantLakeVista).toBe(true);
 
+    // Let the runner process messages between regions during the first catalog comparison.
+    const regionalPowScores: Record<string, number> = {};
+    for (const region of REGION_LIST) {
+      const resorts = getResortsByRegion(region.id);
+      Object.assign(regionalPowScores, computeResortComparisonScores('cold_powder', 'jan', resorts));
+      await setImmediate();
+    }
     const powScores = computeResortComparisonScores('cold_powder', 'jan');
-    await setImmediate();
+    expect(powScores).toEqual(regionalPowScores);
     const cornScores = computeResortComparisonScores('bluebird_corn', 'mar');
 
     for (const id of ids) {
