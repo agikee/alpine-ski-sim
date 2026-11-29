@@ -832,7 +832,7 @@ test('opens the new Japan resorts from the Ikon picker and can share a named are
   await expect(map.locator('#trail-map-lift')).toHaveText('Juhyo Summit');
 });
 
-test('imported Cypress is available in the regional picker and downloads its atlas', async ({ page }) => {
+test('the regional picker opens Cypress and shows its available planning links', async ({ page }) => {
   await openMountain(page);
   await page.locator('#btn-resort-picker').click();
   const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
@@ -843,6 +843,11 @@ test('imported Cypress is available in the regional picker and downloads its atl
   await expect(page.getByRole('link', { name: 'My Epic', exact: true })).toHaveCount(0);
   await expect(page.locator('#plan-official-status')).not.toHaveAttribute('href', /.+/);
   await page.locator('#btn-close-plan').click();
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Mt. Strachan & Lions Express');
+});
+
+test('Cypress downloads its whole-resort atlas', async ({ page }) => {
+  await openMountain(page, '/?resort=cypress-bc&wx=bluebird_corn&hour=8&crowd=80');
   const map = page.locator('#trail-map-card');
   await page.getByRole('button', { name: 'Trail map', exact: true }).click();
   await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
