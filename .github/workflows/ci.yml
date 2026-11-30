@@ -37,6 +37,13 @@ jobs:
       - if: matrix.suite == 'unit'
         run: pnpm build
       - if: matrix.suite == 'unit'
+        name: Build the production packages and load their function entrypoints
+        env:
+          ALPINE_REPORT_BACKEND_ORIGIN: https://snow-on-the-slopes-api.vercel.app
+        run: |
+          pnpm build:beta "$RUNNER_TEMP/ski-site"
+          pnpm build:report-backend "$RUNNER_TEMP/ski-reporting"
+      - if: matrix.suite == 'unit'
         run: pnpm test
       - if: matrix.suite == 'unit'
         name: Verify changed maps and replay their declared lift returns
