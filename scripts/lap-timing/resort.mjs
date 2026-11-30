@@ -47,6 +47,7 @@ function ride(resort, spec, count, timeLimitSec, diagnostics) {
     sim.step(dt);
     elapsed += dt;
     steps++;
+    if (steps % 15 === 0) observer?.sampleContacts();
     for (const agent of sim.agents) {
       const rider = riders[agent.id];
       if (rider.returnLift !== null) continue;

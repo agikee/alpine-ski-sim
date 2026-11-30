@@ -1,12 +1,14 @@
-import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable } from '../deployment.ts';
+import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
+import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
 import { liftTiming } from '../sim/liftTiming.ts';
+import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
 import { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { terrainRelief } from './terrainRelief.ts';
 import { addDirectoryRegions, addDirectoryRows, linkedAreas, memberAreas, hasMappedSlope, passDestinations, searchText, showPointWeather } from './PassDirectory.ts';
 import { TrailReportForm, trailReportMarkup } from './TrailReportForm.ts';
-import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES } from '../render/terrainLayers.ts';
+import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
 import { currentOperations, forecastSource, openingDepthDescription, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
 import { REGION_TIME_ZONES, resortTimeZone } from '../sim/trailReports.ts';
@@ -21,7 +23,7 @@ import {
   computeHeadToHeadComparison,
   formatDepth,
   formatElev,
-  formatHourLabel,
+  formatHourLabel, SCENARIO_SOLAR_DAY,
   formatPrecipRain,
   formatSnowRate,
   formatTemp,
@@ -89,6 +91,10 @@ const EXP_FACTOR_DEFS: ReadonlyArray<{ id: ExperienceFactorId; label: string }> 
   { id: 'flow', label: 'Crowds & Lifts' },
 ];
 
+const HOURLY_CONDITIONS: Record<string, string> = {
+  Cord: 'Groomed snow', Pow: 'Powder', Corn: 'Spring corn', Wind: 'Windy', Ice: 'Icy', Rain: 'Rain or wet snow', Chalk: 'Chalky snow',
+};
+
 const EXP_SHORT_LABELS: Record<ExperienceFactorId, string> = {
   powder_base: 'Snow',
   smoothness: 'Bump',
@@ -103,8 +109,6 @@ const RIDER_PROFILE_TABS: ReadonlyArray<{ id: RiderProfile; label: string; title
   { id: 'powder_freeride', label: 'Powder', title: 'Powder & Freeride: favors deep base, overnight storm & wind-loaded bowls' },
   { id: 'mogul_expert', label: 'Moguls', title: 'Moguls & Steep: rewards 20–35 cm bumps, steep pitch & vertical flow' },
 ];
-
-const SPARKLINE_COLORS = ['#34d399', '#38bdf8', '#fbbf24', '#c084fc'];
 
 function buildPersonaButtonsHtml(active: RiderProfile = 'frontside_carver'): string {
   return RIDER_PROFILE_TABS.map(
@@ -228,12 +232,12 @@ export interface HudCallbacks {
   onHomeResortChange?: (resortId: string | undefined) => void;
 }
 
-const WEATHER_ICONS: Record<'sun' | 'partly' | 'cloud' | 'snow' | 'wind', string> = {
-  sun: '☀',
-  partly: '⛅',
-  cloud: '☁',
-  snow: '❄',
-  wind: '⚑',
+const HOURLY_SKY: Record<'sun' | 'partly' | 'cloud' | 'snow' | 'wind', string> = {
+  sun: 'Sunny',
+  partly: 'Partly cloudy',
+  cloud: 'Cloudy',
+  snow: 'Snowing',
+  wind: 'Windy',
 };
 
 const HUD_ICON_PATHS = {
@@ -440,21 +444,19 @@ export class AlpineHud {
   private readonly pickerCompareStatus: HTMLElement;
   private readonly pickerViewButton: HTMLButtonElement;
   private readonly directoryRegion: HTMLSelectElement;
-  private readonly regionButtons: HTMLButtonElement[];
   private readonly passFilter: HTMLSelectElement;
   private browseRegion = 'all';
   private browseComparisonRegion?: RegionId;
   private pickerMode: 'browse' | 'compare' = 'browse';
   private readonly pickerPopoverEl: HTMLDialogElement;
-  private readonly pickerRegionBtns = new Map<RegionId, HTMLButtonElement>();
-  private readonly heroRegionBtns = new Map<RegionId, HTMLButtonElement>();
+  private readonly comparisonRegions: NodeListOf<HTMLSelectElement>;
   private readonly pickerWinnerBadgeEl: HTMLElement;
   private readonly pickerWinnerTitleEl: HTMLElement;
   private readonly pickerWinnerScoreEl: HTMLElement;
   private readonly pickerWinnerReasonEl: HTMLElement;
   private readonly pickerWinnerGoBtn: HTMLButtonElement;
-  private readonly pickerHourlySvgEl: SVGSVGElement;
-  private readonly pickerHourlyLegendEl: HTMLElement;
+  private readonly regionalHours: HTMLInputElement;
+  private readonly regionalTable: HTMLTableElement;
   private readonly pickerH2hCardEl: HTMLElement;
   private readonly pickerH2hSelA: HTMLSelectElement;
   private readonly pickerH2hSelB: HTMLSelectElement;
@@ -560,10 +562,8 @@ export class AlpineHud {
   private readonly forecastGraphWrapEl: HTMLElement;
   private readonly timeSlider: HTMLInputElement;
   private readonly nightCheck: HTMLInputElement;
-  private readonly forecastGraphReadoutEl: HTMLElement;
-  private readonly forecastGraphSvgEl: SVGSVGElement;
+  private readonly hourlyChart: HourlyForecastChart;
   private readonly hourlyStripEl: HTMLElement;
-  private lastForecastGraphKey = '';
   private forecastChartOpen = false;
   private readonly wearRateSlider: HTMLInputElement;
   private readonly wearRateLabel: HTMLElement;
@@ -725,10 +725,6 @@ export class AlpineHud {
   private inspectorOpen = false;
 
   constructor(private readonly root: HTMLElement, private readonly cb: HudCallbacks) {
-    const regionTabsHtml = REGION_LIST.map((reg) =>
-      `<button type="button" class="hud-btn region-tab-btn" data-region="${reg.id}" aria-pressed="false">${reg.name}</button>`,
-    ).join('');
-
     const browseGroupsHtml = REGION_LIST.map((region) => {
       const resorts = getResortsByRegion(region.id);
       return `
@@ -744,10 +740,6 @@ export class AlpineHud {
               <span class="resort-browse-action">Play in 3D</span>
             </button>`).join('')}
         </section>`;
-    }).join('');
-
-    const heroRegionTabsHtml = REGION_LIST.map((reg, idx) => {
-      return `<button type="button" class="hud-btn hero-region-btn${idx === 0 ? ' active' : ''}" data-hero-region="${reg.id}">${reg.name}</button>`;
     }).join('');
 
     const resortTilesHtml = RESORT_LIST.map((r, idx) => {
@@ -791,7 +783,7 @@ export class AlpineHud {
         <div class="render-off-card glass-panel">
           <div class="render-off-content">
             <div class="render-off-pill">● 3D PAUSED (ZERO-GPU) · MORNING SKI ADVISOR</div>
-            <div class="hero-region-tabs" role="tablist" aria-label="Ski Region">${heroRegionTabsHtml}</div>
+            <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
             <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
             <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
             <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice...</div>
@@ -832,6 +824,7 @@ export class AlpineHud {
           <button type="button" class="hud-btn" id="btn-day-plan" aria-expanded="false" aria-controls="day-plan">${hudIcon('plan')}<span>Day plan</span></button>
           <button type="button" class="hud-btn" id="btn-trail-collapse" aria-expanded="false" aria-controls="trail-map-card">${hudIcon('map')}<span>Trail map</span></button>
           <button type="button" class="hud-btn" id="btn-drawer" aria-expanded="false" aria-controls="lab-drawer">${hudIcon('snow')}<span>Conditions</span></button>
+          <button type="button" class="hud-btn" id="btn-report-snow" hidden>${hudIcon('snow')}<span>Report snow</span></button>
           <button type="button" class="hud-btn" id="btn-settings" aria-expanded="false" aria-controls="view-settings">${hudIcon('settings')}<span>Settings</span></button>
         </nav>
         <div class="atlas-key-slot" id="atlas-key-slot"></div>
@@ -978,22 +971,15 @@ export class AlpineHud {
           <div class="resort-search-tools">
             <div class="resort-search-field">
               <span class="resort-search-icon" aria-hidden="true"></span>
-              <input type="search" id="resort-search" placeholder="Search resorts" aria-label="Search all resorts" autocomplete="off" spellcheck="false">
+              <input type="search" id="resort-search" placeholder="Search resorts in any region" aria-label="Search all resorts" autocomplete="off" spellcheck="false">
               <button type="button" id="btn-clear-resort-search" class="hud-btn" aria-label="Clear resort search" hidden>✕</button>
             </div>
-            <label class="picker-pass"><span class="visually-hidden">Season pass</span>
-              <select id="resort-pass" aria-label="Season pass"><option value="">All passes</option><option>Ikon</option><option>Epic</option></select>
-            </label>
+          </div>
+          <div class="resort-filter-row">
+            <label>Country or region<select id="directory-region"><option value="all">All regions</option></select></label>
+            <label>Season pass<select id="resort-pass"><option value="">All passes</option><option>Ikon</option><option>Epic</option></select></label>
           </div>
           <div class="picker-geography">
-            <div class="picker-regions" role="group" aria-labelledby="picker-region-title">
-              <h3 id="picker-region-title">Region</h3>
-              <div class="region-choices">
-                <button type="button" data-browse-region="all" aria-pressed="false">All regions</button>
-                ${REGION_LIST.map(region => `<button type="button" data-browse-region="${region.id}" aria-pressed="false">${region.name}</button>`).join('')}
-                <select id="directory-region" aria-label="More regions"${IS_SITES_DEMO ? ' hidden' : ''}><option value="">More regions</option></select>
-              </div>
-            </div>
             <section class="picker-region-content" aria-labelledby="browse-region-heading">
               <header class="atlas-results-heading"><h3 id="browse-region-heading"></h3><span id="resort-search-status" role="status"></span></header>
               <div class="resort-browse-results" id="resort-browse-results">
@@ -1029,7 +1015,7 @@ export class AlpineHud {
           <p class="resort-browse-pod">Locations from Ikon Pass, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> and <a href="https://openskistats.org/ski-areas/" target="_blank" rel="noopener">OpenSkiStats / OpenSkiMap</a>, © OpenStreetMap contributors.</p>
         </section>
         <div id="picker-compare" class="picker-compare" hidden>
-          <div class="region-tabs" role="group" aria-label="Comparison region">${regionTabsHtml}</div>
+          <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
           <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
           <div id="picker-compare-content" class="picker-compare-content" hidden>
             <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
@@ -1046,13 +1032,14 @@ export class AlpineHud {
                 <button type="button" class="hud-btn active picker-go-btn" id="btn-pick-winner">Go</button>
               </div>
             </div>
-            <div class="picker-hourly-card">
-              <div class="picker-hourly-head">
-                <span class="picker-hourly-k">08:00–16:00 REGIONAL SCORE CURVES</span>
-                <span class="picker-hourly-legend" id="picker-hourly-legend"></span>
+            <section class="regional-outlook" aria-labelledby="regional-outlook-title">
+              <header><h3 id="regional-outlook-title">Ride quality by resort</h3>
+                <label><input type="checkbox" id="regional-all-hours"> Every hour</label></header>
+              <p id="regional-score-key">Scores run from 0 to 10. Higher means better riding for your style. Times are local.</p>
+              <div class="regional-table-scroll" tabindex="0" role="region" aria-label="Hourly resort scores">
+                <table id="regional-hourly-table" aria-labelledby="regional-outlook-title" aria-describedby="regional-score-key"></table>
               </div>
-              <svg class="picker-hourly-svg" id="picker-hourly-svg" viewBox="0 0 380 56" role="img" aria-label="Regional 08:00 to 16:00 ride score comparison"></svg>
-            </div>
+            </section>
             <details class="picker-h2h-details" id="picker-h2h-details">
               <summary class="picker-h2h-summary"><span>Compare two resorts</span><span class="trail-runs-chev">▾</span></summary>
               <div class="picker-h2h-card" id="picker-h2h-card">
@@ -1126,6 +1113,7 @@ export class AlpineHud {
             <div class="trail-key-values">${Object.entries(RIDE_CONDITION).map(([tier, label]) =>
               `<span data-tier="${tier}"><i aria-hidden="true"></i>${label} <b data-count="${tier}">–</b></span>`).join('')}</div>
           </div>
+          <details class="map-surface-key"><summary>Predicted snow surface</summary><ul>${surfaceKeyMarkup}</ul><p>Symbols show trail difficulty. Operating status needs a dated resort report.</p></details>
           <div class="trail-map-svg-wrap" id="trail-map-svg-wrap"></div>
           <div class="trail-nav-strip">
             <div class="trail-zone-jumps" role="group" aria-label="Jump to elevation zone">
@@ -1140,6 +1128,7 @@ export class AlpineHud {
               <span class="trail-focus-k" id="trail-focus-k">Viewing</span>
               <span class="trail-focus-title" id="trail-focus-title">Sector Overview</span>
               <div class="trail-active-controls">
+                <button type="button" class="trail-dropin-pill" id="btn-report-trail" hidden>Report snow</button>
                 <button type="button" class="trail-dropin-pill" id="btn-trail-dropin" hidden title="Drop in and ski/ride this run yourself">⛷ Ride</button>
                 <button type="button" class="trail-groom-pill" id="btn-trail-groom" hidden title="Toggle grooming for this run">Groomed</button>
               </div>
@@ -1387,7 +1376,7 @@ export class AlpineHud {
         <div class="forecast-header">
           <div class="forecast-clock">
             <label for="rng-time">Resort time <span id="atlas-daypart"></span></label>
-            <time id="lbl-solar"></time>
+            <time id="lbl-solar"></time><small id="playback-date"></small>
           </div>
           <dl class="forecast-weather">
             <div><dt>Base temp</dt><dd id="forecast-base-temp"></dd></div>
@@ -1417,31 +1406,22 @@ export class AlpineHud {
         </div>
         <div class="forecast-details-row">
           <p id="forecast-provenance"></p>
-          <button type="button" class="hud-btn dock-mini-btn" id="btn-toggle-chart" aria-expanded="false" aria-controls="forecast-graph-wrap hourly-strip">Hourly forecast</button>
+          <button type="button" class="hud-btn dock-mini-btn" id="btn-toggle-chart" aria-expanded="false" aria-controls="forecast-graph-wrap">Hourly forecast</button>
         </div>
         <div class="forecast-graph-wrap" id="forecast-graph-wrap" hidden>
-          <p class="hourly-instruction">Select an hour to view it on the mountain.</p>
-          <div class="forecast-graph-head">
-            <div class="fg-html-legend">
-              <span><i class="fg-dot-score"></i>Score</span>
-              <span><i class="fg-line-temp"></i>Temp</span>
-              <span><i class="fg-bar-snow"></i>Snow</span>
-              <span><i class="fg-line-freeze"></i>0°C</span>
-            </div>
-          </div>
-          <span class="fg-live-readout" id="fg-live-readout">10:00</span>
-          <svg class="forecast-graph-svg" id="forecast-graph-svg" viewBox="0 0 540 54" role="img" aria-label="Hourly ride score, temperature, and snowfall forecast (click to scrub time)"></svg>
+          <p id="chart-resort-date"></p>
+          ${hourlyChartMarkup}
+          <details class="forecast-hour-details"><summary>Hourly breakdown</summary>
+            <div id="hourly-strip"></div>
+          </details>
         </div>
-        <div class="hourly-strip" id="hourly-strip" hidden></div>
         <section class="quality-lens-legend" id="quality-lens-legend" aria-label="Snow quality color key">
           <div class="quality-key-heading">
             <h3>Predicted snow surface</h3>
             <span class="freezing-key"><i aria-hidden="true" style="color:${FREEZING_LINE_COLOR}"></i>Freezing level</span>
             <button type="button" id="btn-quality-legend-off" title="Switch to the natural terrain layer">Natural view</button>
           </div>
-          <ul>${Object.values(SNOW_SURFACES).map(({ color, label }) =>
-            `<li><i aria-hidden="true" style="background:${color}"></i>${label}</li>`
-          ).join('')}</ul>
+          <ul>${surfaceKeyMarkup}</ul>
         </section>
       </section>
 
@@ -1484,6 +1464,12 @@ export class AlpineHud {
     this.pickerTriggerBtn = root.querySelector('#btn-resort-picker')!;
     this.planPanel = root.querySelector('#day-plan')!;
     if (!IS_SITES_DEMO) this.reportForm = new TrailReportForm(this.planPanel.querySelector('#trail-report')!);
+    const openReport = (trail?: string) => {
+      this.setDayPlanOpen(true);
+      this.reportForm?.open(trail);
+    };
+    root.querySelector<HTMLButtonElement>('#btn-report-snow')!.onclick = () => openReport();
+    root.querySelector<HTMLButtonElement>('#btn-report-trail')!.onclick = () => openReport(this.activeTrailSummaries[this.trailActiveIdx]?.id);
     this.planButton = root.querySelector('#btn-day-plan')!;
     this.planLevel = root.querySelector('#plan-level')!;
     this.planProfile = root.querySelector('#plan-profile')!;
@@ -1513,8 +1499,7 @@ export class AlpineHud {
     this.pickerSearch = root.querySelector('#resort-search')!;
     this.pickerBrowse = root.querySelector('#picker-browse')!;
     this.directoryRegion = root.querySelector('#directory-region')!;
-    if (!IS_SITES_DEMO) addDirectoryRegions(this.directoryRegion);
-    this.regionButtons = Array.from(this.pickerBrowse.querySelectorAll('[data-browse-region]'));
+    addDirectoryRegions(this.directoryRegion, !IS_SITES_DEMO);
     this.passFilter = root.querySelector('#resort-pass')!;
     this.pickerCompare = root.querySelector('#picker-compare')!;
     this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
@@ -1528,8 +1513,11 @@ export class AlpineHud {
     this.pickerWinnerScoreEl = root.querySelector('#picker-winner-score')!;
     this.pickerWinnerReasonEl = root.querySelector('#picker-winner-reason')!;
     this.pickerWinnerGoBtn = root.querySelector('#btn-pick-winner')!;
-    this.pickerHourlySvgEl = root.querySelector('#picker-hourly-svg')!;
-    this.pickerHourlyLegendEl = root.querySelector('#picker-hourly-legend')!;
+    this.regionalTable = root.querySelector('#regional-hourly-table')!;
+    this.regionalHours = root.querySelector('#regional-all-hours')!;
+    this.regionalHours.addEventListener('change', () => {
+      if (this.lastPickerRecRendered) this.renderRegionalHours(this.lastPickerRecRendered);
+    });
     this.pickerH2hCardEl = root.querySelector('#picker-h2h-card')!;
     this.pickerH2hSelA = root.querySelector('#sel-h2h-a')!;
     this.pickerH2hSelB = root.querySelector('#sel-h2h-b')!;
@@ -1663,8 +1651,7 @@ export class AlpineHud {
     this.timeSlider = root.querySelector('#rng-time')!;
     this.jumpHourButtons = root.querySelectorAll('[data-jump-hour]');
     this.nightCheck = root.querySelector('#chk-night')!;
-    this.forecastGraphReadoutEl = root.querySelector('#fg-live-readout')!;
-    this.forecastGraphSvgEl = root.querySelector('#forecast-graph-svg')!;
+    this.hourlyChart = new HourlyForecastChart(this.forecastGraphWrapEl, (hour, dragging) => this.selectHour(hour, dragging));
     this.hourlyStripEl = root.querySelector('#hourly-strip')!;
     this.resetPhysicsBtn = root.querySelector('#btn-reset-physics')!;
     this.physValSpeed = root.querySelector('#phys-v-speed')!;
@@ -1973,20 +1960,11 @@ export class AlpineHud {
     root.querySelector('#btn-close-picker')!.addEventListener('click', () => {
       this.setPickerOpen(false);
     });
-    root.querySelectorAll<HTMLButtonElement>('[data-region]').forEach((btn) => {
-      const regId = btn.dataset.region as RegionId;
-      this.pickerRegionBtns.set(regId, btn);
-      btn.addEventListener('click', () => {
-        this.setSelectedRegion(regId);
-      });
-    });
-    root.querySelectorAll<HTMLButtonElement>('[data-hero-region]').forEach((btn) => {
-      const regId = btn.dataset.heroRegion as RegionId;
-      this.heroRegionBtns.set(regId, btn);
-      btn.addEventListener('click', () => {
-        this.setSelectedRegion(regId);
-      });
-    });
+    this.comparisonRegions = root.querySelectorAll('[data-comparison-region]');
+    for (const select of this.comparisonRegions) {
+      addDirectoryRegions(select, false);
+      select.addEventListener('change', () => this.setSelectedRegion(select.value as RegionId));
+    }
     this.pickerWinnerGoBtn.addEventListener('click', () => {
       if (this.lastWinnerResortId) this.openPickedResort(this.lastWinnerResortId);
     });
@@ -1999,13 +1977,11 @@ export class AlpineHud {
     this.pickerPopoverEl.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
       button.addEventListener('click', () => this.openPickedResort(button.dataset.openResort!));
     });
-    for (const button of this.regionButtons) {
-      button.addEventListener('click', () => this.chooseBrowseRegion(button.dataset.browseRegion!));
-    }
     this.directoryRegion.addEventListener('change', () => this.chooseBrowseRegion(this.directoryRegion.value || 'all'));
     this.passFilter.addEventListener('change', () => this.updateBrowseResults());
     this.pickerBrowse.querySelector('#reset-resort-filters')!.addEventListener('click', () => {
       this.browseRegion = 'all';
+      this.pickerSearch.value = '';
       this.passFilter.value = '';
       this.updateBrowseResults();
       this.pickerSearch.focus({ preventScroll: true });
@@ -2161,30 +2137,6 @@ export class AlpineHud {
     this.jumpHourButtons.forEach((button) => {
       button.addEventListener('click', () => this.selectHour(Number(button.dataset.jumpHour)));
     });
-
-    const hourFromGraphPointer = (e: PointerEvent): number => {
-      const rect = this.forecastGraphSvgEl.getBoundingClientRect();
-      const svgX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 540;
-      const rawH = 8 + clampHud((svgX - 28) / 484, 0, 1) * 8;
-      return Math.round(rawH * 4) / 4;
-    };
-    let graphScrubbing = false;
-    this.forecastGraphSvgEl.addEventListener('pointerdown', (e) => {
-      graphScrubbing = true;
-      this.forecastGraphSvgEl.setPointerCapture?.(e.pointerId);
-      this.selectHour(hourFromGraphPointer(e), true);
-    });
-    this.forecastGraphSvgEl.addEventListener('pointermove', (e) => {
-      if (!graphScrubbing) return;
-      this.selectHour(hourFromGraphPointer(e), true);
-    });
-    const endGraphScrub = (e: PointerEvent): void => {
-      if (!graphScrubbing) return;
-      graphScrubbing = false;
-      this.forecastGraphSvgEl.releasePointerCapture?.(e.pointerId);
-    };
-    this.forecastGraphSvgEl.addEventListener('pointerup', endGraphScrub);
-    this.forecastGraphSvgEl.addEventListener('pointercancel', endGraphScrub);
 
     this.nightCheck.addEventListener('change', () => {
       this.cb.onNightToggle(this.nightCheck.checked);
@@ -2434,8 +2386,7 @@ export class AlpineHud {
     if (this.forecastChartOpen === open) return;
     this.forecastChartOpen = open;
     this.forecastGraphWrapEl.hidden = !open;
-    this.hourlyStripEl.hidden = !open;
-    if (open && this.lastSnap) this.renderForecastGraphSvg(this.lastSnap);
+    if (open && this.lastSnap) this.hourlyChart.render(this.lastSnap, this.units, computeConditionOutlook(this.lastSnap, this.riderProfile));
     this.chartToggleBtn.classList.toggle('active', open);
     this.chartToggleBtn.setAttribute('aria-expanded', String(open));
   }
@@ -2470,7 +2421,12 @@ export class AlpineHud {
     const exploring = isExploredArea(sector.spec);
     this.planPanel.querySelector<HTMLElement>('#network-plan')!.hidden = !exploring;
     this.planPanel.querySelector<HTMLElement>('.plan-default')!.hidden = exploring;
-    if (exploring) return;
+    if (exploring) {
+      this.planPanel.querySelector('#network-plan p')!.textContent = trailReportingAvailable(snap.resort.id)
+        ? 'Day plans and trail reports are available in the resort’s original lift area.'
+        : 'Day plans are available in the resort’s original lift area.';
+      return;
+    }
     this.reportForm?.setResort(snap.resort, sector);
     this.planProfile.value = this.riderProfile;
     const sourceLine = this.forecastDescription(snap);
@@ -2482,6 +2438,7 @@ export class AlpineHud {
     startButton.hidden = snap.selectedHour <= 8 && !this.planFromSelectedTime;
     startButton.setAttribute('aria-pressed', String(this.planFromSelectedTime));
     const sampledWait = this.lastTelemetry?.primaryLiftSampleWaitSec;
+    const waitRange = this.lastTelemetry?.primaryLiftWaitRangeSec;
     const queue = sampledWait === undefined ? undefined : Math.round(sampledWait);
     const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, depthSource, operations?.observedAt, queue].join('|');
     if (filter === this.planLastFilter && this.planLastHour === snap.hourly[0]) {
@@ -2573,7 +2530,7 @@ export class AlpineHud {
         reason.className = 'plan-reason';
         const assumptions = leg.timing && (leg.timing.queueSec === undefined
           ? 'Ski time estimate is before queue time.'
-          : `Includes a typical simulated queue of ${leg.timing.queueSec} sec per lap.`);
+          : `Includes simulated waiting. ${waitRange ? `Most recent riders waited ${Math.floor(waitRange[0])}–${Math.ceil(waitRange[1])} sec.` : 'Too few boardings for a typical range.'}`);
         reason.textContent = [leg.reason, assumptions, leg.fallback].filter(Boolean).join(' ');
         row.append(reason);
       }
@@ -2731,6 +2688,9 @@ export class AlpineHud {
       const active = this.lastSnap?.resort;
       const destination = active && passDestinations.get(active.id);
       this.browseRegion = active && hasMappedSlope(active.id) ? destination?.subdivision ?? destination?.country ?? 'all' : active?.regionId ?? 'all';
+      // A state can also be a named ski region in the same country.
+      const option = Array.from(this.directoryRegion.options).find(item => item.value === this.browseRegion || item.text === this.browseRegion);
+      this.browseRegion = option?.value ?? 'all';
       this.passFilter.value = '';
       this.pickerPopoverEl.querySelector<HTMLDetailsElement>('#resort-options')!.open = false;
       this.pickerSearch.value = '';
@@ -2791,11 +2751,10 @@ export class AlpineHud {
     const inRegion = (skiArea?: string, country?: string, subdivision?: string) =>
       region === 'all' || region === skiArea || region === country || region === subdivision ||
       (skiRegion !== undefined && skiRegion.name === subdivision);
-    this.regionButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.browseRegion === region)));
-    this.directoryRegion.value = skiRegion || region === 'all' ? '' : region;
+    this.directoryRegion.value = region;
     this.pickerBrowse.querySelector('#browse-region-heading')!.textContent =
       query ? 'Search results' : skiRegion?.name ?? (region === 'all' ? 'All resorts' : region);
-    this.pickerBrowse.querySelector<HTMLButtonElement>('#reset-resort-filters')!.hidden = !pass && region === 'all';
+    this.pickerBrowse.querySelector<HTMLButtonElement>('#reset-resort-filters')!.hidden = !pass && region === 'all' && !query;
     const terms = query.split(/\s+/);
     this.browseComparisonRegion = undefined;
     let playableCount = 0;
@@ -2808,7 +2767,7 @@ export class AlpineHud {
         const destination = passDestinations.get(resort.id);
         const passes = destination?.passes ?? [];
         const keywords = searchText([
-          ...passes, resort.name, destination?.place, destination?.country, destination?.subdivision,
+          ...passes, resort.name, destination?.localName, ...(destination?.aliases ?? []), destination?.place, destination?.country, destination?.subdivision,
           resort.region, getRegionSpec(groupRegion).name, resort.modeledPodLabel,
         ].join(' '));
         const match = inRegion(groupRegion, destination?.country, destination?.subdivision) &&
@@ -2879,16 +2838,21 @@ export class AlpineHud {
     this.root.querySelector('#resort-loading-status')!.textContent = name ? `Opening ${name}` : '';
   }
 
+  private syncComparisonRegions(regionId: RegionId): void {
+    for (const select of this.comparisonRegions) {
+      select.querySelector('option[data-current-area]')?.remove();
+      if (!Array.from(select.options).some(option => option.value === regionId)) {
+        const current = new Option(getRegionSpec(regionId).name, regionId);
+        current.dataset.currentArea = '';
+        select.add(current);
+      }
+      select.value = regionId;
+    }
+  }
+
   public setSelectedRegion(regionId: RegionId): void {
     this.selectedRegionId = regionId;
-    this.pickerRegionBtns.forEach((btn, id) => {
-      const m = id === regionId;
-      btn.classList.toggle('active', m);
-      btn.setAttribute('aria-pressed', String(m));
-    });
-    this.heroRegionBtns.forEach((btn, id) => {
-      btn.classList.toggle('active', id === regionId);
-    });
+    this.syncComparisonRegions(regionId);
     if (this.pickerOpen && this.pickerMode === 'compare') {
       this.pickerCompare.scrollTop = 0;
       const cached = this.lastPickerRecByRegion.get(regionId);
@@ -2916,13 +2880,7 @@ export class AlpineHud {
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     }
-    if (this.lastSnap) {
-      this.syncBestHour(this.lastSnap);
-      const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
-      this.lastTelemetryScore = exp.overallScore;
-      this.syncExperienceUi(exp);
-      this.refreshRegionalRecommendations(this.lastSnap, exp);
-    }
+    if (this.lastSnap) this.applyConditions(this.lastSnap);
     this.syncSimpleMogulReadout();
     if (changed && !silent) {
       this.cb.onRiderProfileChange?.(profile);
@@ -3167,16 +3125,11 @@ export class AlpineHud {
   }
 
   private buildHourlyStrip(): void {
-    const parts: string[] = [];
+    const parts = ['<div class="hour-columns" aria-hidden="true"><span>Local time</span><span>Conditions</span><span>Base temp</span><span>Ride score</span></div>'];
     for (let h = 8; h <= 16; h++) {
-      parts.push(`
-        <button class="hour-cell${h === 10 ? ' active' : ''}" data-hour="${h}">
-          <span class="hour-lbl">${String(h).padStart(2, '0')}</span>
-          <span class="hour-temp-row"><span class="hour-icon">☀</span><span class="hour-temp">+0°</span></span>
-          <span class="hour-state-tag good">Cord 8.5</span>
-          <span class="hour-score-bar"></span>
-        </button>
-      `);
+      parts.push(`<button type="button" class="hour-details-row" data-hour="${h}">
+        <span>${formatHourLabel(h)}</span><span><span class="hour-state"></span><small class="hour-sky"></small></span>
+        <span class="hour-temp"></span><span class="hour-score"></span></button>`);
     }
     this.hourlyStripEl.innerHTML = parts.join('');
     this.hourlyStripEl.querySelectorAll<HTMLButtonElement>('[data-hour]').forEach((btn) => {
@@ -3194,6 +3147,7 @@ export class AlpineHud {
 
   private setActiveOverlay(mode: OverlayMode): void {
     this.activeOverlay = mode;
+    this.root.dataset.layer = mode;
     this.root.querySelectorAll<HTMLButtonElement>('[data-overlay]').forEach((btn) => {
       const selected = btn.dataset.overlay === mode;
       btn.classList.toggle('active', selected);
@@ -3439,14 +3393,7 @@ export class AlpineHud {
     this.lastResortId = snap.resort.id;
     if (resortChanged && snap.resort.regionId) {
       this.selectedRegionId = snap.resort.regionId;
-      this.pickerRegionBtns.forEach((btn, id) => {
-        const m = id === this.selectedRegionId;
-        btn.classList.toggle('active', m);
-        btn.setAttribute('aria-pressed', String(m));
-      });
-      this.heroRegionBtns.forEach((btn, id) => {
-        btn.classList.toggle('active', id === this.selectedRegionId);
-      });
+      this.syncComparisonRegions(snap.resort.regionId);
     }
     this.lastSnap = snap;
     if (resortChanged && snap.resort.id === PILOT_RESORT) this.refreshForecastTrust();
@@ -3492,6 +3439,11 @@ export class AlpineHud {
     this.refreshRegionalRecommendations(snap, exp);
 
     const hrStr = formatHourLabel(snap.selectedHour);
+    const date = snap.weatherObservation?.forecastDate ?? snap.weatherObservation?.localTimeIso.slice(0, 10);
+    const dayLabel = date ? `${snap.weatherEdited ? 'Edited forecast' : 'Forecast'} · ${date}`
+      : `Scenario · ${SCENARIO_SOLAR_DAY[snap.season].label}`;
+    this.root.querySelector('#playback-date')!.textContent = dayLabel;
+    this.root.querySelector('#chart-resort-date')!.textContent = `${dayLabel} · ${hrStr} resort time`;
     const tempAtBase = formatTemp(pt.baseTempC, u);
     const timeDescription = `${hrStr} · ${tempAtBase} at base`;
     if (this.resortTimeEl.dateTime !== hrStr) {
@@ -3617,7 +3569,7 @@ export class AlpineHud {
         : v.gearTip;
 
     // Hourly Conditions Graph + Forecast Strip (with surface state tag, score & Best Window highlight)
-    if (this.forecastChartOpen) this.renderForecastGraphSvg(snap);
+    if (this.forecastChartOpen) this.hourlyChart.render(snap, this.units, outlook);
     const nearestWholeHour = Math.min(16, Math.max(8, Math.round(snap.selectedHour)));
     const outlookByHour = new Map(outlook.hourly.map((it) => [it.hour, it]));
     for (const hPt of snap.hourly) {
@@ -3626,22 +3578,18 @@ export class AlpineHud {
       if (!cell) continue;
       const oItem = outlookByHour.get(hrInt);
       const effScore = oItem ? oItem.score : hPt.rideScore;
-      const effTier = oItem ? oItem.tier : hPt.rideScore >= 7.5 ? 'good' : hPt.rideScore >= 5.8 ? 'warn' : 'low';
       cell.classList.toggle('active', hrInt === nearestWholeHour);
       cell.setAttribute('aria-pressed', String(hrInt === nearestWholeHour));
       cell.classList.toggle('is-best-window', !this.bestHourBtn.hidden && hrInt === Number(this.bestHourBtn.value));
-      const iconEl = cell.querySelector('.hour-icon')!;
-      const tempEl = cell.querySelector('.hour-temp')!;
-      const stateEl = cell.querySelector('.hour-state-tag');
-      const barEl = cell.querySelector('.hour-score-bar')!;
-      iconEl.textContent = WEATHER_ICONS[hPt.conditionIcon];
-      tempEl.textContent = `${formatTemp(hPt.baseTempC, u)}`;
-      if (stateEl) {
-        stateEl.textContent = oItem ? `${oItem.state} ${effScore.toFixed(1)}` : effScore.toFixed(1);
-        stateEl.className = `hour-state-tag ${effTier}`;
-      }
-      barEl.className = `hour-score-bar ${effTier === 'good' ? '' : effTier === 'warn' ? 'med' : 'low'}`;
-      cell.title = `${String(hrInt).padStart(2, '0')}:00 · ${oItem?.state ?? 'Snow'} · ${effScore.toFixed(1)}/10`;
+      const state = oItem?.state ?? 'Snow';
+      const label = HOURLY_CONDITIONS[state] ?? state;
+      const temp = formatTemp(hPt.baseTempC, u);
+      cell.querySelector('.hour-temp')!.textContent = temp;
+      cell.querySelector('.hour-state')!.textContent = label;
+      const sky = HOURLY_SKY[hPt.conditionIcon];
+      cell.querySelector('.hour-sky')!.textContent = sky === label ? '' : sky;
+      cell.querySelector('.hour-score')!.textContent = `${effScore.toFixed(1)}/10`;
+      cell.setAttribute('aria-label', `${formatHourLabel(hrInt)}, ${label}${sky === label ? '' : ', ' + sky}, ${temp} at base, ride score ${effScore.toFixed(1)} out of 10`);
     }
 
     // 3D Elevation Zone Pins (sleek single-line glass pills; subtle alert dot only on active warnings)
@@ -3698,136 +3646,6 @@ export class AlpineHud {
     }
   }
 
-  private renderForecastGraphSvg(snap: MountainConditionsSnapshot): void {
-    const svg = this.forecastGraphSvgEl;
-    if (!svg || snap.hourly.length === 0) return;
-
-    const u = this.units;
-    const pts = snap.hourly;
-    const x0 = 28;
-    const plotW = 484;
-    const y0 = 7;
-    const y1 = 48;
-    const plotH = y1 - y0;
-    const hourToX = (hr: number): number => x0 + clampHud((hr - 8) / 8, 0, 1) * plotW;
-
-    const dataKey = `${snap.resort.id}|${u}|${pts
-      .map((p) => `${p.hour}:${p.rideScore.toFixed(1)}:${p.midTempC.toFixed(1)}:${p.snowfallCmHr.toFixed(1)}:${Math.round(p.summitWindKmh)}`)
-      .join(',')}`;
-
-    if (dataKey !== this.lastForecastGraphKey) {
-      this.lastForecastGraphKey = dataKey;
-
-      const temps = pts.map((p) => p.midTempC);
-      const rawMinT = Math.min(...temps);
-      const rawMaxT = Math.max(...temps);
-      const tSpanRaw = Math.max(4, rawMaxT - rawMinT);
-      const tMin = Math.floor(rawMinT - tSpanRaw * 0.15);
-      const tMax = Math.ceil(rawMaxT + tSpanRaw * 0.15);
-      const tempToY = (tc: number): number => y1 - clampHud((tc - tMin) / Math.max(2, tMax - tMin), 0, 1) * plotH;
-      const scoreToY = (s: number): number => y1 - clampHud(s / 10, 0, 1) * plotH;
-
-      const scoreCoords = pts.map((p) => ({ x: hourToX(p.hour), y: scoreToY(p.rideScore), p }));
-      const tempCoords = pts.map((p) => ({ x: hourToX(p.hour), y: tempToY(p.midTempC), p }));
-
-      const buildSmoothPath = (coords: Array<{ x: number; y: number }>): string => {
-        if (coords.length === 0) return '';
-        if (coords.length === 1) return `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
-        let d = `M${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
-        for (let i = 0; i < coords.length - 1; i++) {
-          const cur = coords[i];
-          const nxt = coords[i + 1];
-          const mx = ((cur.x + nxt.x) * 0.5).toFixed(1);
-          const my = ((cur.y + nxt.y) * 0.5).toFixed(1);
-          d += ` Q${cur.x.toFixed(1)},${cur.y.toFixed(1)} ${mx},${my}`;
-        }
-        const last = coords[coords.length - 1];
-        d += ` T${last.x.toFixed(1)},${last.y.toFixed(1)}`;
-        return d;
-      };
-
-      const scoreLineD = buildSmoothPath(scoreCoords);
-      const scoreAreaD = `${scoreLineD} L${scoreCoords[scoreCoords.length - 1].x.toFixed(1)},${y1} L${scoreCoords[0].x.toFixed(1)},${y1} Z`;
-      const tempLineD = buildSmoothPath(tempCoords);
-
-      const snowBars = pts
-        .filter((p) => p.snowfallCmHr > 0.05)
-        .map((p) => {
-          const bx = hourToX(p.hour) - 12;
-          const bh = Math.max(3, clampHud(p.snowfallCmHr / 4.2, 0.08, 0.88) * plotH);
-          const by = y1 - bh;
-          return `<rect class="fg-snow-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="24" height="${bh.toFixed(1)}" rx="2.5"><title>${String(p.hour).padStart(2, '0')}:00 · ${formatSnowRate(p.snowfallCmHr, u)}</title></rect>`;
-        })
-        .join('');
-
-      const freezeLineMarkup =
-        tMin <= 0 && tMax >= 0
-          ? (() => {
-              const fy = tempToY(0);
-              const lbl = u === 'imperial' ? '32°F' : '0°C';
-              return `
-                <line class="fg-freeze-line" x1="${x0}" y1="${fy.toFixed(1)}" x2="${x0 + plotW}" y2="${fy.toFixed(1)}" />
-                <text class="fg-freeze-lbl" x="${x0 + 4}" y="${Math.max(14, fy - 2.5).toFixed(1)}">${lbl}</text>`;
-            })()
-          : '';
-
-      const hourDots = scoreCoords
-        .map((c) => {
-          const p = c.p;
-          const windHold = p.summitWindKmh >= 55;
-          const dotColor = p.rideScore >= 7.6 ? '#34d399' : p.rideScore >= 5.8 ? '#fbbf24' : '#f87171';
-          const snowTxt = p.snowfallCmHr > 0.05 ? ` · Snow ${formatSnowRate(p.snowfallCmHr, u)}` : '';
-          const windTxt = windHold ? ` · High wind ${formatWind(p.summitWindKmh, u)}` : '';
-          return `<circle class="fg-hour-dot" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${windHold ? 3.2 : 2.6}" fill="${dotColor}" stroke="${windHold ? '#fb7185' : 'rgba(9,15,26,0.9)'}" stroke-width="1.1"><title>${String(p.hour).padStart(2, '0')}:00 · Score ${p.rideScore.toFixed(1)}/10 · ${formatTemp(p.midTempC, u)}${snowTxt}${windTxt}</title></circle>`;
-        })
-        .join('');
-
-      const midY = (y0 + y1) * 0.5;
-      const topTempLbl = formatTemp(tMax, u);
-      const botTempLbl = formatTemp(tMin, u);
-
-      svg.innerHTML = `
-        <defs>
-          <linearGradient id="fgScoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="0.34" />
-            <stop offset="100%" stop-color="#34d399" stop-opacity="0.02" />
-          </linearGradient>
-        </defs>
-        <line class="fg-grid-line" x1="${x0}" y1="${y0}" x2="${x0 + plotW}" y2="${y0}" />
-        <line class="fg-grid-line" x1="${x0}" y1="${midY.toFixed(1)}" x2="${x0 + plotW}" y2="${midY.toFixed(1)}" />
-        <line class="fg-grid-line fg-baseline" x1="${x0}" y1="${y1}" x2="${x0 + plotW}" y2="${y1}" />
-        ${freezeLineMarkup}
-        ${snowBars}
-        <path class="fg-score-area" d="${scoreAreaD}" fill="url(#fgScoreAreaGrad)" />
-        <path class="fg-score-line" d="${scoreLineD}" />
-        <path class="fg-temp-line" d="${tempLineD}" />
-        ${hourDots}
-        <text class="fg-axis-score" x="${x0 - 4}" y="${y0 + 3.5}" text-anchor="end">10</text>
-        <text class="fg-axis-score" x="${x0 - 4}" y="${midY + 3}" text-anchor="end">5</text>
-        <text class="fg-axis-score" x="${x0 - 4}" y="${y1 + 2.5}" text-anchor="end">0</text>
-        <text class="fg-axis-temp" x="${x0 + plotW + 4}" y="${y0 + 3.5}" text-anchor="start">${topTempLbl}</text>
-        <text class="fg-axis-temp" x="${x0 + plotW + 4}" y="${y1 + 2.5}" text-anchor="start">${botTempLbl}</text>
-        <line class="fg-playhead-line" id="fg-playhead-line" x1="${x0}" y1="3" x2="${x0}" y2="51" />
-        <circle class="fg-playhead-dot" id="fg-playhead-dot" cx="${x0}" cy="${midY.toFixed(1)}" r="4" />
-      `;
-    }
-
-    const px = hourToX(snap.selectedHour);
-    const py = y1 - clampHud(snap.currentPoint.rideScore / 10, 0, 1) * plotH;
-    const playLine = svg.querySelector<SVGLineElement>('#fg-playhead-line');
-    const playDot = svg.querySelector<SVGCircleElement>('#fg-playhead-dot');
-    if (playLine) {
-      playLine.setAttribute('x1', px.toFixed(1));
-      playLine.setAttribute('x2', px.toFixed(1));
-    }
-    if (playDot) {
-      playDot.setAttribute('cx', px.toFixed(1));
-      playDot.setAttribute('cy', py.toFixed(1));
-    }
-    const hrStr = `${Math.floor(snap.selectedHour)}:${String(Math.round((snap.selectedHour % 1) * 60)).padStart(2, '0')}`;
-    this.forecastGraphReadoutEl.textContent = `${hrStr} · Score ${snap.currentPoint.rideScore.toFixed(1)}/10 · Mid ${formatTemp(snap.currentPoint.midTempC, u)}`;
-  }
-
   public getTrailMapAvoidRect(): { right: number; bottom: number } {
     if (typeof window !== 'undefined' && window.innerWidth < 768) {
       return { right: 0, bottom: 0 };
@@ -3838,6 +3656,7 @@ export class AlpineHud {
 
   public setTrailMapSector(sector: ResortSectorTerrain): void {
     this.activeSector = sector;
+    this.root.querySelector<HTMLElement>('#btn-report-snow')!.hidden = !trailReportingAvailable(sector.spec.resortId) || isExploredArea(sector.spec);
     this.networkMap.setResort(sector.spec.resortId, getResortProfile(sector.spec.resortId).officialTrailMapUrl);
     this.networkMap.setArea(sector.spec);
     this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
@@ -3979,6 +3798,7 @@ export class AlpineHud {
             <polyline class="map-trail-hit" points="${ptsAttr}" />
             <polyline class="map-trail-casing" points="${ptsAttr}" />
             <polyline class="map-trail-stroke${ungroomedCls}" points="${ptsAttr}" />
+            <polyline class="map-surface-mark" points="${ptsAttr}" />
             <g class="map-diff-shield" transform="translate(${shX.toFixed(1)} ${shY.toFixed(1)})">
               <rect x="${(-shieldW * 0.5).toFixed(1)}" y="-5.2" width="${shieldW}" height="10.4" rx="${ct.spec.difficulty === 'easy' ? 5.2 : 2.5}" fill="${sc.bg}" stroke="${sc.ring}" stroke-width="0.9" />
               <text x="0" y="2.4" text-anchor="middle" fill="${sc.fg}" font-size="6.4" font-weight="800">${sym}</text>
@@ -4203,6 +4023,8 @@ export class AlpineHud {
     const activeIdx = this.selectedTrailIdx >= 0 ? this.selectedTrailIdx : this.lastFocusedTrailIdx;
     const summary = this.activeTrailSummaries[activeIdx] ?? null;
 
+    this.root.querySelector<HTMLElement>('#btn-report-trail')!.hidden = !summary || !this.activeSector ||
+      !trailReportingAvailable(this.activeSector.spec.resortId) || isExploredArea(this.activeSector.spec);
     const rating = this.trailRatings[activeIdx];
     this.trailRatingEl.hidden = !rating;
     if (rating) {
@@ -4435,7 +4257,13 @@ export class AlpineHud {
     if (!info) return;
     const trail = this.activeTrailSummaries[info.trailIdx];
     group.dataset.tier = info.tier;
-    const description = `${trail.name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState} · ${trail.difficulty}`;
+    const key = info.surface && surfaceCategory[info.surface];
+    if (key) {
+      group.style.setProperty('--surface-color', SNOW_SURFACES[key].color);
+      group.style.setProperty('--surface-dash', surfaceDash[key]);
+    } else group.style.removeProperty('--surface-color');
+    group.dataset.operation = info.operatingStatus ?? 'unknown';
+    const description = `${trail.name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState} · ${info.surface ?? 'Surface unknown'} · ${trail.difficulty} · ${info.operatingStatus ?? 'Unknown'} operating status`;
     group.setAttribute('aria-label', description);
     group.querySelector('title')!.textContent = description;
   }
@@ -4446,8 +4274,8 @@ export class AlpineHud {
     if (operations && snap) {
       tiers = tiers.map(info => {
         const trail = this.activeTrailSummaries[info.trailIdx];
-        return trail && operationAt(operations, snap.weatherObservation?.forecastDate, Math.floor(snap.selectedHour), trail.id) === 'closed'
-          ? { ...info, tier: 'low', shortState: 'Resort reported closure' } : info;
+        const status = trail && operationAt(operations, snap.weatherObservation?.forecastDate, Math.floor(snap.selectedHour), trail.id);
+        return { ...info, operatingStatus: status ?? 'unknown' };
       });
     }
     const counts = { good: 0, warn: 0, low: 0 };
@@ -4455,20 +4283,20 @@ export class AlpineHud {
       const idx = info.trailIdx;
       counts[info.tier]++;
       const previous = this.trailRatings[idx];
-      if (previous?.tier === info.tier && previous.shortState === info.shortState) continue;
+      if (previous?.tier === info.tier && previous.shortState === info.shortState && previous.surface === info.surface && previous.operatingStatus === info.operatingStatus) continue;
       const group = this.trailMapSvgPaths.get(idx);
       if (group) this.applyMapRating(group, info);
       const chip = this.trailMapChipBtns.get(idx);
       if (chip) {
         chip.dataset.tier = info.tier;
-        chip.querySelector('.trail-chip-rating')!.textContent = RIDE_CONDITION[info.tier];
+        chip.querySelector('.trail-chip-rating')!.textContent = info.operatingStatus === 'closed' ? 'Closed' : RIDE_CONDITION[info.tier];
         chip.title = `${this.activeTrailSummaries[idx].name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState}`;
       }
       for (let i = 0; i < this.trailPinEls.length; i++) {
         if (this.trailPinTrailIdx[i] !== idx) continue;
         const pin = this.trailPinEls[i];
         pin.dataset.tier = info.tier;
-        pin.querySelector('.trail-pin-rating')!.textContent = RIDE_CONDITION[info.tier];
+        pin.querySelector('.trail-pin-rating')!.textContent = info.operatingStatus === 'closed' ? 'Closed' : RIDE_CONDITION[info.tier];
         pin.title = `${this.activeTrailSummaries[idx].name} · ${RIDE_CONDITION[info.tier]} · ${info.shortState}`;
       }
     }
@@ -4532,71 +4360,20 @@ export class AlpineHud {
     return `Sim ${this.formatSimSpeed(st.avgSpeedKmh)}${sep}${formatDepth(st.peakMogulReliefCm, this.units)} bumps${sep}${Math.round(st.scrapedIcePct)}% ice${sep}${lift}`;
   }
 
-  private renderPickerHourlySparklines(
-    pickerRec: RegionalRecommendation,
-    selectedHour: number,
-    activeResortId: string,
-  ): void {
-    const padX = 18;
-    const widthX = 344;
-    const toX = (h: number): number => padX + clampHud((h - 8) / 8, 0, 1) * widthX;
-    const toY = (sc: number): number => 45 - clampHud((sc - 2.0) / 8.0, 0, 1) * 39;
-
-    const parts: string[] = [];
-    for (const refScore of [4, 6, 8]) {
-      const gy = toY(refScore).toFixed(1);
-      parts.push(`<line x1="${padX}" y1="${gy}" x2="${padX + widthX}" y2="${gy}" stroke="rgba(148,163,184,0.18)" stroke-width="0.7" />`);
-    }
-    const nowX = toX(selectedHour).toFixed(1);
-    parts.push(`<line x1="${nowX}" y1="4" x2="${nowX}" y2="46" stroke="rgba(226,232,240,0.45)" stroke-dasharray="2.5 2.5" stroke-width="1" />`);
-    for (const hrMark of [8, 10, 12, 14, 16]) {
-      const hx = toX(hrMark).toFixed(1);
-      parts.push(`<text x="${hx}" y="54" fill="#cbd5e1" font-size="9.5" font-weight="600" text-anchor="middle" font-family="ui-monospace, monospace">${String(hrMark).padStart(2, '0')}</text>`);
-    }
-
-    const legendItems: string[] = [];
-    const rankings = pickerRec.rankings;
-    for (let i = rankings.length - 1; i >= 0; i--) {
-      const r = rankings[i];
-      const curve = r.hourlyScores;
-      if (!curve || curve.length === 0) continue;
-      const color = SPARKLINE_COLORS[i % SPARKLINE_COLORS.length];
-      const isEmph = r.rank === 1 || r.resort.id === activeResortId;
-      const pts = curve.map((p) => `${toX(p.hour).toFixed(1)},${toY(p.score).toFixed(1)}`).join(' ');
-      parts.push(
-        `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${isEmph ? '2.1' : '1.3'}" stroke-opacity="${isEmph ? '0.96' : '0.68'}" stroke-linecap="round" stroke-linejoin="round" data-spark-resort="${r.resort.id}" />`,
-      );
-      if (isEmph) {
-        const curPt = curve.reduce((best, p) => (Math.abs(p.hour - selectedHour) < Math.abs(best.hour - selectedHour) ? p : best), curve[0]);
-        parts.push(`<circle cx="${toX(curPt.hour).toFixed(1)}" cy="${toY(curPt.score).toFixed(1)}" r="2.7" fill="${color}" stroke="#09101c" stroke-width="1" />`);
-      }
-    }
-    for (let i = 0; i < rankings.length; i++) {
-      const r = rankings[i];
-      const color = SPARKLINE_COLORS[i % SPARKLINE_COLORS.length];
-      const shortNm = r.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort| United/i, '');
-      legendItems.push(`<span class="spark-leg-item" data-spark-leg="${r.resort.id}"><i style="background:${color}"></i>${shortNm}</span>`);
-    }
-
-    this.pickerHourlySvgEl.innerHTML = parts.join('');
-    this.pickerHourlyLegendEl.innerHTML = legendItems.join('');
-    this.pickerHourlyLegendEl.querySelectorAll<HTMLElement>('[data-spark-leg]').forEach((item) => {
-      const rid = item.dataset.sparkLeg!;
-      item.addEventListener('pointerenter', () => {
-        this.pickerHourlySvgEl.querySelectorAll<SVGPolylineElement>('[data-spark-resort]').forEach((pl) => {
-          const match = pl.dataset.sparkResort === rid;
-          pl.setAttribute('stroke-opacity', match ? '1' : '0.22');
-          pl.setAttribute('stroke-width', match ? '2.8' : '1.2');
-        });
-      });
-      item.addEventListener('pointerleave', () => {
-        this.pickerHourlySvgEl.querySelectorAll<SVGPolylineElement>('[data-spark-resort]').forEach((pl) => {
-          const isTop = pl.dataset.sparkResort === rankings[0]?.resort.id || pl.dataset.sparkResort === activeResortId;
-          pl.setAttribute('stroke-opacity', isTop ? '0.96' : '0.68');
-          pl.setAttribute('stroke-width', isTop ? '2.1' : '1.3');
-        });
-      });
-    });
+  private renderRegionalHours(rec: RegionalRecommendation): void {
+    const hours = this.regionalHours.checked
+      ? [...new Set(rec.rankings.flatMap(r => (r.hourlyScores ?? []).map(p => p.hour)))].sort((a, b) => a - b)
+      : [8, 12, 16];
+    const heads = hours.map(h => `<th scope="col">${formatHourLabel(h)}</th>`).join('');
+    const rows = rec.rankings.map(r => {
+      const cells = hours.map(h => {
+        const score = r.hourlyScores?.find(p => p.hour === h)?.score;
+        return score === undefined ? '<td aria-label="Unavailable">—</td>'
+          : `<td>${score.toFixed(1)}<span aria-hidden="true" style="--score:${score * 10}%"></span></td>`;
+      }).join('');
+      return `<tr><th scope="row">${escapeMapLabel(r.resort.name)}</th>${cells}</tr>`;
+    }).join('');
+    this.regionalTable.innerHTML = `<thead><tr><th scope="col">Resort</th>${heads}</tr></thead><tbody>${rows}</tbody>`;
   }
 
   private refreshRecommendationsNow(): void {
@@ -4696,14 +4473,13 @@ export class AlpineHud {
     if ((!this.pickerOpen || this.pickerMode !== 'compare') && this.renderEnabled) return;
     this.showComparisonStatus(null);
 
-    // Popover Banner, Overlaid 08:00–16:00 Sparklines & Sorted Regional Cards for selectedRegionId
     const pw = pickerRec.winner;
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
-    this.pickerWinnerBadgeEl.textContent = `★ BEST FOR ${personaTag} IN ${pickerRec.region.name.toUpperCase()}`;
+    this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}`;
     this.pickerWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : pw.resort.name;
-    this.pickerWinnerScoreEl.textContent = `${pw.score.toFixed(1)}/10 · ${pw.ratingLabel}`;
+    this.pickerWinnerScoreEl.textContent = `Overall ${pw.score.toFixed(1)}/10 · ${pw.ratingLabel}`;
     this.pickerWinnerScoreEl.className = `verdict-score-pill ${
       pw.score < 5.8 ? 'danger' : pw.score < 7.4 ? 'warn' : ''
     }`;
@@ -4714,7 +4490,7 @@ export class AlpineHud {
     this.pickerWinnerGoBtn.hidden = allClosed;
     this.pickerWinnerGoBtn.disabled = allClosed || isPwActive;
 
-    this.renderPickerHourlySparklines(pickerRec, snap.selectedHour, snap.resort.id);
+    if (this.lastPickerRecRendered !== pickerRec) this.renderRegionalHours(pickerRec);
     this.lastPickerRecRendered = pickerRec;
     this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
 

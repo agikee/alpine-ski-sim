@@ -69,6 +69,8 @@ export function validateManifest(raw) {
   const coordinates = point => point && range(point.lat, -85, 85) && range(point.lon, -180, 180);
   check(catalog && text(catalog.place) && text(catalog.country) &&
     Array.isArray(catalog.passes) && catalog.passes.every(pass => ['Epic', 'Ikon'].includes(pass)) &&
+    (catalog.aliases === undefined || (Array.isArray(catalog.aliases) && catalog.aliases.every(text))) &&
+    (catalog.localName === undefined || text(catalog.localName)) &&
     (catalog.region == null || (typeof catalog.region === 'string' && regionId.test(catalog.region))) &&
     (catalog.name === undefined || text(catalog.name)) &&
     (catalog.point === undefined || coordinates(catalog.point)), 'Invalid directory listing');

@@ -6,32 +6,35 @@ import { ReportSignIn } from './ReportSignIn.ts';
 
 export const trailReportMarkup = `
   <details id="trail-report" class="plan-explanation">
-    <summary>Report trail conditions</summary>
+    <summary>Report snow</summary>
     <form>
-      <p>Skied <strong data-report-resort></strong> in person? Share the snow you found so we can check the forecast.${IS_HEAVENLY_BETA ? ' You’ll also need your beta invite code.' : ''}</p>
+      <p><strong data-report-resort></strong></p>
+      <fieldset class="report-fields">
+        <div class="report-context"><span data-context></span><button type="button" data-change>Change</button></div>
+        <div data-observation>
+          <label>Trail<select name="trail" required></select></label>
+          <div class="report-when">
+            <label>Date skied<input type="date" name="date" required></label>
+            <label>Hour at resort<select name="hour" required></select></label>
+          </div>
+        </div>
+        <fieldset class="report-surfaces"><legend>What snow did you ski?</legend>
+          ${Object.entries(SURFACES).map(([id, label]) => `<label><input type="radio" name="surface" value="${id}" required>${label}</label>`).join('')}
+        </fieldset>
+        ${IS_HEAVENLY_BETA ? '<label>Field trial invite code<input name="invite" type="password" required minlength="16" maxlength="16" autocomplete="off" spellcheck="false"></label>' : ''}
+      </fieldset>
       <div class="report-account">
-        <p data-google-message aria-live="polite">Sign in with a verified Google account to share a report.</p>
+        <span data-google-message aria-live="polite"></span>
         <button type="button" class="hud-btn" data-google-button hidden>Sign in with Google</button>
         <button type="button" class="hud-btn" data-google-retry hidden>Retry sign-in</button>
         <button type="button" class="hud-btn" data-google-signout hidden>Sign out</button>
       </div>
-      <fieldset class="report-fields" hidden disabled>
-        <label>Trail<select name="trail" required></select></label>
-        <div class="report-when">
-          <label>Date skied<input type="date" name="date" required></label>
-          <label>Hour at resort<select name="hour" required></select></label>
-        </div>
-        <label>Snow you found<select name="surface" required>
-          <option value="">Choose a surface</option>
-          ${Object.entries(SURFACES).map(([id, label]) => `<option value="${id}">${label}</option>`).join('')}
-        </select></label>
-        ${IS_HEAVENLY_BETA ? '<label>Beta invite code<input name="invite" type="password" required minlength="16" maxlength="16" autocomplete="off" spellcheck="false"></label>' : ''}
-        <button class="hud-btn" type="submit">Share my report</button>
-      </fieldset>
+      <button class="hud-btn" type="submit" disabled>Send</button>
       <p role="status" aria-live="polite"></p>
     </form>
   </details>`;
 
+interface Draft { trail: string; date: string; hour: string; surface: string }
 export class TrailReportForm {
   private resort?: ResortProfile;
   private generation = 0;
@@ -41,94 +44,137 @@ export class TrailReportForm {
   private readonly date: HTMLInputElement;
   private readonly hour: HTMLSelectElement;
   private readonly trail: HTMLSelectElement;
-  private readonly surface: HTMLSelectElement;
   private readonly status: HTMLElement;
+  private readonly submit: HTMLButtonElement;
+  private readonly observation: HTMLElement;
+  private readonly context: HTMLElement;
+  private busy = false;
 
   constructor(private panel: HTMLDetailsElement) {
     this.form = panel.querySelector('form')!;
-    this.fields = panel.querySelector('fieldset')!;
+    this.fields = panel.querySelector('.report-fields')!;
     this.date = this.form.elements.namedItem('date') as HTMLInputElement;
     this.hour = this.form.elements.namedItem('hour') as HTMLSelectElement;
     this.trail = this.form.elements.namedItem('trail') as HTMLSelectElement;
-    this.surface = this.form.elements.namedItem('surface') as HTMLSelectElement;
     this.status = panel.querySelector('[role=status]')!;
-    this.signIn = new ReportSignIn(panel, () => {
-      this.generation++;
-      this.fields.hidden = this.fields.disabled = !this.signIn.authenticated;
+    this.submit = panel.querySelector('[type=submit]')!;
+    this.observation = panel.querySelector('[data-observation]')!;
+    this.context = panel.querySelector('[data-context]')!;
+    this.signIn = new ReportSignIn(panel, () => this.sync());
+    panel.querySelector<HTMLButtonElement>('[data-change]')!.onclick = () => {
+      this.observation.hidden = !this.observation.hidden && this.validContext();
+      if (!this.observation.hidden) this.trail.focus();
+    };
+    panel.querySelector('[data-google-button]')!.addEventListener('click', () => this.saveDraft(), { capture:true });
+    this.form.addEventListener('input', e => {
+      if (e.target === this.date) this.setHours('');
       this.status.textContent = '';
+      this.saveDraft();
+      this.sync();
     });
-    this.date.addEventListener('input', () => this.setHours());
-    this.form.addEventListener('input', () => { this.status.textContent = ''; });
     this.panel.addEventListener('toggle', () => {
-      if (this.panel.open && !this.panel.hidden) { this.setHours(); void this.signIn.prepare(); }
+      if (this.panel.open && !this.panel.hidden) {
+        this.setHours(this.hour.value);
+        this.sync();
+        void this.signIn.prepare();
+      }
     });
-    this.form.addEventListener('submit', (event) => { event.preventDefault(); void this.send(); });
+    this.form.addEventListener('submit', e => { e.preventDefault(); void this.send(); });
   }
 
   setResort(resort: ResortProfile, sector: ResortSectorTerrain) {
     if (this.resort?.id === resort.id) return;
     this.generation++;
+    this.busy = false;
     this.resort = resort;
     this.panel.open = false;
     this.panel.hidden = !trailReportingAvailable(resort.id);
-    this.fields.hidden = this.fields.disabled = !this.signIn.authenticated;
+    this.form.reset();
     this.status.textContent = '';
     this.panel.querySelector('[data-report-resort]')!.textContent = resort.name;
-    this.trail.replaceChildren(new Option('Choose a trail', ''),
-      ...sector.trailSummaries.map((item) => new Option(item.name, item.id)));
-    this.date.value = resortClock(resort.regionId).date;
-    this.surface.value = '';
-    this.hour.replaceChildren();
-    this.setHours();
+    this.trail.replaceChildren(new Option('Choose a trail', ''), ...sector.trailSummaries.map(t => new Option(t.name,t.id)));
+    this.restore();
   }
 
-  resume(hash: string) {
-    this.signIn.resume(hash);
+  open(trailId?: string) {
+    if (!this.resort || this.panel.hidden) return;
+    this.restore();
+    if (trailId && Array.from(this.trail.options).some(o => o.value === trailId)) this.trail.value = trailId;
+    this.observation.hidden = this.validContext();
+    this.sync();
     this.panel.open = true;
-    this.panel.querySelector('summary')?.focus();
+    this.panel.scrollIntoView({block:'nearest'});
+    this.panel.querySelector<HTMLElement>('summary')?.focus({preventScroll:true});
   }
+  resume(hash: string) { this.signIn.resume(hash); this.open(); }
 
-  private setHours() {
+  private validContext() { return !!this.trail.value && !!this.date.value && this.hour.value !== ''; }
+  private get draftKey() { return 'alpine.snow-report.' + this.resort?.id; }
+  private get surface() { return this.form.elements.namedItem('surface') as RadioNodeList; }
+  private restore() {
+    if (!this.resort) return;
+    let draft: Partial<Draft> = {};
+    try { draft = JSON.parse(sessionStorage.getItem(this.draftKey) ?? '{}') ?? {}; } catch { /* Storage is optional. */ }
+    const local = resortClock(this.resort.regionId);
+    this.date.value = draft.date || local.date;
+    this.trail.value = draft.trail ?? '';
+    this.surface.value = draft.surface ?? '';
+    this.setHours(draft.hour ?? (local.hour >= 8 && local.hour < 16 ? String(local.hour) : ''));
+    this.observation.hidden = this.validContext();
+    this.sync();
+  }
+  private saveDraft() {
+    const draft: Draft = {trail:this.trail.value, date:this.date.value, hour:this.hour.value, surface:this.surface.value};
+    try { sessionStorage.setItem(this.draftKey, JSON.stringify(draft)); } catch { /* Storage is optional. */ }
+  }
+  private sync() {
+    this.fields.disabled = this.busy;
+    this.submit.disabled = this.busy || !this.signIn.authenticated;
+    const trail = this.trail.selectedOptions[0]?.text;
+    this.context.textContent = [this.trail.value && trail, this.date.value, this.hour.value && this.hour.selectedOptions[0]?.text + ' resort time'].filter(Boolean).join(' · ');
+    if (!this.validContext()) this.observation.hidden = false;
+  }
+  private setHours(selected: string) {
     if (!this.resort) return;
     const local = resortClock(this.resort.regionId);
     this.date.max = local.date;
-    const previous = this.hour.value;
     const options = [new Option('Choose an hour', '')];
     for (let hour = 8; hour < 16; hour++) {
-      const option = new Option(`${hour.toString().padStart(2, '0')}:00–${String(hour + 1).padStart(2, '0')}:00`, String(hour));
-      option.disabled = this.date.value === local.date && hour > local.hour;
+      const option = new Option(`${String(hour).padStart(2,'0')}:00–${String(hour + 1).padStart(2,'0')}:00`, String(hour));
+      option.disabled = this.date.value > local.date || (this.date.value === local.date && hour > local.hour);
       options.push(option);
     }
     this.hour.replaceChildren(...options);
-    if (options.some((option) => option.value === previous && !option.disabled)) this.hour.value = previous;
+    if (options.some(o => o.value === selected && !o.disabled)) this.hour.value = selected;
   }
-
   private async send() {
-    if (!this.resort || this.panel.hidden || this.fields.disabled || !this.form.reportValidity()) return;
-    if (!this.signIn.authenticated) return this.signIn.clear('Sign in again to share your report.');
+    if (!this.resort || this.busy || !this.signIn.authenticated || !this.form.reportValidity()) return;
     const generation = this.generation;
-    const { id: resortId } = this.resort;
-    const date = this.date.value, hour = Number(this.hour.value), trail = this.trail.value, surface = this.surface.value;
+    const resortId = this.resort.id;
+    const payload = {resortId, trail:this.trail.value, date:this.date.value, hour:Number(this.hour.value), surface:this.surface.value};
     const invite = (this.form.elements.namedItem('invite') as HTMLInputElement | null)?.value.trim();
-    this.fields.disabled = true;
+    this.saveDraft();
+    this.busy = true;
+    this.sync();
     this.status.textContent = 'Sending your report…';
     try {
-      const response = await fetch('/api/trail-reports', {
-        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json',
-          ...(invite ? { 'X-Heavenly-Invite': invite } : {}) },
-        body: JSON.stringify({ resortId, trail, date, hour, surface }), signal: AbortSignal.timeout(15000),
-      });
+      const response = await fetch('/api/trail-reports', {method:'POST', credentials:'same-origin',
+        headers:{'Content-Type':'application/json', ...(invite && {'X-Heavenly-Invite':invite})},
+        body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)});
       const result = await response.json();
       if (generation !== this.generation) return;
-      if (response.status === 401 || result.code === 'email_unverified') return this.signIn.clear(result.error || 'Sign in again.');
-      if (!response.ok || result.received !== true) throw new Error('unconfirmed', { cause: result.error });
+      if (response.status === 401 || result.code === 'email_unverified') {
+        this.status.textContent = 'Your draft is saved.';
+        return this.signIn.clear(result.error || 'Sign in again to send.');
+      }
+      if (!response.ok || result.received !== true) throw Error(result.error || 'Delivery could not be confirmed. Your selections are here to retry.');
       this.status.textContent = 'Report received. Thanks for sharing what you skied.';
-      this.surface.value = '';
-    } catch (error) {
-      if (generation === this.generation) this.status.textContent = error instanceof Error && typeof error.cause === 'string'
-        ? error.cause : 'Delivery could not be confirmed. Your selections are here to retry.';
+      this.form.querySelectorAll<HTMLInputElement>('[name=surface]').forEach(radio => { radio.checked = false; });
+      try { sessionStorage.removeItem(this.draftKey); } catch { /* Storage is optional. */ }
+    } catch (e) {
+      if (generation === this.generation) this.status.textContent = e instanceof Error && !(e instanceof TypeError || e instanceof DOMException) ? e.message : 'Delivery could not be confirmed. Your selections are here to retry.';
     } finally {
-      if (generation === this.generation) this.fields.disabled = false;
+      if (generation === this.generation) { this.busy = false; this.sync(); }
     }
   }
 }

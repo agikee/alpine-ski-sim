@@ -100,6 +100,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | 3 Peaks Dolomites | Giro delle Cime, Stiergarten - Orto del Toro, Stiergarten, Orto del Toro | Passed |
 | Alpe Cimbra | Dosso del gallo | Passed |
 | Alpe Lusia – San Pellegrino | Lago Cavia | Passed |
+| Alpensia Ski Resort | Eco | Passed |
 | Alpine Meadows | Werner's Schuss → East Runout | Passed |
 | Alpine Valley | Mainstreet | Passed |
 | Alta Badia | La Crusc | Passed |
@@ -138,7 +139,9 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Diavolezza / Lagalb | Firn | Passed |
 | Disentis | Coligiaziun ost → Cuolm da Vi → Parlets | Passed |
 | Dollar Mountain | New Bowl | Passed |
+| Eden Valley Resort | 중급(새턴) → 메인 | Passed |
 | Eldora Mountain Resort | Corona | Passed |
+| Elysian Gangchon | Deer | Descent only |
 | Falls Creek | Day's End → Stiletto → Broadway | Passed |
 | Folgarida-Marilleva | Orti → Nera Marilleva → Panciana | Passed |
 | Galtür | 19 → 10 | Passed |
@@ -160,6 +163,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Hidden Valley | Ice Man's Ridge → Gold Rush | Passed |
 | Hidden Valley | Barracuda → Comet | Passed |
 | Higashidateyama Ski Area | 東館山オリンピックコース, Higashitateyama Olympic Course | Descent only |
+| High1 Resort | 빅토리아1, Victoria1 → 빅토리아2, Victoria2 → 제우스2, Zeus2 | Passed |
 | Hintertux | Eissattel → Tuxer Fernerhaus → 3 | Passed |
 | Hochfügen-Hochzillertal | 10 → Gilfert, Pfaffenbichl → Gilfert, Pfaffenbichl, 8er Jet Berg zu Tal | Passed |
 | Hoppo Bunadaira Ski Area | ブナ平ゲレンデ | Passed |
@@ -172,6 +176,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Jackson Hole Mountain Resort | Kemmerer (Upper) → Kemmerer (Lower) | Passed |
 | Jigatake | ラビットコース → エコーゲレンデ | Passed |
 | Jiminy Peak | Whitetail | Passed |
+| Jisan Forest Resort | Unnamed mapped run | Passed |
 | Kappl | Bergwiesenabfahrt → Mardinaabfahrt → Mardinaabfahrt, Almabfahrt | Passed |
 | Kashimayari | コース5-A → コース5-C | Passed |
 | Killington | Cascade - Headwall → Cascade → Cascade Runout | Passed |
@@ -179,6 +184,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Kirchberg | Kaser | Passed |
 | Kitzbühel | Pengelstein II | Passed |
 | Kitzsteinhorn | 12 | Passed |
+| Konjiam Resort | ThinQ 2 → ixi-O (씽큐 2 → 익시오) | Descent only |
 | Kronplatz/Plan de Corones | 2a | Passed |
 | Kumanoyu Ski Area | 第3Aコース → 第3初級コース | Passed |
 | La Flégère | François Bonlieu → Retour Flégère | Passed |
@@ -218,11 +224,14 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Mt Hutt | Chair Bowl → Mid Towers 1 → Mid Towers 3 → International Express → International | Passed |
 | Mt. Bachelor | Kangaroo | Passed |
 | Mt.T | Unnamed mapped run | Passed |
+| Muju Deogyusan Resort | 레이더스 하단 → 루키힐 | Passed |
 | Myoko Suginohara Ski Resort | スーパーモーグル, Super Mogul Trail → Suginohara Trail → Park Connection | Passed |
 | Nekoma Mountain | Black Valley 3 → Black Valley 4 | Passed |
 | Nendaz | Alpage | Passed |
 | Nishidateyama Ski Area | 西館山高天ヶ原側ゲレンデ, Nishitateyama Gelende | Passed |
 | Nordic Mountain | Lightning | Passed |
+| O2 Resort | Happy (해피) | Descent only |
+| Oak Valley Snow Park | I | Passed |
 | Okushiga Kogen Ski Area | 第3ゲレンデ, Course No. 3 | Passed |
 | Olympic Valley | The Saddle → Dead Tree → Mountain Run | Passed |
 | Ordino Arcalís | les Congestes → l'Hortell | Passed |
@@ -233,6 +242,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Paoli Peaks | Graber's Express | Passed |
 | Pejo 3000 | Saroden | Passed |
 | Perisher | Excelerator | Passed |
+| Phoenix Pyeongchang Snow Park | 듀크(중급), Duke → 도도(초급), Dodo | Passed |
 | Pico Mountain | Upper Pike → Mid Pike | Passed |
 | Pila | Couis 2 → Lo Goil | Passed |
 | Pinzolo | Cioca 1 | Passed |
@@ -285,6 +295,8 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Valle Nevado | Momia → Camino Bajo | Passed |
 | Verbier | Mix → Etiértses, skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Route des Ruinettes → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Les Profs → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Combe → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier | Passed |
 | Veysonnaz | Bambino | Passed |
+| Vivaldi Park Ski World | Techno | Passed |
+| Welli Hilli Park | Superpipe D2 (슈퍼파이프) | Descent only |
 | Whitetail | Snow Dancer → Limelight | Passed |
 | Wild Mountain | North Wild | Passed |
 | Wilmot Mountain | Shenanigan | Passed |

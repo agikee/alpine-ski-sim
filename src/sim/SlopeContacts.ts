@@ -36,15 +36,15 @@ export class TerminalFootprint {
   private readonly halfX: number;
   private readonly halfZ: number;
 
-  constructor(x: number, z: number, elevation: number, yaw: number, scale: number) {
+  constructor(x: number, z: number, elevation: number, yaw: number, scale: number, riderScale = 1) {
     this.sin = Math.sin(yaw);
     this.cos = Math.cos(yaw);
     const left = -STATION_DECK.width / 2;
     const offset = (STATION_DECK.boothOuterX + left) * 0.5 * scale;
     this.x = x + offset * this.cos;
     this.z = z - offset * this.sin;
-    this.halfX = (STATION_DECK.boothOuterX - left) * 0.5 * scale + BODY_RADIUS;
-    this.halfZ = STATION_DECK.depth * 0.5 * scale + BODY_RADIUS;
+    this.halfX = (STATION_DECK.boothOuterX - left) * 0.5 * scale + BODY_RADIUS * riderScale;
+    this.halfZ = STATION_DECK.depth * 0.5 * scale + BODY_RADIUS * riderScale;
     this.extentX = Math.abs(this.cos) * this.halfX + Math.abs(this.sin) * this.halfZ;
     this.extentZ = Math.abs(this.sin) * this.halfX + Math.abs(this.cos) * this.halfZ;
     this.top = elevation + 5.5 * scale;

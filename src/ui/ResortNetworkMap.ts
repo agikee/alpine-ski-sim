@@ -1,3 +1,5 @@
+import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
+import { SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import type { TrailRideCondition } from '../sim/SkierSimulation.ts';
 import type { AtlasOperatingStatus, OperationsObservation } from '../sim/forecastTrust.ts';
 import { displayName, loadNetwork, loadNetworkTerrain, mapNameKey, matchAtlasOperations, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
@@ -77,6 +79,7 @@ export class ResortNetworkMap {
         <div class="network-zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="fit">Fit</button></div></div>
       <div class="network-key"><span>━ Unrated run</span><span>┄ Lift</span><span>▧ Piste area</span></div>
       <div class="network-condition-key" hidden></div>
+      <details class="map-surface-key network-surface-key"><summary>Predicted snow surface</summary><ul>${surfaceKeyMarkup}</ul><p>Surface markings cover modeled runs. Other lines show mapped terrain.</p></details>
       <div class="network-search"><input type="search" aria-label="Find a run or lift" placeholder="Find a run or lift"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
       <div class="network-detail" hidden></div><div class="network-results" aria-label="Trail and lift directory"></div>
       <p class="network-message" role="status"></p>
@@ -310,7 +313,10 @@ export class ResortNetworkMap {
     this.linkRatings();
   }
   private linkRatings() {
-    for (const paths of this.rated.values()) for (const path of paths) delete path.dataset.rating;
+    for (const paths of this.rated.values()) for (const path of paths) {
+      delete path.dataset.rating;
+      delete path.dataset.surface;
+    }
     this.rated.clear(); this.ratingSignature = '';
     this.descentPath?.remove(); this.descentPath = undefined;
     const map = this.network, sector = this.sector;
@@ -345,17 +351,24 @@ export class ResortNetworkMap {
   }
   setRatings(ratings: readonly TrailRideCondition[], time: string) {
     this.ratings = ratings; this.ratingTime = time;
-    const signature = time + ratings.map(r => r.trailIdx + ':' + r.tier).join('|');
+    const signature = time + ratings.map(r => r.trailIdx + ':' + r.tier + ':' + r.surface).join('|');
     if (signature === this.ratingSignature) return;
     this.ratingSignature = signature;
-    const tiers = new Map(ratings.map(r => [r.trailIdx, r.tier]));
+    const byIndex = new Map(ratings.map(r => [r.trailIdx, r]));
     for (const [index, paths] of this.rated) for (const path of paths) {
-      const tier = tiers.get(index);
-      if (tier) path.dataset.rating = tier;
+      const condition = byIndex.get(index);
+      if (condition) path.dataset.rating = condition.tier;
       else delete path.dataset.rating;
+      if (condition?.surface) {
+        const key = surfaceCategory[condition.surface];
+        path.dataset.surface = key;
+        path.style.setProperty('--surface-color', SNOW_SURFACES[key].color);
+        path.style.setProperty('--surface-dash', surfaceDash[key]);
+      } else delete path.dataset.surface;
     }
     const key = this.root.querySelector<HTMLElement>('.network-condition-key')!;
     key.hidden = !this.rated.size || !ratings.length;
+    this.root.querySelector<HTMLElement>('.network-surface-key')!.hidden = key.hidden;
     key.textContent = '';
     if (key.hidden) return;
     key.append(time + ' modeled: ');
@@ -448,6 +461,14 @@ export class ResortNetworkMap {
     subtitle.textContent = [zone, f.grade.replaceAll('_',' '), f.area ? 'Mapped area' : (meters/1000).toFixed(2)+' km',
       !f.area && vertical !== undefined ? vertical+' m vertical' : '',
       f.rideSeconds && !timingUrl ? (Number((f.rideSeconds / 60).toFixed(1)) + (f.rideTimeSource === 'map' ? ' min mapped ride estimate' : ' min published ride')) : ''].filter(Boolean).join(' · ');
+    if (f.ratingSource) {
+      const link = document.createElement('a');
+      link.href = f.ratingSource;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Resort slope guide';
+      this.detail.append(link);
+    }
     if (timingUrl && f.rideSeconds) {
       const link = document.createElement('a');
       link.href = timingUrl;

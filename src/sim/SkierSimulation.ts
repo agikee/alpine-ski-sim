@@ -74,6 +74,8 @@ export interface TrailRideCondition {
   trailIdx: number;
   tier: 'good' | 'warn' | 'low';
   shortState: string;
+  surface?: PerceivedSurface;
+  operatingStatus?: string;
 }
 
 export const DEFAULT_SIMULATION_FACTORS: SimulationFactors = {
@@ -201,6 +203,12 @@ export function computeAsymmetricTurnWave(
         : clamp((skill - 0.55) * 0.45, -0.18, 0.20);
   const norm = 1 / (1 + Math.abs(asym) * 0.76);
   return clamp((Math.sin(phase) - asym * Math.sin(2 * phase)) * norm, -1, 1);
+}
+
+interface ResortOpening {
+  resort: ResortProfile;
+  sector: ResortSectorTerrain;
+  skierCount?: number;
 }
 
 export class SkierSimulation {
@@ -374,13 +382,15 @@ export class SkierSimulation {
     segIdx: 0,
   };
 
-  constructor(snowField?: SnowField, lift?: ChairliftSystem) {
+  constructor(source?: SnowField | ResortOpening, lift?: ChairliftSystem) {
+    const snowField = source instanceof SnowField ? source : undefined;
+    const opening = source instanceof SnowField ? undefined : source;
     this.customSnowField = Boolean(snowField);
-    this.snowField = snowField ?? new SnowField();
+    this.snowField = snowField ?? new SnowField(opening?.sector);
     this.lift = lift ?? new ChairliftSystem();
     this.terminals = this.lift.terminals;
     this.indexTerminals();
-    this.conditions = new MountainConditionsEngine();
+    this.conditions = new MountainConditionsEngine(opening?.sector.resortProfile(opening.resort), opening?.sector);
     this.liftPylons = getLiftPylons();
     this.snowcat = {
       active: false,
@@ -392,9 +402,13 @@ export class SkierSimulation {
       leg: 'downhill',
       passOffset: -12,
     };
-    this.spawnPopulation(this.targetSkierCount, this.skillMix);
-    if (!snowField) {
-      this.applyWeatherSnapshot(this.conditions.snapshot);
+    if (opening) {
+      this.targetSkierCount = opening.skierCount ?? this.targetSkierCount;
+      this.configureSectorLifts(opening.resort, opening.sector);
+      this.startSectorPopulation(this.conditions.snapshot);
+    } else {
+      this.spawnPopulation(this.targetSkierCount, this.skillMix);
+      if (!this.customSnowField) this.applyWeatherSnapshot(this.conditions.snapshot);
     }
   }
 
@@ -675,11 +689,10 @@ export class SkierSimulation {
     return this.sectorTerrain ? this.sectorTerrain.getTrailInfoInto(x, z, out) : getTrailInfoInto(x, z, out);
   }
 
-  private configureSectorLiftAndResort(resort: ResortProfile, sector: ResortSectorTerrain): ResortProfile {
+  private configureSectorLifts(resort: ResortProfile, sector: ResortSectorTerrain): void {
     this.sectorTerrain = sector;
     this.slopesGroomed = this.conditions.groomingMode === 'all_groomed';
     this.snowField.setGroomingLocks(this.slopesGroomed);
-    this.snowField.setTerrainProvider(sector);
     this.forestHash = getSectorForestLayout(sector).spatialHash;
 
     const primaryPod = sector.podLifts[0];
@@ -726,8 +739,6 @@ export class SkierSimulation {
     this.terminals = this.getAllLifts().flatMap((lift) => lift.terminals);
     this.indexTerminals();
     this.snowcat.active = false;
-
-    return sector.resortProfile(resort);
   }
 
   public setResortWithSector(
@@ -735,8 +746,13 @@ export class SkierSimulation {
     sector: ResortSectorTerrain,
     preserveWeather = false,
   ): MountainConditionsSnapshot {
-    const enrichedResort = this.configureSectorLiftAndResort(resort, sector);
-    const snap = this.conditions.setResort(enrichedResort, sector, preserveWeather);
+    this.configureSectorLifts(resort, sector);
+    this.snowField.setTerrainProvider(sector);
+    const snap = this.conditions.setResort(sector.resortProfile(resort), sector, preserveWeather);
+    return this.startSectorPopulation(snap);
+  }
+
+  private startSectorPopulation(snap: MountainConditionsSnapshot): MountainConditionsSnapshot {
     this.applyWeatherSnapshot(snap);
     this.spawnPopulation(this.targetSkierCount, this.skillMix);
     for (let w = 0; w < 75; w++) {
@@ -822,7 +838,9 @@ export class SkierSimulation {
     this.wipeoutTimestamps.length = 0;
     this.wipeoutTotalCount = 0;
 
-    const enrichedResort = this.configureSectorLiftAndResort(opts.resort, opts.sector);
+    this.configureSectorLifts(opts.resort, opts.sector);
+    this.snowField.setTerrainProvider(opts.sector);
+    const enrichedResort = opts.sector.resortProfile(opts.resort);
     this.equipmentMode = opts.equipmentMode;
     this.skillMix = opts.skillMix;
     this.targetSkierCount = clamp(Math.round(opts.skierCount), 40, MAX_SKIERS);
@@ -2331,26 +2349,28 @@ export class SkierSimulation {
 
   /**
    * Use fixed steps independent of display refresh. Interactive riding runs at 60 Hz.
-   * Day playback samples at 30 Hz to cover more mountain time per rendered frame.
+   * Day playback consumes more of the same ticks so changing speed preserves trajectories.
    */
   public stepFixed(rawWallDt: number, playDay = false): { substeps: number; seconds: number; alpha: number } {
+    if (this.timelinePaused) return { substeps: 0, seconds: 0, alpha: this.renderAlpha };
     const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const wallDt = clamp(rawWallDt, 0, 0.1);
     const speed = BASE_PLAYBACK_RATE * clamp(this.factors.simSpeed, 0.25, 4.0);
     const timeLapse = playDay && !this.isPlayerRiding();
-    const maxSteps = MAX_FIXED_SUBSTEPS * Math.max(1, Math.ceil(speed));
-    const stepDt = timeLapse ? 1 / 30 : FIXED_PHYSICS_DT;
-    this.physicsAccumulator += wallDt * speed * (timeLapse ? DAY_PLAYBACK_RATE : 1);
+    const rate = speed * (timeLapse ? DAY_PLAYBACK_RATE : 1);
+    const maxSteps = MAX_FIXED_SUBSTEPS * Math.max(1, Math.ceil(rate));
+    // All autonomous speeds use the same 30 Hz tick. Player steering retains 60 Hz.
+    const stepDt = this.isPlayerRiding() ? FIXED_PHYSICS_DT : 1 / 30;
+    this.physicsAccumulator += wallDt * rate;
 
+    const ticks = Math.min(maxSteps, Math.floor((this.physicsAccumulator + 1e-10) / stepDt));
     let substeps = 0;
-    while (this.physicsAccumulator >= stepDt && substeps < maxSteps) {
-      this.capturePreviousPoses();
+    while (this.physicsAccumulator + 1e-10 >= stepDt && substeps < maxSteps) {
+      // Interpolation needs only the final pair of poses in a rendered frame.
+      if (substeps + 1 === ticks) this.capturePreviousPoses();
       this.stepOnce(stepDt);
-      this.physicsAccumulator -= stepDt;
+      this.physicsAccumulator = Math.max(0, this.physicsAccumulator - stepDt);
       substeps++;
-    }
-    if (this.physicsAccumulator >= stepDt) {
-      this.physicsAccumulator %= stepDt;
     }
 
     if (substeps > 0) {
@@ -4672,7 +4692,7 @@ export class SkierSimulation {
         tier = 'good';
         shortState = surf === 'Fresh Powder' ? 'Prime Powder' : surf === 'Corduroy' ? 'Prime Corduroy' : surf;
       }
-      out.push({ trailIdx: i, tier, shortState });
+      out.push({ trailIdx: i, tier, shortState, surface: c?.midSurface });
     }
     return out;
   }
@@ -4894,6 +4914,7 @@ export class SkierSimulation {
       liftQueueSingles: totalSingles,
       liftWaitAvgSec,
       primaryLiftSampleWaitSec: this.lift.measuredWaitSec,
+      primaryLiftWaitRangeSec: this.lift.typicalWaitRangeSec,
       singlesEfficiencyDeltaPct: this.lift.singlesEfficiencyDeltaPct,
       snowcatActive: this.snowcat.active,
       trackedOutPct: Math.round(this.snowField.trackedOutPct),

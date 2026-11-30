@@ -68,7 +68,7 @@ it('publishes one consistent record, serves it without upstream work and preserv
   } finally { vi.restoreAllMocks(); await rm(root, { recursive: true, force: true }); }
 });
 
-it('publishes only valid destination weather and keeps all mapped resort IDs in the pass catalog', () => {
+it('publishes valid destination weather and keeps pass memberships for pass resorts', () => {
   const ids = new Set(catalog.map(r => r.id));
   expect(ids.size).toBe(catalog.length);
   for (const resort of RESORT_LIST) {
@@ -79,7 +79,8 @@ it('publishes only valid destination weather and keeps all mapped resort IDs in 
     expect(row.id).toMatch(/^[a-z0-9-]+$/);
     expect(row.country).toBeTruthy();
     if (['Canada', 'United States'].includes(row.country)) expect(row.subdivision).toBeTruthy();
-    expect(row.passes.length).toBeGreaterThan(0);
+    if (/^(epic|ikon)-/.test(row.id)) expect(row.passes).toContain(row.id.startsWith('ikon-') ? 'Ikon' : 'Epic');
+    expect(row.passes.every(pass => ['Epic', 'Ikon'].includes(pass))).toBe(true);
     expect(Math.abs(row.lat)).toBeLessThanOrEqual(90);
     expect(Math.abs(row.lon)).toBeLessThanOrEqual(180);
   }

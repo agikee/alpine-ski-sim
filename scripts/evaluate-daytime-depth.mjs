@@ -64,7 +64,9 @@ async function collect(resort, training) {
       const point = hourly?.find(p => p.hour === hour);
       const current = point && point.baseDepthCm + station.elevationFraction * (point.summitDepthCm - point.baseDepthCm);
       if (engine && !Number.isFinite(current)) throw new Error('Missing solver control for ' + resort.id + ' ' + obs.utc);
-      rows.push({ ...features.get(hour), observed: obs.depthCm, regime:regimes.get(hour) ?? 'unknown', anchor, current, modelOpening, utc: obs.utc, date: day.date, station: station.id });
+      const slot = feed.hourlySlots[hour - 8];
+      const weatherDepth = slot.baseSnowDepthCm + station.elevationFraction * (slot.summitSnowDepthCm - slot.baseSnowDepthCm);
+      rows.push({ weatherDepth, ...features.get(hour), observed: obs.depthCm, regime:regimes.get(hour) ?? 'unknown', anchor, current, modelOpening, utc: obs.utc, date: day.date, station: station.id });
     }
   }
   return { rows, observed, station: station.id };
@@ -83,7 +85,7 @@ function fit(groups) {
 }
 
 function score(rows) {
-  const errors = {candidateCm:0, currentCm:0, persistenceCm:0, existingElevationTrialCm:0, openingDiscrepancyCm:0};
+  const errors = {weatherOnlyCm:0, candidateCm:0, currentCm:0, persistenceCm:0, existingElevationTrialCm:0, openingDiscrepancyCm:0};
   const days = new Set();
   const stations = new Set();
   for (const row of rows) {
@@ -147,6 +149,7 @@ if (values.fit) {
     }
     const { rows, observed, station } = collected;
     const errors = rows.map(r => ({ station, utc:r.utc, date:r.date, observed:r.observed, regime:r.regime,
+      weatherOnlyCm:Math.abs(r.weatherDepth - r.observed),
       candidateCm:Math.abs(daytimeStationDepth(r.anchor, r, model.weights) - r.observed),
       existingElevationTrialCm:Math.abs(correctedDepth(r.anchor, r.modelOpening, r.current) - r.observed),
       openingDiscrepancyCm:Math.abs(r.modelOpening - r.anchor),

@@ -158,7 +158,7 @@ it('replays the full directory and all published maps from the shared snapshot',
       .map(file => join('config/resorts', file.replace('.inventory.json', '.json')));
     expansions.push({ manifest, snapshot });
   }
-  const directoryCohorts = [['bonus-destinations', 'bonus'], ['pass-members', 'pass-members']];
+  const directoryCohorts = [['bonus-destinations', 'bonus'], ['pass-members', 'pass-members'], ['south-korea', 'south-korea']];
   const extraDirectories = directoryCohorts.map(([name]) => 'config/resorts/' + name + '.json');
   const promoted = expansions.flatMap(cohort => cohort.manifest);
   const cohorts = [
@@ -175,16 +175,20 @@ it('replays the full directory and all published maps from the shared snapshot',
     return results.flat();
   }
   const reports = await replay();
-  expect(reports).toHaveLength(275);
+  expect(reports).toHaveLength(287);
   expect(reports.filter(report => report.capability === 'playable')).toHaveLength(55);
-  expect(reports.filter(report => report.capability === 'weather-only')).toHaveLength(220);
+  expect(reports.filter(report => report.capability === 'weather-only')).toHaveLength(232);
   expect(reports.every(report => report.weather.directory.status === 'ready')).toBe(true);
   const registry = join(registryDir, 'imported-resorts.json');
   const records = await read(join(output, registry));
   for (const row of await read(join(snapshot, 'catalog-baseline.json'))) {
     const file = join('config/resorts', row.id + '.json');
     const expected = promoted.includes(file) ? { ...row, region: (await read(file)).region.id } : row;
-    expect(records[row.id].catalog).toEqual(expected);
+    if (row.id === 'ikon-mnyp') {
+      const { localName, aliases, subdivision, ...original } = records[row.id].catalog;
+      expect(original).toEqual(expected);
+      expect([localName, aliases, subdivision]).toEqual(['모나 용평', ['모나용평', '용평리조트', 'Yongpyeong'], 'Gangwon']);
+    } else expect(records[row.id].catalog).toEqual(expected);
   }
   const playable = reports.filter(report => report.capability === 'playable');
   expect(playable.every(report => report.weather.alpine.status === 'ready')).toBe(true);

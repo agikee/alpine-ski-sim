@@ -1,6 +1,8 @@
+import { landingDirectory } from './scripts/landing-directory.mjs';
 import { defineConfig } from 'vitest/config';
 import { runnerTimeout } from './tests/runnerTimeout.ts';
 export default defineConfig({
+  plugins: [landingDirectory()],
   server: {
     port: 5189,
     strictPort: true,

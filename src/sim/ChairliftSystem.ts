@@ -67,6 +67,12 @@ export class ChairliftSystem {
   public get measuredWaitSec(): number | undefined {
     return this.recentWaitSamples.length ? this.liftWaitAvgSec : undefined;
   }
+  /** Middle 80% of the most recent simulated boardings on this lift. */
+  public get typicalWaitRangeSec(): [number, number] | undefined {
+    if (this.recentWaitSamples.length < 10) return undefined;
+    const sorted = [...this.recentWaitSamples].sort((a, b) => a - b);
+    return [sorted[Math.floor((sorted.length - 1) * 0.1)], sorted[Math.ceil((sorted.length - 1) * 0.9)]];
+  }
   public singlesEfficiencyDeltaPct = 0;
 
   private readonly defaultChairCount: number;
@@ -134,8 +140,8 @@ export class ChairliftSystem {
 
     const scale = this.terminalScale * (this.liftIndex === 0 ? 1 : SECONDARY_TERMINAL_SCALE);
     this.terminals = [
-      new TerminalFootprint(this.baseX, this.baseZ, cfg.getElevation(this.baseX, this.baseZ), this.baseYaw, scale),
-      new TerminalFootprint(this.summitX, this.summitZ, cfg.getElevation(this.summitX, this.summitZ), this.baseYaw + Math.PI, scale),
+      new TerminalFootprint(this.baseX, this.baseZ, cfg.getElevation(this.baseX, this.baseZ), this.baseYaw, scale, this.terminalScale),
+      new TerminalFootprint(this.summitX, this.summitZ, cfg.getElevation(this.summitX, this.summitZ), this.baseYaw + Math.PI, scale, this.terminalScale),
     ];
     const queueFront = queueFrontPosition(this.baseX, this.baseZ, this.summitX, this.summitZ, this.terminalScale, this.liftIndex);
     this.queueFrontX = queueFront.x;

@@ -6665,15 +6665,14 @@
   },
   "ikon-mnyp": {
     "id": "ikon-mnyp",
-    "asOf": "2026-11-24T11:15:19.219Z",
+    "asOf": "2026-11-29T15:22:16.742Z",
     "capability": "weather-only",
     "catalog": {
-      "reviewedAt": "2026-11-23",
+      "reviewedAt": "2026-11-29",
       "sources": [
-        "https://www.ikonpass.com/en/destinations",
-        "https://www.epicpass.com/regions.aspx",
-        "https://openskistats.org/ski-areas/",
-        "https://www.geonames.org/"
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
       ]
     },
     "map": {
@@ -6691,8 +6690,8 @@
       },
       "directory": {
         "source": "https://open-meteo.com/en/docs",
-        "capturedAt": "2026-11-24T11:15:18.941Z",
-        "sourceTime": "2026-11-24T11:15:00.000Z",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
         "timeZone": "Asia/Seoul",
         "status": "ready"
       }
@@ -9990,6 +9989,558 @@
         "capturedAt": "2026-11-24T11:15:19.073Z",
         "sourceTime": "2026-11-24T11:15:00.000Z",
         "timeZone": "Europe/Zurich",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-alpensia": {
+    "id": "kr-alpensia",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-eden-valley": {
+    "id": "kr-eden-valley",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-elysian-gangchon": {
+    "id": "kr-elysian-gangchon",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-high1": {
+    "id": "kr-high1",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-jisan-forest": {
+    "id": "kr-jisan-forest",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-konjiam": {
+    "id": "kr-konjiam",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-muju-deogyusan": {
+    "id": "kr-muju-deogyusan",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-o2": {
+    "id": "kr-o2",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-oak-valley": {
+    "id": "kr-oak-valley",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-phoenix-pyeongchang": {
+    "id": "kr-phoenix-pyeongchang",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-vivaldi-park": {
+    "id": "kr-vivaldi-park",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
+        "status": "ready"
+      }
+    },
+    "operatorInventory": {
+      "status": "missing",
+      "sources": [],
+      "listings": 0,
+      "unmatched": []
+    },
+    "observations": {
+      "status": "missing",
+      "observations": []
+    },
+    "station": null,
+    "issues": []
+  },
+  "kr-welli-hilli-park": {
+    "id": "kr-welli-hilli-park",
+    "asOf": "2026-11-29T15:22:16.742Z",
+    "capability": "weather-only",
+    "catalog": {
+      "reviewedAt": "2026-11-29",
+      "sources": [
+        "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063",
+        "https://skiresort.or.kr/theme/skiresort/pages/skiarea.php",
+        "https://golf.edenvalley.co.kr/Terms_of_Use.asp"
+      ]
+    },
+    "map": {
+      "status": "not-requested"
+    },
+    "terrain": {
+      "status": "not-requested"
+    },
+    "simulation": {
+      "status": "not-requested"
+    },
+    "weather": {
+      "alpine": {
+        "status": "not-requested"
+      },
+      "directory": {
+        "source": "https://open-meteo.com/en/docs",
+        "capturedAt": "2026-11-29T15:22:16.737Z",
+        "sourceTime": "2026-11-29T15:15:00.000Z",
+        "timeZone": "Asia/Seoul",
         "status": "ready"
       }
     },

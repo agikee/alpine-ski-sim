@@ -4,11 +4,9 @@ import {
   WORLD_MAX_Z,
   WORLD_MIN_X,
   WORLD_MIN_Z,
-  getBaseElevation,
-  getSurfaceNormal,
   getTrailInfo,
 } from '../sim/BowlTerrain.ts';
-import type { MountainConditionsEngine } from '../sim/MountainConditionsEngine.ts';
+import { DEFAULT_BOWL_TERRAIN_PROVIDER, type MountainConditionsEngine } from '../sim/MountainConditionsEngine.ts';
 import {
   MOGUL_MIN_M,
   MOGUL_RELIEF_M,
@@ -79,6 +77,7 @@ export class BowlTerrainMesh {
   constructor(
     private readonly snowField: SnowField,
     private readonly conditions?: MountainConditionsEngine,
+    terrain: TerrainSurfaceProvider = DEFAULT_BOWL_TERRAIN_PROVIDER,
   ) {
     this.snowTexture = new THREE.DataTexture(
       snowField.packedRgba,
@@ -158,36 +157,13 @@ export class BowlTerrainMesh {
       uSunDir: { value: new THREE.Vector3(-0.68, 0.34, -0.65).normalize() },
       uSimTime: { value: 0.0 },
     };
-    this.rebuildFlowMap(null);
-
     const widthX = WORLD_MAX_X - WORLD_MIN_X; // 420
     const lenZ = WORLD_MAX_Z - WORLD_MIN_Z; // 650
     const geo = new THREE.PlaneGeometry(widthX, lenZ, this.gridSegX, this.gridSegZ);
-    geo.rotateX(-Math.PI / 2);
 
-    const pos = geo.attributes.position;
-    const norm = geo.attributes.normal;
-    const count = pos.count;
-    const pisteMasks = new Float32Array(count);
-    const snowUvs = new Float32Array(count * 2);
-
-    for (let i = 0; i < count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      pos.setY(i, getBaseElevation(x, z));
-
-      const n = getSurfaceNormal(x, z);
-      norm.setXYZ(i, n.x, n.y, n.z);
-
-      pisteMasks[i] = getTrailInfo(x, z).pisteMask;
-      snowUvs[i * 2] = (x - SNOW_MIN_X) / SNOW_SPAN_X;
-      snowUvs[i * 2 + 1] = (z - SNOW_MIN_Z) / SNOW_SPAN_Z;
-    }
-
-    geo.setAttribute('aPisteMask', new THREE.BufferAttribute(pisteMasks, 1));
-    geo.setAttribute('aSnowUv', new THREE.BufferAttribute(snowUvs, 2));
-    geo.computeBoundingBox();
-    geo.computeBoundingSphere();
+    const count = geo.attributes.position.count;
+    geo.setAttribute('aPisteMask', new THREE.BufferAttribute(new Float32Array(count), 1));
+    geo.setAttribute('aSnowUv', new THREE.BufferAttribute(new Float32Array(count * 2), 2));
 
     const mat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
@@ -626,6 +602,14 @@ export class BowlTerrainMesh {
             qualityCol = mix(qualityCol, ${shaderColor(SNOW_SURFACES.slush.color)}, clamp(slushMask * 1.15, 0.0, 1.0));
             float hardRisk = clamp(max(iceVal * 1.35, wCrust * 1.15), 0.0, 1.0);
             qualityCol = mix(qualityCol, ${shaderColor(SNOW_SURFACES.ice.color)}, hardRisk);
+            // Broad, stationary marks survive shadows and remain legible without hue.
+            vec2 snowPos = vAlpineWorldPos.xz;
+            float across = dot(snowPos, vec2(-localTanC.y, localTanC.x));
+            float mark = corduroyVal * cos(across * 1.4);
+            mark = mix(mark, smoothstep(0.48, 0.72, grainMicro) * 2.0 - 1.0, clamp(wPow, 0.0, 1.0));
+            mark = mix(mark, sin(across * 0.75 + sin(dot(snowPos, localTanC) * 0.62)), slushMask);
+            mark = mix(mark, cos((snowPos.x + snowPos.y) * 0.95), hardRisk);
+            qualityCol *= 1.0 + 0.24 * mark * (1.0 - smoothstep(0.75, 2.8, fwCord));
             terrainAlbedo = mix(terrainAlbedo, qualityCol, 0.82 * clamp(vAlpinePisteMask + 0.18, 0.0, 1.0));
             terrainAlbedo = mix(terrainAlbedo, ${shaderColor(FREEZING_LINE_COLOR)}, freezeLine * 0.90);
           }
@@ -768,6 +752,7 @@ export class BowlTerrainMesh {
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.receiveShadow = true;
     this.mesh.castShadow = false;
+    this.setTerrainProvider(terrain);
   }
 
   public setOverlayMode(mode: OverlayMode): void {
@@ -893,15 +878,14 @@ export class BowlTerrainMesh {
   }
 
   /** Precomputes a 64x64 trail-tangent & terrain-concavity RGBA lookup for directional corduroy and couloir snow. */
-  private rebuildFlowMap(terrain: TerrainSurfaceProvider | null): void {
+  private rebuildFlowMap(terrain: TerrainSurfaceProvider): void {
     const n = this.flowGridSize;
-    const wb = terrain ? terrain.worldBounds : { minX: WORLD_MIN_X, maxX: WORLD_MAX_X, minZ: WORLD_MIN_Z, maxZ: WORLD_MAX_Z };
+    const wb = terrain.worldBounds;
     const spanX = Math.max(1e-3, wb.maxX - wb.minX);
     const spanZ = Math.max(1e-3, wb.maxZ - wb.minZ);
     this.uniforms.uWorldBounds.value.set(wb.minX, wb.minZ, spanX, spanZ);
 
-    const elevFn = terrain ? terrain.getElevation : getBaseElevation;
-    const compiled = (terrain as { compiledTrails?: ReadonlyArray<{ spec: { halfWidth: number; points: ReadonlyArray<{ x: number; z: number }> } }> } | null)?.compiledTrails;
+    const compiled = (terrain as { compiledTrails?: ReadonlyArray<{ spec: { halfWidth: number; points: ReadonlyArray<{ x: number; z: number }> } }> }).compiledTrails;
 
     const total = n * n;
     const elevGrid = new Float32Array(total);
@@ -917,12 +901,12 @@ export class BowlTerrainMesh {
       for (let ix = 0; ix < n; ix++) {
         const x = wb.minX + ((ix + 0.5) / n) * spanX;
         const idx = iz * n + ix;
-        elevGrid[idx] = elevFn(x, z);
+        elevGrid[idx] = terrain.getElevation(x, z);
 
-        if (terrain?.getNormalInto) {
+        if (terrain.getNormalInto) {
           terrain.getNormalInto(x, z, nScratch);
         } else {
-          const nn = terrain ? terrain.getNormal(x, z) : getSurfaceNormal(x, z);
+          const nn = terrain.getNormal(x, z);
           nScratch.x = nn.x;
           nScratch.y = nn.y;
           nScratch.z = nn.z;

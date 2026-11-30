@@ -492,6 +492,7 @@ export interface SimulationTelemetry {
   liftQueueSingles: number;
   liftWaitAvgSec: number;
   primaryLiftSampleWaitSec?: number;
+  primaryLiftWaitRangeSec?: [number, number];
   singlesEfficiencyDeltaPct: number;
   snowcatActive: boolean;
   trackedOutPct?: number;

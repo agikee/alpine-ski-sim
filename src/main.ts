@@ -28,12 +28,39 @@ import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
 
-async function bootstrap(): Promise<void> {
+const FAST_MODE_RIDERS = 160;
+
+async function loadOpeningSector(resortId: string, area?: string) {
+  let notice: { text: string; retryUrl?: string } | undefined;
+  if (area) {
+    try {
+      const map = await loadNetwork(resortId);
+      const unavailable = unavailableItinerary(map, area);
+      if (unavailable) {
+        notice = { text: unavailable.text + ' The default area is open.' };
+      } else {
+        const feature = map.features.find(item => item.id === area);
+        const transfer = map.transfers?.find(item => item.id === area);
+        if (!feature && !transfer) throw new Error('Unknown mapped area');
+        const relief = await loadNetworkTerrain(map);
+        const spec = transfer ? buildNetworkTransfer(map, relief, transfer) : buildNetworkSector(map, relief, feature!);
+        return { sector: new ResortSectorTerrain(spec), selectedTrail: spec.trails[0]?.id === area, notice };
+      }
+    } catch {
+      notice = { text: 'This mapped area is unavailable. The original lift area is open.', retryUrl: window.location.href };
+    }
+  }
+  return { sector: await loadResortSectorTerrain(resortId), selectedTrail: false, notice };
+}
+
+export async function bootstrap(): Promise<void> {
   const canvas = document.getElementById('alpine-canvas') as HTMLCanvasElement;
   const hudRoot = document.getElementById('hud-root') as HTMLElement;
   const bootSplash = document.getElementById('boot-splash');
   const bootStatusEl = document.getElementById('boot-status');
   const urlInit = parseSimUrlState(window.location.search);
+  const savedPrefs = loadUserPreferences();
+  const initialResortId = urlInit.resort ?? savedPrefs.homeResortId ?? HEAVENLY_TAHOE_PROFILE.id;
   const requestedId = new URLSearchParams(window.location.search).get('resort');
   let directoryEntry = !IS_SITES_DEMO && !IS_HEAVENLY_BETA && !urlInit.resort && requestedId && passDestinations.has(requestedId)
     ? requestedId : undefined;
@@ -47,30 +74,9 @@ async function bootstrap(): Promise<void> {
     window.setTimeout(() => bootSplash.remove(), 340);
   };
 
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-  } catch (err) {
-    dismissBootSplash();
-    const fallback = document.createElement('div');
-    fallback.className = 'webgl-recovery-overlay';
-    fallback.setAttribute('role', 'alert');
-    fallback.innerHTML = `
-      <div class="webgl-recovery-card glass-panel">
-        <div class="webgl-recovery-title">3D Graphics Unavailable</div>
-        <p class="webgl-recovery-copy">Snow on the Slopes requires WebGL to render the 3D mountain. Enable hardware acceleration in your browser settings or try a modern browser.</p>
-        <p class="webgl-recovery-err">${err instanceof Error ? err.message : 'WebGL initialization failed'}</p>
-        <button type="button" class="hud-btn active" id="btn-webgl-retry">Retry 3D View</button>
-      </div>
-    `;
-    document.body.appendChild(fallback);
-    fallback.querySelector('#btn-webgl-retry')?.addEventListener('click', () => window.location.reload());
-    return;
-  }
+  const renderer = new THREE.WebGLRenderer({
+    canvas, antialias: true, powerPreference: 'high-performance',
+  });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   let viewportWidth = hudRoot.clientWidth;
   let viewportHeight = hudRoot.clientHeight;
@@ -78,24 +84,25 @@ async function bootstrap(): Promise<void> {
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.02;
 
-  setBootStatus('Initializing snow physics & chairlifts…');
+  setBootStatus('Loading resort terrain and lifts…');
+  const opening = await loadOpeningSector(initialResortId, urlInit.area);
+  setBootStatus('Preparing snow and riders…');
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, viewportWidth / viewportHeight, 0.8, 2200);
   const postPipeline = new PostProcessingPipeline(renderer, scene, camera);
 
   const atmosphere = new AlpineAtmosphere(scene, renderer);
-  const sim = new SkierSimulation();
-  // Pre-warm 6 seconds so chairlift, Y-junction, and tracks start in lively steady-state motion!
-  for (let w = 0; w < 180; w++) {
-    sim.step(1 / 30);
-  }
+  const sim = new SkierSimulation({
+    resort: getResortProfile(initialResortId), sector: opening.sector,
+    skierCount: savedPrefs.performanceMode === 'fast' ? FAST_MODE_RIDERS : undefined,
+  });
 
-  const terrain = new BowlTerrainMesh(sim.snowField, sim.conditions);
+  const terrain = new BowlTerrainMesh(sim.snowField, sim.conditions, opening.sector);
   scene.add(terrain.mesh);
 
   const mountainRenderer = new InstancedMountainRenderer(scene);
-  await mountainRenderer.loadAssets();
+  await mountainRenderer.loadAssets(opening.sector);
 
   const cameraRig = new AlpineCameraRig(camera, canvas);
   const audio = new AlpineAudio();
@@ -173,6 +180,7 @@ async function bootstrap(): Promise<void> {
   const syncAllConditionsToRender = (snap: MountainConditionsSnapshot): void => {
     if (renderEnabled) {
       atmosphere.applyConditions(snap, isNight);
+      renderer.shadowMap.needsUpdate = true;
       terrain.setSunDirection(atmosphere.sunDirection);
       const windRelRad =
         (((snap.currentPoint.windDirectionDeg ?? 235) - snap.resort.downhillCompassBearingDeg) * Math.PI) / 180;
@@ -196,13 +204,17 @@ async function bootstrap(): Promise<void> {
   };
 
   const seekResortTime = (hour: number, realign = false): void => {
+    // Commit the exact pre-seek time before saving the old crowd under its clock.
+    flushDayClock();
     if (realign || hour !== sim.conditions.selectedHour) mountainRenderer.clearRiderEffects();
     syncAllConditionsToRender(sim.seekTimeOfDay(hour, isNight, realign));
   };
 
+  const resortClockHour = () => Math.min(16, sim.conditions.selectedHour + elapsedPlaySeconds / SECONDS_PER_RESORT_HOUR);
+
   const flushDayClock = (): void => {
     if (elapsedPlaySeconds === 0) return;
-    const hour = Math.min(16, sim.conditions.selectedHour + elapsedPlaySeconds / SECONDS_PER_RESORT_HOUR);
+    const hour = resortClockHour();
     elapsedPlaySeconds = 0;
     const keepWear = hour < 16 && sim.conditions.snapshot.currentPoint.snowfallCmHr < 1.5;
     syncAllConditionsToRender(sim.setTimeOfDay(hour, isNight, keepWear));
@@ -222,27 +234,34 @@ async function bootstrap(): Promise<void> {
   };
 
   const renderSceneFrame = (): void => {
-    if (activePerformanceMode === 'fast') {
+    if (activePerformanceMode !== 'high') {
       renderer.render(scene, camera);
     } else {
       postPipeline.render(sim.simTime);
     }
   };
 
+  // Limit fill cost on large high-density canvases. Text and controls stay at native resolution.
+  const scenePixelRatio = (width = viewportWidth, height = viewportHeight) => {
+    const fillLimit = activePerformanceMode === 'balanced'
+      ? Math.max(1, Math.sqrt(1_600_000 / Math.max(1, width * height))) : Infinity;
+    return Math.min(window.devicePixelRatio || 1, activeMaxDpr, fillLimit);
+  };
+
   const applyPerformanceMode = (mode: PerformanceMode): void => {
     activePerformanceMode = mode;
     activeMaxDpr = mode === 'fast' ? 1.0 : mode === 'balanced' ? 1.6 : 2.0;
-    const dpr = Math.min(window.devicePixelRatio || 1, activeMaxDpr);
+    const dpr = scenePixelRatio();
     renderer.setPixelRatio(dpr);
     postPipeline.setPixelRatio(dpr);
     atmosphere.setPerformanceQuality(mode);
     mountainRenderer.setRiderCastShadows(mode === 'high');
     (terrain.mesh.material as THREE.Material).needsUpdate = true;
-    if (mode === 'fast' && sim.targetSkierCount > 160) {
+    if (mode === 'fast' && sim.targetSkierCount > FAST_MODE_RIDERS) {
       if (sim.isPlayerRiding()) exitRideSelfMode(true);
       // Graphics quality limits animated riders without changing the published crowd forecast.
-      sim.spawnPopulation(160, sim.skillMix);
-      hud.setCrowdCountUi(160);
+      sim.spawnPopulation(FAST_MODE_RIDERS, sim.skillMix);
+      hud.setCrowdCountUi(FAST_MODE_RIDERS);
     }
     hud.setPerformanceModeUi(mode);
     if (renderEnabled && urlSyncReady) renderSceneFrame();
@@ -400,6 +419,18 @@ async function bootstrap(): Promise<void> {
 
   let resortSwitchSeq = 0;
 
+  const showSector = (sector: ResortSectorTerrain, snap: MountainConditionsSnapshot): void => {
+    atmosphere.rebuildFloodlights(sector);
+    atmosphere.fitShadowBounds(sector.snowBounds);
+    hud.setTrailMapSector(sector);
+    hud.setTrailCallouts(sector.trailCallouts);
+    const camMode = cameraRig.getMode();
+    if (camMode === 'drone' || camMode === 'crest_cctv') cameraRig.setMode(camMode, sim);
+    syncAllConditionsToRender(snap);
+    syncSkierCountsHud();
+    if (renderEnabled && urlSyncReady) renderSceneFrame();
+  };
+
   const applyResortSector = async (resortId: string, spec?: BakedSectorSpec, preserveWeather = false, mappedLiftId?: string): Promise<MountainConditionsSnapshot | null> => {
     const seq = ++resortSwitchSeq;
     const profile = getResortProfile(resortId);
@@ -426,20 +457,7 @@ async function bootstrap(): Promise<void> {
     terrain.setTerrainProvider(sector);
     mountainRenderer.rebuildSectorProps(sector);
     mountainRenderer.clearSnowTracks();
-    atmosphere.rebuildFloodlights(sector);
-    atmosphere.fitShadowBounds(sector.snowBounds);
-    hud.setTrailMapSector(sector);
-    hud.setTrailCallouts(sector.trailCallouts);
-    const camMode = cameraRig.getMode();
-    if (camMode === 'drone' || camMode === 'crest_cctv') {
-      cameraRig.setMode(camMode, sim);
-    }
-    syncAllConditionsToRender(snap);
-    sim.snowField.recomputeStats();
-    syncSkierCountsHud();
-    hud.updateTelemetry(sim.getTelemetry(), 60, sim.lift.singlesLineOpen);
-    refreshTrailMapHud();
-    if (renderEnabled && urlSyncReady) renderSceneFrame();
+    showSector(sector, snap);
     return snap;
   };
 
@@ -908,8 +926,6 @@ async function bootstrap(): Promise<void> {
   });
 
   // Sync initial default-muted audio button, persisted user prefs & shareable URL state (URL overrides prefs)
-  setBootStatus('Loading resort DEM & trail network…');
-  const savedPrefs = loadUserPreferences();
   setPlayback('paused');
   hud.setMuted(audio.isMuted());
   hud.setGroomingMode(sim.groomingMode);
@@ -926,36 +942,10 @@ async function bootstrap(): Promise<void> {
     hud.setRiderProfile(initialProfile, true);
   }
   applyPerformanceMode(savedPrefs.performanceMode ?? activePerformanceMode);
-  const initialResortId = urlInit.resort ?? savedPrefs.homeResortId ?? HEAVENLY_TAHOE_PROFILE.id;
-  try {
-    let sharedArea: BakedSectorSpec | undefined;
-    if (urlInit.area) {
-      try {
-        const map = await loadNetwork(initialResortId);
-        const unavailable = unavailableItinerary(map, urlInit.area);
-        if (unavailable) {
-          hud.showResortLoadError(unavailable.text + ' The default area is open.');
-        } else {
-          const feature = map.features.find(f => f.id === urlInit.area);
-          const transfer = map.transfers?.find(item => item.id === urlInit.area);
-          if (!feature && !transfer) throw new Error('Unknown mapped area');
-          const relief = await loadNetworkTerrain(map);
-          sharedArea = transfer ? buildNetworkTransfer(map, relief, transfer) : buildNetworkSector(map, relief, feature!);
-        }
-      } catch {
-        hud.showResortLoadError('This mapped area is unavailable. The original lift area is open.', window.location.href);
-      }
-    }
-    await applyResortSector(initialResortId, sharedArea);
-    if (sharedArea && sharedArea.trails[0].id === urlInit.area) selectTrail(0, true);
-  } catch (error) {
-    if (initialResortId === HEAVENLY_TAHOE_PROFILE.id) throw error;
-    await applyResortSector(HEAVENLY_TAHOE_PROFILE.id);
-    const retryUrl = new URL(window.location.href);
-    retryUrl.searchParams.set('resort', initialResortId);
-    hud.showResortLoadError(`Could not load ${getResortProfile(initialResortId).name}. The default mountain is open.`, retryUrl.href);
-    console.error('Initial resort load failed', error);
-  }
+  showSector(opening.sector, sim.conditions.snapshot);
+  hud.setCrowdCountUi(sim.targetSkierCount);
+  if (opening.notice) hud.showResortLoadError(opening.notice.text, opening.notice.retryUrl);
+  if (opening.selectedTrail) selectTrail(0, true);
   if (urlInit.crowd !== undefined && urlInit.crowd !== Math.round(sim.conditions.crowdFactor * 280)) {
     sim.setSkierCount(urlInit.crowd);
     hud.setCrowdCountUi(sim.targetSkierCount);
@@ -992,7 +982,10 @@ async function bootstrap(): Promise<void> {
     }
   };
   window.setInterval(checkLiveWeatherAge, 60_000);
-  document.addEventListener('visibilitychange', checkLiveWeatherAge);
+  document.addEventListener('visibilitychange', () => {
+    lastTime = performance.now();
+    checkLiveWeatherAge();
+  });
 
   // Keyboard shortcuts: 1-5 Camera views, P Ride Yourself, A/D/W/S/Space Playable carve/tuck/brake, E Swap ski/board, [/] Speed, G Groom, M Mute, R Render, Esc Exit/Clear
   window.addEventListener('keydown', (e) => {
@@ -1166,7 +1159,7 @@ async function bootstrap(): Promise<void> {
   const resizeViewport = (): void => {
     const width = hudRoot.clientWidth;
     const height = hudRoot.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, activeMaxDpr);
+    const dpr = scenePixelRatio(width, height);
     if (!width || !height || (width === viewportWidth && height === viewportHeight && renderer.getPixelRatio() === dpr)) return;
     viewportWidth = width;
     viewportHeight = height;
@@ -1181,7 +1174,7 @@ async function bootstrap(): Promise<void> {
   window.addEventListener('resize', resizeViewport);
 
   // Expose debug handle for automated checks
-  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio };
+  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, postPipeline, resortClockHour };
 
   let hudTimer = 0;
   const occZoneX = new Float32Array(16);
@@ -1202,9 +1195,9 @@ async function bootstrap(): Promise<void> {
       return;
     }
     frameCounter++;
-    const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    const rawDt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    fpsSmoothed += (1 / rawDt - fpsSmoothed) * 0.08;
+    fpsSmoothed += (1 / Math.max(0.001, rawDt) - fpsSmoothed) * 0.08;
 
     const seconds = playback === 'paused' ? 0 : sim.stepFixed(rawDt, playback === 'day').seconds;
     const alpha = sim.getRenderAlpha();
@@ -1212,7 +1205,7 @@ async function bootstrap(): Promise<void> {
       // One physics second is one resort second, regardless of the playback speed.
       elapsedPlaySeconds += seconds;
       const nextHour = sim.conditions.selectedHour + elapsedPlaySeconds / SECONDS_PER_RESORT_HOUR;
-      if (nextHour >= 16 || Math.floor(nextHour * 60) > Math.floor(sim.conditions.selectedHour * 60)) {
+      if (nextHour >= 16 || Math.round(nextHour * 60) > Math.round(sim.conditions.selectedHour * 60)) {
         flushDayClock();
         if (sim.conditions.selectedHour >= 16 && playback === 'day') {
           setPlayback('paused');
@@ -1237,7 +1230,10 @@ async function bootstrap(): Promise<void> {
     const povAgentId = camModeNow === 'ski_pov' ? cameraRig.getActiveFollowAgentId(sim) : -1;
     const showRing = hud.isInspectorVisible() && !isRiderCam;
     const overview = camModeNow === 'drone' || camModeNow === 'crest_cctv';
-    mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview);
+    // Projected two-metre figure below six CSS pixels: keep its moving marker.
+    const detailDistance = activePerformanceMode === 'high' ? Infinity :
+      viewportHeight / (6 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview, camera.position, detailDistance);
     cameraRig.update(sim, rawDt, alpha);
     atmosphere.updateWeatherParticles(seconds, camera.position);
     const rx = camera.matrixWorld.elements[0];
@@ -1246,7 +1242,7 @@ async function bootstrap(): Promise<void> {
     camRightXZ.x = rx / rLen;
     camRightXZ.z = rz / rLen;
     audio.update(sim, camModeNow, camera.position, camRightXZ, rawDt);
-    if (activePerformanceMode === 'balanced' && (frameCounter & 3) === 0) {
+    if (activePerformanceMode === 'balanced' && seconds > 0 && (frameCounter & 3) === 0) {
       renderer.shadowMap.needsUpdate = true;
     }
 
@@ -1391,16 +1387,3 @@ async function bootstrap(): Promise<void> {
   animateFrame = animate;
   rafId = requestAnimationFrame(animate);
 }
-
-void bootstrap().catch((error: unknown) => {
-  console.error('Snow on the Slopes startup failed', error);
-  const status = document.getElementById('boot-status');
-  if (!status) return;
-  status.textContent = 'The mountain could not load.';
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.className = 'hud-btn';
-  retry.textContent = 'Retry';
-  retry.addEventListener('click', () => window.location.reload());
-  status.after(retry);
-});

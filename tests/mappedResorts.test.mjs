@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import config from '../config/mapped-resorts.json' with { type: 'json' };
+import korea from '../config/resorts/south-korea.json' with { type: 'json' };
+import released from '../config/public-resorts.json' with { type: 'json' };
 import returns from '../config/mapped-returns.json' with { type: 'json' };
 import { validateGrid } from '../scripts/resort-import/validate-grid.mjs';
 import { buildNetworkSector, areaDescent, STATION_ACCESS_LIMIT_M } from '../src/sim/resorts/networkSector.ts';
@@ -66,6 +68,28 @@ it('resolves every pass member to a map, an explicit group, or an identified sou
   for (const link of Object.values(config.links)) {
     const net = await read('public/resort-networks/'+link.resortId+'.json');
     expect(net.areas.find(area=>area.liftId===link.featureId)?.name).toBe(link.area);
+  }
+});
+
+it('includes every Korean destination in the release with a local name, terrain and a Seoul-time weather pin', async () => {
+  const directory = await read('src/sim/resorts/generated/imported-resorts.json');
+  const reports = await read('config/resorts/reports/forecast-only.json');
+  const ids = korea.map(({id}) => id);
+  expect(new Set(ids).size).toBe(13);
+  expect(Object.values(directory).filter(row => row.catalog.country === 'South Korea').map(row => row.catalog.id).sort()).toEqual([...ids].sort());
+  for (const { id, catalog } of korea) {
+    expect(directory[id].catalog.localName).toMatch(/[가-힣]/);
+    expect(catalog.passes).toEqual(id === 'ikon-mnyp' ? ['Ikon'] : []);
+    expect(config.areas[id].timeZone).toBe('Asia/Seoul');
+    expect(released).toContain(id);
+    expect(reports[id].weather.directory).toMatchObject({status: 'ready', timeZone: 'Asia/Seoul'});
+    const network = await read('public/resort-networks/' + id + '.json');
+    for (const [featureId, rating] of Object.entries(config.areas[id].operatorRunRatings ?? {})) {
+      expect(network.features.find(f => f.id === featureId)).toMatchObject({
+        kind: 'run', area: false, name: rating.name, grade: rating.grade, ratingSource: rating.source,
+      });
+      expect(network.sources).toContain(rating.source);
+    }
   }
 });
 

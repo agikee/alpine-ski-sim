@@ -82,3 +82,15 @@ it('gives a player and an oncoming rider a wipeout on a hard impact', () => {
   expect(other.z - player.z).toBeGreaterThan(0.95);
   expect([player.state, other.state]).toEqual(['fallen', 'fallen']);
 });
+
+it('leaves the same physical clearance beside a compressed transfer station', () => {
+  for (const scale of [0.18, 0.25, 1]) {
+    const lift = new ChairliftSystem(4);
+    lift.reconfigureLift({baseX:0, baseZ:0, summitX:0, summitZ:100*scale,
+      terminalScale:scale, getElevation:()=>0, getCordHeightAtT:()=>5*scale});
+    const [base] = lift.terminals;
+    // Front edge at 5.6 m, rider radius 0.48 m, on either side of the contact boundary.
+    expect(base.contains({x:0, z:6.23*scale})).toBe(false);
+    expect(base.contains({x:0, z:5.93*scale})).toBe(true);
+  }
+});

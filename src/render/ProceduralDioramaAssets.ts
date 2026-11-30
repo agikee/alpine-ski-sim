@@ -453,6 +453,11 @@ function buildStructures() {
     // Cantilevered lift-operator booth + blue smoked glass window band
     makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x334155, 4.9, 1.85, 2.4),
     makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x38bdf8, 4.9, 2.25, 2.4),
+    // Paired edge markings make the raised platform ends visible beneath the roof.
+    ...[-1, 1].flatMap(end => [
+      makeTransformedPart(new THREE.BoxGeometry(8.6, 0.08, 0.52), 0x253044, 0, 0.98, end * 5.24),
+      makeTransformedPart(new THREE.BoxGeometry(8.6, 0.10, 0.15), 0xffd457, 0, 0.99, end * 5.37),
+    ]),
     // Entry/exit loading guide rails
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, -3.85, 1.25, 1.2),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, 3.85, 1.25, 1.2),

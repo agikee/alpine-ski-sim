@@ -147,7 +147,7 @@ export class SnowField {
   private readonly trailReliefCount = new Int32Array(64);
   private readonly trailRepMogul = new Float32Array(64);
 
-  constructor() {
+  constructor(terrain?: TerrainSurfaceProvider) {
     const total = SNOW_GRID_SIZE * SNOW_GRID_SIZE;
     this.corduroy = new Float32Array(total);
     this.mogul = new Float32Array(total);
@@ -171,8 +171,7 @@ export class SnowField {
     this.ttcAccum = new Float32Array(ttcTotal);
     this.ttcRgba = new Uint8Array(ttcTotal * 4);
 
-    this.precomputePisteWeights();
-    this.resetCondition('corduroy');
+    this.setTerrainProvider(terrain ?? this.terrain);
   }
 
   public setTerrainProvider(terrain: TerrainSurfaceProvider): void {

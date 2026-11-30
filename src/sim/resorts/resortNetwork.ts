@@ -15,6 +15,7 @@ export interface NetworkFeature {
   ref: string;
   kind: 'run' | 'park' | 'lift';
   grade: string;
+  ratingSource?: string;
   area: boolean;
   paths: MapPoint[][];
 }

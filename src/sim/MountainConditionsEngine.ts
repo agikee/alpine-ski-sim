@@ -308,6 +308,10 @@ function liveSnowInputs(feed: LiveResortWeatherPayload): Pick<WeatherOverrides, 
   };
 }
 
+export const SCENARIO_SOLAR_DAY = {
+  jan: { day: 18, label: 'Jan 18' }, feb: { day: 49, label: 'Feb 18' }, mar: { day: 81, label: 'Mar 22' },
+} as const;
+
 /** Astronomical solar elevation, azimuth & world vector for any latitude/longitude/timezone/season/aspect. */
 export function computeSolarPosition(
   latitudeDeg: number,
@@ -318,7 +322,7 @@ export function computeSolarPosition(
   utcOffsetHours = -8,
   terms?: DatedSolarTerms,
 ): SolarPosition {
-  const dayOfYear = season === 'jan' ? 18 : season === 'feb' ? 49 : 81;
+  const dayOfYear = SCENARIO_SOLAR_DAY[season].day;
   const declDeg = 23.44 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
   const declRad = terms?.declinationRad ?? degToRad(declDeg);
   const latRad = degToRad(latitudeDeg);

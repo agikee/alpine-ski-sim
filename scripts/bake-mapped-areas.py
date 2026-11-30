@@ -54,9 +54,20 @@ def bake(key, items, binding, release):
         south, north = min(p[1] for p in centers)-1400/111195, max(p[1] for p in centers)+1400/111195
         items = [f for f in items if all(west <= p[0] <= east and south <= p[1] <= north for line in f["paths"] for p in line)]
     net = maps.project(key, items, release)
+    by_id = {feature["id"]: feature for feature in net["features"]}
+    sources = ["https://www.openskidata.org/"]
+    for run_id, review in binding.get("operatorRunRatings", {}).items():
+        run = by_id.get(run_id)
+        if (not run or run["kind"] != "run" or run["area"] or run["grade"] or
+                review["grade"] not in GRADES or not review["name"].strip() or
+                not review["source"].startswith("https://")):
+            raise ValueError(f"{key}: invalid operator rating for mapped centerline {run_id}")
+        run.update(name=review["name"], grade=review["grade"], ratingSource=review["source"])
+        if review["source"] not in sources:
+            sources.append(review["source"])
     lift, run = ranked_pair(net["features"], anchor)
     area = {"name": run["name"] or run["ref"] or "Mapped descent", "liftId": lift["id"], "runId": run["id"]}
-    net.update(areas=[area], defaultArea=area["name"], listings=[], sources=["https://www.openskidata.org/"],
+    net.update(areas=[area], defaultArea=area["name"], listings=[], sources=sources,
                terrainSource={"name": "AWS Terrain Tiles", "url": "https://registry.opendata.aws/terrain-tiles/"})
     return net
 
@@ -67,22 +78,29 @@ def main():
     parser.add_argument("--cache", type=Path, help="Reuse extracted feature lists from this release")
     parser.add_argument("--save-features", type=Path, help="Save source coordinates for return-route discovery")
     parser.add_argument("--output", type=Path, default=Path("public/resort-networks"))
+    parser.add_argument("--resorts", nargs="+", help="Build only these reviewed resort IDs")
     args = parser.parse_args()
     config = json.loads(Path("config/mapped-resorts.json").read_text())
     release = json.loads((args.archive / "snapshot.json").read_text())["map"]["capturedAt"]
     if release != config["snapshot"]:
         parser.error("Reviewed memberships require the configured map snapshot")
     bindings = config["areas"]
+    selected = args.resorts or list(bindings)
+    unknown = set(selected) - bindings.keys()
+    if unknown:
+        parser.error("Unknown mapped resorts: " + ", ".join(sorted(unknown)))
     returns = json.loads(Path("config/mapped-returns.json").read_text())
     owners = defaultdict(list)
-    for key, binding in bindings.items():
-        for area_id in binding["areaIds"]:
+    sources = set(selected) | {extra["fromResort"] for key in selected for extra in bindings[key].get("connectedRuns", [])}
+    for key in sources:
+        for area_id in bindings[key]["areaIds"]:
             owners[area_id].append(key)
     groups = None if args.cache else maps.collect([args.archive / name for name in ("runs.geojson", "lifts.geojson")], owners)
     args.output.mkdir(parents=True, exist_ok=True)
     def source_features(key):
         return json.loads((args.cache / (key+".json")).read_text()) if args.cache else deepcopy(list(groups[key].values()))
-    for key, binding in bindings.items():
+    for key in selected:
+        binding = bindings[key]
         items = source_features(key)
         for extra in binding.get("connectedRuns", []):
             additions = [f for f in source_features(extra["fromResort"]) if f["id"] == extra["runId"] and f["kind"] == "run" and not f["area"]]

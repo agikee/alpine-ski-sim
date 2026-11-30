@@ -59,7 +59,7 @@ Mountain News and SnoCountry both document paid API access. Mountain News docume
 
 The command prints the coverage report. Playable and undeclared entries write `config/resorts/reports/<id>.json`. Declared forecast-only entries write one record per ID in `config/resorts/reports/forecast-only.json`. It records a playable sector, a weather-only listing, or unavailable coverage. Check each dataset's status, provenance and snapshot separately. It flags forecasts older than four hours, observations older than 24 hours, and operator names that have no matching geometry. Operator openings and rider reports remain attributed evidence. The snow estimate continues to come from the shared engine.
 
-As of November 28 the local catalog has 275 entries. Of those, 252 have their own map and 3D terrain, four link directly to a named Niseko sector, 18 open a choice of member areas, and S-chanf has a point forecast. Some entries share terrain within a ski domain. The 55 curated maps and the 197 additional mapped areas use the same simulator. All 151 destinations in the season roster have terrain available directly or through a member. [Season tracker](pass-resort-tracker.md)
+As of November 29 the local catalog has 287 entries. Of those, 264 have their own map and 3D terrain, four link directly to a named Niseko sector, 18 open a choice of member areas, and S-chanf has a point forecast. Some entries share terrain within a ski domain. The 55 curated maps and the 209 additional mapped areas use the same simulator. All 151 destinations in the season roster have terrain available directly or through a member. [Season tracker](pass-resort-tracker.md)
 
 The import replay test rebuilds the directory, reports and curated maps from the dated snapshots and checks a second import for identical output. The mapped-area checks verify the selected trail, terrain, sector and roster coverage. Run the rider replay when changing a featured return.
 
@@ -138,6 +138,19 @@ pnpm resort:tracker
 ```
 
 For a new map snapshot, review identities and route definitions against that release, regenerate its feature cache, and refresh terrain if required. The full export stays in the private archive. The browser downloads the selected sector, then loads its atlas and relief when needed. [Pass tracker](pass-resort-tracker.md) · [OpenSkiData](https://www.openskidata.org/) · [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
+
+### South Korea
+
+The Korean directory covers the 12 resorts in Korea Tourism Organization’s winter 2026/27 guide, plus Eden Valley in Yangsan, whose operator published season pass terms. Each entry has an English and Korean name, a province, a Seoul-time weather point and its own playable map. Mona Yongpyong keeps its existing Ikon ID. [Directory manifest](../config/resorts/south-korea.json) · [Korea Tourism Organization](https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063) · [Eden Valley operator](https://golf.edenvalley.co.kr/Terms_of_Use.asp)
+
+| Featured route coverage | Resorts |
+| --- | --- |
+| Solo and eight-rider lift return passed | Alpensia, Eden Valley, High1, Jisan Forest, Mona Yongpyong, Muju Deogyusan, Oak Valley, Phoenix Pyeongchang, Vivaldi Park |
+| Mapped descent with an unverified lift return | Elysian Gangchon, Konjiam, O2, Welli Hilli Park |
+
+Three maps needed a rating for an existing downhill line. At Konjiam the operator diagram identifies ThinQ 1 by its junction with ixi-O, and the outer ThinQ 2 line continues onto ixi-O. The combined line uses its hardest section’s intermediate rating. At O2, Happy’s winding branch ends at the ski-house base. Its mapped 387 m drop matches the operator’s 388 m. At Welli Hilli the mapped halfpipe matches the operator’s advanced D2 superpipe. Most of that resort’s other runs are mapped as outlines. Each reviewed line keeps its operator source in the atlas. Recheck these matches when refreshing the source snapshot. [Konjiam slope diagram](https://m.konjiamresort.co.kr/ski/skiLift.dev) · [O2 slope guide](https://www.o2resort.com/SKI/slope.jsp) · [O2 trail ratings](https://www.o2resort.com/SKI/slopeOpen.jsp) · [Welli Hilli slope guide](https://mapi.wellihillipark.com/webpage/ski/ski02.asp)
+
+Both Python map commands accept `--resorts <id> ...` for a partial rebuild against the pinned release. The Korean maps use the shared on-demand forecast service locally. The public build includes their terrain and simulated weather presets. Current lift openings and grooming require separate operator evidence.
 
 ## Return-route checks
 

@@ -233,6 +233,7 @@ export class InstancedMountainRenderer {
   private readonly vPoleUp = new THREE.Vector3();
   private readonly vPoleLeft = new THREE.Vector3();
   private readonly vPoleFwd = new THREE.Vector3();
+  private readonly seatTransform = new THREE.Matrix4();
   private readonly vScale = new THREE.Vector3();
   private readonly vNorm = new THREE.Vector3();
   private readonly vGroundFwd = new THREE.Vector3();
@@ -259,10 +260,18 @@ export class InstancedMountainRenderer {
   private readonly pickSphere = new THREE.Vector3();
 
   private readonly overviewRiders = createOverviewRiderMarkers();
+  private readonly distantRiders = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute('position',
+      new THREE.Float32BufferAttribute(MAX_SKIERS * 3, 3).setUsage(THREE.DynamicDrawUsage)),
+    new THREE.PointsMaterial({ size: 2.5, sizeAttenuation: false, color: 0x213c49 }),
+  );
   private loaded = false;
 
   constructor(private readonly scene: THREE.Scene) {
-    scene.add(this.overviewRiders);
+    this.distantRiders.geometry.setDrawRange(0, 0);
+    this.distantRiders.frustumCulled = false;
+    this.distantRiders.name = 'Distant riders';
+    scene.add(this.overviewRiders, this.distantRiders);
     // 1. Initialize Fine Volumetric Backlit Powder Spray Particle System
     const sprayGeo = new THREE.BufferGeometry();
     sprayGeo.setAttribute('position', new THREE.BufferAttribute(this.sprayPos, 3));
@@ -551,7 +560,7 @@ export class InstancedMountainRenderer {
     scene.add(this.selectionRing);
   }
 
-  public async loadAssets(): Promise<void> {
+  public async loadAssets(sector: ResortSectorTerrain | null = null): Promise<void> {
     const kit = buildProceduralDioramaKit();
     this.dioramaKit = kit;
     this.scene.add(this.sectorPropsGroup);
@@ -575,7 +584,7 @@ export class InstancedMountainRenderer {
     if (winMesh && winMesh.material instanceof THREE.MeshLambertMaterial) {
       this.gondolaWindowMat = winMesh.material;
     }
-    this.rebuildSectorProps(null);
+    this.rebuildSectorProps(sector);
 
     // D. Placed Obstacle Groups (Safety Nets & SLOW Signs)
     this.safetyNetGroup = buildInstancedGroup(this.scene, kit.safetyNet, MAX_OBSTACLES, true, false);
@@ -827,6 +836,7 @@ export class InstancedMountainRenderer {
     ): void => {
       if (spots.length === 0) return;
       const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
+      mesh.name = 'Mapped forest';
       mesh.count = spots.length;
       mesh.castShadow = true;
       mesh.receiveShadow = true;
@@ -1221,6 +1231,8 @@ export class InstancedMountainRenderer {
     interpAlpha = 1,
     povAgentId = -1,
     overview = false,
+    cameraPosition?: THREE.Vector3,
+    detailDistance = Infinity,
   ): void {
     if (!this.loaded) return;
     const modelScale = sim.sectorTerrain?.spec.mappedTransfer ? sim.sectorTerrain.spec.worldUnitsPerMeter : 1;
@@ -1336,6 +1348,22 @@ export class InstancedMountainRenderer {
     let selectedPoseY = 0;
     let selectedPoseZ = 0;
 
+    // Scale the seated model about its actual seat, including the offsets of its gear.
+    // Grounded riders and carriers already use the sector scale.
+    const distantPositions = this.distantRiders.geometry.getAttribute('position') as THREE.BufferAttribute;
+    let distantCount = 0;
+    const detailRadiusSq = (detailDistance * modelScale) ** 2;
+    const seatTransform = this.seatTransform;
+    const seatPart = (group: InstancedPartGroup, index: number, part: THREE.Matrix4): void => {
+      if (modelScale === 1) return setGroupMatrix(group, index, part);
+      const pose = this.poseScratch;
+      const m = seatTransform.copy(part).scale(this.vScale.setScalar(modelScale));
+      const pos = part.elements;
+      m.setPosition(pose.x + (pos[12] - pose.x) * modelScale, pose.y + (pos[13] - pose.y) * modelScale,
+        pose.z + (pos[14] - pose.z) * modelScale);
+      setGroupMatrix(group, index, m);
+    };
+
     for (let i = 0; i < sim.agents.length; i++) {
       const a = sim.agents[i];
       const pose = sim.getInterpolatedAgentPoseInto(i, interpAlpha, this.poseScratch);
@@ -1344,6 +1372,15 @@ export class InstancedMountainRenderer {
         selectedPoseX = pose.x;
         selectedPoseY = pose.y;
         selectedPoseZ = pose.z;
+      }
+      if (overview && cameraPosition && a.id !== sim.selectedSkierId &&
+          (pose.x - cameraPosition.x) ** 2 + (pose.y - cameraPosition.y) ** 2 + (pose.z - cameraPosition.z) ** 2 > detailRadiusSq) {
+        // Whole-mountain view: draw distant bodies as points, with the same IDs and poses.
+        if (!(a.state === 'riding_lift' && this.isGondolaSector && !a.assignedLiftIdx)) {
+          distantPositions.setXYZ(distantCount++, pose.x, pose.y + modelScale, pose.z);
+        }
+        this.hasTrackAnchor[i] = 0;
+        continue;
       }
       const isPovSelf = povAgentId >= 0 && a.id === povAgentId;
       const isBoarder = a.equipment === 'snowboard';
@@ -1363,7 +1400,7 @@ export class InstancedMountainRenderer {
             this.vTmpA.copy(this.vFwd).negate();
             this.mTmp.makeBasis(this.vTmpA, this.vUp, this.vLeft);
             this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
-            setGroupMatrix(this.boarderTorso, boardCount, this.mTmp);
+            seatPart(this.boarderTorso, boardCount, this.mTmp);
 
             this.cTmp.setHex(a.jacketColor);
             setGroupColor(this.boarderTorso, boardCount, this.cTmp);
@@ -1371,12 +1408,12 @@ export class InstancedMountainRenderer {
             // Helmet faces chair forward (+vFwd) centered over boarder shoulders
             this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
             this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
-            setGroupMatrix(this.skierHelmetGoggles, helmetCount, this.mTmp);
+            seatPart(this.skierHelmetGoggles, helmetCount, this.mTmp);
 
             this.mTmp.makeBasis(this.vTmpA, this.vUp, this.vLeft);
             this.mTmp.scale(this.vScale.set(0.88, 0.72, 0.85));
             this.mTmp.setPosition(pose.x, pose.y - 0.56, pose.z);
-            setGroupMatrix(this.boarderLegsBoots, boardCount, this.mTmp);
+            seatPart(this.boarderLegsBoots, boardCount, this.mTmp);
 
             // Snowboard suspended below strapped lead boot, pitched 0.38 rad downward below footrest
             const tilt = 0.38;
@@ -1388,7 +1425,7 @@ export class InstancedMountainRenderer {
             this.mSkiL.makeBasis(this.vTmpA, this.vBankUp, this.vTmpB);
             const bootSide = a.stance === 'regular' ? 0.10 : -0.10;
             this.mSkiL.setPosition(pose.x + this.vLeft.x * bootSide, pose.y - 0.45, pose.z + this.vLeft.z * bootSide);
-            setGroupMatrix(this.snowboardDeck, boardCount, this.mSkiL);
+            seatPart(this.snowboardDeck, boardCount, this.mSkiL);
 
             boardCount++;
             helmetCount++;
@@ -1401,20 +1438,20 @@ export class InstancedMountainRenderer {
           // Offset -0.80m downward because SkierTorso hips sit around y = 0.88m
           this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
           this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
-          setGroupMatrix(this.skierTorso, skiBodyCount, this.mTmp);
+          seatPart(this.skierTorso, skiBodyCount, this.mTmp);
           if (a.archetype === 'patrol' && patrolCrossCount < 16) {
-            setGroupMatrix(this.patrolCross, patrolCrossCount++, this.mTmp);
+            seatPart(this.patrolCross, patrolCrossCount++, this.mTmp);
           }
-          setGroupMatrix(this.skierHelmetGoggles, helmetCount, this.mTmp);
+          seatPart(this.skierHelmetGoggles, helmetCount, this.mTmp);
 
           // Hide poles on lift chair cleanly
           this.mSkiL.makeScale(0, 0, 0);
-          setGroupMatrix(this.skierPoles, skiBodyCount, this.mSkiL);
+          seatPart(this.skierPoles, skiBodyCount, this.mSkiL);
 
           this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
           this.mTmp.scale(this.vScale.set(0.88, 0.72, 0.85));
           this.mTmp.setPosition(pose.x, pose.y - 0.56, pose.z);
-          setGroupMatrix(this.skierPantsBoots, skiBodyCount, this.mTmp);
+          seatPart(this.skierPantsBoots, skiBodyCount, this.mTmp);
 
           this.cTmp.setHex(a.jacketColor);
           setGroupColor(this.skierTorso, skiBodyCount, this.cTmp);
@@ -1422,11 +1459,11 @@ export class InstancedMountainRenderer {
           // Skis horizontal below boots on footrest
           this.mSkiL.makeBasis(this.vLeft, this.vUp, this.vFwd);
           this.mSkiL.setPosition(pose.x + this.vLeft.x * 0.14, pose.y - 0.44, pose.z + this.vLeft.z * 0.14);
-          setGroupMatrix(this.skiBlade, skiBladeCount++, this.mSkiL);
+          seatPart(this.skiBlade, skiBladeCount++, this.mSkiL);
 
           this.mSkiR.makeBasis(this.vLeft, this.vUp, this.vFwd);
           this.mSkiR.setPosition(pose.x - this.vLeft.x * 0.14, pose.y - 0.44, pose.z - this.vLeft.z * 0.14);
-          setGroupMatrix(this.skiBlade, skiBladeCount++, this.mSkiR);
+          seatPart(this.skiBlade, skiBladeCount++, this.mSkiR);
 
           skiBodyCount++;
           helmetCount++;
@@ -1855,6 +1892,8 @@ export class InstancedMountainRenderer {
       }
     }
 
+    this.distantRiders.geometry.setDrawRange(0, distantCount);
+    if (distantCount) distantPositions.needsUpdate = true;
     commitGroup(this.skierTorso, skiBodyCount, true);
     commitGroup(this.skierPantsBoots, skiBodyCount);
     commitGroup(this.skierPoles, skiBodyCount);

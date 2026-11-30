@@ -1,0 +1,25 @@
+@font-face{font-family:Directory Display;src:url('/assets/ui/barlow-condensed-bold.woff2') format('woff2');font-display:swap;font-weight:700}
+#directory-shell{position:fixed;inset:0;overflow:auto;z-index:1200;background:#f5f2e8;color:#123f38;font:1rem/1.4 system-ui,sans-serif;color-scheme:light;overscroll-behavior:contain}
+#directory-shell[hidden],#boot-splash[hidden],#boot-splash.is-hidden{display:none}
+#directory-shell *{box-sizing:border-box}
+.directory-brand,#directory-body{width:min(960px,100%);margin:auto;padding:20px clamp(20px,5vw,48px)}
+.directory-brand{display:flex;align-items:center;gap:10px;font-weight:700}
+#directory-body{padding-bottom:64px}
+.directory-home #directory-body::before{content:'';display:block;height:clamp(84px,17vw,160px);background:#e1deb6 url('/assets/ui/chairlift-print.webp') center 54%/cover;border-radius:6px;margin-bottom:22px}
+#directory-shell h1{font:700 clamp(40px,7vw,72px)/1 'Directory Display',sans-serif;letter-spacing:-.025em;margin:12px 0 24px;color:#113e39}
+#directory-shell h2{font:700 30px/1.1 'Directory Display',sans-serif;margin:24px 0 12px}
+#directory-shell input{width:100%;min-height:48px;border:1px solid #678178;border-radius:7px;background:#fffefa;color:#173a35;padding:10px 14px;font:inherit}
+#directory-shell a{color:#185b4d;text-underline-offset:3px}
+#directory-shell input+div>a{display:inline-block;margin-top:12px}
+#directory-shell :focus-visible{outline:3px solid #1e6eaa;outline-offset:3px}
+.directory-count{font-weight:650;color:#465d53;margin:24px 0 8px}
+.directory-results.countries{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:0 24px}
+#directory-shell .resort-entry,.countries button{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:52px;border:0;border-bottom:1px solid #bfc9bc;background:transparent;color:#123f38;text-align:left;text-decoration:none;font:inherit;cursor:pointer;padding:10px 2px;width:100%;border-radius:0}
+#directory-shell .resort-entry:hover,.countries button:hover{background:#e7ecde}
+#directory-shell .resort-entry small{display:block;color:#4f645a;margin-top:2px}
+.resort-entry>span:last-child,.countries small{font-size:.85rem;color:#4f645a;white-space:nowrap}
+@media(max-width:580px){.directory-brand,#directory-body{padding-left:18px;padding-right:18px}.directory-home #directory-body::before{height:100px}.directory-results.countries{grid-template-columns:1fr}.resort-entry{align-items:flex-start}}
+
+/* Keep partial HUD controls out of keyboard navigation while a mountain opens. */
+#directory-shell:not([hidden]) ~ #hud-root,
+#directory-shell:not([hidden]) ~ #alpine-canvas { visibility: hidden; }

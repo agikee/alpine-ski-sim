@@ -4773,8 +4773,15 @@
     "catalog": {
       "place": "Pyeongchang, South Korea",
       "country": "South Korea",
+      "subdivision": "Gangwon",
       "passes": [
         "Ikon"
+      ],
+      "localName": "모나 용평",
+      "aliases": [
+        "모나용평",
+        "용평리조트",
+        "Yongpyeong"
       ],
       "id": "ikon-mnyp",
       "name": "Mona Yongpyong",
@@ -7051,6 +7058,216 @@
       "liftAliases": {
         "Cornice Express": "#6 Cornice Express"
       }
+    }
+  },
+  "kr-alpensia": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Pyeongchang, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "알펜시아",
+      "aliases": [
+        "알펜시아리조트"
+      ],
+      "id": "kr-alpensia",
+      "name": "Alpensia Ski Resort",
+      "lat": 37.652613,
+      "lon": 128.6727825
+    }
+  },
+  "kr-eden-valley": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Yangsan, Gyeongsangnam-do, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gyeongsangnam-do",
+      "passes": [],
+      "localName": "에덴밸리",
+      "aliases": [
+        "에덴벨리"
+      ],
+      "id": "kr-eden-valley",
+      "name": "Eden Valley Resort",
+      "lat": 35.42403775,
+      "lon": 128.98491095
+    }
+  },
+  "kr-elysian-gangchon": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Chuncheon, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "엘리시안 강촌",
+      "aliases": [
+        "엘리시안강촌"
+      ],
+      "id": "kr-elysian-gangchon",
+      "name": "Elysian Gangchon",
+      "lat": 37.8175273,
+      "lon": 127.5871314
+    }
+  },
+  "kr-high1": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Jeongseon, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "하이원리조트",
+      "aliases": [
+        "하이원 리조트",
+        "High 1",
+        "High One"
+      ],
+      "id": "kr-high1",
+      "name": "High1 Resort",
+      "lat": 37.19111095,
+      "lon": 128.8295782
+    }
+  },
+  "kr-jisan-forest": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Icheon, Gyeonggi, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gyeonggi",
+      "passes": [],
+      "localName": "지산포레스트리조트",
+      "aliases": [
+        "지산 포레스트"
+      ],
+      "id": "kr-jisan-forest",
+      "name": "Jisan Forest Resort",
+      "lat": 37.21371835,
+      "lon": 127.34315605
+    }
+  },
+  "kr-konjiam": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Gwangju, Gyeonggi, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gyeonggi",
+      "passes": [],
+      "localName": "곤지암리조트",
+      "aliases": [
+        "Gonjiam"
+      ],
+      "id": "kr-konjiam",
+      "name": "Konjiam Resort",
+      "lat": 37.33403145,
+      "lon": 127.28645715
+    }
+  },
+  "kr-muju-deogyusan": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Muju, Jeonbuk, South Korea",
+      "country": "South Korea",
+      "subdivision": "Jeonbuk",
+      "passes": [],
+      "localName": "무주 덕유산 리조트",
+      "aliases": [
+        "무주덕유산리조트"
+      ],
+      "id": "kr-muju-deogyusan",
+      "name": "Muju Deogyusan Resort",
+      "lat": 35.87702,
+      "lon": 127.74105725
+    }
+  },
+  "kr-o2": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Taebaek, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "오투리조트",
+      "aliases": [
+        "O₂ Resort"
+      ],
+      "id": "kr-o2",
+      "name": "O2 Resort",
+      "lat": 37.1734556,
+      "lon": 128.9363036
+    }
+  },
+  "kr-oak-valley": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Wonju, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "오크밸리",
+      "aliases": [
+        "Oak Valley Resort"
+      ],
+      "id": "kr-oak-valley",
+      "name": "Oak Valley Snow Park",
+      "lat": 37.4050908,
+      "lon": 127.8153685
+    }
+  },
+  "kr-phoenix-pyeongchang": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Pyeongchang, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "휘닉스 평창",
+      "aliases": [
+        "휘닉스평창",
+        "휘닉스파크",
+        "Phoenix Park"
+      ],
+      "id": "kr-phoenix-pyeongchang",
+      "name": "Phoenix Pyeongchang Snow Park",
+      "lat": 37.5790531,
+      "lon": 128.31589815
+    }
+  },
+  "kr-vivaldi-park": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Hongcheon, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "비발디파크",
+      "aliases": [
+        "비발디 파크",
+        "소노벨"
+      ],
+      "id": "kr-vivaldi-park",
+      "name": "Vivaldi Park Ski World",
+      "lat": 37.64207415,
+      "lon": 127.6876743
+    }
+  },
+  "kr-welli-hilli-park": {
+    "capability": "weather-only",
+    "catalog": {
+      "place": "Hoengseong, Gangwon, South Korea",
+      "country": "South Korea",
+      "subdivision": "Gangwon",
+      "passes": [],
+      "localName": "웰리힐리파크",
+      "aliases": [
+        "웰리힐리 파크",
+        "Wellihilli"
+      ],
+      "id": "kr-welli-hilli-park",
+      "name": "Welli Hilli Park",
+      "lat": 37.4851878,
+      "lon": 128.24662845
     }
   },
   "mammoth-ca": {

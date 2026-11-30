@@ -20,15 +20,23 @@ describe('Canyon Express calibration', () => {
       lift.enqueueAgent(agent, sim.agents, 0);
     }
     expect(lift.groupQueue.map(q => q.length)).toEqual([4, 4, 2]);
+    expect(lift.typicalWaitRangeSec).toBeUndefined();
     const boarded = new Map<number, number>(), rides = new Map<number, number>();
     for (let tick = 1; tick <= 3800; tick++) {
       lift.step(0.1, sim.agents, tick / 10);
+      const assigned = [...lift.groupQueue.flat(), ...lift.singlesQueue, ...lift.chairs.flatMap(c => c.riders.filter(id => id >= 0))];
+      expect(new Set(assigned).size).toBe(assigned.length);
+      expect(assigned.length + sim.agents.filter(a => a.state === 'unloading').length).toBe(sim.agents.length);
       for (const agent of sim.agents) {
         if (agent.state === 'riding_lift' && !boarded.has(agent.id)) boarded.set(agent.id, tick / 10);
         if (agent.state === 'unloading' && !rides.has(agent.id)) rides.set(agent.id, tick / 10 - boarded.get(agent.id)!);
       }
     }
     expect(rides.size).toBe(10);
+    const range = lift.typicalWaitRangeSec!;
+    expect(range[1]).toBeGreaterThan(range[0]);
+    const span = Math.max(...boarded.values()) - Math.min(...boarded.values());
+    expect(boarded.size).toBeLessThanOrEqual(lift.seatsPerChair * (1 + Math.round(span / (lift.getChairIntervalSec() / 0.8))));
     for (const seconds of rides.values()) expect(Math.abs(seconds - 275 / 0.8)).toBeLessThan(0.11);
 
     sim.setResortWithSector(getResortProfile('mammoth-ca'), await loadResortSectorTerrain('mammoth-ca'));

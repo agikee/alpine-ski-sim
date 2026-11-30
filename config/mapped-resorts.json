@@ -1273,6 +1273,106 @@
         "1c76331ece5818c80d76890bc674c6687e89474d"
       ],
       "timeZone": "America/Boise"
+    },
+    "kr-alpensia": {
+      "areaIds": [
+        "8ab5beec39a9137d168a616901adaed66e32ee58",
+        "3fa549102bb0d304803f743a0e0821938b4047db"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-eden-valley": {
+      "areaIds": [
+        "f8098e23db8fec953d955b64f5d03bf2e732f9cf"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-elysian-gangchon": {
+      "areaIds": [
+        "b321bcdc7c7de5c109dd01087ca0aca84e86b3f9"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-high1": {
+      "areaIds": [
+        "5a057d919d5bb752cf6de8a88068236c3133a57a"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-jisan-forest": {
+      "areaIds": [
+        "7d119ab78a14af317f68baa4a5ac0fe113f815bd"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-konjiam": {
+      "areaIds": [
+        "d57ce3df814059621085dd867e6c4ebc77891b08"
+      ],
+      "timeZone": "Asia/Seoul",
+      "operatorRunRatings": {
+        "51394eb1cf6442597c9c600bcce36fc9b86fa813": {
+          "name": "ThinQ 1 (씽큐 1)",
+          "grade": "advanced",
+          "source": "https://m.konjiamresort.co.kr/ski/skiLift.dev"
+        },
+        "ca4e375b96d6a8eab8ddabedac579ef531ac6af8": {
+          "name": "ThinQ 2 → ixi-O (씽큐 2 → 익시오)",
+          "grade": "intermediate",
+          "source": "https://m.konjiamresort.co.kr/ski/skiLift.dev"
+        }
+      }
+    },
+    "kr-muju-deogyusan": {
+      "areaIds": [
+        "44dd844696c289300446f8afd240ee6a448b657b"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-o2": {
+      "areaIds": [
+        "753bb28d5f4d6b2e30a843ae13d151b48417765a"
+      ],
+      "timeZone": "Asia/Seoul",
+      "operatorRunRatings": {
+        "64d1aaf0eb0a9ed6d04127bf0943faaa7fbfe91b": {
+          "name": "Happy (해피)",
+          "grade": "intermediate",
+          "source": "https://www.o2resort.com/SKI/slopeOpen.jsp"
+        }
+      }
+    },
+    "kr-oak-valley": {
+      "areaIds": [
+        "3eeb5aa6f09515b6172d32c366348287ed879550"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-phoenix-pyeongchang": {
+      "areaIds": [
+        "debb6bcac491e1347c2d01b46391a58020d01b4c"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-vivaldi-park": {
+      "areaIds": [
+        "06a4e2521eec272aea568a910200376c940f046b"
+      ],
+      "timeZone": "Asia/Seoul"
+    },
+    "kr-welli-hilli-park": {
+      "areaIds": [
+        "288384fd0116d9206c1ba9faeb860da399b7d7b6",
+        "ad5ca21da10da332a7a34615b7c78bb87c34fdce"
+      ],
+      "timeZone": "Asia/Seoul",
+      "operatorRunRatings": {
+        "9168cbb6ad98db3f71051482596c3183aa0ea74b": {
+          "name": "Superpipe D2 (슈퍼파이프)",
+          "grade": "advanced",
+          "source": "https://mapi.wellihillipark.com/webpage/ski/ski02.asp"
+        }
+      }
     }
   },
   "groups": {

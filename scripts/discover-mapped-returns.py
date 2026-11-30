@@ -50,8 +50,10 @@ def shortest(edges, starts, ends):
 
 
 def discover(id, raw, net, binding, alternatives=False):
-    keep = {f["id"] for f in net["features"]}
-    raw = [f for f in raw if f["id"] in keep]
+    mapped = {f["id"]: f for f in net["features"]}
+    # Use the baked names and reviewed ratings, retaining the unrounded survey coordinates.
+    raw = [dict(f, name=mapped[f["id"]]["name"], grade=mapped[f["id"]]["grade"])
+           for f in raw if f["id"] in mapped]
     names, aliases = defaultdict(set), {}
     west, north = net["origin"]
     def project(p):
@@ -110,11 +112,17 @@ if __name__ == "__main__":
     parser.add_argument("features",type=Path,help="Local per-resort source geometry before projection")
     parser.add_argument("output",type=Path)
     parser.add_argument("--remaining",action="store_true",help="Try alternative source paths for resorts with no certified return")
+    parser.add_argument("--resorts",nargs="+",help="Search only these reviewed resort IDs")
     args=parser.parse_args()
     passed=json.loads(Path("config/mapped-returns.json").read_text())
     config=json.loads(Path("config/mapped-resorts.json").read_text())
     result={}
-    for key,binding in config["areas"].items():
+    selected = args.resorts or list(config["areas"])
+    unknown = set(selected) - config["areas"].keys()
+    if unknown:
+        parser.error("Unknown mapped resorts: " + ", ".join(sorted(unknown)))
+    for key in selected:
+        binding = config["areas"][key]
         if args.remaining and key in passed:
             continue
         net=json.loads(Path("public/resort-networks", key+".json").read_text())

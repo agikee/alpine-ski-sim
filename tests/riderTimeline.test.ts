@@ -11,6 +11,21 @@ function traffic(sim: SkierSimulation) {
 }
 
 describe('interactive resort time', () => {
+  it.each(['kirkwood-tahoe', 'kr-high1'])('opens %s with the same snow, riders and chairs as loading that sector in the simulator', async id => {
+    const resort = getResortProfile(id);
+    const sector = await loadResortSectorTerrain(id);
+    const direct = new SkierSimulation({ resort, sector, skierCount: 64 });
+    const switched = new SkierSimulation();
+    switched.spawnPopulation(64, 'balanced');
+    switched.setResortWithSector(resort, sector);
+    for (const hour of [8, 10.25]) {
+      for (const sim of [direct, switched]) sim.seekTimeOfDay(hour, false, true);
+      expect(direct.conditions.snapshot).toEqual(switched.conditions.snapshot);
+      expect(direct.getAllTrailConditionTiers()).toEqual(switched.getAllTrailConditionTiers());
+      expect(traffic(direct)).toEqual(traffic(switched));
+    }
+  });
+
   it('brings a Heavenly mid-slope rider to the lift within three minutes of movement', async () => {
     const sim = new SkierSimulation();
     sim.setSkierCount(100);
@@ -121,6 +136,28 @@ describe('interactive resort time', () => {
       const before = sim.simTime;
       sim.seekTimeOfDay(sim.conditions.selectedHour + 0.25);
       expect(sim.simTime - before).toBeCloseTo(900, 8);
+    }
+  });
+
+  it('replays the same chairs, queues and rider poses across speeds and a pause', () => {
+    let reference: ReturnType<typeof traffic> | undefined;
+    for (const speed of [0.5, 1, 2, 4]) for (const day of [false, true]) {
+      const sim = new SkierSimulation();
+      sim.setSkierCount(12);
+      sim.setSimulationFactors({simSpeed:speed});
+      const frames = 480 / (speed * (day ? 4 : 1));
+      for (let i = 0; i < frames; i++) {
+        if (i === frames / 2) {
+          sim.setTimelinePaused(true);
+          const frozen = traffic(sim);
+          for (let j = 0; j < 10; j++) expect(sim.stepFixed(0.1, day).seconds).toBe(0);
+          expect(traffic(sim)).toEqual(frozen);
+          sim.setTimelinePaused(false);
+        }
+        sim.stepFixed(1 / 60, day);
+      }
+      if (!reference) reference = traffic(sim);
+      else expect(traffic(sim)).toEqual(reference);
     }
   });
 

@@ -4593,5 +4593,158 @@
         }
       ]
     }
+  },
+  "kr-alpensia": {
+    "liftId": "22dcd1e27eff5f68c63e785132db85c4b3ea066f",
+    "runId": "dad5753e0a260cf13c2cdddc988ffdfc9b1449c6",
+    "name": "Eco",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-alpensia-22dcd1e27eff5f68c63e785132db85c4b3ea066f",
+      "name": "Eco",
+      "sections": [
+        {
+          "runId": "dad5753e0a260cf13c2cdddc988ffdfc9b1449c6",
+          "from": [
+            388,
+            700
+          ]
+        }
+      ]
+    }
+  },
+  "kr-eden-valley": {
+    "liftId": "cb05985f371bb61f916ca10bc47687bae3cb4768",
+    "runId": "1e98623eb12136447f88946b1721ae79b5a789cd",
+    "name": "중급(새턴) → 메인",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-eden-valley-cb05985f371bb61f916ca10bc47687bae3cb4768",
+      "name": "중급(새턴) → 메인",
+      "sections": [
+        {
+          "runId": "1e98623eb12136447f88946b1721ae79b5a789cd"
+        },
+        {
+          "runId": "f12a6dfca4e2a58b6530c90da0a81e1c97ec39c7"
+        }
+      ]
+    }
+  },
+  "kr-high1": {
+    "liftId": "4fc926cdd864aa35886025b3769e94de2efd7151",
+    "runId": "ebdbdbee7f06f23e73d3e7d9315d5e1af78e4163",
+    "name": "빅토리아1, Victoria1 → 빅토리아2, Victoria2 → 제우스2, Zeus2",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-high1-4fc926cdd864aa35886025b3769e94de2efd7151",
+      "name": "빅토리아1, Victoria1 → 빅토리아2, Victoria2 → 제우스2, Zeus2",
+      "sections": [
+        {
+          "runId": "ebdbdbee7f06f23e73d3e7d9315d5e1af78e4163",
+          "to": [
+            1342,
+            2835
+          ]
+        },
+        {
+          "runId": "090063a8a89658a1d9b7ae90a036490f18ce4b97"
+        },
+        {
+          "runId": "0ef0a4a030e5fd94a66c313dfed9b9017bb0871f",
+          "from": [
+            922,
+            2092
+          ],
+          "to": [
+            996,
+            2019
+          ]
+        }
+      ]
+    }
+  },
+  "kr-jisan-forest": {
+    "liftId": "d2c5c2dc2c90a0bc5c57aa90d6c176f818246997",
+    "runId": "f17443fc3b801de2e958497d0f7387746cf4c523",
+    "name": "Unnamed mapped run",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-jisan-forest-d2c5c2dc2c90a0bc5c57aa90d6c176f818246997",
+      "name": "Unnamed mapped run",
+      "sections": [
+        {
+          "runId": "f17443fc3b801de2e958497d0f7387746cf4c523",
+          "to": [
+            7,
+            519
+          ]
+        },
+        {
+          "runId": "3634f42306002d8adbfaf8cebfaf1e5ef330fa35"
+        }
+      ]
+    }
+  },
+  "kr-muju-deogyusan": {
+    "liftId": "640802a7e611cd146ff782601d50d97b6b31283b",
+    "runId": "a6cdd951f433dd6290ce7d91a40a66013293ad61",
+    "name": "레이더스 하단 → 루키힐",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-muju-deogyusan-640802a7e611cd146ff782601d50d97b6b31283b",
+      "name": "레이더스 하단 → 루키힐",
+      "sections": [
+        {
+          "runId": "a6cdd951f433dd6290ce7d91a40a66013293ad61"
+        },
+        {
+          "runId": "7d30c3bbd4ed209d50d0c79e402727f9b5b86523"
+        }
+      ]
+    }
+  },
+  "kr-oak-valley": {
+    "liftId": "a71217e66ba717ed2770072c32ba046e4e7c3da0",
+    "runId": "18c9420b0e64bcb64f9ebf5e591b90c8463505a9",
+    "name": "I",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-oak-valley-a71217e66ba717ed2770072c32ba046e4e7c3da0",
+      "name": "I",
+      "sections": [
+        {
+          "runId": "18c9420b0e64bcb64f9ebf5e591b90c8463505a9",
+          "from": [
+            449,
+            41
+          ]
+        }
+      ]
+    }
+  },
+  "kr-phoenix-pyeongchang": {
+    "liftId": "30c04233a61eb6c9a8c1d48443bc3be5b81d980d",
+    "runId": "582eaa28e1b5d1d117b38f25558213b2c6336cc5",
+    "name": "듀크(중급), Duke → 도도(초급), Dodo",
+    "returnToLift": true,
+    "descent": {
+      "id": "lap-kr-phoenix-pyeongchang-30c04233a61eb6c9a8c1d48443bc3be5b81d980d",
+      "name": "듀크(중급), Duke → 도도(초급), Dodo",
+      "sections": [
+        {
+          "runId": "582eaa28e1b5d1d117b38f25558213b2c6336cc5"
+        },
+        {
+          "runId": "515e4d2c2424d6c7c9857a706357c350b76e1e90"
+        }
+      ]
+    }
+  },
+  "kr-vivaldi-park": {
+    "liftId": "9fbde308348202440854006de76b9cdaf8c8f7e2",
+    "runId": "feb144605dc41edc6324e38a7f3b1389a56d866b",
+    "name": "Techno",
+    "returnToLift": true
   }
 }
