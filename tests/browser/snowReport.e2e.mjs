@@ -6,6 +6,17 @@ import { openFeedbackStore } from '../../server/feedback-store.mjs';
 import { readFeedbackSnapshot } from '../../server/feedback-snapshot.mjs';
 import { evaluateFeedback, readFeedbackBatch } from '../../server/feedback-maintenance.mjs';
 
+test.use({ timezoneId: 'America/Los_Angeles' });
+
+async function openReportView(page, hash = '') {
+  await page.goto('/?resort=kr-high1&wx=bluebird_corn&hour=15' + hash);
+  await expect(page.locator('#directory-shell')).toBeHidden();
+  // Report interactions use the HUD. Stop drawing the 3D scene on the software renderer.
+  const canvas = page.locator('#alpine-canvas');
+  await canvas.press('r');
+  await expect(canvas).toBeHidden();
+}
+
 test('three taps send the selected trail and its actual local hour through an isolated report backend', async ({page}) => {
   const db = openFeedbackStore(':memory:');
   const observedTime = new Date('2026-02-24T02:35:00Z');
@@ -31,8 +42,8 @@ test('three taps send the selected trail and its actual local hour through an is
       await route.fulfill({status:response.status,contentType:'application/json',body:await response.text()});
     });
     await page.clock.setFixedTime(observedTime); // 11:35 in Korea, previous date in California.
-    await page.goto('/?resort=kr-high1&wx=bluebird_corn&hour=15');
-    await page.locator('#btn-trail-collapse').click();
+    await openReportView(page);
+    await page.getByRole('button', { name: 'Trail map', exact: true }).click();
     await page.getByRole('button',{name:'Simulation area',exact:true}).click();
     const runs = page.locator('#trail-runs-disclosure');
     if (!await runs.evaluate(e => e.open)) await runs.locator('summary').click();
@@ -50,7 +61,7 @@ test('three taps send the selected trail and its actual local hour through an is
     await expect(report.getByRole('button',{name:'Sign in with Google'})).toBeVisible();
     await expect(report.getByRole('radio',{name:'Firm or icy'})).toBeChecked();
     verified = true;
-    await page.goto('/?resort=kr-high1&wx=bluebird_corn&hour=15#trail-report');
+    await openReportView(page, '#trail-report');
     await expect(report.getByRole('radio',{name:'Firm or icy'})).toBeChecked();
     await send.click();
     await expect(report.getByRole('status')).toContainText('Report received');
