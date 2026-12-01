@@ -5,6 +5,7 @@ const sector: BakedSectorSpec = {
   "resortId": "epic-breckenridge-co",
   "podId": "epic-breckenridge-co-default",
   "podName": "Peak 8 · Park Lane",
+  "returnToLift": true,
   "networkElevation": {
     "baseY": -33.88163058113902,
     "summitY": 458.8262343107441
@@ -39,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "FIVE SuperChair",
     "type": "chair_lift",
     "rideSeconds": 250,
+    "rideTimeSource": "recorded",
     "baseX": 3.444076695503871,
     "baseZ": 251.671023607547,
     "summitX": 3.444076695503871,

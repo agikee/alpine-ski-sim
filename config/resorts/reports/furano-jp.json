@@ -12,13 +12,13 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
+    "status": "geometry-checked",
     "areas": [
       {
         "name": "Furano Zone",
         "liftId": "a5892aaae4e3f55c87eec359296d98e768aa0c81",
         "runId": "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 45.31004303683677,
@@ -35,7 +35,7 @@
         "name": "Kitanomine Zone",
         "liftId": "a0750f97167cc5d439c82a3b796b65c45de609c6",
         "runId": "6c96872ff899e18678cd0762a882a70035abe25d",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 0,
@@ -64,8 +64,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 67,
-    "ratedRunLines": 55,
+    "features": 68,
+    "ratedRunLines": 56,
     "liftLines": 10
   },
   "terrain": {
@@ -243,13 +243,6 @@
         "name": "K4",
         "zones": [
           "Kitanomine Zone"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Premium Zone",
-        "zones": [
-          "Off-piste area (Powder area)"
         ]
       }
     ]

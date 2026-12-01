@@ -110,7 +110,8 @@ export class AlpineCameraRig {
   public setMode(mode: CameraMode, sim?: SkierSimulation): void {
     this.tweenActive = false;
     this.mode = mode;
-    this.controls.enabled = mode === 'drone' || mode === 'crest_cctv';
+    this.controls.enabled = mode === 'drone' || mode === 'crest_cctv' || mode === 'whole_resort';
+    this.controls.maxDistance = 490;
     if (mode !== 'ski_pov') {
       this.camera.up.set(0, 1, 0);
       this.lastPovAgentId = -1;
@@ -231,6 +232,21 @@ export class AlpineCameraRig {
     const camY = targetY + 68;
     const camX = sector && sector.spec.lift.baseX < -20 ? 86 : -86;
     return { camX, camY, camZ: 232, targetY };
+  }
+
+  public frameResort(bounds: THREE.Box3, fromBase?: THREE.Vector2): void {
+    this.setMode('whole_resort');
+    const centre = bounds.getCenter(new THREE.Vector3());
+    const radius = bounds.getSize(new THREE.Vector3()).length() / 2;
+    const vertical = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const halfFov = Math.min(vertical, Math.atan(Math.tan(vertical) * this.camera.aspect));
+    const distance = 1.04 * radius / Math.sin(halfFov);
+    this.controls.maxDistance = distance * 1.5;
+    this.camera.far = Math.max(2200, distance * 2 + radius);
+    this.camera.updateProjectionMatrix();
+    this.controls.target.copy(centre);
+    this.camera.position.set(fromBase?.x ?? 0, 0.95, fromBase?.y ?? 1).normalize().multiplyScalar(distance).add(centre);
+    this.controls.update();
   }
 
   public resetDroneView(sim?: SkierSimulation): void {
@@ -440,6 +456,11 @@ export class AlpineCameraRig {
 
   public update(sim: SkierSimulation, dt: number, interpAlpha = 1): void {
     const smooth = 1 - Math.exp(-dt * 5.2);
+
+    if (this.mode === 'whole_resort') {
+      this.controls.update();
+      return;
+    }
 
     if (this.mode === 'drone' || this.mode === 'crest_cctv') {
       if (this.pressedKeys.size > 0 && !sim.isPlayerRiding()) {

@@ -12,8 +12,46 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Tucker · Pioneer",
+        "liftId": "6a69cb15d420459fcdc4d8f44d6460c376262394",
+        "runId": "c464f9775392f12b1aab17bd4aad03a153127016",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 38.2099463490856,
+            "vertical": 1.44140625
+          },
+          {
+            "horizontal": 48.33218389437828,
+            "vertical": 0.2734375
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "KT-22 · Easy Street",
+        "liftId": "1f307bbeb2f3feafa22c3633c6aad01cd6f37924",
+        "runId": "1b506eb6189cb258e4f711ce455b86aba0863681",
+        "declared": false,
+        "gaps": [
+          {
+            "horizontal": 770.3278522810921,
+            "vertical": 288.89453125
+          },
+          {
+            "horizontal": 110.49434374663709,
+            "vertical": 1.3125
+          }
+        ],
+        "issues": [
+          "unreachable-unload",
+          "unreachable-base"
+        ]
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -45,9 +83,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "palisades-kt22",
-    "source": "authored-sector",
-    "sha256": "ae6162b8264cb1624b1d2068eff87625a024141b7bd55b8d2cd1d53a7429e36c"
+    "sector": "palisades-tahoe-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {

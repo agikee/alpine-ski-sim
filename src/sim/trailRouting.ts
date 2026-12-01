@@ -69,8 +69,9 @@ export function liftTrailAccess(
   trails: readonly CompiledTrail[], lift: PodLiftSpec, scale: number, elevation: (x: number, z: number) => number, exit: boolean,
   terminalScale = 1, mappedStation = false,
 ): LiftTrailAccess[] {
+  const start = lift.path?.at(0);
   const terminal: Point = exit ? { x: lift.summitX, z: lift.summitZ }
-    : queueFrontPosition(lift.baseX, lift.baseZ, lift.summitX, lift.summitZ, terminalScale, lift.index);
+    : queueFrontPosition(lift.baseX, lift.baseZ, start ? lift.baseX + start.dirX : lift.summitX, start ? lift.baseZ + start.dirZ : lift.summitZ, terminalScale, lift.index);
   const terminalY = elevation(terminal.x, terminal.z);
   return trails.flatMap((trail, trailIdx) => {
     let best: LiftTrailAccess | undefined;

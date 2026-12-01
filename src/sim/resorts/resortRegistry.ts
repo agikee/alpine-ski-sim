@@ -1,3 +1,4 @@
+import { reviewedMapUrl } from './courseReviews.ts';
 import mappedProfiles from './generated/mapped-profiles.json' with { type: 'json' };
 import type { RegionId, RegionSpec, ResortProfile } from '../types.ts';
 import { importedResorts, importedProfile } from './importedResorts.ts';
@@ -34,7 +35,7 @@ export const RESORT_REGISTRY: Record<string, ResortProfile> = Object.fromEntries
 
 // The scheduled forecast cohort is independent of maps opened on demand.
 export const SIMULATOR_REGISTRY: Record<string, ResortProfile> = {
-  ...Object.fromEntries(Object.values(mappedProfiles).map(profile => [profile.id, { ...profile, scenarios: DEFAULT_FORECAST_SCENARIOS }])),
+  ...Object.fromEntries(Object.values(mappedProfiles).map(profile => [profile.id, { ...profile, officialTrailMapUrl: reviewedMapUrl(profile.id), scenarios: DEFAULT_FORECAST_SCENARIOS }])),
   ...RESORT_REGISTRY,
 };
 

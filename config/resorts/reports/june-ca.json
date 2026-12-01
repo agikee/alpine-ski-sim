@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "J7 · Sunrise",
+        "liftId": "78992b8f7bfb4526af83d39a308c283502924474",
+        "runId": "b89a4a5c8c6044ded23212910cecf66e486174a6",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -44,9 +62,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "june-rainbow",
-    "source": "authored-sector",
-    "sha256": "5194cedb6ed680a64968753cf8fc6f6956f23be932d0a59a511a1a8306188a85"
+    "sector": "june-ca-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {

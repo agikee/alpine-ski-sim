@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 114,
-    "ratedRunLines": 97,
+    "features": 117,
+    "ratedRunLines": 100,
     "liftLines": 10
   },
   "terrain": {
@@ -338,13 +338,6 @@
       },
       {
         "kind": "run",
-        "name": "Pucci's Chute",
-        "zones": [
-          "Outback Bowl"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "R Chutes (1-3)",
         "zones": [
           "Schweitzer Bowl"
@@ -390,13 +383,6 @@
         "name": "Sam's Alley (upper)",
         "zones": [
           "Schweitzer Bowl"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Siberia",
-        "zones": [
-          "Outback Bowl"
         ]
       },
       {
@@ -451,13 +437,6 @@
       {
         "kind": "run",
         "name": "Upper Siberia Road",
-        "zones": [
-          "Outback Bowl"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Wayne's Woods",
         "zones": [
           "Outback Bowl"
         ]

@@ -17,6 +17,18 @@ async function openReportView(page, hash = '') {
   await expect(canvas).toBeHidden();
 }
 
+test('restores a Niseko report saved before the opening ride was remapped', async ({page}) => {
+  await page.addInitScript(() => sessionStorage.setItem('alpine.snow-report.niseko-jp', JSON.stringify({
+    trail: 'niseko-jp-tr-2', date: '2026-02-24', hour: '9', surface: 'firm',
+  })));
+  await page.goto('/?resort=niseko-jp&hour=9');
+  await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+  const trail = page.locator('#trail-report select[name=trail]');
+  await expect(trail).toHaveValue('niseko-jp-tr-2');
+  await expect(trail.locator('option:checked')).toHaveText('Super (previous map)');
+  await expect(trail.locator('option[value="lap-niseko-ace-super-sennoki"]')).toHaveText('Super to Sennoki');
+});
+
 test('three taps send the selected trail and its actual local hour through an isolated report backend', async ({page}) => {
   const db = openFeedbackStore(':memory:');
   const observedTime = new Date('2026-02-24T02:35:00Z');

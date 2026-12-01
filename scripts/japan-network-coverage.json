@@ -2,6 +2,38 @@
   "niseko-jp": {
     "areas": [
       {
+        "name": "Grand Hirafu · Ace Gondola",
+        "liftId": "765b344e3012e369938b038fe5cbaec0ad27e82b",
+        "runId": "8c404231f7127b0a07e5914dd05dafc4ba79124a",
+        "returnToLift": true,
+        "descent": {
+          "id": "lap-niseko-ace-super-sennoki",
+          "name": "Super to Sennoki",
+          "sections": [
+            {
+              "runId": "8c404231f7127b0a07e5914dd05dafc4ba79124a",
+              "to": [
+                2852,
+                2660
+              ]
+            },
+            {
+              "runId": "80120c24a944f9e03ae2424f739ff75358a0fcfe"
+            },
+            {
+              "runId": "bbb784fe80a6b0facce437525d1d904491add231"
+            },
+            {
+              "runId": "6d4b84c5db28b06134138b4d8b5badc4b9f8e2f4",
+              "from": [
+                4154,
+                3353
+              ]
+            }
+          ]
+        }
+      },
+      {
         "name": "Grand Hirafu",
         "liftId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa",
         "runId": "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7"
@@ -97,6 +129,13 @@
       "8876ef40a80552ce4be70ab7301ab7fe68480807": 240,
       "1a53959f2c1898b041656d93e43396df61cb81fb": 240,
       "fccd624dd32fffd9a561aeb9f21ca11dae02a7da": 240
+    },
+    "defaultArea": "Grand Hirafu · Ace Gondola",
+    "nominalRideEstimates": {
+      "sourceUrl": "https://www.grand-hirafu.jp/datas/files/2026/10/07/983fbe900f181d7ff43696aacb99e3d429827cbc.pdf",
+      "secondsByLift": {
+        "765b344e3012e369938b038fe5cbaec0ad27e82b": 300
+      }
     }
   },
   "furano-jp": {

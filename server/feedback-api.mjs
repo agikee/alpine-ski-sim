@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { SIMULATOR_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { loadBakedSectorSpec } from '../src/sim/resorts/sectorLoader.ts';
-import { resortClock, SURFACES } from '../src/sim/trailReports.ts';
+import { historicalReportTrail, resortClock, SURFACES } from '../src/sim/trailReports.ts';
 import { openFeedbackStore, queryFeedback } from './feedback-store.mjs';
 import { googleReportAuth, isReportAuthPath } from './report-auth.mjs';
 
@@ -16,14 +16,14 @@ function reporterVoteId(subject, report) {
 export async function receiveReport(db, report, now = new Date()) {
   const { id, resortId, trail, date, hour, surface } = report ?? {};
   const resort = Object.hasOwn(SIMULATOR_REGISTRY, resortId) && SIMULATOR_REGISTRY[resortId];
-  if (!resort || typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
+  if (!resort || typeof trail !== 'string' || typeof id !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id) ||
       typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
       new Date(date).toISOString().slice(0, 10) !== date || !Number.isInteger(hour) || hour < 8 || hour >= 16 ||
       typeof surface !== 'string' || !Object.hasOwn(SURFACES, surface)) return { status: 400, error: 'Check the report fields.' };
   const local = resortClock(resort.regionId, now);
   if (date > local.date || (date === local.date && hour > local.hour)) return { status: 400, error: 'Choose a time you have already skied.' };
   const sector = await loadBakedSectorSpec(resortId);
-  if (!sector.trails.some((item) => item.id === trail)) return { status: 400, error: 'Choose a trail at this resort.' };
+  if (!sector.trails.some((item) => item.id === trail) && !historicalReportTrail(resortId, trail)) return { status: 400, error: 'Choose a trail at this resort.' };
   const values = [id, resortId, trail, date, hour, surface];
   const inserted = await queryFeedback(db, 'INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING RETURNING id', ...values);
   if (inserted.length) return { status: 201, received: true };

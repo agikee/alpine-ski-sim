@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Chair 8 · Swell → Blue Jay",
+        "liftId": "73b8b4da44ba3449474e2cbae03aecec397e632d",
+        "runId": "64e4d6c88cfdf5373623b916ba021953effefe38",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 37.696153649941536,
+            "vertical": 9.2109375
+          },
+          {
+            "horizontal": 46.010868281309364,
+            "vertical": 4.6943359375
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -29,8 +47,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 181,
-    "ratedRunLines": 133,
+    "features": 182,
+    "ratedRunLines": 134,
     "liftLines": 28
   },
   "terrain": {
@@ -754,13 +772,6 @@
         "name": "Skiback Trail Uphill Route",
         "zones": [
           "Canyon Lodge"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Skyline",
-        "zones": [
-          "Main Lodge"
         ]
       },
       {

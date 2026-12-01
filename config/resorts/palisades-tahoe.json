@@ -39,7 +39,9 @@
       "relation/13336421",
       "relation/6704136"
     ],
-    "existingSector": true
+    "defaultLiftId": "1f307bbeb2f3feafa22c3633c6aad01cd6f37924",
+    "defaultRunId": "1b506eb6189cb258e4f711ce455b86aba0863681",
+    "defaultArea": "KT-22 · Easy Street"
   },
   "station": {
     "provider": "SNOTEL",
@@ -62,7 +64,7 @@
     "baseZoneName": "Olympic Village",
     "hasDistantLakeVista": true,
     "vistaType": "lake_tahoe",
-    "modeledPodLabel": "KT-22 & Red Dog · Olympic Valley",
+    "modeledPodLabel": "KT-22 · Easy Street",
     "scenarios": {
       "bluebird_corn": {
         "label": "Spring Skiing Capital Corn",

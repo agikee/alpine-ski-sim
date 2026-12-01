@@ -1,6 +1,6 @@
+import type { LiftPath } from '../sim/LiftPath.ts';
 import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
 import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
-import { liftTiming } from '../sim/liftTiming.ts';
 import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
 import { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
@@ -419,7 +419,7 @@ function formatState(s: SkierState): { text: string; cls: string } {
     case 'queued': return { text: 'Lift Corral', cls: '' };
     case 'riding_lift': return { text: 'Riding lift', cls: '' };
     case 'unloading': return { text: 'Summit Unload', cls: '' };
-    case 'route_complete': return { text: 'Transfer complete', cls: '' };
+    case 'route_complete': return { text: 'Route complete', cls: '' };
   }
 }
 
@@ -833,6 +833,14 @@ export class AlpineHud {
       <label class="atlas-viewpoint hud-interactive">
         <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
       </label>
+      <div id="resort-station-labels" aria-hidden="true"></div>
+      <div class="resort-terrain-key hud-interactive" hidden>
+        <span>Whole resort · <b>━</b> Run <b>┄</b> Lift</span>
+        <button type="button" class="hud-btn" id="resort-north">Face north</button>
+        <span id="resort-area-outline" hidden>▱ Outlined area is the current simulation</span>
+        <span id="resort-terrain-detail" role="status">Select a mapped line to explore.</span>
+        <button type="button" class="hud-btn" id="resort-terrain-ride" hidden>Open lift area</button>
+      </div>
 
       <aside class="view-settings day-plan glass-panel hud-interactive" id="day-plan" aria-labelledby="day-plan-title" hidden>
         <header class="hud-panel-heading"><h2 id="day-plan-title">Day plan</h2><button type="button" class="hud-btn" id="btn-close-plan" aria-label="Close day plan">✕</button></header>
@@ -859,7 +867,8 @@ export class AlpineHud {
         <section class="settings-section">
           <h3>Camera</h3>
           <div class="settings-cameras" role="group" aria-label="Camera views">
-            <button class="hud-btn active" aria-pressed="true" data-cam="drone" title="Mountain Overview [1]">Overview</button>
+            <button class="hud-btn active" aria-pressed="true" data-cam="drone" title="Playable lift area [1]">Lift area</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="whole_resort">Whole resort</button>
             <button class="hud-btn" aria-pressed="false" data-cam="lift_pov" title="Chairlift Ride [2]">Lift</button>
             <button class="hud-btn" aria-pressed="false" data-cam="crest_cctv" title="Steep Pitch View [3]">Steep slope</button>
             <button class="hud-btn" aria-pressed="false" data-cam="follow" title="Follow Selected Rider [4]">Follow</button>
@@ -996,7 +1005,7 @@ export class AlpineHud {
                   <div data-directory-rows="group"></div>
                 </details>
                 <details class="resort-browse-group" id="pass-weather-group" hidden>
-                  <summary>Forecast only <span id="weather-result-count" data-result-count></span></summary>
+                  <summary>Resort guides <span id="weather-result-count" data-result-count></span></summary>
                   <div id="pass-weather-rows" data-directory-rows="weather"></div>
                 </details>
                 <div id="resort-search-empty" class="resort-search-empty" hidden>
@@ -1105,6 +1114,7 @@ export class AlpineHud {
           <button type="button" data-map-scope="resort" aria-pressed="true">Whole resort</button>
           <button type="button" data-map-scope="sector" aria-pressed="false">Simulation area</button>
         </div>
+        <button type="button" class="hud-btn" id="btn-whole-resort-3d">View whole resort in 3D</button>
         <div id="resort-network-map"></div>
         <div class="trail-map-body" id="trail-map-body" hidden>
           <button type="button" class="network-return" id="network-return" hidden>Return to original lift area</button>
@@ -2034,6 +2044,11 @@ export class AlpineHud {
       this.setActiveCamera(mode);
       this.cb.onCameraChange(mode);
     };
+    root.querySelector('#btn-whole-resort-3d')!.addEventListener('click', () => {
+      this.setTrailMapCollapsed(true);
+      if (this.root.classList.contains('report-only')) this.cb.onRenderToggle(true);
+      chooseCamera('whole_resort');
+    });
     this.viewpoint.addEventListener('change', () => chooseCamera(this.viewpoint.value as CameraMode));
     root.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((btn) => {
       const m = btn.dataset.cam as CameraMode;
@@ -2464,10 +2479,13 @@ export class AlpineHud {
       ? 'Experimental lap windows · resort time' : 'Simulation preview · resort time';
     const assumptions = planTiming(sector, queue);
     const planLift = sector.podLifts[assumptions.liftIdx ?? 0];
-    const timing = liftTiming(snap.resort.id, planLift.name, planLift.rideSeconds);
-    if (timing) {
-      const minutes = (Math.round(timing.nominalRideSec / 30) / 2).toString();
-      find('#plan-context').append(` · About ${minutes} min on the chair at normal speed, plus the queue and descent.`);
+    if (assumptions.liftTimeSource) {
+      const minutes = Math.round(assumptions.liftSec / 30) / 2;
+      const duration = minutes > 0 ? `About ${minutes} min` : 'Under ½ min';
+      const source = { estimated: 'Map-based estimate', recorded: 'Recorded ride', published: 'Operator ride time',
+        nominal: 'Nominal ride estimate', supplied: '' }[assumptions.liftTimeSource];
+      if (source) find('#plan-context').append(` · ${source}`);
+      find('#plan-context').append(` · ${duration} on the lift at normal speed, plus the queue and descent.`);
     }
     find('#plan-lift').textContent = `Lap ${planLift.name}`;
     const statusLink = find('#plan-official-status');
@@ -3250,6 +3268,8 @@ export class AlpineHud {
 
   public setActiveCamera(mode: CameraMode): void {
     this.viewpoint.value = mode;
+    this.root.classList.toggle('whole-resort-camera', mode === 'whole_resort');
+    this.root.querySelector<HTMLElement>('.resort-terrain-key')!.hidden = mode !== 'whole_resort';
     this.root.classList.toggle('hide-overview-key', mode !== 'drone' && mode !== 'crest_cctv');
     this.camButtons.forEach((button, id) => {
       button.classList.toggle('active', id === mode);
@@ -3664,7 +3684,7 @@ export class AlpineHud {
     this.root.querySelector('#atlas-sector-name')!.textContent = sector.spec.podName;
     const lifts = 1 + (sector.spec.secondaryLifts?.length ?? 0);
     this.root.querySelector('#atlas-sector-size')!.textContent =
-      `${sector.trailSummaries.length} modeled runs · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
+      sector.spec.courseRide ?? `${sector.trailSummaries.length} modeled runs · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
     if (sector.spec.resortId === PILOT_RESORT) this.refreshForecastTrust();
     this.activeTrailSummaries = sector.trailSummaries;
     this.trailRatings = [];
@@ -3732,14 +3752,18 @@ export class AlpineHud {
     const ly1 = toSvgY(lift.baseZ);
     const lx2 = toSvgX(lift.summitX);
     const ly2 = toSvgY(lift.summitZ);
-    const liftLen = Math.max(1, Math.hypot(lx2 - lx1, ly2 - ly1));
-    const liftNx = (-(ly2 - ly1) / liftLen) * 2.9;
-    const liftNy = ((lx2 - lx1) / liftLen) * 2.9;
+    const liftPath = sector.podLifts[0].path;
+    const svgPath = (path: LiftPath) => path.fractions.map((fraction, i) => {
+      const { x,z } = path.at(fraction);
+      return (i ? 'L' : 'M') + toSvgX(x).toFixed(1) + ',' + toSvgY(z).toFixed(1);
+    }).join('');
     const pylonTicks: string[] = [];
     for (let k = 1; k <= 5; k++) {
-      const t = k / 6;
-      const px = lx1 + (lx2 - lx1) * t;
-      const py = ly1 + (ly2 - ly1) * t;
+      const p = liftPath.at(k / 6);
+      const px = toSvgX(p.x), py = toSvgY(p.z);
+      const dx = p.dirX * 216/spanX, dy = p.dirZ * 136/spanZ;
+      const length = Math.hypot(dx,dy) || 1;
+      const liftNx = -dy/length*2.9, liftNy = dx/length*2.9;
       pylonTicks.push(`M${(px - liftNx).toFixed(1)},${(py - liftNy).toFixed(1)}L${(px + liftNx).toFixed(1)},${(py + liftNy).toFixed(1)}`);
     }
 
@@ -3747,14 +3771,8 @@ export class AlpineHud {
       .map((d, idx) => (d ? `<path d="${d}" fill="${HYPSO_BAND_COLORS[idx]}" />` : ''))
       .join('');
 
-    const secondaryLiftsMarkup = (sector.spec.secondaryLifts ?? [])
-      .map((sl) => {
-        const sx1 = clampHud(toSvgX(sl.x1), 4, 236).toFixed(1);
-        const sy1 = clampHud(toSvgY(sl.z1), 4, 160).toFixed(1);
-        const sx2 = clampHud(toSvgX(sl.x2), 4, 236).toFixed(1);
-        const sy2 = clampHud(toSvgY(sl.z2), 4, 160).toFixed(1);
-        return `<line class="map-sec-lift" x1="${sx1}" y1="${sy1}" x2="${sx2}" y2="${sy2}"><title>${escapeMapLabel(sl.name)}</title></line>`;
-      })
+    const secondaryLiftsMarkup = sector.podLifts.slice(1)
+      .map(lift => `<path class="map-sec-lift" fill="none" d="${svgPath(lift.path)}${lift.returnPath ? svgPath(lift.returnPath) : ''}"><title>${escapeMapLabel(lift.name)}</title></path>`)
       .join('');
 
     const placedShields: Array<{ x: number; y: number }> = [];
@@ -3864,7 +3882,7 @@ export class AlpineHud {
         </g>
         ${secondaryLiftsMarkup}
         <g class="map-lift-group">
-          <line class="map-lift-line" x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" />
+          <path class="map-lift-line" fill="none" d="${svgPath(liftPath)}${sector.podLifts[0].returnPath ? svgPath(sector.podLifts[0].returnPath) : ''}" />
           <path class="map-lift-pylons" d="${pylonTicks.join('')}" />
           <g class="map-zone-pin" data-map-zone="base" role="button" tabindex="0" aria-label="Jump camera to Base station">
             <circle cx="${lx1.toFixed(1)}" cy="${ly1.toFixed(1)}" r="5" class="map-zone-hit" />

@@ -12,13 +12,30 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
+    "status": "geometry-checked",
     "areas": [
+      {
+        "name": "Grand Hirafu · Ace Gondola",
+        "liftId": "765b344e3012e369938b038fe5cbaec0ad27e82b",
+        "runId": "8c404231f7127b0a07e5914dd05dafc4ba79124a",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 0,
+            "vertical": 0
+          },
+          {
+            "horizontal": 0,
+            "vertical": 0
+          }
+        ],
+        "issues": []
+      },
       {
         "name": "Grand Hirafu",
         "liftId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa",
         "runId": "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 0,
@@ -54,7 +71,7 @@
         "name": "Niseko Village",
         "liftId": "8f59a81de28e3f6d8eb18f1e20075ed22e98260f",
         "runId": "b17510fa4d36a874d131e40b45491413593a1733",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 0,
@@ -102,8 +119,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 213,
-    "ratedRunLines": 162,
+    "features": 217,
+    "ratedRunLines": 166,
     "liftLines": 29
   },
   "terrain": {
@@ -117,9 +134,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "niseko-hirafu",
-    "source": "authored-sector",
-    "sha256": "ae7d4c09bccb311090bc16a91b0933523043ba7f51dd7f851650cae5cc2b16b6"
+    "sector": "niseko-jp-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {
@@ -183,37 +199,9 @@
       },
       {
         "kind": "run",
-        "name": "Konayuki",
-        "zones": [
-          "Grand Hirafu"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Miharashi",
         "zones": [
           "Grand Hirafu"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Onsenzawa",
-        "zones": [
-          "Grand Hirafu"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Rinkan",
-        "zones": [
-          "Grand Hirafu"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Snorkel",
-        "zones": [
-          "Niseko Village"
         ]
       },
       {

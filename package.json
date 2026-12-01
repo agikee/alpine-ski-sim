@@ -48,6 +48,7 @@
     "assets": "blender --background --factory-startup --python scripts/generate_assets.py",
     "test:browser": "playwright test",
     "resort:mapped": "node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/bake-mapped-sectors.mjs",
+    "validate:map-alignment": "node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/validate-map-alignment.mjs",
     "validate:mapped": "vitest run tests/mappedResorts.test.mjs",
     "resort:import": "node --disable-warning=ExperimentalWarning --experimental-transform-types scripts/import-resort.mjs",
     "resort:tracker": "node scripts/pass-resort-tracker.mjs",

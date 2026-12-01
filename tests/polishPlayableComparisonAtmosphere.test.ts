@@ -129,13 +129,14 @@ describe('Milestones 1–4: Glide Realism, Upgraded Playable Mode, Comparison Di
   });
 
   it('lets the player leave and return to a lift zone that overlaps the drop-in', async () => {
-    const resort = getResortProfile('niseko-jp');
+    const resort = getResortProfile('ikon-isch-s');
     const sector = await loadResortSectorTerrain(resort.id);
     const sim = new SkierSimulation();
     sim.setResortWithSector(resort, sector);
-    const trail = sector.trailSummaries.find((run) => run.name === 'Green')!;
+    const trail = sector.trailSummaries.find((run) => run.name === 'Zeiniswaldabfahrt')!;
     const player = sim.startPlayerRide(undefined, trail.trailIdx)!;
     const start = { x: player.x, z: player.z };
+    expect(sim.secondaryLifts.some(l => Math.hypot(start.x - l.baseX, start.z - l.baseZ) < 20 * Math.max(0.6, sector.spec.worldUnitsPerMeter))).toBe(true);
     const seq = sim.playerLapSeq;
     sim.step(1 / 60);
     expect(sim.playerLapSeq).toBe(seq);

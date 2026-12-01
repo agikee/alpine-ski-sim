@@ -11,6 +11,7 @@ import { assessWeather, captureWeatherBatch } from './resort-import/weather.mjs'
 import { bakeDefaultSector, importMaps, unmatchedInventory } from './resort-import/maps.mjs';
 import { buildTerrariumGrid, TERRARIUM } from './resort-import/terrain.mjs';
 import { returnGeometry, checkDeclaredGeometry } from './resort-import/return-geometry.mjs';
+import { measureCourse } from '../src/sim/resorts/networkSector.ts';
 import { validateGrid } from './resort-import/validate-grid.mjs';
 import { inventoryCoverage, observationsCoverage } from './resort-import/evidence.mjs';
 import { prepareSnapshot } from './resort-import/snapshot.mjs';
@@ -175,10 +176,15 @@ function summarizeResort(input, snapshot) {
   const pointWeather = assessWeather(pointPin, 'point-weather', manifest, profile, asOf);
   const capability = sector ? 'playable' : forecastOnly || pointWeather.status === 'ready' ? 'weather-only' : 'unavailable';
   const routeChecks = sector && returnGeometry(network, terrain.terrain);
+  const courses = terrain?.terrain && network?.courses?.map(course => {
+    const { sections, meters, namedMeters, gaps } = measureCourse(network, terrain.terrain, course);
+    return { name: course.name, publishedMeters: course.publishedMeters, source: course.source, sections, meters, namedMeters, gaps };
+  });
   const report = {
     id, asOf: snapshot.asOf, capability,
     ...(snapshot.catalog && { catalog: snapshot.catalog }),
     ...(routeChecks && { returnRoutes: routeChecks }),
+    ...(courses?.length && { courses }),
     map: forecastOnly ? { status: 'not-requested' } : coverage,
     terrain: terrain?.coverage ?? { status: forecastOnly ? 'not-requested' : 'missing' },
     simulation: sector ? { status: 'ready', sector: sector.podId,

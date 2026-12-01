@@ -15,6 +15,7 @@ import {
 } from '../sim/BowlTerrain.ts';
 import { LIFT_CHAIR_COUNT } from '../sim/ChairliftSystem.ts';
 import { getSectorForestLayout, type TreeSpot } from '../sim/AlpineForestLayout.ts';
+import { LiftPath } from '../sim/LiftPath.ts';
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import { MAX_SKIERS, SkierSimulation, type InterpolatedAgentPose } from '../sim/SkierSimulation.ts';
 import type { PlacedObstacle, SkierAgent } from '../sim/types.ts';
@@ -634,7 +635,9 @@ export class InstancedMountainRenderer {
     const cordFn = sector ? sector.getLiftCordHeightAtT : getLiftCordHeightAtT;
     const pylons = sector ? sector.getLiftPylons() : getLiftPylons();
 
-    const liftAngle = Math.atan2(summitX - baseX, summitZ - baseZ);
+    const path = sector?.podLifts[0].path ?? new LiftPath({x:baseX,z:baseZ},{x:summitX,z:summitZ});
+    const angleAt = (line: LiftPath, t: number) => { const p = line.at(t); return Math.atan2(p.dirX, p.dirZ); };
+    const liftAngle = angleAt(path, 0);
     const terminalScale = sector?.spec.mappedTransfer ? sector.spec.worldUnitsPerMeter : 1;
 
     const registerBullwheel = (term: THREE.Object3D, liftIdx: number): void => {
@@ -651,23 +654,23 @@ export class InstancedMountainRenderer {
 
     const summitTerminal = kit.liftTerminal.clone(true);
     summitTerminal.position.set(summitX, elevFn(summitX, summitZ), summitZ);
-    summitTerminal.rotation.y = liftAngle + Math.PI;
+    summitTerminal.rotation.y = angleAt(path, 1) + Math.PI;
     summitTerminal.scale.setScalar(terminalScale);
     registerBullwheel(summitTerminal, 0);
     this.sectorPropsGroup.add(summitTerminal);
 
-    const allPylonPlacements: Array<{ x: number; z: number; angle: number }> = pylons.map((p) => ({
+    const allPylonPlacements: Array<{ x: number; z: number; angle: number }> = pylons.map((p, i) => ({
       x: p.x,
       z: p.z,
-      angle: liftAngle,
+      angle: angleAt(path, (i+1)/(pylons.length+1)),
     }));
 
-    this.buildLiftHaulCables(liftAngle, baseX, baseZ, summitX, summitZ, cordFn);
+    this.buildLiftHaulCables(path, cordFn, sector?.podLifts[0].returnPath);
 
     if (sector && sector.podLifts.length > 1) {
       for (let pIdx = 1; pIdx < sector.podLifts.length; pIdx++) {
         const pod = sector.podLifts[pIdx];
-        const secAngle = Math.atan2(pod.summitX - pod.baseX, pod.summitZ - pod.baseZ);
+        const secAngle = angleAt(pod.path, 0);
         const secBaseTerm = kit.liftTerminal.clone(true);
         secBaseTerm.position.set(pod.baseX, elevFn(pod.baseX, pod.baseZ), pod.baseZ);
         secBaseTerm.rotation.y = secAngle;
@@ -677,18 +680,17 @@ export class InstancedMountainRenderer {
 
         const secSumTerm = kit.liftTerminal.clone(true);
         secSumTerm.position.set(pod.summitX, elevFn(pod.summitX, pod.summitZ), pod.summitZ);
-        secSumTerm.rotation.y = secAngle + Math.PI;
+        secSumTerm.rotation.y = angleAt(pod.path, 1) + Math.PI;
         secSumTerm.scale.setScalar(SECONDARY_TERMINAL_SCALE * terminalScale);
         registerBullwheel(secSumTerm, pIdx);
         this.sectorPropsGroup.add(secSumTerm);
 
         const secPylons = sector.getPodLiftPylons(pIdx);
         for (let k = 0; k < secPylons.length; k++) {
-          allPylonPlacements.push({ x: secPylons[k].x, z: secPylons[k].z, angle: secAngle });
+          allPylonPlacements.push({ x: secPylons[k].x, z: secPylons[k].z, angle: angleAt(pod.path, (k+1)/(secPylons.length+1)) });
         }
-        this.buildLiftHaulCables(secAngle, pod.baseX, pod.baseZ, pod.summitX, pod.summitZ, (t) =>
-          sector.getPodLiftCordHeightAtT(pIdx, t),
-        );
+        this.buildLiftHaulCables(pod.path, (t, returning) =>
+          sector.getPodLiftCordHeightAtT(pIdx, t, returning), pod.returnPath);
       }
     }
 
@@ -788,28 +790,20 @@ export class InstancedMountainRenderer {
   }
 
   private buildLiftHaulCables(
-    liftAngle: number,
-    baseX: number,
-    baseZ: number,
-    summitX: number,
-    summitZ: number,
-    cordFn: (t: number) => number,
+    path: LiftPath,
+    cordFn: (t: number, returning?: boolean) => number,
+    returnPath?: LiftPath,
   ): void {
-    const rx = Math.cos(liftAngle) * 2.9;
-    const rz = -Math.sin(liftAngle) * 2.9;
-    const segs = 48;
-
     for (const side of [-1, 1]) {
-      const pts: THREE.Vector3[] = [];
-      for (let i = 0; i <= segs; i++) {
-        const t = i / segs;
-        const x = baseX + (summitX - baseX) * t + rx * side;
-        const z = baseZ + (summitZ - baseZ) * t + rz * side;
-        const y = cordFn(t);
-        pts.push(new THREE.Vector3(x, y, z));
-      }
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const cableGeo = new THREE.TubeGeometry(curve, 56, 0.055, 5, false);
+      const cable = side < 0 && returnPath ? returnPath : path;
+      const fractions = [...new Set([...cable.fractions, ...Array.from({length:49}, (_,i)=>i/48)])].sort((a,b)=>a-b);
+      const pts = fractions.map(t => {
+        const p = cable.at(t);
+        return new THREE.Vector3(p.x - p.dirZ * 2.9 * side, cordFn(t, side < 0), p.z + p.dirX * 2.9 * side);
+      });
+      const curve = new THREE.CurvePath<THREE.Vector3>();
+      for (let i = 1; i < pts.length; i++) curve.add(new THREE.LineCurve3(pts[i-1], pts[i]));
+      const cableGeo = new THREE.TubeGeometry(curve, Math.max(96, pts.length*2), 0.055, 5, false);
       const cableMat = new THREE.MeshLambertMaterial({ color: 0x1b2028 });
       const cableMesh = new THREE.Mesh(cableGeo, cableMat);
       cableMesh.userData.disposeGeo = true;
@@ -897,7 +891,8 @@ export class InstancedMountainRenderer {
       return seed / 4294967296;
     };
 
-    const liftLen = Math.max(1, Math.hypot(summitX - baseX, summitZ - baseZ));
+    const lifts = sector?.podLifts.flatMap(lift => lift.returnPath ? [lift.path, lift.returnPath] : [lift.path]) ??
+      [new LiftPath({ x: baseX, z: baseZ }, { x: summitX, z: summitZ })];
     for (let attempt = 0; attempt < 3600 && spots.length < maxRocks; attempt++) {
       const x = wb.minX + nextRand() * spanX;
       const z = wb.minZ + nextRand() * spanZ;
@@ -906,10 +901,8 @@ export class InstancedMountainRenderer {
       if (outD < 6.2) continue;
 
       const slope = slopeFn(x, z);
-      const distToLift =
-        Math.abs((summitZ - baseZ) * (baseX - x) - (summitX - baseX) * (baseZ - z)) / liftLen;
       const clearLodges = Math.hypot(x - baseCx, z - baseCz) > 19 && Math.hypot(x - sumCx, z - sumCz) > 19;
-      if (distToLift <= 11.5 || !clearLodges) continue;
+      if (!clearLodges || lifts.some(path => path.distanceTo(x,z) <= 11.5)) continue;
 
       const onSteepRidge = slope >= 21.0;
       const onBoulderField = outD > 14.0 && slope >= 14.0 && nextRand() < 0.30;

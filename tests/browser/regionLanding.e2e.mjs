@@ -71,7 +71,7 @@ test('direct resort link opens its own sector', async ({page}) => {
   await expect.poll(()=>page.evaluate(()=>window.__alpineApp?.sim.sectorTerrain?.spec.resortId)).toBe('kr-high1');
 });
 
-test('forecast-only links resolve according to this edition without starting 3D', async ({page})=>{
+test('the terrain guide shows the official practice area and fetches weather only where available', async ({page})=>{
   const paths = [];
   page.on('request', r=>paths.push(new URL(r.url()).pathname));
   await page.route('**/forecasts/weather/*.json', route=>route.fulfill({json:{
@@ -79,14 +79,24 @@ test('forecast-only links resolve according to this edition without starting 3D'
     time:'2026-02-24T11:00', days:[{date:'2026-02-24',lowC:-9,highC:-2,snowfallCm:2}],
   }}));
   await page.goto('/?resort=ikon-stmz-s-chanf');
-  if (stage) {
-    await expect(page.locator('#directory-body')).toContainText('unavailable in this edition');
-  } else {
-    await expect(page.locator('#directory-title')).toHaveText('S-chanf');
-    await expect(page.getByRole('status')).toContainText('-5°C');
-    await expect(page.getByRole('link',{name:'Operator slope guide'})).toBeVisible();
-    await page.getByRole('link',{name:'Choose another resort'}).click();
-  }
+  await expect(page.locator('#directory-title')).toHaveText('S-chanf');
+  await expect(page.getByRole('img',{name:/terrain seen from the north/})).toBeVisible();
+  await page.getByLabel('View from').selectOption('2');
+  await expect(page.getByRole('img',{name:/terrain seen from the south/})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Operator slope guide'})).toBeVisible();
+  if (stage) expect(paths.some(p=>p.includes('/forecasts/weather/'))).toBe(false);
+  else await expect(page.getByRole('status')).toContainText('-5°C');
+  await page.getByRole('link',{name:'Choose another resort'}).click();
   await expect(page.getByRole('button',{name:/South Korea/})).toBeVisible();
   expect(paths.filter(p=>/three-vendor|\/src\/main|\/assets\/main-/.test(p))).toEqual([]);
+});
+
+test('group destinations, named area aliases, and additional mountain packages open from direct links', async ({page}) => {
+  await page.goto('/?resort=ikon-stmz');
+  await expect(page.getByRole('heading',{name:'Choose a ski area'})).toBeVisible();
+  await expect(page.getByRole('link',{name:/S-chanf.*Explore terrain/})).toBeVisible();
+  await page.goto('/?resort=ikon-nis-ann&wx=bluebird_corn&hour=9');
+  await expect.poll(()=>page.evaluate(()=>window.__alpineApp?.sim.sectorTerrain?.spec.podName)).toContain('Annupuri');
+  await page.goto('/?resort=ikon-spk&wx=cold_powder&hour=10');
+  await expect.poll(()=>page.evaluate(()=>window.__alpineApp?.sim.sectorTerrain?.spec.resortId)).toBe('ikon-spk');
 });

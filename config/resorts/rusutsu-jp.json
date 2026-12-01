@@ -38,7 +38,9 @@
     "areaIds": [
       "way/1081650975"
     ],
-    "existingSector": true
+    "defaultLiftId": "e6f058a05db0368ba3d7e376ee96b67da0d96a48",
+    "defaultRunId": "cc7214bcda2f333fa5b816b88c0b3aee33ef3715",
+    "defaultArea": "Isola Gondola · Isola Grand"
   },
   "station": {
     "provider": "JMA",
@@ -60,7 +62,7 @@
     "baseZoneName": "Isola Base",
     "hasDistantLakeVista": false,
     "vistaType": "mt_yotei",
-    "modeledPodLabel": "Mt. Isola · Isola Gondola",
+    "modeledPodLabel": "Isola Gondola · Isola Grand",
     "scenarios": {
       "cold_powder": {
         "label": "Rusutsu Birch JaPow",

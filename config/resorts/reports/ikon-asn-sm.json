@@ -123,8 +123,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 128,
-    "ratedRunLines": 104,
+    "features": 131,
+    "ratedRunLines": 107,
     "liftLines": 19
   },
   "terrain": {
@@ -285,13 +285,6 @@
       },
       {
         "kind": "run",
-        "name": "Cirque Headwall",
-        "zones": [
-          "Cirque"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Coffee Pot (Lower)",
         "zones": [
           "Alpine Springs"
@@ -302,13 +295,6 @@
         "name": "Coffee Pot (Upper)",
         "zones": [
           "Alpine Springs"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Cookies",
-        "zones": [
-          "High Alpine"
         ]
       },
       {
@@ -351,13 +337,6 @@
         "name": "Gowdy's",
         "zones": [
           "Cirque"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Grinder",
-        "zones": [
-          "High Alpine"
         ]
       },
       {

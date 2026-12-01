@@ -492,3 +492,27 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 }
 [data-layer="snow_quality"] .network-condition-key { display: none; }
 #hud-root:not([data-layer="snow_quality"]) .map-surface-key { display: none; }
+
+.resort-terrain-key {
+  position: absolute; top: 62px; right: 16px; z-index: 10;
+  display: grid; gap: 5px; max-width: min(260px, 64vw); padding: 9px 12px;
+  background: var(--atlas-paper); border: 1px solid var(--atlas-line); border-radius: 8px;
+  color: var(--atlas-ink); font-size: 12px; line-height: 1.35;
+}
+.resort-terrain-key[hidden], .report-only .resort-terrain-key, .is-riding .resort-terrain-key,
+.whole-resort-camera :is(.zone-pins-layer, .trail-pins-layer, .quality-lens-legend) { display: none; }
+@media (max-width: 700px) {
+  .resort-terrain-key { top: 116px; right: 9px; }
+}
+#resort-station-labels { position: absolute; inset: 0; pointer-events: none; display: none; }
+.whole-resort-camera #resort-station-labels { display: block; }
+#resort-station-labels span {
+  position: absolute; transform: translate(-50%, -110%); max-width: 140px;
+  background: #f8fcf8e6; border: 1px solid #53676466; border-radius: 4px;
+  padding: 2px 5px; color: #253b38; font-size: 11px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.resort-terrain-key .hud-btn {
+  justify-self: start; min-height: 28px; padding: 3px 8px;
+  border: 1px solid #90a29a; color: #223c33; background: #edf3ee;
+}

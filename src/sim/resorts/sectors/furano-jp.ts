@@ -5,6 +5,7 @@ const sector: BakedSectorSpec = {
   "resortId": "furano-jp",
   "podId": "furano-jp-default",
   "podName": "Furano Zone",
+  "returnToLift": true,
   "networkElevation": {
     "baseY": -282.25886584315793,
     "summitY": 286.62610639796645

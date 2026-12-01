@@ -23,6 +23,23 @@ beforeEach(() => { db = openFeedbackStore(':memory:'); });
 afterEach(() => db.close());
 const base = { resortId: 'heavenly-tahoe', trail: 'heavenly-tahoe-tr-0', date: '2025-01-01', hour: 9, surface: 'groomed' };
 
+it('accepts each earlier Niseko trail key and keeps the new multi-trail lap distinct', async () => {
+  const resortId = 'niseko-jp', current = 'lap-niseko-ace-super-sennoki';
+  for (const trail of [...Array.from({ length: 10 }, (_, i) => 'niseko-jp-tr-' + i), current]) {
+    expect((await receiveReport(db, { ...base, resortId, trail, id: randomUUID() })).status).toBe(201);
+    expect(db.prepare('SELECT trail FROM reports WHERE resort=? AND trail=?').get(resortId, trail).trail).toBe(trail);
+  }
+  const originalSuper = 'niseko-jp-tr-2';
+  db.prepare('INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?)').run(resortId, originalSuper, base.date,
+    base.hour, '2024-12-31T18:00:00Z', JSON.stringify({ inputs: {}, surface: 'Corduroy' }));
+  expect(await matchedReports(db)).toMatchObject({
+    received: 11, unmatched: 10, examples: [{ trail: originalSuper, issuedSurface: 'Corduroy' }],
+  });
+  for (const [resort, trail] of [[resortId, 'niseko-jp-tr-10'], [base.resortId, 'niseko-jp-tr-2'], [resortId, ['niseko-jp-tr-2']]]) {
+    expect((await receiveReport(db, { ...base, resortId: resort, trail, id: randomUUID() })).status).toBe(400);
+  }
+});
+
 it('scores only forecasts issued before their trail-hour and evaluates observed softening intervals', async () => {
   const forecast = db.prepare('INSERT INTO forecasts VALUES (?, ?, ?, ?, ?, ?)');
   const report = db.prepare('INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?)');

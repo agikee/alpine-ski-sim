@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 139,
-    "ratedRunLines": 120,
+    "features": 140,
+    "ratedRunLines": 121,
     "liftLines": 19
   },
   "terrain": {
@@ -117,13 +117,6 @@
         "name": "Junkyard",
         "zones": [
           "Carinthia"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Ripcord",
-        "zones": [
-          "North Face"
         ]
       },
       {

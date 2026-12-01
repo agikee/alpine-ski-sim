@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "Interconnect",
     "type": "chair_lift",
     "rideSeconds": 468,
+    "rideTimeSource": "nominal",
     "baseX": -36.24739368418597,
     "baseZ": 255,
     "summitX": -36.24739368418597,

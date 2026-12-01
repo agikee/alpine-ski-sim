@@ -1,10 +1,12 @@
 import { MAX_SKIERS } from '../src/sim/SkierSimulation.ts';
 import { replayResortLap } from './lap-timing/resort.mjs';
+import { reviewCourse } from './lap-timing/course.mjs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import publicMaps from '../config/public-resorts.json' with { type: 'json' };
+import { writeReturnTable } from './lap-timing/return-table.mjs';
 import { returnGeometry } from './resort-import/return-geometry.mjs';
 import { validateGrid } from './resort-import/validate-grid.mjs';
 import { networkDirectory } from '../src/sim/resorts/resortNetwork.ts';
@@ -14,7 +16,7 @@ import { importedProfile } from '../src/sim/resorts/importedResorts.ts';
 const { values, positionals } = parseArgs({ allowPositionals: true, options: {
   staged: { type: 'string' }, all: { type: 'boolean' }, public: { type: 'boolean' },
   declared: { type: 'boolean' }, 'geometry-only': { type: 'boolean' }, diagnostics: { type: 'boolean' },
-  crowd: { type: 'string' },
+  crowd: { type: 'string' }, courses: { type: 'boolean' }, csv: { type: 'string' },
 } });
 const root = values.staged ? resolve(values.staged) : fileURLToPath(new URL('..', import.meta.url));
 const readJson = async path => JSON.parse(await readFile(join(root, path), 'utf8'));
@@ -41,12 +43,21 @@ const ids = values.public ? publicMaps : values.all || (staged && !positionals.l
 if (!ids.length) throw Error('Supply resort IDs, --all or --public.');
 const crowd = Number(values.crowd);
 if (values.crowd !== undefined && (!Number.isInteger(crowd) || crowd < 2 || crowd > MAX_SKIERS)) throw Error('Crowd must be 2–' + MAX_SKIERS + ' riders.');
+if (values.csv && (!values.declared || values.courses || values['geometry-only']))
+  throw Error('CSV export requires --declared rider replays.');
 const reports = [];
 for (const id of ids) {
   if (!available.includes(id)) throw Error('Unknown playable resort ' + id);
   const resort = staged ? importedProfile(id, DEFAULT_FORECAST_SCENARIOS, staged) : SIMULATOR_REGISTRY[id];
   const [network, grid] = await Promise.all([read(id), read('terrain/' + id)]);
   const { terrain } = validateGrid(grid, network);
+  if (values.courses) {
+    const courses = (network.courses ?? []).map(course => reviewCourse(network, terrain, course, resort,
+      values['geometry-only'] ? [] : [...new Set([1, 8, ...(crowd ? [crowd] : [])])]));
+    reports.push({ id, courses, status: !courses.length ? 'unreviewed' : values['geometry-only'] ? 'geometry-checked' : 'replayed' });
+    if (courses.some(c => !c.passed)) process.exitCode = 1;
+    continue;
+  }
   const geometry = returnGeometry(network, terrain);
   if (geometry.status === 'invalid') process.exitCode = 1;
   const areas = [];
@@ -67,4 +78,5 @@ for (const id of ids) {
   }
   reports.push({ id, geometry, ...(values['geometry-only'] ? {} : { inventory: inventory(network), areas }) });
 }
+if (values.csv) await writeReturnTable(values.csv, reports);
 console.log(JSON.stringify(reports, null, 2));

@@ -1,5 +1,52 @@
 # Resort map coverage
 
+The November 30 release candidate includes a [map alignment review](resort-map-alignment.md) and [results for every catalog entry](resort-map-alignment.csv).
+
+## Comparing the 3D mountain with the trail map
+
+Open **Trail map → View whole resort in 3D**, or select **Camera → Whole resort**. The first view looks uphill along the longest mapped lift. Choose **Face north** to compare it with the north-up atlas. Solid lines trace runs, dashed lines trace lifts, and the outline marks the active simulation window where it can be registered. Click a line to identify it and open its lift area. The searchable trail map offers the same selection by keyboard. **Camera → Lift area** returns to the riders and predicted snow.
+
+The whole mountain uses the atlas's east/south coordinates and the elevations from its paired grid, with the same scale horizontally and vertically. Run widths drawn from centerlines are symbols. Mapped piste polygons retain their outlines. The detailed simulation uses a smaller rotated elevation grid and the vertices of its selected descent. It draws mapped corridors at the 3D mesh resolution so the space between switchbacks stays visible when the elevation samples are farther apart than the trail is wide. Only lifts present in the sector geometry can carry riders. To place that scene in the larger landscape, the simulator checks the primary lift's two terminals, scale and bearing. The November 23 snapshot has 264 atlas/grid pairs locally, of which 32 are in the public build. All 264 default scenes now align with their mapped lifts at both stations.
+
+### Niseko Grand Hirafu opening ride · November 30, 2026
+
+Niseko opens at the Ace Gondola. From the upper station, the advanced **Super to Sennoki** lap follows a short section of Beginners access, the two mapped sections of Super, and Sennoki back to boarding. The 43 points cover 1.85 km horizontally and 1.94 km along the elevated centerline. Each of the three junctions and both station endpoints shares an exact source coordinate. The winter guide lists the gondola at 1,677 m and five minutes. The mapped cable line measures 1,683 m. [Grand Hirafu winter guide](https://www.grand-hirafu.jp/datas/files/2026/10/07/983fbe900f181d7ff43696aacb99e3d429827cbc.pdf) · [Mapped lift](https://www.openstreetmap.org/way/22650058) · [Beginners access](https://www.openstreetmap.org/way/213573381) · [Upper Super](https://www.openstreetmap.org/way/213556385) · [Lower Super](https://www.openstreetmap.org/way/1262511739) · [Sennoki](https://www.openstreetmap.org/way/1154735919)
+
+| Horizontal measurement | Previous 3D scene | Current 3D scene |
+| --- | ---: | ---: |
+| Gondola station separation | 2,858 m | 1,606 m |
+| Base offset from source coordinates | about 116 m | 0.02 m |
+| Upper station offset from source coordinates | about 1,378 m | 0.57 m |
+
+The old bake forced the upper station about 1,426 m from its mapped position and clipped both ends to fit the scene. The new offsets measure agreement with the November 23 map before rounding. The elevation grid places the terminals at 314 m and 812 m. The source line tags them at 313 m and 810 m. These checks establish alignment with the map. Field GPS accuracy and operating status require separate evidence.
+
+The solo replay and all eight riders in the group passed the quarter, half and three-quarter checkpoints and returned to the primary queue. The existing Grand Hirafu Family and Niseko Village shortcuts also passed. Hanazono and Annupuri remain selectable for exploration. Their downhill traces end 53 m and 94 m from boarding, outside the 50 m return limit. Saved reports and drafts retain their original trail IDs. The composite descent has its own ID so an observation about the old Super trail can still be paired with its original forecast.
+
+### Pyeongchang course scorecards · November 30, 2026
+
+This initial review covers the two opening descents. The subsequent survey adds four rides, one ski-and-lift loop and measurements for 37 operator-listed pistes and parks. [Current Pyeongchang results](resort-map-alignment.md#mona-yongpyong-and-phoenix-pyeongchang)
+
+Select **Panorama** or **Rainbow Paradise** in the whole-resort 3D view to highlight the connected descent. A circle marks its finish. **Ride mapped descent** starts the group at the mapped upper end. The searchable trail map opens the same ride, and a shared area link restores it.
+
+| Selected ride | Named trace | Connected continuation | Distance to ride | Horizontal gap from gondola unload to start / finish to boarding |
+| --- | ---: | ---: | ---: | ---: |
+| Phoenix · Panorama to Sparrow | 1,307 m | 769 m on Sparrow | 2,076 m | 82 m / 404 m |
+| Mona Yongpyong · Rainbow Paradise to Dragon Plaza | 4,414 m | 597 m on the shared base piste | 5,012 m | 38 m / 39 m |
+
+**Phoenix.** The operator’s course table gives Panorama 1,450 m and Sparrow 978 m. Its overview also advertises 2.4 km for Panorama. The operator map gives each section its own name. Their mapped ways share node 3413882599, including the same tagged elevation of 806 m. The ride ends at node 3413882605, where Extreme Park begins. The gondola is a further 404 m away in a straight line. The upper and lower station elevation gaps on the grid are 3 m and 42 m. The public guide supplies no continuous gondola return trace. [Operator course table](https://www.phoenixhnr.co.kr/api/snowpark/slope) · [Operator overview and slope map](https://www.phoenixhnr.co.kr/en/static/pyeongchang/snowpark/slope-lift) · [Panorama geometry](https://www.openstreetmap.org/way/334275339/history/6) · [Sparrow geometry](https://www.openstreetmap.org/way/334275340/history/7)
+
+**Mona Yongpyong.** The operator lists Rainbow Paradise at 5,600 m with a 702 m drop. The November 29 OSM revision adds five vertices above the November 23 trace and a separate downhill way from its lower end. The named line now has 169 vertices. At node 5173609284 the ride joins the unnamed base piste. It follows that way to node 14429590098, beside Dragon Plaza, before the line turns across the base. All 19 continuation vertices are preserved. The mapped finish is 39 m from the gondola pin. The upper and lower station elevation gaps on the grid are about 1 m each. The app leaves boarding access unverified and identifies the shared piste separately from the named trail. [Operator course guide](https://www.yongpyong.co.kr/mobile/eng/skiNboard/slopeInfo.do) · [Operator map](https://yongpyong.co.kr/eng/skiNboard/slopeMap.do) · [Named line](https://www.openstreetmap.org/way/533233476/history/8) · [Base piste](https://www.openstreetmap.org/way/1586249894/history/1)
+
+Lengths follow the 3D centerline using tagged elevations where present and the resort’s 32 m elevation grid elsewhere. Station gaps are horizontal endpoint distances and DEM elevation differences. Both rides completed with one and eight simulated riders crossing nine ordered checkpoints. Their terminals and travel times have no independent skier GPS verification.
+
+The November 23 whole-resort maps contained 21 mapped run segments and seven lifts at Phoenix, and 34 segments and 12 lifts at Yongpyong. The initial detailed scenes modeled seven runs at Falcon and two at Silver. The November 30 supplement adds one mapped base-piste section at Yongpyong. The original map comparison found Phoenix’s gondola within 1 m of the operator’s published 1,683 m. The operator maps also identify the Gold lift serving both Gold Valley sections. [Phoenix gondola](https://www.phoenixhnr.co.kr/en/static/pyeongchang/experience/leisure/gondolra) · [Yongpyong lift assignments](https://www.yongpyong.co.kr/mobile/eng/skiNboard/slopeInfo.do)
+
+In the original November 23 geometry, the detailed ride elevations differed from the source grid by at most 0.94 m over 18 Panorama vertices and 3.49 m over 164 Rainbow Paradise vertices. Across all distinct tagged vertices the grid-to-atlas mean absolute differences were 10.50 m at Phoenix (199 points) and 4.96 m at Yongpyong (768 points). The inputs can share underlying terrain sources.
+
+Before the Niseko correction, the catalog registration check aligned 263 of 264 default lift areas. The separate lap audit found declared return geometry at 245 resorts and classified 19 as untested. Both priority resorts also retained their passing default return laps.
+
+## Original resort inventory
+
 The November 23, 2026 snapshot combines resort-wide downhill geometry with names from each operator’s winter inventory. Open **Trail map → Whole resort**, find a lift or run, and choose **Simulate this area** to load its terrain. A *Resort list* entry is searchable and links to the official map. Its geometry could be missing or recorded under a different name.
 
 | Resort | Mapped run and park names | Mapped lift lines | Operator-listed names without a map match¹ |
@@ -93,7 +140,7 @@ Run `pnpm validate:transfers` to reproduce the audit. It exercises 1, 8, and 80 
 | Furano | 7/28 → 9/28 | 9/11 → 9/11 |
 | Zao Onsen | 10/23 → 11/23 | 23/26 → 23/26 |
 
-The same audit checks 25 exact Niseko lift matches at nominal speed. Before applying the operator durations, the mean absolute error was 265.7 seconds. After applying them, every measured boarding-to-unload duration matched its published minute value at the audit's 30 Hz sampling resolution. This calibrates the scheduled ride estimate. Queue time, actual operating speed, and capacity require separate observations. Ace Gondola retains its estimate because the operator's timing table leaves the duration blank. [Grand Hirafu](https://www.niseko.ne.jp/en/map/grand-hirafu/) · [Hanazono](https://www.niseko.ne.jp/en/map/hanazono/) · [Niseko Village](https://www.niseko.ne.jp/en/map/village/) · [Annupuri](https://www.niseko.ne.jp/en/map/annupuri/)
+The same audit checks 25 exact Niseko lift matches at nominal speed. Before applying the operator durations, the mean absolute error was 265.7 seconds. After applying them, every measured boarding-to-unload duration matched its published minute value at the audit's 30 Hz sampling resolution. This calibrates the scheduled ride estimate. Queue time, actual operating speed, and capacity require separate observations. That operator table omitted Ace Gondola. The subsequent Grand Hirafu winter-guide check supplied its five-minute nominal ride. [Grand Hirafu](https://www.niseko.ne.jp/en/map/grand-hirafu/) · [Hanazono](https://www.niseko.ne.jp/en/map/hanazono/) · [Niseko Village](https://www.niseko.ne.jp/en/map/village/) · [Annupuri](https://www.niseko.ne.jp/en/map/annupuri/)
 
 ## Refreshing the maps
 

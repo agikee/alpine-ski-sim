@@ -39,7 +39,9 @@
     "areaIds": [
       "way/474288286"
     ],
-    "existingSector": true
+    "defaultLiftId": "f4d2327f30ebf38c43ed2b607028a9271be567a0",
+    "defaultRunId": "e16c2ba5b5ab04243095f84ee4080e9bbc6e8059",
+    "defaultArea": "Harmony 6 · Harmony Ridge"
   },
   "station": {
     "provider": "BC Snow Survey",
@@ -62,7 +64,7 @@
     "baseZoneName": "Whistler Village",
     "hasDistantLakeVista": false,
     "vistaType": "coast_glaciers",
-    "modeledPodLabel": "Harmony Express · Whistler Bowl",
+    "modeledPodLabel": "Harmony 6 · Harmony Ridge",
     "scenarios": {
       "bluebird_corn": {
         "defaults": {

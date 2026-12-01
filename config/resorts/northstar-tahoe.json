@@ -40,7 +40,9 @@
     "areaIds": [
       "relation/7095958"
     ],
-    "existingSector": true
+    "defaultLiftId": "2d19152293372f5208a50ac8d3d7fe88be5a3bb0",
+    "defaultRunId": "ae23914cef7ba4717831de4ce18a1c1f773bfe05",
+    "defaultArea": "Comstock Express · Goldmine"
   },
   "station": {
     "provider": "SNOTEL",
@@ -63,7 +65,7 @@
     "baseZoneName": "Northstar Village",
     "hasDistantLakeVista": true,
     "vistaType": "lake_tahoe",
-    "modeledPodLabel": "Mt. Pluto · Comstock Express",
+    "modeledPodLabel": "Comstock Express · Goldmine",
     "scenarios": {
       "bluebird_corn": {
         "defaults": {

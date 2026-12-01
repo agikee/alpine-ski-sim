@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "Sunrise Express",
     "type": "chair_lift",
     "rideSeconds": 258,
+    "rideTimeSource": "nominal",
     "baseX": 23.26135609209699,
     "baseZ": 243.5607276559408,
     "summitX": 23.26135609209699,

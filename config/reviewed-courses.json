@@ -1,0 +1,424 @@
+{
+  "kr-phoenix-pyeongchang": [
+    {
+      "runId": "16816bbdaf7e59b0410fce916149db4b3a5b6fa6",
+      "liftId": "062ba7a80124b50dd6302d0a04b4f6e853573092",
+      "name": "Panorama to Sparrow",
+      "finish": "Sparrow’s mapped end",
+      "limit": "The connection back to the gondola is unverified.",
+      "publishedMeters": 1450,
+      "source": "https://www.phoenixhnr.co.kr/api/snowpark/slope",
+      "overviewMeters": 2400,
+      "mapSource": "https://www.phoenixhnr.co.kr/en/static/pyeongchang/snowpark/slope-lift",
+      "sections": [
+        {
+          "runId": "16816bbdaf7e59b0410fce916149db4b3a5b6fa6",
+          "label": "Panorama",
+          "source": "https://www.openstreetmap.org/way/334275339/history/6",
+          "start": [
+            128.3098352,
+            37.5742853
+          ],
+          "end": [
+            128.3122862,
+            37.5811218
+          ]
+        },
+        {
+          "runId": "16e57eabcdf13b788c8e092ac285920fe489ec6a",
+          "label": "Sparrow",
+          "source": "https://www.openstreetmap.org/way/334275340/history/7",
+          "start": [
+            128.3122862,
+            37.5811218
+          ],
+          "end": [
+            128.3203396,
+            37.5834034
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "2a441a84dc60691b54dc4ce973a7656bb0229467",
+      "liftId": "062ba7a80124b50dd6302d0a04b4f6e853573092",
+      "name": "Paradise to Sparrow",
+      "finish": "Sparrow’s mapped end",
+      "limit": "The connection back to the gondola is unverified.",
+      "publishedMeters": 912,
+      "source": "https://www.phoenixhnr.co.kr/api/snowpark/slope",
+      "mapSource": "https://www.phoenixhnr.co.kr/en/static/pyeongchang/snowpark/slope-lift",
+      "sections": [
+        {
+          "runId": "2a441a84dc60691b54dc4ce973a7656bb0229467",
+          "label": "Paradise",
+          "source": "https://www.openstreetmap.org/way/334275341/history/5",
+          "start": [
+            128.3099507,
+            37.574457
+          ],
+          "end": [
+            128.3122862,
+            37.5811218
+          ]
+        },
+        {
+          "runId": "16e57eabcdf13b788c8e092ac285920fe489ec6a",
+          "label": "Sparrow",
+          "source": "https://www.openstreetmap.org/way/334275340/history/7",
+          "start": [
+            128.3122862,
+            37.5811218
+          ],
+          "end": [
+            128.3203396,
+            37.5834034
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "ba862ff5a756db29835f36ea511ac947caa428ce",
+      "liftId": "062ba7a80124b50dd6302d0a04b4f6e853573092",
+      "name": "Valley to Penguin",
+      "finish": "Penguin’s mapped end",
+      "limit": "The connection back to the gondola is unverified.",
+      "publishedMeters": 1110,
+      "source": "https://www.phoenixhnr.co.kr/api/snowpark/slope",
+      "mapSource": "https://www.phoenixhnr.co.kr/en/static/pyeongchang/snowpark/slope-lift",
+      "sections": [
+        {
+          "runId": "ba862ff5a756db29835f36ea511ac947caa428ce",
+          "label": "Valley",
+          "source": "https://www.openstreetmap.org/way/334275679/history/5",
+          "start": [
+            128.3107209,
+            37.5739068
+          ],
+          "end": [
+            128.3205657,
+            37.5795294
+          ]
+        },
+        {
+          "runId": "42f6aa08fcafda344695d7f420e86439287acced",
+          "label": "Penguin",
+          "source": "https://www.openstreetmap.org/way/334275678/history/5",
+          "start": [
+            128.3205657,
+            37.5795294
+          ],
+          "end": [
+            128.3253305,
+            37.5827158
+          ]
+        }
+      ]
+    }
+  ],
+  "ikon-mnyp": [
+    {
+      "runId": "e62745c0c3cae2640e059520160ffac1fa92aea6",
+      "liftId": "b5d251ab90c92062055d92a899a7b0e1275c023a",
+      "name": "Rainbow Paradise to Dragon Plaza",
+      "finish": "the Dragon Plaza approach",
+      "limit": "The walk to gondola boarding is unverified.",
+      "publishedMeters": 5600,
+      "source": "https://www.yongpyong.co.kr/mobile/eng/skiNboard/slopeInfo.do",
+      "mapSource": "https://yongpyong.co.kr/eng/skiNboard/slopeMap.do",
+      "sections": [
+        {
+          "runId": "e62745c0c3cae2640e059520160ffac1fa92aea6",
+          "label": "Rainbow Paradise",
+          "source": "https://www.openstreetmap.org/way/533233476/history/8",
+          "start": [
+            128.6715751,
+            37.6116628
+          ],
+          "end": [
+            128.6783334,
+            37.6388706
+          ],
+          "prepend": [
+            [
+              128.6715751,
+              37.6116628
+            ],
+            [
+              128.6716077,
+              37.6118453
+            ],
+            [
+              128.6716104,
+              37.6119956
+            ],
+            [
+              128.6718299,
+              37.6122618
+            ],
+            [
+              128.6718714,
+              37.6122867
+            ],
+            [
+              128.6722533,
+              37.6125154
+            ]
+          ]
+        },
+        {
+          "runId": "osm-way-1586249894-dragon-plaza",
+          "label": "Base piste",
+          "source": "https://www.openstreetmap.org/way/1586249894/history/1",
+          "start": [
+            128.6783334,
+            37.6388706
+          ],
+          "end": [
+            128.6792087,
+            37.6439438
+          ],
+          "points": [
+            [
+              128.6783334,
+              37.6388706
+            ],
+            [
+              128.6783319,
+              37.6396834
+            ],
+            [
+              128.6782424,
+              37.6402006
+            ],
+            [
+              128.6781069,
+              37.6406213
+            ],
+            [
+              128.6779253,
+              37.6412394
+            ],
+            [
+              128.6778467,
+              37.6415098
+            ],
+            [
+              128.6778603,
+              37.6415935
+            ],
+            [
+              128.6778779,
+              37.6416987
+            ],
+            [
+              128.6779972,
+              37.6418972
+            ],
+            [
+              128.6782086,
+              37.642217
+            ],
+            [
+              128.6785013,
+              37.6425979
+            ],
+            [
+              128.6787276,
+              37.642938
+            ],
+            [
+              128.6787764,
+              37.643069
+            ],
+            [
+              128.678813,
+              37.6431559
+            ],
+            [
+              128.6788867,
+              37.6433067
+            ],
+            [
+              128.6789387,
+              37.6434868
+            ],
+            [
+              128.6789563,
+              37.6435477
+            ],
+            [
+              128.6790554,
+              37.6437121
+            ],
+            [
+              128.6792087,
+              37.6439438
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "0ab310418c6e9444a67c8cf9ca2eb5b498784ad9",
+      "liftId": "1a4ba5cc61e3bbe3d518c50b6628981f03ed99b2",
+      "name": "Gold Fantastic",
+      "finish": "the mapped Gold base approach",
+      "limit": "Select the Gold lift to repeat this lap.",
+      "publishedMeters": 1850,
+      "source": "https://www.yongpyong.co.kr/kor/skiNboard/introduce.do",
+      "mapSource": "https://www.yongpyong.co.kr/mobile/eng/skiNboard/slopeInfo.do",
+      "namedSectionCount": 2,
+      "sections": [
+        {
+          "runId": "0ab310418c6e9444a67c8cf9ca2eb5b498784ad9",
+          "label": "Gold Fantastic",
+          "source": "https://www.openstreetmap.org/way/533191528/history/2",
+          "start": [
+            128.6873042,
+            37.6240977
+          ],
+          "end": [
+            128.6909152,
+            37.6344038
+          ]
+        },
+        {
+          "runId": "ded723fdb5237a20f90313c3c4bc6177ecae392b",
+          "label": "Lower Gold Fantastic",
+          "source": "https://www.openstreetmap.org/way/533191527/history/3",
+          "start": [
+            128.6909152,
+            37.6344038
+          ],
+          "end": [
+            128.6869694,
+            37.6381322
+          ]
+        }
+      ],
+      "returnArea": {
+        "id": "lap-mona-gold-fantastic",
+        "name": "Gold lift · Gold Fantastic"
+      }
+    },
+    {
+      "runId": "1e2e3dc676d09e793ba3e0a3d96d83db4d318cc1",
+      "liftId": "1a4ba5cc61e3bbe3d518c50b6628981f03ed99b2",
+      "name": "Gold Valley",
+      "finish": "the mapped Gold base approach",
+      "limit": "Boarding the Gold lift from this finish is unverified.",
+      "publishedMeters": 1850,
+      "source": "https://www.yongpyong.co.kr/kor/skiNboard/introduce.do",
+      "mapSource": "https://www.yongpyong.co.kr/mobile/eng/skiNboard/slopeInfo.do",
+      "namedSectionCount": 2,
+      "sections": [
+        {
+          "runId": "1e2e3dc676d09e793ba3e0a3d96d83db4d318cc1",
+          "label": "Gold Valley",
+          "source": "https://www.openstreetmap.org/way/533192155/history/3",
+          "start": [
+            128.6867236,
+            37.6242567
+          ],
+          "end": [
+            128.6870904,
+            37.6305181
+          ]
+        },
+        {
+          "runId": "e29b81cd3b4c9f0d8586cd0bba4044f41cdea70e",
+          "label": "Lower Gold Valley",
+          "source": "https://www.openstreetmap.org/way/533192156/history/5",
+          "start": [
+            128.6870904,
+            37.6305181
+          ],
+          "end": [
+            128.6865724,
+            37.6390021
+          ]
+        }
+      ]
+    }
+  ],
+  "kr-o2": [
+    {
+      "runId": "64d1aaf0eb0a9ed6d04127bf0943faaa7fbfe91b",
+      "liftId": "7e5dc42445add87fcb7f1c4057b3686025e796c1",
+      "name": "Happy",
+      "finish": "the mapped base",
+      "limit": "The ride ends on the mapped piste.",
+      "publishedMeters": 2144,
+      "source": "https://www.o2resort.com/SKI/slopeOpen.jsp",
+      "mapSource": "https://www.o2resort.com/SKI/slopeOpen.jsp",
+      "sections": [
+        {
+          "runId": "64d1aaf0eb0a9ed6d04127bf0943faaa7fbfe91b",
+          "label": "Happy",
+          "source": "https://www.openstreetmap.org/way/823362870/history/1",
+          "start": [
+            128.9372329,
+            37.1707281
+          ],
+          "end": [
+            128.9467424,
+            37.1777087
+          ]
+        }
+      ]
+    }
+  ],
+  "kr-konjiam": [
+    {
+      "runId": "51394eb1cf6442597c9c600bcce36fc9b86fa813",
+      "liftId": "06077bc306cac998edcf3b9c60e7ff1a1a9caf05",
+      "name": "ThinQ 1",
+      "finish": "the junction with ixi-O",
+      "limit": "The ride ends on the mapped piste.",
+      "publishedMeters": 548,
+      "source": "https://m.konjiamresort.co.kr/ski/skiLift.dev",
+      "mapSource": "https://m.konjiamresort.co.kr/ski/skiLift.dev",
+      "sections": [
+        {
+          "runId": "51394eb1cf6442597c9c600bcce36fc9b86fa813",
+          "label": "ThinQ 1",
+          "source": "https://www.openstreetmap.org/way/826463999/history/4",
+          "start": [
+            127.2810988,
+            37.3291948
+          ],
+          "end": [
+            127.2843837,
+            37.3338389
+          ]
+        }
+      ]
+    },
+    {
+      "runId": "ca4e375b96d6a8eab8ddabedac579ef531ac6af8",
+      "liftId": "096e073d3b880f34e214a65095d67a2ce9552f64",
+      "name": "ThinQ 2 to ixi-O",
+      "finish": "the ixi-O base area",
+      "limit": "The ride ends on the mapped piste.",
+      "publishedMeters": 1585,
+      "source": "https://m.konjiamresort.co.kr/ski/skiLift.dev",
+      "mapSource": "https://m.konjiamresort.co.kr/ski/skiLift.dev",
+      "sections": [
+        {
+          "runId": "ca4e375b96d6a8eab8ddabedac579ef531ac6af8",
+          "label": "ThinQ 2 and ixi-O",
+          "source": "https://www.openstreetmap.org/way/469518154/history/4",
+          "start": [
+            127.281106,
+            37.3288813
+          ],
+          "end": [
+            127.2919018,
+            37.3371943
+          ]
+        }
+      ]
+    }
+  ]
+}

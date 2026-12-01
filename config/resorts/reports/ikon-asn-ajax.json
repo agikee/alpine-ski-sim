@@ -55,8 +55,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 150,
-    "ratedRunLines": 138,
+    "features": 154,
+    "ratedRunLines": 142,
     "liftLines": 6
   },
   "terrain": {
@@ -273,30 +273,9 @@
       },
       {
         "kind": "run",
-        "name": "Lower Kristi",
-        "zones": [
-          "Hero's"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Lower Walsh’s",
-        "zones": [
-          "Hero's"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Midnight Glades",
         "zones": [
           "Ajax Express"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Mike Drop",
-        "zones": [
-          "Hero's"
         ]
       },
       {
@@ -339,13 +318,6 @@
         "name": "Pancake House Glade",
         "zones": [
           "Hero's"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Perry's Prowl",
-        "zones": [
-          "F.I.S."
         ]
       },
       {

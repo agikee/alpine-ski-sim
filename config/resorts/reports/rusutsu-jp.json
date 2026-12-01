@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Isola Gondola · Isola Grand",
+        "liftId": "e6f058a05db0368ba3d7e376ee96b67da0d96a48",
+        "runId": "cc7214bcda2f333fa5b816b88c0b3aee33ef3715",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 48.010415536631214,
+            "vertical": 2.154296875
+          },
+          {
+            "horizontal": 49.64876634922564,
+            "vertical": 0.8056640625
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -29,8 +47,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 45,
-    "ratedRunLines": 27,
+    "features": 51,
+    "ratedRunLines": 33,
     "liftLines": 18
   },
   "terrain": {
@@ -44,9 +62,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "rusutsu-isola",
-    "source": "authored-sector",
-    "sha256": "a8085375a02c94bcb449d7a1cb6b16fa7c906e50f95b546d172e62d7404d2516"
+    "sector": "rusutsu-jp-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {
@@ -124,13 +141,6 @@
       },
       {
         "kind": "run",
-        "name": "Across A",
-        "zones": [
-          "East Mt."
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Easy Trail",
         "zones": [
           "East Mt."
@@ -145,28 +155,7 @@
       },
       {
         "kind": "run",
-        "name": "Heavenly Canyon",
-        "zones": [
-          "Mt. Isola"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Heavenly Spirit",
-        "zones": [
-          "Mt. Isola"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Isola A",
-        "zones": [
-          "Mt. Isola"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Isola B",
         "zones": [
           "Mt. Isola"
         ]
@@ -183,13 +172,6 @@
         "name": "Natural",
         "zones": [
           "West Mt."
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Rusutsu No. 1",
-        "zones": [
-          "Mt. Isola"
         ]
       },
       {
@@ -218,13 +200,6 @@
         "name": "Super East",
         "zones": [
           "East Mt."
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Tiger",
-        "zones": [
-          "West Mt."
         ]
       }
     ]

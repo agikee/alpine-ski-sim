@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Big Easy · Easy Street",
+        "liftId": "1a8dfb51bcfb50be79938a995d168de72022ee63",
+        "runId": "5aa35c66be570d2f04fc5331410c87a014d9fa11",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.024984394500787,
+            "vertical": 4.6796875
+          },
+          {
+            "horizontal": 40.22437072223754,
+            "vertical": 1.330078125
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",

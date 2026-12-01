@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
+import { rasterizeMappedPistes } from './mappedPistes.ts';
 import {
   WORLD_MAX_X,
   WORLD_MAX_Z,
@@ -44,6 +46,10 @@ export class BowlTerrainMesh {
   public readonly flowTexture: THREE.DataTexture;
   private readonly flowData = new Uint8Array(64 * 64 * 4);
   private readonly flowGridSize = 64;
+  private readonly mapReference = {
+    active: { value: 0 }, texture: { value: null as THREE.Texture | null },
+    toMap: { value: new THREE.Matrix4() }, extent: { value: new THREE.Vector4() },
+  };
   private activeSnowBounds = { minX: SNOW_MIN_X, maxX: SNOW_MAX_X, minZ: SNOW_MIN_Z, maxZ: SNOW_MAX_Z };
   private readonly gridSegX = 304;
   private readonly gridSegZ = 384;
@@ -178,6 +184,10 @@ export class BowlTerrainMesh {
       shader.uniforms.uTtcMap = this.uniforms.uTtcMap;
       shader.uniforms.uWeatherMap = this.uniforms.uWeatherMap;
       shader.uniforms.uFlowMap = this.uniforms.uFlowMap;
+      shader.uniforms.uMappedReference = this.mapReference.texture;
+      shader.uniforms.uHasReference = this.mapReference.active;
+      shader.uniforms.uToAtlas = this.mapReference.toMap;
+      shader.uniforms.uAtlasExtent = this.mapReference.extent;
       shader.uniforms.uWeatherRes = this.uniforms.uWeatherRes;
       shader.uniforms.uSnowSpanXZ = this.uniforms.uSnowSpanXZ;
       shader.uniforms.uWorldBounds = this.uniforms.uWorldBounds;
@@ -265,6 +275,10 @@ export class BowlTerrainMesh {
           uniform sampler2D uTtcMap;
           uniform sampler2D uWeatherMap;
           uniform sampler2D uFlowMap;
+          uniform sampler2D uMappedReference;
+          uniform float uHasReference;
+          uniform mat4 uToAtlas;
+          uniform vec4 uAtlasExtent;
           uniform float uWeatherRes;
           uniform vec2 uSnowSpanXZ;
           uniform vec4 uWorldBounds;
@@ -614,6 +628,18 @@ export class BowlTerrainMesh {
             terrainAlbedo = mix(terrainAlbedo, ${shaderColor(FREEZING_LINE_COLOR)}, freezeLine * 0.90);
           }
 
+          // Keep neighbouring mapped corridors continuous across the ride window.
+          // Only modeled runs carry the simulation's surface markings.
+          if (uHasReference > 0.5 && vAlpinePisteMask < 0.98) {
+            vec2 xy = (uToAtlas * vec4(vAlpineWorldPos, 1.0)).xz;
+            vec2 uv = (xy - uAtlasExtent.xy) / uAtlasExtent.zw;
+            if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
+              float line = texture2D(uMappedReference, vec2(uv.x, 1.0 - uv.y)).r;
+              float ink = smoothstep(0.42, 0.75, line) * (1.0 - vAlpinePisteMask);
+              terrainAlbedo = mix(terrainAlbedo, vec3(0.90, 0.95, 0.94), ink);
+            }
+          }
+
           // Reserve painted amber/orange mogul contour ink for diagnostic heatmap overlays only
           if (uOverlayMode > 0.5 && uOverlayMode < 3.5 && uShowMoguls > 0.5 && inBounds > 0.5 && vAlpinePisteMask >= 0.45) {
             float relief = abs(snowSample.g * ${MOGUL_SPAN_M.toFixed(2)} + (${MOGUL_MIN_M.toFixed(2)}));
@@ -814,6 +840,17 @@ export class BowlTerrainMesh {
     return { ...this.activeSnowBounds };
   }
 
+  public setMapReference(context?: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>): void {
+    const active = context?.visible && context.material.map && context.geometry.boundingBox;
+    this.mapReference.active.value = active ? 1 : 0;
+    this.mapReference.texture.value = active ? context.material.map : null;
+    if (active) {
+      const { min, max } = active;
+      this.mapReference.toMap.value.copy(context.matrix).invert();
+      this.mapReference.extent.value.set(min.x, min.z, max.x-min.x, max.z-min.z);
+    }
+  }
+
   public setTerrainProvider(terrain: TerrainSurfaceProvider): void {
     const geo = this.mesh.geometry as THREE.BufferGeometry;
     const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -839,7 +876,10 @@ export class BowlTerrainMesh {
       islandMask: 0,
       nearestTrailIdx: 0,
     };
+    const spec = (terrain as Partial<ResortSectorTerrain>).spec;
+    const mapped = !!spec?.networkElevation;
     const strideX = this.gridSegX + 1;
+    if (mapped) rasterizeMappedPistes(spec, strideX, this.gridSegZ + 1, pisteAttr.array as Float32Array);
     const count = pos.count;
     for (let i = 0; i < count; i++) {
       const ix = i % strideX;
@@ -856,11 +896,13 @@ export class BowlTerrainMesh {
         norm.setXYZ(i, n.x, n.y, n.z);
       }
 
-      if (terrain.getTrailInfoInto) {
-        terrain.getTrailInfoInto(x, z, tScratch);
-        pisteAttr.setX(i, tScratch.pisteMask);
-      } else {
-        pisteAttr.setX(i, terrain.getTrailInfo(x, z).pisteMask);
+      if (!mapped) {
+        if (terrain.getTrailInfoInto) {
+          terrain.getTrailInfoInto(x, z, tScratch);
+          pisteAttr.setX(i, tScratch.pisteMask);
+        } else {
+          pisteAttr.setX(i, terrain.getTrailInfo(x, z).pisteMask);
+        }
       }
       uvAttr.setXY(i, (x - sb.minX) / snowSpanX, (z - sb.minZ) / snowSpanZ);
     }

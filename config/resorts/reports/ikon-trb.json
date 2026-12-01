@@ -38,8 +38,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 167,
-    "ratedRunLines": 140,
+    "features": 172,
+    "ratedRunLines": 145,
     "liftLines": 12
   },
   "terrain": {
@@ -139,13 +139,6 @@
         "name": "Beauchemin (Ascension)",
         "zones": [
           "Alpine Touring & Snowshoeing"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Boiling Kettle",
-        "zones": [
-          "North Side"
         ]
       },
       {
@@ -318,20 +311,6 @@
       },
       {
         "kind": "run",
-        "name": "Ryan Bas",
-        "zones": [
-          "South Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Ryan Haut",
-        "zones": [
-          "South Side"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Sasquatch Bas",
         "zones": [
           "Alpine Touring & Snowshoeing"
@@ -374,23 +353,9 @@
       },
       {
         "kind": "run",
-        "name": "TAM-TAM",
-        "zones": [
-          "South Side"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Tour du Timber",
         "zones": [
           "Alpine Touring & Snowshoeing"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Vertige",
-        "zones": [
-          "South Side"
         ]
       },
       {

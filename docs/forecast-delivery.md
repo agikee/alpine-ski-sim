@@ -20,7 +20,7 @@ After deploying, check the production URL without a Vercel session. Load a resor
 
 ## Heavenly live beta
 
-The public map list controls which terrain, trail maps and simulator sectors ship in the Vercel build. The local catalog can grow independently. To release another map, add its stable ID to the list, replay its featured route, and verify the staged picker, direct resort link, map and elevation URLs. The public app offers published weather for Heavenly, Bruson and Grouse Mountain. The other public maps open with weather presets. [Public maps](../config/public-resorts.json)
+The Vercel staging build includes the registered simulator maps, named area links, group destinations and terrain guides. Elevation and map packages load when a visitor opens a mountain. The last published list recorded 32 maps. Run `pnpm validate:map-alignment` against the next release and verify its picker and direct links before publishing. Published weather covers Heavenly, Bruson and Grouse Mountain. Other playable maps offer weather presets. [Last published map cohort](../config/public-resorts.json)
 
 The same public URL serves the Heavenly live beta. Vercel's private `heavenly-publish` function runs every 15 minutes from 05:00 through 18:59 Pacific. The scheduler may delay each run within its timing window. The function fetches Heavenly's two weather points, uses the shared snow model, and commits the immutable compressed forecast and first eligible trail-hours together in Neon. Public reads cache the latest edition for a short time. The app labels stale forecasts and shows when the forecast was published and whether current lift status can be verified. [Vercel Schedules limits](https://vercel.com/docs/schedules/limits)
 

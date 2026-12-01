@@ -33,7 +33,9 @@
     "areaIds": [
       "relation/15317924"
     ],
-    "existingSector": true
+    "defaultLiftId": "c7391bbdf577a326b4310b4356fce0d7eba533bb",
+    "defaultRunId": "877ee6646a9b73016ad091d1afc43ba148c5ef8a",
+    "defaultArea": "Lions Express · Collins"
   },
   "station": {
     "provider": "BC Snow Survey",
@@ -54,7 +56,7 @@
     "baseZoneName": "Cypress Base",
     "hasDistantLakeVista": false,
     "vistaType": "coast_glaciers",
-    "modeledPodLabel": "Sky Chair · Mt. Strachan",
+    "modeledPodLabel": "Lions Express · Collins",
     "midElevationM": 1180,
     "scenarios": {
       "cold_powder": {

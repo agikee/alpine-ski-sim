@@ -30,7 +30,7 @@ function resortRow(resort: DirectoryResort) {
   row.dataset.resort = resort.id;
   const text = element('span');
   text.append(element('strong', resort.name), element('small', [resort.localName, resort.place].filter(Boolean).join(' · ')));
-  const action = resort.kind === 'group' ? 'Choose ski area' : resort.kind === 'weather' ? 'Forecast only' : 'Ski in 3D';
+  const action = resort.kind === 'group' ? 'Choose ski area' : resort.gap?.terrain ? 'Explore terrain' : resort.kind === 'weather' ? 'Resort guide' : 'Ski in 3D';
   row.append(text, element('span', action));
   return row;
 }
@@ -102,7 +102,20 @@ function details(resort: DirectoryResort, problem?: string) {
     alert.setAttribute('role','alert');
     body.append(alert, link('Retry mountain', location.href));
   }
-  if (resort.gap) body.append(element('p', resort.gap.reason), link('Operator slope guide', resort.gap.url));
+  if (resort.gap) {
+    const { reason, url, terrain } = resort.gap;
+    body.append(element('p', reason), link('Operator slope guide', url));
+    if (terrain) {
+      const view = element('section', 'Loading terrain…');
+      view.className = 'terrain-guide';
+      view.setAttribute('aria-label', terrain.name);
+      const sources = element('p');
+      sources.append(link('Cantonal zoning plan', terrain.plan), ' · ', link('Swiss topographic map', terrain.topo));
+      body.append(element('h2', terrain.name), view, sources);
+      void import('./terrainGuide.ts').then(({showTerrainGuide}) => showTerrainGuide(view, resort.id, terrain.name))
+        .catch(() => { view.textContent = 'Terrain could not load. Open the Swiss topographic map below.'; });
+    }
+  }
   const members = resort.members?.flatMap(id => byId.get(id) ?? []);
   if (members?.length) {
     body.append(element('h2','Choose a ski area'), ...members.map(resortRow));

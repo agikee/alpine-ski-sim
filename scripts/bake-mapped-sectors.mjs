@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { NetworkTerrain, displayName } from '../src/sim/resorts/resortNetwork.ts';
 import { replaceFiles } from './resort-import/files.mjs';
 import { returnGeometry, checkDeclaredGeometry } from './resort-import/return-geometry.mjs';
-import { areaDescent, buildNetworkSector } from '../src/sim/resorts/networkSector.ts';
+import { areaDescent, buildNetworkSector, buildNetworkTransfer, measureCourse } from '../src/sim/resorts/networkSector.ts';
 import bindings from '../config/mapped-resorts.json' with { type: 'json' };
 import records from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
 
@@ -18,6 +18,8 @@ for (const [id, binding] of Object.entries(bindings.areas)) {
   const terrain = new NetworkTerrain(grid.cols, grid.rows, grid.step, grid.margin, grid.elevations);
   const routeChecks = returnGeometry(net, terrain);
   checkDeclaredGeometry(id, routeChecks);
+  for (const course of net.courses ?? []) measureCourse(net, terrain, course);
+  for (const transfer of net.transfers ?? []) buildNetworkTransfer(net, terrain, transfer);
   if (routeChecks.status === 'untested') console.log(id, 'untested return', routeChecks.areas.flatMap(a => a.issues).join(', '));
   const area = net.areas[0];
   const lift = net.features.find(f => f.id === area.liftId);

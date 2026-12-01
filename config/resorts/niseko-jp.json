@@ -38,7 +38,7 @@
       "relation/14756845"
     ],
     "coverageFile": "scripts/japan-network-coverage.json",
-    "existingSector": true
+    "defaultArea": "Grand Hirafu · Ace Gondola"
   },
   "station": {
     "provider": "JMA",
@@ -48,16 +48,15 @@
     "temperature": true
   },
   "simulation": {
-    "characterTag": "Annupuri · Peak Gates & Night Ski",
+    "characterTag": "Grand Hirafu · Super and Sennoki",
     "lapseRateCPerKm": 6.4,
     "ridgeExposure": 1.12,
     "midElevationM": 760,
-    "downhillCompassBearingDeg": 111,
-    "westTrailName": "Konayuki Bowl (W)",
-    "eastTrailName": "Super / Holiday (E)",
-    "steepPitchName": "Miharashi Pitch",
-    "summitZoneName": "Peak Gate G3",
-    "baseZoneName": "Hirafu Base",
+    "westTrailName": "Super",
+    "eastTrailName": "Sennoki",
+    "steepPitchName": "Super",
+    "summitZoneName": "Ace Gondola upper station",
+    "baseZoneName": "Ace Gondola base",
     "hasDistantLakeVista": false,
     "vistaType": "mt_yotei",
     "modeledPodLabel": "Grand Hirafu · Ace Gondola",

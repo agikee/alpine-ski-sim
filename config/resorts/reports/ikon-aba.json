@@ -38,8 +38,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 121,
-    "ratedRunLines": 102,
+    "features": 128,
+    "ratedRunLines": 109,
     "liftLines": 9
   },
   "terrain": {
@@ -81,13 +81,6 @@
       {
         "kind": "run",
         "name": "1st Alley - David's Run",
-        "zones": [
-          "Pallavicini"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "3rd Alley",
         "zones": [
           "Pallavicini"
         ]
@@ -192,13 +185,6 @@
       },
       {
         "kind": "run",
-        "name": "Faculty Club",
-        "zones": [
-          "The Beavers"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Gentling -Upper",
         "zones": [
           "Montezuma Bowl"
@@ -286,13 +272,6 @@
         "name": "North Fork",
         "zones": [
           "Front Side Terrain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "North Glade",
-        "zones": [
-          "Pallavicini"
         ]
       },
       {
@@ -395,13 +374,6 @@
       },
       {
         "kind": "run",
-        "name": "The Cellar",
-        "zones": [
-          "Steep Gullies"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "The Last Waltz",
         "zones": [
           "The Beavers"
@@ -409,23 +381,9 @@
       },
       {
         "kind": "run",
-        "name": "Timber Glades",
-        "zones": [
-          "Pallavicini"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Tree Chutes 1-8",
         "zones": [
           "East Wall"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Turbo",
-        "zones": [
-          "Pallavicini"
         ]
       },
       {
@@ -447,13 +405,6 @@
         "name": "West Gully",
         "zones": [
           "Front Side Terrain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "West Turbo",
-        "zones": [
-          "Pallavicini"
         ]
       },
       {

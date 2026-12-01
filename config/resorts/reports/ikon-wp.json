@@ -3,13 +3,13 @@
   "asOf": "2026-11-26T03:06:42.018Z",
   "capability": "playable",
   "returnRoutes": {
-    "status": "untested",
+    "status": "geometry-checked",
     "areas": [
       {
         "name": "Mary Jane · Bluebell",
         "liftId": "5c2774cb99d5826bdcd01b1d7fcf598374c31976",
         "runId": "3bb07f1bca1786e89a78805153ea51b6d35210dc",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 45.221676218380054,

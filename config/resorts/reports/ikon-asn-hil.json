@@ -55,8 +55,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 83,
-    "ratedRunLines": 76,
+    "features": 87,
+    "ratedRunLines": 80,
     "liftLines": 6
   },
   "terrain": {
@@ -329,13 +329,6 @@
       },
       {
         "kind": "run",
-        "name": "Grand Reverse",
-        "zones": [
-          "Steeplechase"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Hines Sight",
         "zones": [
           "Highland Bowl"
@@ -388,13 +381,6 @@
         "name": "Log Jam Gully",
         "zones": [
           "Steeplechase"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Lower Golden Horn",
-        "zones": [
-          "Thunderbowl"
         ]
       },
       {
@@ -553,13 +539,6 @@
       },
       {
         "kind": "run",
-        "name": "The Wall",
-        "zones": [
-          "Upper Mountain"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Thermal",
         "zones": [
           "Temerity"
@@ -584,13 +563,6 @@
         "name": "Upper Meadows",
         "zones": [
           "Upper Mountain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Upper Stein",
-        "zones": [
-          "Thunderbowl"
         ]
       },
       {

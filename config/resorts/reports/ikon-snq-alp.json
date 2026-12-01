@@ -55,8 +55,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 41,
-    "ratedRunLines": 32,
+    "features": 42,
+    "ratedRunLines": 33,
     "liftLines": 6
   },
   "terrain": {
@@ -126,13 +126,6 @@
       {
         "kind": "run",
         "name": "Schluct",
-        "zones": [
-          "Alpental"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Snake Dance",
         "zones": [
           "Alpental"
         ]

@@ -1,5 +1,5 @@
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
-import { resortClock, SURFACES } from '../sim/trailReports.ts';
+import { historicalReportTrail, resortClock, SURFACES } from '../sim/trailReports.ts';
 import type { ResortProfile } from '../sim/types.ts';
 import { IS_HEAVENLY_BETA, trailReportingAvailable } from '../deployment.ts';
 import { ReportSignIn } from './ReportSignIn.ts';
@@ -117,6 +117,13 @@ export class TrailReportForm {
     try { draft = JSON.parse(sessionStorage.getItem(this.draftKey) ?? '{}') ?? {}; } catch { /* Storage is optional. */ }
     const local = resortClock(this.resort.regionId);
     this.date.value = draft.date || local.date;
+    this.trail.querySelector('[data-previous-map]')?.remove();
+    const oldName = draft.trail && historicalReportTrail(this.resort.id, draft.trail);
+    if (oldName && draft.trail) {
+      const option = new Option(oldName + ' (previous map)', draft.trail);
+      option.dataset.previousMap = '';
+      this.trail.add(option);
+    }
     this.trail.value = draft.trail ?? '';
     this.surface.value = draft.surface ?? '';
     this.setHours(draft.hour ?? (local.hour >= 8 && local.hour < 16 ? String(local.hour) : ''));

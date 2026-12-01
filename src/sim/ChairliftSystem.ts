@@ -1,3 +1,4 @@
+import { LiftPath } from './LiftPath.ts';
 import { BULLWHEEL_RADIUS, SECONDARY_TERMINAL_SCALE, TerminalFootprint, queueFrontPosition } from './SlopeContacts.ts';
 import {
   LIFT_BASE_X,
@@ -11,12 +12,21 @@ import type { LiftTiming } from './liftTiming.ts';
 import type { LiftChairState, SkierAgent } from './types.ts';
 
 export const LIFT_CHAIR_COUNT = 28;
+const MAX_ESTIMATED_CARRIERS = 120;
 const BOARD_PHASE = 0.026;
 const UNLOAD_PHASE = 0.47;
 const LOOP_TURN_FRAC = 0.025; // s in [-0.025, +0.025] around base, [0.475, 0.525] around summit
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
+}
+
+function fallbackLiftLoopSec(worldUnitsPerMeter: number): number {
+  return worldUnitsPerMeter < 0.99 ? clamp(64.0 / Math.sqrt(worldUnitsPerMeter), 64.0, 104.0) : 64.0;
+}
+
+export function fallbackPassengerRideSec(worldUnitsPerMeter: number): number {
+  return fallbackLiftLoopSec(worldUnitsPerMeter) * (UNLOAD_PHASE - BOARD_PHASE);
 }
 
 export class ChairliftSystem {
@@ -44,7 +54,9 @@ export class ChairliftSystem {
   private dirZ = -1;
   private rightX = 1;
   private rightZ = 0;
-  private chordLength = 500;
+  private path!: LiftPath;
+  private returnPath?: LiftPath;
+  private summitAxis = {dirX: 0, dirZ: -1};
   private worldUnitsPerMeter = 1.0;
   private unloadToward?: { x: number; z: number };
   private terminalScale = 1;
@@ -53,7 +65,7 @@ export class ChairliftSystem {
   public queueFrontX = 0;
   public queueFrontZ = 0;
   private getElevFn: (x: number, z: number) => number = getBaseElevation;
-  private getCordHeightFn: (t: number) => number = getLiftCordHeightAtT;
+  private getCordHeightFn: (t: number, returning?: boolean) => number = getLiftCordHeightAtT;
 
   // Rolling performance metrics for telemetry comparison (Singles ON vs OFF)
   private recentDispatchedLoads: number[] = [];
@@ -101,10 +113,12 @@ export class ChairliftSystem {
     summitZ: number;
     worldUnitsPerMeter?: number;
     terminalScale?: number;
+    path?: LiftPath;
+    returnPath?: LiftPath;
     unloadToward?: { x: number; z: number };
     timing?: LiftTiming;
     getElevation: (x: number, z: number) => number;
-    getCordHeightAtT: (t: number) => number;
+    getCordHeightAtT: (t: number, returning?: boolean) => number;
   }): void {
     this.baseX = cfg.baseX;
     this.baseZ = cfg.baseZ;
@@ -116,9 +130,14 @@ export class ChairliftSystem {
     this.timing = cfg.timing;
     // Dispatch headway follows rated capacity at full seats and nominal speed.
     const capacity = this.timing?.capacityPerHour;
-    const count = capacity
-      ? Math.round(this.getLoopSec() * capacity / (3600 * this.seatsPerChair))
-      : this.defaultChairCount;
+    const estimatedDispatchSec = this.timing?.estimatedDispatchSec;
+    let count = this.defaultChairCount;
+    if (capacity) {
+      count = Math.round(this.getLoopSec() * capacity / (3600 * this.seatsPerChair));
+    } else if (estimatedDispatchSec) {
+      // A longer cable needs more carriers to maintain a reasonable dispatch interval.
+      count = Math.max(count, Math.min(MAX_ESTIMATED_CARRIERS, Math.ceil(this.getLoopSec() / estimatedDispatchSec)));
+    }
     if (count !== this.chairs.length || this.chairs[0]?.riders.length !== this.seatsPerChair) {
       this.chairs.length = 0;
       for (let index = 0; index < count; index++) {
@@ -129,11 +148,12 @@ export class ChairliftSystem {
     this.getElevFn = cfg.getElevation;
     this.getCordHeightFn = cfg.getCordHeightAtT;
 
-    const dx = this.summitX - this.baseX;
-    const dz = this.summitZ - this.baseZ;
-    this.chordLength = Math.max(1, Math.hypot(dx, dz));
-    this.dirX = dx / this.chordLength;
-    this.dirZ = dz / this.chordLength;
+    this.path = cfg.path ?? new LiftPath({x:this.baseX, z:this.baseZ}, {x:this.summitX, z:this.summitZ});
+    this.returnPath = cfg.returnPath;
+    const baseAxis = this.path.at(0);
+    this.summitAxis = this.path.at(1);
+    this.dirX = baseAxis.dirX;
+    this.dirZ = baseAxis.dirZ;
     this.rightX = -this.dirZ;
     this.rightZ = this.dirX;
     this.baseYaw = Math.atan2(this.dirX, this.dirZ);
@@ -141,9 +161,9 @@ export class ChairliftSystem {
     const scale = this.terminalScale * (this.liftIndex === 0 ? 1 : SECONDARY_TERMINAL_SCALE);
     this.terminals = [
       new TerminalFootprint(this.baseX, this.baseZ, cfg.getElevation(this.baseX, this.baseZ), this.baseYaw, scale, this.terminalScale),
-      new TerminalFootprint(this.summitX, this.summitZ, cfg.getElevation(this.summitX, this.summitZ), this.baseYaw + Math.PI, scale, this.terminalScale),
+      new TerminalFootprint(this.summitX, this.summitZ, cfg.getElevation(this.summitX, this.summitZ), Math.atan2(this.summitAxis.dirX,this.summitAxis.dirZ) + Math.PI, scale, this.terminalScale),
     ];
-    const queueFront = queueFrontPosition(this.baseX, this.baseZ, this.summitX, this.summitZ, this.terminalScale, this.liftIndex);
+    const queueFront = queueFrontPosition(this.baseX, this.baseZ, this.baseX + this.dirX, this.baseZ + this.dirZ, this.terminalScale, this.liftIndex);
     this.queueFrontX = queueFront.x;
     this.queueFrontZ = queueFront.z;
     this.clearAllRidersAndQueues();
@@ -171,7 +191,7 @@ export class ChairliftSystem {
 
   public getLoopSec(): number {
     if (this.timing) return this.timing.nominalRideSec / (UNLOAD_PHASE - BOARD_PHASE);
-    return this.worldUnitsPerMeter < 0.99 ? clamp(64.0 / Math.sqrt(this.worldUnitsPerMeter), 64.0, 104.0) : 64.0;
+    return fallbackLiftLoopSec(this.worldUnitsPerMeter);
   }
 
   public getPassengerRideSec(): number {
@@ -366,32 +386,25 @@ export class ChairliftSystem {
       const angle = frac * Math.PI;
       const radialRight = Math.cos(angle) * BULLWHEEL_RADIUS;
       const radialFwd = Math.sin(angle) * BULLWHEEL_RADIUS;
-      chair.x = this.summitX + this.rightX * radialRight + this.dirX * radialFwd;
-      chair.z = this.summitZ + this.rightZ * radialRight + this.dirZ * radialFwd;
+      const {dirX, dirZ} = this.summitAxis;
+      chair.x = this.summitX - dirZ * radialRight + dirX * radialFwd;
+      chair.z = this.summitZ + dirX * radialRight + dirZ * radialFwd;
       chair.y = this.getCordHeightFn(1);
-      chair.yaw = this.baseYaw - Math.PI * frac;
+      chair.yaw = Math.atan2(dirX, dirZ) - Math.PI * frac;
       chair.pitch = 0;
       chair.ascending = frac < 0.5;
-    } else if (s < 0.5 - LOOP_TURN_FRAC) {
-      // Ascending haul side (+right offset)
-      const t = (s - LOOP_TURN_FRAC) / (0.5 - 2 * LOOP_TURN_FRAC);
-      chair.x = this.baseX + this.dirX * (t * this.chordLength) + this.rightX * BULLWHEEL_RADIUS;
-      chair.z = this.baseZ + this.dirZ * (t * this.chordLength) + this.rightZ * BULLWHEEL_RADIUS;
-      chair.y = this.getCordHeightFn(t);
-      const tNext = clamp(t + 0.01, 0, 1);
-      const dy = this.getCordHeightFn(tNext) - chair.y;
-      chair.yaw = this.baseYaw;
-      chair.pitch = Math.atan2(dy, 0.01 * this.chordLength);
-      chair.ascending = true;
     } else {
-      // Descending return side (-right offset)
-      const t = 1 - (s - (0.5 + LOOP_TURN_FRAC)) / (0.5 - 2 * LOOP_TURN_FRAC);
-      chair.x = this.baseX + this.dirX * (t * this.chordLength) - this.rightX * BULLWHEEL_RADIUS;
-      chair.z = this.baseZ + this.dirZ * (t * this.chordLength) - this.rightZ * BULLWHEEL_RADIUS;
-      chair.y = this.getCordHeightFn(t);
-      chair.yaw = this.baseYaw + Math.PI;
-      chair.pitch = 0;
-      chair.ascending = false;
+      const ascending = s < 0.5;
+      const t = ascending ? (s - LOOP_TURN_FRAC) / (0.5 - 2 * LOOP_TURN_FRAC)
+        : 1 - (s - 0.5 - LOOP_TURN_FRAC) / (0.5 - 2 * LOOP_TURN_FRAC);
+      const p = (!ascending && this.returnPath ? this.returnPath : this.path).at(t);
+      const side = ascending ? BULLWHEEL_RADIUS : -BULLWHEEL_RADIUS;
+      chair.x = p.x - p.dirZ * side;
+      chair.z = p.z + p.dirX * side;
+      chair.y = this.getCordHeightFn(t, !ascending);
+      chair.yaw = Math.atan2(p.dirX, p.dirZ) + (ascending ? 0 : Math.PI);
+      chair.pitch = ascending ? Math.atan2(this.getCordHeightFn(clamp(t + 0.01, 0, 1)) - chair.y, 0.01 * this.path.length) : 0;
+      chair.ascending = ascending;
     }
   }
 
@@ -537,18 +550,19 @@ export class ChairliftSystem {
 
   private unloadChair(chair: LiftChairState, agents: SkierAgent[]): void {
     const uScale = this.terminalScale < 1 ? this.terminalScale : Math.max(0.55, this.worldUnitsPerMeter);
-    const dx = this.unloadToward ? this.unloadToward.x - this.summitX : -this.dirX;
-    const dz = this.unloadToward ? this.unloadToward.z - this.summitZ : -this.dirZ;
+    const dx = this.unloadToward ? this.unloadToward.x - this.summitX : -this.summitAxis.dirX;
+    const dz = this.unloadToward ? this.unloadToward.z - this.summitZ : -this.summitAxis.dirZ;
     const magnitude = Math.hypot(dx, dz) || 1;
     const downX = dx / magnitude;
     const downZ = dz / magnitude;
     const downYaw = Math.atan2(downX, downZ);
-    const inwardDot = -this.summitX * this.rightX + -this.summitZ * this.rightZ;
+    const rightX = -this.summitAxis.dirZ, rightZ = this.summitAxis.dirX;
+    const inwardDot = -this.summitX * rightX + -this.summitZ * rightZ;
     const inwardSign = inwardDot >= 0 ? 1 : -1;
     const rampLength = this.terminalScale < 1 ? 10.5 * uScale : Math.max(7.2, 10.5 * uScale);
     const lateralExit = this.unloadToward ? 0 : inwardSign * 8.0 * uScale;
-    const unloadBaseX = this.summitX + this.rightX * lateralExit + downX * rampLength;
-    const unloadBaseZ = this.summitZ + this.rightZ * lateralExit + downZ * rampLength;
+    const unloadBaseX = this.summitX + rightX * lateralExit + downX * rampLength;
+    const unloadBaseZ = this.summitZ + rightZ * lateralExit + downZ * rampLength;
 
     for (let slot = 0; slot < chair.riders.length; slot++) {
       const aid = chair.riders[slot];
@@ -560,8 +574,8 @@ export class ChairliftSystem {
       agent.stateTimer = 1.6;
       const lat = (slot - (chair.riders.length - 1) / 2) * 1.35 * uScale;
       const fwdOff = (slot % 2) * 1.5 * uScale;
-      agent.x = unloadBaseX + this.rightX * lat + downX * fwdOff;
-      agent.z = unloadBaseZ + this.rightZ * lat + downZ * fwdOff;
+      agent.x = unloadBaseX + rightX * lat + downX * fwdOff;
+      agent.z = unloadBaseZ + rightZ * lat + downZ * fwdOff;
       agent.y = this.getElevFn(agent.x, agent.z);
       agent.yaw = downYaw + (agent.trailChoice === 'west' ? -0.32 : 0.32);
       agent.speed = 4.6;

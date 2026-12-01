@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 94,
-    "ratedRunLines": 74,
+    "features": 99,
+    "ratedRunLines": 79,
     "liftLines": 14
   },
   "terrain": {
@@ -123,13 +123,6 @@
       {
         "kind": "run",
         "name": "Bobby Chute",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Cloud 9",
         "zones": [
           "Front Side"
         ]
@@ -192,27 +185,6 @@
       },
       {
         "kind": "run",
-        "name": "Parachute 2",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Rock Garden",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Roller Coaster",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Solitude",
         "zones": [
           "Front Side"
@@ -228,13 +200,6 @@
       {
         "kind": "run",
         "name": "Upper Mavericks",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Wild Katz",
         "zones": [
           "Front Side"
         ]

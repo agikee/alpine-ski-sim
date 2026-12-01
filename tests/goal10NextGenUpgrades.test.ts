@@ -208,12 +208,12 @@ describe('Goal 10 Next-Generation Alpine Simulation Upgrades', () => {
   });
 
   it('3. Operates secondary pod lifts and enforces partial summit wind holds with crowd spillover', () => {
-    const sector = getResortSectorTerrain('heavenly-tahoe');
+    const sector = getResortSectorTerrain('kirkwood-tahoe');
     expect(sector.podLifts.length).toBeGreaterThanOrEqual(2);
     expect(sector.podLifts.some((p) => p.tier === 'lower_sheltered')).toBe(true);
 
     const sim = new SkierSimulation();
-    sim.setResortWithSector(getResortProfile('heavenly-tahoe'), sector);
+    sim.setResortWithSector(getResortProfile('kirkwood-tahoe'), sector);
     expect(sim.getAllLifts().length).toBeGreaterThanOrEqual(2);
 
     sim.setWeatherOverrides({ summitWindKmh: 20, windGustKmh: 28 });

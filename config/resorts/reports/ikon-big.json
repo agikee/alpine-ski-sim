@@ -38,8 +38,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 497,
-    "ratedRunLines": 433,
+    "features": 502,
+    "ratedRunLines": 438,
     "liftLines": 45
   },
   "terrain": {
@@ -227,13 +227,6 @@
       },
       {
         "kind": "run",
-        "name": "Alder Gulch",
-        "zones": [
-          "Headwaters Area"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "AZ Chutes",
         "zones": [
           "Challenger Area"
@@ -265,13 +258,6 @@
         "name": "Bitterroot",
         "zones": [
           "Shedhorn Area"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Bolivia",
-        "zones": [
-          "Thunder Wolf Area"
         ]
       },
       {
@@ -328,13 +314,6 @@
         "name": "Claim Jumper",
         "zones": [
           "White Otter Area"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Cold Spring",
-        "zones": [
-          "Headwaters Area"
         ]
       },
       {
@@ -479,13 +458,6 @@
       },
       {
         "kind": "run",
-        "name": "Little Tree",
-        "zones": [
-          "Challenger Area"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Lone Tree Face",
         "zones": [
           "Lone Tree Area"
@@ -594,13 +566,6 @@
         "name": "PB & J Way (Upper)",
         "zones": [
           "Lone Tree Area"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Peru",
-        "zones": [
-          "Thunder Wolf Area"
         ]
       },
       {

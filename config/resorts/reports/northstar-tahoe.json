@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Comstock Express · Goldmine",
+        "liftId": "2d19152293372f5208a50ac8d3d7fe88be5a3bb0",
+        "runId": "5930049e9171f2c65e958440c5abf5b3e3e9e786",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 28.31960451701259,
+            "vertical": 0.13671875
+          },
+          {
+            "horizontal": 28.442925306655788,
+            "vertical": 4.833984375
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -44,9 +62,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "northstar-comstock",
-    "source": "authored-sector",
-    "sha256": "5bbc6407f1884b63724743f0be5e90f07e740dd88f2e815ed16b225bb1bb806d"
+    "sector": "northstar-tahoe-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {

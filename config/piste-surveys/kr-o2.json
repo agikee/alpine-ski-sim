@@ -1,0 +1,21 @@
+{
+  "baseSnapshot": "2026-11-23",
+  "checked": "2026-11-30",
+  "source": "https://www.o2resort.com/SKI/slopeOpen.jsp",
+  "guide": "https://www.o2resort.com/SKI/slopeOpen.jsp",
+  "pistes": [
+    {"name": "Dream 1", "localName": "드림1", "level": "Beginner", "lengthM": 556, "ways": [], "dropM": 51},
+    {"name": "Dream 2", "localName": "드림2", "level": "Beginner", "lengthM": 963, "ways": [], "dropM": 112},
+    {"name": "Head", "localName": "헤드", "level": "Intermediate", "lengthM": 1155, "ways": [], "dropM": 178},
+    {"name": "Happy", "localName": "해피", "level": "Intermediate", "lengthM": 2144, "ways": [823362870], "dropM": 388},
+    {"name": "Glory 1", "localName": "글로리1", "level": "Advanced", "lengthM": 561, "ways": [], "dropM": 172},
+    {"name": "Glory 2", "localName": "글로리2", "level": "Advanced", "lengthM": 628, "ways": [], "dropM": 172},
+    {"name": "Glory 3", "localName": "글로리3", "level": "Advanced", "lengthM": 3256, "ways": [], "dropM": 526},
+    {"name": "Passion 1", "localName": "패션1", "level": "Expert", "lengthM": 1057, "ways": [], "dropM": 380},
+    {"name": "Passion 2", "localName": "패션2", "level": "Expert", "lengthM": 735, "ways": [], "dropM": 234},
+    {"name": "Challenge 1", "localName": "첼린지1", "level": "Expert", "lengthM": 582, "ways": [], "dropM": 225},
+    {"name": "Challenge 2", "localName": "첼린지2", "level": "Expert", "lengthM": 807, "ways": [], "dropM": 369},
+    {"name": "Challenge 3", "localName": "첼린지3", "level": "Expert", "lengthM": 753, "ways": [], "dropM": 37}
+  ],
+  "surveyedWays": {}
+}

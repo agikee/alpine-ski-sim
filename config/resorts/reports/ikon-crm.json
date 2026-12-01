@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 99,
-    "ratedRunLines": 85,
+    "features": 100,
+    "ratedRunLines": 86,
     "liftLines": 11
   },
   "terrain": {
@@ -173,13 +173,6 @@
         "name": "Exterminator",
         "zones": [
           "Frontside"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "I-5",
-        "zones": [
-          "North"
         ]
       },
       {

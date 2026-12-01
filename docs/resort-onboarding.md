@@ -31,6 +31,19 @@ A pinned directory contains `snapshot.json` with `version: 1`, a UTC `asOf` time
 
 The standard default sector uses a mapped lift and a rated run with mapped endpoints within 50 m horizontally and 20 m vertically of both lift stations. If useful terrain exists without an automatically qualifying pair, review the geometry and specify `map.defaultLiftId` and `map.defaultRunId` from the atlas. `map.coverageFile` references curated areas and transfer evidence, as used for Zao. `map.existingSector` keeps an authored simulation area when migrating an existing resort, as used for Cypress.
 
+## Reviewed one-way courses
+
+For a signed run that spans multiple mapped lines, record its course evidence in [reviewed courses](../config/reviewed-courses.json). Include the primary run and serving lift IDs, the operator’s named-course length and source, and a label, versioned geometry source and geographic endpoints for every section. The map bakers check that adjacent sections meet at the same geographic coordinate. A newer summit extension or base-piste extract can be pinned as longitude/latitude vertices with its original way version. Recheck the source nodes, trail names and junction elevations when refreshing the map. Label an unnamed continuation separately and identify where the ride ends.
+
+Both map-import paths apply the pins after selecting the default lift area. The manifest importer includes section lengths and terminal gaps in its coverage report for reviewed courses with terrain. Inspect the source way geometry and operator diagram together before adding a connection. The replay uses the same selected descent as the skier-facing app.
+
+```sh
+pnpm validate:resort-laps --courses kr-phoenix-pyeongchang ikon-mnyp
+pnpm validate:resort-laps --courses --geometry-only --all
+```
+
+The first command starts one and eight riders on each course, checks nine ordered checkpoints and measures the finish position. The second reports which resorts have reviewed courses. Report any gaps to gondola boarding separately from the length a skier can ride. [Two worked course reviews](resort-map-coverage.md#pyeongchang-course-scorecards--november-30-2026)
+
 ## Operator status and grooming
 
 A playable manifest can include `operations` with a `provider` (`vail`, `alterra`, `reportpal`, or `copper`) and an HTTPS feed `url`. Set `statusPageUrl` when the operator has a separate skier-facing status page. For a Vail feed, an optional `area` selects the operator's named trail area. `liftAliases` maps a modeled name to the operator name. `trailAliases` maps a modeled name to an array of operator names when a simulator trail spans several separately reported sections. See the [Heavenly manifest](../config/resorts/heavenly-tahoe.json).
@@ -59,7 +72,10 @@ Mountain News and SnoCountry both document paid API access. Mountain News docume
 
 The command prints the coverage report. Playable and undeclared entries write `config/resorts/reports/<id>.json`. Declared forecast-only entries write one record per ID in `config/resorts/reports/forecast-only.json`. It records a playable sector, a weather-only listing, or unavailable coverage. Check each dataset's status, provenance and snapshot separately. It flags forecasts older than four hours, observations older than 24 hours, and operator names that have no matching geometry. Operator openings and rider reports remain attributed evidence. The snow estimate continues to come from the shared engine.
 
-As of November 29 the local catalog has 287 entries. Of those, 264 have their own map and 3D terrain, four link directly to a named Niseko sector, 18 open a choice of member areas, and S-chanf has a point forecast. Some entries share terrain within a ski domain. The 55 curated maps and the 209 additional mapped areas use the same simulator. All 151 destinations in the season roster have terrain available directly or through a member. [Season tracker](pass-resort-tracker.md)
+As of November 30 the local catalog and release candidate contain 287 entries. Of those, 264 have their own map and 3D terrain, four link directly to a named Niseko sector, 18 open a choice of member areas, and S-chanf has a terrain guide with the official Bügls winter-sports zone and Swiss elevation data. Some entries share terrain within a ski domain. The 55 curated maps and the 209 additional mapped areas use the same simulator. All 151 destinations in the season roster have terrain available directly or through a member. [Season tracker](pass-resort-tracker.md)
+
+Run `pnpm validate:map-alignment` after adding or replacing maps. It opens every selectable line, registers it against both lift terminals and compares the displayed downhill path or lift cable to the source within one metre. Pass resort IDs to check a subset. Operator map comparisons and route-completion replays measure different things. A terrain-only entry can use a local relief package when the ski area is documented but the trail and lift paths are unavailable. The Swiss example rebuilds with `python scripts/bake-terrain-guide.py ikon-stmz-s-chanf` (rasterio and shapely). [Alignment review](resort-map-alignment.md)
+
 
 The import replay test rebuilds the directory, reports and curated maps from the dated snapshots and checks a second import for identical output. The mapped-area checks verify the selected trail, terrain, sector and roster coverage. Run the rider replay when changing a featured return.
 
@@ -139,6 +155,12 @@ pnpm resort:tracker
 
 For a new map snapshot, review identities and route definitions against that release, regenerate its feature cache, and refresh terrain if required. The full export stays in the private archive. The browser downloads the selected sector, then loads its atlas and relief when needed. [Pass tracker](pass-resort-tracker.md) · [OpenSkiData](https://www.openskidata.org/) · [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
 
+### Review missing pistes and operator course specifications
+
+Run `python3 scripts/audit-unassigned-pistes.py "$ARCHIVE_DIR" docs/unassigned-piste-review.csv --pins /tmp/piste-membership.json` against the complete archived run and lift exports. Review changes against `config/piste-membership.json` before adopting new pins. The first pass finds unassigned ways and the second checks their endpoints against the original survey vertices and the actual resort package. The importer rechecks both endpoints, elevations, bounds and the local operator inventory when replaying a pin. One end may use an exact station match to a named lift. Other candidates stay in the review queue.
+
+For an operator course sheet, add a dated file under `config/piste-surveys/` with its exact source, map release, published lengths, vertical drops and ratings. Bind only identified OSM ways in course order. Omit the vertical drop when the operator supplies only length and rating. Unmatched listings remain searchable. Revised lines include the OSM version and actual geographic vertices. Rebuild the affected atlas, relief and default sector, then use `pnpm validate:map-alignment --pistes docs/operator-piste-comparison.csv` for the signed-course comparison. Compare each operator length with the named segments only. A documented continuation contributes to the playable ride distance separately. Use `config/reviewed-courses.json` for measured descents. Use `config/reviewed-returns.json` for additional tested lift returns, with source links, the reviewed map edition and fingerprints of the lift and piste paths. Both import routes apply these pins only when the source geometry matches. Verify the terrain and replay at least one solo and one group cohort after changing a pin. Export the catalog return results with `pnpm validate:resort-laps --all --declared --csv docs/resort-return-replays.csv`. Use `--crowd 16` to add a 16-rider cohort.
+
 ### South Korea
 
 The Korean directory covers the 12 resorts in Korea Tourism Organization’s winter 2026/27 guide, plus Eden Valley in Yangsan, whose operator published season pass terms. Each entry has an English and Korean name, a province, a Seoul-time weather point and its own playable map. Mona Yongpyong keeps its existing Ikon ID. [Directory manifest](../config/resorts/south-korea.json) · [Korea Tourism Organization](https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1596063) · [Eden Valley operator](https://golf.edenvalley.co.kr/Terms_of_Use.asp)
@@ -163,4 +185,4 @@ pnpm validate:resort-laps --public --diagnostics
 pnpm validate:resort-laps furano-jp niseko-jp --diagnostics --crowd 32
 ```
 
-CI discovers changed atlas and elevation-grid files on pushes and pull requests, then replays their declared returns. Each rider must pass the named trail checkpoints in order and physically enter the intended queue. The audit measures arrival before the chair places a rider into a queue slot. Diagnostics include the route taken, alternate queues, skipped approaches, stalls and wall time. A stall means at least 120 simulated seconds within 15 metres after unloading. The public audit includes exploratory areas, so its exit code remains nonzero while their gaps persist. [Routing results and unresolved connections](rider-routing.md)
+CI discovers changed atlas and elevation-grid files on pushes and pull requests, then replays their declared returns. Each rider must pass the named trail checkpoints in order and physically enter the intended queue. The audit measures arrival before the chair places a rider into a queue slot. Diagnostics include the route taken, alternate queues, skipped approaches, stalls and wall time. A stall means at least 120 simulated seconds within 15 metres after unloading. The `--public` replay targets the 32-map published cohort. Use `--all` for the full catalog in the next release. The cohort includes exploratory areas, so its full rider replay can report unresolved returns. [Routing results and unresolved connections](rider-routing.md)

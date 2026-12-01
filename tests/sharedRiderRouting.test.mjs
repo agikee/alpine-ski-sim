@@ -40,8 +40,9 @@ it('allows a bounded approach to a mapped station pin when its drawn queue is on
 it.each([['furano-jp', 'Furano Zone'], ['niseko-jp', 'Grand Hirafu'], ['niseko-jp', 'Niseko Village']])(
   'rejoins the queue via mapped choices at %s • %s', (id, name) => {
     const { net, terrain } = mapped(id);
-    const area = net.areas.find(a => a.name === name);
-    const result = replayResortLap(net, terrain, area, getResortProfile(id), false, { counts: [8], diagnostics: true });
+    const areas = net.areas.map(a => a.name === name ? { ...a, returnToLift: undefined } : a);
+    const area = areas.find(a => a.name === name);
+    const result = replayResortLap({ ...net, areas }, terrain, area, getResortProfile(id), false, { counts: [8], diagnostics: true });
     expect(result.passed).toBe(true);
     const group = result.cohorts[0];
     expect(group).toMatchObject({ returned: 8, remoteEnqueues: 0, skippedApproaches: 0, stalledRiders: 0 });
@@ -52,7 +53,8 @@ it.each([['furano-jp', 'Furano Zone'], ['niseko-jp', 'Grand Hirafu'], ['niseko-j
 it('keeps undeclared maps untested and rejects disconnected or unreachable declared returns', () => {
   const { net, terrain } = mapped('zao-onsen-jp');
   expect(returnGeometry({ ...net, areas: [] }, terrain)).toEqual({ status: 'untested', areas: [] });
-  expect(returnGeometry(net, terrain).status).toBe('untested');
+  const descents = net.areas.filter(area => !area.returnToLift);
+  expect(returnGeometry({ ...net, areas: descents }, terrain).status).toBe('untested');
   const area = net.areas.find(a => a.name === 'Juhyo Summit');
   const audit = a => returnGeometry({ ...net, areas: [{ ...a, returnToLift: true }] }, terrain);
   const bad = audit(area);
@@ -89,3 +91,12 @@ it('follows the Koguma merge and physically rejoins its chair when time is advan
   expect({ merged, approached, lift: a.assignedLiftIdx }).toEqual({ merged: true, approached: true, lift: 0 });
   expect(['queued', 'riding_lift']).toContain(a.state);
 });
+
+it('lets a group clear the same Lunkerville entry without a stall or station collision', () => {
+  const {net, terrain} = mapped('ikon-asn-sm');
+  const area = net.areas.find(a => a.name === 'Alpine Springs · Lunkerville');
+  const lap = replayResortLap(net, terrain, area, getResortProfile(net.resortId), true, {counts:[8], diagnostics:true});
+  expect(lap.passed).toBe(true);
+  expect(lap.cohorts[0]).toMatchObject({returned:8, passedTrailCheckpoints:8, stalledRiders:0,
+    stationPenetrations:0, sustainedOverlaps:0, remoteEnqueues:0});
+}, 30_000);

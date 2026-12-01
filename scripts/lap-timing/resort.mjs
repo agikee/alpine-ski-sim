@@ -7,16 +7,20 @@ import { STATION_APPROACH_M } from '../../src/sim/trailRouting.ts';
 
 export { terminalGaps };
 
-function ride(resort, spec, count, timeLimitSec, diagnostics) {
+function ride(resort, sector, count, descentSec, diagnostics) {
+  const { spec } = sector;
   const sim = new SkierSimulation();
   sim.setSkierCount(count);
-  const sector = new ResortSectorTerrain(spec);
   sim.setResortWithSector(resort, sector);
   sim.setScenario('bluebird_corn');
   for (const lift of [sim.lift, ...sim.secondaryLifts]) {
     lift.clearAllRidersAndQueues();
     lift.windSpeedScale = 1;
   }
+  const rideSec = sim.lift.getPassengerRideSec();
+  // Allow a full chair ride in addition to the existing descent budget.
+  const queueSec = Math.max(120, count * sim.lift.getChairIntervalSec());
+  const timeLimitSec = Math.ceil(Math.max(1500, rideSec + queueSec + descentSec));
   const riders = sim.agents.map(agent => {
     sim.lift.enqueueAgent(agent, sim.agents, sim.simTime);
     return { boardedAt: null, unloadedAt: null, trails: new Set(), checkpoints: 0, returnLift: null };
@@ -73,7 +77,7 @@ function ride(resort, spec, count, timeLimitSec, diagnostics) {
       progress, checkpoints: riders[agent.id].checkpoints,
       distanceToBaseM: Math.round(Math.hypot(agent.x - spec.lift.baseX, agent.z - spec.lift.baseZ) / spec.worldUnitsPerMeter) };
   });
-  return { attempted: count, returned: returned.length, elapsedSec: Math.round(elapsed),
+  return { attempted: count, returned: returned.length, elapsedSec: Math.round(elapsed), timeLimitSec,
     ...(unfinished.length && { unfinished }),
     ...(observer && { runtimeMs: Math.round(performance.now() - started), steps, ...observer.results() }),
     remoteEnqueues: riders.filter(rider => rider.arrivedAtStation === false).length,
@@ -91,16 +95,20 @@ export function replayResortLap(network, dem, area, resort, requireCheckpoints =
   const points = run.paths[0];
   const lengthM = points.slice(1).reduce((sum, [x, y], index) =>
     sum + Math.hypot(x - points[index][0], y - points[index][1]), 0);
-  // A long descent can outlast the standard 25-minute replay. Allow one chair
-  // ride, two minutes for boarding and unloading, and the mapped line at 3 m/s.
   const descentSpeed = requireCheckpoints && lengthM > 2500 ? 2.5 : 3;
-  const timeLimitSec = Math.ceil(Math.min(3600, Math.max(1500, (spec.lift.rideSeconds ?? 0) + 120 + lengthM / descentSpeed)));
-  const cohorts = counts.map(count => ride(resort, spec, count, timeLimitSec, diagnostics));
+  const descentSec = Math.min(3480, lengthM / descentSpeed);
+  const sector = new ResortSectorTerrain(spec);
+  const timing = sector.podLifts[0].timing;
+  const cohorts = counts.map(count => ride(resort, sector, count, descentSec, diagnostics));
   const passed = gaps.every(gap => gap.horizontal <= STATION_APPROACH_M.horizontal && gap.vertical <= STATION_APPROACH_M.vertical) &&
     cohorts.every(group => group.returned === group.attempted && !group.remoteEnqueues && !group.skippedApproaches &&
-      (!(requireCheckpoints || area.returnToLift || area.descent || group.elapsedSec > 1500) || group.passedTrailCheckpoints === group.attempted) &&
+      (!(requireCheckpoints || area.returnToLift || area.descent || group.elapsedSec - (group.firstChairRideSec ?? 0) > 1500) ||
+        group.passedTrailCheckpoints === group.attempted) &&
       (area.returnToLift ? group.returnedViaNamedTrail === group.attempted : group.returnedViaNamedTrail > 0) &&
-      (spec.lift.rideSeconds === undefined || Math.abs(group.firstChairRideSec - spec.lift.rideSeconds) <= 1));
-  return { area: area.name, lift: spec.lift.name, referenceRideSec: spec.lift.rideSeconds ?? null,
-    run: spec.trails[0].name, sectorTrails: spec.trails.length, lengthM: Math.round(lengthM), timeLimitSec, gaps, cohorts, passed };
+      (!timing || (group.firstChairRideSec !== null && Math.abs(group.firstChairRideSec - timing.nominalRideSec) <= 1)));
+  return { area: area.name, lift: spec.lift.name,
+    referenceRideSec: timing?.source === 'estimated' ? null : timing?.nominalRideSec ?? null,
+    nominalRideSec: timing?.nominalRideSec ?? null, rideTimeSource: timing?.source,
+    run: spec.trails[0].name, sectorTrails: spec.trails.length, lengthM: Math.round(lengthM),
+    timeLimitSec: Math.max(...cohorts.map(group => group.timeLimitSec)), gaps, cohorts, passed };
 }

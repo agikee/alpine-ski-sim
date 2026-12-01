@@ -12,7 +12,7 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
+    "status": "geometry-checked",
     "areas": [
       {
         "name": "Uwanodai",
@@ -36,21 +36,19 @@
       {
         "name": "Chuo",
         "liftId": "7b8bde85224f35fc73bad492641b983f89e6ef47",
-        "runId": "94052b40e05865de39c171572063fb0c484a7bcf",
-        "declared": false,
+        "runId": "5eca3751a684964fb32165a3e01d1cda2d0515ff",
+        "declared": true,
         "gaps": [
           {
-            "horizontal": 34.92849839314596,
-            "vertical": 1.703125
+            "horizontal": 15.264337522473749,
+            "vertical": 0.546875
           },
           {
-            "horizontal": 55.226805085936306,
-            "vertical": 3.3759765625
+            "horizontal": 37.94733192202055,
+            "vertical": 2.53125
           }
         ],
-        "issues": [
-          "unreachable-base"
-        ]
+        "issues": []
       },
       {
         "name": "Paradise",
@@ -127,6 +125,23 @@
         "issues": [
           "unreachable-base"
         ]
+      },
+      {
+        "name": "Chuo No. 2 Pair A/B · Unnamed mapped piste → Chuo Slope",
+        "liftId": "f3db4193022a669f8e78d8f4eef5d3e45ed119b0",
+        "runId": "338d286f39cf5748b70c1433e74fc82d91e9fd97",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 18.02775637731995,
+            "vertical": 4.92578125
+          },
+          {
+            "horizontal": 37.64306044943742,
+            "vertical": 1.2177734375
+          }
+        ],
+        "issues": []
       }
     ]
   },

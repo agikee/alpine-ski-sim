@@ -1,3 +1,4 @@
+import type { LinkedLiftRideSource } from '../liftTiming.ts';
 import type { TrailDifficulty } from '../types.ts';
 
 export interface BakedTrailSpec {
@@ -15,6 +16,9 @@ export interface BakedSecondaryLiftSpec {
   name: string;
   type: string;
   rideSeconds?: number;
+  rideTimeSource?: LinkedLiftRideSource;
+  via?: Array<{ x: number; z: number }>;
+  returnVia?: Array<{ x: number; z: number }>;
   x1: number;
   z1: number;
   x2: number;
@@ -34,6 +38,8 @@ export interface BakedSectorSpec {
   podName: string;
   /** A verified one-way itinerary: primary lift, one linked descent, secondary lift. */
   mappedTransfer?: true;
+  /** A one-way, rider-selectable mapped descent with a recorded finish. */
+  courseRide?: string;
   /** Riders leaving the primary chair follow its named return run. */
   returnToLift?: true;
   networkElevation?: { baseY: number; summitY: number };
@@ -52,6 +58,10 @@ export interface BakedSectorSpec {
     name: string;
     type: string;
     rideSeconds?: number;
+    rideTimeSource?: LinkedLiftRideSource;
+    sourceId?: string;
+    via?: Array<{ x: number; z: number }>;
+    returnVia?: Array<{ x: number; z: number }>;
     baseX: number;
     baseZ: number;
     summitX: number;

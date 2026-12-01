@@ -5,6 +5,7 @@ const sector: BakedSectorSpec = {
   "resortId": "ikon-wp",
   "podId": "ikon-wp-default",
   "podName": "Mary Jane · Bluebell",
+  "returnToLift": true,
   "networkElevation": {
     "baseY": -126.3560399457808,
     "summitY": 275.60398906692967

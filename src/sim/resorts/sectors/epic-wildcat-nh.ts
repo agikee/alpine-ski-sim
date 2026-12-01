@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "Bobcat Triple",
     "type": "chair_lift",
     "rideSeconds": 384,
+    "rideTimeSource": "nominal",
     "baseX": -0.5646956012409565,
     "baseZ": 255.00000000000003,
     "summitX": -0.5646956012409927,

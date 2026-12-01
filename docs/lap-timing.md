@@ -72,3 +72,29 @@ The next evidence needed for full-lap planning is timestamped descents from more
 A 30-minute Canyon Express replay with 64 riders reproduced a 483-second descent. The rider spent 382 seconds approaching the lift. At the first stall it was still 265 m from the station on Advanced California Trail. The horizontal steering calculation turned toward trunks on either side of the rider. The shared correction uses the rider's right axis in the same yaw convention as the movement code. The trunk collision boundary remains active.
 
 With the corrected turn direction, the replay recorded 180 completed returns to the same queue and zero flagged completed or unfinished descents. All 240 Canyon queue entries used the modeled approach. The eight- and 160-rider runs also had zero flagged descents or skipped approaches. The 64-rider median chair ride was still 275 seconds. Median full-lap time was 459 seconds versus 652 seconds across three recorded laps from one skier. More riders and comparable routes are needed to evaluate that difference.
+
+## Ride estimates for mapped lifts
+
+When a mapped lift has no supplied duration, the simulator and day planner use the same nominal boarding-to-unloading estimate. The calculation combines the length along the mapped boarding cable in metres with the elevation difference between stations. The planner labels the result as a map-based estimate. Supplied times take precedence, including the recorded Heavenly Canyon Express calibration. Wind and haul speed still affect the simulated ride.
+
+The default for a chair with unknown grip type uses 2.6 m/s for the first 500 m and 4.2 m/s for the remaining distance, plus 8 seconds. This gives short chairs a speed near fixed-grip examples and raises the effective average for longer chairs that may be detachable. An explicitly named Express or high-speed chair uses 4.2 m/s plus 12 seconds. Gondolas use 4.5 m/s plus 15 seconds. Welli Hilli's published lengths and times imply about 3.7–4.0 m/s for its matched detachable chairs and 4.6 m/s for its gondola. O₂'s matched chairs imply about 2.9–3.4 m/s. Those are averages over a whole ride and can vary by installation and operating speed. [Welli Hilli lift table](https://mapi.wellihillipark.com/webpage/ski/ski03.asp) · [O₂ lift table](https://www.o2resort.com/SKI/liftInfo.jsp) · [LEITNER fixed-grip chairs](https://www.leitner.com/en/products/ropeway-systems/detail/fixed-grip-chairlifts/) · [Doppelmayr detachable chairs](https://www.doppelmayr.com/wp-content/uploads/2022/09/CLD_kuppelbare_Sesselbahnen_ENG.pdf#page=3)
+
+Mixed installations use 4.2 m/s and 15 seconds at terminals. Aerial trams and rail lifts use 4 m/s plus 25 seconds. T-bars, platters and similar tows use 2 m/s, rope tows use 1.5 m/s, and carpets use 0.7 m/s. The minimum modeled ride is 10 seconds. The model uses terminal elevations because individual tower heights and cable sag are generally unavailable. Tram, rail and carpet speeds still need a comparison with timed ski-resort rides. [Doppelmayr ropeway operating example](https://www.doppelmayr.com/en/reference-projects/reference-project-10-mgd-auro-2-valisera-bahn/) · [LEITNER surface lifts](https://www.leitner.com/en/products/ropeway-systems/detail/surface-lifts/) · [Sunkid St. Moritz example](https://www.sunkidworld.com/en/projects/detail/new-moving-carpets-for-st-moritz/)
+
+Estimated circulating lifts add carriers when needed to target a nominal 15-second chair interval or 20-second gondola interval, up to 120 carriers. These are modeled dispatch intervals. For example, the Isola No. 2 Quad's 6:54 estimate initially stretched the interval to about 67 seconds with the original carrier count. The revised count brings it to about 15 seconds, and the starting crowd test passes without a rider circling beside the queue.
+
+Run `pnpm validate:transfers` to measure rides with published times withheld. The comparison uses absolute error from the published nominal time and the previous scale-based fallback as its baseline. The Korea, Niseko and Aspen samples informed the defaults. A separate Winter Park check used 22 named matches from the operator's statistics after choosing the defaults. [Winter Park lift statistics](https://www.winterparkresort.com/the-mountain/mountain-information/statistics) · [Niseko duration audit](resort-map-coverage.md)
+
+| Sample | Lifts | Previous mean absolute error | Map estimate mean absolute error | Improved |
+| --- | ---: | ---: | ---: | ---: |
+| O₂ and Welli Hilli | 10 | 207.7 s | 55.3 s | 10 |
+| Niseko | 25 | 265.7 s | 58.8 s | 25 |
+| Aspen Snowmass | 26 | 385.6 s | 129.6 s | 26 |
+| Aspen Snowmass, O₂ and Welli Hilli · corrected Nell Bell | 36 | 336.2 s | 109.0 s | 36 |
+| Winter Park | 22 | 293.6 s | 78.0 s | 22 |
+
+The earlier Nell Bell comparison paired a five-minute lift-status entry with the replacement line, which rises about 810 m. Aspen One confirms the replacement ride takes nine minutes; the old entry describes the former lift at 168 m vertical. With the matched 540-second source, all 26 Aspen references improve, and the corrected 36-reference sample across Aspen Snowmass, O₂ and Welli Hilli improves from 336.2 to 109.0 seconds mean absolute error, with all 36 improved. [Aspen One · 2026–27 lift replacement](https://aspen.com/articles/aspen-snowmass-2026-27-winter-news/)
+
+Declared return replays add boarding and the modeled lift ride to the descent allowance. Transfer replays budget for both lifts because the riders start in the departure queue and finish on arrival at the second summit.
+
+The catalog replay passed all 364 declared returns and all 3,276 rider attempts, with zero remote enqueues or skipped approaches. Twenty-eight routes received more than the standard 25-minute allowance, up from eleven in the baseline. The transfer audit completed all 356 rider attempts without stalls. Canyon Express measured 275 seconds on each of 231 rides in the separate Heavenly audit.

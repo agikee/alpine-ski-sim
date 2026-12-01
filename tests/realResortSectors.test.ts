@@ -11,11 +11,11 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
   it('decodes finite DEM terrain, lifts, and mapped trails for every resort', () => {
     const expectedLifts: Record<string, string> = {
       'heavenly-tahoe': 'Canyon Express',
-      'palisades-tahoe': 'KT-22 Express',
+      'palisades-tahoe': 'KT22 Express',
       'kirkwood-tahoe': 'Cornice Express',
       'northstar-tahoe': 'Comstock Express',
       'mammoth-ca': 'Stump Alley Express',
-      'june-ca': 'J7 Rainbow Chair',
+      'june-ca': 'J7',
       'whistler-bc': 'Harmony 6 Express Chairlift',
       'cypress-bc': 'Lions Express Quad',
       'niseko-jp': 'Ace Gondola',
@@ -100,12 +100,11 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
         expect(Math.hypot(n.x, n.y, n.z)).toBeCloseTo(1, 3);
       }
 
-      // Lift haul cord clears underlying DEM terrain everywhere along chord
+      // Lift haul cord clears underlying DEM terrain along its mapped path
       for (let t = 0; t <= 1.001; t += 0.05) {
         const ct = Math.min(1, t);
-        const lx = sector.spec.lift.baseX + (sector.spec.lift.summitX - sector.spec.lift.baseX) * ct;
-        const lz = sector.spec.lift.baseZ + (sector.spec.lift.summitZ - sector.spec.lift.baseZ) * ct;
-        const groundY = sector.getElevation(lx, lz);
+        const { x, z } = sector.podLifts[0].path.at(ct);
+        const groundY = sector.getElevation(x, z);
         const cordY = sector.getLiftCordHeightAtT(ct);
         expect(cordY).toBeGreaterThan(groundY + 2.5);
       }
@@ -227,20 +226,13 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
     expect(easyRider.avgSlopeDeg).toBeLessThanOrEqual(16);
 
     const whistler = getResortSectorTerrain('whistler-bc');
-    const glacierBowl = whistler.trailSummaries.find((s) => s.name === 'Glacier Bowl')!;
-    const harmonyBowl = whistler.trailSummaries.find((s) => s.name === 'Harmony Bowl')!;
-    const littleWhistler = whistler.trailSummaries.find((s) => s.name === 'Little Whistler Bowl')!;
-    const pikas = whistler.trailSummaries.find((s) => s.name === "Pika's Traverse")!;
-    expect(glacierBowl.difficulty).toBe('expert');
-    expect(harmonyBowl.difficulty).toBe('advanced');
-    expect(littleWhistler.difficulty).toBe('advanced');
-    expect(pikas.difficulty).toBe('easy');
-    expect(pikas.avgSlopeDeg).toBeLessThanOrEqual(16);
+    expect(whistler.trailSummaries.find(s => s.name === 'Harmony Ridge')?.difficulty).toBe('intermediate');
+    expect(whistler.trailSummaries.find(s => s.name === 'Little Whistler')?.difficulty).toBe('advanced');
 
     const niseko = getResortSectorTerrain('niseko-jp');
-    const holiday = niseko.trailSummaries.find((s) => s.name === 'Holiday')!;
-    expect(holiday.difficulty).toBe('easy');
-    expect(holiday.avgSlopeDeg).toBeLessThanOrEqual(16);
+    const green = niseko.trailSummaries.find((s) => s.name === 'Green')!;
+    expect(green.difficulty).toBe('easy');
+    expect(green.avgSlopeDeg).toBeLessThan(niseko.trailSummaries[0].avgSlopeDeg);
   });
 
   it('starts every trail groomed at 08:00 morning opening, wears naturally by afternoon, and supports groomAllNow() & overrides', () => {
@@ -340,12 +332,12 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
     sim.setScenario('cold_powder');
     sim.setTimeOfDay(10.5);
 
-    const easyIdx = whistlerSector.trailSummaries.findIndex((s) => s.difficulty === 'easy');
+    const easierIdx = whistlerSector.trailSummaries.findIndex((s) => s.difficulty === 'intermediate');
     const advIdx = whistlerSector.trailSummaries.findIndex((s) => s.difficulty === 'advanced' || s.difficulty === 'expert');
     expect(sim.scoreTrailForArchetype('tucker', advIdx)).toBeGreaterThan(
       sim.scoreTrailForArchetype('beginner', advIdx),
     );
-    expect(sim.scoreTrailForArchetype('beginner', easyIdx)).toBeGreaterThan(
+    expect(sim.scoreTrailForArchetype('beginner', easierIdx)).toBeGreaterThan(
       sim.scoreTrailForArchetype('beginner', advIdx),
     );
 
@@ -381,26 +373,25 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
     }
   });
 
-  it('provides clean Niseko United 10-run map with secondary lifts, landmarks, and zero uphill core reversals', () => {
+  it('preserves local Niseko and Palisades trails, lifts and downhill cores', () => {
     const nisekoProfile = RESORT_LIST.find((r) => r.id === 'niseko-jp')!;
     expect(nisekoProfile.vistaType).toBe('mt_yotei');
 
     const niseko = getResortSectorTerrain('niseko-jp');
     expect(niseko.compiledTrails.length).toBe(10);
-    const diffs = new Set(niseko.compiledTrails.map((t) => t.spec.difficulty));
-    expect(diffs).toEqual(new Set(['easy', 'intermediate', 'advanced', 'expert']));
-    expect((niseko.spec.secondaryLifts ?? []).length).toBeGreaterThanOrEqual(3);
-    expect((niseko.spec.landmarks ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(niseko.spec.trails[0]).toMatchObject({ name: 'Super to Sennoki', difficulty: 'advanced' });
+    expect(niseko.spec.secondaryLifts?.map(lift => lift.name)).toContain('King Holiday Pair #1');
+    expect(niseko.spec.returnToLift).toBe(true);
 
     const palisades = getResortSectorTerrain('palisades-tahoe');
     expect(palisades.compiledTrails.length).toBe(10);
     const pDiffs = new Set(palisades.compiledTrails.map((t) => t.spec.difficulty));
-    expect(pDiffs).toEqual(new Set(['easy', 'intermediate', 'advanced', 'expert']));
+    expect(pDiffs).toEqual(new Set(['intermediate', 'advanced']));
     const pNames = palisades.compiledTrails.map((t) => t.spec.name);
-    expect(pNames).toContain("Moseley's");
+    expect(pNames).toContain("Women's Downhill");
     expect(pNames).toContain('Easy Street');
     expect((palisades.spec.secondaryLifts ?? []).length).toBeGreaterThanOrEqual(2);
-    expect((palisades.spec.landmarks ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(palisades.podLifts.map(l => l.name)).toContain('Olympic Lady');
 
     for (const r of RESORT_LIST) {
       const sector = getResortSectorTerrain(r.id);

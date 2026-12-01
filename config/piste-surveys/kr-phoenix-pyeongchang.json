@@ -1,0 +1,29 @@
+{
+  "baseSnapshot": "2026-11-23",
+  "checked": "2026-11-30",
+  "source": "https://www.phoenixhnr.co.kr/api/snowpark/slope",
+  "guide": "https://www.phoenixhnr.co.kr/en/static/pyeongchang/snowpark/slope-lift",
+  "pistes": [
+    {"name": "Sparrow", "localName": "스패로우", "level": "Beginner", "lengthM": 978.0, "dropM": 120.0, "ways": [334275340]},
+    {"name": "Penguin", "localName": "펭귄", "level": "Beginner", "lengthM": 665.0, "dropM": 94.0, "ways": [334275678]},
+    {"name": "Dodo", "localName": "도도(강습전용)", "level": "Beginner", "lengthM": 350.0, "dropM": 41.0, "ways": [334275685]},
+    {"name": "Kiwi", "localName": "키위", "level": "Intermediate", "lengthM": 550.0, "dropM": 127.5, "ways": []},
+    {"name": "Panorama", "localName": "파노라마", "level": "Intermediate", "lengthM": 1450.0, "dropM": 390.0, "ways": [334275339]},
+    {"name": "Hawk", "localName": "호크", "level": "Intermediate", "lengthM": 643.0, "dropM": 128.35, "ways": [531574385]},
+    {"name": "Valley", "localName": "밸리", "level": "Upper intermediate", "lengthM": 1110.0, "dropM": 294.0, "ways": [334275679]},
+    {"name": "Duke", "localName": "듀크", "level": "Upper intermediate", "lengthM": 818.0, "dropM": 216.0, "ways": [334275684]},
+    {"name": "Slopestyle", "localName": "슬로프스타일(SS/SBS)", "level": "Upper intermediate", "lengthM": 602.0, "dropM": 160.6, "ways": [334275688]},
+    {"name": "Champion", "localName": "챔피온", "level": "Advanced", "lengthM": 960.0, "dropM": 277.0, "ways": [334275342]},
+    {"name": "Fantasy", "localName": "환타지", "level": "Advanced", "lengthM": 503.0, "dropM": 89.5, "ways": [334275677]},
+    {"name": "Dizzy", "localName": "디지", "level": "Expert", "lengthM": 866.0, "dropM": 238.7, "ways": [334275676]},
+    {"name": "Moguls", "localName": "모글(MO)", "level": "Expert", "lengthM": 319.0, "dropM": 109.85, "ways": []},
+    {"name": "Paradise", "localName": "파라다이스", "level": "Expert", "lengthM": 912.0, "dropM": 255.5, "ways": [334275341]},
+    {"name": "ExtremePark(KickerZone)", "localName": "익스트림 파크(킥커 존)", "level": "Park", "lengthM": 765.0, "dropM": 126.0, "ways": []},
+    {"name": "ExtremePark(ParkZone)", "localName": "익스트림 파크(파크 존)", "level": "Park", "lengthM": 765.0, "dropM": 126.0, "ways": []},
+    {"name": "Halfpipe", "localName": "하프파이프(HP)", "level": "Park", "lengthM": 168.0, "dropM": 50.56, "ways": []}
+  ],
+  "surveyedWays": {
+    "334275341": {"version": 5, "points": [[128.3099507, 37.574457], [128.3102494, 37.5751067], [128.3105431, 37.5763885], [128.310529, 37.5771851], [128.3106564, 37.5778723], [128.3110811, 37.5788204], [128.3115377, 37.580004], [128.3118668, 37.5806071], [128.3122862, 37.5811218]], "additional": true},
+    "334275676": {"version": 5, "points": [[128.3113452, 37.5756243], [128.3123837, 37.5761499], [128.3132009, 37.576372], [128.3141956, 37.5766126], [128.3152651, 37.5769679], [128.3162645, 37.5774083], [128.3172368, 37.5779091], [128.3187317, 37.578833]], "additional": true}
+  }
+}

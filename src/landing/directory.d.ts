@@ -11,7 +11,7 @@ declare module 'virtual:resort-directory' {
     kind: 'mountain' | 'group' | 'weather';
     featured?: boolean;
     members?: string[];
-    gap?: {reason: string; url: string};
+    gap?: {reason: string; url: string; terrain?: {name: string; plan: string; topo: string}};
   }
   const rows: DirectoryResort[];
   export default rows;

@@ -1,6 +1,6 @@
 export type LightingMode = 'morning' | 'golden_hour' | 'night';
 export type OverlayMode = 'realism' | 'sun_aspect' | 'snow_quality' | 'stigmergy' | 'ttc';
-export type CameraMode = 'drone' | 'lift_pov' | 'crest_cctv' | 'follow' | 'ski_pov';
+export type CameraMode = 'whole_resort' | 'drone' | 'lift_pov' | 'crest_cctv' | 'follow' | 'ski_pov';
 export type RiderProfile = 'family_beginner' | 'frontside_carver' | 'powder_freeride' | 'mogul_expert';
 export type SkillMixPreset = 'beginner_holiday' | 'balanced' | 'expert_day';
 export type SnowConditionPreset = 'corduroy' | 'fresh_powder' | 'afternoon_ice';

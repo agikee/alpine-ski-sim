@@ -9,7 +9,12 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+from piste_surveys import apply_piste_survey, attach_operator_inventory
+from resort_piste_membership import PINS, apply_memberships
+from reviewed_returns import RETURNS, apply_reviewed_returns, path_fingerprint
+
 ROOT = Path(__file__).resolve().parents[1]
+LIFT_TIMINGS = ROOT / "config/reviewed-lift-timings.json"
 
 def read_export(path, pattern=None):
     # Each published feature occupies one line. Reject partial downloads.
@@ -45,6 +50,29 @@ def resolve_areas(path, area_sources):
     return by_id, sorted(owners.keys() - found)
 
 
+def lift_loop_paths(points, stations):
+    """Keep both sides of a mapped loop, with the boarding-to-unload side first."""
+    if len(points) < 4 or points[0][:2] != points[-1][:2]:
+        return [points]
+    ring = points[:-1]
+    ends = {}
+    for station in stations:
+        position = station["properties"].get("position")
+        if position not in ("bottom", "top"):
+            continue
+        xy = station["geometry"]["coordinates"][:2]
+        matches = [i for i, p in enumerate(ring) if p[:2] == xy]
+        if len(matches) != 1 or position in ends:
+            return [points]
+        ends[position] = matches[0]
+    if len(ends) != 2 or ends["bottom"] == ends["top"]:
+        return [points]
+    start = ends["bottom"]
+    route = ring[start:] + ring[:start] + [ring[start]]
+    top = (ends["top"] - start) % len(ring)
+    return [route[:top + 1], route[top:]]
+
+
 def collect(files, by_area):
     if not by_area:
         return {}
@@ -64,6 +92,8 @@ def collect(files, by_area):
             shapes = {"LineString": [[coords]], "MultiLineString": [[part] for part in coords],
                       "Polygon": [coords], "MultiPolygon": coords}
             groups = shapes[geom["type"]]
+            if kind == "lift" and geom["type"] == "LineString":
+                groups = [lift_loop_paths(coords, p.get("stations") or [])]
             for resort in {resort for area in p["skiAreas"] for resort in by_area.get(area["properties"]["id"], ())}:
                 for i, paths in enumerate(groups):
                     key = p["id"] if len(groups) == 1 else f"{p['id']}-{i}"
@@ -106,10 +136,77 @@ def project(resort_id, items, snapshot):
                 if not converted or converted[-1][:2] != point[:2]:
                     converted.append(point)
             path[:] = converted
+        if item.get("rideTimeSource") == "map":
+            line = item["paths"][0]
+            if len(line) >= 2 and line[0][:2] != line[-1][:2]:
+                horizontal_m = sum(math.dist(a[:2], b[:2]) for a, b in zip(line, line[1:]))
+                rise_m = line[-1][2] - line[0][2] if len(line[0]) > 2 and len(line[-1]) > 2 else 0
+                # Match acceptedLiftRideSec in the cached-map runtime.
+                if not 0.25 <= math.hypot(horizontal_m, rise_m) / item["rideSeconds"] <= 15:
+                    del item["rideSeconds"], item["rideTimeSource"]
     return dict(resortId=resort_id, snapshot=snapshot, origin=[west, north], metersPerDegreeLon=dx,
         size=[max(p[0] for item in items for path in item["paths"] for p in path),
               max(p[1] for item in items for path in item["paths"] for p in path)],
         features=sorted(items, key=lambda item: item["id"]))
+
+
+def apply_course_reviews(data):
+    """Attach reviewed course sections after choosing the default simulation area."""
+    reviews = json.loads((ROOT / "config/reviewed-courses.json").read_text()).get(data["resortId"])
+    if not reviews:
+        return
+    west, north = data["origin"]
+
+    def project_point(point):
+        return [round((point[0] - west) * data["metersPerDegreeLon"]), round((north - point[1]) * 111195)]
+
+    by_id = {f["id"]: f for f in data["features"]}
+    data["courses"] = []
+    for review in reviews:
+        sections = []
+        previous = None
+        previous_point = None
+        for pin in review["sections"]:
+            if previous is not None and previous != pin["start"]:
+                raise ValueError("Reviewed course needs an exact geographic junction")
+            previous = pin["end"]
+            feature = by_id.get(pin["runId"])
+            if "points" in pin:
+                points = [project_point(p) for p in pin["points"]]
+                if feature is None:
+                    feature = dict(id=pin["runId"], name=pin["label"], ref="", kind="run", grade="", area=False, paths=[points])
+                    data["features"].append(feature)
+                    by_id[feature["id"]] = feature
+                elif len(feature["paths"]) != 1 or [p[:2] for p in feature["paths"][0]] != points:
+                    raise ValueError("Reviewed continuation conflicts with an existing map line")
+            if not feature or feature["kind"] != "run" or feature["area"] or len(feature["paths"]) != 1:
+                raise ValueError("Missing reviewed course line " + pin["runId"])
+            line = feature["paths"][0]
+            if "prepend" in pin:
+                prefix = [project_point(p) for p in pin["prepend"]]
+                if line[0][:2] == prefix[-1]:
+                    line[:0] = prefix[:-1]
+                elif [p[:2] for p in line[:len(prefix)]] != prefix:
+                    raise ValueError("Summit extension misses its source junction")
+            if [line[0][:2], line[-1][:2]] != [project_point(pin["start"]), project_point(pin["end"])]:
+                raise ValueError("Course endpoints changed for " + feature["id"])
+            # Carry the existing tagged height across a shared OSM node. Other
+            # vertices without elevations are sampled from the resort DEM.
+            if previous_point and len(previous_point) == 3 and len(line[0]) == 2:
+                line[0] = list(previous_point)
+            previous_point = line[-1]
+            sections.append({k: pin[k] for k in ("runId", "label", "source")})
+            for axis in (0, 1):
+                data["size"][axis] = max(data["size"][axis], max(p[axis] for p in line))
+        course = {k: v for k, v in review.items() if k != "returnArea"}
+        data["courses"].append({**course, "sections": sections})
+        if "returnArea" in review:
+            area = review["returnArea"]
+            if any(a["liftId"] == review["liftId"] or a["name"] == area["name"] for a in data["areas"]):
+                raise ValueError("Duplicate reviewed lift return: " + area["name"])
+            data["areas"].append(dict(name=area["name"], liftId=review["liftId"], runId=review["runId"],
+                                      returnToLift=True, descent=dict(id=area["id"], name=review["name"],
+                                      sections=[{"runId": s["runId"]} for s in sections])))
 
 
 def validate_descent_sources(data, coverage, source_paths):
@@ -172,21 +269,20 @@ def apply_coverage(data, coverage):
             if "rideSeconds" not in lift and feature_id not in coverage.get("rideSeconds", {}):
                 lift.update(rideSeconds=seconds, nominalRideUrl=url)
     for feature_id, seconds in coverage.get("rideSeconds", {}).items():
-        if by_id[feature_id]["kind"] != "lift" or not isinstance(seconds, int) or seconds <= 0:
-            raise ValueError(f"Invalid operator ride time for {feature_id}")
-        by_id[feature_id]["rideSeconds"] = seconds
-        by_id[feature_id].pop("rideTimeSource", None)
-        if "publishedRideSource" in coverage:
-            url = coverage["publishedRideSource"]
-            if not url.startswith("https://"):
-                raise ValueError("Published chair times require an HTTPS source")
-            by_id[feature_id]["publishedRideUrl"] = url
+        set_lift_ride_seconds(by_id[feature_id], seconds, coverage.get("publishedRideSource"))
     for feature_id, url in coverage.get("recordedRideUrls", {}).items():
         if not by_id[feature_id].get("rideSeconds") or not url.startswith("https://"):
             raise ValueError(f"Recorded ride requires a duration and HTTPS source for {feature_id}")
         by_id[feature_id]["recordedRideUrl"] = url
     if "transfers" in coverage:
-        data["transfers"] = coverage["transfers"]
+        transfers = coverage["transfers"]
+        routes = set()
+        for transfer in transfers:
+            route_id = transfer["id"]
+            if route_id in routes or not re.fullmatch(r"transfer-[a-z0-9-]{1,48}", route_id):
+                raise ValueError("Invalid shared transfer identifier: " + route_id)
+            routes.add(route_id)
+        data["transfers"] = transfers
     if "transferNotice" in coverage:
         notice = coverage["transferNotice"]
         if notice.get("gaps"):
@@ -198,6 +294,31 @@ def apply_coverage(data, coverage):
                     if lift["kind"] != "lift" or lift["area"]:
                         raise ValueError(f"{gap['name']}: {field} must reference a mapped lift line")
         data["transferNotice"] = notice
+
+
+def set_lift_ride_seconds(lift, seconds, url):
+    if lift["kind"] != "lift" or lift["area"] or type(seconds) is not int or seconds <= 0:
+        raise ValueError(f"Invalid operator ride time for {lift['id']}")
+    if url is not None and not url.startswith("https://"):
+        raise ValueError("Published lift times require an HTTPS source")
+    lift["rideSeconds"] = seconds
+    lift.pop("rideTimeSource", None)
+    lift.pop("nominalRideUrl", None)
+    if url:
+        lift["publishedRideUrl"] = url
+
+
+def apply_reviewed_lift_timings(network, timings):
+    review = timings.get(network["resortId"])
+    if not review or review["snapshot"] != network["snapshot"]:
+        return
+    by_id = {f["id"]: f for f in network["features"]}
+    for id, pin in review["lifts"].items():
+        lift = by_id.get(id)
+        if not lift or path_fingerprint(lift) != pin["path"]:
+            raise ValueError(f"{network['resortId']}: reviewed lift timing no longer matches {id}")
+        if not lift.get("recordedRideUrl"):
+            set_lift_ride_seconds(lift, pin["seconds"], pin["source"])
 
 
 def main():
@@ -218,11 +339,15 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / "map-status.json").write_text(json.dumps({"missingAreaIds": missing}) + "\n")
     coverage_cache = {}
+    lift_timings = json.loads(LIFT_TIMINGS.read_text())
+    pins = json.loads(PINS.read_text())
+    reviewed_returns = json.loads(RETURNS.read_text())
     for manifest in manifests:
         key = manifest["id"]
         items = list(resorts.get(key, {}).values())
         if not all(any(item["kind"] == kind for item in items) for kind in ("run", "lift")):
             continue
+        survey = apply_piste_survey(key, items, args.snapshot.isoformat())
         coverage_file = manifest["map"].get("coverageFile")
         coverage = None
         if coverage_file:
@@ -237,9 +362,14 @@ def main():
         path = args.inventory_dir / f"{key}.inventory.json"
         operator = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
         data.update(sources=operator.get("sources", []), listings=operator.get("listings", []))
+        attach_operator_inventory(data, survey)
         if coverage:
             validate_descent_sources(data, coverage, source_paths)
             apply_coverage(data, coverage)
+        apply_memberships(data, pins)
+        apply_course_reviews(data)
+        apply_reviewed_returns(data, reviewed_returns)
+        apply_reviewed_lift_timings(data, lift_timings)
         (args.output / f"{key}.json").write_text(
             json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 

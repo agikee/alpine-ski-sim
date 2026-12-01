@@ -3,13 +3,13 @@
   "asOf": "2026-11-26T03:06:42.018Z",
   "capability": "playable",
   "returnRoutes": {
-    "status": "untested",
+    "status": "geometry-checked",
     "areas": [
       {
         "name": "Peak 8 · Park Lane",
         "liftId": "1d0a84e615a859d1d60652368fe39b03f6717311",
         "runId": "495a2948d60d7c23b080a3aa70fece4d0ce565a8",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 19.235384061671343,

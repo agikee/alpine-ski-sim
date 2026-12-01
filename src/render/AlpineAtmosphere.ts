@@ -572,6 +572,7 @@ export class AlpineAtmosphere {
     }
     this.floodlights.length = 0;
     this.floodGroup.clear();
+    this.distantMountains.visible = !sector;
     if (sector) {
       const sb = sector.snowBounds;
       this.ridgeElevFn = sector.getElevation;
@@ -778,7 +779,7 @@ export class AlpineAtmosphere {
             ? 1.0
             : 0.0;
     this.distMountainUniforms.uVistaType.value = vistaCode;
-    this.yoteiVolcanoMesh.visible = snap.resort.vistaType === 'mt_yotei';
+    this.yoteiVolcanoMesh.visible = this.distantMountains.visible && snap.resort.vistaType === 'mt_yotei';
     this.activeWindRelRad =
       (((snap.currentPoint.windDirectionDeg ?? 235) - snap.resort.downhillCompassBearingDeg) * Math.PI) / 180;
     this.activeWindGustKmh = snap.currentPoint.windGustKmh ?? snap.currentPoint.summitWindKmh;

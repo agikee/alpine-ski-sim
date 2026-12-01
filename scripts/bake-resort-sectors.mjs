@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TerrariumSampler } from './terrain-dem.mjs';
@@ -158,17 +158,6 @@ const RESORT_POD_CONFIGS = [
     targetRuns: 8,
   },
   {
-    resortId: 'niseko-jp',
-    podId: 'niseko-hirafu',
-    podName: 'Grand Hirafu & Peak Gates',
-    bbox: [42.856, 140.660, 42.879, 140.703],
-    liftMatch: /Ace Gondola|エースゴンドラ/i,
-    anchorBaseLatLon: { lat: 42.8615, lon: 140.6978 },
-    anchorSummitLatLon: { lat: 42.8712, lon: 140.6632 },
-    preferMaxExtentM: 2800,
-    targetRuns: 10,
-  },
-  {
     resortId: 'rusutsu-jp',
     podId: 'rusutsu-isola',
     podName: 'Mt. Isola & Steamboat Sector',
@@ -177,11 +166,13 @@ const RESORT_POD_CONFIGS = [
     preferMaxExtentM: 2900,
     targetRuns: 8,
   },
-];
+].filter(({ resortId }) => {
+  const manifest = resolve(__dirname, '../config/resorts', resortId + '.json');
+  return JSON.parse(readFileSync(manifest, 'utf8')).map.existingSector === true;
+});
 
 const SIGNATURE_DIFFICULTY_OVERRIDES = new Map([
   ['Glacier Bowl', 'expert'],
-  ['Peak Gate G3', 'expert'],
   ["Moseley's", 'expert'],
   ['Fingers', 'expert'],
   ['2nd West Face', 'expert'],
@@ -219,22 +210,6 @@ const WHISTLER_PRIORITY_BONUSES = new Map([
   ['Harmony Piste', 1150],
   ['GS Run', 1100],
   ['Ridge Run', 1050],
-]);
-
-const NISEKO_PRIORITY_BONUSES = new Map([
-  ['Peak Gate G3', 2400],
-  ['Super', 1600],
-  ['Holiday', 1550],
-  ['Miharashi', 1480],
-  ['Yotei Sunset', 1440],
-  ['Center', 1400],
-  ['Konayuki', 1320],
-  ['Alpen', 1260],
-  ['Green', 1200],
-  ['Shirakaba', 1150],
-  ['Family', 880],
-  ['Sennoki', 820],
-  ['Boyo', 780],
 ]);
 
 function clamp(v, lo, hi) {
@@ -566,10 +541,8 @@ async function bakeResort(cfg, dem, allWays) {
   const gLast = chosenLift.el.geometry[chosenLift.el.geometry.length - 1];
   const elev0 = dem.sampleElevM(g0.lat, g0.lon);
   const elevLast = dem.sampleElevM(gLast.lat, gLast.lon);
-  const rawBaseLatLon = elev0 <= elevLast ? g0 : gLast;
-  const rawSummitLatLon = elev0 <= elevLast ? gLast : g0;
-  const baseLatLon = cfg.anchorBaseLatLon || rawBaseLatLon;
-  const summitLatLon = cfg.anchorSummitLatLon || rawSummitLatLon;
+  const baseLatLon = elev0 <= elevLast ? g0 : gLast;
+  const summitLatLon = elev0 <= elevLast ? gLast : g0;
   const baseDemM = dem.sampleElevM(baseLatLon.lat, baseLatLon.lon);
   const summitDemM = dem.sampleElevM(summitLatLon.lat, summitLatLon.lon);
 
@@ -650,17 +623,13 @@ async function bakeResort(cfg, dem, allWays) {
     if (cleanPts[0].dem < cleanPts[cleanPts.length - 1].dem) cleanPts.reverse();
 
     let maxSegDeg = 0;
-    let topDem = -Infinity;
-    for (let k = 0; k < cleanPts.length; k++) {
-      if (cleanPts[k].dem > topDem) topDem = cleanPts[k].dem;
-      if (k > 0) {
-        const dsM = Math.max(
-          2,
-          Math.hypot(cleanPts[k].x - cleanPts[k - 1].x, cleanPts[k].z - cleanPts[k - 1].z) / worldUnitsPerMeter,
-        );
-        const dyM = Math.max(0, cleanPts[k - 1].dem - cleanPts[k].dem);
-        maxSegDeg = Math.max(maxSegDeg, (Math.atan2(dyM, dsM) * 180) / Math.PI);
-      }
+    for (let k = 1; k < cleanPts.length; k++) {
+      const dsM = Math.max(
+        2,
+        Math.hypot(cleanPts[k].x - cleanPts[k - 1].x, cleanPts[k].z - cleanPts[k - 1].z) / worldUnitsPerMeter,
+      );
+      const dyM = Math.max(0, cleanPts[k - 1].dem - cleanPts[k].dem);
+      maxSegDeg = Math.max(maxSegDeg, (Math.atan2(dyM, dsM) * 180) / Math.PI);
     }
 
     const clipped = cleanPts.filter((p) => p.x >= -176 && p.x <= 176 && p.z >= -285 && p.z <= 275);
@@ -671,14 +640,7 @@ async function bakeResort(cfg, dem, allWays) {
     let name = rawName;
     let diff = normalizeDifficulty(el.tags?.['piste:difficulty'], name, maxSegDeg);
     if (!name) {
-      if (cfg.resortId === 'niseko-jp') {
-        if (topDem >= 820 && len >= 75) {
-          name = 'Peak Gate G3';
-          diff = 'expert';
-        } else {
-          continue; // skip tiny unnamed connectors on Niseko so real named courses win
-        }
-      } else if (cfg.resortId === 'palisades-tahoe') {
+      if (cfg.resortId === 'palisades-tahoe') {
         continue; // Palisades sector has abundant named OSM pistes
       } else {
         name = `Bowl Chute ${unnamedIdx++}`;
@@ -687,8 +649,6 @@ async function bakeResort(cfg, dem, allWays) {
     }
     if (SIGNATURE_DIFFICULTY_OVERRIDES.has(name)) {
       diff = SIGNATURE_DIFFICULTY_OVERRIDES.get(name);
-    } else if (cfg.resortId === 'niseko-jp' && name === 'Holiday') {
-      diff = 'easy';
     }
 
     const key = rawName ? `${name}::${diff}` : `${name}`;
@@ -747,13 +707,11 @@ async function bakeResort(cfg, dem, allWays) {
               ? 16
               : 14;
       const resortBonus =
-        cfg.resortId === 'niseko-jp'
-          ? NISEKO_PRIORITY_BONUSES.get(entry.name) || 0
-          : cfg.resortId === 'palisades-tahoe'
-            ? PALISADES_PRIORITY_BONUSES.get(entry.name) ?? 0
-            : cfg.resortId === 'whistler-bc'
-              ? WHISTLER_PRIORITY_BONUSES.get(entry.name) || 0
-              : 0;
+        cfg.resortId === 'palisades-tahoe'
+          ? PALISADES_PRIORITY_BONUSES.get(entry.name) ?? 0
+          : cfg.resortId === 'whistler-bc'
+            ? WHISTLER_PRIORITY_BONUSES.get(entry.name) || 0
+            : 0;
       candidateRuns.push({
         name: entry.name,
         difficulty: entry.difficulty,
@@ -956,14 +914,7 @@ async function bakeResort(cfg, dem, allWays) {
 
   // Resort landmarks (Gates, Peak vistas) for intuitive trail-map orientation
   const landmarks = [];
-  if (cfg.resortId === 'niseko-jp') {
-    const g3Trail = trails.find((t) => t.name === 'Peak Gate G3') || trails[0];
-    const g3Pt = g3Trail.points[g3Trail.coreStartIdx || 0];
-    landmarks.push({ label: 'G3 Peak Gate', kind: 'gate', x: g3Pt.x, z: Math.max(-276, g3Pt.z - 8) });
-    const g4Pt = (trails.find((t) => t.name === 'Miharashi') || trails[1]).points[1];
-    landmarks.push({ label: 'G4 Bowl', kind: 'gate', x: g4Pt.x, z: Math.max(-276, g4Pt.z - 6) });
-    landmarks.push({ label: 'Mt. Yotei 1,898m ▸', kind: 'vista', x: 132, z: 256 });
-  } else if (cfg.resortId === 'heavenly-tahoe') {
+  if (cfg.resortId === 'heavenly-tahoe') {
     landmarks.push({ label: 'Sky Ridge', kind: 'peak', x: Number(liftSummitX.toFixed(1)), z: Number(Math.max(-280, liftSummitZ - 6).toFixed(1)) });
     landmarks.push({ label: 'Lake Tahoe ▾', kind: 'vista', x: -16, z: 266 });
   } else if (cfg.resortId === 'palisades-tahoe') {

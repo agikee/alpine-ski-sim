@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "West Buttermilk Express",
     "type": "chair_lift",
     "rideSeconds": 300,
+    "rideTimeSource": "published",
     "baseX": 3.596431108386157,
     "baseZ": 255,
     "summitX": 3.596431108386157,

@@ -1,3 +1,4 @@
+import { IS_HEAVENLY_BETA, IS_SITES_DEMO } from '../deployment.ts';
 import { renderPointForecast } from './pointForecastView.ts';
 import coverage from '../../config/mapped-resorts.json' with { type: 'json' };
 import destinations from '../sim/resorts/destinations.mjs';
@@ -44,6 +45,8 @@ export function addDirectoryRegions(select: HTMLSelectElement, includeDirectory:
 
 export const memberAreas: Record<string, string[]> = coverage.groups;
 export const linkedAreas: Record<string, { resortId: string; featureId: string; area: string }> = coverage.links;
+const terrainGuides: Record<string, { terrainGuide?: { name: string }; url: string; reason: string }> = coverage.unmapped;
+const guideAction = (id: string) => terrainGuides[id]?.terrainGuide ? 'Explore terrain' : 'Resort guide';
 export const hasMappedSlope = (id: string) => Object.hasOwn(coverage.areas, id) || Object.hasOwn(linkedAreas, id);
 
 export function addDirectoryRows(containers: Record<'weather' | 'mapped' | 'group', HTMLElement>, modeled: Set<string>) {
@@ -70,7 +73,7 @@ export function addDirectoryRows(containers: Record<'weather' | 'mapped' | 'grou
     text.append(title, place);
     const action = document.createElement('span');
     action.className = 'resort-browse-action';
-    action.textContent = kind === 'group' ? 'Choose ski area' : kind === 'mapped' ? 'Ski mapped slopes' : 'View forecast';
+    action.textContent = kind === 'group' ? 'Choose ski area' : kind === 'mapped' ? 'Ski mapped slopes' : guideAction(dest.id);
     btn.append(text, action);
     containers[kind].append(btn);
   }
@@ -83,9 +86,9 @@ export async function showPointWeather(panel: HTMLElement, id: string, units: Un
   panel.hidden = false;
   panel.querySelector('h3')!.textContent = dest.name;
   const members = memberAreas[id] ?? [];
-  panel.querySelector('[data-place]')!.textContent = members.length ? dest.place : `${dest.place} · ${hasMappedSlope(id) ? 'Point forecast' : 'Forecast only'}`;
+  panel.querySelector('[data-place]')!.textContent = members.length ? dest.place : `${dest.place} · ${hasMappedSlope(id) ? 'Point forecast' : guideAction(id)}`;
   const note = panel.querySelector<HTMLElement>('[data-map-note]')!;
-  const evidence = (coverage.unmapped as Record<string, {reason: string; url: string}>)[id];
+  const evidence = terrainGuides[id];
   note.replaceChildren();
   note.hidden = !evidence;
   if (evidence) {
@@ -95,6 +98,12 @@ export async function showPointWeather(panel: HTMLElement, id: string, units: Un
     link.rel = 'noopener';
     link.textContent = 'Operator slope guide ↗';
     note.append(evidence.reason + ' ', link);
+    if (evidence.terrainGuide) {
+      const relief = document.createElement('a');
+      relief.href = '?resort=' + encodeURIComponent(id);
+      relief.textContent = 'Explore ' + evidence.terrainGuide.name;
+      note.append(' · ', relief);
+    }
   }
   const choices = panel.querySelector<HTMLElement>('[data-member-areas]')!;
   choices.replaceChildren();
@@ -113,7 +122,7 @@ export async function showPointWeather(panel: HTMLElement, id: string, units: Un
     button.type = 'button';
     button.className = 'resort-browse-row';
     button.dataset.member = member;
-    button.textContent = child.name + (Object.hasOwn(memberAreas, member) ? ' · Choose ski area' : Object.hasOwn(SIMULATOR_REGISTRY, member) || Object.hasOwn(linkedAreas,member) ? ' · Ski in 3D' : ' · View forecast');
+    button.textContent = child.name + (Object.hasOwn(memberAreas, member) ? ' · Choose ski area' : Object.hasOwn(SIMULATOR_REGISTRY, member) || Object.hasOwn(linkedAreas,member) ? ' · Ski in 3D' : ' · ' + guideAction(member));
     choices.append(button);
   }
   const links = panel.querySelector<HTMLElement>('[data-pass-links]')!;
@@ -128,5 +137,6 @@ export async function showPointWeather(panel: HTMLElement, id: string, units: Un
     links.append(source);
   }
   const output = panel.querySelector<HTMLElement>('[data-weather-output]')!;
-  await renderPointForecast(output, id, units);
+  output.hidden = IS_HEAVENLY_BETA || IS_SITES_DEMO;
+  if (!output.hidden) await renderPointForecast(output, id, units);
 }

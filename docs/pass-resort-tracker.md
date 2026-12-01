@@ -12,6 +12,7 @@ Season **2026/27**. Pass membership last checked **November 26, 2026**. Each des
 | **Linked ski area** | Open the named sector on an existing mountain map. | Keep the sector link in sync with its source geometry. |
 | **Choose area** | Pick the ski area to ride within the destination. | Check each member’s status below. |
 | **Playable areas** | Ride a member area from its own entry. | Verify the remaining areas and the destination entry. |
+| **Terrain guide** | Explore the elevation and designated winter-sports area. | Obtain verified downhill and lift paths to enable riding. |
 | **Weather only** | Find the destination or its member areas in the weather directory. | Import trail, lift and terrain data, then verify a return lap. |
 | **Missing** | No matching entry for the destination or its areas. | Verify the location and add its forecast manifest using the roster ID. |
 | **Review** | The import is unavailable or the catalog pass tag needs review. | Fix the manifest and rerun the import. |
@@ -36,58 +37,58 @@ The normal resort import refreshes these tables. After a pass operator announces
 | Pass | Resort | Unmatched names in the latest operator inventory |
 | --- | --- | --- |
 | Epic | Afton Alps | [Review 5 lift / 6 trail names](../config/resorts/reports/epic-afton-alps-mn.json) |
-| Epic | Beaver Creek | [Review 9 lift / 58 trail names](../config/resorts/reports/epic-beaver-creek-co.json) |
+| Epic | Beaver Creek | [Review 9 lift / 57 trail names](../config/resorts/reports/epic-beaver-creek-co.json) |
 | Epic | Breckenridge | [Review 5 lift / 112 trail names](../config/resorts/reports/epic-breckenridge-co.json) |
-| Epic | Crested Butte | [Review 0 lift / 87 trail names](../config/resorts/reports/epic-crested-butte-co.json) |
+| Epic | Crested Butte | [Review 0 lift / 82 trail names](../config/resorts/reports/epic-crested-butte-co.json) |
 | Epic | Fernie Alpine Resort | [Review 4 lift / 30 trail names](../config/resorts/reports/epic-fernie-alpine-resort-bc.json) |
 | Epic | Heavenly | [Review 19 lift / 43 trail names](../config/resorts/reports/heavenly-tahoe.json) |
 | Epic | Keystone | [Review 4 lift / 25 trail names](../config/resorts/reports/epic-keystone-co.json) |
 | Epic | Kicking Horse | [Review 1 lift / 99 trail names](../config/resorts/reports/epic-kicking-horse-bc.json) |
-| Epic | Kirkwood | [Review 13 lift / 40 trail names](../config/resorts/reports/kirkwood-tahoe.json) |
-| Epic | Mount Snow | [Review 0 lift / 3 trail names](../config/resorts/reports/epic-mount-snow-vt.json) |
+| Epic | Kirkwood | [Review 13 lift / 39 trail names](../config/resorts/reports/kirkwood-tahoe.json) |
+| Epic | Mount Snow | [Review 0 lift / 2 trail names](../config/resorts/reports/epic-mount-snow-vt.json) |
 | Epic | Nakiska | [Review 0 lift / 22 trail names](../config/resorts/reports/epic-nakiska-ab.json) |
 | Epic | Northstar | [Review 8 lift / 21 trail names](../config/resorts/reports/northstar-tahoe.json) |
 | Epic | Okemo | [Review 3 lift / 6 trail names](../config/resorts/reports/epic-okemo-vt.json) |
-| Epic | Park City | [Review 15 lift / 65 trail names](../config/resorts/reports/epic-park-city-ut.json) |
-| Epic | Rusutsu Resort | [Review 10 lift / 15 trail names](../config/resorts/reports/rusutsu-jp.json) |
-| Epic | Stevens Pass | [Review 0 lift / 18 trail names](../config/resorts/reports/epic-stevens-pass-wa.json) |
-| Epic | Stowe | [Review 1 lift / 18 trail names](../config/resorts/reports/epic-stowe-vt.json) |
-| Epic | Vail | [Review 7 lift / 115 trail names](../config/resorts/reports/epic-vail-co.json) |
-| Epic | Whistler Blackcomb | [Review 10 lift / 134 trail names](../config/resorts/reports/whistler-bc.json) |
+| Epic | Park City | [Review 15 lift / 62 trail names](../config/resorts/reports/epic-park-city-ut.json) |
+| Epic | Rusutsu Resort | [Review 10 lift / 9 trail names](../config/resorts/reports/rusutsu-jp.json) |
+| Epic | Stevens Pass | [Review 0 lift / 13 trail names](../config/resorts/reports/epic-stevens-pass-wa.json) |
+| Epic | Stowe | [Review 1 lift / 11 trail names](../config/resorts/reports/epic-stowe-vt.json) |
+| Epic | Vail | [Review 7 lift / 110 trail names](../config/resorts/reports/epic-vail-co.json) |
+| Epic | Whistler Blackcomb | [Review 10 lift / 128 trail names](../config/resorts/reports/whistler-bc.json) |
 | Epic | Wildcat | [Review 1 lift / 7 trail names](../config/resorts/reports/epic-wildcat-nh.json) |
-| Ikon | Alpental | [Review 2 lift / 6 trail names](../config/resorts/reports/ikon-snq-alp.json) |
-| Ikon | Arapahoe Basin | [Review 0 lift / 57 trail names](../config/resorts/reports/ikon-aba.json) |
-| Ikon | Aspen Highlands | [Review 0 lift / 75 trail names](../config/resorts/reports/ikon-asn-hil.json) |
-| Ikon | Aspen Mountain | [Review 0 lift / 51 trail names](../config/resorts/reports/ikon-asn-ajax.json) |
+| Ikon | Alpental | [Review 2 lift / 5 trail names](../config/resorts/reports/ikon-snq-alp.json) |
+| Ikon | Arapahoe Basin | [Review 0 lift / 50 trail names](../config/resorts/reports/ikon-aba.json) |
+| Ikon | Aspen Highlands | [Review 0 lift / 71 trail names](../config/resorts/reports/ikon-asn-hil.json) |
+| Ikon | Aspen Mountain | [Review 0 lift / 47 trail names](../config/resorts/reports/ikon-asn-ajax.json) |
 | Ikon | Bear Mountain | [Review 2 lift / 6 trail names](../config/resorts/reports/ikon-bbm-bm.json) |
-| Ikon | Big Sky Resort | [Review 21 lift / 79 trail names](../config/resorts/reports/ikon-big.json) |
-| Ikon | Blue Mountain | [Review 0 lift / 19 trail names](../config/resorts/reports/ikon-blm.json) |
-| Ikon | Boyne Mountain | [Review 0 lift / 17 trail names](../config/resorts/reports/ikon-bmr.json) |
+| Ikon | Big Sky Resort | [Review 21 lift / 74 trail names](../config/resorts/reports/ikon-big.json) |
+| Ikon | Blue Mountain | [Review 0 lift / 18 trail names](../config/resorts/reports/ikon-blm.json) |
+| Ikon | Boyne Mountain | [Review 0 lift / 16 trail names](../config/resorts/reports/ikon-bmr.json) |
 | Ikon | Brighton | [Review 2 lift / 26 trail names](../config/resorts/reports/ikon-bri.json) |
 | Ikon | Buttermilk | [Review 1 lift / 13 trail names](../config/resorts/reports/ikon-asn-btm.json) |
 | Ikon | Copper Mountain | [Review 2 lift / 43 trail names](../config/resorts/reports/ikon-cop.json) |
-| Ikon | Crystal Mountain Resort | [Review 1 lift / 32 trail names](../config/resorts/reports/ikon-crm.json) |
-| Ikon | Cypress Mountain | [Review 4 lift / 22 trail names](../config/resorts/reports/cypress-bc.json) |
-| Ikon | Furano Ski Resort | [Review 2 lift / 19 trail names](../config/resorts/reports/furano-jp.json) |
+| Ikon | Crystal Mountain Resort | [Review 1 lift / 31 trail names](../config/resorts/reports/ikon-crm.json) |
+| Ikon | Cypress Mountain | [Review 4 lift / 16 trail names](../config/resorts/reports/cypress-bc.json) |
+| Ikon | Furano Ski Resort | [Review 2 lift / 18 trail names](../config/resorts/reports/furano-jp.json) |
 | Ikon | June Mountain | [Review 1 lift / 13 trail names](../config/resorts/reports/june-ca.json) |
-| Ikon | Loon Mountain | [Review 4 lift / 9 trail names](../config/resorts/reports/ikon-loo.json) |
-| Ikon | Mammoth Mountain | [Review 14 lift / 113 trail names](../config/resorts/reports/mammoth-ca.json) |
-| Ikon | Niseko United | [Review 3 lift / 8 trail names](../config/resorts/reports/niseko-jp.json) |
+| Ikon | Loon Mountain | [Review 4 lift / 5 trail names](../config/resorts/reports/ikon-loo.json) |
+| Ikon | Mammoth Mountain | [Review 14 lift / 112 trail names](../config/resorts/reports/mammoth-ca.json) |
+| Ikon | Niseko United | [Review 3 lift / 4 trail names](../config/resorts/reports/niseko-jp.json) |
 | Ikon | Palisades Tahoe | [Review 9 lift / 157 trail names](../config/resorts/reports/palisades-tahoe.json) |
-| Ikon | Schweitzer | [Review 0 lift / 51 trail names](../config/resorts/reports/ikon-szm.json) |
+| Ikon | Schweitzer | [Review 0 lift / 48 trail names](../config/resorts/reports/ikon-szm.json) |
 | Ikon | Snow Summit | [Review 2 lift / 12 trail names](../config/resorts/reports/ikon-bbm-ss.json) |
 | Ikon | Snow Valley | [Review 1 lift / 4 trail names](../config/resorts/reports/ikon-svmr.json) |
-| Ikon | Snowmass | [Review 4 lift / 47 trail names](../config/resorts/reports/ikon-asn-sm.json) |
+| Ikon | Snowmass | [Review 4 lift / 44 trail names](../config/resorts/reports/ikon-asn-sm.json) |
 | Ikon | Snowshoe Mountain | [Review 3 lift / 10 trail names](../config/resorts/reports/ikon-sno.json) |
 | Ikon | Solitude Mountain Resort | [Review 2 lift / 43 trail names](../config/resorts/reports/ikon-sol.json) |
 | Ikon | Steamboat | [Review 5 lift / 19 trail names](../config/resorts/reports/ikon-sb.json) |
-| Ikon | Stratton | [Review 2 lift / 16 trail names](../config/resorts/reports/ikon-str.json) |
+| Ikon | Stratton | [Review 2 lift / 9 trail names](../config/resorts/reports/ikon-str.json) |
 | Ikon | Sugarbush Resort | [Review 2 lift / 11 trail names](../config/resorts/reports/ikon-sug.json) |
-| Ikon | Sugarloaf | [Review 4 lift / 81 trail names](../config/resorts/reports/ikon-slf.json) |
+| Ikon | Sugarloaf | [Review 4 lift / 80 trail names](../config/resorts/reports/ikon-slf.json) |
 | Ikon | Sunday River | [Review 1 lift / 25 trail names](../config/resorts/reports/ikon-srv.json) |
-| Ikon | The Highlands | [Review 2 lift / 14 trail names](../config/resorts/reports/ikon-bhr.json) |
-| Ikon | The Summit at Snoqualmie | [Review 0 lift / 20 trail names](../config/resorts/reports/ikon-snq.json) |
-| Ikon | Tremblant | [Review 5 lift / 43 trail names](../config/resorts/reports/ikon-trb.json) |
+| Ikon | The Highlands | [Review 2 lift / 13 trail names](../config/resorts/reports/ikon-bhr.json) |
+| Ikon | The Summit at Snoqualmie | [Review 0 lift / 19 trail names](../config/resorts/reports/ikon-snq.json) |
+| Ikon | Tremblant | [Review 5 lift / 38 trail names](../config/resorts/reports/ikon-trb.json) |
 | Ikon | Winter Park Resort | [Review 6 lift / 44 trail names](../config/resorts/reports/ikon-wp.json) |
 | Ikon | Zao Onsen Ski Resort | [Review 3 lift / 12 trail names](../config/resorts/reports/zao-onsen-jp.json) |
 
@@ -230,7 +231,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Nendaz | Alpage | Passed |
 | Nishidateyama Ski Area | 西館山高天ヶ原側ゲレンデ, Nishitateyama Gelende | Passed |
 | Nordic Mountain | Lightning | Passed |
-| O2 Resort | Happy (해피) | Descent only |
+| O2 Resort | 해피, Happy | Descent only |
 | Oak Valley Snow Park | I | Passed |
 | Okushiga Kogen Ski Area | 第3ゲレンデ, Course No. 3 | Passed |
 | Olympic Valley | The Saddle → Dead Tree → Mountain Run | Passed |
@@ -296,7 +297,7 @@ Each entry opens in the shared simulator. The route shown is the featured descen
 | Verbier | Mix → Etiértses, skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Route des Ruinettes → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Les Profs → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier, Combe → skitour: Arolla - Verbier, randonnée à ski: Arolla - Verbier | Passed |
 | Veysonnaz | Bambino | Passed |
 | Vivaldi Park Ski World | Techno | Passed |
-| Welli Hilli Park | Superpipe D2 (슈퍼파이프) | Descent only |
+| Welli Hilli Park | 슈퍼파이프 D2, Superpipe D2 | Descent only |
 | Whitetail | Snow Dancer → Limelight | Passed |
 | Wild Mountain | North Wild | Passed |
 | Wilmot Mountain | Shenanigan | Passed |
@@ -503,7 +504,7 @@ Each status below applies to an individual directory entry. Combined destination
 | Ikon | Shiga Kogen Mountain Resort | Mapped descent | Higashidateyama Ski Area |
 | Ikon | SkiBig3 | Mapped lap | Banff Sunshine, Lake Louise Ski Resort, Mount Norquay |
 | Ikon | St. Moritz | Mapped lap | Corvatsch / Furtschellas, Corviglia / Piz Nair, Diavolezza / Lagalb, La Punt, Maloja, Pontresina / Languard, Samedan, Zuoz |
-| Ikon | St. Moritz | Weather only | S-chanf |
+| Ikon | St. Moritz | Terrain guide | S-chanf |
 | Ikon | Sun Valley | Mapped lap | Dollar Mountain |
 | Ikon | The Summit at Snoqualmie | Playable | Alpental |
 | Ikon | Valle d’Aosta | Mapped lap | Cervino Ski Paradise, Courmayeur Mont Blanc, La Thuile - Espace Saint Bernardo, Monterosa Ski, Pila |

@@ -846,5 +846,16 @@
         "a64eed6465f57806477c609f962fa8fbdf6ae77b": 558
       }
     }
+  },
+  "june-ca": {
+    "areas": [
+      {
+        "name": "J7 · Sunrise",
+        "liftId": "78992b8f7bfb4526af83d39a308c283502924474",
+        "runId": "b89a4a5c8c6044ded23212910cecf66e486174a6",
+        "returnToLift": true
+      }
+    ],
+    "defaultArea": "J7 · Sunrise"
   }
 }

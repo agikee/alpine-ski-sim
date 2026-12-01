@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "9",
     "type": "chair_lift",
     "rideSeconds": 198,
+    "rideTimeSource": "nominal",
     "baseX": 8.6539078889912,
     "baseZ": 170.93157723214722,
     "summitX": 8.6539078889912,

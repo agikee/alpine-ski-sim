@@ -1,3 +1,4 @@
+import type { LinkedLiftRideSource } from '../liftTiming.ts';
 import type { AtlasOperations, AtlasOperatingStatus } from '../forecastTrust.ts';
 
 // Local metres east and south of the north-west origin. Optional height is metres ASL.
@@ -16,6 +17,8 @@ export interface NetworkFeature {
   kind: 'run' | 'park' | 'lift';
   grade: string;
   ratingSource?: string;
+  geometrySource?: string;
+  operatorMatched?: boolean;
   area: boolean;
   paths: MapPoint[][];
 }
@@ -27,6 +30,19 @@ export interface NetworkArea {
   descent?: { id: string; name: string; sections: NetworkSection[] };
 }
 export interface NetworkSection { runId: string; stationAccess?: true; from?: [number, number]; to?: [number, number] }
+export interface NetworkCourse {
+  runId: string;
+  liftId: string;
+  name: string;
+  finish: string;
+  limit: string;
+  publishedMeters: number;
+  overviewMeters?: number;
+  namedSectionCount?: number;
+  source: string;
+  mapSource: string;
+  sections: {runId: string; label: string; source: string}[];
+}
 export interface NetworkTransfer {
   id: string;
   name: string;
@@ -47,7 +63,17 @@ interface NetworkTransferNotice {
   itineraryId?: string;
   gaps?: NetworkTransferGap[];
 }
+export interface OperatorPiste {
+  name: string;
+  localName: string;
+  level: string;
+  lengthM: number;
+  dropM?: number;
+  sections: string[];
+  servingLiftIds?: string[];
+}
 export interface ResortNetwork {
+  operatorSurvey?: { checked: string; source: string; guide: string; pistes: OperatorPiste[] };
   resortId: string;
   snapshot: string;
   origin: [number, number];
@@ -58,6 +84,7 @@ export interface ResortNetwork {
   sources: string[];
   terrainSource?: { url: string; name: string };
   areas?: NetworkArea[];
+  courses?: NetworkCourse[];
   defaultArea?: string;
   transfers?: NetworkTransfer[];
   transferNotice?: NetworkTransferNotice;
@@ -86,6 +113,46 @@ export function displayName(f: NetworkFeature) {
   return label || f.ref || ('Unnamed ' + (f.grade && f.kind === 'lift' ? f.grade.replaceAll('_', ' ') : f.kind));
 }
 
+/** Follow the vertices in 3D when all heights are available. Keep plan distance explicit otherwise. */
+export function measureMapLine(points: MapPoint[], terrain?: NetworkTerrain) {
+  const height = (p: MapPoint) => p[2] ?? terrain?.height(p[0], p[1]);
+  const hasHeights = !!terrain || points.every(p => p[2] !== undefined);
+  let lengthM = 0;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    lengthM += Math.hypot(b[0] - a[0], b[1] - a[1], hasHeights ? height(b)! - height(a)! : 0);
+  }
+  const start = points.length ? height(points[0]) : undefined;
+  const end = points.length ? height(points[points.length - 1]) : undefined;
+  return { lengthM, hasHeights, dropM: start === undefined || end === undefined ? undefined : Math.abs(start - end) };
+}
+
+/** Boarding cable length from the mapped plan line and terminal rise. */
+export function liftCableMeters(points: MapPoint[], terrain?: NetworkTerrain): number {
+  if (points.length < 2) return 0;
+  let horizontalM = 0;
+  for (let i = 1; i < points.length; i++) {
+    horizontalM += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+  }
+  const height = ([x, y, z]: MapPoint) => terrain ? Math.round(terrain.height(x, y)) : z;
+  const base = height(points[0]), summit = height(points.at(-1)!);
+  return Math.hypot(horizontalM, base !== undefined && summit !== undefined ? summit - base : 0);
+}
+
+export function linkedLiftRide(feature: NetworkFeature): { source: LinkedLiftRideSource; url: string } | undefined {
+  const { recordedRideUrl, publishedRideUrl, nominalRideUrl } = feature;
+  if (recordedRideUrl?.startsWith('https://')) return { source: 'recorded', url: recordedRideUrl };
+  if (publishedRideUrl?.startsWith('https://')) return { source: 'published', url: publishedRideUrl };
+  if (nominalRideUrl?.startsWith('https://')) return { source: 'nominal', url: nominalRideUrl };
+}
+
+export function describeMapLine(feature: NetworkFeature, terrain?: NetworkTerrain) {
+  if (feature.area) return 'Mapped area';
+  const {lengthM, hasHeights, dropM} = measureMapLine(feature.paths[0], terrain);
+  const distance = (lengthM / 1000).toFixed(2) + (hasHeights ? ' km mapped' : ' km on map');
+  return dropM === undefined ? distance : distance + ' · ' + Math.round(dropM) + ' m vertical';
+}
+
 export function networkDirectory(network: ResortNetwork): NetworkEntry[] {
   const entries: NetworkEntry[] = [];
   const named = new Map<string, NetworkEntry>();
@@ -99,12 +166,14 @@ export function networkDirectory(network: ResortNetwork): NetworkEntry[] {
     entries.push(entry);
     return entry;
   }
+  const pisteByName = new Map(network.operatorSurvey?.pistes.map(p => [mapNameKey(p.name), p]));
+  const surveyed = new Set(network.operatorSurvey?.pistes.flatMap(p => p.sections));
   for (const f of network.features) {
     const kind = f.kind === 'lift' ? 'lift' : 'run';
     const names = routeNames(f);
     // North American features can belong to several signed routes. Japanese exports
     // also supply Japanese and English labels for the same feature.
-    const translated = network.resortId.endsWith('-jp');
+    const translated = network.resortId.endsWith('-jp') || surveyed.has(f.id);
     const labels = translated || !names.length ? [displayName(f)] : names;
     for (const label of new Set(labels)) {
       const entry = add(label, kind, !!(f.label || f.name || f.ref));
@@ -118,9 +187,16 @@ export function networkDirectory(network: ResortNetwork): NetworkEntry[] {
       }
     }
   }
+  const unmappedPistes = new Map<string, NetworkEntry>();
   for (const [kind, name, zone] of network.listings) {
     const alias = byAlias.get(key(kind, name));
-    const entry = named.get(key(kind, name)) ?? (alias?.size === 1 ? [...alias][0] : add(name, kind));
+    const piste = kind === 'run' ? pisteByName.get(mapNameKey(name)) : undefined;
+    const entry = piste && !piste.sections.length ? unmappedPistes.get(piste.name) ?? add(name, kind, false) :
+      named.get(key(kind, name)) ?? (alias?.size === 1 ? [...alias][0] : add(name, kind));
+    if (piste) {
+      entry.aliases.add(piste.localName);
+      if (!piste.sections.length) unmappedPistes.set(piste.name, entry);
+    }
     entry.aliases.add(name); entry.listed = true;
     if (zone) entry.zones.add(zone);
   }
@@ -194,6 +270,12 @@ export async function loadNetwork(id: string): Promise<ResortNetwork> {
 }
 export async function loadNetworkTerrain(network: ResortNetwork) {
   const data = await readJson('terrain/' + network.resortId);
-  if (!data.origin?.every((value: number, i: number) => value === network.origin[i])) throw new Error('Terrain origin mismatch');
+  const { origin, cols, rows, step, margin } = data;
+  if (!Array.isArray(origin) || origin.length !== 2 || !origin.every((value, i) => value === network.origin[i]))
+    throw new Error('Terrain origin mismatch');
+  if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 2 || rows < 2 || cols * rows > 10_000_000 ||
+      !Number.isFinite(step) || step <= 0 || !Number.isFinite(margin) || margin < 0 ||
+      (cols-1)*step < network.size[0]+margin || (rows-1)*step < network.size[1]+margin)
+    throw new Error('Terrain grid does not cover this resort');
   return new NetworkTerrain(data.cols, data.rows, data.step, data.margin, data.elevations);
 }

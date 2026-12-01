@@ -1,0 +1,62 @@
+{
+  "epic-tsugaike-20": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "3d70a36ecbd193e4af41111e93f1028e220630aa": {
+        "seconds": 1200,
+        "source": "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2024/07/eng.pdf#page=1",
+        "path": "204c4e85c56e5e12f457e6fd235a60fa5b46986cb72606ffc1a44fc9657599bb"
+      }
+    }
+  },
+  "ikon-asn-ajax": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "9dc5b8435a8492ddd255f1e87e2f982c1ee5dc6c": {
+        "seconds": 540,
+        "source": "https://aspen.com/articles/aspen-snowmass-2026-27-winter-news/",
+        "path": "2c1891b2d7c0eec35a104a762a1cf5ba46e5be65b88f02eb1e7a1309a3c78297"
+      }
+    }
+  },
+  "ikon-mnyp": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "b5d251ab90c92062055d92a899a7b0e1275c023a": {
+        "seconds": 1080,
+        "source": "https://www.yongpyong.co.kr/kor/convenience/leports/gondola.do",
+        "path": "f9da508d4e2aa0c0fc69cbb3d288b97f3007ad88850a87f4a887ba4e049c836b"
+      }
+    }
+  },
+  "ikon-spk": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "03ab5f0400ee5838488745c9e433476bc51434bc": {
+        "seconds": 1320,
+        "source": "https://www.sunpeaksresort.com/explore/sun-peaks-in-winter/sun-peaks-at-your-leisure",
+        "path": "0601cb36e8e63ef2b5a7b486b6ad75958822e8dc55d274dad9c4c459703d50cc"
+      }
+    }
+  },
+  "kr-phoenix-pyeongchang": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "062ba7a80124b50dd6302d0a04b4f6e853573092": {
+        "seconds": 600,
+        "source": "https://www.phoenixhnr.co.kr/page/pyeongchang/guide/operation/sketch/14195",
+        "path": "e5ebb29b987971e0322f5e99ee39f12fa21c5d665f619b696ba89fd5292c04c9"
+      }
+    }
+  },
+  "whistler-bc": {
+    "snapshot": "2026-11-23",
+    "lifts": {
+      "a102e3f183660cb70538694781bf53e31e1dcd4a": {
+        "seconds": 660,
+        "source": "https://www.whistlerblackcomb.com/explore-the-resort/about-the-resort/whistler-in-summer.aspx",
+        "path": "3fb74035bd63dd17583b8ad739c26c2522c8b613b7e818e5e7047ed1105d7b78"
+      }
+    }
+  }
+}

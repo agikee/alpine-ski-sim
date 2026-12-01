@@ -23,3 +23,8 @@
 /* Keep partial HUD controls out of keyboard navigation while a mountain opens. */
 #directory-shell:not([hidden]) ~ #hud-root,
 #directory-shell:not([hidden]) ~ #alpine-canvas { visibility: hidden; }
+
+.terrain-guide{margin:16px 0}
+.terrain-guide canvas{display:block;width:100%;max-width:700px;height:auto;border-radius:8px}
+.terrain-guide label{display:block;margin:12px 0}
+.terrain-guide select{min-height:44px;padding:6px 12px;background:#fffefa;color:#123f38;border:1px solid #678178;border-radius:6px;font:inherit}

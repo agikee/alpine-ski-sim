@@ -8,7 +8,7 @@ import { optionalJson } from './resort-import/files.mjs';
 export const trackerFile = 'docs/pass-resort-tracker.md';
 const marker = '<!-- generated coverage -->';
 const compare = (a, b) => a.localeCompare(b, 'en');
-const statuses = ['Playable', 'Mapped lap', 'Mapped descent', 'Linked ski area', 'Choose area', 'Playable areas', 'Weather only', 'Missing', 'Review'];
+const statuses = ['Playable', 'Mapped lap', 'Mapped descent', 'Linked ski area', 'Choose area', 'Playable areas', 'Terrain guide', 'Weather only', 'Missing', 'Review'];
 
 function readRoster(source) {
   const [header, ...lines] = source.trimEnd().split(/\r?\n/);
@@ -39,6 +39,7 @@ function entryStatus(record, pass, id, records) {
   if (record.capability === 'playable') return 'Playable';
   if (record.capability === 'weather-only') {
     if (Object.hasOwn(coverage.groups,id) && coverage.groups[id].some(member => records[member])) return 'Choose area';
+    if (coverage.unmapped[id]?.terrainGuide) return 'Terrain guide';
     if (Object.hasOwn(returns,id)) return 'Mapped lap';
     if (Object.hasOwn(coverage.areas,id)) return 'Mapped descent';
     if (Object.hasOwn(coverage.links,id) && records[coverage.links[id].resortId]?.profile) return 'Linked ski area';
@@ -47,7 +48,7 @@ function entryStatus(record, pass, id, records) {
 }
 
 export function destinationStatus(row) {
-  if (['Playable','Mapped lap','Mapped descent','Choose area','Linked ski area'].includes(row.status)) return row.status;
+  if (['Playable','Mapped lap','Mapped descent','Choose area','Linked ski area','Terrain guide'].includes(row.status)) return row.status;
   if (row.areas.some(area => area.status === 'Playable')) return 'Playable areas';
   if (row.status === 'Review' || row.areas.some(area => area.status === 'Review')) return 'Review';
   if (row.status === 'Weather only' || row.areas.some(area => area.status === 'Weather only')) return 'Weather only';

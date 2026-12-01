@@ -157,8 +157,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 118,
-    "ratedRunLines": 92,
+    "features": 123,
+    "ratedRunLines": 97,
     "liftLines": 15
   },
   "terrain": {
@@ -202,13 +202,6 @@
         "name": "Ally Loop",
         "zones": [
           "Ten Peaks"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Bakery Trees",
-        "zones": [
-          "Back Side"
         ]
       },
       {
@@ -335,13 +328,6 @@
         "name": "Grounds",
         "zones": [
           "High Lift"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Gully Glades",
-        "zones": [
-          "Back Side"
         ]
       },
       {
@@ -528,13 +514,6 @@
       },
       {
         "kind": "run",
-        "name": "Paradise Access",
-        "zones": [
-          "Back Side"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Paradise Cliffs",
         "zones": [
           "High Lift"
@@ -557,13 +536,6 @@
       {
         "kind": "run",
         "name": "Peel",
-        "zones": [
-          "Front Side"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Peoria",
         "zones": [
           "Front Side"
         ]
@@ -741,13 +713,6 @@
         "name": "Town Park",
         "zones": [
           "High Lift"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Tulsa",
-        "zones": [
-          "Front Side"
         ]
       },
       {

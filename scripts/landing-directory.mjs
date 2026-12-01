@@ -19,9 +19,11 @@ export function landingDirectory() {
       const { areas, links, groups, unmapped } = read('config/mapped-resorts.json');
       const rows = Object.values(records).filter(r => r.catalog && (mode !== 'sites-demo' || r.profile)).map(({catalog, profile, region}) => {
         const { id, name, country, place, subdivision, localName, aliases } = catalog;
+        const gap = unmapped[id];
+        const guide = gap?.terrainGuide;
         const kind = groups[id] ? 'group' : profile || areas[id] || links[id] ? 'mountain' : 'weather';
         return { id, name, country, place, subdivision, localName, aliases, region:region?.name, kind,
-          members:groups[id], featured:groups[id] && (profile || areas[id]) ? true : undefined, gap:unmapped[id] };
+          members:groups[id], featured:groups[id] && (profile || areas[id]) ? true : undefined, gap:gap && {reason:gap.reason, url:gap.url, terrain:guide && {name:guide.name, plan:guide.plan, topo:guide.topo}} };
       }).sort((a,b) => a.name.localeCompare(b.name,'en'));
       return 'export default ' + JSON.stringify(rows);
     },

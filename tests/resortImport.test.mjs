@@ -387,7 +387,7 @@ it('reports an unreachable declared route in a dry run and preserves the prior m
   const path = join(output, 'manifest.json');
   await write(path, manifest);
   const initial = run({ id, output });
-  expect(initial.returnRoutes.status).toBe('untested');
+  expect(initial.returnRoutes.status).toBe('geometry-checked');
   const audit = run({ manifest: path, output, extra: ['--dry-run'] });
   expect(audit.returnRoutes).toMatchObject({ status: 'invalid' });
   expect(audit.returnRoutes.areas.find(a => a.name === 'Juhyo Summit').issues).toContain('unreachable-base');

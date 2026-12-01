@@ -40,6 +40,17 @@ const sector: BakedSectorSpec = {
     "name": "Coney Express",
     "type": "chair_lift",
     "rideSeconds": 480,
+    "rideTimeSource": "published",
+    "via": [
+      {
+        "x": -14.856773871700314,
+        "z": 127.1050243468019
+      },
+      {
+        "x": 0.2423817144853219,
+        "z": -0.27194695658186
+      }
+    ],
     "baseX": -32.269050074673,
     "baseZ": 251.8333761239858,
     "summitX": -32.26905007467297,

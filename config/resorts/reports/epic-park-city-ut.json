@@ -89,8 +89,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 437,
-    "ratedRunLines": 361,
+    "features": 440,
+    "ratedRunLines": 364,
     "liftLines": 43
   },
   "terrain": {
@@ -523,13 +523,6 @@
       },
       {
         "kind": "run",
-        "name": "Pinyon Ridge",
-        "zones": [
-          "Bonanza/McConkey's/Pioneer"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Portuguese Gap",
         "zones": [
           "Jupiter"
@@ -561,13 +554,6 @@
         "name": "Sam's Knob",
         "zones": [
           "Jupiter"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Silverado Bowl",
-        "zones": [
-          "OBX/Saddleback/Sun Peak"
         ]
       },
       {
@@ -643,13 +629,6 @@
       {
         "kind": "run",
         "name": "Tube",
-        "zones": [
-          "OBX/Saddleback/Sun Peak"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Tunnel of Fun",
         "zones": [
           "OBX/Saddleback/Sun Peak"
         ]

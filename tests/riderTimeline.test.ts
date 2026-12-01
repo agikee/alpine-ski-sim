@@ -74,7 +74,7 @@ describe('interactive resort time', () => {
   it('moves both equipment types from their visible positions and restores the whole scene on rewind', async () => {
     const sim = new SkierSimulation();
     sim.setSkierCount(100);
-    const id = 'heavenly-tahoe';
+    const id = 'kirkwood-tahoe';
     sim.setResortWithSector(getResortProfile(id), await loadResortSectorTerrain(id));
     sim.seekTimeOfDay(8);
     for (let i = 0; i < 30; i++) sim.stepFixed(1 / 60);

@@ -89,8 +89,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 69,
-    "ratedRunLines": 58,
+    "features": 70,
+    "ratedRunLines": 59,
     "liftLines": 10
   },
   "terrain": {
@@ -195,13 +195,6 @@
       {
         "kind": "run",
         "name": "North McLouth",
-        "zones": [
-          "Boyne Mountain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Nose Dive",
         "zones": [
           "Boyne Mountain"
         ]

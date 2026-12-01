@@ -7,6 +7,10 @@ import json
 import math
 from pathlib import Path
 
+from piste_surveys import apply_piste_survey, attach_operator_inventory
+from resort_piste_membership import PINS, apply_memberships
+from reviewed_returns import RETURNS, apply_reviewed_returns
+
 maps = importlib.import_module("bake-resort-networks")
 GRADES = {"novice", "easy", "intermediate", "advanced", "expert"}
 
@@ -65,7 +69,7 @@ def bake(key, items, binding, release):
         run.update(name=review["name"], grade=review["grade"], ratingSource=review["source"])
         if review["source"] not in sources:
             sources.append(review["source"])
-    lift, run = ranked_pair(net["features"], anchor)
+    lift, run = ranked_pair(net["features"], binding.get("openingLift", anchor))
     area = {"name": run["name"] or run["ref"] or "Mapped descent", "liftId": lift["id"], "runId": run["id"]}
     net.update(areas=[area], defaultArea=area["name"], listings=[], sources=sources,
                terrainSource={"name": "AWS Terrain Tiles", "url": "https://registry.opendata.aws/terrain-tiles/"})
@@ -84,14 +88,22 @@ def main():
     release = json.loads((args.archive / "snapshot.json").read_text())["map"]["capturedAt"]
     if release != config["snapshot"]:
         parser.error("Reviewed memberships require the configured map snapshot")
+    memberships = json.loads(PINS.read_text())
     bindings = config["areas"]
     selected = args.resorts or list(bindings)
     unknown = set(selected) - bindings.keys()
     if unknown:
         parser.error("Unknown mapped resorts: " + ", ".join(sorted(unknown)))
     returns = json.loads(Path("config/mapped-returns.json").read_text())
+    reviewed_returns = json.loads(RETURNS.read_text())
+    lift_timings = json.loads(maps.LIFT_TIMINGS.read_text())
     owners = defaultdict(list)
-    sources = set(selected) | {extra["fromResort"] for key in selected for extra in bindings[key].get("connectedRuns", [])}
+    def neighbors(binding):
+        for kind, field in [("run", "connectedRuns"), ("lift", "connectedLifts")]:
+            for feature in binding.get(field, []):
+                yield kind, feature
+
+    sources = set(selected) | {extra["fromResort"] for key in selected for _, extra in neighbors(bindings[key])}
     for key in sources:
         for area_id in bindings[key]["areaIds"]:
             owners[area_id].append(key)
@@ -102,26 +114,51 @@ def main():
     for key in selected:
         binding = bindings[key]
         items = source_features(key)
-        for extra in binding.get("connectedRuns", []):
-            additions = [f for f in source_features(extra["fromResort"]) if f["id"] == extra["runId"] and f["kind"] == "run" and not f["area"]]
+        for kind, extra in neighbors(binding):
+            feature_id = extra[kind + "Id"]
+            additions = [f for f in source_features(extra["fromResort"]) if f["id"] == feature_id and f["kind"] == kind and not f["area"]]
             if len(additions) != 1:
-                raise ValueError(key + ": missing adjacent surveyed section " + extra["runId"])
-            if not any(f["id"] == extra["runId"] for f in items):
+                raise ValueError(key + ": missing adjacent surveyed feature " + feature_id)
+            if not any(f["id"] == feature_id for f in items):
                 items.extend(additions)
         if args.save_features:
             args.save_features.mkdir(parents=True, exist_ok=True)
             (args.save_features / (key+".json")).write_text(json.dumps(items,ensure_ascii=False,separators=(",",":")))
+        survey = apply_piste_survey(key, items, release)
         reviewed = returns.get(key)
         sections = reviewed.get("descent",{}).get("sections",[]) if reviewed else []
+        transfers = binding.get("transfers", [])
         section_ids = {part["runId"] for part in sections}
+        section_ids.update(part["runId"] for trip in transfers for part in trip["sections"])
         source_paths = {f["id"]: f["paths"][0][:] for f in items if f["id"] in section_ids}
         net = bake(key, items, binding, config["snapshot"])
+        attach_operator_inventory(net, survey)
+        apply_memberships(net, memberships)
         if binding.get("connectionSource"):
             net["sources"].append(binding["connectionSource"])
         if key in returns:
             area = returns[key]
             maps.validate_descent_sources(net, {"areas": [area]}, source_paths)
             net.update(areas=[area],defaultArea=area["name"])
+        operator_lifts = binding.get("operatorLifts")
+        if operator_lifts:
+            maps.apply_coverage(net, {"areas": net["areas"], "labels": operator_lifts["labels"],
+                                      "rideSeconds": operator_lifts["rideSeconds"],
+                                      "publishedRideSource": operator_lifts["source"]})
+            net["sources"].append(operator_lifts["source"])
+        if transfers:
+            # Use the same exact-coordinate junction check as named lift returns.
+            route_checks = [{"name": trip["name"], "runId": trip["sections"][0]["runId"],
+                             "descent": {"id": trip["id"], "name": trip["name"], "sections": trip["sections"]}}
+                            for trip in transfers]
+            maps.validate_descent_sources(net, {"areas": route_checks}, source_paths)
+            transfer_coverage = {"areas": net["areas"], "transfers": transfers}
+            if "transferNotice" in binding:
+                transfer_coverage["transferNotice"] = binding["transferNotice"]
+            maps.apply_coverage(net, transfer_coverage)
+        maps.apply_course_reviews(net)
+        apply_reviewed_returns(net, reviewed_returns)
+        maps.apply_reviewed_lift_timings(net, lift_timings)
         (args.output / (key+".json")).write_text(json.dumps(net, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 

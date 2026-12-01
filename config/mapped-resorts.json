@@ -867,7 +867,37 @@
       "areaIds": [
         "490be64d20f03ec50f2f274129ae0509349213bf"
       ],
-      "timeZone": "Asia/Tokyo"
+      "timeZone": "Asia/Tokyo",
+      "openingLift": "東館山ゴンドラリフト, Higashitateyama Gondola",
+      "connectionSource": "https://shigakogen.co.jp/winter/course/",
+      "connectedRuns": [
+        {"fromResort": "ikon-shig-ichd", "runId": "7b2687be939596bebc47efb3131101e29f7caca8"},
+        {"fromResort": "ikon-shig-hopp", "runId": "557f72ecf9f5011cc879e4482dd032252a1b4ca4"},
+        {"fromResort": "ikon-shig-hopp", "runId": "fddc45ebef280f189b37b152c58dd48fa714ec13"}
+      ],
+      "connectedLifts": [
+        {"fromResort": "ikon-shig-hopp", "liftId": "5d37aed8804652e5e0cb4595608b384ea470ecab"}
+      ],
+      "transferNotice": {
+        "text": "Check the resort’s connection report before planning this route.",
+        "source": "https://www.shigakogen.gr.jp/english/topics/shigakogen-ski-infomation.html"
+      },
+      "transfers": [
+        {
+          "id": "transfer-higashitateyama-forest-to-bunadaira",
+          "name": "Higashitateyama Forest Course to Bunadaira",
+          "source": "https://shigakogen.co.jp/winter/course/",
+          "fromLiftId": "b933b8014211043bcf5146f0e3e6ffae06a3be7d",
+          "toLiftId": "5d37aed8804652e5e0cb4595608b384ea470ecab",
+          "sections": [
+            {"runId": "9af1daaf9c90819feb5ea172c1a72129d0b091b3"},
+            {"runId": "f14003c91b9bc0f11e389bbe3774a921a4540cea"},
+            {"runId": "7b2687be939596bebc47efb3131101e29f7caca8"},
+            {"runId": "557f72ecf9f5011cc879e4482dd032252a1b4ca4", "from": [978, 736]},
+            {"runId": "fddc45ebef280f189b37b152c58dd48fa714ec13"}
+          ]
+        }
+      ]
     },
     "ikon-shig-ichd": {
       "areaIds": [
@@ -1334,11 +1364,15 @@
         "753bb28d5f4d6b2e30a843ae13d151b48417765a"
       ],
       "timeZone": "Asia/Seoul",
-      "operatorRunRatings": {
-        "64d1aaf0eb0a9ed6d04127bf0943faaa7fbfe91b": {
-          "name": "Happy (해피)",
-          "grade": "intermediate",
-          "source": "https://www.o2resort.com/SKI/slopeOpen.jsp"
+      "operatorLifts": {
+        "source": "https://www.o2resort.com/SKI/liftInfo.jsp",
+        "labels": {
+          "7e5dc42445add87fcb7f1c4057b3686025e796c1": "Cherry",
+          "fdd003ba70207419c9b38e275d8ac1ff39e857b4": "Sweet Shuttle"
+        },
+        "rideSeconds": {
+          "7e5dc42445add87fcb7f1c4057b3686025e796c1": 360,
+          "fdd003ba70207419c9b38e275d8ac1ff39e857b4": 630
         }
       }
     },
@@ -1366,11 +1400,27 @@
         "ad5ca21da10da332a7a34615b7c78bb87c34fdce"
       ],
       "timeZone": "Asia/Seoul",
-      "operatorRunRatings": {
-        "9168cbb6ad98db3f71051482596c3183aa0ea74b": {
-          "name": "Superpipe D2 (슈퍼파이프)",
-          "grade": "advanced",
-          "source": "https://mapi.wellihillipark.com/webpage/ski/ski02.asp"
+      "operatorLifts": {
+        "source": "https://mapi.wellihillipark.com/webpage/ski/ski03.asp",
+        "labels": {
+          "9f013823f4900fe3b8cf54167d05793f50d6bb13": "Alpha",
+          "5176a62f64c40ba0f05baa6f76a9d7d02f569ccb": "New Alpha",
+          "b7552847040f0245b57021fb1544610625494e96": "New Bravo",
+          "56a4447681bc0cb00c6f3b5e17bb7ed502a130b3": "Delta",
+          "1950bc7ae4ebfd875aa31ce5354f22bd5a912e70": "Family",
+          "2b61081d08b90697348afdfb216fff868e6d24b6": "Challenge",
+          "d06a1af5cf28d81565651e969c69ba48241b9b71": "Echo",
+          "836f0dafb5d12dd45c32d642826a07cb5469b830": "Gondola"
+        },
+        "rideSeconds": {
+          "9f013823f4900fe3b8cf54167d05793f50d6bb13": 130,
+          "5176a62f64c40ba0f05baa6f76a9d7d02f569ccb": 125,
+          "b7552847040f0245b57021fb1544610625494e96": 218,
+          "56a4447681bc0cb00c6f3b5e17bb7ed502a130b3": 154,
+          "1950bc7ae4ebfd875aa31ce5354f22bd5a912e70": 195,
+          "2b61081d08b90697348afdfb216fff868e6d24b6": 200,
+          "d06a1af5cf28d81565651e969c69ba48241b9b71": 170,
+          "836f0dafb5d12dd45c32d642826a07cb5469b830": 285
         }
       }
     }
@@ -1567,7 +1617,20 @@
   "unmapped": {
     "ikon-stmz-s-chanf": {
       "reason": "The operator lists the Bügls beginner slope and pony lift. Their paths still need a verified map.",
-      "url": "https://www.engadin.ch/en/guide/mountains-railways/small-ski-resorts/buegls-ski-lift-in-s-chanf"
+      "url": "https://www.engadin.ch/en/guide/mountains-railways/small-ski-resorts/buegls-ski-lift-in-s-chanf",
+      "terrainGuide": {
+        "name": "Bügls winter-sports zone",
+        "layer": "ZP_touristische_Zonen_Freizeitzonen",
+        "featureId": "ZP_touristische_Zonen_Freizeitzonen.2448312-f7a1f106-5211-4267-b3a0-455034ffda36",
+        "zoneCode": 84110,
+        "municipality": "3788",
+        "plan": "https://oereblex.gr.ch/api/geolinks/4040.html",
+        "topo": "https://map.geo.admin.ch/?E=2795965&N=1165555&zoom=12&lang=en",
+        "elevationTiles": [
+          "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2795-1165/swissalti3d_2023_2795-1165_2_2056_5728.tif",
+          "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2023_2796-1165/swissalti3d_2023_2796-1165_2_2056_5728.tif"
+        ]
+      }
     }
   }
 }

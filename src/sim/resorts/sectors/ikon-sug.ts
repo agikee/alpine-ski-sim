@@ -40,6 +40,7 @@ const sector: BakedSectorSpec = {
     "name": "Sunshine Quad",
     "type": "chair_lift",
     "rideSeconds": 288,
+    "rideTimeSource": "nominal",
     "baseX": 5.408109924576168,
     "baseZ": 251.47949182286615,
     "summitX": 5.4081099245762125,

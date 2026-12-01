@@ -2,9 +2,10 @@ import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
 import { SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import type { TrailRideCondition } from '../sim/SkierSimulation.ts';
 import type { AtlasOperatingStatus, OperationsObservation } from '../sim/forecastTrust.ts';
-import { displayName, loadNetwork, loadNetworkTerrain, mapNameKey, matchAtlasOperations, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
+import { acceptedLiftRideSec, liftTiming, type LiftTiming } from '../sim/liftTiming.ts';
+import { describeMapLine, displayName, liftCableMeters, linkedLiftRide, loadNetwork, loadNetworkTerrain, mapNameKey, matchAtlasOperations, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
   type NetworkTerrain, type ResortNetwork } from '../sim/resorts/resortNetwork.ts';
-import { areaDescent, buildNetworkSector, buildNetworkTransfer, canModel } from '../sim/resorts/networkSector.ts';
+import { areaDescent, buildNetworkSector, buildNetworkTransfer, courseSelection, canModel } from '../sim/resorts/networkSector.ts';
 import type { BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { resortStatusPage } from '../sim/resorts/importedResorts.ts';
 
@@ -165,7 +166,10 @@ export class ResortNetworkMap {
       this.renderPaths(); this.fit(); this.renderList();
       const named = this.entries.filter(e => e.kind === 'run' && e.features.length && e.aliases.size).length;
       this.summary.textContent = `${named} mapped run names · ${data.features.filter(f => f.kind === 'lift').length} lift lines`;
-      this.message.textContent = `Map snapshot ${data.snapshot}. Check the resort for today's openings.`;
+      const returns = data.areas?.filter(area => area.returnToLift).length ?? 0;
+      const laps = returns ? `${returns} ${returns === 1 ? 'lift loop' : 'lift loops'} tested in the simulator.`
+        : 'Explore mapped descents. A return to the lift still needs verification.';
+      this.message.textContent = `${laps} Map snapshot ${data.snapshot}. Check the resort for today's openings.`;
       const terrain = await loadNetworkTerrain(data);
       if (version !== this.loadVersion) return;
       this.terrain = terrain; this.svg.prepend(reliefImage(data, terrain));
@@ -425,10 +429,16 @@ export class ResortNetworkMap {
     }
   }
   private select(entry?: NetworkEntry, feature?: NetworkFeature) {
-    for (const f of this.selected?.features ?? []) this.paths.get(f)?.classList.remove('selected-route');
+    this.svg.querySelectorAll('.selected-route').forEach(p => p.classList.remove('selected-route'));
     this.selected = entry;
-    this.feature = feature ?? entry?.features.find(f => canModel(f)) ?? entry?.features[0];
+    this.feature = feature ?? entry?.features.find(f => this.network?.courses?.some(c => c.runId === f.id))
+      ?? entry?.features.find(f => canModel(f)) ?? entry?.features[0];
     for (const f of entry?.features ?? []) this.paths.get(f)?.classList.add('selected-route');
+    const course = this.network?.courses?.find(c => c.runId === this.feature?.id);
+    if (course && this.network && this.terrain && courseSelection(this.network, this.terrain, this.feature!)?.playable) {
+      const ids = new Set(course.sections.map(s => s.runId));
+      for (const [f, path] of this.paths) if (ids.has(f.id)) path.classList.add('selected-route');
+    }
     const restoreFocus = this.results.contains(document.activeElement);
     this.drawDetails(); this.renderList();
     if (restoreFocus) this.results.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
@@ -453,15 +463,45 @@ export class ResortNetworkMap {
     this.renderOperationLabel();
     const subtitle = document.createElement('span'); this.detail.append(subtitle);
     const zone = [...entry.zones].join(' / ');
+    const survey = this.network?.operatorSurvey;
+    const piste = entry.kind === 'run' && survey?.pistes.find(p => f ? p.sections.includes(f.id) : p.name === entry.name);
+    if (survey && piste) {
+      const source = document.createElement('a');
+      source.href = survey.guide;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = [`Resort course · ${piste.level} · ${(piste.lengthM / 1000).toFixed(2)} km`,
+        piste.dropM === undefined ? '' : `${piste.dropM} m vertical`].filter(Boolean).join(' · ');
+      this.detail.append(source);
+    }
     if (!f) { subtitle.textContent = [zone, 'Resort-listed · no matched map line. See the official trail map.'].filter(Boolean).join(' · '); return; }
-    const line = f.paths[0], a = line[0], b = line[line.length-1];
-    const meters = line.reduce((sum,p,i) => i ? sum + Math.hypot(p[0]-line[i-1][0],p[1]-line[i-1][1]) : sum, 0);
-    const vertical = a[2] != null && b[2] != null ? Math.abs(a[2]-b[2]) : undefined;
-    const timingUrl = f.recordedRideUrl ?? f.publishedRideUrl ?? f.nominalRideUrl;
-    subtitle.textContent = [zone, f.grade.replaceAll('_',' '), f.area ? 'Mapped area' : (meters/1000).toFixed(2)+' km',
-      !f.area && vertical !== undefined ? vertical+' m vertical' : '',
-      f.rideSeconds && !timingUrl ? (Number((f.rideSeconds / 60).toFixed(1)) + (f.rideTimeSource === 'map' ? ' min mapped ride estimate' : ' min published ride')) : ''].filter(Boolean).join(' · ');
-    if (f.ratingSource) {
+    const line = f.paths[0];
+    const source = linkedLiftRide(f);
+    const timing = f.kind === 'lift' && canModel(f) ? liftTiming(this.resortId, displayName(f),
+      acceptedLiftRideSec(f.rideSeconds, liftCableMeters(line), source?.source),
+      { cableMeters: liftCableMeters(line, this.terrain), type: f.grade, source: source?.source }) : undefined;
+    subtitle.textContent = [zone, f.grade.replaceAll('_',' '), describeMapLine(f, this.terrain)].filter(Boolean).join(' · ');
+    const review = this.network && this.terrain && courseSelection(this.network, this.terrain, f);
+    if (review) {
+      const link = document.createElement('a');
+      link.href = review.source;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      const coverage = document.createElement('span');
+      coverage.textContent = review.text;
+      this.detail.append(coverage);
+      link.textContent = 'Operator course details';
+      this.detail.append(link);
+    }
+    if (f.geometrySource) {
+      const source = document.createElement('a');
+      source.href = f.geometrySource;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = 'Mapped path source';
+      this.detail.append(source);
+    }
+    if (f.ratingSource && !piste) {
       const link = document.createElement('a');
       link.href = f.ratingSource;
       link.target = '_blank';
@@ -469,14 +509,23 @@ export class ResortNetworkMap {
       link.textContent = 'Resort slope guide';
       this.detail.append(link);
     }
-    if (timingUrl && f.rideSeconds) {
-      const link = document.createElement('a');
-      link.href = timingUrl;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      const label = f.recordedRideUrl ? 'Recorded ride' : f.publishedRideUrl ? 'Operator ride time' : 'Nominal ride estimate';
-      link.textContent = `${label} ≈ ${Math.floor(f.rideSeconds / 60)}m ${f.rideSeconds % 60}s`;
-      subtitle.append(' · ', link);
+    if (timing) {
+      const labels: Record<LiftTiming['source'], string> = {
+        estimated: 'Map-based estimate', recorded: 'Recorded ride', published: 'Operator ride time',
+        nominal: 'Nominal ride estimate', supplied: f.rideTimeSource === 'map' ? 'Mapped ride estimate' : 'Supplied ride time',
+      };
+      const seconds = timing.nominalRideSec;
+      const label = `${labels[timing.source]} ≈ ${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+      if (source?.source === timing.source && seconds === f.rideSeconds) {
+        const link = document.createElement('a');
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = label;
+        subtitle.append(' · ', link);
+      } else {
+        subtitle.append(' · ', label);
+      }
     }
     const descent = f.kind === 'lift' && this.network?.areas?.find(area => area.liftId === f.id)?.descent;
     if (descent && descent.sections.length > 1) {
@@ -494,12 +543,15 @@ export class ResortNetworkMap {
     }
     const focus = document.createElement('button'); focus.type = 'button'; focus.textContent = 'Locate';
     focus.onclick = () => {
-      const xs = line.map(p=>p[0]), ys = line.map(p=>p[1]);
+      const course = this.network?.courses?.find(c => c.runId === f.id);
+      const sectionIds = new Set(course?.sections.map(s => s.runId));
+      const points = review?.playable ? this.network!.features.filter(s => sectionIds.has(s.id)).flatMap(s => s.paths[0]) : line;
+      const xs = points.map(p=>p[0]), ys = points.map(p=>p[1]);
       this.view((Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2,
         Math.max(150,Math.max(...xs)-Math.min(...xs))*1.4,Math.max(150,Math.max(...ys)-Math.min(...ys))*1.4);
     }; this.detail.append(focus);
-    if (canModel(f) && this.terrain) {
-      const explore = document.createElement('button'); explore.type = 'button'; explore.textContent = 'Simulate this area'; explore.className = 'network-explore';
+    if (canModel(f) && this.terrain && review?.playable !== false) {
+      const explore = document.createElement('button'); explore.type = 'button'; explore.textContent = review ? 'Ride mapped descent' : 'Simulate this area'; explore.className = 'network-explore';
       explore.onclick = () => this.simulateFeature(f, explore);
       this.detail.append(explore);
     }

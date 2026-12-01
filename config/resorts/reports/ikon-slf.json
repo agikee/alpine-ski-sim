@@ -55,8 +55,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 152,
-    "ratedRunLines": 136,
+    "features": 153,
+    "ratedRunLines": 137,
     "liftLines": 15
   },
   "terrain": {
@@ -520,13 +520,6 @@
         "name": "Narrow Gauge Ext",
         "zones": [
           "Timberline"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Powder Keg",
-        "zones": [
-          "Snowfields™ Summit"
         ]
       },
       {

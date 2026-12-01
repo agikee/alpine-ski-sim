@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { RESORT_LIST } from '../../src/sim/resorts/resortRegistry.ts';
 import { parseOpenMeteoResortPayload } from '../../src/sim/liveResortFeed.ts';
 import destinations from '../../src/sim/resorts/destinations.mjs';
@@ -104,6 +105,32 @@ test('the mountain atlas shares the camera, map and clock with the active resort
   await page.locator('#btn-ride-exit').click();
   await expect(page.locator('.atlas-mast')).toBeVisible();
   await expect.poll(async () => (await canvas.boundingBox()).x).toBe(viewport.x);
+});
+
+test('a legacy map’s implausible Ballicas duration shows the shared estimate', async ({ page }) => {
+  const network = JSON.parse(readFileSync(new URL('../../public/resort-networks/ikon-vnv.json', import.meta.url), 'utf8'));
+  const ballicas = network.features.find(feature => feature.id === '9858846695e485f7fa069d4d709d939fb51a9493');
+  ballicas.rideSeconds = 43_200;
+  ballicas.rideTimeSource = 'map';
+  await page.route('**/resort-networks/ikon-vnv.json', route => route.fulfill({ json: network }));
+  await openMountain(page, '/?resort=ikon-vnv&wx=bluebird_corn&hour=9');
+  await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('button', { name: 'Whole resort', exact: true }).click();
+  const search = map.getByRole('searchbox', { name: 'Find a run or lift' });
+  await search.fill('Ballicas');
+  await map.getByRole('button', { name: /Ballicas/ }).click();
+  const detail = map.locator('.network-detail');
+  await expect(detail).toContainText('Map-based estimate ≈ 7m 13s');
+  await expect(detail).not.toContainText('Operator ride time');
+  await expect(detail).not.toContainText('43,200');
+  await detail.getByRole('button', { name: 'Simulate this area' }).click();
+  const timing = await page.evaluate(() => {
+    const sim = window.__alpineApp.sim;
+    return { estimate: sim.sectorTerrain.podLifts[0].timing.nominalRideSec,
+      source: sim.sectorTerrain.podLifts[0].timing.source, rideSec: sim.lift.getPassengerRideSec() };
+  });
+  expect(timing).toEqual({ estimate: 433, source: 'estimated', rideSec: 433 });
 });
 
 test('the default view keeps controls on demand and the Lab edits the weather at the selected hour', async ({ page }) => {
@@ -599,6 +626,8 @@ test.describe('touch riding', () => {
     await expect(chooser.getByRole('searchbox')).not.toBeFocused();
     await chooser.getByRole('button', { name: /Niseko United.*Play in 3D/ }).tap();
     await expect(page).toHaveURL(/resort=niseko-jp/);
+    await expect(page.locator('#atlas-sector-name')).toHaveText('Grand Hirafu · Ace Gondola');
+    expect(await page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.trails[0].name)).toBe('Super to Sennoki');
   });
 
   test('a compact phone keeps time controls accessible while the lab is open', async ({ page }) => {
@@ -906,7 +935,7 @@ test('the regional picker opens Cypress and shows its available planning links',
   await expect(page.getByRole('link', { name: 'My Epic', exact: true })).toHaveCount(0);
   await expect(page.locator('#plan-official-status')).not.toHaveAttribute('href', /.+/);
   await page.locator('#btn-close-plan').click();
-  await expect(page.locator('#atlas-sector-name')).toHaveText('Mt. Strachan & Lions Express');
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Lions Express · Collins');
 });
 
 test('Cypress downloads its whole-resort atlas', async ({ page }) => {
@@ -963,7 +992,7 @@ test('Keystone atlas opens its three return laps and identifies mapped chair tim
   await atlas.click();
   await map.getByRole('searchbox', { name: 'Find a run or lift' }).fill('Ranger');
   await map.getByRole('button', { name: /^Ranger(?:$| )/ }).first().click();
-  await expect(map.locator('.network-detail')).toContainText('2.6 min mapped ride estimate');
+  await expect(map.locator('.network-detail')).toContainText('Mapped ride estimate ≈ 2m 36s');
   const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
   await expect(areas.getByRole('button')).toHaveCount(3);
   for (const name of ['Dercum Mountain · Scout', 'A51 · Main Street', 'Mountain House · Learning Area']) {
@@ -978,7 +1007,17 @@ test('Keystone atlas opens its three return laps and identifies mapped chair tim
 });
 
 test('Niseko atlas opens all four mountain areas', async ({ page }) => {
-  await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80');
+  await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80&view=mountain');
+  await expect(page.locator('#atlas-sector-name')).toHaveText('Grand Hirafu · Ace Gondola');
+  await expect(page.locator('#resort-area-outline')).toHaveText('▱ Outlined area is the current simulation');
+  expect(await page.evaluate(() => window.__alpineApp.landscape.context.visible)).toBe(true);
+  const opening = () => page.evaluate(() => {
+    const spec = window.__alpineApp.sim.sectorTerrain.spec;
+    return [spec.podId, spec.lift.name, spec.trails[0].id];
+  });
+  const defaultRide = await opening();
+  await openMountain(page, '/?resort=niseko-jp&area=765b344e3012e369938b038fe5cbaec0ad27e82b&hour=9');
+  expect(await opening()).toEqual(defaultRide);
   await page.getByRole('button', { name: 'Trail map', exact: true }).click();
   const map = page.locator('#trail-map-card');
   const areas = map.getByRole('group', { name: 'Simulate a mountain area' });
@@ -987,6 +1026,12 @@ test('Niseko atlas opens all four mountain areas', async ({ page }) => {
     await areas.getByRole('button', { name, exact: true }).click();
     await expect(map.locator('#trail-map-lift')).toHaveText(name);
     await expect(map.getByRole('button', { name: 'Simulation area', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const selected = await opening();
+    await expect(page).toHaveURL(/[?&]area=/);
+    await page.reload();
+    await expect(page.locator('#atlas-sector-name')).toHaveText(name);
+    expect(await opening()).toEqual(selected);
+    if (!await map.isVisible()) await page.getByRole('button', { name: 'Trail map', exact: true }).click();
   }
 });
 
@@ -1322,4 +1367,67 @@ test('finds Korean ski resorts by country, province, season pass and Hangul', as
   await mapped.click();
   await expect(page).toHaveURL(/resort=kr-konjiam/);
   await expect.poll(() => page.evaluate(() => window.__alpineApp.sim.sectorTerrain.spec.resortId)).toBe('kr-konjiam');
+});
+
+test('opens the surveyed Korean routes from their English or Korean course name', async ({page}) => {
+  await openMountain(page, '/?resort=kr-phoenix-pyeongchang');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  const map = page.locator('#resort-network-map');
+  const search = map.getByRole('searchbox');
+  await search.fill('키위');
+  await map.getByRole('button', {name:'Kiwi Resort list', exact:true}).click();
+  await expect(map.locator('.network-detail')).toContainText('no matched map line');
+  await search.fill('디지');
+  await map.getByRole('button', {name:'Dizzy Run', exact:true}).click();
+  await expect(map.locator('.network-detail')).toContainText('Resort course · Expert · 0.87 km');
+  await map.getByRole('button', {name:'Simulate this area'}).click();
+  await expect(page.locator('#atlas-sector-name')).toContainText('Dizzy');
+
+  await openMountain(page, '/?resort=ikon-mnyp');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  await search.fill('골드환타스틱');
+  await map.getByRole('button', {name:'Gold Fantastic Run', exact:true}).click();
+  await expect(map.locator('.network-detail')).toContainText('The mapped sections total 1.86 km');
+  await map.getByRole('button', {name:'Gold lift · Gold Fantastic', exact:true}).click();
+  await expect(page.locator('#atlas-sector-name')).toContainText('Gold');
+  await expect(page).toHaveURL(/area=1a4ba5cc/);
+});
+
+test('opens the reviewed Panda lift loop and distinguishes a resort with no tested loop', async ({page}) => {
+  await openMountain(page, '/?resort=kr-elysian-gangchon');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  const map = page.locator('#resort-network-map');
+  await expect(map.locator('.network-message')).toContainText('1 lift loop tested');
+  await map.getByRole('button', {name:'A1 lift · Panda', exact:true}).click();
+  await expect(page.locator('#atlas-sector-name')).toContainText('Panda');
+  await expect(page).toHaveURL(/area=e01e98da/);
+  await page.reload();
+  await expect(page.locator('#atlas-sector-name')).toContainText('Panda');
+
+  await openMountain(page, '/?resort=kr-welli-hilli-park');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  await expect(map.locator('.network-message')).toContainText('A return to the lift still needs verification.');
+});
+
+test('opens the mapped Forest Course transfer and a Korean operator-only slope', async ({page}) => {
+  await openMountain(page, '/?resort=ikon-shig-hsy');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  const map = page.locator('#trail-map-card');
+  await map.getByRole('button', {name:'Whole resort', exact:true}).click();
+  const transfers = map.getByRole('group', {name:'Simulate a lift transfer'});
+  const route = 'Higashitateyama Forest Course to Bunadaira';
+  await expect(transfers.getByRole('link', {name:'Official itinerary'})).toHaveAttribute('href', /ski-infomation/);
+  await transfers.getByRole('button', {name:route}).click();
+  await expect(map.locator('#trail-map-lift')).toHaveText(route);
+  await expect(page).toHaveURL(/area=transfer-higashitateyama-forest-to-bunadaira/);
+  await page.reload();
+  await expect(page.locator('#atlas-sector-name')).toHaveText(route);
+
+  await openMountain(page, '/?resort=kr-welli-hilli-park');
+  await page.getByRole('button', {name:'Trail map', exact:true}).click();
+  const atlas = page.locator('#resort-network-map');
+  await atlas.getByRole('searchbox').fill('알파 A2');
+  await atlas.getByRole('button', {name:'Alpha A2 Resort list'}).click();
+  await expect(atlas.locator('.network-detail')).toContainText('Resort course · Beginner · 0.60 km');
+  await expect(atlas.locator('.network-detail')).toContainText('no matched map line');
 });

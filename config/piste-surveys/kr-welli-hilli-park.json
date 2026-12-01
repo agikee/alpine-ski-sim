@@ -1,0 +1,28 @@
+{
+  "baseSnapshot": "2026-11-23",
+  "checked": "2026-11-30",
+  "source": "https://mapi.wellihillipark.com/webpage/ski/ski02.asp",
+  "guide": "https://mapi.wellihillipark.com/webpage/ski/ski02.asp",
+  "pistes": [
+    {"name": "Alpha A1", "localName": "알파 A1", "level": "Intermediate", "lengthM": 450, "ways": []},
+    {"name": "Alpha A2", "localName": "알파 A2", "level": "Beginner", "lengthM": 598, "ways": []},
+    {"name": "Alpha A3", "localName": "알파 A3", "level": "Beginner", "lengthM": 539, "ways": []},
+    {"name": "Bravo B1", "localName": "브라보 B1", "level": "Intermediate", "lengthM": 1112, "ways": []},
+    {"name": "Bravo B2", "localName": "브라보 B2", "level": "Intermediate", "lengthM": 1038, "ways": []},
+    {"name": "Challenge C1", "localName": "챌린지 C1", "level": "Advanced", "lengthM": 370, "ways": []},
+    {"name": "Challenge C2", "localName": "챌린지 C2", "level": "Advanced", "lengthM": 275, "ways": []},
+    {"name": "Challenge C3", "localName": "챌린지 C3", "level": "Expert", "lengthM": 504, "ways": []},
+    {"name": "Challenge C4", "localName": "챌린지 C4", "level": "Advanced", "lengthM": 827, "ways": []},
+    {"name": "Challenge C5", "localName": "챌린지 C5", "level": "Advanced", "lengthM": 661, "ways": []},
+    {"name": "Delta D1", "localName": "델타 D1", "level": "Beginner", "lengthM": 620, "ways": []},
+    {"name": "Superpipe D2", "localName": "슈퍼파이프 D2", "level": "Advanced", "lengthM": 420, "ways": [1037974232]},
+    {"name": "Delta D+ Wave", "localName": "델타 D+ 웨이브", "level": "Intermediate", "lengthM": 1000, "ways": []},
+    {"name": "Delta D+ Moguls", "localName": "델타 D+ 모글", "level": "Expert", "lengthM": 240, "ways": []},
+    {"name": "Echo E1", "localName": "에코 E1", "level": "Expert", "lengthM": 625, "ways": []},
+    {"name": "Echo E2", "localName": "에코 E2", "level": "Advanced", "lengthM": 650, "ways": []},
+    {"name": "Echo E3", "localName": "에코 E3", "level": "Expert", "lengthM": 351, "ways": []},
+    {"name": "Star Express S1", "localName": "스타 익스프레스 S1", "level": "Intermediate", "lengthM": 1786, "ways": []},
+    {"name": "Star Express S2", "localName": "스타 익스프레스 S2", "level": "Beginner", "lengthM": 814, "ways": []}
+  ],
+  "surveyedWays": {}
+}

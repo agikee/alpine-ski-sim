@@ -38,8 +38,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 356,
-    "ratedRunLines": 323,
+    "features": 361,
+    "ratedRunLines": 328,
     "liftLines": 32
   },
   "terrain": {
@@ -360,13 +360,6 @@
       },
       {
         "kind": "run",
-        "name": "Frontside Chutes",
-        "zones": [
-          "Vail Village"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "G-Force Alley",
         "zones": [
           "Mid-Vail"
@@ -461,13 +454,6 @@
         "name": "High Noon Ridge",
         "zones": [
           "Sun Up Bowl"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Highline",
-        "zones": [
-          "North East Bowl"
         ]
       },
       {
@@ -717,20 +703,6 @@
       },
       {
         "kind": "run",
-        "name": "Prima Cornice",
-        "zones": [
-          "Mid-Vail"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Pronto",
-        "zones": [
-          "North East Bowl"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Pumphouse",
         "zones": [
           "Vail Village"
@@ -867,13 +839,6 @@
         "name": "Spring Catwalk",
         "zones": [
           "Lionshead"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Steep and Deep",
-        "zones": [
-          "Blue Sky Basin"
         ]
       },
       {

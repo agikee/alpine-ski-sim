@@ -1,9 +1,11 @@
+import { LiftPath } from '../src/sim/LiftPath.ts';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { NetworkTerrain, networkDirectory, unavailableItinerary, type ResortNetwork } from '../src/sim/resorts/resortNetwork.ts';
 import { areaDescent, buildNetworkSector, buildNetworkTransfer, canModel } from '../src/sim/resorts/networkSector.ts';
 import { getResortSectorTerrain, ResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
+import { planTiming } from '../src/sim/dayPlan.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(new URL('../public/resort-networks/' + path + '.json', import.meta.url), 'utf8'));
 
@@ -66,9 +68,26 @@ it('includes both Palisades mountains and excludes Nordic-only terrain at Cypres
 });
 
 it.each([
-  ['niseko-jp', ['Grand Hirafu', 'Hanazono', 'Niseko Village', 'Annupuri']],
+  ['ikon-vnv', 'Ballicas', 43_200],
+  ['ikon-vald-cou', 'Val Veny', 8_400],
+] as const)('re-estimates a legacy implausible map timing for %s/%s in the sector and planner', (id, name, seconds) => {
+  const network: ResortNetwork = read(id);
+  const feature = network.features.find(row => row.kind === 'lift' && row.name.includes(name))!;
+  feature.rideSeconds = seconds;
+  feature.rideTimeSource = 'map';
+  const grid = read('terrain/' + id);
+  const terrain = new NetworkTerrain(grid.cols, grid.rows, grid.step, grid.margin, grid.elevations);
+  const sector = new ResortSectorTerrain(buildNetworkSector(network, terrain, feature));
+  const estimate = sector.podLifts[0].timing!;
+  expect(estimate.source).toBe('estimated');
+  expect(planTiming(sector)).toMatchObject({ liftSec: estimate.nominalRideSec, liftTimeSource: 'estimated' });
+});
+
+it.each([
+  ['niseko-jp', ['Grand Hirafu · Ace Gondola', 'Grand Hirafu', 'Hanazono', 'Niseko Village', 'Annupuri']],
   ['furano-jp', ['Furano Zone', 'Kitanomine Zone']],
-  ['zao-onsen-jp', ['Uwanodai', 'Chuo', 'Paradise', 'Juhyo Summit', 'Utopia', 'Yokokura & Omori']],
+  ['zao-onsen-jp', ['Uwanodai', 'Chuo', 'Paradise', 'Juhyo Summit', 'Utopia', 'Yokokura & Omori',
+    'Chuo No. 2 Pair A/B · Unnamed mapped piste → Chuo Slope']],
 ])('opens the named mountain areas for %s from mapped lifts and rated runs', (id, names) => {
   const network: ResortNetwork = read(id);
   const grid = read('terrain/' + id);
@@ -79,7 +98,7 @@ it.each([
     const spec = buildNetworkSector(network, terrain, lift);
     expect(lift.kind).toBe('lift');
     expect(spec.podName).toBe(area.name);
-    expect(spec.trails[0].id).toBe(area.runId);
+    expect(spec.trails[0].id).toBe(area.descent?.id ?? area.runId);
     expect(spec.realSummitElevM - spec.realBaseElevM).toBeGreaterThan(50);
     expect(new ResortSectorTerrain(spec).trailSummaries[0].lengthM).toBeGreaterThan(100);
     if (area.name === network.defaultArea) expect(spec).toEqual(getResortSectorTerrain(id).spec);
@@ -126,12 +145,14 @@ it('opens only connected Japanese transfers and keeps their real lift terminals 
   }
 });
 
-it('matches the individual Wonderland chairs and preserves the unknown Ace Gondola ride time', () => {
+it('matches the individual Wonderland chairs and uses Grand Hirafu’s nominal Ace Gondola ride time', () => {
   const network: ResortNetwork = read('niseko-jp');
   const entries = networkDirectory(network);
   expect(entries.find(e => e.name === 'Wonderland Chair A')?.features).toHaveLength(0);
   expect(entries.find(e => e.name === 'Wonderland Chair B')?.features[0].rideSeconds).toBe(300);
-  expect(entries.find(e => e.name === 'Ace Gondola')?.features[0].rideSeconds).toBeUndefined();
+  expect(entries.find(e => e.name === 'Ace Gondola')?.features[0]).toMatchObject({
+    rideSeconds: 300, nominalRideUrl: expect.stringContaining('www.grand-hirafu.jp/'),
+  });
 });
 
 it('gates the full Zao itinerary when either connector lacks verified geometry', () => {
@@ -197,7 +218,7 @@ it('requires a rated trail when joining short station approaches', () => {
 it('allows the short walk from a verified trail end to its lift even when the queue is drawn on the far side', async () => {
   const { liftTrailAccess } = await import('../src/sim/trailRouting.ts');
   const sector = getResortSectorTerrain('ikon-asn-btm');
-  const base = { ...sector.podLifts[0], baseX: 0, baseZ: 0, summitX: 0, summitZ: 100 };
+  const base = { ...sector.podLifts[0], path: new LiftPath({x:0,z:0},{x:0,z:100}), baseX: 0, baseZ: 0, summitX: 0, summitZ: 100 };
   const trail = sector.compiledTrails[0];
   const line = (end: number) => [{ ...trail, spec: { ...trail.spec, points: [{ x: 0, z: 100 }, { x: 0, z: end }] },
     coreStartIdx: 0, coreEndIdx: 1, cumDist: new Float32Array([0, 100 - end]), totalLen: 100 - end }];

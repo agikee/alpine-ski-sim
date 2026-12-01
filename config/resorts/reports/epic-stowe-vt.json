@@ -106,8 +106,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 159,
-    "ratedRunLines": 137,
+    "features": 166,
+    "ratedRunLines": 144,
     "liftLines": 12
   },
   "terrain": {
@@ -176,27 +176,6 @@
       },
       {
         "kind": "run",
-        "name": "Hackett's Highway",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Haychute",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Lookout Glades",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Lower Gulch Terrain Park",
         "zones": [
           "Terrain Parks"
@@ -225,13 +204,6 @@
       },
       {
         "kind": "run",
-        "name": "National Drop-In",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Nosedive Glades",
         "zones": [
           "Mt. Mansfield - FourRunner"
@@ -240,13 +212,6 @@
       {
         "kind": "run",
         "name": "Smugglers",
-        "zones": [
-          "Spruce Peak"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Spruce Line",
         "zones": [
           "Spruce Peak"
         ]
@@ -263,20 +228,6 @@
         "name": "Toll Road",
         "zones": [
           "Mt. Mansfield - Toll House"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Tres Amigos Glades",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Upper Liftline",
-        "zones": [
-          "Mt. Mansfield - FourRunner"
         ]
       }
     ]

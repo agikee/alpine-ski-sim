@@ -1,0 +1,584 @@
+{
+  "cypress-bc": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.cypressmountain.com/trail-maps-and-stats",
+    "routes": [
+      {
+        "area": {
+          "liftId": "c7391bbdf577a326b4310b4356fce0d7eba533bb",
+          "runId": "5d32fc8da255f42ad104fcd886dd45995a458d4b",
+          "name": "Lions Express Quad · Upper Bowen → Bowen Face → Lower Bowen → Collins",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-cypress-bc-c7391bbdf577a326b4310b4356fce0d7eba533bb",
+            "name": "Upper Bowen → Bowen Face → Lower Bowen → Collins",
+            "sections": [
+              {
+                "runId": "5d32fc8da255f42ad104fcd886dd45995a458d4b",
+                "from": [
+                  1418,
+                  686
+                ]
+              },
+              {
+                "runId": "d860fe02e0228ec4e151872b426668aae96edc50"
+              },
+              {
+                "runId": "6251e1b8c33a5ef730a3e9f18d63689a37c7490d"
+              },
+              {
+                "runId": "877ee6646a9b73016ad091d1afc43ba148c5ef8a",
+                "from": [
+                  831,
+                  1450
+                ],
+                "to": [
+                  799,
+                  1459
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "5d32fc8da255f42ad104fcd886dd45995a458d4b": "85909ffb27a4dbfc291cc24bd367c75bb9f7b8fdf536ab9f9fc68a718cd6cd8f",
+          "6251e1b8c33a5ef730a3e9f18d63689a37c7490d": "45554f7f9949f0672482b986533b110d6a151a65a1e5d59391ba7da3a4753652",
+          "877ee6646a9b73016ad091d1afc43ba148c5ef8a": "939703d58892d6019401c46093dd97560482aa4a99b4f52de8237e261e281e9d",
+          "c7391bbdf577a326b4310b4356fce0d7eba533bb": "869ef0174e25fc969ea1d544c16fca5bba8eb0551797a65751b25bcda2c504a6",
+          "d860fe02e0228ec4e151872b426668aae96edc50": "e99ec2ff6cb4e344e7d58c818e874a8a435bdb48793494a03286e0a921942e66"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1193663943",
+          "https://www.openstreetmap.org/way/375889403",
+          "https://www.openstreetmap.org/way/37895749",
+          "https://www.openstreetmap.org/way/40040683",
+          "https://www.openstreetmap.org/way/40040700",
+          "https://www.openstreetmap.org/way/91317029",
+          "https://www.openstreetmap.org/way/91317067"
+        ]
+      }
+    ]
+  },
+  "epic-breckenridge-co": {
+    "snapshot": "2026-11-26",
+    "officialMap": "https://www.breckenridge.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "routes": [
+      {
+        "area": {
+          "name": "Peak 8 · Park Lane",
+          "liftId": "1d0a84e615a859d1d60652368fe39b03f6717311",
+          "runId": "495a2948d60d7c23b080a3aa70fece4d0ce565a8",
+          "returnToLift": true
+        },
+        "paths": {
+          "1d0a84e615a859d1d60652368fe39b03f6717311": "a024d2b48ce173f1280b54b68a50d77dbe2469129c375c50a25e85b57654a1f9",
+          "495a2948d60d7c23b080a3aa70fece4d0ce565a8": "67dff68e59b726c6ed7ae798b16ac6a27f217e2aa730987a14095411b6ac40b1"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1127989862",
+          "https://www.openstreetmap.org/way/127129017"
+        ]
+      }
+    ]
+  },
+  "furano-jp": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.princehotels.com/en/ski/furano/index.html#mountainmap",
+    "routes": [
+      {
+        "area": {
+          "name": "Kitanomine Zone",
+          "liftId": "a0750f97167cc5d439c82a3b796b65c45de609c6",
+          "runId": "6c96872ff899e18678cd0762a882a70035abe25d",
+          "returnToLift": true
+        },
+        "paths": {
+          "6c96872ff899e18678cd0762a882a70035abe25d": "8b30e6eb8eb1f0f8682af3d166f009929104e755ffb952014ccb11eadb5619df",
+          "a0750f97167cc5d439c82a3b796b65c45de609c6": "78cf949c8d52b8fa31f3d5c56787b77f838ac8ab5379c2144108816f7b1fdd02"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/303769182",
+          "https://www.openstreetmap.org/way/507322350"
+        ]
+      },
+      {
+        "area": {
+          "name": "Furano Zone",
+          "liftId": "a5892aaae4e3f55c87eec359296d98e768aa0c81",
+          "runId": "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32",
+          "returnToLift": true
+        },
+        "paths": {
+          "3d75d4971ef877c4d8bbde08ecc6f2a4a62ccd32": "6c329fc1341aa294a6a51427d91358aeffccbfa596718cb14ff5e5619be3aa29",
+          "a5892aaae4e3f55c87eec359296d98e768aa0c81": "1cb34032b05ca59f8c071fd49761cd6f0f574bcf63e9432f9fa38a6b98e92ed7"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/507273148",
+          "https://www.openstreetmap.org/way/667342800"
+        ]
+      }
+    ]
+  },
+  "heavenly-tahoe": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.skiheavenly.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "routes": [
+      {
+        "area": {
+          "liftId": "1a8dfb51bcfb50be79938a995d168de72022ee63",
+          "runId": "5aa35c66be570d2f04fc5331410c87a014d9fa11",
+          "name": "Big Easy · Easy Street",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-heavenly-tahoe-1a8dfb51bcfb50be79938a995d168de72022ee63",
+            "name": "Easy Street",
+            "sections": [
+              {
+                "runId": "5aa35c66be570d2f04fc5331410c87a014d9fa11",
+                "from": [
+                  3147,
+                  3068
+                ],
+                "to": [
+                  2950,
+                  3181
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "1a8dfb51bcfb50be79938a995d168de72022ee63": "ae2ede884973a558e93a04d29a77af5b259e9b5b7d6e2804cb3526f72b663cab",
+          "5aa35c66be570d2f04fc5331410c87a014d9fa11": "fec58e829b2751dc236a4923824ae77801bd0145196c16cac6d66874d018523c"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/313466503",
+          "https://www.openstreetmap.org/way/313466546"
+        ]
+      }
+    ]
+  },
+  "ikon-wp": {
+    "snapshot": "2026-11-26",
+    "officialMap": "https://www.winterparkresort.com/the-mountain/mountain-information/maps",
+    "routes": [
+      {
+        "area": {
+          "name": "Mary Jane · Bluebell",
+          "liftId": "5c2774cb99d5826bdcd01b1d7fcf598374c31976",
+          "runId": "3bb07f1bca1786e89a78805153ea51b6d35210dc",
+          "returnToLift": true
+        },
+        "paths": {
+          "3bb07f1bca1786e89a78805153ea51b6d35210dc": "98b9efb6b5a3697e194b972b389b6d6c1174cc9c4c1921c00fe536c28e8677fd",
+          "5c2774cb99d5826bdcd01b1d7fcf598374c31976": "bb9a515a8bcc2329ef04123848d0d1facdd7f1325b801ffa1670074bd61f632c"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/216509683",
+          "https://www.openstreetmap.org/way/30613408"
+        ]
+      }
+    ]
+  },
+  "kirkwood-tahoe": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.kirkwood.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "routes": [
+      {
+        "area": {
+          "liftId": "f47ac2536edf724714c4b744a6fc8681014fc1cc",
+          "runId": "9ee06e1e1fd4ef491640646c705a9738c8e2c31d",
+          "name": "Bunny · Funny Bunny",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-kirkwood-tahoe-f47ac2536edf724714c4b744a6fc8681014fc1cc",
+            "name": "Funny Bunny",
+            "sections": [
+              {
+                "runId": "9ee06e1e1fd4ef491640646c705a9738c8e2c31d"
+              }
+            ]
+          }
+        },
+        "paths": {
+          "9ee06e1e1fd4ef491640646c705a9738c8e2c31d": "73d417f57115d1bd1673320c65845dfeb5eeb17c745daf3dbff18f962eb4336d",
+          "f47ac2536edf724714c4b744a6fc8681014fc1cc": "e50d4ea3a5fffe75e627a331983373d9de2a5d03173e9fa2993f4d26350bc717"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/125433277",
+          "https://www.openstreetmap.org/way/130101299"
+        ]
+      }
+    ]
+  },
+  "kr-elysian-gangchon": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.elysian.co.kr/about-gangchon/ski?backpath=homeg",
+    "routes": [
+      {
+        "area": {
+          "liftId": "e01e98da33021fe7239cc9ed061ba3c72427bfe2",
+          "runId": "e702094462b4fc76ac15c7a36dbdd3f41a394772",
+          "name": "A1 lift · Panda",
+          "returnToLift": true
+        },
+        "paths": {
+          "e01e98da33021fe7239cc9ed061ba3c72427bfe2": "e252d0e3ec226f58ab7aa43228e91f2a663abbf5576ce57621939aa5bf0b159c",
+          "e702094462b4fc76ac15c7a36dbdd3f41a394772": "9296b172ee6067a47fd129b424e9734f33db73cf6c7d66cc1553278a91ac3e53"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1466356118",
+          "https://www.openstreetmap.org/way/1466356118/history/2",
+          "https://www.openstreetmap.org/way/1466356818",
+          "https://www.openstreetmap.org/way/1466356818/history/2"
+        ]
+      }
+    ]
+  },
+  "mammoth-ca": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.mammothmountain.com/on-the-mountain/winter-trail-map",
+    "routes": [
+      {
+        "area": {
+          "liftId": "73b8b4da44ba3449474e2cbae03aecec397e632d",
+          "runId": "64e4d6c88cfdf5373623b916ba021953effefe38",
+          "name": "Chair 8 · Swell → Blue Jay",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-mammoth-ca-73b8b4da44ba3449474e2cbae03aecec397e632d",
+            "name": "Swell → Blue Jay",
+            "sections": [
+              {
+                "runId": "64e4d6c88cfdf5373623b916ba021953effefe38",
+                "to": [
+                  4312,
+                  1611
+                ]
+              },
+              {
+                "runId": "4d8f54772dc0318e24604aa4567ad3e5662c4d91",
+                "to": [
+                  4732,
+                  1135
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "4d8f54772dc0318e24604aa4567ad3e5662c4d91": "e31f481249888b3a7dd5bb916c04a1e4693c85e9a8f9fc5b5d3b0168ca06b4cf",
+          "64e4d6c88cfdf5373623b916ba021953effefe38": "f94d06ed780a0b341eb164ade4dd2f37ac6251c832142cc82c1aad9772ec1405",
+          "73b8b4da44ba3449474e2cbae03aecec397e632d": "e4551e093fd764f764a07e75623e9afa80cfe8694d3fac625d64a865e9b37890"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/32781342",
+          "https://www.openstreetmap.org/way/87208060",
+          "https://www.openstreetmap.org/way/87208082"
+        ]
+      }
+    ]
+  },
+  "niseko-jp": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.niseko.ne.jp/en/map/",
+    "routes": [
+      {
+        "area": {
+          "name": "Grand Hirafu",
+          "liftId": "62073906cf68c9fc743ac8e0381d2c1f21d3bafa",
+          "runId": "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7",
+          "returnToLift": true
+        },
+        "paths": {
+          "0ae573de8f74dfd0dc15da04bbc2ccb3c9bc6bb7": "7fe3993f70850e2b4c520513ee65e8b2d4316a74a9cfeb5eebb70c61ccfb56c0",
+          "62073906cf68c9fc743ac8e0381d2c1f21d3bafa": "127887bfaadf310f44e339aaaa334440dd2ea018c8338d8d68a3c3735b066de7"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/213542145",
+          "https://www.openstreetmap.org/way/22650015"
+        ]
+      },
+      {
+        "area": {
+          "name": "Niseko Village",
+          "liftId": "8f59a81de28e3f6d8eb18f1e20075ed22e98260f",
+          "runId": "b17510fa4d36a874d131e40b45491413593a1733",
+          "returnToLift": true
+        },
+        "paths": {
+          "8f59a81de28e3f6d8eb18f1e20075ed22e98260f": "abafe0a85e88fba9ac72ef02b7736aa2a1fa18b9f612a15aa45d90ae75bcbed5",
+          "b17510fa4d36a874d131e40b45491413593a1733": "a7999f4bbc2a52ffa71e1a32191f87937e9738b538ede5f7b8b160c861700b93"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/506403452",
+          "https://www.openstreetmap.org/way/506403453"
+        ]
+      }
+    ]
+  },
+  "northstar-tahoe": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.northstarcalifornia.com/the-mountain/about-the-mountain/trail-map.aspx",
+    "routes": [
+      {
+        "area": {
+          "liftId": "2d19152293372f5208a50ac8d3d7fe88be5a3bb0",
+          "runId": "5930049e9171f2c65e958440c5abf5b3e3e9e786",
+          "name": "Comstock Express · Upper Grouse Alley → Lower Grouse Alley → Ax Handle → Cascades",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-northstar-tahoe-2d19152293372f5208a50ac8d3d7fe88be5a3bb0",
+            "name": "Upper Grouse Alley → Lower Grouse Alley → Ax Handle → Cascades",
+            "sections": [
+              {
+                "runId": "5930049e9171f2c65e958440c5abf5b3e3e9e786"
+              },
+              {
+                "runId": "408ad17c87f98b10030a7d8813a91164442ccfbd"
+              },
+              {
+                "runId": "14180567f442dbc3c1cd60bfadf4e229eca5b86f",
+                "from": [
+                  1949,
+                  3496
+                ]
+              },
+              {
+                "runId": "4c7dfde9caeeb91eeec595a7f23e39e384b2edca"
+              }
+            ]
+          }
+        },
+        "paths": {
+          "14180567f442dbc3c1cd60bfadf4e229eca5b86f": "848ca72a8e44e5ce2a19dd59a07cdc07140099a8b50eb074c2d90be80617076f",
+          "2d19152293372f5208a50ac8d3d7fe88be5a3bb0": "5d8ab84216e069abf9417fc09c4d0bc9320dac158ce0a4b6cc6674402d349902",
+          "408ad17c87f98b10030a7d8813a91164442ccfbd": "e76dfdab77e50b3ff61e43d8cb0d396e01baaef75a455c3293bb74fe59b38d76",
+          "4c7dfde9caeeb91eeec595a7f23e39e384b2edca": "124535bb334334b84e7429ebbf0ae29adbbaaec728be33083497d9eaafbf0dfc",
+          "5930049e9171f2c65e958440c5abf5b3e3e9e786": "6c599289f38673487c5bb0c2b50396cae0401df8dac0dd6f01a08eb70bb4f74e"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1353603403",
+          "https://www.openstreetmap.org/way/215945375",
+          "https://www.openstreetmap.org/way/215950950",
+          "https://www.openstreetmap.org/way/216074680",
+          "https://www.openstreetmap.org/way/38805256"
+        ]
+      }
+    ]
+  },
+  "palisades-tahoe": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.palisadestahoe.com/mountain-information/trail-maps",
+    "routes": [
+      {
+        "area": {
+          "liftId": "6a69cb15d420459fcdc4d8f44d6460c376262394",
+          "runId": "c464f9775392f12b1aab17bd4aad03a153127016",
+          "name": "Tucker · Pioneer",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-palisades-tahoe-6a69cb15d420459fcdc4d8f44d6460c376262394",
+            "name": "Pioneer",
+            "sections": [
+              {
+                "runId": "c464f9775392f12b1aab17bd4aad03a153127016",
+                "from": [
+                  4624,
+                  1011
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "6a69cb15d420459fcdc4d8f44d6460c376262394": "a6dc221c6cb6e36fa1e0be41eefcac76d84c76fd5a39218ec33f22101ae67cb6",
+          "c464f9775392f12b1aab17bd4aad03a153127016": "4cbe1a40d883a02c7c10d09bcbe6deb6d5f93acbd522bd47046a286666e85653"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1492430700",
+          "https://www.openstreetmap.org/way/258145803"
+        ]
+      }
+    ]
+  },
+  "rusutsu-jp": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://rusutsu.com/en/trail-map/",
+    "routes": [
+      {
+        "area": {
+          "liftId": "e6f058a05db0368ba3d7e376ee96b67da0d96a48",
+          "runId": "cc7214bcda2f333fa5b816b88c0b3aee33ef3715",
+          "name": "イゾラゴンドラ, Isola Gondola · イゾラグランドコース, Isola Grand",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-rusutsu-jp-e6f058a05db0368ba3d7e376ee96b67da0d96a48",
+            "name": "イゾラグランドコース, Isola Grand",
+            "sections": [
+              {
+                "runId": "cc7214bcda2f333fa5b816b88c0b3aee33ef3715",
+                "from": [
+                  3011,
+                  5202
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "cc7214bcda2f333fa5b816b88c0b3aee33ef3715": "c6a312736995cda7d4cede4722d654b07f14b8ad958e34f2167ae765737fba2d",
+          "e6f058a05db0368ba3d7e376ee96b67da0d96a48": "d969bb40470ef6e81da4be2c3cc934e9db0b74b09e60b8bfa19a6c0282e2abf8"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/207179786",
+          "https://www.openstreetmap.org/way/266209828"
+        ]
+      }
+    ]
+  },
+  "whistler-bc": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://www.whistlerblackcomb.com/the-mountain/about-the-mountain/trail-maps.aspx",
+    "routes": [
+      {
+        "area": {
+          "liftId": "f4d2327f30ebf38c43ed2b607028a9271be567a0",
+          "runId": "c7da827b68e5804e8c49d6e1d001db49e16d33c1",
+          "name": "Harmony 6 Express Chairlift · Pika's Traverse → Camel Hump East → Harmony Piste → Lower McConkey's",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-whistler-bc-f4d2327f30ebf38c43ed2b607028a9271be567a0",
+            "name": "Pika's Traverse → Camel Hump East → Harmony Piste → Lower McConkey's",
+            "sections": [
+              {
+                "runId": "c7da827b68e5804e8c49d6e1d001db49e16d33c1",
+                "from": [
+                  3393,
+                  7264
+                ],
+                "to": [
+                  3613,
+                  7220
+                ]
+              },
+              {
+                "runId": "5003464a654b02a032cb7621e790ee948e4ea907"
+              },
+              {
+                "runId": "5c0cf0a3975428b8012d68f3269f125d5a61dc27",
+                "from": [
+                  3742,
+                  7037
+                ],
+                "to": [
+                  4110,
+                  6598
+                ]
+              },
+              {
+                "runId": "a289b070725cb52d486599371a736bbc48c2ffa1",
+                "to": [
+                  4475,
+                  6103
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "5003464a654b02a032cb7621e790ee948e4ea907": "6be857e1a32bfa2171c6bf91b080a09753d4be59978298b53ffec9aa45506c8f",
+          "5c0cf0a3975428b8012d68f3269f125d5a61dc27": "560a9c999a7e9f54c955ba9dd997592f828d82572c66af179b419804debafc86",
+          "a289b070725cb52d486599371a736bbc48c2ffa1": "5e2d376244162ccfdac29cb63a275dcc4f68791cc45227960ac7a619e30b5908",
+          "c7da827b68e5804e8c49d6e1d001db49e16d33c1": "975fd4771e649ec66b0015af816f99d7e0df4af2ab5dc346acd4aff2a2a5bf30",
+          "f4d2327f30ebf38c43ed2b607028a9271be567a0": "0fa3eb75c09d7d88bd6d6d14edff68a3e7980db92fcff4ff26c485a44482ee83"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1316176761",
+          "https://www.openstreetmap.org/way/161731765",
+          "https://www.openstreetmap.org/way/258340143",
+          "https://www.openstreetmap.org/way/32775428",
+          "https://www.openstreetmap.org/way/48109147"
+        ]
+      }
+    ]
+  },
+  "zao-onsen-jp": {
+    "snapshot": "2026-11-23",
+    "officialMap": "https://zaomountainresort.com/gerende/",
+    "routes": [
+      {
+        "area": {
+          "liftId": "7b8bde85224f35fc73bad492641b983f89e6ef47",
+          "runId": "5eca3751a684964fb32165a3e01d1cda2d0515ff",
+          "name": "Chuo No. 1 Pair · Chuo Slope",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-zao-onsen-jp-7b8bde85224f35fc73bad492641b983f89e6ef47",
+            "name": "Chuo Slope",
+            "sections": [
+              {
+                "runId": "5eca3751a684964fb32165a3e01d1cda2d0515ff",
+                "to": [
+                  3320,
+                  1150
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "5eca3751a684964fb32165a3e01d1cda2d0515ff": "1e57ab0787b5562541f425eb52cd46ca58917ae62f47be0b0e4ad5856994ba0d",
+          "7b8bde85224f35fc73bad492641b983f89e6ef47": "755f724932f78cfe1dbf9df30e9e44fd3d26b38087eb87f911395bf8e2b63a3f"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/309920437",
+          "https://www.openstreetmap.org/way/888270045"
+        ]
+      },
+      {
+        "area": {
+          "liftId": "f3db4193022a669f8e78d8f4eef5d3e45ed119b0",
+          "runId": "338d286f39cf5748b70c1433e74fc82d91e9fd97",
+          "name": "Chuo No. 2 Pair A/B · Unnamed mapped piste → Chuo Slope",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-zao-onsen-jp-f3db4193022a669f8e78d8f4eef5d3e45ed119b0",
+            "name": "Unnamed mapped piste → Chuo Slope",
+            "sections": [
+              {
+                "runId": "338d286f39cf5748b70c1433e74fc82d91e9fd97",
+                "to": [
+                  3543,
+                  1518
+                ]
+              },
+              {
+                "runId": "66af3d550ef22752eec78f93f9c84cecf26921c9"
+              },
+              {
+                "runId": "94052b40e05865de39c171572063fb0c484a7bcf",
+                "from": [
+                  3324,
+                  1212
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "338d286f39cf5748b70c1433e74fc82d91e9fd97": "52e4df1dbeed039883b8adf7cd84d647e2cef738b30823227a53b691fe54089f",
+          "66af3d550ef22752eec78f93f9c84cecf26921c9": "8d3c628111445e6adc79e00138aaba82a184b6249334c6725d0e05297eb78747",
+          "94052b40e05865de39c171572063fb0c484a7bcf": "82dc1324d1b3ae4986e3a7cdb68b0ef07697c13b2cfb3b81c4f3ac2d9c6c9965",
+          "f3db4193022a669f8e78d8f4eef5d3e45ed119b0": "7f10f429ebd270c163d4fd661a74032ff89298d6216f6a45a814ce7576dcadb8"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/309920438",
+          "https://www.openstreetmap.org/way/888270046",
+          "https://www.openstreetmap.org/way/888270049",
+          "https://www.openstreetmap.org/way/888270050"
+        ]
+      }
+    ]
+  }
+}

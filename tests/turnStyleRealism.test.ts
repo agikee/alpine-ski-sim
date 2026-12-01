@@ -180,10 +180,11 @@ describe('Turn-Radius Diversity & Natural Sweeping Cadence', () => {
     const gentleDelta = gentleMog.turnPhase - startGentlePhase;
     expect(steepDelta).toBeGreaterThan(gentleDelta * 1.45);
 
-    // Part B: Big-mountain Whistler (0.298) & Niseko (0.19) world-space distance per turn >= 8.0 units
+    // Part B: Keep the displacement check across both original compressed scales and the remapped Ace Gondola.
     for (const [resortId, maxScale] of [
       ['whistler-bc', 0.35],
-      ['niseko-jp', 0.25],
+      ['rusutsu-jp', 0.25],
+      ['niseko-jp', 0.35],
     ] as const) {
       const resort = getResortProfile(resortId);
       const sec = getResortSectorTerrain(resort.id);

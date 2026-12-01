@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Bunny · Funny Bunny",
+        "liftId": "f47ac2536edf724714c4b744a6fc8681014fc1cc",
+        "runId": "9ee06e1e1fd4ef491640646c705a9738c8e2c31d",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 2,
+            "vertical": 0.41796875
+          },
+          {
+            "horizontal": 9.219544457292887,
+            "vertical": 0.09375
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -29,8 +47,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 71,
-    "ratedRunLines": 58,
+    "features": 72,
+    "ratedRunLines": 59,
     "liftLines": 13
   },
   "terrain": {
@@ -388,13 +406,6 @@
       {
         "kind": "run",
         "name": "Sisters Chute",
-        "zones": [
-          "Frontside"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "The Wall",
         "zones": [
           "Frontside"
         ]

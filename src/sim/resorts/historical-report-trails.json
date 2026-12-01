@@ -1,0 +1,76 @@
+{
+  "niseko-jp": {
+    "niseko-jp-tr-0": "Peak Gate G3",
+    "niseko-jp-tr-1": "Holiday",
+    "niseko-jp-tr-2": "Super",
+    "niseko-jp-tr-3": "Miharashi",
+    "niseko-jp-tr-4": "Center",
+    "niseko-jp-tr-5": "Green",
+    "niseko-jp-tr-6": "Konayuki",
+    "niseko-jp-tr-7": "Shirakaba",
+    "niseko-jp-tr-8": "Alpen",
+    "niseko-jp-tr-9": "Family"
+  },
+  "cypress-bc": {
+    "cypress-bc-tr-0": "Collins",
+    "cypress-bc-tr-1": "Horizon",
+    "cypress-bc-tr-2": "Humpty Dumpty",
+    "cypress-bc-tr-3": "Slash",
+    "cypress-bc-tr-4": "Gibsons Glades",
+    "cypress-bc-tr-5": "Lower Bowen",
+    "cypress-bc-tr-6": "Rainbow",
+    "cypress-bc-tr-7": "Upper Bowen"
+  },
+  "june-ca": {
+    "june-ca-tr-0": "Sunrise",
+    "june-ca-tr-1": "Matterhorn",
+    "june-ca-tr-2": "Chairline",
+    "june-ca-tr-3": "Schatzi",
+    "june-ca-tr-4": "Sunset",
+    "june-ca-tr-5": "Lower Davos",
+    "june-ca-tr-6": "Deer Bowl",
+    "june-ca-tr-7": "Pro Bowl"
+  },
+  "northstar-tahoe": {
+    "northstar-tahoe-tr-0": "West Ridge",
+    "northstar-tahoe-tr-1": "Powder Bowl",
+    "northstar-tahoe-tr-2": "Ax Handle",
+    "northstar-tahoe-tr-3": "East Ridge",
+    "northstar-tahoe-tr-4": "Tonini's",
+    "northstar-tahoe-tr-5": "Goldmine",
+    "northstar-tahoe-tr-6": "Polaris",
+    "northstar-tahoe-tr-7": "Lumberjack"
+  },
+  "palisades-tahoe": {
+    "palisades-tahoe-tr-0": "Easy Street",
+    "palisades-tahoe-tr-1": "Women's Downhill",
+    "palisades-tahoe-tr-2": "Moseley's",
+    "palisades-tahoe-tr-3": "Red Dog Ridge",
+    "palisades-tahoe-tr-4": "Fingers",
+    "palisades-tahoe-tr-5": "Mountain Run",
+    "palisades-tahoe-tr-6": "Home Run",
+    "palisades-tahoe-tr-7": "Nose",
+    "palisades-tahoe-tr-8": "Sunnyside",
+    "palisades-tahoe-tr-9": "Julia's Gold"
+  },
+  "rusutsu-jp": {
+    "rusutsu-jp-tr-0": "Isola Grand",
+    "rusutsu-jp-tr-1": "Furikozawa",
+    "rusutsu-jp-tr-2": "Steamboat-A",
+    "rusutsu-jp-tr-3": "Fuboru",
+    "rusutsu-jp-tr-4": "East Tignes",
+    "rusutsu-jp-tr-5": "Steamboat-B",
+    "rusutsu-jp-tr-6": "Isola Grand Bypass",
+    "rusutsu-jp-tr-7": "Isola-A"
+  },
+  "whistler-bc": {
+    "whistler-bc-tr-0": "Pika's Traverse",
+    "whistler-bc-tr-1": "Harmony Ridge",
+    "whistler-bc-tr-2": "Glacier Bowl",
+    "whistler-bc-tr-3": "Harmony Bowl",
+    "whistler-bc-tr-4": "Harmony Piste",
+    "whistler-bc-tr-5": "Little Whistler Bowl",
+    "whistler-bc-tr-6": "GS Run",
+    "whistler-bc-tr-7": "Ridge Run"
+  }
+}

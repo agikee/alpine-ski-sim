@@ -38,7 +38,8 @@
     "areaIds": [
       "relation/4639999"
     ],
-    "existingSector": true
+    "defaultArea": "J7 · Sunrise",
+    "coverageFile": "scripts/connected-network-coverage.json"
   },
   "station": {
     "provider": "CDEC",
@@ -61,7 +62,7 @@
     "baseZoneName": "June Base",
     "hasDistantLakeVista": false,
     "vistaType": "high_sierra",
-    "modeledPodLabel": "Rainbow Summit · Chair J6/J7",
+    "modeledPodLabel": "J7 · Sunrise",
     "scenarios": {
       "bluebird_corn": {
         "defaults": {

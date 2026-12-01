@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { passDestinations } from './ui/PassDirectory.ts';
 import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable } from './deployment.ts';
 import { AlpineAudio } from './audio/AlpineAudio.ts';
+import { MappedMountain } from './render/MappedMountain.ts';
 import { AlpineAtmosphere } from './render/AlpineAtmosphere.ts';
 import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
 import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
@@ -18,8 +19,8 @@ import {
 } from './sim/liveResortFeed.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
 import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.ts';
-import { loadNetwork, loadNetworkTerrain, unavailableItinerary } from './sim/resorts/resortNetwork.ts';
-import { buildNetworkSector, buildNetworkTransfer } from './sim/resorts/networkSector.ts';
+import { describeMapLine, displayName, type NetworkFeature, loadNetwork, loadNetworkTerrain, unavailableItinerary } from './sim/resorts/resortNetwork.ts';
+import { buildNetworkSector, buildNetworkTransfer, courseSelection, canModel } from './sim/resorts/networkSector.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
@@ -104,6 +105,12 @@ export async function bootstrap(): Promise<void> {
   const mountainRenderer = new InstancedMountainRenderer(scene);
   await mountainRenderer.loadAssets(opening.sector);
 
+  // A measured local sector can open immediately, even on a slow map connection.
+  let landscape: MappedMountain | undefined;
+  let landscapeRequest: { id: string } | undefined;
+  let pickedLine: NetworkFeature | undefined;
+  let northUp = false;
+  const openWholeOnArrival = new URLSearchParams(location.search).get('view') === 'mountain';
   const cameraRig = new AlpineCameraRig(camera, canvas);
   const audio = new AlpineAudio();
 
@@ -148,6 +155,8 @@ export async function bootstrap(): Promise<void> {
       },
       window.location.search,
     );
+    if (cameraRig.getMode() === 'whole_resort') url.searchParams.set('view', 'mountain');
+    else url.searchParams.delete('view');
     return url;
   };
 
@@ -234,7 +243,10 @@ export async function bootstrap(): Promise<void> {
   };
 
   const renderSceneFrame = (): void => {
-    if (activePerformanceMode !== 'high') {
+    if (landscape && cameraRig.getMode() === 'whole_resort') {
+      renderer.render(landscape.scene, camera);
+      updateStationLabels();
+    } else if (activePerformanceMode !== 'high') {
       renderer.render(scene, camera);
     } else {
       postPipeline.render(sim.simTime);
@@ -419,7 +431,108 @@ export async function bootstrap(): Promise<void> {
 
   let resortSwitchSeq = 0;
 
+  const labelElements: HTMLSpanElement[] = [];
+  const labelPoint = new THREE.Vector3();
+  const lastLabelView = new THREE.Matrix4();
+  const labelView = new THREE.Matrix4();
+  let labelMountain: MappedMountain | undefined;
+  let labelWidth = 0, labelHeight = 0;
+  function updateStationLabels() {
+    if (!landscape || cameraRig.getMode() !== 'whole_resort') return;
+    const height = viewportHeight, width = viewportWidth;
+    labelView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    if (labelMountain === landscape && labelView.equals(lastLabelView) && labelWidth === width && labelHeight === height) return;
+    lastLabelView.copy(labelView);
+    labelMountain = landscape;
+    labelWidth = width;
+    labelHeight = height;
+    const used: {x: number; y: number}[] = [];
+    for (const [i, station] of landscape.labels.entries()) {
+      let el = labelElements[i];
+      if (!el) {
+        el = document.createElement('span');
+        hudRoot.querySelector('#resort-station-labels')!.append(el);
+        labelElements.push(el);
+      }
+      if (el.textContent !== station.name) el.textContent = station.name;
+      labelPoint.copy(station.point).project(camera);
+      const x = (labelPoint.x + 1) * width / 2, y = (1 - labelPoint.y) * height / 2;
+      el.hidden = labelPoint.z > 1 || labelPoint.z < -1 || x < 65 || x > width - 65 || y < 75 || y > height - 100 ||
+        used.some(p => Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 26);
+      if (!el.hidden) {
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        used.push({ x, y });
+      }
+    }
+    for (let i = landscape.labels.length; i < labelElements.length; i++) labelElements[i].hidden = true;
+  }
+
+  const describeLandscape = (message?: string) => {
+    const returnRoute = pickedLine?.kind === 'lift' && landscape?.network.areas?.find(
+      area => area.returnToLift && area.liftId === pickedLine?.id,
+    )?.descent;
+    const detail = hudRoot.querySelector<HTMLElement>('#resort-terrain-detail')!;
+    detail.textContent = returnRoute && pickedLine ? displayName(pickedLine) + ' · Ski back via ' + returnRoute.name :
+      message ?? (landscape ? 'Select a run or lift to see its name.' : 'Loading mapped terrain…');
+    const outline = hudRoot.querySelector<HTMLElement>('#resort-area-outline')!;
+    outline.hidden = !landscape;
+    outline.textContent = landscape?.context.visible ? '▱ Outlined area is the current simulation' :
+      'The original lift area could not be aligned. Select a mapped lift or run to ride its terrain.';
+    const review = pickedLine && landscape && courseSelection(landscape.network, landscape.terrain, pickedLine);
+    landscape?.selectCourse(review?.playable ? pickedLine?.id : undefined);
+    const ride = hudRoot.querySelector<HTMLButtonElement>('#resort-terrain-ride')!;
+    ride.hidden = !pickedLine || !canModel(pickedLine) || review?.playable === false;
+    ride.textContent = review ? 'Ride mapped descent' : pickedLine?.kind === 'run' ? 'Ride mapped run' : 'Open lift area';
+    if (review) detail.textContent =
+      review.text + (review.playable ? ' The circle marks the finish.' : '');
+  };
+
+  const loadLandscape = (sector: ResortSectorTerrain) => {
+    const id = sector.spec.resortId;
+    if (landscape?.network.resortId === id) {
+      landscape.align(sector);
+      terrain.setMapReference(landscape.context);
+      return;
+    }
+    if (landscapeRequest?.id === id) return;
+    terrain.setMapReference();
+    labelMountain = undefined;
+    landscape?.dispose();
+    landscape = undefined;
+    describeLandscape();
+    const request = { id };
+    landscapeRequest = request;
+    void (async () => {
+      const network = await loadNetwork(id);
+      const dem = await loadNetworkTerrain(network);
+      if (landscapeRequest !== request || sim.sectorTerrain?.spec.resortId !== id) return;
+      landscape = new MappedMountain(network, dem);
+      landscape.align(sim.sectorTerrain);
+      scene.add(landscape.context);
+      terrain.setMapReference(landscape.context);
+      describeLandscape();
+      if (cameraRig.getMode() === 'whole_resort') cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
+    })().catch(() => {
+      if (landscapeRequest !== request) return;
+      if (cameraRig.getMode() === 'whole_resort') {
+        hud.setActiveCamera('drone');
+        cameraRig.setMode('drone', sim);
+        hud.showResortLoadError('The whole-resort terrain could not load. The lift area is available. Choose Whole resort to retry.');
+        syncUrlToHistory();
+      }
+    }).finally(() => {
+      if (landscapeRequest === request) landscapeRequest = undefined;
+    });
+  };
+
   const showSector = (sector: ResortSectorTerrain, snap: MountainConditionsSnapshot): void => {
+    pickedLine = undefined;
+    if (cameraRig.getMode() === 'whole_resort') {
+      hud.setActiveCamera('drone');
+      cameraRig.setMode('drone', sim);
+    }
+    loadLandscape(sector);
     atmosphere.rebuildFloodlights(sector);
     atmosphere.fitShadowBounds(sector.snowBounds);
     hud.setTrailMapSector(sector);
@@ -453,7 +566,7 @@ export async function bootstrap(): Promise<void> {
     hud.setInspectorVisible(false);
     selectedTrailIdx = -1;
     let snap = sim.setResortWithSector(profile, sector, preserveWeather);
-    if (urlSyncReady && !sector.spec.mappedTransfer) snap = sim.seekTimeOfDay(snap.selectedHour, isNight, true);
+    if (urlSyncReady && !sector.spec.mappedTransfer && !sector.spec.courseRide) snap = sim.seekTimeOfDay(snap.selectedHour, isNight, true);
     terrain.setTerrainProvider(sector);
     mountainRenderer.rebuildSectorProps(sector);
     mountainRenderer.clearSnowTracks();
@@ -649,6 +762,13 @@ export async function bootstrap(): Promise<void> {
         hud.setSelectedTrail(-1);
       }
       cameraRig.setMode(mode, sim);
+      if (mode === 'whole_resort' && sim.sectorTerrain) {
+        pickedLine = undefined;
+        describeLandscape();
+        if (landscape) cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
+        else loadLandscape(sim.sectorTerrain);
+      }
+      syncUrlToHistory();
       if ((mode === 'follow' || mode === 'ski_pov') && sim.selectedSkierId >= 0) {
         hud.setInspectorVisible(true);
       }
@@ -963,11 +1083,17 @@ export async function bootstrap(): Promise<void> {
     syncAllConditionsToRender(sim.setWeatherOverrides(urlInit.weather.inputs, urlInit.weather));
   }
   const initialHour = urlInit.hour ?? sim.conditions.selectedHour;
-  if (sim.sectorTerrain?.spec.mappedTransfer) {
+  if (sim.sectorTerrain?.spec.mappedTransfer || sim.sectorTerrain?.spec.courseRide) {
     syncAllConditionsToRender(sim.setTimeOfDay(initialHour, isNight));
     sim.restartTransfer();
   } else seekResortTime(initialHour, true);
   syncSkierCountsHud();
+  if (openWholeOnArrival) {
+    hud.setActiveCamera('whole_resort');
+    cameraRig.setMode('whole_resort', sim);
+    if (landscape) cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
+    else if (sim.sectorTerrain) loadLandscape(sim.sectorTerrain);
+  }
   urlSyncReady = true;
   syncUrlToHistory();
   dismissBootSplash();
@@ -1095,6 +1221,28 @@ export async function bootstrap(): Promise<void> {
   const ndc = new THREE.Vector2();
   const pinProj = new THREE.Vector3();
 
+  const northButton = hudRoot.querySelector<HTMLButtonElement>('#resort-north')!;
+  northButton.onclick = () => {
+    if (!landscape || cameraRig.getMode() !== 'whole_resort') return;
+    northUp = !northUp;
+    northButton.textContent = northUp ? 'Face uphill' : 'Face north';
+    cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
+  };
+
+  hudRoot.querySelector<HTMLButtonElement>('#resort-terrain-ride')!.onclick = async () => {
+    if (!landscape || !pickedLine || !canModel(pickedLine)) return;
+    const id = landscape.network.resortId;
+    try {
+      const spec = buildNetworkSector(landscape.network, landscape.terrain, pickedLine);
+      const snap = await applyResortSector(id, spec, true);
+      if (!snap) return;
+      selectTrail(0, true);
+      syncUrlToHistory();
+    } catch {
+      if (sim.sectorTerrain?.spec.resortId === id) describeLandscape('This line has no playable lift area.');
+    }
+  };
+
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus({ preventScroll: true });
     downX = e.clientX;
@@ -1108,6 +1256,14 @@ export async function bootstrap(): Promise<void> {
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
+    if (cameraRig.getMode() === 'whole_resort') {
+      if (landscape) {
+        pickedLine = landscape.featureAt(ndc, camera, rect.height);
+        describeLandscape(pickedLine ? [displayName(pickedLine), pickedLine.grade.replaceAll('_', ' '), describeMapLine(pickedLine, landscape.terrain),
+          canModel(pickedLine) ? '' : 'Map only'].filter(Boolean).join(' · ') : undefined);
+      }
+      return;
+    }
     if (clickTool === 'inspect') {
       const hitSkier = mountainRenderer.pickSkierAtNdc(ndc.x, ndc.y, camera, sim.agents);
       if (hitSkier) {
@@ -1137,7 +1293,7 @@ export async function bootstrap(): Promise<void> {
   });
 
   canvas.addEventListener('dblclick', (e) => {
-    if (sim.isPlayerRiding() || clickTool !== 'inspect') return;
+    if (sim.isPlayerRiding() || clickTool !== 'inspect' || cameraRig.getMode() === 'whole_resort') return;
     const rect = canvas.getBoundingClientRect();
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1165,6 +1321,7 @@ export async function bootstrap(): Promise<void> {
     viewportHeight = height;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    if (landscape && cameraRig.getMode() === 'whole_resort') cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
     postPipeline.setPixelRatio(dpr);
@@ -1174,7 +1331,7 @@ export async function bootstrap(): Promise<void> {
   window.addEventListener('resize', resizeViewport);
 
   // Expose debug handle for automated checks
-  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, postPipeline, resortClockHour };
+  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, postPipeline, resortClockHour, get landscape() { return landscape; } };
 
   let hudTimer = 0;
   const occZoneX = new Float32Array(16);
@@ -1224,8 +1381,8 @@ export async function bootstrap(): Promise<void> {
       sim.sprayQueue.length = 0;
       return;
     }
-    terrain.syncTextures(seconds);
     const camModeNow = cameraRig.getMode();
+    const viewingMountain = camModeNow === 'whole_resort' && !!landscape;
     const isRiderCam = camModeNow === 'follow' || camModeNow === 'ski_pov';
     const povAgentId = camModeNow === 'ski_pov' ? cameraRig.getActiveFollowAgentId(sim) : -1;
     const showRing = hud.isInspectorVisible() && !isRiderCam;
@@ -1233,9 +1390,14 @@ export async function bootstrap(): Promise<void> {
     // Projected two-metre figure below six CSS pixels: keep its moving marker.
     const detailDistance = activePerformanceMode === 'high' ? Infinity :
       viewportHeight / (6 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
-    mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview, camera.position, detailDistance);
+    if (viewingMountain) {
+      sim.sprayQueue.length = 0;
+    } else {
+      terrain.syncTextures(seconds);
+      mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview, camera.position, detailDistance);
+      atmosphere.updateWeatherParticles(seconds, camera.position);
+    }
     cameraRig.update(sim, rawDt, alpha);
-    atmosphere.updateWeatherParticles(seconds, camera.position);
     const rx = camera.matrixWorld.elements[0];
     const rz = camera.matrixWorld.elements[2];
     const rLen = Math.hypot(rx, rz) || 1;
@@ -1247,7 +1409,7 @@ export async function bootstrap(): Promise<void> {
     }
 
     // Project 3D Elevation Zone & Trail Pins cleanly inside the open viewport (zero-GC typed arrays)
-    const showPins = hud.arePinsVisible() && !isRiderCam && !hud.isZenMode();
+    const showPins = camModeNow !== 'whole_resort' && hud.arePinsVisible() && !isRiderCam && !hud.isZenMode();
     const vw = viewportWidth;
     const vh = viewportHeight;
     const rightPinPad = hud.isDrawerOpen() && vw >= 900 ? 404 : vw < 640 ? 64 : 108;

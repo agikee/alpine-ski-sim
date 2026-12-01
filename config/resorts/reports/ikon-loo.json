@@ -55,8 +55,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 95,
-    "ratedRunLines": 80,
+    "features": 101,
+    "ratedRunLines": 86,
     "liftLines": 12
   },
   "terrain": {
@@ -125,20 +125,6 @@
       },
       {
         "kind": "run",
-        "name": "Big Dipper",
-        "zones": [
-          "Loon Peak"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Bucksaw",
-        "zones": [
-          "North Peak"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Homeowner Trails",
         "zones": [
           "South Peak"
@@ -160,23 +146,9 @@
       },
       {
         "kind": "run",
-        "name": "Mike's Way",
-        "zones": [
-          "Loon Peak"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Sarsaparilla",
         "zones": [
           "West Basin"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Skidder",
-        "zones": [
-          "Loon Peak"
         ]
       },
       {

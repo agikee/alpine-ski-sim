@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 272,
-    "ratedRunLines": 246,
+    "features": 273,
+    "ratedRunLines": 247,
     "liftLines": 25
   },
   "terrain": {
@@ -231,11 +231,6 @@
       {
         "kind": "run",
         "name": "Dally - Upper",
-        "zones": []
-      },
-      {
-        "kind": "run",
-        "name": "Falcon Park",
         "zones": []
       },
       {

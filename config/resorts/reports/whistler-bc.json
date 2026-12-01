@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Harmony 6 · Harmony Ridge",
+        "liftId": "f4d2327f30ebf38c43ed2b607028a9271be567a0",
+        "runId": "c7da827b68e5804e8c49d6e1d001db49e16d33c1",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 40.44749683231337,
+            "vertical": 5.82421875
+          },
+          {
+            "horizontal": 48.60041152089147,
+            "vertical": 0.2998046875
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -29,8 +47,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 683,
-    "ratedRunLines": 607,
+    "features": 689,
+    "ratedRunLines": 613,
     "liftLines": 36
   },
   "terrain": {
@@ -44,9 +62,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "whistler-harmony",
-    "source": "authored-sector",
-    "sha256": "599e74fbadd03456d10acdeb08f8e93a1486274e6a46ccfe8fcc300c321293d8"
+    "sector": "whistler-bc-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {
@@ -257,13 +274,6 @@
         "name": "Cloud Nine Upper",
         "zones": [
           "7th Heaven"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Cockalorum",
-        "zones": [
-          "Peak / T-bar"
         ]
       },
       {
@@ -604,13 +614,6 @@
       },
       {
         "kind": "run",
-        "name": "Horstman Face",
-        "zones": [
-          "Glacier / Showcase T-bar"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Hugh's Heaven Lower",
         "zones": [
           "7th Heaven"
@@ -737,13 +740,6 @@
       },
       {
         "kind": "run",
-        "name": "Monday's",
-        "zones": [
-          "Peak / T-bar"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "North Flute Bowl",
         "zones": [
           "Symphony"
@@ -754,13 +750,6 @@
         "name": "Northern Lights Lower",
         "zones": [
           "Fitzsimmons / Whistler Village Gondola - Lower"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Outer Limits",
-        "zones": [
-          "Crystal Ridge"
         ]
       },
       {
@@ -926,13 +915,6 @@
       },
       {
         "kind": "run",
-        "name": "Stephan's Chute",
-        "zones": [
-          "Peak / T-bar"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Stoker Rolls",
         "zones": [
           "Excelerator / Catskinner / Blackcomb Gondola - Upper"
@@ -976,13 +958,6 @@
       {
         "kind": "run",
         "name": "T-Bar Bowl",
-        "zones": [
-          "Peak / T-bar"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "The Cirque",
         "zones": [
           "Peak / T-bar"
         ]

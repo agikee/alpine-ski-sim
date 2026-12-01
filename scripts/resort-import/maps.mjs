@@ -59,11 +59,15 @@ export function unmatchedInventory(network, operator) {
 
 export function bakeDefaultSector(network, terrain, manifest) {
   const { map } = manifest;
-  const existingArea = network.areas?.find(area => area.name === (map.defaultArea ?? network.defaultArea));
+  const existingArea = network.areas?.find(area => map.defaultLiftId
+    ? area.liftId === map.defaultLiftId
+    : area.name === (map.defaultArea ?? network.defaultArea));
   const lifts = network.features.filter(feature => feature.kind === 'lift' && canModel(feature));
   const runs = network.features.filter(feature => feature.kind === 'run' && canModel(feature));
   let area = existingArea;
-  if (map.defaultLiftId) {
+  if (existingArea?.returnToLift) {
+    existingArea.name = map.defaultArea ?? existingArea.name;
+  } else if (map.defaultLiftId) {
     area = { name: map.defaultArea ?? displayName(lifts.find(lift => lift.id === map.defaultLiftId) ??
       { name: 'Mapped ski area', kind: 'lift' }), liftId: map.defaultLiftId, runId: map.defaultRunId };
   } else if (!existingArea) {

@@ -73,8 +73,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 173,
-    "ratedRunLines": 147,
+    "features": 180,
+    "ratedRunLines": 154,
     "liftLines": 17
   },
   "terrain": {
@@ -143,13 +143,6 @@
       },
       {
         "kind": "run",
-        "name": "Free Fall Gully",
-        "zones": [
-          "Glades"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Janeway Junction",
         "zones": [
           "Upper Mountain"
@@ -167,20 +160,6 @@
         "name": "Liftline Cut Through",
         "zones": [
           "Upper Mountain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Moondance",
-        "zones": [
-          "Glades"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Shred Wood Forest",
-        "zones": [
-          "Glades"
         ]
       },
       {
@@ -207,34 +186,6 @@
       {
         "kind": "run",
         "name": "The Chute",
-        "zones": [
-          "Upper Mountain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Upper Down Easter",
-        "zones": [
-          "Upper Mountain"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Vertigo",
-        "zones": [
-          "Glades"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Why Not",
-        "zones": [
-          "Glades"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "World Cup",
         "zones": [
           "Upper Mountain"
         ]

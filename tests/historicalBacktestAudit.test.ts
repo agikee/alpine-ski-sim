@@ -172,7 +172,12 @@ describe('Historical Real-World Hindcast Audit (Open-Meteo ERA5 + USDA SNOTEL)',
     const nisekoPm = evalCaseAt('hokkaido-jan2024-japow', 15.0);
     expect(nisekoPm.elev.bands[1].tempC).toBeLessThan(-8);
     expect(nisekoPm.elev.bands[1].surfaceLabel).not.toBe('Blue Ice');
-    expect(nisekoPm.powder.overallScore).toBeGreaterThanOrEqual(7.5);
+    // The archive describes fresh, dry snow. It has no measured queue at the 2026 Ace Gondola.
+    expect(nisekoPm.snap.freshSnowDensityPct).toBeLessThanOrEqual(10.5);
+    expect(nisekoPm.snap.isRainingAtBase).toBeFalsy();
+    expect(nisekoPm.powder.factors.find(f => f.id === 'powder_base')?.detail).toContain('Light Dry Pow');
+    const forecastOnly = computeExperienceReport(nisekoPm.snap, undefined, 'metric', 'powder_freeride');
+    expect(['Great Riding', 'Prime Alpine']).toContain(forecastOnly.summaryLabel);
 
     // 3. Heavenly warm spring slush + 76 km/h wind hold (2024-04-12 @ 12:00): honest sub-6.0 score
     const springSlush = evalCaseAt('tahoe-apr2024-spring-corn', 12.0);

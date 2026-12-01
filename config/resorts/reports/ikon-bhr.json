@@ -72,8 +72,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 59,
-    "ratedRunLines": 47,
+    "features": 60,
+    "ratedRunLines": 48,
     "liftLines": 7
   },
   "terrain": {
@@ -150,13 +150,6 @@
       {
         "kind": "run",
         "name": "Magic Carpet Area",
-        "zones": [
-          "Boyne Highlands"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Maple Hollow",
         "zones": [
           "Boyne Highlands"
         ]

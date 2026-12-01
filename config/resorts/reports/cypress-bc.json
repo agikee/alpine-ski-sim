@@ -12,8 +12,26 @@
     ]
   },
   "returnRoutes": {
-    "status": "untested",
-    "areas": []
+    "status": "geometry-checked",
+    "areas": [
+      {
+        "name": "Lions Express · Collins",
+        "liftId": "c7391bbdf577a326b4310b4356fce0d7eba533bb",
+        "runId": "5d32fc8da255f42ad104fcd886dd45995a458d4b",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 20.248456731316587,
+            "vertical": 1.8994140625
+          },
+          {
+            "horizontal": 28.30194339616981,
+            "vertical": 0.9228515625
+          }
+        ],
+        "issues": []
+      }
+    ]
   },
   "map": {
     "source": "https://www.openskidata.org/",
@@ -29,8 +47,8 @@
     },
     "status": "ready",
     "missingAreaIds": [],
-    "features": 86,
-    "ratedRunLines": 68,
+    "features": 92,
+    "ratedRunLines": 74,
     "liftLines": 7
   },
   "terrain": {
@@ -44,9 +62,8 @@
   },
   "simulation": {
     "status": "ready",
-    "sector": "cypress-strachan",
-    "source": "authored-sector",
-    "sha256": "c80bcb0537e87e39ced4bd10aec584bcbdeba2e9e1498250d3f5e6854de9bcb5"
+    "sector": "cypress-bc-default",
+    "source": "atlas"
   },
   "weather": {
     "alpine": {
@@ -114,28 +131,7 @@
       },
       {
         "kind": "run",
-        "name": "Black Fly",
-        "zones": [
-          "Raven Ridge"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Black on Black",
-        "zones": [
-          "Raven Ridge"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "Bowen West",
-        "zones": [
-          "Lions Express"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Bowen West Glades",
         "zones": [
           "Lions Express"
         ]
@@ -157,13 +153,6 @@
       {
         "kind": "run",
         "name": "Cat Track (upper)",
-        "zones": [
-          "Lions Express"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Crater Glades",
         "zones": [
           "Lions Express"
         ]
@@ -226,13 +215,6 @@
       },
       {
         "kind": "run",
-        "name": "Meteor",
-        "zones": [
-          "Raven Ridge"
-        ]
-      },
-      {
-        "kind": "run",
         "name": "PGS",
         "zones": [
           "Eagle Express"
@@ -243,13 +225,6 @@
         "name": "Top Gun",
         "zones": [
           "Sky Quad"
-        ]
-      },
-      {
-        "kind": "run",
-        "name": "Under the Volcano Glades",
-        "zones": [
-          "Lions Express"
         ]
       }
     ]

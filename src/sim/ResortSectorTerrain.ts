@@ -1,3 +1,5 @@
+import { LiftPath } from './LiftPath.ts';
+import { liftTiming, type LiftTiming } from './liftTiming.ts';
 import { buildDirectedJunctions, liftReachability, liftTrailAccess, remainingTrailChanges, type LiftTrailAccess } from './trailRouting.ts';
 import { withHeavenlyReturns } from './resorts/heavenlyReturns.ts';
 import { LIFT_PYLON_COUNT, type LiftPylonSpec, type TrailSample, type Vec3Tuple } from './BowlTerrain.ts';
@@ -47,13 +49,15 @@ export interface PodLiftSpec {
   index: number;
   name: string;
   type: string;
-  rideSeconds?: number;
+  timing?: LiftTiming;
   baseX: number;
   baseZ: number;
   summitX: number;
   summitZ: number;
   tier: 'upper_ridge' | 'lower_sheltered';
   windHoldKmh: number;
+  path: LiftPath;
+  returnPath?: LiftPath;
   unloadTrailIdx: number;
   unloadProgress01: number;
 }
@@ -157,8 +161,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
   private readonly islandMaskGrid: Float32Array;
   private readonly nearestTrailIdxGrid: Int16Array;
   private readonly microReliefGrid: Float32Array;
-  private readonly pylonBaseElevs: Float32Array;
-  private readonly podPylonElevs: Float32Array[];
+  private readonly podPylonElevs: { up: Float32Array; down?: Float32Array }[];
 
   public resortProfile(resort: ResortProfile): ResortProfile {
     const trails = this.compiledTrails;
@@ -230,7 +233,8 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     });
 
     this.precomputeTrailField();
-    this.applyMicroTerrainRelief();
+    // The mapped ride and its surroundings use the same sampled elevation surface.
+    if (!spec.networkElevation) this.applyMicroTerrainRelief();
 
     this.normalXGrid = new Float32Array(total);
     this.normalYGrid = new Float32Array(total);
@@ -260,23 +264,6 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const summitElev = this.getElevation(spec.lift.summitX, spec.lift.summitZ);
     this.localBaseY = spec.networkElevation?.baseY ?? Math.min(baseElev, summitElev - 20);
     this.localSummitY = spec.networkElevation?.summitY ?? Math.max(summitElev, this.localBaseY + 30);
-
-    // Pre-sample terrain heights at each pylon / span midpoint so haul rope stays safely above ridges
-    const pylonSamples = LIFT_PYLON_COUNT + 2;
-    this.pylonBaseElevs = new Float32Array(pylonSamples);
-    for (let i = 0; i < pylonSamples; i++) {
-      const t = i / (pylonSamples - 1);
-      const px = spec.lift.baseX + (spec.lift.summitX - spec.lift.baseX) * t;
-      const pz = spec.lift.baseZ + (spec.lift.summitZ - spec.lift.baseZ) * t;
-      let maxGround = this.getElevation(px, pz);
-      if (i > 0) {
-        const prevT = (i - 0.5) / (pylonSamples - 1);
-        const mx = spec.lift.baseX + (spec.lift.summitX - spec.lift.baseX) * prevT;
-        const mz = spec.lift.baseZ + (spec.lift.summitZ - spec.lift.baseZ) * prevT;
-        maxGround = Math.max(maxGround, this.getElevation(mx, mz));
-      }
-      this.pylonBaseElevs[i] = maxGround;
-    }
 
     // Choose primary groomer run (longest easy/intermediate run)
     let bestGroomIdx = 0;
@@ -367,35 +354,45 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     this.podLifts = this.buildPodLifts();
     this.liftExits = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, true));
     this.liftEntries = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, false,
-      spec.mappedTransfer ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift));
+      spec.mappedTransfer || spec.courseRide ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift));
     this.podPylonElevs = this.podLifts.map((pod, pIdx) => {
-      if (pIdx === 0) return this.pylonBaseElevs;
-      const samples = 10; // 8 interior pylons + 2 terminal anchors
-      const arr = new Float32Array(samples);
-      for (let i = 0; i < samples; i++) {
-        const t = i / (samples - 1);
-        const px = pod.baseX + (pod.summitX - pod.baseX) * t;
-        const pz = pod.baseZ + (pod.summitZ - pod.baseZ) * t;
-        let maxG = this.getElevation(px, pz);
-        if (i > 0) {
-          const prevT = (i - 0.5) / (samples - 1);
-          const mx = pod.baseX + (pod.summitX - pod.baseX) * prevT;
-          const mz = pod.baseZ + (pod.summitZ - pod.baseZ) * prevT;
-          maxG = Math.max(maxG, this.getElevation(mx, mz));
+      const samples = pIdx === 0 ? LIFT_PYLON_COUNT + 2 : 10; // 8 interior pylons + 2 terminal anchors
+      const profile = (path: LiftPath) => {
+        const arr = new Float32Array(samples);
+        for (let i = 0; i < samples; i++) {
+          const t = i / (samples - 1);
+          const { x: px, z: pz } = path.at(t);
+          let maxG = this.getElevation(px, pz);
+          if (i > 0) {
+            const prevT = (i - 0.5) / (samples - 1);
+            const { x: mx, z: mz } = path.at(prevT);
+            maxG = Math.max(maxG, this.getElevation(mx, mz));
+          }
+          arr[i] = maxG;
         }
-        arr[i] = maxG;
-      }
-      return arr;
+        return arr;
+      };
+      return { up: profile(pod.path), down: pod.returnPath && profile(pod.returnPath) };
     });
   }
 
   private buildPodLifts(): PodLiftSpec[] {
+    const { lift, resortId, worldUnitsPerMeter } = this.spec;
+    const mainPath = new LiftPath({ x: lift.baseX, z: lift.baseZ }, { x: lift.summitX, z: lift.summitZ }, lift.via);
     const pods: PodLiftSpec[] = [
       {
         index: 0,
+        path: mainPath,
+        returnPath: this.spec.lift.returnVia && new LiftPath({ x: this.spec.lift.baseX, z: this.spec.lift.baseZ },
+          { x: this.spec.lift.summitX, z: this.spec.lift.summitZ }, this.spec.lift.returnVia),
         name: this.spec.lift.name,
         type: this.spec.lift.type,
-        rideSeconds: this.spec.lift.rideSeconds,
+        timing: liftTiming(resortId, lift.name, lift.rideSeconds, {
+          type: lift.type,
+          source: lift.rideTimeSource,
+          // Terminal elevation adds the climb without counting terrain under the cable.
+          cableMeters: Math.hypot(mainPath.length / worldUnitsPerMeter, this.spec.realSummitElevM - this.spec.realBaseElevM),
+        }),
         baseX: this.spec.lift.baseX,
         baseZ: this.spec.lift.baseZ,
         summitX: this.spec.lift.summitX,
@@ -408,13 +405,12 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     ];
 
     const wb = this.worldBounds;
-    const sb = this.snowBounds;
     const elevSpan = Math.max(10, this.localSummitY - this.localBaseY);
     const secs = (this.spec.secondaryLifts ?? []).slice(0, 3);
     for (const sLift of secs) {
       const y1 = this.getElevation(sLift.x1, sLift.z1);
       const y2 = this.getElevation(sLift.x2, sLift.z2);
-      const flip = y1 > y2;
+      const flip = !this.spec.networkElevation && y1 > y2;
       const bx = clamp(flip ? sLift.x2 : sLift.x1, wb.minX + 10, wb.maxX - 10);
       const bz = clamp(flip ? sLift.z2 : sLift.z1, wb.minZ + 10, wb.maxZ - 10);
       const sx = clamp(flip ? sLift.x1 : sLift.x2, wb.minX + 10, wb.maxX - 10);
@@ -426,11 +422,18 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
       const nearT = this.findNearestTrail(sx, sz, 110);
       const unloadTrailIdx = clamp(nearT >= 0 ? nearT : this.primaryGroomTrailIdx, 0, Math.max(0, this.compiledTrails.length - 1));
       const g = this.sampleTrailGuidance(unloadTrailIdx, sx, sz, 8);
+      const path = new LiftPath({x: bx, z: bz}, {x: sx, z: sz}, flip ? sLift.via?.slice().reverse() : sLift.via);
       pods.push({
         index: pods.length,
+        path,
+        returnPath: sLift.returnVia && new LiftPath({x:bx,z:bz}, {x:sx,z:sz}, flip ? [...sLift.returnVia].reverse() : sLift.returnVia),
         name: sLift.name,
         type: sLift.type,
-        rideSeconds: sLift.rideSeconds,
+        timing: liftTiming(resortId, sLift.name, sLift.rideSeconds, {
+          type: sLift.type,
+          source: sLift.rideTimeSource,
+          cableMeters: Math.hypot(path.length, this.getElevation(sx, sz) - this.getElevation(bx, bz)) / worldUnitsPerMeter,
+        }),
         baseX: bx,
         baseZ: bz,
         summitX: sx,
@@ -439,31 +442,6 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
         windHoldKmh: tier === 'upper_ridge' ? 70 : 98,
         unloadTrailIdx,
         unloadProgress01: clamp(g.progress01, 0.08, 0.72),
-      });
-    }
-
-    if (!this.spec.networkElevation && !pods.some((p) => p.tier === 'lower_sheltered')) {
-      const uScale = Math.max(0.35, this.spec.worldUnitsPerMeter);
-      let easyIdx = this.compiledTrails.findIndex((c) => c.spec.difficulty === 'easy');
-      if (easyIdx < 0) easyIdx = this.primaryGroomTrailIdx;
-      const midPt = this.samplePointAtProgress(easyIdx, 0.48);
-      const cleanLift = this.spec.lift.name.replace(/\s*Chairlift$/i, '');
-      const bx = clamp(this.spec.lift.baseX + (this.spec.lift.baseX >= 0 ? -16 : 16) * uScale, wb.minX + 18, wb.maxX - 18);
-      const bz = clamp(this.spec.lift.baseZ - 6 * uScale, sb.minZ + 55, wb.maxZ - 14);
-      const sx = clamp(midPt.x + midPt.rightX * 12 * uScale, sb.minX + 16, sb.maxX - 16);
-      const sz = clamp(Math.min(midPt.z, bz - Math.max(48, 95 * uScale)), sb.minZ + 40, bz - 45);
-      pods.push({
-        index: pods.length,
-        name: `${cleanLift} Lower Pod`,
-        type: 'chair_lift',
-        baseX: bx,
-        baseZ: bz,
-        summitX: sx,
-        summitZ: sz,
-        tier: 'lower_sheltered',
-        windHoldKmh: 98,
-        unloadTrailIdx: easyIdx,
-        unloadProgress01: 0.48,
       });
     }
 
@@ -487,10 +465,13 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const spanZ = wb.maxZ - wb.minZ;
     const lift = this.spec.lift;
 
-    const unloadX = clamp(lift.summitX - Math.sign(lift.summitX || 1) * 10, -145, 145);
-    const unloadZ = clamp(lift.summitZ + 12, -268, -170);
-    const loadX = clamp(lift.baseX - Math.sign(lift.baseX || 1) * 6, -145, 145);
-    const loadZ = clamp(lift.baseZ - 6, 175, 260);
+    const mapped = !!this.spec.networkElevation;
+    const unloadRadius = mapped ? 16 * this.spec.worldUnitsPerMeter : 28;
+    const loadRadius = mapped ? 20 * this.spec.worldUnitsPerMeter : 34;
+    const unloadX = mapped ? lift.summitX : clamp(lift.summitX - Math.sign(lift.summitX || 1) * 10, -145, 145);
+    const unloadZ = mapped ? lift.summitZ : clamp(lift.summitZ + 12, -268, -170);
+    const loadX = mapped ? lift.baseX : clamp(lift.baseX - Math.sign(lift.baseX || 1) * 6, -145, 145);
+    const loadZ = mapped ? lift.baseZ : clamp(lift.baseZ - 6, 175, 260);
 
     for (let iz = 0; iz < h; iz++) {
       const wz = wb.minZ + (iz / (h - 1)) * spanZ;
@@ -534,18 +515,18 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
         }
 
         // Summit unload & base lift loading plazas count as smooth groomed snow
-        const dUnload = Math.hypot(wx - unloadX, wz - unloadZ) - 28;
+        const dUnload = Math.hypot(wx - unloadX, wz - unloadZ) - unloadRadius;
         if (dUnload < minOutside) {
           minOutside = dUnload;
           bestCenterX = unloadX;
-          bestHalfW = 28;
+          bestHalfW = unloadRadius;
           bestTrailIdx = -1;
         }
-        const dLoad = Math.hypot(wx - loadX, wz - loadZ) - 34;
+        const dLoad = Math.hypot(wx - loadX, wz - loadZ) - loadRadius;
         if (dLoad < minOutside) {
           minOutside = dLoad;
           bestCenterX = loadX;
-          bestHalfW = 34;
+          bestHalfW = loadRadius;
           bestTrailIdx = -1;
         }
 
@@ -936,20 +917,19 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
 
   public getLiftPylons(): LiftPylonSpec[] {
     const pylons: LiftPylonSpec[] = [];
-    const { lift } = this.spec;
+    const lift = this.podLifts[0];
     for (let i = 1; i <= LIFT_PYLON_COUNT; i++) {
       const t = i / (LIFT_PYLON_COUNT + 1);
       pylons.push({
-        x: lift.baseX + (lift.summitX - lift.baseX) * t,
-        z: lift.baseZ + (lift.summitZ - lift.baseZ) * t,
+        ...lift.path.at(t),
         radius: 1.85,
       });
     }
     return pylons;
   }
 
-  public getLiftCordHeightAtT = (t: number): number => {
-    return this.getPodLiftCordHeightAtT(0, t);
+  public getLiftCordHeightAtT = (t: number, returning = false): number => {
+    return this.getPodLiftCordHeightAtT(0, t, returning);
   };
 
   public getPodLiftPylons(podIdx: number): LiftPylonSpec[] {
@@ -961,20 +941,19 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     for (let i = 1; i <= count; i++) {
       const t = i / (count + 1);
       pylons.push({
-        x: pod.baseX + (pod.summitX - pod.baseX) * t,
-        z: pod.baseZ + (pod.summitZ - pod.baseZ) * t,
+        ...pod.path.at(t),
         radius: 1.55,
       });
     }
     return pylons;
   }
 
-  public getPodLiftCordHeightAtT(podIdx: number, t: number): number {
+  public getPodLiftCordHeightAtT(podIdx: number, t: number, returning = false): number {
     const pod = this.podLifts[podIdx] ?? this.podLifts[0];
-    const elevs = this.podPylonElevs[podIdx] ?? this.pylonBaseElevs;
+    const anchors = this.podPylonElevs[podIdx] ?? this.podPylonElevs[0];
+    const elevs = returning && anchors.down ? anchors.down : anchors.up;
     const ct = clamp(t, 0, 1);
-    const x = pod.baseX + (pod.summitX - pod.baseX) * ct;
-    const z = pod.baseZ + (pod.summitZ - pod.baseZ) * ct;
+    const {x, z} = (returning && pod.returnPath ? pod.returnPath : pod.path).at(ct);
     const groundY = this.getElevation(x, z);
 
     const nSpans = Math.max(1, elevs.length - 1);

@@ -101,3 +101,41 @@ test('recovery from a hidden tab and an in-flight seek keep the rider and resort
   expect(clock.hour).toBe(10);
   expect(clock.text).toBe('10:00');
 });
+
+for (const [id, run] of [['kr-phoenix-pyeongchang', 'Panorama'], ['ikon-mnyp', 'Rainbow Paradise']]) {
+  test(`whole mountain and ride share the mapped ${run} trace`, async ({page}) => {
+    const shaderErrors = [];
+    page.on('console', msg => { if (msg.type() === 'error' && /shader|webglprogram/i.test(msg.text())) shaderErrors.push(msg.text()); });
+    await page.goto(`/?resort=${id}&wx=bluebird_corn&hour=9&view=mountain`);
+    const key = page.locator('.resort-terrain-key');
+    await expect(key).toContainText('Select a run');
+    await expect(page.locator('#resort-area-outline')).toBeVisible();
+    const point = await page.evaluate((run) => {
+      const {landscape, cameraRig} = window.__alpineApp;
+      const feature = landscape.network.features.find(f => f.name.includes(run));
+      const rect = document.querySelector('#alpine-canvas').getBoundingClientRect();
+      for (const [x,z] of feature.paths[0].slice(1,-1)) {
+        const v = landscape.mesh.position.clone().set(x, landscape.terrain.height(x,z), z);
+        landscape.mesh.localToWorld(v).project(cameraRig.camera);
+        if (landscape.featureAt(v, cameraRig.camera, rect.height)?.id !== feature.id) continue;
+        const px = rect.left + (v.x+1)*rect.width/2, py = rect.top + (1-v.y)*rect.height/2;
+        if (document.elementFromPoint(px,py)?.id === 'alpine-canvas') return {x:px,y:py};
+      }
+      throw Error('The mapped descent is outside the interactive camera frame');
+    },run);
+    await page.mouse.click(point.x,point.y);
+    await expect(key).toContainText(run);
+    await expect(key).toContainText('Operator lists');
+    await expect(key).toContainText(id === 'ikon-mnyp' ? '5.01 km' : '2.08 km');
+    await expect(key).toContainText('circle marks the finish');
+    await page.getByRole('button',{name:'Ride mapped descent',exact:true}).click();
+    await expect(key).toBeHidden();
+    await expect(page.locator('#atlas-sector-name')).toContainText(run);
+    expect(await page.evaluate(()=>window.__alpineApp.landscape.context.visible)).toBe(true);
+    await expect(page.locator('#atlas-sector-size')).toContainText('unverified');
+    await page.reload();
+    await expect(page.locator('#atlas-sector-name')).toContainText(run);
+    expect(await page.evaluate(() => window.__alpineApp.sim.agents.every(a => a.assignedTrailIdx === 0 && a.state !== 'queued'))).toBe(true);
+    expect(shaderErrors).toEqual([]);
+  });
+}

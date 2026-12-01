@@ -2,7 +2,8 @@ import { isPodLiftOnHold, type ResortSectorTerrain, type TrailSummary } from './
 import { findBestHourForProfile, type MountainConditionsSnapshot } from './MountainConditionsEngine.ts';
 import { resortClock } from './trailReports.ts';
 import type { PerceivedSurface, RiderProfile, TrailDifficulty, TrailSnowForecast } from './types.ts';
-import { liftTiming } from './liftTiming.ts';
+import { fallbackPassengerRideSec } from './ChairliftSystem.ts';
+import type { LiftTiming } from './liftTiming.ts';
 
 import { currentOperations, forecastSource, goodSnowHour, operationAt, type OperationsObservation } from './forecastTrust.ts';
 
@@ -38,6 +39,7 @@ export interface DayPlanLeg {
 
 export interface PlanTiming {
   liftSec: number;
+  liftTimeSource?: LiftTiming['source'];
   typicalQueueSec?: number;
   liftIdx?: number;
   trailIds?: readonly number[];
@@ -58,11 +60,9 @@ export function planTiming(sector: ResortSectorTerrain, queueSeconds?: number): 
     .map(entry => entry.trailIdx));
   const index = loops.findIndex(trails => trails.length > 0);
   const lift = sector.podLifts[index < 0 ? 0 : index];
-  const timing = liftTiming(sector.spec.resortId, lift.name, lift.rideSeconds);
-  const cable = Math.hypot(lift.summitX - lift.baseX, lift.summitZ - lift.baseZ,
-    sector.getElevation(lift.summitX, lift.summitZ) - sector.getElevation(lift.baseX, lift.baseZ)) / scale;
   return {
-    liftSec: timing?.nominalRideSec ?? Math.max(30, cable / 4 + 20),
+    liftSec: lift.timing?.nominalRideSec ?? fallbackPassengerRideSec(scale),
+    liftTimeSource: lift.timing?.source,
     typicalQueueSec: index === 0 && queueSeconds !== undefined && Number.isFinite(queueSeconds) && queueSeconds >= 0 ? queueSeconds : undefined,
     liftIdx: lift.index,
     trailIds: loops[index] ?? [],

@@ -37,6 +37,8 @@ describe('Mid-Map Circling Fix & Physics-Accurate Skid Marks', () => {
       }
 
       const spinAccum = new Float64Array(sim.agents.length);
+      const startProgress = new Float64Array(sim.agents.length);
+      const lastTrail = new Int32Array(sim.agents.length);
       const prevYaw = new Float64Array(sim.agents.length);
 
       for (let step = 0; step < 45 * 25; step++) {
@@ -45,15 +47,24 @@ describe('Mid-Map Circling Fix & Physics-Accurate Skid Marks', () => {
           for (let i = 0; i < sim.agents.length; i++) {
             spinAccum[i] = 0;
             prevYaw[i] = sim.agents[i].yaw;
+            startProgress[i] = sim.agents[i].lastTrailProgM ?? sim.agents[i].z;
+            lastTrail[i] = sim.agents[i].assignedTrailIdx ?? -1;
           }
         } else if (step > 15 * 25 && step <= 42 * 25) {
           for (let i = 0; i < sim.agents.length; i++) {
             const a = sim.agents[i];
-            if (a.state === 'skiing' || a.state === 'hesitating' || a.state === 'hockey_stop') {
+            const trail = a.assignedTrailIdx ?? -1;
+            const progress = a.lastTrailProgM ?? a.z;
+            // A switchback can rotate a progressing rider through a full turn.
+            // Accumulate winding while the rider stays on one stretch of trail.
+            if ((a.state === 'skiing' || a.state === 'hesitating' || a.state === 'hockey_stop') &&
+                trail === lastTrail[i] && progress < startProgress[i] + 12) {
               spinAccum[i] += wrapAngle(a.yaw - prevYaw[i]);
             } else {
               spinAccum[i] = 0;
+              startProgress[i] = progress;
             }
+            lastTrail[i] = trail;
             prevYaw[i] = a.yaw;
           }
         }

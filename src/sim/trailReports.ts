@@ -1,6 +1,15 @@
+import previousTrails from './resorts/historical-report-trails.json' with { type: 'json' };
 import mapped from '../../config/mapped-resorts.json' with { type: 'json' };
 import type { PerceivedSurface, RegionId } from './types.ts';
 import { importedResorts } from './resorts/importedResorts.ts';
+
+const historicalTrails: Record<string, Record<string, string>> = previousTrails;
+
+// Reports and their first-issued forecasts must keep the same trail key across map revisions.
+export function historicalReportTrail(resortId: string, trailId: string): string | undefined {
+  const trails = Object.hasOwn(historicalTrails, resortId) ? historicalTrails[resortId] : undefined;
+  return trails && Object.hasOwn(trails, trailId) ? trails[trailId] : undefined;
+}
 
 export const SURFACES = {
   firm: 'Firm or icy', groomed: 'Groomed corduroy', fresh: 'Fresh powder',
