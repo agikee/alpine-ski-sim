@@ -79,4 +79,36 @@ describe('seekTimeOfDay junction & lift-entry progress bounds and circulation', 
       ).toBeGreaterThan(50);
     }
   }, 30_000);
+
+  it.each([
+    ['niseko-jp', 'Super to Sennoki curved base approach'],
+    ['heavenly-tahoe', 'Ridge Bowl authored mappedReturn apron'],
+    ['epic-solden-7', 'curved base approach hairpin'],
+    ['ikon-nordic-mountain', 'mid-mountain lift skip downstream junction turn'],
+  ])('keeps %s (%s) at zero route_complete after seekTimeOfDay(10) and 30s live circulation', async (id) => {
+    const resort = getResortProfile(id);
+    const sector = await loadResortSectorTerrain(id);
+    assertProgressBounds(sector, id);
+
+    const sim = new SkierSimulation();
+    sim.setResortWithSector(resort, sector);
+    sim.seekTimeOfDay(10, false, true);
+
+    expect(
+      sim.agents.filter(a => a.state === 'route_complete').length,
+      `${id} route_complete right after seek(10)`,
+    ).toBe(0);
+
+    const startT = sim.simTime;
+    while (sim.simTime < startT + 30) sim.step(1 / 15);
+
+    expect(
+      sim.agents.filter(a => a.state === 'route_complete').length,
+      `${id} route_complete after 30s live steps`,
+    ).toBe(0);
+    expect(
+      sim.agents.filter(a => a.state === 'skiing' || a.state === 'riding_lift').length,
+      `${id} active riders`,
+    ).toBeGreaterThan(50);
+  }, 30_000);
 });
