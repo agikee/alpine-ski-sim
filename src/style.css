@@ -5391,6 +5391,26 @@ summary {
   border-color: #38bdf8;
 }
 
+@media (max-width: 375px) {
+  .mobile-ride-controls {
+    left: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .mobile-ride-pad {
+    gap: 5px;
+  }
+
+  .mobile-touch-btn {
+    min-width: 46px;
+    height: 48px;
+    padding: 0 9px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+}
+
 @media (pointer: coarse), (max-width: 900px) {
   .is-riding .forecast-dock,
   .is-riding .inspector-card {

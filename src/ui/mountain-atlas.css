@@ -150,6 +150,32 @@ input[type='range'].forecast-scrubber::-moz-range-thumb { background: #fafef0; b
 .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover, .ride-self-banner, .inspector-card {
   background: #191b2e; border-color: #4e506a; border-radius: 12px;
 }
+:is(.view-settings, .day-plan, .lab-drawer) {
+  padding-top: 0;
+}
+:is(.view-settings, .day-plan, .lab-drawer) > .hud-panel-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -14px;
+  padding: 12px 14px 10px;
+  background: #191b2e;
+  border-bottom: 1px solid #353752;
+}
+.lab-drawer > .hud-panel-heading {
+  margin: 0 -13px;
+  padding: 12px 13px 10px;
+}
+.hud-panel-heading .hud-btn,
+#btn-close-trail-map {
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 50%;
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  color: #eef0fa;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
 .hud-panel-heading h2, .plan-location h3, .trail-map-title { font-family: var(--atlas-font); letter-spacing: -.035em; }
 #plan-legs li[data-start-hour] { position: relative; padding: 2px 2px 2px 21px; border: 0; }
 #plan-legs li[data-start-hour]::before { content: ''; position: absolute; top: 0; bottom: 0; left: 7px; width: 1px; background: #676682; }
@@ -158,8 +184,246 @@ input[type='range'].forecast-scrubber::-moz-range-thumb { background: #fafef0; b
 #plan-legs li[data-start-hour]::after { content: ''; position: absolute; left: 3px; top: 20px; width: 9px; height: 9px; border: 2px solid #aaa9ca; border-radius: 50%; background: #191b2e; }
 #plan-legs li[aria-current='time']::after { background: var(--atlas-lime); border-color: var(--atlas-lime); box-shadow: 0 0 0 3px #454b33; }
 #plan-legs li[aria-current='time'] .plan-time { color: #1d2511; background: var(--atlas-lime); }
-.plan-time { padding: 3px 6px; border-radius: 4px; color: #dcdaff; background: #34314e; }
-.view-settings :is(.hud-btn.active,.hud-btn[aria-pressed='true']), .lab-mode-switch .hud-btn.active { background: #403b83; color: white; border-color: #817add; }
+.plan-time { padding: 3px 6px; border-radius: 4px; color: #dcdaff; background: #34314e; font-size: var(--atlas-fs-meta); }
+
+/* Harmonized Day Plan & Report Snow controls */
+.plan-location p, .plan-course p, .plan-filters label, .plan-preview span,
+.plan-explanation p, .plan-reason, .plan-footer, .report-fields label {
+  font-size: var(--atlas-fs-meta);
+  color: #c7cbdf;
+}
+.plan-filters select,
+.report-fields :is(input, select),
+.lab-preset-field select {
+  background: #25273e;
+  border: 1px solid #4d5175;
+  color: #f2f4fb;
+  font-size: var(--atlas-fs-meta);
+}
+.plan-course .hud-btn,
+#btn-reset-weather,
+#btn-sync-live {
+  background: #25273e;
+  border: 1px solid #4d5175;
+  color: #f2f4fb;
+  min-height: 36px;
+  padding: 5px 11px;
+  font-size: var(--atlas-fs-meta);
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+.plan-explanation summary,
+.plan-footer a:any-link,
+.forecast-pilot summary,
+.forecast-pilot a {
+  color: var(--atlas-lime);
+}
+#trail-report {
+  scroll-margin-top: 64px;
+  border-top: 1px solid #353752;
+  padding-top: 10px;
+}
+#trail-report .report-surfaces label {
+  border: 1px solid #434663;
+  background: #22243a;
+  color: #eef0fa;
+  font-size: var(--atlas-fs-meta);
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+#trail-report .report-surfaces label:has(:checked) {
+  background: #2e2c6b;
+  color: #ffffff;
+  border-color: #817add;
+}
+#trail-report .report-surfaces input {
+  accent-color: var(--atlas-lime);
+}
+
+/* Conditions drawer (#lab-drawer): flat hairline metrics, sentence-case meta, synced tabs */
+.lab-mode-switch {
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  padding: 3px;
+  border-radius: 9px;
+}
+.lab-mode-switch .hud-btn {
+  min-height: 36px;
+  font-size: var(--atlas-fs-meta);
+  color: #d5d8eb;
+  border-color: transparent;
+  background: transparent;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+.lab-mode-switch .hud-btn:is(.active, [aria-pressed='true']),
+.lab-mode-switch .hud-btn:is(.active, [aria-pressed='true']):hover {
+  background: var(--atlas-blue);
+  color: #ffffff;
+  border-color: var(--atlas-blue);
+}
+#mode-panel-simple .card-zone-kicker {
+  font-size: var(--atlas-fs-meta);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #c7cbdf;
+}
+#report-weather-observed {
+  font-size: var(--atlas-fs-meta);
+  color: #c7cbdf;
+}
+#mode-panel-simple .verdict-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: #f4f6fc;
+}
+#mode-panel-simple .verdict-score-pill::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  flex: none;
+}
+#mode-panel-simple .verdict-score-pill.warn::before { background: #fbbf24; }
+#mode-panel-simple .verdict-score-pill.danger::before { background: #f87171; }
+#mode-panel-simple .conditions-grid {
+  gap: 0;
+  border-top: 1px solid #353752;
+  border-bottom: 1px solid #353752;
+}
+#mode-panel-simple .condition-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 9px 10px 9px 0;
+  gap: 3px;
+}
+#mode-panel-simple .condition-card:nth-child(even) {
+  padding-left: 12px;
+  padding-right: 0;
+  border-left: 1px solid #353752;
+}
+#mode-panel-simple .condition-card:nth-child(-n+2) {
+  border-bottom: 1px solid #353752;
+}
+#mode-panel-simple .cond-k {
+  font-size: var(--atlas-fs-meta);
+  font-weight: 550;
+  color: #c7cbdf;
+}
+#mode-panel-simple .cond-v {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+#mode-panel-simple .cond-s {
+  font-size: 12px;
+  color: #b4b9d0;
+}
+.elev-snow-band-lbl {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.lab-weather {
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 4px 0 8px;
+}
+.hud-disclosure {
+  border: 0;
+  border-top: 1px solid #353752;
+  border-radius: 0;
+  background: transparent;
+}
+.hud-disclosure > summary {
+  padding: 10px 2px;
+  font-size: var(--atlas-fs-meta);
+  color: #eef0fa;
+}
+.hud-disclosure[open] > summary {
+  border-bottom-color: #353752;
+}
+.hud-disclosure-body {
+  padding: 10px 2px 4px;
+}
+
+/* Settings drawer (#view-settings): clear resting button surfaces & plain tabular FPS */
+.view-settings :is(.settings-cameras, .settings-actions) .hud-btn {
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  color: #e6e8f6;
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: var(--atlas-fs-meta);
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+.view-settings .seg-grid-3,
+.view-settings .perf-seg {
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  padding: 3px;
+  border-radius: 9px;
+}
+.view-settings .seg-grid-3 .hud-btn,
+.view-settings .perf-seg .hud-btn {
+  min-height: 34px;
+  font-size: var(--atlas-fs-meta);
+  color: #d5d8eb;
+  border-color: transparent;
+  background: transparent;
+}
+.view-settings :is(.hud-btn.active, .hud-btn[aria-pressed='true']),
+.view-settings :is(.hud-btn.active, .hud-btn[aria-pressed='true']):hover {
+  background: var(--atlas-blue);
+  color: #ffffff;
+  border-color: var(--atlas-blue);
+}
+.view-settings .control-label,
+.view-settings .perf-footer-lbl {
+  font-size: var(--atlas-fs-meta);
+  color: #e6e8f6;
+}
+.perf-fps-pill,
+.perf-fps-pill:is(.good, .warn, .low) {
+  font-family: var(--atlas-font);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #b4b9d0;
+}
+
+/* Active self-ski ride HUD: crisp typography & tactile banner actions */
+.ride-self-banner {
+  font-size: var(--atlas-fs-meta);
+  padding: 6px 12px;
+}
+.ride-self-banner .ride-pill-live {
+  color: var(--atlas-lime);
+  letter-spacing: 0;
+}
+.ride-self-banner .chip-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  font-size: var(--atlas-fs-meta);
+  background: #25273e;
+  border: 1px solid #434663;
+  color: #f2f4fb;
+  border-radius: 8px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
 
 /* The results and region index share one scrollable, keyboard-accessible dialog. */
 dialog.resort-picker-dialog { width: min(720px, calc(100vw - 24px)); padding: 20px; border-radius: 18px; border-color: #616175; background: #1b1d30; }
@@ -970,6 +1234,86 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   }
 }
 
+@media (hover:hover) and (pointer:fine) {
+  .hud-panel-heading .hud-btn:hover,
+  #btn-close-trail-map:hover,
+  .plan-course .hud-btn:hover,
+  #btn-reset-weather:hover,
+  #btn-sync-live:hover,
+  .view-settings :is(.settings-cameras, .settings-actions) .hud-btn:hover,
+  .ride-self-banner .chip-btn:hover {
+    background: #333658;
+    border-color: #656994;
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 959px), (max-height: 599px), (pointer: coarse) {
+  .ride-kbd,
+  .ride-self-banner #btn-ride-ollie,
+  .ride-self-banner #btn-ride-exit {
+    display: none;
+  }
+  .ride-self-banner {
+    top: 70px;
+    left: 9px;
+    right: 9px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding: 5px 9px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .ride-self-banner .ride-pill-live {
+    flex: 0 0 auto;
+    font-size: var(--atlas-fs-meta);
+  }
+  .ride-self-banner .ride-telemetry {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--atlas-fs-meta);
+  }
+  .ride-self-banner .chip-btn {
+    flex: 1 1 calc(33.33% - 6px);
+    min-height: 36px;
+    justify-content: center;
+    padding: 4px 8px;
+  }
+  .view-settings :is(.settings-cameras, .settings-actions) .hud-btn {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 375px) {
+  .mountain-nav {
+    padding-inline: 2px;
+    gap: 0;
+  }
+  .mountain-nav .hud-btn {
+    font-size: 10px;
+    line-height: 1.1;
+    padding: 4px 1px;
+    gap: 2px;
+    white-space: normal;
+    text-align: center;
+  }
+  .ride-self-banner .ride-lean-bar {
+    display: none;
+  }
+  .ride-self-banner .chip-btn {
+    min-height: 34px;
+  }
+}
+
 @media (max-width: 359px) {
   .selected-slope-card:not(.is-mobile-expanded) {
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
@@ -997,6 +1341,9 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
     top: 54px;
     right: 9px;
   }
+  .ride-self-banner {
+    top: 54px;
+  }
 }
 
 @media (pointer:coarse) {
@@ -1011,6 +1358,15 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 
 @media (prefers-reduced-motion: reduce) {
   .mountain-nav .hud-btn,
+  .hud-panel-heading .hud-btn,
+  #btn-close-trail-map,
+  .plan-course .hud-btn,
+  #btn-reset-weather,
+  #btn-sync-live,
+  #trail-report .report-surfaces label,
+  .lab-mode-switch .hud-btn,
+  .view-settings :is(.settings-cameras, .settings-actions) .hud-btn,
+  .ride-self-banner .chip-btn,
   .network-scopes button,
   .network-areas button,
   .atlas-slope-picker-row select,

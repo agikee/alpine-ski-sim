@@ -1013,8 +1013,8 @@ export class AlpineHud {
         <span class="ride-keys-hint"><b>A/D</b> Carve · <b>W</b> Tuck · <b>S</b> Brake · <b>Space</b> Ollie</span>
         <button type="button" class="hud-btn chip-btn" id="btn-ride-ollie" title="Pop an ollie [Space]">▲ Ollie</button>
         <button type="button" class="hud-btn chip-btn" id="btn-ride-redrop" title="Restart this run from the top">↻ Top</button>
-        <button type="button" class="hud-btn chip-btn" id="btn-ride-equip" title="Switch Ski / Snowboard [E]">Ski [E]</button>
-        <button type="button" class="hud-btn chip-btn" id="btn-ride-cam" title="Toggle Follow [4] / 1st-Person POV [5]">POV [5]</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-equip" title="Switch Ski / Snowboard [E]"><span class="ride-btn-label">Ski</span><span class="ride-kbd"> [E]</span></button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-cam" title="Toggle Follow [4] / 1st-Person POV [5]"><span class="ride-btn-label">POV</span><span class="ride-kbd"> [5]</span></button>
         <button type="button" class="hud-btn chip-btn" id="btn-ride-exit" title="Return to AI Simulation [Esc]">Exit</button>
       </div>
 
@@ -5100,8 +5100,12 @@ export class AlpineHud {
     const leanPct = clampHud(50 - (agent.carveLean / 1.05) * 44, 6, 94);
     this.rideLeanThumbEl.style.left = `${leanPct.toFixed(1)}%`;
     this.rideLeanThumbEl.classList.toggle('is-air', Boolean(agent.airborne));
-    this.rideEquipBtn.textContent = agent.equipment === 'snowboard' ? 'Board [E]' : 'Ski [E]';
-    this.rideCamBtn.textContent = camMode === 'ski_pov' ? 'Follow [4]' : 'POV [5]';
+    const equipLabel = this.rideEquipBtn.querySelector('.ride-btn-label');
+    if (equipLabel) equipLabel.textContent = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
+    const camLabel = this.rideCamBtn.querySelector('.ride-btn-label');
+    const camKbd = this.rideCamBtn.querySelector('.ride-kbd');
+    if (camLabel) camLabel.textContent = camMode === 'ski_pov' ? 'Follow' : 'POV';
+    if (camKbd) camKbd.textContent = camMode === 'ski_pov' ? ' [4]' : ' [5]';
   }
 
   public isZenMode(): boolean {
