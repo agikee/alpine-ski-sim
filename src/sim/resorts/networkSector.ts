@@ -200,7 +200,16 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
   const downX = (base[0] - summit[0]) / span, downY = (base[1] - summit[1]) / span;
   const rotate = (p: MapPoint) => ({ x: (p[0] - summit[0]) * downY - (p[1] - summit[1]) * downX,
     z: (p[0] - summit[0]) * downX + (p[1] - summit[1]) * downY });
-  const focus = [...lift.paths.flat(), ...run.paths[0], ...(route?.arrival.paths.flat() ?? [])].map(rotate);
+  const isDefaultBaked = Boolean(area && area.name === network.defaultArea && !course && !route);
+  const summitServed = !isDefaultBaked && !area && selected.kind === 'lift' && !route
+    ? lines.filter(f => f.kind === 'run' && f !== run && distance(endpoints(f, terrain)[0], summit) <= 100)
+    : [];
+  const focus = [
+    ...lift.paths.flat(),
+    ...run.paths[0],
+    ...summitServed.flatMap(f => f.paths[0]),
+    ...(route?.arrival.paths.flat() ?? []),
+  ].map(rotate);
   const xs = focus.map(p => p.x), zs = focus.map(p => p.z);
   const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cz = (Math.max(...zs) + Math.min(...zs)) / 2;
   const scale = Math.min(1, 315 / Math.max(1, Math.max(...xs) - Math.min(...xs)), 510 / Math.max(1, Math.max(...zs) - Math.min(...zs)));
@@ -238,13 +247,19 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     const [top, bottom] = endpoints(f, terrain);
     return distance(base, bottom) <= 2 && distance(summit, top) <= 4;
   });
+  const insideX = isDefaultBaked ? 170 : 205;
+  const insideZ = isDefaultBaked ? 275 : 305;
   const inside = (f: NetworkFeature) => f.paths[0].every(point => {
     const { x, z } = project(point);
-    return Math.abs(x) <= 170 && Math.abs(z) <= 275;
+    return Math.abs(x) <= insideX && Math.abs(z) <= insideZ;
   });
-  const sections = new Set(area?.descent?.sections.map(section => section.runId));
-  const others = route || course ? [] : lines.filter(f => f.kind === 'run' && f !== run && !sections.has(f.id) && inside(f))
-    .map(f => ({f, cost: near(f)})).sort((a, b) => a.cost - b.cost).slice(0, 9).map(item => item.f);
+  const sections = new Set([
+    ...(area?.descent?.sections ?? []),
+    ...(course?.sections ?? []),
+  ].map(section => section.runId));
+  const maxOthers = isDefaultBaked ? 9 : 24;
+  const others = route ? [] : lines.filter(f => f.kind === 'run' && f !== run && !sections.has(f.id) && inside(f))
+    .map(f => ({f, cost: near(f)})).sort((a, b) => a.cost - b.cost).slice(0, maxOthers).map(item => item.f);
   const trails = [run, ...others].map(f => {
     if (route) return { id: f.id, name: f.name, difficulty: grades[f.grade], halfWidth: Math.max(2.0, 15 * scale),
       points: f.paths[0].map(project), coreStartIdx: route.start, coreEndIdx: route.end, mappedReturn: true };
@@ -283,14 +298,19 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     networkElevation: { baseY: 12 + (resort.baseElevationM - low) * scale, summitY: 12 + (resort.summitElevationM - low) * scale },
     bbox: [Math.min(...bboxPoints.map(p=>p[0])), Math.min(...bboxPoints.map(p=>p[1])),
       Math.max(...bboxPoints.map(p=>p[0])), Math.max(...bboxPoints.map(p=>p[1]))],
-    gridW, gridH, worldBounds, snowBounds: { minX: -180, maxX: 180, minZ: -295, maxZ: 285 },
+    gridW, gridH, worldBounds, snowBounds: isDefaultBaked
+      ? { minX: -180, maxX: 180, minZ: -295, maxZ: 285 }
+      : { minX: -206, maxX: 206, minZ: -315, maxZ: 315 },
     minY: 12, maxY: 12 + (high - low) * scale, worldUnitsPerMeter: scale,
     realBaseElevM: Math.round(terrain.height(base[0], base[1])), realSummitElevM: Math.round(terrain.height(summit[0], summit[1])),
     bearingDeg: (Math.atan2(downX, -downY) * 180 / Math.PI + 360) % 360,
     lift: { name: displayName(lift), type: lift.grade, ...rideReference(lift),
       ...(sharedStations && { sourceId: lift.id }), ...cable(lift),
       baseX: bottom.x, baseZ: bottom.z, summitX: top.x, summitZ: top.z },
-    secondaryLifts: (route ? [route.arrival] : lines.filter(f => f !== lift && f.kind === 'lift' && inside(f)).slice(0, 3)).map(f => {
+    secondaryLifts: (route ? [route.arrival] : isDefaultBaked
+      ? lines.filter(f => f !== lift && f.kind === 'lift' && inside(f)).slice(0, 3)
+      : lines.filter(f => f !== lift && f.kind === 'lift' && inside(f))
+        .map(f => ({ f, cost: near(f) })).sort((a, b) => a.cost - b.cost).slice(0, 6).map(item => item.f)).map(f => {
       const [hi, lo] = endpoints(f, terrain).map(project);
       return { name: displayName(f), type: f.grade, ...rideReference(f), ...cable(f), x1: lo.x, z1: lo.z, x2: hi.x, z2: hi.z };
     }),

@@ -196,4 +196,33 @@ describe('interactive resort time', () => {
     },
     30_000,
   );
+
+  it('simulates surrounding slopes and mid-mountain lifts on Phoenix Pyeongchang Panorama', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { NetworkTerrain } = await import('../src/sim/resorts/resortNetwork.ts');
+    const { buildNetworkSector } = await import('../src/sim/resorts/networkSector.ts');
+    const { ResortSectorTerrain } = await import('../src/sim/ResortSectorTerrain.ts');
+
+    const net = JSON.parse(readFileSync('public/resort-networks/kr-phoenix-pyeongchang.json', 'utf8'));
+    const grid = JSON.parse(readFileSync('public/resort-networks/terrain/kr-phoenix-pyeongchang.json', 'utf8'));
+    const terrain = new NetworkTerrain(grid.cols, grid.rows, grid.step, grid.margin, grid.elevations);
+    const panorama = net.features.find((f: { kind: string; name: string }) => f.kind === 'run' && /panorama/i.test(f.name));
+    const resort = getResortProfile('kr-phoenix-pyeongchang');
+    const sector = new ResortSectorTerrain(buildNetworkSector(net, terrain, panorama, resort));
+
+    // Panorama view includes surrounding runs and mid-mountain lifts (not isolated to 1 trail)
+    expect(sector.compiledTrails.length).toBeGreaterThanOrEqual(10);
+    expect(sector.podLifts.length).toBeGreaterThanOrEqual(5);
+
+    const sim = new SkierSimulation();
+    sim.setResortWithSector(resort, sector);
+    while (sim.simTime < 180) sim.step(1 / 15);
+
+    // Riders actively ride multiple lifts (including mid-mountain chairs) and ski across slopes
+    const liftsWithRiders = new Set(
+      sim.agents.filter(a => a.state === 'riding_lift').map(a => a.assignedLiftIdx ?? 0),
+    );
+    expect(liftsWithRiders.size).toBeGreaterThanOrEqual(4);
+    expect(sim.agents.filter(a => a.state === 'skiing').length).toBeGreaterThanOrEqual(20);
+  }, 30_000);
 });

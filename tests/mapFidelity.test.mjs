@@ -94,7 +94,8 @@ it.each([
   expect(Math.round(report.meters)).toBe(id === 'ikon-mnyp' ? 5012 : 2076);
   expect(report.trace.paths[0]).toEqual(line);
   expect(spec.courseRide).toContain(course.finish);
-  expect(spec.trails).toHaveLength(1);
+  expect(spec.trails[0].id).toBe(course.runId);
+  expect(spec.trails.length).toBeGreaterThanOrEqual(1);
   expect(nearestMappedLine([run], ...line[1].slice(0,2), 1)).toBe(run);
 });
 

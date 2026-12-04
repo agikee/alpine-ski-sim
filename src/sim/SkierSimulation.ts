@@ -1776,7 +1776,7 @@ export class SkierSimulation {
     this.randomState = 9137 + this.targetSkierCount * 17;
 
     const courseSector = this.sectorTerrain;
-    if (courseSector?.spec.courseRide) {
+    if (this.isIsolatedCourseRide() && courseSector) {
       const scale = courseSector.spec.worldUnitsPerMeter;
       for (let id = 0; id < this.targetSkierCount; id++) {
         const lane = this.targetSkierCount === 1 ? 0 : ((id % 4) - 1.5) / 2;
@@ -1829,7 +1829,7 @@ export class SkierSimulation {
     let spawnMaxProg: Float64Array | undefined;
     if (sector) {
       this.refreshTrailConditionScores();
-      if (!sector.spec.courseRide && !sector.spec.mappedTransfer) {
+      if (!this.isIsolatedCourseRide() && !sector.spec.mappedTransfer) {
         const routes = sector.routesToOpenLifts(this.openLiftMask());
         const latest = routes[routes.length - 1];
         if (latest) {
@@ -2643,11 +2643,12 @@ export class SkierSimulation {
         const index = clamp(agent.assignedTrailIdx ?? 0, 0, sector.compiledTrails.length - 1);
         const trail = sector.compiledTrails[index];
         const guide = sector.sampleTrailGuidanceInto(index, x, z, 0, this.scratchGuidance, agent.lastTrailSeg);
-        const canEnterQueue = !sector.spec.courseRide && (!trail.spec.mappedReturn || agent.inBaseApproach);
+        const isolatedCourse = this.isIsolatedCourseRide();
+        const canEnterQueue = !isolatedCourse && (!trail.spec.mappedReturn || agent.inBaseApproach);
         const followingLap = this.followsReturnRun(index);
         const nearbyLift = !followingLap && !sector.spec.mappedTransfer && canEnterQueue && this.secondaryLifts.find(lift =>
           !lift.onWindHold && (this.lift.onWindHold || (agent.id & 3) === 0) &&
-          Math.hypot(x - lift.baseX, z - lift.baseZ) < arrivalRadius &&
+          Math.min(Math.hypot(x - lift.baseX, z - lift.baseZ), Math.hypot(x - lift.queueFrontX, z - lift.queueFrontZ)) < arrivalRadius &&
           sector.canJoinLiftFromTrail(lift.liftIndex, index, guide.progress01));
         if (nearbyLift) {
           nearbyLift.enqueueAgent(agent, this.agents, this.simTime);
@@ -2657,7 +2658,7 @@ export class SkierSimulation {
         let progress = Math.min(1, guide.progress01 + speed * scale * movingTime / trail.totalLen);
         const turn = this.requiredLiftTurn(agent, guide.progress01);
         const approach = !sector.spec.mappedTransfer && this.liftApproach(agent, index, guide.progress01);
-        if (sector.spec.courseRide) {
+        if (isolatedCourse) {
           const point = sector.samplePointAtProgress(index, progress);
           x = point.x;
           z = point.z;
@@ -2948,6 +2949,7 @@ export class SkierSimulation {
           agent.state = 'route_complete';
           agent.speed = agent.vx = agent.vz = 0;
           agent.assignedLiftIdx = undefined;
+        agent.skippedMidLiftMask = 0;
           return;
         }
         // Brief capped regroup wait if ski-school snake instructor unloaded slightly ahead of kids
@@ -2983,6 +2985,7 @@ export class SkierSimulation {
           const access = sector.liftExits[liftIndex] ?? [];
           if (!access.length) {
             agent.assignedLiftIdx = undefined;
+        agent.skippedMidLiftMask = 0;
             agent.state = 'route_complete';
             agent.speed = agent.vx = agent.vz = 0;
             return;
@@ -3022,6 +3025,7 @@ export class SkierSimulation {
           agent.assignedTrailIdx = 0;
         }
         agent.assignedLiftIdx = undefined;
+        agent.skippedMidLiftMask = 0;
         if (agent.archetype === 'snake_leader') {
           let initDirX = Math.sin(agent.yaw);
           let initDirZ = Math.cos(agent.yaw);
@@ -3056,7 +3060,7 @@ export class SkierSimulation {
       const guide = this.sectorTerrain.sampleTrailGuidanceInto(0, agent.x, agent.z, 0, this.scratchGuidance, agent.lastTrailSeg);
       if (this.boardMappedTransfer(agent, guide.progress01, isPlayer)) return;
       if (!isPlayer && agent.state === 'skiing' && this.stepTransferAccess(agent, dt, guide.progress01)) return;
-    } else if (this.sectorTerrain?.spec.courseRide) {
+    } else if (this.sectorTerrain?.spec.courseRide && (isPlayer || this.isIsolatedCourseRide())) {
       const sector = this.sectorTerrain;
       const trail = sector.compiledTrails[0];
       const end = trail.spec.points.at(-1)!;
@@ -3087,7 +3091,10 @@ export class SkierSimulation {
       for (let li = 0; !followingLap && li < this.secondaryLifts.length; li++) {
         const sLift = this.secondaryLifts[li];
         if (sLift.onWindHold) continue;
-        const dSec = Math.hypot(agent.x - sLift.baseX, agent.z - sLift.baseZ);
+        const dSec = Math.min(
+          Math.hypot(agent.x - sLift.baseX, agent.z - sLift.baseZ),
+          Math.hypot(agent.x - sLift.queueFrontX, agent.z - sLift.queueFrontZ),
+        );
         const headingToLift = agent.inBaseApproach && agent.approachLiftIdx === sLift.liftIndex;
         if (canEnterQueue && !agent.airborne && dSec < arrivalRadius && (isPlayer || headingToLift || this.lift.onWindHold || (agent.id & 3) === 0)) {
           if (isPlayer) {
@@ -3532,7 +3539,7 @@ export class SkierSimulation {
       }
     }
     if (sectorGuidance && !approach && !liningUp && !isPlayer && !this.sectorTerrain?.spec.mappedTransfer &&
-        !this.sectorTerrain?.spec.courseRide && sectorGuidance.progress01 >= 0.999) {
+        !this.isIsolatedCourseRide() && sectorGuidance.progress01 >= 0.999) {
       agent.state = 'route_complete';
       agent.speed = agent.vx = agent.vz = 0;
       return;
@@ -4573,10 +4580,14 @@ export class SkierSimulation {
     return mask;
   }
 
+  private isIsolatedCourseRide(): boolean {
+    return Boolean(this.sectorTerrain?.spec.courseRide) && this.targetSkierCount <= 20;
+  }
+
   private requiredLiftTurn(agent: SkierAgent, progress: number) {
     const sector = this.sectorTerrain;
     const trail = agent.assignedTrailIdx;
-    if (!sector?.spec.networkElevation || sector.spec.courseRide || sector.spec.mappedTransfer || trail === undefined || this.followsReturnRun(trail)) return;
+    if (!sector?.spec.networkElevation || this.isIsolatedCourseRide() || sector.spec.mappedTransfer || trail === undefined || this.followsReturnRun(trail)) return;
     const openMask = this.openLiftMask();
     if (agent.liftRoute?.trail !== trail || agent.liftRoute.openMask !== openMask) {
       agent.liftRoute = { trail, openMask, turn: sector.nextLiftTurn(trail, progress, openMask, agent.lastJunctionId) };
@@ -4590,7 +4601,7 @@ export class SkierSimulation {
 
   private liftApproach(agent: SkierAgent, trailIdx: number, progress: number): ChairliftSystem | undefined {
     const sector = this.sectorTerrain!;
-    if (sector.spec.courseRide) return;
+    if (this.isIsolatedCourseRide()) return;
     if (agent.inBaseApproach) {
       const index = agent.approachLiftIdx ?? 0;
       const existing = index === 0 ? this.lift : this.secondaryLifts[index - 1];
@@ -4605,7 +4616,43 @@ export class SkierSimulation {
       (lift.liftIndex === 0 && !sector.spec.networkElevation && (sector.liftExits[0]?.length ?? 0) > 0 &&
         sector.reachedLiftApproach(trailIdx, progress, agent.z)));
     const followingLap = this.followsReturnRun(trailIdx);
-    const next = canUse(this.lift) ? this.lift : followingLap ? undefined : this.secondaryLifts.find(canUse);
+    let next: ChairliftSystem | undefined;
+    if (followingLap) {
+      next = canUse(this.lift) ? this.lift : undefined;
+    } else if (!sector.spec.networkElevation || sector.spec.returnToLift) {
+      next = canUse(this.lift) ? this.lift : this.secondaryLifts.find(canUse);
+    } else {
+      const candidates = this.getAllLifts().filter(lift => {
+        if (!canUse(lift)) return false;
+        const bit = 1 << lift.liftIndex;
+        if ((agent.skippedMidLiftMask ?? 0) & bit) return false;
+        const entry = sector.getLiftEntryForTrail(lift.liftIndex, trailIdx, progress);
+        // When passing a mid-mountain lift on a trail that continues downhill to another lift,
+        // split traffic naturally (~45% lap the mid-mountain chair, ~55% continue to the base).
+        if (entry && entry.progress01 < 0.88) {
+          const routes = sector.routesToOpenLifts(this.openLiftMask() & ~bit);
+          const continuesToLift = Number.isFinite(remainingTrailChanges(routes, trailIdx, progress + 0.05));
+          if (continuesToLift) {
+            const hash = (((agent.id + 17) * 2654435761 + Math.floor(this.simTime / 45) * 1597334677) >>> 24) % 100;
+            if (hash >= 45) {
+              agent.skippedMidLiftMask = (agent.skippedMidLiftMask ?? 0) | bit;
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+      if (candidates.length === 1) {
+        next = candidates[0];
+      } else if (candidates.length > 1) {
+        // Distribute across multiple lifts sharing a plaza, preferring shorter queues with rider variety.
+        next = candidates.reduce((best, lift) => {
+          const bestScore = best.singlesQueue.length + best.groupQueue.length * 2.5 + ((agent.id * 7 + best.liftIndex * 13) % 5);
+          const liftScore = lift.singlesQueue.length + lift.groupQueue.length * 2.5 + ((agent.id * 7 + lift.liftIndex * 13) % 5);
+          return liftScore < bestScore ? lift : best;
+        });
+      }
+    }
     if (next) {
       agent.inBaseApproach = true;
       agent.approachLiftIdx = next.liftIndex;

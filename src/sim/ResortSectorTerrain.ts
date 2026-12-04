@@ -352,9 +352,17 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     this.trailCallouts = this.buildTrailCallouts();
     this.junctions = buildDirectedJunctions(this.compiledTrails, spec.worldUnitsPerMeter);
     this.podLifts = this.buildPodLifts();
-    this.liftExits = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, true));
-    this.liftEntries = this.podLifts.map(lift => liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, false,
-      spec.mappedTransfer || spec.courseRide ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift));
+    this.liftExits = this.podLifts.map(lift => {
+      const strict = liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, true);
+      if (!spec.networkElevation || spec.returnToLift || spec.mappedTransfer) return strict;
+      return this.supplementPlazaAccess(lift, strict, true);
+    });
+    this.liftEntries = this.podLifts.map(lift => {
+      const strict = liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, false,
+        spec.mappedTransfer || spec.courseRide ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift);
+      if (!spec.networkElevation || spec.returnToLift || spec.mappedTransfer || strict.length > 0) return strict;
+      return this.supplementPlazaAccess(lift, strict, false);
+    });
     this.podPylonElevs = this.podLifts.map((pod, pIdx) => {
       const samples = pIdx === 0 ? LIFT_PYLON_COUNT + 2 : 10; // 8 interior pylons + 2 terminal anchors
       const profile = (path: LiftPath) => {
@@ -406,7 +414,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
 
     const wb = this.worldBounds;
     const elevSpan = Math.max(10, this.localSummitY - this.localBaseY);
-    const secs = (this.spec.secondaryLifts ?? []).slice(0, 3);
+    const secs = (this.spec.secondaryLifts ?? []).slice(0, 6);
     for (const sLift of secs) {
       const y1 = this.getElevation(sLift.x1, sLift.z1);
       const y2 = this.getElevation(sLift.x2, sLift.z2);
@@ -1046,11 +1054,67 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     return turn;
   }
 
-  public canJoinLiftFromTrail(liftIdx: number, trailIdx: number, progress: number): boolean {
+  private supplementPlazaAccess(
+    lift: PodLiftSpec,
+    strict: readonly LiftTrailAccess[],
+    exit: boolean,
+  ): LiftTrailAccess[] {
+    const scale = this.spec.worldUnitsPerMeter;
+    const tx = exit ? lift.summitX : lift.baseX;
+    const tz = exit ? lift.summitZ : lift.baseZ;
+    const ty = this.getElevation(tx, tz);
+    const out: LiftTrailAccess[] = [...strict];
+    const seen = new Set(strict.map(item => item.trailIdx));
+    // Connect wide summit plateaus (<=90m, <=6m climb) or base/mid-station snow plazas (<=125m, <=22m)
+    // when a mapped lift's terminal pin sits across a groomed apron from nearby piste centerlines.
+    const maxHorizM = exit ? (strict.length === 0 ? 120 : 90) : 125;
+    const maxVertM = exit ? (strict.length === 0 ? 22 : 8) : 22;
+
+    for (let trailIdx = 0; trailIdx < this.compiledTrails.length; trailIdx++) {
+      if (seen.has(trailIdx)) continue;
+      const trail = this.compiledTrails[trailIdx];
+      const pts = trail.spec.points;
+      if (pts.length < 2 || trail.totalLen < 12 * scale) continue;
+      let best: LiftTrailAccess | undefined;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const dx = b.x - a.x, dz = b.z - a.z;
+        const len2 = dx * dx + dz * dz;
+        if (len2 < 1e-6) continue;
+        const len = Math.sqrt(len2);
+        const u = clamp(((tx - a.x) * dx + (tz - a.z) * dz) / len2, 0, 1);
+        const progress = trail.cumDist[i] + len * u;
+        const progress01 = progress / trail.totalLen;
+        if (exit) {
+          if (progress01 > 0.18 || trail.totalLen - progress < 12 * scale) continue;
+        } else {
+          if (progress < 12 * scale) continue;
+        }
+        const px = a.x + dx * u, pz = a.z + dz * u;
+        const distanceM = Math.hypot(px - tx, pz - tz) / scale;
+        if (distanceM > maxHorizM || (best && distanceM >= best.distanceM)) continue;
+        const climbM = Math.abs(this.getElevation(px, pz) - ty) / scale;
+        if (climbM > maxVertM) continue;
+        best = { trailIdx, progress01, distanceM };
+      }
+      if (best) {
+        out.push(best);
+        seen.add(trailIdx);
+      }
+    }
+    return out;
+  }
+
+  public getLiftEntryForTrail(liftIdx: number, trailIdx: number, progress: number): LiftTrailAccess | undefined {
     const trail = this.compiledTrails[trailIdx];
-    if (!trail || (this.liftExits[liftIdx]?.length ?? 0) === 0) return false;
-    return this.liftEntries[liftIdx]?.some(entry => entry.trailIdx === trailIdx &&
-      Math.abs(entry.progress01 - progress) * trail.totalLen <= 15 * this.spec.worldUnitsPerMeter) ?? false;
+    if (!trail || (this.liftExits[liftIdx]?.length ?? 0) === 0) return undefined;
+    const windowWorld = 18 * this.spec.worldUnitsPerMeter;
+    return this.liftEntries[liftIdx]?.find(entry => entry.trailIdx === trailIdx &&
+      Math.abs(entry.progress01 - progress) * trail.totalLen <= windowWorld);
+  }
+
+  public canJoinLiftFromTrail(liftIdx: number, trailIdx: number, progress: number): boolean {
+    return this.getLiftEntryForTrail(liftIdx, trailIdx, progress) !== undefined;
   }
 
   public reachedLiftApproach(trailIdx: number, progress: number, z: number): boolean {

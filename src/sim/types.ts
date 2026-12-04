@@ -355,6 +355,7 @@ export interface SkierAgent {
   assignedTrailIdx?: number;
   pendingTrailEntry?: number;
   approachLiftIdx?: number;
+  skippedMidLiftMask?: number;
   stationDetour?: readonly { x: number; z: number }[];
   terminalContact?: { index: number; x: number; z: number; since: number; last: number };
   lastTrailSeg?: number;
