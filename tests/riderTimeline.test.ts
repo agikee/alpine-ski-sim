@@ -225,4 +225,21 @@ describe('interactive resort time', () => {
     expect(liftsWithRiders.size).toBeGreaterThanOrEqual(4);
     expect(sim.agents.filter(a => a.state === 'skiing').length).toBeGreaterThanOrEqual(20);
   }, 30_000);
+
+  it.each(['cypress-bc', 'kr-alpensia', 'kr-muju-deogyusan', 'kr-vivaldi-park'])(
+    'connects secondary and mid-mountain lifts with valid trail vertical drops on %s',
+    async (id) => {
+      const sector = await loadResortSectorTerrain(id);
+      expect(sector.podLifts.length).toBeGreaterThanOrEqual(2);
+      for (const lift of sector.podLifts) {
+        expect(sector.liftExits[lift.index].length, `${id} ${lift.name} exits`).toBeGreaterThan(0);
+        expect(sector.liftEntries[lift.index].length, `${id} ${lift.name} entries`).toBeGreaterThan(0);
+      }
+      for (const summary of sector.trailSummaries) {
+        expect(Number.isFinite(summary.verticalDropM)).toBe(true);
+        expect(summary.verticalDropM).toBeGreaterThan(0);
+      }
+    },
+    20_000,
+  );
 });

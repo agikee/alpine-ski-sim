@@ -516,3 +516,184 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   justify-self: start; min-height: 28px; padding: 3px 8px;
   border: 1px solid #90a29a; color: #223c33; background: #edf3ee;
 }
+
+/* Selected slope details card (top-right below Camera pill) */
+.selected-slope-card {
+  position: absolute;
+  top: 62px;
+  right: 16px;
+  z-index: 12;
+  width: min(304px, calc(100% - 32px));
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px 12px;
+  background: var(--atlas-paper);
+  color: var(--atlas-ink);
+  border: 1px solid #c7c9d4;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(16, 19, 37, 0.2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.selected-slope-card[hidden],
+#hud-root:is(.report-only, .is-riding, .whole-resort-camera) .selected-slope-card,
+#hud-root:has(.zen-hidden.hud-topbar) .selected-slope-card {
+  display: none;
+}
+.slope-card-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 9px;
+}
+.slope-card-diff {
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  background: #e9ebf3;
+  color: var(--atlas-ink);
+}
+.slope-card-diff.diff-easy { background: #dcfce7; color: #15803d; }
+.slope-card-diff.diff-intermediate { background: #dbeafe; color: #1d4ed8; }
+.slope-card-diff.diff-advanced { background: #e5e7eb; color: #111827; }
+.slope-card-diff.diff-expert { background: #18181b; color: #f8fafc; font-size: 11px; letter-spacing: -1px; }
+.slope-card-title-wrap {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.slope-card-name {
+  margin: 0;
+  font: 740 17px/1.15 var(--atlas-font);
+  letter-spacing: -.03em;
+  color: var(--atlas-ink);
+  overflow-wrap: anywhere;
+}
+.slope-card-sub {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--atlas-dim);
+}
+.slope-card-close {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  background: #ebecf3;
+  border: 1px solid #d5d7e2;
+  color: #2f3246;
+  font-size: 12px;
+}
+.slope-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.slope-card-condition {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  background: #e5e7f0;
+  color: #27293c;
+}
+.slope-card-condition[data-tier="good"] { background: #dcfce7; color: #166534; }
+.slope-card-condition[data-tier="warn"] { background: #fef3c7; color: #92400e; }
+.slope-card-condition[data-tier="low"] { background: #fee2e2; color: #991b1b; }
+.slope-card-surface {
+  font-size: 12px;
+  font-weight: 600;
+  color: #303448;
+}
+.slope-card-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--atlas-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--atlas-line);
+}
+.slope-stat {
+  padding: 7px 9px;
+  background: #ffffff;
+  display: grid;
+  gap: 1px;
+}
+.slope-stat dt {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--atlas-dim);
+}
+.slope-stat dd {
+  margin: 0;
+  font: 700 13px/1.25 var(--atlas-font);
+  color: var(--atlas-ink);
+  font-variant-numeric: tabular-nums;
+}
+.slope-card-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.38;
+  color: #3d4154;
+}
+.slope-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.slope-card-actions .hud-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 7px;
+}
+.slope-card-ride {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+.slope-card-groom,
+.slope-card-report {
+  background: #ececf4;
+  border-color: #cfd1de;
+  color: var(--atlas-ink);
+}
+.slope-card-groom.is-natural {
+  background: #fef3c7;
+  border-color: #e4c772;
+  color: #78350f;
+}
+@media (hover:hover) and (pointer:fine) {
+  .slope-card-ride:hover { background: #342fbd; border-color: #342fbd; color: #ffffff; }
+  .slope-card-close:hover, .slope-card-groom:hover, .slope-card-report:hover { background: #e1e2ee; }
+}
+@media (max-width:959px), (max-height:599px) {
+  .selected-slope-card {
+    top: 118px;
+    right: 9px;
+    width: min(290px, calc(100% - 18px));
+    padding: 10px 11px;
+    gap: 7px;
+  }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .selected-slope-card {
+    top: 96px;
+    right: 9px;
+    width: min(270px, calc(100% - 18px));
+  }
+}

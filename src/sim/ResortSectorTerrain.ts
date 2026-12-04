@@ -31,6 +31,7 @@ export interface TrailSummary {
   avgSlopeDeg: number;
   maxSlopeDeg: number;
   lengthM: number;
+  verticalDropM: number;
   midWorldX: number;
   midWorldY: number;
   midWorldZ: number;
@@ -354,13 +355,16 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     this.podLifts = this.buildPodLifts();
     this.liftExits = this.podLifts.map(lift => {
       const strict = liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, true);
-      if (!spec.networkElevation || spec.returnToLift || spec.mappedTransfer) return strict;
+      if (!spec.networkElevation || spec.mappedTransfer) return strict;
+      // Keep lift 0 strict on declared returnToLift audits; connect secondary lifts & open plazas cleanly.
+      if (spec.returnToLift && lift.index === 0) return strict;
       return this.supplementPlazaAccess(lift, strict, true);
     });
     this.liftEntries = this.podLifts.map(lift => {
       const strict = liftTrailAccess(this.compiledTrails, lift, spec.worldUnitsPerMeter, this.getElevation, false,
         spec.mappedTransfer || spec.courseRide ? spec.worldUnitsPerMeter : 1, Boolean(spec.networkElevation) || spec.returnToLift);
-      if (!spec.networkElevation || spec.returnToLift || spec.mappedTransfer || strict.length > 0) return strict;
+      if (!spec.networkElevation || spec.mappedTransfer || strict.length > 0) return strict;
+      if (spec.returnToLift && lift.index === 0) return strict;
       return this.supplementPlazaAccess(lift, strict, false);
     });
     this.podPylonElevs = this.podLifts.map((pod, pIdx) => {
@@ -667,6 +671,11 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
       const maxSlopeDeg = Math.max(avgSlopeDeg + 2, Math.round(maxDeg));
       const mid = this.samplePointAtProgress(idx, ct.coreStartP + pSpan * 0.50);
       const coreLen = Math.max(25, ct.cumDist[ct.coreEndIdx] - ct.cumDist[ct.coreStartIdx]);
+      const topPt = ct.spec.points[ct.coreStartIdx];
+      const botPt = ct.spec.points[ct.coreEndIdx];
+      const topY = this.getElevation(topPt.x, topPt.z);
+      const botY = this.getElevation(botPt.x, botPt.z);
+      const verticalDropM = Math.max(10, Math.round(Math.abs(topY - botY) / scale));
       return {
         trailIdx: idx,
         id: ct.spec.id,
@@ -675,6 +684,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
         avgSlopeDeg,
         maxSlopeDeg,
         lengthM: Math.max(80, Math.round(coreLen / scale)),
+        verticalDropM,
         midWorldX: mid.x,
         midWorldY: this.getElevation(mid.x, mid.z),
         midWorldZ: mid.z,
@@ -1086,7 +1096,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
         const progress = trail.cumDist[i] + len * u;
         const progress01 = progress / trail.totalLen;
         if (exit) {
-          if (progress01 > 0.18 || trail.totalLen - progress < 12 * scale) continue;
+          if (trail.totalLen - progress < 12 * scale) continue;
         } else {
           if (progress < 12 * scale) continue;
         }

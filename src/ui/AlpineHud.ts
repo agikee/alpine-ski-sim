@@ -633,6 +633,22 @@ export class AlpineHud {
   private readonly trailGroomBtn: HTMLButtonElement;
   private readonly trailDropInBtn: HTMLButtonElement;
   private readonly trailFocusMetaEl: HTMLElement;
+  private readonly selectedSlopeCardEl: HTMLElement;
+  private readonly slopeCardDiffEl: HTMLElement;
+  private readonly slopeCardNameEl: HTMLElement;
+  private readonly slopeCardSubEl: HTMLElement;
+  private readonly slopeCardCondEl: HTMLElement;
+  private readonly slopeCardSurfaceEl: HTMLElement;
+  private readonly slopeCardLenEl: HTMLElement;
+  private readonly slopeCardVertEl: HTMLElement;
+  private readonly slopeCardPitchEl: HTMLElement;
+  private readonly slopeCardTrafficEl: HTMLElement;
+  private readonly slopeCardNoteEl: HTMLElement;
+  private readonly slopeCardRideBtn: HTMLButtonElement;
+  private readonly slopeCardGroomBtn: HTMLButtonElement;
+  private readonly slopeCardReportBtn: HTMLButtonElement;
+  private lastSelectedSlopeTelemetry: TrailLiveSummary | null = null;
+  private lastSelectedSlopeTelemetryIdx = -1;
   private readonly trailMapListEl: HTMLElement;
   private readonly trailRunsCountEl: HTMLElement;
   private readonly simpleSnowLayersEl: HTMLElement;
@@ -833,6 +849,32 @@ export class AlpineHud {
       <label class="atlas-viewpoint hud-interactive">
         <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
       </label>
+      <aside class="selected-slope-card glass-panel hud-interactive" id="selected-slope-card" aria-label="Selected slope details" hidden>
+        <div class="slope-card-head">
+          <span class="slope-card-diff" id="slope-card-diff" aria-hidden="true"></span>
+          <div class="slope-card-title-wrap">
+            <h2 class="slope-card-name" id="slope-card-name"></h2>
+            <span class="slope-card-sub" id="slope-card-sub"></span>
+          </div>
+          <button type="button" class="hud-btn slope-card-close" id="btn-close-slope-card" aria-label="Deselect slope" title="Close slope details [Esc]">✕</button>
+        </div>
+        <div class="slope-card-status">
+          <span class="slope-card-condition" id="slope-card-condition" hidden></span>
+          <span class="slope-card-surface" id="slope-card-surface"></span>
+        </div>
+        <dl class="slope-card-stats">
+          <div class="slope-stat"><dt>Length</dt><dd id="slope-card-len">–</dd></div>
+          <div class="slope-stat"><dt>Vertical</dt><dd id="slope-card-vert">–</dd></div>
+          <div class="slope-stat"><dt>Pitch</dt><dd id="slope-card-pitch">–</dd></div>
+          <div class="slope-stat"><dt>Traffic</dt><dd id="slope-card-traffic">–</dd></div>
+        </dl>
+        <p class="slope-card-note" id="slope-card-note" hidden></p>
+        <div class="slope-card-actions">
+          <button type="button" class="hud-btn slope-card-ride" id="btn-slope-card-ride">⛷ Ski this run</button>
+          <button type="button" class="hud-btn slope-card-groom" id="btn-slope-card-groom" aria-pressed="true">Groomed</button>
+          <button type="button" class="hud-btn slope-card-report" id="btn-slope-card-report" hidden>Report snow</button>
+        </div>
+      </aside>
       <div id="resort-station-labels" aria-hidden="true"></div>
       <div class="resort-terrain-key hud-interactive" hidden>
         <span>Whole resort · <b>━</b> Run <b>┄</b> Lift</span>
@@ -1480,6 +1522,32 @@ export class AlpineHud {
     };
     root.querySelector<HTMLButtonElement>('#btn-report-snow')!.onclick = () => openReport();
     root.querySelector<HTMLButtonElement>('#btn-report-trail')!.onclick = () => openReport(this.activeTrailSummaries[this.trailActiveIdx]?.id);
+    this.selectedSlopeCardEl = root.querySelector('#selected-slope-card')!;
+    this.slopeCardDiffEl = root.querySelector('#slope-card-diff')!;
+    this.slopeCardNameEl = root.querySelector('#slope-card-name')!;
+    this.slopeCardSubEl = root.querySelector('#slope-card-sub')!;
+    this.slopeCardCondEl = root.querySelector('#slope-card-condition')!;
+    this.slopeCardSurfaceEl = root.querySelector('#slope-card-surface')!;
+    this.slopeCardLenEl = root.querySelector('#slope-card-len')!;
+    this.slopeCardVertEl = root.querySelector('#slope-card-vert')!;
+    this.slopeCardPitchEl = root.querySelector('#slope-card-pitch')!;
+    this.slopeCardTrafficEl = root.querySelector('#slope-card-traffic')!;
+    this.slopeCardNoteEl = root.querySelector('#slope-card-note')!;
+    this.slopeCardRideBtn = root.querySelector('#btn-slope-card-ride')!;
+    this.slopeCardGroomBtn = root.querySelector('#btn-slope-card-groom')!;
+    this.slopeCardReportBtn = root.querySelector('#btn-slope-card-report')!;
+    root.querySelector('#btn-close-slope-card')!.addEventListener('click', () => {
+      this.cb.onTrailSelect(-1);
+    });
+    this.slopeCardRideBtn.addEventListener('click', () => {
+      if (this.selectedTrailIdx >= 0) this.cb.onDropInTrail?.(this.selectedTrailIdx);
+    });
+    this.slopeCardGroomBtn.addEventListener('click', () => {
+      if (this.selectedTrailIdx >= 0) this.cb.onTrailGroomToggle(this.selectedTrailIdx);
+    });
+    this.slopeCardReportBtn.addEventListener('click', () => {
+      openReport(this.activeTrailSummaries[this.selectedTrailIdx]?.id);
+    });
     this.planButton = root.querySelector('#btn-day-plan')!;
     this.planLevel = root.querySelector('#plan-level')!;
     this.planProfile = root.querySelector('#plan-profile')!;
@@ -3690,6 +3758,9 @@ export class AlpineHud {
     this.trailRatings = [];
     this.selectedTrailIdx = -1;
     this.lastFocusedTrailIdx = -1;
+    this.lastSelectedSlopeTelemetry = null;
+    this.lastSelectedSlopeTelemetryIdx = -1;
+    this.selectedSlopeCardEl.hidden = true;
     this.ungroomedTrails.clear();
 
     const shortLift = sector.spec.lift.name.replace(/\s*Chairlift$/i, '');
@@ -4035,6 +4106,101 @@ export class AlpineHud {
     for (let i = 0; i < this.trailPinEls.length; i++) {
       this.trailPinEls[i].classList.toggle('is-selected', this.trailPinTrailIdx[i] === trailIdx);
     }
+    if (trailIdx < 0) {
+      this.lastSelectedSlopeTelemetry = null;
+      this.lastSelectedSlopeTelemetryIdx = -1;
+    }
+    this.syncSelectedSlopeCard(trailIdx >= 0 && this.lastSelectedSlopeTelemetryIdx === trailIdx ? this.lastSelectedSlopeTelemetry : null);
+  }
+
+  private syncSelectedSlopeCard(telemetry: TrailLiveSummary | null): void {
+    const idx = this.selectedTrailIdx;
+    const summary = idx >= 0 ? this.activeTrailSummaries[idx] ?? null : null;
+    if (!summary) {
+      this.selectedSlopeCardEl.hidden = true;
+      return;
+    }
+    if (telemetry) {
+      this.lastSelectedSlopeTelemetry = telemetry;
+      this.lastSelectedSlopeTelemetryIdx = idx;
+    }
+    const live = telemetry
+      ?? (this.lastSelectedSlopeTelemetryIdx === idx ? this.lastSelectedSlopeTelemetry : null);
+    this.selectedSlopeCardEl.hidden = false;
+
+    const diffWord =
+      summary.difficulty === 'easy'
+        ? 'Easy'
+        : summary.difficulty === 'intermediate'
+          ? 'Intermediate'
+          : summary.difficulty === 'advanced'
+            ? 'Advanced'
+            : 'Expert';
+    const isGroomed = live?.isGroomed ?? !this.ungroomedTrails.has(idx);
+    this.slopeCardDiffEl.textContent = TRAIL_DIFF_SYM[summary.difficulty];
+    this.slopeCardDiffEl.className = `slope-card-diff diff-${summary.difficulty}`;
+    this.slopeCardNameEl.textContent = summary.name;
+    this.slopeCardSubEl.textContent = `${diffWord} · ${isGroomed ? 'Groomed' : 'Natural'}`;
+
+    const rating = this.trailRatings[idx];
+    this.slopeCardCondEl.hidden = !rating;
+    if (rating) {
+      this.slopeCardCondEl.dataset.tier = rating.tier;
+      this.slopeCardCondEl.textContent = rating.shortState
+        ? `${RIDE_CONDITION[rating.tier]} · ${rating.shortState}`
+        : RIDE_CONDITION[rating.tier];
+    }
+    if (live) {
+      const bumpTxt = live.mogulCm >= 6 ? ` · ${formatDepth(live.mogulCm, this.units)} bumps` : '';
+      this.slopeCardSurfaceEl.textContent = `${live.surfaceLabel}${bumpTxt}`;
+    } else if (rating) {
+      this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
+    } else {
+      this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
+    }
+
+    const lenStr =
+      this.units === 'imperial'
+        ? summary.lengthM * 3.28084 >= 5280
+          ? `${((summary.lengthM * 3.28084) / 5280).toFixed(1)} mi`
+          : `${Math.round(summary.lengthM * 3.28084).toLocaleString()} ft`
+        : summary.lengthM >= 1000
+          ? `${(summary.lengthM / 1000).toFixed(1)} km`
+          : `${summary.lengthM.toLocaleString()} m`;
+    const dropM = Math.max(0, summary.verticalDropM ?? 0);
+    const vertStr =
+      dropM > 0
+        ? this.units === 'imperial'
+          ? `${Math.round(dropM * 3.28084).toLocaleString()} ft`
+          : `${Math.round(dropM).toLocaleString()} m`
+        : '–';
+
+    this.slopeCardLenEl.textContent = lenStr;
+    this.slopeCardVertEl.textContent = vertStr;
+    this.slopeCardPitchEl.textContent = `${summary.avgSlopeDeg}° avg · ${summary.maxSlopeDeg}° max`;
+    this.slopeCardTrafficEl.textContent = live
+      ? `${live.riderCount} ${live.riderCount === 1 ? 'skier' : 'skiers'}`
+      : '–';
+
+    const courseNote = idx === 0 ? this.activeSector?.spec.courseRide : undefined;
+    const reasonNote = live?.reasonTag && live.reasonTag !== live.surfaceLabel ? live.reasonTag : undefined;
+    const noteText = courseNote ?? reasonNote ?? '';
+    this.slopeCardNoteEl.hidden = !noteText;
+    if (noteText) this.slopeCardNoteEl.textContent = noteText;
+
+    this.slopeCardRideBtn.title = `Drop in at top of ${summary.name} and ski it yourself`;
+    this.slopeCardGroomBtn.textContent = isGroomed ? 'Groomed' : 'Natural';
+    this.slopeCardGroomBtn.classList.toggle('is-groomed', isGroomed);
+    this.slopeCardGroomBtn.classList.toggle('is-natural', !isGroomed);
+    this.slopeCardGroomBtn.setAttribute('aria-pressed', String(isGroomed));
+    this.slopeCardGroomBtn.title = isGroomed
+      ? `Corduroy groomed · click to switch ${summary.name} to natural wear`
+      : `Natural snow · click to groom ${summary.name} corduroy`;
+
+    const canReport = !!this.activeSector &&
+      trailReportingAvailable(this.activeSector.spec.resortId) &&
+      !isExploredArea(this.activeSector.spec);
+    this.slopeCardReportBtn.hidden = !canReport;
   }
 
   private syncTrailActiveBar(activeTelemetry: TrailLiveSummary | null): void {
@@ -4049,6 +4215,8 @@ export class AlpineHud {
       this.trailRatingEl.dataset.tier = rating.tier;
       this.trailRatingEl.textContent = `${RIDE_CONDITION[rating.tier]} · ${rating.shortState}`;
     }
+    this.syncSelectedSlopeCard(this.selectedTrailIdx >= 0 ? activeTelemetry : null);
+
     if (!summary) {
       this.trailActiveIdx = -1;
       this.trailGroomBtn.hidden = true;

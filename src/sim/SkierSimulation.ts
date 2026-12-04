@@ -4619,7 +4619,7 @@ export class SkierSimulation {
     let next: ChairliftSystem | undefined;
     if (followingLap) {
       next = canUse(this.lift) ? this.lift : undefined;
-    } else if (!sector.spec.networkElevation || sector.spec.returnToLift) {
+    } else if (!sector.spec.networkElevation) {
       next = canUse(this.lift) ? this.lift : this.secondaryLifts.find(canUse);
     } else {
       const candidates = this.getAllLifts().filter(lift => {
