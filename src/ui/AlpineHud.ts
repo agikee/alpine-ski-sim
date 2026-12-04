@@ -1106,7 +1106,7 @@ export class AlpineHud {
             <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
             <div class="picker-winner-banner" id="picker-winner-banner">
               <div class="picker-winner-top">
-                <span class="picker-winner-kicker" id="picker-winner-kicker">★ BEST PICK IN LAKE TAHOE TODAY</span>
+                <span class="picker-winner-kicker" id="picker-winner-kicker">Best pick in Lake Tahoe today</span>
                 <span class="verdict-score-pill" id="picker-winner-score">--</span>
               </div>
               <div class="picker-winner-row">
@@ -1156,7 +1156,7 @@ export class AlpineHud {
             <input id="manual-share-url" class="manual-share-url" type="url" readonly hidden aria-label="Copy this scenario link" aria-describedby="share-status">
             <div id="share-status" class="visually-hidden" role="status"></div>
             <div class="picker-legal-note">
-              Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · DEM &copy; Mapzen · Weather &copy; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Modeled simulation only — always check official ski patrol &amp; avalanche forecasts.
+              Map &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · DEM &copy; Mapzen · Weather &copy; <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Modeled simulation only. Always check official ski patrol &amp; avalanche forecasts.
             </div>
           </details>
         </footer>
@@ -4308,14 +4308,18 @@ export class AlpineHud {
 
     const courseNote = idx === 0 ? this.activeSector?.spec.courseRide : undefined;
     const reasonNorm = live?.reasonTag ? norm(live.reasonTag) : '';
-    const surfaceWords = new Set(surfaceNorm.split(' ').filter(w => w.length > 2));
-    const reasonRepeatsSurface = !!reasonNorm && (
+    const knownWords = new Set(
+      `${surfaceNorm} ${shortStateNorm}`.split(' ').filter(w => w.length > 2),
+    );
+    const reasonRepeatsKnown = !!reasonNorm && (
       reasonNorm === surfaceNorm
       || surfaceNorm.includes(reasonNorm)
       || reasonNorm.includes(surfaceNorm)
-      || reasonNorm.split(' ').some(w => surfaceWords.has(w))
+      || (!!shortStateNorm && (shortStateNorm.includes(reasonNorm) || reasonNorm.includes(shortStateNorm)))
+      || reasonNorm.split(' ').some(w => knownWords.has(w))
     );
-    const reasonNote = live?.reasonTag && !reasonRepeatsSurface ? live.reasonTag : undefined;
+    const reasonContradictsLow = rating?.tier === 'low';
+    const reasonNote = live?.reasonTag && !reasonRepeatsKnown && !reasonContradictsLow ? live.reasonTag : undefined;
     const noteText = courseNote ?? reasonNote ?? '';
     this.slopeCardNoteEl.hidden = !noteText;
     if (noteText) this.slopeCardNoteEl.textContent = noteText;
@@ -4796,7 +4800,7 @@ export class AlpineHud {
     this.pickerWinnerScoreEl.className = `verdict-score-pill ${
       pw.score < 5.8 ? 'danger' : pw.score < 7.4 ? 'warn' : ''
     }`;
-    this.pickerWinnerReasonEl.textContent = pickerRec.winnerReason;
+    this.pickerWinnerReasonEl.textContent = pickerRec.winnerReason.replace(/\s*—\s*/g, ' · ');
     const isPwActive = pw.resort.id === snap.resort.id;
     const pwShort = pw.resort.name.replace(/ Mountain Resort| Resort| California| Mountain/i, '');
     this.pickerWinnerGoBtn.textContent = isPwActive ? '✓ Viewing #1' : `Go to ${pwShort}`;

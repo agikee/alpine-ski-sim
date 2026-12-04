@@ -1,6 +1,8 @@
 import resorts, { type DirectoryResort } from 'virtual:resort-directory';
 import './landing.css';
 
+const FEATURED_3D_IDS = ['heavenly-tahoe', 'niseko-jp', 'epic-bruson-ch', 'whistler-bc'];
+
 const byId = new Map(resorts.map(row => [row.id, row]));
 const countries = new Map<string, number>();
 for (const resort of resorts) countries.set(resort.country, (countries.get(resort.country) ?? 0) + 1);
@@ -14,9 +16,10 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) {
   if (text) node.textContent = text;
   return node;
 }
-function link(label: string, href: string) {
+function link(label: string, href: string, className?: string) {
   const node = element('a', label);
   node.href = href;
+  if (className) node.className = className;
   return node;
 }
 function heading(text: string) {
@@ -24,9 +27,53 @@ function heading(text: string) {
   h.id = 'directory-title';
   return h;
 }
+function searchIconSvg(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'directory-search-icon');
+  const circle = document.createElementNS(ns, 'circle');
+  circle.setAttribute('cx', '8.75');
+  circle.setAttribute('cy', '8.75');
+  circle.setAttribute('r', '5.75');
+  circle.setAttribute('stroke', 'currentColor');
+  circle.setAttribute('stroke-width', '1.8');
+  const line = document.createElementNS(ns, 'path');
+  line.setAttribute('d', 'M13.2 13.2L17 17');
+  line.setAttribute('stroke', 'currentColor');
+  line.setAttribute('stroke-width', '1.8');
+  line.setAttribute('stroke-linecap', 'round');
+  svg.append(circle, line);
+  return svg;
+}
+function ridgeSvg(): SVGSVGElement {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 360 58');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', 'directory-loading-ridge');
+  const paths = [
+    ['M2 52 L68 24 L124 38 L194 8 L262 34 L312 18 L358 52', '1.6', '0.9'],
+    ['M2 54 L82 33 L144 43 L206 20 L274 41 L326 29 L358 54', '1.1', '0.45'],
+    ['M2 56 L96 42 L162 48 L220 33 L288 47 L338 39 L358 56', '0.9', '0.25'],
+  ];
+  for (const [d, sw, op] of paths) {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', d);
+    p.setAttribute('stroke', 'currentColor');
+    p.setAttribute('stroke-width', sw);
+    p.setAttribute('stroke-opacity', op);
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-linejoin', 'round');
+    svg.append(p);
+  }
+  return svg;
+}
 function resortRow(resort: DirectoryResort) {
-  const row = link('', '?resort=' + encodeURIComponent(resort.id));
-  row.className = 'resort-entry';
+  const row = link('', '?resort=' + encodeURIComponent(resort.id), 'resort-entry');
   row.dataset.resort = resort.id;
   const text = element('span');
   text.append(element('strong', resort.name), element('small', [resort.localName, resort.place].filter(Boolean).join(' · ')));
@@ -34,38 +81,66 @@ function resortRow(resort: DirectoryResort) {
   row.append(text, element('span', action));
   return row;
 }
+function buildFeaturedSection(): HTMLElement | null {
+  const picks = FEATURED_3D_IDS.map(id => byId.get(id)).filter((r): r is DirectoryResort => !!r && r.kind === 'mountain');
+  if (!picks.length) return null;
+  const section = element('section');
+  section.className = 'directory-featured';
+  section.setAttribute('aria-labelledby', 'featured-mountains-title');
+  const title = element('h2', 'Featured 3D mountains');
+  title.id = 'featured-mountains-title';
+  const grid = element('div');
+  grid.className = 'directory-featured-grid';
+  for (const resort of picks) {
+    const card = link('', '?resort=' + encodeURIComponent(resort.id), 'featured-resort-card');
+    const text = element('span');
+    text.append(element('strong', resort.name), element('small', [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place));
+    const cta = element('span', 'Ski in 3D');
+    cta.className = 'featured-resort-cta';
+    card.append(text, cta);
+    grid.append(card);
+  }
+  section.append(title, grid);
+  return section;
+}
 function directory() {
   const country = new URLSearchParams(location.search).get('country') ?? '';
   shell.classList.remove('directory-home');
-  const back = link('All regions', '?');
+  const back = link('All regions', '?', 'directory-back');
+  const searchWrap = element('div');
+  searchWrap.className = 'directory-search-wrap';
   const search = element('input');
   search.type = 'search';
   search.placeholder = 'Search by resort, country or region';
   search.setAttribute('aria-label', 'Search all resorts');
+  searchWrap.append(searchIconSvg(), search);
   const result = element('div');
   result.className = 'directory-results';
   const summary = element('p');
   summary.className = 'directory-count';
   summary.setAttribute('role', 'status');
   const home = element('div');
+  home.className = 'directory-return-wrap';
   try {
     const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
     const resort = byId.get(prefs.homeResortId ?? localStorage.getItem('alpine.last-resort') ?? '');
-    if (resort) home.append(link('Return to ' + resort.name, '?resort=' + encodeURIComponent(resort.id)));
+    if (resort) home.append(link('Return to ' + resort.name, '?resort=' + encodeURIComponent(resort.id), 'directory-return-link'));
   } catch { /* Browsing also works without storage. */ }
+  const featured = buildFeaturedSection();
   const validCountry = countries.has(country);
-  if (validCountry) body.replaceChildren(back, heading(country), search, summary, result);
+  if (validCountry) body.replaceChildren(back, heading(country), searchWrap, summary, result);
   else {
     shell.classList.add('directory-home');
-    body.replaceChildren(heading('Where are you skiing?'), search, home, summary, result);
+    body.replaceChildren(...[heading('Where are you skiing?'), searchWrap, home, featured, summary, result].filter((n): n is HTMLElement => !!n));
   }
   const render = () => {
     result.replaceChildren();
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+    if (featured) featured.hidden = validCountry || terms.length > 0;
     if (!validCountry && !terms.length) {
       summary.textContent = 'Browse by country';
       result.className = 'directory-results countries';
-      for (const [name, count] of [...countries].sort(([a],[b]) => a.localeCompare(b))) {
+      for (const [name, count] of [...countries].sort(([a], [b]) => a.localeCompare(b))) {
         const button = element('button');
         button.append(element('strong', name), element('small', count + (count === 1 ? ' resort' : ' resorts')));
         button.onclick = () => {
@@ -94,13 +169,17 @@ function directory() {
 }
 function details(resort: DirectoryResort, problem?: string) {
   shell.hidden = false;
+  shell.classList.remove('directory-home');
   const splash = document.querySelector<HTMLElement>('#boot-splash');
   if (splash) splash.hidden = true;
-  body.replaceChildren(link('Choose another resort', '?'), heading(resort.name), element('p', [resort.localName, resort.place].filter(Boolean).join(' · ')));
+  const placeEl = element('p', [resort.localName, resort.place].filter(Boolean).join(' · '));
+  placeEl.className = 'directory-place';
+  body.replaceChildren(link('Choose another resort', '?', 'directory-back'), heading(resort.name), placeEl);
   if (problem) {
     const alert = element('p', problem);
-    alert.setAttribute('role','alert');
-    body.append(alert, link('Retry mountain', location.href));
+    alert.className = 'directory-alert';
+    alert.setAttribute('role', 'alert');
+    body.append(alert, link('Retry mountain', location.href, 'directory-featured-cta'));
   }
   if (resort.gap) {
     const { reason, url, terrain } = resort.gap;
@@ -112,30 +191,54 @@ function details(resort: DirectoryResort, problem?: string) {
       const sources = element('p');
       sources.append(link('Cantonal zoning plan', terrain.plan), ' · ', link('Swiss topographic map', terrain.topo));
       body.append(element('h2', terrain.name), view, sources);
-      void import('./terrainGuide.ts').then(({showTerrainGuide}) => showTerrainGuide(view, resort.id, terrain.name))
+      void import('./terrainGuide.ts').then(({ showTerrainGuide }) => showTerrainGuide(view, resort.id, terrain.name))
         .catch(() => { view.textContent = 'Terrain could not load. Open the Swiss topographic map below.'; });
     }
   }
   const members = resort.members?.flatMap(id => byId.get(id) ?? []);
   if (members?.length) {
-    body.append(element('h2','Choose a ski area'), ...members.map(resortRow));
-    if (resort.featured) body.append(link('Ski the featured run', '?resort=' + resort.id + '&view=mountain'));
+    if (resort.featured) body.append(link('Ski the featured run', '?resort=' + resort.id + '&view=mountain', 'directory-featured-cta'));
+    const list = element('div');
+    list.className = 'directory-results';
+    list.append(...members.map(resortRow));
+    body.append(element('h2', 'Choose a ski area'), list);
   }
   if (import.meta.env.MODE !== 'heavenly-beta' && import.meta.env.MODE !== 'sites-demo') {
     const output = element('div', 'Loading point forecast…');
-    output.setAttribute('role','status');
+    output.setAttribute('role', 'status');
     body.append(output);
-    void import('../ui/pointForecastView.ts').then(({renderPointForecast}) => {
+    void import('../ui/pointForecastView.ts').then(({ renderPointForecast }) => {
       let imperial = false;
       try { imperial = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}').units === 'imperial'; } catch { /* Optional preference. */ }
       return renderPointForecast(output, resort.id, imperial ? 'imperial' : 'metric');
     }).catch(() => { output.textContent = 'Weather is currently unavailable for this location.'; });
   }
 }
+function renderLoadingStage(selected?: DirectoryResort) {
+  shell.classList.remove('directory-home');
+  const stage = element('div');
+  stage.className = 'directory-loading-stage';
+  const title = heading(selected?.name ?? 'Opening mountain');
+  const subtitleText = [selected?.region, selected?.place].filter(Boolean).join(' · ');
+  const status = element('p', 'Loading terrain and lifts…');
+  status.className = 'directory-loading-status';
+  status.setAttribute('role', 'status');
+  const bar = element('div');
+  bar.className = 'directory-loading-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  stage.append(title);
+  if (subtitleText) {
+    const place = element('p', subtitleText);
+    place.className = 'directory-loading-place';
+    stage.append(place);
+  }
+  stage.append(ridgeSvg(), bar, status, link('Choose another resort', '?', 'directory-back'));
+  body.replaceChildren(stage);
+}
 async function enter() {
   const id = url.searchParams.get('resort');
   const selected = byId.get(id ?? '');
-  const sharedSettings = ['wx','hour','area','profile','crowd','mix','weather'].some(key => url.searchParams.has(key));
+  const sharedSettings = ['wx', 'hour', 'area', 'profile', 'crowd', 'mix', 'weather'].some(key => url.searchParams.has(key));
   if (!id && !sharedSettings && !location.hash.startsWith('#report') && location.hash !== '#trail-report') {
     window.addEventListener('popstate', directory);
     return directory();
@@ -149,14 +252,14 @@ async function enter() {
     return details(selected);
   }
   const fallback = selected ?? byId.get('heavenly-tahoe');
-  body.replaceChildren(heading(selected?.name ?? 'Opening mountain'), element('p','Loading terrain and lifts…'), link('Choose another resort', '?'));
+  renderLoadingStage(selected);
   const splash = document.querySelector<HTMLElement>('#boot-splash')!;
   splash.hidden = false;
   try {
     const { bootstrap } = await import('../main.ts');
     await bootstrap();
     shell.hidden = true;
-    if (selected) try { localStorage.setItem('alpine.last-resort',selected.id); } catch { /* Private browsing. */ }
+    if (selected) try { localStorage.setItem('alpine.last-resort', selected.id); } catch { /* Private browsing. */ }
   } catch (err) {
     console.error('Mountain unavailable', err);
     if (fallback) details(fallback, 'The 3D mountain could not open. Check the resort details or choose another mountain.');

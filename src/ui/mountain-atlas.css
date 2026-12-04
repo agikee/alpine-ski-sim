@@ -425,40 +425,302 @@ input[type='range'].forecast-scrubber::-moz-range-thumb { background: #fafef0; b
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
 }
 
-/* The results and region index share one scrollable, keyboard-accessible dialog. */
-dialog.resort-picker-dialog { width: min(720px, calc(100vw - 24px)); padding: 20px; border-radius: 18px; border-color: #616175; background: #1b1d30; }
-dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
+/* The results and region index share one scrollable, keyboard-accessible Mountain Atlas dialog. */
+dialog.resort-picker-dialog {
   --text-primary: #17182a;
   --text-heading: #18192c;
   --text-secondary: #37394b;
-  --text-muted: #545968;
+  --text-muted: #525565;
   --border-hairline: var(--atlas-line);
+  width: min(720px, calc(100vw - 24px));
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid #c7c9d4;
   color: var(--atlas-ink);
   background: var(--atlas-paper);
   color-scheme: light;
 }
 .picker-head { align-items: center; }
-.picker-head-title { font: 740 30px/1.1 var(--atlas-font); letter-spacing: -.055em; }
-#btn-close-picker { background: #eaeaf1; color: #222337; border-radius: 50%; min-width: 38px; }
-.resort-picker-dialog .resort-search-field { background: white; border-color: #bfc2cd; color: var(--atlas-ink); }
-.resort-search-field:focus-within { outline: 2px solid var(--atlas-blue); }
+.picker-head-title { font: 760 28px/1.1 var(--atlas-font); letter-spacing: -.045em; color: var(--atlas-ink); }
+#btn-close-picker {
+  background: #ececf4;
+  color: var(--atlas-ink);
+  border: 1px solid #d5d7e2;
+  border-radius: 50%;
+  min-width: 38px;
+  min-height: 38px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+.resort-picker-dialog .resort-search-field {
+  background: #ffffff;
+  border: 1px solid #c3c5d3;
+  color: var(--atlas-ink);
+  border-radius: 10px;
+  transition: border-color 160ms var(--atlas-ease), box-shadow 160ms var(--atlas-ease);
+}
+.resort-picker-dialog .resort-search-field:focus-within,
+#resort-picker-popover .resort-search-field:has(#resort-search:focus-visible) {
+  border-color: var(--atlas-blue);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(68, 63, 229, 0.16);
+}
 .atlas-results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 10px; padding: 6px 4px 10px; }
-.atlas-results-heading h3 { font: 730 21px/1.05 var(--atlas-font); letter-spacing: -.04em; }
-#resort-search-status { font-size: 11px; color: var(--atlas-dim); }
-#modeled-resort-heading { color: #38338f; }
-.resort-picker-dialog .resort-browse-row { min-height: 44px; border-bottom: 1px solid #dddddf; border-radius: 0; }
-.resort-picker-dialog .resort-browse-row.is-current { background: #e9e8ff; border-radius: 6px; }
-.resort-browse-row[data-open-resort] .resort-browse-action { color: #38338f; background: #edeaff; }
-.resort-browse-row.is-current .resort-browse-action { background: #dcd8fc; }
+.atlas-results-heading h3 { font: 730 20px/1.08 var(--atlas-font); letter-spacing: -.035em; color: var(--atlas-ink); }
+#resort-search-status { font-size: var(--atlas-fs-meta); color: var(--atlas-dim); font-variant-numeric: tabular-nums; }
+#modeled-resort-heading { color: var(--atlas-blue); font-size: var(--atlas-fs-meta); font-weight: 700; }
+.resort-picker-dialog .resort-browse-row {
+  min-height: 48px;
+  border-bottom: 1px solid var(--atlas-line);
+  border-radius: 0;
+  transition: background-color 150ms var(--atlas-ease);
+}
+.resort-picker-dialog .resort-browse-row.is-current { background: #eeedff; border-radius: 7px; }
+.resort-browse-row[data-open-resort] .resort-browse-action {
+  color: var(--atlas-blue);
+  background: transparent;
+  padding: 0;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+}
+.resort-browse-row[data-open-resort] .resort-browse-action::after { content: ' →'; }
+.resort-browse-row.is-current .resort-browse-action {
+  color: #312cae;
+  background: transparent;
+}
+.resort-browse-row.is-current .resort-browse-action::after { content: ''; }
 .resort-browse-row[data-weather-resort] .resort-browse-action,
-#pass-weather-group > summary { color: #424956; background: #e8eaf0; }
+#pass-weather-group > summary { color: #424956; background: #ececf4; }
 .resort-browse-home { color: #745008; }
-#picker-browse:not([hidden]) ~ .picker-footer #btn-picker-view { color: #3733ae; }
-#picker-browse:not([hidden]) ~ .picker-footer #resort-options a { color: #3834ad; }
-#picker-browse:not([hidden]) ~ .picker-footer .picker-legal-note { color: var(--atlas-dim); }
-#picker-browse:not([hidden]) ~ .picker-footer .resort-option-actions .hud-btn { color: #2a2952; background: #ebebf4; border-color: #bbbdcf; }
-#picker-browse:not([hidden]) ~ .picker-footer .manual-share-url { color: #222336; background: white; }
+.resort-picker-dialog .picker-footer {
+  border-top: 1px solid var(--atlas-line);
+  padding-top: 12px;
+}
+.resort-picker-dialog .picker-footer #btn-picker-view {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  background: #eeedff;
+  border: 1px solid #cfcdf8;
+  color: #312cae;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+.resort-picker-dialog .picker-footer #resort-options summary {
+  color: var(--atlas-dim);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 600;
+}
+.resort-picker-dialog .picker-footer #resort-options a { color: var(--atlas-blue); }
+.resort-picker-dialog .picker-footer .picker-legal-note { color: var(--atlas-dim); font-size: 12px; }
+.resort-picker-dialog .picker-footer .resort-option-actions .hud-btn {
+  color: var(--atlas-ink);
+  background: #ececf4;
+  border-color: #cfd1de;
+  min-height: 36px;
+  font-size: var(--atlas-fs-meta);
+}
+.resort-picker-dialog .picker-footer .manual-share-url { color: var(--atlas-ink); background: #ffffff; border-color: #c3c5d3; }
 .resort-picker-dialog .resort-browse-row:focus-visible { outline-color: var(--atlas-blue); }
+
+/* Unified alpine-paper Compare Conditions view inside #resort-picker-popover */
+#resort-picker-popover .comparison-location {
+  color: var(--atlas-ink);
+  font-size: var(--atlas-fs-meta);
+}
+#resort-picker-popover .comparison-location select {
+  color-scheme: light;
+  background: #ffffff;
+  color: var(--atlas-ink);
+  border-color: #c3c5d3;
+}
+#picker-compare .picker-compare-status {
+  color: var(--atlas-dim);
+  font-size: var(--atlas-fs-meta);
+}
+#picker-compare .persona-seg-row {
+  background: #ececf4;
+  border: 1px solid #d5d7e2;
+  padding: 3px;
+  border-radius: 10px;
+}
+#picker-compare .persona-seg-row .hud-btn {
+  color: var(--atlas-dim);
+  background: transparent;
+  border-color: transparent;
+  min-height: 34px;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 600;
+  transition: background-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+#picker-compare .persona-seg-row .hud-btn.active {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+#picker-winner-banner {
+  background: #ffffff;
+  border: 1px solid var(--atlas-line);
+  border-left: 3px solid var(--atlas-blue);
+  border-radius: 10px;
+  padding: 12px 14px;
+  gap: 7px;
+}
+#picker-winner-kicker {
+  color: var(--atlas-blue);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#picker-winner-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--atlas-ink);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#picker-winner-score::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  flex: none;
+}
+#picker-winner-score.warn::before { background: #d97706; }
+#picker-winner-score.danger::before { background: #dc2626; }
+#picker-winner-title {
+  color: var(--atlas-ink);
+  font: 750 18px/1.15 var(--atlas-font);
+  letter-spacing: -.03em;
+}
+#picker-winner-reason {
+  color: var(--atlas-dim);
+  font-size: var(--atlas-fs-meta);
+  line-height: 1.4;
+}
+#btn-pick-winner {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+}
+#btn-pick-winner:disabled {
+  background: #eeedff;
+  border-color: #cfcdf8;
+  color: #312cae;
+  opacity: 1;
+}
+#picker-compare .regional-outlook h3 { color: var(--atlas-ink); font-size: 16px; font-weight: 700; }
+#picker-compare #regional-score-key { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
+#picker-compare .regional-outlook input { accent-color: var(--atlas-blue); }
+#picker-compare .regional-outlook table { color: var(--atlas-ink); font-size: var(--atlas-fs-meta); }
+#picker-compare .regional-outlook :is(td, th) { border-bottom-color: var(--atlas-line); }
+#picker-compare .regional-outlook th:first-child { background: var(--atlas-paper); color: var(--atlas-ink); }
+#picker-compare .regional-outlook thead { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
+#picker-compare .regional-outlook td span { background: #e2e4ee; }
+#picker-compare .regional-outlook td span::before { background: var(--atlas-blue); }
+
+#picker-h2h-details {
+  border: 0;
+  border-top: 1px solid var(--atlas-line);
+  border-radius: 0;
+  background: transparent;
+}
+#picker-h2h-details .picker-h2h-summary {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 10px 2px;
+  color: var(--atlas-ink);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}
+#picker-h2h-card {
+  background: #ffffff;
+  border: 1px solid var(--atlas-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+#picker-h2h-card .h2h-select {
+  background: var(--atlas-paper);
+  border-color: #c3c5d3;
+  color: var(--atlas-ink);
+  font-size: var(--atlas-fs-meta);
+}
+#picker-h2h-card .h2h-vs,
+#picker-h2h-verdict { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
+
+#picker-resort-list {
+  gap: 0;
+  border-top: 1px solid var(--atlas-line);
+}
+#picker-resort-list .picker-resort-card {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--atlas-line);
+  border-radius: 0;
+  padding: 11px 6px;
+  box-shadow: none;
+  transition: background-color 150ms var(--atlas-ease);
+}
+#picker-resort-list .picker-resort-card.active {
+  background: #eeedff;
+  border-radius: 7px;
+}
+#picker-resort-list .card-source-pill { display: none; }
+#picker-resort-list .picker-rank-badge {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--atlas-blue);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#picker-resort-list .picker-card-name { color: var(--atlas-ink); font-size: 15px; font-weight: 700; }
+#picker-resort-list .picker-card-sub,
+#picker-resort-list .picker-card-stats { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
+#picker-resort-list .picker-card-pod { color: var(--atlas-blue); font-size: var(--atlas-fs-meta); font-weight: 600; }
+#picker-resort-list .compare-mini-chip,
+#picker-resort-list .official-map-chip,
+#picker-resort-list .picker-open-btn {
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #ececf4;
+  border: 1px solid #cfd1de;
+  color: var(--atlas-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+#picker-resort-list .picker-open-btn {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+#picker-resort-list .resort-score {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--atlas-ink);
+  font: 750 17px/1.1 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+}
 
 .ride-results {
   width: min(440px, calc(100% - 24px)); padding: 20px;
@@ -571,7 +833,15 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   .atlas-viewpoint { top: 127px; right: 9px; }
   .forecast-dock {
     left: 8px; right: 8px; width: auto;
-    max-height: calc(100dvh - 141px - env(safe-area-inset-bottom)); padding: 8px 11px; margin-inline: auto;
+    max-height: calc(100dvh - 141px - env(safe-area-inset-bottom)); padding: 7px 10px; margin-inline: auto; gap: 4px;
+  }
+  .forecast-dock .quality-lens-legend {
+    padding-top: 5px;
+    margin-top: 2px;
+  }
+  .forecast-dock .quality-lens-legend ul {
+    gap: 2px 8px;
+    margin-top: 4px;
   }
   .inspector-card { bottom: auto; overflow: auto; }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover, .inspector-card {
@@ -1357,6 +1627,12 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #btn-close-picker,
+  .resort-picker-dialog .resort-search-field,
+  .resort-picker-dialog .resort-browse-row,
+  .resort-picker-dialog .picker-footer #btn-picker-view,
+  #picker-compare .persona-seg-row .hud-btn,
+  #picker-resort-list .picker-resort-card,
   .mountain-nav .hud-btn,
   .hud-panel-heading .hud-btn,
   #btn-close-trail-map,
