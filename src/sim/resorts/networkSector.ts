@@ -23,6 +23,341 @@ function endpoints(feature: NetworkFeature, terrain: NetworkTerrain) {
   return terrain.height(first[0], first[1]) >= terrain.height(last[0], last[1]) ? [first, last] : [last, first];
 }
 const distance = (a: MapPoint, b: MapPoint) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const INTERSECT_EPS = 1e-6;
+
+interface DownhillRun {
+  feature: NetworkFeature;
+  pts: MapPoint[];
+  cum: number[];
+  totalLen: number;
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+function buildDownhillRun(feature: NetworkFeature, terrain: NetworkTerrain): DownhillRun {
+  const line = feature.paths[0];
+  const [top] = endpoints(feature, terrain);
+  const pts = top === line[0] ? line : [...line].reverse();
+  const cum = [0];
+  let minX = pts[0][0], maxX = pts[0][0], minY = pts[0][1], maxY = pts[0][1];
+  for (let i = 1; i < pts.length; i++) {
+    cum.push(cum[i - 1] + distance(pts[i - 1], pts[i]));
+    const [x, y] = pts[i];
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  return { feature, pts, cum, totalLen: cum[cum.length - 1], minX, maxX, minY, maxY };
+}
+
+function closestPointOnRun(
+  point: MapPoint,
+  pointH: number,
+  run: DownhillRun,
+  terrain: NetworkTerrain,
+  requireRemainingM: number,
+  requireProgressM: number,
+): { progress01: number; distM: number; vertM: number } | undefined {
+  if (run.totalLen < Math.max(requireRemainingM, requireProgressM, 12)) return undefined;
+  let best: { progress01: number; distM: number; vertM: number } | undefined;
+  for (let i = 0; i < run.pts.length - 1; i++) {
+    const a = run.pts[i], b = run.pts[i + 1];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len2 = dx * dx + dy * dy;
+    if (len2 <= INTERSECT_EPS) continue;
+    const len = Math.sqrt(len2);
+    const u = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / len2));
+    const progress = run.cum[i] + len * u;
+    if (run.totalLen - progress < requireRemainingM || progress < requireProgressM) continue;
+    const px = a[0] + dx * u, py = a[1] + dy * u;
+    const distM = Math.hypot(px - point[0], py - point[1]);
+    if (best && distM >= best.distM) continue;
+    const vertM = Math.abs(terrain.height(px, py) - pointH);
+    best = { progress01: progress / run.totalLen, distM, vertM };
+  }
+  return best;
+}
+
+// Match trailRouting.ts buildDirectedJunctions segment-intersection criteria so every
+// selected feeder or return connector produces a real directed junction in ResortSectorTerrain.
+function earliestJunctionBetween(
+  from: DownhillRun,
+  to: DownhillRun,
+  maxToProgress01: number,
+  minFromProgress01 = 0,
+): { from01: number; to01: number } | undefined {
+  if (from.maxX < to.minX - INTERSECT_EPS || to.maxX < from.minX - INTERSECT_EPS ||
+      from.maxY < to.minY - INTERSECT_EPS || to.maxY < from.minY - INTERSECT_EPS) {
+    return undefined;
+  }
+  let best: { from01: number; to01: number } | undefined;
+  for (let i = 0; i < from.pts.length - 1; i++) {
+    const a0 = from.pts[i], a1 = from.pts[i + 1];
+    const adx = a1[0] - a0[0], ady = a1[1] - a0[1];
+    const aLen = Math.hypot(adx, ady);
+    if (aLen <= INTERSECT_EPS) continue;
+    for (let j = 0; j < to.pts.length - 1; j++) {
+      const b0 = to.pts[j], b1 = to.pts[j + 1];
+      const bdx = b1[0] - b0[0], bdy = b1[1] - b0[1];
+      const bLen = Math.hypot(bdx, bdy);
+      if (bLen <= INTERSECT_EPS) continue;
+      const denom = adx * bdy - ady * bdx;
+      if (Math.abs(denom) <= INTERSECT_EPS || adx * bdx + ady * bdy < -0.15 * aLen * bLen) continue;
+      const dx = b0[0] - a0[0], dy = b0[1] - a0[1];
+      const u = (dx * bdy - dy * bdx) / denom;
+      const v = (dx * ady - dy * adx) / denom;
+      if (u < -INTERSECT_EPS || u > 1 + INTERSECT_EPS || v < -INTERSECT_EPS || v > 1 + INTERSECT_EPS) continue;
+      const fromDist = from.cum[i] + aLen * u;
+      const toDist = to.cum[j] + bLen * v;
+      if (fromDist <= 1 || to.totalLen - toDist < 8) continue;
+      const from01 = fromDist / from.totalLen;
+      const to01 = toDist / to.totalLen;
+      if (from01 < minFromProgress01 || to01 > maxToProgress01) continue;
+      if (!best || to01 < best.to01) best = { from01, to01 };
+    }
+  }
+  return best;
+}
+
+function exitAccessTier(distM: number, vertM: number): 0 | 1 | 2 | -1 {
+  if (distM <= STATION_ACCESS_LIMIT_M.horizontal && vertM <= STATION_ACCESS_LIMIT_M.vertical) return 0; // strict
+  if (distM <= 90 && vertM <= 8) return 1; // guaranteed plaza (even when lift also has strict exits)
+  if (distM <= 120 && vertM <= 22) return 2; // fallback plaza (when lift has no strict exits)
+  return -1;
+}
+
+function entryAccessTier(distM: number, vertM: number): 0 | 1 | -1 {
+  if (distM <= STATION_ACCESS_LIMIT_M.horizontal && vertM <= STATION_ACCESS_LIMIT_M.vertical) return 0; // strict
+  if (distM <= 125 && vertM <= 22) return 1; // plaza
+  return -1;
+}
+
+function selectServingLiftForRun(
+  lines: readonly NetworkFeature[],
+  terrain: NetworkTerrain,
+  selected: NetworkFeature,
+  near: (candidate: NetworkFeature) => number,
+  allowedLifts?: readonly string[],
+): { lift: NetworkFeature; feeders: NetworkFeature[]; returnRuns: NetworkFeature[] } | undefined {
+  const lifts = lines.filter(f => f.kind === 'lift' && (!allowedLifts?.length || allowedLifts.includes(f.id)));
+  if (lifts.length === 0) return undefined;
+
+  const selectedRun = buildDownhillRun(selected, terrain);
+  const otherRuns = lines
+    .filter(f => f.kind === 'run' && f !== selected)
+    .map(f => buildDownhillRun(f, terrain));
+  const liftInfos = lifts.map(feature => {
+    const [top, base] = endpoints(feature, terrain);
+    return {
+      feature,
+      top,
+      base,
+      topH: terrain.height(top[0], top[1]),
+      baseH: terrain.height(base[0], base[1]),
+      nearCost: near(feature),
+    };
+  });
+
+  // Precompute downstream 1-hop runs that branch off `selected` (for return-to-lift scoring & connectors).
+  const downstream1: { run: DownhillRun; from01: number; to01: number }[] = [];
+  for (const r of otherRuns) {
+    const j = earliestJunctionBetween(selectedRun, r, 0.98, 0.12);
+    if (j) downstream1.push({ run: r, from01: j.from01, to01: j.to01 });
+  }
+  let downstream2: { d1: typeof downstream1[number]; run: DownhillRun; to01: number }[] | undefined;
+  const getDownstream2 = () => {
+    if (downstream2) return downstream2;
+    downstream2 = [];
+    for (const d1 of downstream1) {
+      for (const r2 of otherRuns) {
+        if (r2 === d1.run) continue;
+        const j2 = earliestJunctionBetween(d1.run, r2, 0.98, Math.min(0.99, d1.to01 + 1e-4));
+        if (j2) downstream2.push({ d1, run: r2, to01: j2.to01 });
+      }
+    }
+    return downstream2;
+  };
+
+  const returnPlanCache = new Map<string, { returnRank: number; returnRuns: NetworkFeature[] }>();
+  const getReturnPlan = (lf: typeof liftInfos[number]) => {
+    let cached = returnPlanCache.get(lf.feature.id);
+    if (cached) return cached;
+    const direct = closestPointOnRun(lf.base, lf.baseH, selectedRun, terrain, 0, 12);
+    if (direct && entryAccessTier(direct.distM, direct.vertM) >= 0) {
+      cached = { returnRank: 0, returnRuns: [] };
+      returnPlanCache.set(lf.feature.id, cached);
+      return cached;
+    }
+    let bestDown: { run: DownhillRun; score: number } | undefined;
+    for (const d of downstream1) {
+      const hit = closestPointOnRun(lf.base, lf.baseH, d.run, terrain, 0, 12);
+      if (!hit || hit.progress01 < d.to01 - INTERSECT_EPS) continue;
+      const tier = entryAccessTier(hit.distM, hit.vertM);
+      if (tier < 0) continue;
+      // Prefer branching later along `selected` (more of the chosen run skied) and closer to the lift base.
+      const score = tier * 200 + hit.distM - d.from01 * 150;
+      if (!bestDown || score < bestDown.score) bestDown = { run: d.run, score };
+    }
+    if (bestDown) {
+      cached = { returnRank: 1, returnRuns: [bestDown.run.feature] };
+      returnPlanCache.set(lf.feature.id, cached);
+      return cached;
+    }
+    let bestDown2: { runs: NetworkFeature[]; score: number } | undefined;
+    for (const d2 of getDownstream2()) {
+      const hit = closestPointOnRun(lf.base, lf.baseH, d2.run, terrain, 0, 12);
+      if (!hit || hit.progress01 < d2.to01 - INTERSECT_EPS) continue;
+      const tier = entryAccessTier(hit.distM, hit.vertM);
+      if (tier < 0) continue;
+      const score = tier * 200 + hit.distM + (d2.d1.run.totalLen + d2.run.totalLen) * 0.05 - d2.d1.from01 * 150;
+      if (!bestDown2 || score < bestDown2.score) {
+        bestDown2 = { runs: [d2.d1.run.feature, d2.run.feature], score };
+      }
+    }
+    cached = bestDown2
+      ? { returnRank: 2, returnRuns: bestDown2.runs }
+      : { returnRank: 3, returnRuns: [] };
+    returnPlanCache.set(lf.feature.id, cached);
+    return cached;
+  };
+
+  interface Candidate {
+    lift: NetworkFeature;
+    feeders: NetworkFeature[];
+    returnRuns: NetworkFeature[];
+    hopBucket: number;
+    returnRank: number;
+    plazaTier: number;
+    tieCost: number;
+  }
+
+  let best: Candidate | undefined;
+  const consider = (cand: Candidate) => {
+    if (!best) {
+      best = cand;
+      return;
+    }
+    const better =
+      cand.hopBucket !== best.hopBucket ? cand.hopBucket < best.hopBucket :
+      cand.returnRank !== best.returnRank ? cand.returnRank < best.returnRank :
+      cand.plazaTier !== best.plazaTier ? cand.plazaTier < best.plazaTier :
+      cand.tieCost < best.tieCost;
+    if (better) best = cand;
+  };
+
+  // 1. Direct (0-hop): lift summit accesses the first quarter (<=0.25) of `selected`.
+  for (const lf of liftInfos) {
+    const hit = closestPointOnRun(lf.top, lf.topH, selectedRun, terrain, 12, 0);
+    if (!hit || hit.progress01 > 0.25) continue;
+    const tier = exitAccessTier(hit.distM, hit.vertM);
+    if (tier < 0) continue;
+    const ret = getReturnPlan(lf);
+    consider({
+      lift: lf.feature,
+      feeders: [],
+      returnRuns: ret.returnRuns,
+      hopBucket: tier <= 1 ? 0 : 2,
+      returnRank: ret.returnRank,
+      plazaTier: tier,
+      tieCost: hit.distM + lf.nearCost * 0.25,
+    });
+  }
+
+  // 2. 1-hop upstream feeders: run U1 intersects first quarter of `selected`, and a lift unloads upstream on U1.
+  const upstream1: { run: DownhillRun; from01: number; to01: number }[] = [];
+  if (!best || best.hopBucket > 0) {
+    for (const r of otherRuns) {
+      const j = earliestJunctionBetween(r, selectedRun, 0.25, 0);
+      if (j) upstream1.push({ run: r, from01: j.from01, to01: j.to01 });
+    }
+    for (const u1 of upstream1) {
+      for (const lf of liftInfos) {
+        const hit = closestPointOnRun(lf.top, lf.topH, u1.run, terrain, 12, 0);
+        if (!hit || hit.progress01 > u1.from01 - 1e-4) continue;
+        const tier = exitAccessTier(hit.distM, hit.vertM);
+        if (tier < 0) continue;
+        const ret = getReturnPlan(lf);
+        consider({
+          lift: lf.feature,
+          feeders: [u1.run.feature],
+          returnRuns: ret.returnRuns.filter(r => r !== u1.run.feature),
+          hopBucket: tier <= 1 ? 1 : 2,
+          returnRank: ret.returnRank,
+          plazaTier: tier,
+          tieCost: hit.distM + u1.run.totalLen * 0.15 + lf.nearCost * 0.25,
+        });
+      }
+    }
+  }
+
+  // 3. 2-hop upstream feeders: run U2 feeds U1 upstream of U1->selected, and a lift unloads upstream on U2.
+  if (!best && upstream1.length > 0) {
+    for (const u1 of upstream1) {
+      for (const r2 of otherRuns) {
+        if (r2 === u1.run) continue;
+        const j2 = earliestJunctionBetween(r2, u1.run, Math.max(0, u1.from01 - 1e-4), 0);
+        if (!j2) continue;
+        for (const lf of liftInfos) {
+          const hit = closestPointOnRun(lf.top, lf.topH, r2, terrain, 12, 0);
+          if (!hit || hit.progress01 > j2.from01 - 1e-4) continue;
+          const tier = exitAccessTier(hit.distM, hit.vertM);
+          if (tier < 0) continue;
+          const ret = getReturnPlan(lf);
+          consider({
+            lift: lf.feature,
+            feeders: [r2.feature, u1.run.feature],
+            returnRuns: ret.returnRuns.filter(r => r !== r2.feature && r !== u1.run.feature),
+            hopBucket: tier <= 1 ? 3 : 4,
+            returnRank: ret.returnRank,
+            plazaTier: tier,
+            tieCost: hit.distM + (r2.totalLen + u1.run.totalLen) * 0.1 + lf.nearCost * 0.25,
+          });
+        }
+      }
+    }
+  }
+
+  if (best) return { lift: best.lift, feeders: best.feeders, returnRuns: best.returnRuns };
+
+  // 4. Fallback when no lift reaches the top in <=2 hops: prefer a lift reachable on the downhill return
+  //    (with summit above run base and a valid summit exit) before falling back to nearest('lift').
+  const [, selectedBase] = endpoints(selected, terrain);
+  const selectedBaseH = terrain.height(selectedBase[0], selectedBase[1]);
+  let fallbackReturn: { lift: NetworkFeature; feeders: NetworkFeature[]; returnRuns: NetworkFeature[]; returnRank: number; nearCost: number } | undefined;
+  for (const lf of liftInfos) {
+    if (lf.topH < selectedBaseH + 5) continue;
+    const ret = getReturnPlan(lf);
+    if (ret.returnRank >= 3) continue;
+    let exitRun: NetworkFeature | undefined;
+    let bestExitDist = Infinity;
+    for (const r of [selectedRun, ...otherRuns]) {
+      const hit = closestPointOnRun(lf.top, lf.topH, r, terrain, 12, 0);
+      if (hit && exitAccessTier(hit.distM, hit.vertM) >= 0 && hit.distM < bestExitDist) {
+        bestExitDist = hit.distM;
+        exitRun = r.feature;
+      }
+    }
+    if (!exitRun) continue;
+    if (!fallbackReturn ||
+        ret.returnRank < fallbackReturn.returnRank ||
+        (ret.returnRank === fallbackReturn.returnRank && lf.nearCost < fallbackReturn.nearCost)) {
+      fallbackReturn = {
+        lift: lf.feature,
+        feeders: exitRun === selected ? [] : [exitRun],
+        returnRuns: ret.returnRuns,
+        returnRank: ret.returnRank,
+        nearCost: lf.nearCost,
+      };
+    }
+  }
+  if (fallbackReturn) {
+    return { lift: fallbackReturn.lift, feeders: fallbackReturn.feeders, returnRuns: fallbackReturn.returnRuns };
+  }
+  return undefined;
+}
 
 function joinSections(byId: Map<string, NetworkFeature>, id: string, name: string, sections: NetworkSection[], reviewedCourse = false): NetworkFeature {
   const path: MapPoint[] = [];
@@ -180,9 +515,15 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
   const course = selected.kind === 'run' && !route ? network.courses?.find(c => c.runId === selected.id) : undefined;
   const reviewed = course && measureCourse(network, terrain, course);
   const servingLifts = course ? [course.liftId] : network.operatorSurvey?.pistes.find(p => p.sections.includes(selected.id))?.servingLiftIds;
-  const lift = selected.kind === 'lift' ? selected : nearest('lift', servingLifts);
+  const runPlan = selected.kind === 'run' && !route && !course
+    ? selectServingLiftForRun(lines, terrain, selected, near, servingLifts)
+    : undefined;
+  const lift = selected.kind === 'lift' ? selected : runPlan?.lift ?? nearest('lift', servingLifts);
   const run = reviewed?.trace ?? route?.trace ?? (area ? areaDescent(network, area) : selected.kind === 'run' ? selected : nearest('run'));
   if (!lift || !run) throw new Error('This area lacks a mapped lift or rated run.');
+  const priorityRuns = runPlan
+    ? [...runPlan.feeders, ...runPlan.returnRuns].filter((f, i, arr) => f !== run && arr.indexOf(f) === i)
+    : [];
   const [summit, base] = endpoints(lift, terrain);
   if (area?.descent && !route) {
     const line = run.paths[0];
@@ -207,6 +548,7 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
   const focus = [
     ...lift.paths.flat(),
     ...run.paths[0],
+    ...priorityRuns.flatMap(f => f.paths[0]),
     ...summitServed.flatMap(f => f.paths[0]),
     ...(route?.arrival.paths.flat() ?? []),
   ].map(rotate);
@@ -258,8 +600,11 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     ...(course?.sections ?? []),
   ].map(section => section.runId));
   const maxOthers = isDefaultBaked ? 9 : 24;
-  const others = route ? [] : lines.filter(f => f.kind === 'run' && f !== run && !sections.has(f.id) && inside(f))
-    .map(f => ({f, cost: near(f)})).sort((a, b) => a.cost - b.cost).slice(0, maxOthers).map(item => item.f);
+  const priorityIds = new Set(priorityRuns.map(f => f.id));
+  const prioritized = route ? [] : priorityRuns.filter(f => !sections.has(f.id) && inside(f));
+  const extraOthers = route ? [] : lines.filter(f => f.kind === 'run' && f !== run && !sections.has(f.id) && !priorityIds.has(f.id) && inside(f))
+    .map(f => ({f, cost: near(f)})).sort((a, b) => a.cost - b.cost).slice(0, Math.max(0, maxOthers - prioritized.length)).map(item => item.f);
+  const others = route ? [] : [...prioritized, ...extraOthers];
   const trails = [run, ...others].map(f => {
     if (route) return { id: f.id, name: f.name, difficulty: grades[f.grade], halfWidth: Math.max(2.0, 15 * scale),
       points: f.paths[0].map(project), coreStartIdx: route.start, coreEndIdx: route.end, mappedReturn: true };
