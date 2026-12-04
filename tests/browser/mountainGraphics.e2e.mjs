@@ -135,7 +135,27 @@ for (const [id, run] of [['kr-phoenix-pyeongchang', 'Panorama'], ['ikon-mnyp', '
     await expect(page.locator('#atlas-sector-size')).toContainText('unverified');
     await page.reload();
     await expect(page.locator('#atlas-sector-name')).toContainText(run);
-    expect(await page.evaluate(() => window.__alpineApp.sim.agents.every(a => a.assignedTrailIdx === 0 && a.state !== 'queued'))).toBe(true);
+    await expect(page.locator('#selected-slope-card')).toBeVisible();
+    await expect(page.locator('#slope-card-name')).toContainText(run);
+    const reloaded = await page.evaluate(() => {
+      const { sim } = window.__alpineApp;
+      const agents = sim.agents;
+      return {
+        primaryName: sim.sectorTerrain.trailSummaries[0]?.name ?? '',
+        trailCount: sim.sectorTerrain.compiledTrails.length,
+        liftCount: sim.sectorTerrain.podLifts.length,
+        skiingPrimary: agents.filter(a => a.assignedTrailIdx === 0 && a.state === 'skiing').length,
+        ridingLift: agents.filter(a => a.state === 'riding_lift').length,
+        queued: agents.filter(a => a.state === 'queued').length,
+        total: agents.length,
+      };
+    });
+    expect(reloaded.primaryName).toContain(run);
+    expect(reloaded.trailCount).toBeGreaterThan(1);
+    expect(reloaded.liftCount).toBeGreaterThan(1);
+    expect(reloaded.skiingPrimary).toBeGreaterThan(0);
+    expect(reloaded.ridingLift).toBeGreaterThan(0);
+    expect(reloaded.queued).toBeLessThan(reloaded.total / 4);
     expect(shaderErrors).toEqual([]);
   });
 }

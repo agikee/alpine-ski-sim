@@ -1431,3 +1431,96 @@ test('opens the mapped Forest Course transfer and a Korean operator-only slope',
   await expect(atlas.locator('.network-detail')).toContainText('Resort course · Beginner · 0.60 km');
   await expect(atlas.locator('.network-detail')).toContainText('no matched map line');
 });
+
+test('auto-selects a signature slope on resort load and populates the slope card across resorts', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  for (const resortId of ['kirkwood-tahoe', 'heavenly-tahoe']) {
+    await openMountain(page, `/?resort=${resortId}&wx=bluebird_corn&hour=8&crowd=80`);
+    const info = await page.evaluate(() => {
+      const { sim } = window.__alpineApp;
+      const starterIdx = sim.getStarterTrailIndex();
+      const summaries = sim.sectorTerrain.trailSummaries;
+      return { starterIdx, count: summaries.length, starter: summaries[starterIdx] };
+    });
+    expect(info.starterIdx).toBeGreaterThanOrEqual(0);
+    expect(info.count).toBeGreaterThan(1);
+
+    const card = page.locator('#selected-slope-card');
+    await expect(card).toBeVisible();
+    await expect(page.locator('#slope-card-name')).toHaveText(info.starter.name);
+    await expect(page.locator('#slope-card-len')).not.toHaveText('–');
+    await expect(page.locator('#slope-card-vert')).not.toHaveText('–');
+    await expect(page.locator('#slope-card-pitch')).toHaveText(`${info.starter.avgSlopeDeg}° avg · ${info.starter.maxSlopeDeg}° max`);
+    await expect(page.locator('#slope-card-traffic')).toHaveText(/^\d+ skiers?$/);
+    await expect(page.locator('#atlas-slope-select')).toHaveValue(String(info.starterIdx));
+    await expect(page.locator('#slope-card-select')).toHaveValue(String(info.starterIdx));
+    await expect(page.locator('#atlas-slope-counter')).toHaveText(`${info.starterIdx + 1} of ${info.count}`);
+    await expect(page.locator('#slope-card-counter')).toHaveText(`${info.starterIdx + 1} of ${info.count} ▾`);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('1-click slope switchers stay synchronized across rail, slope card, grooming, and overview', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', err => errors.push(err.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openMountain(page, '/?resort=kirkwood-tahoe&wx=bluebird_corn&hour=8&crowd=80');
+
+  const { starterIdx, names } = await page.evaluate(() => {
+    const { sim } = window.__alpineApp;
+    return {
+      starterIdx: sim.getStarterTrailIndex(),
+      names: sim.sectorTerrain.trailSummaries.map(t => t.name),
+    };
+  });
+  const count = names.length;
+  expect(count).toBeGreaterThan(2);
+
+  const nextIdx = (starterIdx + 1) % count;
+  await page.locator('#btn-slope-card-next').click();
+  await expect(page.locator('#slope-card-name')).toHaveText(names[nextIdx]);
+  await expect(page.locator('#atlas-slope-select')).toHaveValue(String(nextIdx));
+  await expect(page.locator('#slope-card-select')).toHaveValue(String(nextIdx));
+  await expect(page.locator('#atlas-slope-counter')).toHaveText(`${nextIdx + 1} of ${count}`);
+  await expect(page.locator('#slope-card-counter')).toHaveText(`${nextIdx + 1} of ${count} ▾`);
+
+  // Rail prev wraps cleanly back to the starter trail.
+  await page.locator('#btn-rail-slope-prev').click();
+  await expect(page.locator('#slope-card-name')).toHaveText(names[starterIdx]);
+  await expect(page.locator('#atlas-slope-select')).toHaveValue(String(starterIdx));
+
+  // Direct dropdown jump on the slope card updates both controls.
+  const jumpIdx = (starterIdx + 2) % count;
+  await page.locator('#slope-card-select').selectOption(String(jumpIdx));
+  await expect(page.locator('#slope-card-name')).toHaveText(names[jumpIdx]);
+  await expect(page.locator('#atlas-slope-select')).toHaveValue(String(jumpIdx));
+
+  // Toggling grooming from the slope card updates pressed state and subtitle.
+  const groomBtn = page.locator('#btn-slope-card-groom');
+  const initialPressed = await groomBtn.getAttribute('aria-pressed');
+  await groomBtn.click();
+  const toggledPressed = initialPressed === 'true' ? 'false' : 'true';
+  await expect(groomBtn).toHaveAttribute('aria-pressed', toggledPressed);
+  await expect(page.locator('#slope-card-sub')).toContainText(toggledPressed === 'true' ? 'Groomed' : 'Natural');
+
+  // Switching rail dropdown to overview hides the card; clicking rail next re-opens trail 0.
+  await page.locator('#atlas-slope-select').selectOption('-1');
+  await expect(page.locator('#selected-slope-card')).toBeHidden();
+  await expect(page.locator('#atlas-slope-counter')).toHaveText(`${count} slopes`);
+
+  await page.locator('#btn-rail-slope-next').click();
+  await expect(page.locator('#selected-slope-card')).toBeVisible();
+  await expect(page.locator('#slope-card-name')).toHaveText(names[0]);
+  await expect(page.locator('#atlas-slope-select')).toHaveValue('0');
+
+  // Closing the slope card returns to overview without errors.
+  await page.locator('#btn-close-slope-card').click();
+  await expect(page.locator('#selected-slope-card')).toBeHidden();
+  await expect(page.locator('#atlas-slope-select')).toHaveValue('-1');
+  expect(errors).toEqual([]);
+});
