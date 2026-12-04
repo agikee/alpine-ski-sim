@@ -7,6 +7,48 @@ import { STATION_APPROACH_M } from '../../src/sim/trailRouting.ts';
 
 export { terminalGaps };
 
+export const TRAIL_CHECKPOINTS = [0.25, 0.5, 0.75];
+
+/**
+ * Advances ordered trail checkpoint progress continuously across a rider's
+ * previous and current guidance samples on trail 0. Requires monotonic forward
+ * progression and staying inside the trail corridor at each checkpoint crossing
+ * so fast riders on short runs cannot step over discrete sample instants while
+ * off-trail shortcuts and out-of-order/backward moves cannot falsely pass.
+ */
+export function advanceTrailCheckpoints(passedCount, prev, curr, checkpoints = TRAIL_CHECKPOINTS) {
+  let count = passedCount;
+  if (!curr || count >= checkpoints.length) return count;
+  if (!prev) {
+    if (Math.abs(curr.progress01 - checkpoints[count]) <= 0.06 && curr.distFromCenter <= curr.halfWidth) {
+      count++;
+    }
+    return count;
+  }
+  const dp = curr.progress01 - prev.progress01;
+  if (dp < 0) return count;
+  while (count < checkpoints.length) {
+    const target = checkpoints[count];
+    const crossed = prev.progress01 <= target && curr.progress01 >= target;
+    if (crossed) {
+      const t = dp > 1e-9 ? (target - prev.progress01) / dp : 1;
+      const distAt = prev.distFromCenter + (curr.distFromCenter - prev.distFromCenter) * t;
+      const hwAt = prev.halfWidth + (curr.halfWidth - prev.halfWidth) * t;
+      if (distAt <= hwAt) {
+        count++;
+        continue;
+      }
+      break;
+    }
+    if (Math.abs(curr.progress01 - target) <= 0.06 && curr.distFromCenter <= curr.halfWidth) {
+      count++;
+      continue;
+    }
+    break;
+  }
+  return count;
+}
+
 function ride(resort, sector, count, descentSec, diagnostics) {
   const { spec } = sector;
   const sim = new SkierSimulation();
@@ -23,7 +65,7 @@ function ride(resort, sector, count, descentSec, diagnostics) {
   const timeLimitSec = Math.ceil(Math.max(1500, rideSec + queueSec + descentSec));
   const riders = sim.agents.map(agent => {
     sim.lift.enqueueAgent(agent, sim.agents, sim.simTime);
-    return { boardedAt: null, unloadedAt: null, trails: new Set(), checkpoints: 0, returnLift: null };
+    return { boardedAt: null, unloadedAt: null, trails: new Set(), checkpoints: 0, lastTrail0Sample: null, returnLift: null };
   });
   // enqueueAgent moves the body into a corral slot. Measure the incoming
   // position before that placement, otherwise a remote enqueue looks valid.
@@ -46,7 +88,7 @@ function ride(resort, sector, count, descentSec, diagnostics) {
   const dt = 1 / 30;
   let elapsed = 0;
   let steps = 0;
-  const checkpoints = [0.25, 0.5, 0.75];
+  const checkpoints = TRAIL_CHECKPOINTS;
   while (elapsed < timeLimitSec && riders.some(rider => rider.returnLift === null)) {
     sim.step(dt);
     elapsed += dt;
@@ -59,11 +101,17 @@ function ride(resort, sector, count, descentSec, diagnostics) {
       if (rider.boardedAt !== null && agent.state === 'unloading') rider.unloadedAt ??= sim.simTime;
       if (rider.unloadedAt !== null && agent.state === 'skiing') {
         rider.trails.add(spec.trails[agent.assignedTrailIdx].id);
-        if (steps % 15 === 0 && agent.assignedTrailIdx === 0 && rider.checkpoints < checkpoints.length) {
-          const sample = sector.sampleTrailGuidance(0, agent.x, agent.z, 0);
-          if (Math.abs(sample.progress01 - checkpoints[rider.checkpoints]) <= 0.06 && sample.distFromCenter <= sample.halfWidth)
-            rider.checkpoints++;
+        if (agent.assignedTrailIdx === 0) {
+          if (rider.checkpoints < checkpoints.length) {
+            const sample = sector.sampleTrailGuidance(0, agent.x, agent.z, 0);
+            rider.checkpoints = advanceTrailCheckpoints(rider.checkpoints, rider.lastTrail0Sample, sample, checkpoints);
+            rider.lastTrail0Sample = sample;
+          }
+        } else {
+          rider.lastTrail0Sample = null;
         }
+      } else {
+        rider.lastTrail0Sample = null;
       }
       observer?.tick(agent, steps);
       if (rider.trails.size && agent.state === 'queued') rider.returnLift = agent.assignedLiftIdx;
