@@ -221,7 +221,7 @@ it('allows the short walk from a verified trail end to its lift even when the qu
   const base = { ...sector.podLifts[0], path: new LiftPath({x:0,z:0},{x:0,z:100}), baseX: 0, baseZ: 0, summitX: 0, summitZ: 100 };
   const trail = sector.compiledTrails[0];
   const line = (end: number) => [{ ...trail, spec: { ...trail.spec, points: [{ x: 0, z: 100 }, { x: 0, z: end }] },
-    coreStartIdx: 0, coreEndIdx: 1, cumDist: new Float32Array([0, 100 - end]), totalLen: 100 - end }];
+    coreStartIdx: 0, coreEndIdx: 1, cumDist: new Float64Array([0, 100 - end]), totalLen: 100 - end }];
   const check = (end: number, named: boolean, steep = false) => liftTrailAccess(line(end), base, 1,
     (_, z) => steep ? z : 0, false, 1, named);
   expect(check(47, false)).toEqual([]);

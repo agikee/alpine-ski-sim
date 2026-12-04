@@ -93,7 +93,7 @@ export interface TrailGuidanceSample {
 
 export interface CompiledTrail {
   spec: BakedTrailSpec;
-  cumDist: Float32Array;
+  cumDist: Float64Array;
   totalLen: number;
   coreStartIdx: number;
   coreEndIdx: number;
@@ -213,7 +213,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     this.microReliefGrid = new Float32Array(total);
 
     this.compiledTrails = spec.trails.map((tr) => {
-      const cumDist = new Float32Array(tr.points.length);
+      const cumDist = new Float64Array(tr.points.length);
       for (let i = 1; i < tr.points.length; i++) {
         cumDist[i] =
           cumDist[i - 1] +
@@ -1055,7 +1055,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     for (const junction of this.junctions) {
       if (junction.id === previous) continue;
       const branch = junction.branches.find(b => b.trailIdx === trail);
-      if (!branch || branch.progress01 < progress || (turn && turn.progress >= branch.progress01)) continue;
+      if (!branch || branch.progress01 < progress - 1e-5 || (turn && turn.progress >= branch.progress01)) continue;
       const exit = junction.exits.find(e => e.fromTrailIdx === trail &&
         remainingTrailChanges(levels, e.trailIdx, e.progress01, true) < hops);
       if (exit) turn = { junctionId: junction.id, targetTrail: exit.trailIdx, progress: branch.progress01,
@@ -1094,7 +1094,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
         const len = Math.sqrt(len2);
         const u = clamp(((tx - a.x) * dx + (tz - a.z) * dz) / len2, 0, 1);
         const progress = trail.cumDist[i] + len * u;
-        const progress01 = progress / trail.totalLen;
+        const progress01 = clamp(progress / trail.totalLen, 0, 1);
         if (exit) {
           if (trail.totalLen - progress < 12 * scale) continue;
         } else {
@@ -1309,7 +1309,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     out.lookRightZ = lookTx;
     out.halfWidth = ct.spec.halfWidth;
     out.distFromCenter = Math.sqrt(bestDistSq);
-    out.progress01 = sHere / ct.totalLen;
+    out.progress01 = clamp(sHere / ct.totalLen, 0, 1);
     out.segIdx = bestSeg;
     return out;
   }

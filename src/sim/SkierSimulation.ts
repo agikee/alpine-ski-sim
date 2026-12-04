@@ -2692,14 +2692,14 @@ export class SkierSimulation {
           for (let i = 0; i < sector.liftEntries.length; i++) {
             if ((i === 0 ? this.lift : this.secondaryLifts[i - 1]).onWindHold || (followingLap && i !== 0) || !sector.liftExits[i].length) continue;
             for (const entry of sector.liftEntries[i]) {
-              if (entry.trailIdx === index && entry.progress01 > guide.progress01 && entry.progress01 <= progress &&
+              if (entry.trailIdx === index && entry.progress01 > guide.progress01 && entry.progress01 <= progress + 1e-5 &&
                   (!trail.spec.mappedReturn || sector.reachedLiftApproach(index, entry.progress01, z))) {
-                progress = entry.progress01;
+                progress = Math.min(1, entry.progress01);
                 crossedStation = true;
               }
             }
           }
-          if (turn && progress >= turn.progress && (guide.progress01 - turn.progress) * trail.totalLen <= turn.radius) {
+          if (turn && progress + 1e-5 >= turn.progress && (guide.progress01 - turn.progress) * trail.totalLen <= turn.radius) {
             // Cover the lateral approach as well as the remaining trail
             // distance. A projected crossing alone cannot move a rider there.
             const distance = Math.hypot(turn.x - x, turn.z - z);

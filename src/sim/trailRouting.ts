@@ -44,7 +44,8 @@ export function buildDirectedJunctions(trails: readonly CompiledTrail[], scale: 
           const connection = graph.find(j => Math.hypot(hit.x - j.worldX, hit.z - j.worldZ) < 0.5 * scale);
           const node = connection ?? { id: graph.length + 1, worldX: hit.x, worldZ: hit.z, radius: 5 * scale, branches: [], exits: [] };
           if (!connection) graph.push(node);
-          const from = hit.from / trails[left].totalLen, to = hit.to / trails[right].totalLen;
+          const from = Math.max(0, Math.min(1, hit.from / trails[left].totalLen));
+          const to = Math.max(0, Math.min(1, hit.to / trails[right].totalLen));
           for (const [trailIdx, progress01] of [[left, from], [right, to]]) {
             if (!node.branches.some(branch => branch.trailIdx === trailIdx)) node.branches.push({ trailIdx, progress01 });
           }
@@ -85,7 +86,7 @@ export function liftTrailAccess(
       const distanceM = Math.hypot(x - terminal.x, z - terminal.z) / scale;
       if (distanceM > STATION_APPROACH_M.horizontal || (best && distanceM >= best.distanceM)) continue;
       if (Math.abs(elevation(x, z) - terminalY) / scale > STATION_APPROACH_M.vertical) continue;
-      best = { trailIdx, progress01: progress / trail.totalLen, distanceM };
+      best = { trailIdx, progress01: Math.max(0, Math.min(1, progress / trail.totalLen)), distanceM };
     }
     if (best) return [best];
     // The queue is drawn beside the station. A surveyed lap can end within walking
