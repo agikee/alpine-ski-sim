@@ -14,8 +14,13 @@
   --atlas-dim: #525565;
   --atlas-lime: #d7f76a;
   --atlas-font: 'Bricolage Grotesque', system-ui, sans-serif;
+  --atlas-fs-title: 17px;
+  --atlas-fs-body: 14px;
+  --atlas-fs-meta: 13px;
+  --atlas-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 #hud-root, #alpine-canvas { left: var(--atlas-rail); width: calc(100% - var(--atlas-rail)); }
+#hud-root, #hud-root :is(button, select, input, textarea) { font-family: var(--atlas-font); }
 .hud-icon { width: 18px; height: 18px; flex: none; }
 .atlas-mast { display: flex; align-items: center; gap: 9px; font: 800 21px/1.08 var(--atlas-font); letter-spacing: -.045em; }
 .atlas-mast img { flex: none; }
@@ -38,7 +43,7 @@
   text-align: left;
 }
 .resort-nameplate { min-width: 0; display: grid; gap: 3px; }
-.atlas-region { color: var(--atlas-dim); font-size: 11px; font-weight: 650; letter-spacing: .04em; }
+.atlas-region { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); font-weight: 600; }
 .resort-nameplate .brand-title {
   max-width: 100%;
   color: var(--atlas-ink);
@@ -50,7 +55,7 @@
   padding: 0;
   background: transparent;
   color: #3935ba;
-  font-size: 12px;
+  font-size: var(--atlas-fs-meta);
   font-weight: 650;
 }
 .atlas-terrain {
@@ -71,8 +76,11 @@
 .atlas-terrain polyline { fill: none; stroke: #dbe3ff; stroke-width: .76px; stroke-linecap: round; stroke-linejoin: round; }
 .atlas-sector { display: grid; gap: 2px; }
 .atlas-sector strong { font: 650 15px/1.15 var(--atlas-font); }
-.atlas-sector > span { color: #e0e2ff; font-size: 11px; }
-.mountain-nav .hud-btn { display: flex; align-items: center; gap: 10px; color: var(--atlas-ink); text-align: left; }
+.atlas-sector > span { color: #e0e2ff; font-size: var(--atlas-fs-meta); }
+.mountain-nav .hud-btn {
+  display: flex; align-items: center; gap: 10px; color: var(--atlas-ink); text-align: left;
+  transition: background-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
 .mountain-nav .hud-btn[aria-expanded='true'] { background: #e6e5ff; color: #312cae; border-color: transparent; }
 #btn-ride-self {
   grid-template-columns: auto minmax(0, 1fr);
@@ -96,14 +104,14 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 8px;
+  padding: 2px 10px;
   border: 1px solid #b6b7c3;
   border-radius: 20px;
   background: var(--atlas-paper);
   color: var(--atlas-dim);
-  font-size: 11px;
+  font-size: var(--atlas-fs-meta);
 }
-.atlas-viewpoint select { min-height: 32px; max-width: 110px; border: 0; background: transparent; color: var(--atlas-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.atlas-viewpoint select { min-height: 36px; max-width: 120px; border: 0; background: transparent; color: var(--atlas-ink); font: inherit; font-weight: 700; cursor: pointer; }
 #hud-root:is(.report-only,.is-riding) .atlas-viewpoint, #hud-root:has(.zen-hidden.hud-topbar) .atlas-viewpoint { display: none; }
 
 #hud-root { --forecast-bottom: 16px; }
@@ -296,7 +304,7 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   .is-riding .mountain-nav { display: none; }
   #btn-ride-self { min-height: 41px; padding: 4px 9px; flex-shrink: 0; }
   #ride-entry-trail { max-width: 13ch; }
-  .atlas-viewpoint { top: 73px; right: 9px; }
+  .atlas-viewpoint { top: 127px; right: 9px; }
   .forecast-dock {
     left: 8px; right: 8px; width: auto;
     max-height: calc(100dvh - 141px - env(safe-area-inset-bottom)); padding: 8px 11px; margin-inline: auto;
@@ -348,54 +356,56 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 .trail-map-card[data-scope="resort"] #btn-trail-all { display: none; }
 .trail-map-card[data-scope="resort"] { width: min(390px, calc(100vw - 24px)); overflow-y: auto; }
 .trail-map-card[data-scope="resort"].is-expanded { width: min(620px, calc(100vw - 24px)); }
-.network-scopes { display: flex; gap: 3px; background: #edf0ee; padding: 3px; border-radius: 9px; margin: 8px 0; }
+.network-scopes { display: flex; gap: 3px; background: #25273e; border: 1px solid #3c3f5e; padding: 3px; border-radius: 9px; margin: 8px 0; }
 .network-scopes button, .network-zoom button, .network-detail button, .network-return, .network-more, .network-summary button {
-  font: 600 12px/1.25 var(--atlas-font); border: 1px solid #bac7c3; border-radius: 6px; background: #fff; color: #233c39; cursor: pointer; padding: 6px 9px;
+  font: 600 var(--atlas-fs-meta)/1.25 var(--atlas-font); border: 1px solid #4d5175; border-radius: 6px; background: #25273e; color: #f2f4fb; cursor: pointer; padding: 6px 10px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
-.network-scopes button { flex: 1; border-color: transparent; background: transparent; }
-.network-scopes [aria-pressed="true"] { background: #243d38; color: #fff; }
-#resort-network-map { display: grid; gap: 7px; min-width: 0; color: #eff3ef; font: 500 12px/1.4 var(--atlas-font); }
+.network-scopes button { flex: 1; border-color: transparent; background: transparent; color: #d5d8eb; }
+.network-scopes [aria-pressed="true"] { background: var(--atlas-blue); color: #ffffff; }
+#resort-network-map { display: grid; gap: 7px; min-width: 0; color: #eff1fb; font: 500 var(--atlas-fs-meta)/1.4 var(--atlas-font); }
 .network-summary { font-weight: 700; }
-.network-areas { display: flex; flex-wrap: wrap; gap: 5px; }
-.network-areas span { flex-basis: 100%; color: #d3e2dc; }
-.network-transfers p { flex-basis: 100%; margin: 0; color: #d3e2dc; font-size: 11px; }
-.network-transfers a { color: #dcf5ba; }
-.network-transfers details { flex-basis: 100%; color: #d3e2dc; font-size: 11px; }
+.network-areas { display: flex; flex-wrap: wrap; gap: 6px; }
+.network-areas span { flex-basis: 100%; color: #c9cde2; }
+.network-transfers p { flex-basis: 100%; margin: 0; color: #c9cde2; font-size: 12px; }
+.network-transfers a { color: var(--atlas-lime); }
+.network-transfers details { flex-basis: 100%; color: #c9cde2; font-size: 12px; }
 .network-transfers summary { cursor: pointer; }
 .network-transfers ul { margin: 4px 0; padding-inline-start: 18px; }
 .network-transfers li + li { margin-top: 4px; }
 .network-areas button {
-  padding: 6px 9px; border: 1px solid #789b91; border-radius: 6px;
-  background: #284d40; color: #fff; font: inherit; cursor: pointer;
+  padding: 6px 10px; border: 1px solid #565a84; border-radius: 7px;
+  background: #292b47; color: #f4f5fc; font: inherit; cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
 }
-.network-areas button:hover { background: #3a6657; }
+.network-areas button:hover { background: #363960; border-color: #7c80b4; }
 .network-areas button:disabled, .network-explore:disabled { opacity: .6; cursor: wait; }
-.network-map-frame { position: relative; overflow: hidden; border-radius: 8px; background: #486562; }
+.network-map-frame { position: relative; overflow: hidden; border-radius: 8px; background: #2e3748; }
 .network-traces { display: block; width: 100%; height: clamp(145px, 25dvh, 230px); touch-action: none; cursor: grab; }
 .is-expanded .network-traces { height: clamp(160px, 39dvh, 420px); }
 .network-traces path { stroke: #eff8e7; fill: none; stroke-width: 1.25px; cursor: pointer; }
-.network-traces path.is-area { stroke-width: .6px; fill: #d6ecd74a; }
+.network-traces path.is-area { stroke-width: .6px; fill: #c6d0ff38; }
 .network-traces path[data-kind="lift"] { stroke: #ffcd83; stroke-width: 1.9px; stroke-dasharray: 4 2; }
-.network-traces path.selected-route, .network-traces path:hover { stroke: #faff56; stroke-width: 3.5px; }
-.network-key { display: flex; gap: 12px; font-size: 11px; color: #d3e2dc; }
+.network-traces path.selected-route, .network-traces path:hover { stroke: var(--atlas-lime); stroke-width: 3.5px; }
+.network-key { display: flex; gap: 12px; font-size: 12px; color: #c9cde2; }
 .network-north, .network-zoom { position: absolute; top: 5px; }
 .network-north { left: 7px; color: white; text-shadow: 0 1px 3px #14211e; font-weight: 700; }
 .network-zoom { right: 5px; display: flex; gap: 3px; }
-.network-zoom button { padding: 4px 7px; }
+.network-zoom button { padding: 4px 8px; background: #191b2ee6; }
 .network-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; }
-.network-search input, .network-search select, .network-detail select { min-width: 0; padding: 6px; background: white; border-radius: 6px; border: 1px solid #a7b6b0; color: #233834; font: inherit; }
+.network-search input, .network-search select, .network-detail select { min-width: 0; padding: 6px 8px; background: #f9f9f5; border-radius: 6px; border: 1px solid #a7abbd; color: var(--atlas-ink); font: inherit; }
 .network-results { max-height: min(16dvh,150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 5px 4px; background: transparent; border: 0; border-bottom: 1px solid #424659; color: inherit; font: inherit; cursor: pointer; }
+.network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 6px 4px; background: transparent; border: 0; border-bottom: 1px solid #3a3d56; color: inherit; font: inherit; cursor: pointer; }
 .network-row span, .network-detail strong { overflow-wrap: anywhere; }
 .network-row small { flex: none; color: #c8cbd6; }
-.network-row[aria-pressed="true"], .network-row:hover { background: #363c4e; }
-.network-detail { padding: 7px; border-inline-start: 3px solid #487957; background: #293c38; border-radius: 3px; }
+.network-row[aria-pressed="true"], .network-row:hover { background: #2c2f4a; }
+.network-detail { padding: 8px 10px; border-inline-start: 3px solid var(--atlas-lime); background: #23263e; border-radius: 4px; }
 .network-detail span, .network-detail strong { display: block; }
 .network-detail button, .network-detail select { margin: 4px 4px 0 0; }
-.network-detail .network-explore { color: white; background: #284d40; }
-.network-message, .network-footer { margin: 0; font-size: 11px; color: #bec5d0; }
+.network-detail .network-explore { color: #ffffff; background: var(--atlas-blue); border-color: var(--atlas-blue); }
+.network-message, .network-footer { margin: 0; font-size: 12px; color: #bec5d0; }
 .network-footer span { display: block; margin-top: 3px; }
-.network-footer a, .network-detail [data-operator-link] { color: #dcf5ba; text-decoration: underline; }
+.network-footer a, .network-detail [data-operator-link] { color: var(--atlas-lime); text-decoration: underline; }
 .network-detail [data-operator-link] { display: inline-flex; align-items: center; min-height: 30px; }
 .network-footer .network-official { font-size: 12px; font-weight: 650; }
 .network-labels { pointer-events: none; fill: #fff; stroke: #243933; paint-order: stroke; text-anchor: middle; font-family: var(--atlas-font); font-weight: 650; }
@@ -517,7 +527,7 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   border: 1px solid #90a29a; color: #223c33; background: #edf3ee;
 }
 
-/* Left-rail compact slope switcher */
+/* Left-rail compact slope switcher (desktop rail only) */
 .atlas-slope-picker {
   flex: none;
   display: grid;
@@ -531,58 +541,61 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   gap: 8px;
 }
 .atlas-slope-picker-head label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
   color: var(--atlas-dim);
 }
 .atlas-slope-counter {
-  font-size: 11px;
+  font-size: var(--atlas-fs-meta);
   font-weight: 600;
   color: var(--atlas-dim);
   font-variant-numeric: tabular-nums;
 }
 .atlas-slope-picker-row {
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
-  gap: 4px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  gap: 5px;
   align-items: center;
 }
 .atlas-slope-picker-row select {
   width: 100%;
   min-width: 0;
-  min-height: 32px;
-  padding: 4px 8px;
+  min-height: 36px;
+  padding: 5px 8px;
   border: 1px solid #c9cbd6;
   border-radius: 7px;
   background: #ffffff;
   color: var(--atlas-ink);
-  font: 620 12px/1.2 var(--atlas-font);
+  font: 620 var(--atlas-fs-meta)/1.2 var(--atlas-font);
   cursor: pointer;
+  transition: border-color 160ms var(--atlas-ease), background-color 160ms var(--atlas-ease);
 }
 .atlas-slope-picker-row select:focus-visible {
   outline: 2px solid var(--atlas-blue);
   outline-offset: 1px;
 }
 .slope-step-btn {
-  min-width: 28px;
-  min-height: 30px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   border-radius: 7px;
   background: #ececf4;
   border: 1px solid #cfd1de;
   color: var(--atlas-ink);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.slope-step-btn:active:not(:disabled) {
+  transform: scale(0.96);
 }
 .slope-step-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-/* Selected slope details card (top-right below Camera pill) */
+/* Selected slope details card (top-right below Camera pill on desktop, compact collapsible bar on mobile) */
 .selected-slope-card {
   position: absolute;
   top: 62px;
@@ -590,8 +603,8 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   z-index: 12;
   width: min(304px, calc(100% - 32px));
   display: grid;
-  gap: 9px;
-  padding: 10px 13px 12px;
+  gap: 7px;
+  padding: 9px 13px 10px;
   background: var(--atlas-paper);
   color: var(--atlas-ink);
   border: 1px solid #c7c9d4;
@@ -599,6 +612,7 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   box-shadow: 0 10px 28px rgba(16, 19, 37, 0.2);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  transition: opacity 160ms var(--atlas-ease), transform 160ms var(--atlas-ease);
 }
 .selected-slope-card[hidden],
 #hud-root:is(.report-only, .is-riding, .whole-resort-camera) .selected-slope-card,
@@ -610,19 +624,19 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding-bottom: 7px;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--atlas-line);
 }
 .slope-card-stepper,
 .slope-card-nav-right {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .slope-card-nav .slope-step-btn {
-  min-width: 26px;
-  min-height: 26px;
-  font-size: 15px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 16px;
 }
 .slope-card-jump {
   position: relative;
@@ -633,16 +647,17 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 .slope-card-counter {
   display: inline-flex;
   align-items: center;
-  min-height: 26px;
-  padding: 0 8px;
+  min-height: 36px;
+  padding: 0 10px;
   border: 1px solid #d5d7e2;
   border-radius: 7px;
   background: #ffffff;
   color: var(--atlas-ink);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  transition: border-color 160ms var(--atlas-ease), background-color 160ms var(--atlas-ease);
 }
 .slope-card-jump select {
   position: absolute;
@@ -656,15 +671,25 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
   outline: 2px solid var(--atlas-blue);
   outline-offset: 1px;
 }
-.slope-card-areas {
-  min-height: 26px;
-  padding: 0 8px;
+.slope-card-toggle {
+  display: none;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
   border-radius: 7px;
-  background: #eeedff;
-  border: 1px solid #cfcdf8;
-  color: #3530b5;
-  font-size: 11px;
-  font-weight: 700;
+  background: #ececf4;
+  border: 1px solid #cfd1de;
+  color: var(--atlas-ink);
+  font-size: 14px;
+  line-height: 1;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+.slope-toggle-chevron {
+  display: inline-block;
+  transition: transform 180ms var(--atlas-ease);
+}
+.selected-slope-card.is-mobile-expanded .slope-toggle-chevron {
+  transform: rotate(180deg);
 }
 .slope-card-head {
   display: grid;
@@ -693,140 +718,309 @@ dialog.resort-picker-dialog:has(#picker-browse:not([hidden])) {
 .slope-card-title-wrap {
   min-width: 0;
   display: grid;
-  gap: 2px;
+  gap: 1px;
 }
 .slope-card-name {
   margin: 0;
-  font: 740 17px/1.15 var(--atlas-font);
+  font: 740 var(--atlas-fs-title)/1.15 var(--atlas-font);
   letter-spacing: -.03em;
   color: var(--atlas-ink);
   overflow-wrap: anywhere;
 }
 .slope-card-sub {
-  font-size: 12px;
+  font-size: var(--atlas-fs-meta);
   font-weight: 550;
   color: var(--atlas-dim);
 }
 .slope-card-close {
-  min-width: 28px;
-  min-height: 28px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   border-radius: 50%;
   background: #ebecf3;
   border: 1px solid #d5d7e2;
   color: #2f3246;
-  font-size: 12px;
+  font-size: 13px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.slope-card-details {
+  display: grid;
+  gap: 7px;
 }
 .slope-card-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 4px 6px;
+  font-size: var(--atlas-fs-meta);
+  line-height: 1.3;
 }
 .slope-card-condition {
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--atlas-fs-meta);
   font-weight: 700;
-  letter-spacing: .01em;
-  background: #e5e7f0;
-  color: #27293c;
+  color: var(--atlas-ink);
 }
-.slope-card-condition[data-tier="good"] { background: #dcfce7; color: #166534; }
-.slope-card-condition[data-tier="warn"] { background: #fef3c7; color: #92400e; }
-.slope-card-condition[data-tier="low"] { background: #fee2e2; color: #991b1b; }
+.slope-card-condition::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #64748b;
+  flex: none;
+}
+.slope-card-condition[data-tier="good"] { color: #156634; }
+.slope-card-condition[data-tier="good"]::before { background: #16a34a; }
+.slope-card-condition[data-tier="warn"] { color: #92400e; }
+.slope-card-condition[data-tier="warn"]::before { background: #d97706; }
+.slope-card-condition[data-tier="low"] { color: #991b1b; }
+.slope-card-condition[data-tier="low"]::before { background: #dc2626; }
 .slope-card-surface {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 550;
   color: #303448;
+}
+.slope-card-condition:not([hidden]) + .slope-card-surface::before {
+  content: '·';
+  margin-right: 6px;
+  color: var(--atlas-dim);
+  font-weight: 500;
 }
 .slope-card-stats {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  border: 1px solid var(--atlas-line);
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--atlas-line);
+  border-top: 1px solid var(--atlas-line);
+  border-bottom: 1px solid var(--atlas-line);
+  background: transparent;
 }
 .slope-stat {
-  padding: 7px 9px;
-  background: #ffffff;
+  padding: 4px 8px 4px 0;
+  background: transparent;
   display: grid;
   gap: 1px;
 }
+.slope-stat:nth-child(even) {
+  padding-left: 12px;
+  padding-right: 0;
+  border-left: 1px solid var(--atlas-line);
+}
+.slope-stat:nth-child(-n+2) {
+  border-bottom: 1px solid var(--atlas-line);
+}
 .slope-stat dt {
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: .03em;
-  text-transform: uppercase;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 550;
   color: var(--atlas-dim);
 }
 .slope-stat dd {
   margin: 0;
-  font: 700 13px/1.25 var(--atlas-font);
+  font: 700 var(--atlas-fs-body)/1.25 var(--atlas-font);
   color: var(--atlas-ink);
   font-variant-numeric: tabular-nums;
 }
 .slope-card-note {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--atlas-fs-meta);
   line-height: 1.38;
   color: #3d4154;
 }
 .slope-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
 }
 .slope-card-actions .hud-btn {
-  min-height: 32px;
-  padding: 4px 10px;
-  font-size: 12px;
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: var(--atlas-fs-meta);
   font-weight: 650;
-  border-radius: 7px;
+  border-radius: 8px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.slope-card-actions .hud-btn:active {
+  transform: scale(0.98);
 }
 .slope-card-ride {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   background: var(--atlas-blue);
   border-color: var(--atlas-blue);
   color: #ffffff;
 }
-.slope-card-groom,
-.slope-card-report {
+.slope-card-ride .hud-icon {
+  width: 16px;
+  height: 16px;
+}
+.slope-card-groom {
   background: #ececf4;
   border-color: #cfd1de;
   color: var(--atlas-ink);
 }
 .slope-card-groom.is-natural {
   background: #fef3c7;
-  border-color: #e4c772;
+  border-color: #d4b054;
   color: #78350f;
 }
 @media (hover:hover) and (pointer:fine) {
   .slope-card-ride:hover { background: #342fbd; border-color: #342fbd; color: #ffffff; }
-  .slope-card-areas:hover { background: #e1dffe; }
   .slope-step-btn:not(:disabled):hover,
+  .slope-card-toggle:hover,
   .slope-card-close:hover,
-  .slope-card-groom:hover,
-  .slope-card-report:hover { background: #e1e2ee; }
+  .slope-card-groom:hover { background: #e1e2ee; }
+  .slope-card-groom.is-natural:hover { background: #fde68a; }
 }
+
 @media (max-width:959px), (max-height:599px) {
-  .selected-slope-card {
-    top: 118px;
-    right: 9px;
-    width: min(290px, calc(100% - 18px));
-    padding: 9px 11px 10px;
-    gap: 7px;
+  .atlas-slope-picker {
+    display: none;
   }
-  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden])) .selected-slope-card {
+  .slope-card-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .selected-slope-card {
+    top: 71px;
+    left: 9px;
+    right: 9px;
+    width: auto;
+    max-height: calc(100dvh - var(--forecast-height, 210px) - 142px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 5px;
+    min-height: 50px;
+    overflow: hidden;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) :is(.slope-card-nav, .slope-card-stepper, .slope-card-nav-right, .slope-card-head) {
+    display: contents;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) #btn-slope-card-prev {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-diff {
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: 0;
+    margin-left: 2px;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-title-wrap {
+    grid-column: 3;
+    grid-row: 1;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-name {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-sub,
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-details,
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-close {
+    display: none;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-jump {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-counter {
+    min-height: 44px;
+    padding: 0 6px;
+    border: 0;
+    background: transparent;
+    color: var(--atlas-dim);
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-toggle {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) #btn-slope-card-next {
+    grid-column: 6;
+    grid-row: 1;
+  }
+  .selected-slope-card .slope-card-nav .slope-step-btn,
+  .selected-slope-card .slope-card-toggle,
+  .selected-slope-card .slope-card-close,
+  .selected-slope-card .slope-card-counter,
+  .selected-slope-card .slope-card-actions .hud-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden])) :is(.selected-slope-card, .atlas-viewpoint),
+  #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-viewpoint {
     display: none;
   }
 }
+
+@media (max-width: 359px) {
+  .selected-slope-card:not(.is-mobile-expanded) {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-jump {
+    display: none;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-toggle {
+    grid-column: 4;
+  }
+  .selected-slope-card:not(.is-mobile-expanded) #btn-slope-card-next {
+    grid-column: 5;
+  }
+}
+
 @media (max-height:540px) and (orientation:landscape) {
   .selected-slope-card {
-    top: 96px;
+    top: 54px;
+    left: 9px;
+    right: auto;
+    width: min(350px, calc(100% - 170px));
+    max-height: calc(100dvh - 64px);
+  }
+  .atlas-viewpoint {
+    top: 54px;
     right: 9px;
-    width: min(270px, calc(100% - 18px));
+  }
+}
+
+@media (pointer:coarse) {
+  .slope-step-btn,
+  .slope-card-toggle,
+  .slope-card-close,
+  .slope-card-actions .hud-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-nav .hud-btn,
+  .network-scopes button,
+  .network-areas button,
+  .atlas-slope-picker-row select,
+  .slope-step-btn,
+  .selected-slope-card,
+  .slope-card-counter,
+  .slope-card-toggle,
+  .slope-toggle-chevron,
+  .slope-card-close,
+  .slope-card-actions .hud-btn {
+    transition-duration: 0.01ms !important;
   }
 }

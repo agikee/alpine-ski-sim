@@ -646,7 +646,7 @@ export class AlpineHud {
   private readonly slopeCardNoteEl: HTMLElement;
   private readonly slopeCardRideBtn: HTMLButtonElement;
   private readonly slopeCardGroomBtn: HTMLButtonElement;
-  private readonly slopeCardReportBtn: HTMLButtonElement;
+  private readonly slopeCardToggleBtn: HTMLButtonElement;
   private readonly railSlopePickerEl: HTMLElement;
   private readonly railSlopeCounterEl: HTMLElement;
   private readonly railSlopeSelectEl: HTMLSelectElement;
@@ -880,32 +880,33 @@ export class AlpineHud {
             <button type="button" class="hud-btn slope-step-btn" id="btn-slope-card-next" aria-label="Next slope" title="Next slope">›</button>
           </div>
           <div class="slope-card-nav-right">
-            <button type="button" class="hud-btn slope-card-areas" id="btn-slope-card-areas" title="Explore all lifts and slopes on the resort map">All areas</button>
+            <button type="button" class="hud-btn slope-card-toggle" id="btn-slope-card-toggle" aria-expanded="false" aria-controls="slope-card-details" aria-label="Show slope details" title="Show slope details"><span class="slope-toggle-chevron" aria-hidden="true">▾</span></button>
             <button type="button" class="hud-btn slope-card-close" id="btn-close-slope-card" aria-label="Deselect slope" title="Close slope details [Esc]">✕</button>
           </div>
         </div>
-        <div class="slope-card-head">
+        <div class="slope-card-head" id="slope-card-head">
           <span class="slope-card-diff" id="slope-card-diff" aria-hidden="true"></span>
           <div class="slope-card-title-wrap">
             <h2 class="slope-card-name" id="slope-card-name"></h2>
             <span class="slope-card-sub" id="slope-card-sub"></span>
           </div>
         </div>
-        <div class="slope-card-status">
-          <span class="slope-card-condition" id="slope-card-condition" hidden></span>
-          <span class="slope-card-surface" id="slope-card-surface"></span>
-        </div>
-        <dl class="slope-card-stats">
-          <div class="slope-stat"><dt>Length</dt><dd id="slope-card-len">–</dd></div>
-          <div class="slope-stat"><dt>Vertical</dt><dd id="slope-card-vert">–</dd></div>
-          <div class="slope-stat"><dt>Pitch</dt><dd id="slope-card-pitch">–</dd></div>
-          <div class="slope-stat"><dt>Traffic</dt><dd id="slope-card-traffic">–</dd></div>
-        </dl>
-        <p class="slope-card-note" id="slope-card-note" hidden></p>
-        <div class="slope-card-actions">
-          <button type="button" class="hud-btn slope-card-ride" id="btn-slope-card-ride">⛷ Ski this run</button>
-          <button type="button" class="hud-btn slope-card-groom" id="btn-slope-card-groom" aria-pressed="true">Groomed</button>
-          <button type="button" class="hud-btn slope-card-report" id="btn-slope-card-report" hidden>Report snow</button>
+        <div class="slope-card-details" id="slope-card-details">
+          <div class="slope-card-status">
+            <span class="slope-card-condition" id="slope-card-condition" hidden></span>
+            <span class="slope-card-surface" id="slope-card-surface"></span>
+          </div>
+          <dl class="slope-card-stats">
+            <div class="slope-stat"><dt>Length</dt><dd id="slope-card-len">–</dd></div>
+            <div class="slope-stat"><dt>Vertical</dt><dd id="slope-card-vert">–</dd></div>
+            <div class="slope-stat"><dt>Pitch</dt><dd id="slope-card-pitch">–</dd></div>
+            <div class="slope-stat"><dt>Traffic</dt><dd id="slope-card-traffic">–</dd></div>
+          </dl>
+          <p class="slope-card-note" id="slope-card-note" hidden></p>
+          <div class="slope-card-actions">
+            <button type="button" class="hud-btn slope-card-ride" id="btn-slope-card-ride">${hudIcon('ski')}<span>Ski this run</span></button>
+            <button type="button" class="hud-btn slope-card-groom" id="btn-slope-card-groom" aria-pressed="true">Groomed</button>
+          </div>
         </div>
       </aside>
       <div id="resort-station-labels" aria-hidden="true"></div>
@@ -1568,7 +1569,7 @@ export class AlpineHud {
     this.slopeCardNoteEl = root.querySelector('#slope-card-note')!;
     this.slopeCardRideBtn = root.querySelector('#btn-slope-card-ride')!;
     this.slopeCardGroomBtn = root.querySelector('#btn-slope-card-groom')!;
-    this.slopeCardReportBtn = root.querySelector('#btn-slope-card-report')!;
+    this.slopeCardToggleBtn = root.querySelector('#btn-slope-card-toggle')!;
     this.railSlopePickerEl = root.querySelector('#atlas-slope-picker')!;
     this.railSlopeCounterEl = root.querySelector('#atlas-slope-counter')!;
     this.railSlopeSelectEl = root.querySelector('#atlas-slope-select')!;
@@ -1578,6 +1579,12 @@ export class AlpineHud {
     this.slopeCardSelectEl = root.querySelector('#slope-card-select')!;
     this.slopeCardPrevBtn = root.querySelector('#btn-slope-card-prev')!;
     this.slopeCardNextBtn = root.querySelector('#btn-slope-card-next')!;
+    const setSlopeCardExpanded = (expanded: boolean): void => {
+      this.selectedSlopeCardEl.classList.toggle('is-mobile-expanded', expanded);
+      this.slopeCardToggleBtn.setAttribute('aria-expanded', String(expanded));
+      this.slopeCardToggleBtn.setAttribute('aria-label', expanded ? 'Hide slope details' : 'Show slope details');
+      this.slopeCardToggleBtn.title = expanded ? 'Hide slope details' : 'Show slope details';
+    };
     const stepSelectedSlope = (delta: -1 | 1): void => {
       const count = this.activeTrailSummaries.length;
       if (count === 0) return;
@@ -1597,21 +1604,29 @@ export class AlpineHud {
       const val = Number.parseInt(this.slopeCardSelectEl.value, 10);
       if (Number.isFinite(val) && val >= 0) this.cb.onTrailSelect(val);
     });
-    root.querySelector('#btn-slope-card-areas')!.addEventListener('click', () => {
-      this.setMapScope('resort');
-      this.setTrailMapCollapsed(false);
+    this.slopeCardToggleBtn.addEventListener('click', () => {
+      setSlopeCardExpanded(!this.selectedSlopeCardEl.classList.contains('is-mobile-expanded'));
+    });
+    root.querySelector('#slope-card-head')!.addEventListener('click', () => {
+      if (window.matchMedia('(max-width: 959px), (max-height: 599px)').matches) {
+        setSlopeCardExpanded(!this.selectedSlopeCardEl.classList.contains('is-mobile-expanded'));
+      }
     });
     root.querySelector('#btn-close-slope-card')!.addEventListener('click', () => {
+      setSlopeCardExpanded(false);
       this.cb.onTrailSelect(-1);
+      const railVisible = !this.railSlopePickerEl.hidden && getComputedStyle(this.railSlopePickerEl).display !== 'none';
+      if (railVisible) {
+        this.railSlopeSelectEl.focus();
+      } else {
+        document.getElementById('alpine-canvas')?.focus();
+      }
     });
     this.slopeCardRideBtn.addEventListener('click', () => {
       if (this.selectedTrailIdx >= 0) this.cb.onDropInTrail?.(this.selectedTrailIdx);
     });
     this.slopeCardGroomBtn.addEventListener('click', () => {
       if (this.selectedTrailIdx >= 0) this.cb.onTrailGroomToggle(this.selectedTrailIdx);
-    });
-    this.slopeCardReportBtn.addEventListener('click', () => {
-      openReport(this.activeTrailSummaries[this.selectedTrailIdx]?.id);
     });
     this.planButton = root.querySelector('#btn-day-plan')!;
     this.planLevel = root.querySelector('#plan-level')!;
@@ -3826,6 +3841,10 @@ export class AlpineHud {
     this.lastSelectedSlopeTelemetry = null;
     this.lastSelectedSlopeTelemetryIdx = -1;
     this.selectedSlopeCardEl.hidden = true;
+    this.selectedSlopeCardEl.classList.remove('is-mobile-expanded');
+    this.slopeCardToggleBtn.setAttribute('aria-expanded', 'false');
+    this.slopeCardToggleBtn.setAttribute('aria-label', 'Show slope details');
+    this.slopeCardToggleBtn.title = 'Show slope details';
     this.populateSlopeSwitchers();
     this.ungroomedTrails.clear();
 
@@ -4217,6 +4236,10 @@ export class AlpineHud {
     const summary = idx >= 0 ? this.activeTrailSummaries[idx] ?? null : null;
     if (!summary) {
       this.selectedSlopeCardEl.hidden = true;
+      this.selectedSlopeCardEl.classList.remove('is-mobile-expanded');
+      this.slopeCardToggleBtn.setAttribute('aria-expanded', 'false');
+      this.slopeCardToggleBtn.setAttribute('aria-label', 'Show slope details');
+      this.slopeCardToggleBtn.title = 'Show slope details';
       return;
     }
     if (telemetry) {
@@ -4243,17 +4266,19 @@ export class AlpineHud {
 
     const rating = this.trailRatings[idx];
     this.slopeCardCondEl.hidden = !rating;
+    const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const surfaceNorm = live ? norm(live.surfaceLabel) : '';
+    const shortStateNorm = rating?.shortState ? norm(rating.shortState) : '';
+    const shortRepeatsSurface = !!shortStateNorm && !!surfaceNorm && (surfaceNorm.includes(shortStateNorm) || shortStateNorm.includes(surfaceNorm));
     if (rating) {
       this.slopeCardCondEl.dataset.tier = rating.tier;
-      this.slopeCardCondEl.textContent = rating.shortState
+      this.slopeCardCondEl.textContent = rating.shortState && !shortRepeatsSurface
         ? `${RIDE_CONDITION[rating.tier]} · ${rating.shortState}`
         : RIDE_CONDITION[rating.tier];
     }
     if (live) {
       const bumpTxt = live.mogulCm >= 6 ? ` · ${formatDepth(live.mogulCm, this.units)} bumps` : '';
       this.slopeCardSurfaceEl.textContent = `${live.surfaceLabel}${bumpTxt}`;
-    } else if (rating) {
-      this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
     } else {
       this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
     }
@@ -4282,7 +4307,15 @@ export class AlpineHud {
       : '–';
 
     const courseNote = idx === 0 ? this.activeSector?.spec.courseRide : undefined;
-    const reasonNote = live?.reasonTag && live.reasonTag !== live.surfaceLabel ? live.reasonTag : undefined;
+    const reasonNorm = live?.reasonTag ? norm(live.reasonTag) : '';
+    const surfaceWords = new Set(surfaceNorm.split(' ').filter(w => w.length > 2));
+    const reasonRepeatsSurface = !!reasonNorm && (
+      reasonNorm === surfaceNorm
+      || surfaceNorm.includes(reasonNorm)
+      || reasonNorm.includes(surfaceNorm)
+      || reasonNorm.split(' ').some(w => surfaceWords.has(w))
+    );
+    const reasonNote = live?.reasonTag && !reasonRepeatsSurface ? live.reasonTag : undefined;
     const noteText = courseNote ?? reasonNote ?? '';
     this.slopeCardNoteEl.hidden = !noteText;
     if (noteText) this.slopeCardNoteEl.textContent = noteText;
@@ -4295,11 +4328,6 @@ export class AlpineHud {
     this.slopeCardGroomBtn.title = isGroomed
       ? `Corduroy groomed · click to switch ${summary.name} to natural wear`
       : `Natural snow · click to groom ${summary.name} corduroy`;
-
-    const canReport = !!this.activeSector &&
-      trailReportingAvailable(this.activeSector.spec.resortId) &&
-      !isExploredArea(this.activeSector.spec);
-    this.slopeCardReportBtn.hidden = !canReport;
   }
 
   private syncTrailActiveBar(activeTelemetry: TrailLiveSummary | null): void {
