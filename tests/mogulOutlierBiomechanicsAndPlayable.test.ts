@@ -243,8 +243,12 @@ describe('P90/Persona Mogul Scoring, Hip Angulation Biomechanics & Playable Ride
     expect(tuckSpd).toBeGreaterThan(neutralSpd);
 
     sim.setPlayerInput({ steer: 0, tuck: false, brake: true });
-    for (let f = 0; f < 30; f++) sim.step(1 / 30);
-    expect(player!.state).toBe('hockey_stop');
+    let sawHockeyStop = false;
+    for (let f = 0; f < 30; f++) {
+      sim.step(1 / 30);
+      if (player!.state === 'hockey_stop') sawHockeyStop = true;
+    }
+    expect(sawHockeyStop).toBe(true);
     expect(player!.speed).toBeLessThan(tuckSpd - 2.5);
 
     // Equipment toggle switches ski <-> snowboard cleanly

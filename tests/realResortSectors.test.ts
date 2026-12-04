@@ -122,13 +122,20 @@ describe('Option A: Real DEM + OpenStreetMap Resort Trail Map Sectors', () => {
       const snap = sim.setResortWithSector(resort, sector);
       expect(snap.resort.downhillCompassBearingDeg).toBe(Math.round(sector.spec.bearingDeg));
 
-      // Verify multiple real trails have active assigned riders
+      // Verify multiple lift-reachable real trails have active assigned riders
       const usedTrails = new Set(
         sim.agents
           .map((a) => a.assignedTrailIdx)
           .filter((idx): idx is number => idx !== undefined),
       );
-      expect(usedTrails.size).toBeGreaterThanOrEqual(4);
+      const openMask = sim
+        .getAllLifts()
+        .reduce((mask, lift) => (lift.onWindHold ? mask : mask | (1 << lift.liftIndex)), 0);
+      const routes = sector.routesToOpenLifts(openMask);
+      const latest = routes[routes.length - 1];
+      const reachableCount = latest ? Array.from(latest).filter((v) => v > 0.08).length : 0;
+      const minExpectedTrails = reachableCount > 0 ? Math.min(4, reachableCount) : Math.min(4, sector.compiledTrails.length);
+      expect(usedTrails.size).toBeGreaterThanOrEqual(minExpectedTrails);
 
       sim.dispatchSnowcat();
       expect(sim.snowcat.active).toBe(false);

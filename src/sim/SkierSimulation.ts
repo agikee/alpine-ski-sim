@@ -1825,9 +1825,30 @@ export class SkierSimulation {
     let nextGroupId = 100;
 
     const sector = this.sectorTerrain;
+    let spawnTrails: number[] | undefined;
+    let spawnMaxProg: Float64Array | undefined;
     if (sector) {
       this.refreshTrailConditionScores();
+      if (!sector.spec.courseRide && !sector.spec.mappedTransfer) {
+        const routes = sector.routesToOpenLifts(this.openLiftMask());
+        const latest = routes[routes.length - 1];
+        if (latest) {
+          const reachable: number[] = [];
+          for (let i = 0; i < latest.length; i++) {
+            if (latest[i] > 0.08) reachable.push(i);
+          }
+          if (reachable.length > 0) {
+            spawnTrails = reachable;
+            spawnMaxProg = latest;
+          }
+        }
+      }
     }
+    const clampSpawnProg = (trailIdx: number, rawProg: number, margin = 0.08): number => {
+      const maxP = spawnMaxProg ? spawnMaxProg[trailIdx] : 1;
+      if (!(maxP > 0)) return rawProg;
+      return Math.min(rawProg, Math.max(0.06, maxP - margin));
+    };
 
     // 0. Spawn Active Mountain Ski Patrol sweepers spread across outer & mid lanes from Summit to Base
     const patrolCount = this.targetSkierCount >= 20 ? clamp(Math.round(this.targetSkierCount / 75), 2, 6) : 0;
@@ -1839,8 +1860,9 @@ export class SkierSimulation {
       let spawnX = trailChoice === 'west' ? getWestTrailCenterX(zSpawn) : getEastTrailCenterX(zSpawn);
       let yawInit = 0;
       if (sector) {
-        tIdx = p % Math.max(1, sector.compiledTrails.length);
-        const pt = sector.samplePointAtProgress(tIdx, 0.14 + (p / Math.max(1, patrolCount)) * 0.66);
+        tIdx = spawnTrails ? spawnTrails[p % spawnTrails.length] : p % Math.max(1, sector.compiledTrails.length);
+        const prog = clampSpawnProg(tIdx, 0.14 + (p / Math.max(1, patrolCount)) * 0.66);
+        const pt = sector.samplePointAtProgress(tIdx, prog);
         spawnX = pt.x + pt.rightX * (patrolBias * pt.halfWidth * 0.72);
         zSpawn = pt.z + pt.rightZ * (patrolBias * pt.halfWidth * 0.72);
         yawInit = Math.atan2(pt.tangentX, pt.tangentZ);
@@ -1881,8 +1903,8 @@ export class SkierSimulation {
       let leadTz = 1;
 
       if (sector) {
-        tIdx = this.pickSmartTrail('snake_leader', this.rng());
-        const prog = 0.14 + (s / Math.max(1, numSquads)) * 0.56;
+        tIdx = this.pickSmartTrail('snake_leader', this.rng(), undefined, spawnTrails);
+        const prog = clampSpawnProg(tIdx, 0.14 + (s / Math.max(1, numSquads)) * 0.56, 0.12);
         const pt = sector.samplePointAtProgress(tIdx, prog);
         baseCx = pt.x + pt.rightX * (laneBias * pt.halfWidth * 0.72);
         zLeader = pt.z + pt.rightZ * (laneBias * pt.halfWidth * 0.72);
@@ -1947,8 +1969,9 @@ export class SkierSimulation {
       let gRz = 0;
       let gHalfW = 22;
       if (sector) {
-        tIdx = this.pickSmartTrail('group_member', this.rng());
-        const pt = sector.samplePointAtProgress(tIdx, 0.08 + this.rng() * 0.72);
+        tIdx = this.pickSmartTrail('group_member', this.rng(), undefined, spawnTrails);
+        const prog = clampSpawnProg(tIdx, 0.08 + this.rng() * 0.72, 0.10);
+        const pt = sector.samplePointAtProgress(tIdx, prog);
         cx = pt.x + pt.rightX * (groupLane * pt.halfWidth * 0.70);
         zGroup = pt.z + pt.rightZ * (groupLane * pt.halfWidth * 0.70);
         gTx = pt.tangentX;
@@ -2019,8 +2042,9 @@ export class SkierSimulation {
       let yawInit = 0;
 
       if (sector) {
-        tIdx = this.pickSmartTrail(arch, this.rng());
-        const pt = sector.samplePointAtProgress(tIdx, 0.06 + this.rng() * 0.80);
+        tIdx = this.pickSmartTrail(arch, this.rng(), undefined, spawnTrails);
+        const prog = clampSpawnProg(tIdx, 0.06 + this.rng() * 0.80, 0.08);
+        const pt = sector.samplePointAtProgress(tIdx, prog);
         const lat = laneBias * pt.halfWidth * 0.78;
         spawnX = pt.x + pt.rightX * lat;
         zSpawn = pt.z + pt.rightZ * lat;
@@ -2062,31 +2086,134 @@ export class SkierSimulation {
     const allLifts = this.getAllLifts();
     const openLifts = allLifts.filter(lift => !lift.onWindHold && (!this.sectorTerrain ||
       (this.sectorTerrain.liftExits[lift.liftIndex]?.length ?? 0) > 0));
-    const seedLifts = openLifts;
+    const loopLifts = spawnTrails
+      ? openLifts.filter(lift =>
+          (this.sectorTerrain!.liftExits[lift.liftIndex] ?? []).some(e => spawnTrails!.includes(e.trailIdx)))
+      : openLifts;
+    const seedLifts = loopLifts.length > 0 ? loopLifts : openLifts;
 
-    // Seed ~10-14% of initial solo skiers onto ascending chairs of open lifts so pods start alive!
-    let seededLiftCount = 0;
-    const lowerCutZ = this.lift.baseZ - 128;
-    for (let i = 0; i < this.agents.length && seededLiftCount < 42 && seedLifts.length > 0; i++) {
-      const a = this.agents[i];
-      if (a.groupId === 0 && a.archetype !== 'patrol' && a.z > lowerCutZ) {
-        const chosenLift =
-          this.lift.onWindHold && seedLifts.length > 0
-            ? seedLifts[seededLiftCount % seedLifts.length]
-            : this.chooseTargetLiftForAgent(a);
-        const liftForSeed = chosenLift.onWindHold ? seedLifts[seededLiftCount % seedLifts.length] : chosenLift;
-        const chairIdx = (seededLiftCount * 3) % liftForSeed.chairs.length;
-        const chair = liftForSeed.chairs[chairIdx];
-        if (chair.ascending) {
-          const slot = chair.riders.indexOf(-1);
-          if (slot >= 0) {
-            chair.riders[slot] = a.id;
-            a.state = 'riding_lift';
-            a.assignedChairIdx = chairIdx;
-            a.assignedLiftIdx = liftForSeed.liftIndex;
-            a.seatSlot = slot;
-            seededLiftCount++;
+    // Seed ascending chairs of open lifts in steady-state distribution so riders unload
+    // continuously from the start instead of draining the slopes while waiting for the first chair.
+    if (this.targetSkierCount >= 20 && seedLifts.length > 0) {
+      const groupShare = weights.snake + weights.group;
+      const effOcc = this.lift.singlesLineOpen ? 5.55 : Math.max(3.4, 4.25 - 0.55 * groupShare);
+      const liftPlans = seedLifts
+        .map((lift) => {
+          // Only seed chairs strictly between boarding (0.03) and summit unload (0.47)
+          // so every seeded chair is guaranteed to cross UNLOAD_PHASE cleanly.
+          const ascChairs = lift.chairs
+            .filter((c) => c.ascending && c.s > 0.035 && c.s < 0.455)
+            .sort((a, b) => b.s - a.s);
+          const liftThroughput = (effOcc * lift.seatsPerChair / 6) / Math.max(0.25, lift.getChairIntervalSec());
+          const steadyInTransit = Math.round(liftThroughput * lift.getPassengerRideSec());
+          const seatsCap = ascChairs.reduce(
+            (sum, c) => sum + Math.max(1, Math.min(c.riders.length, Math.round((effOcc * c.riders.length) / 6))),
+            0,
+          );
+          return { lift, ascChairs, target: Math.min(steadyInTransit, seatsCap), cursor: 0, seeded: 0 };
+        })
+        .filter((p) => p.ascChairs.length > 0 && p.target > 0);
+
+      const totalDesiredLift = liftPlans.reduce((s, p) => s + p.target, 0);
+      const maxLiftRiders = sector
+        ? Math.min(totalDesiredLift, Math.floor(this.targetSkierCount * 0.34))
+        : Math.min(totalDesiredLift, 42);
+      const lowerCutZ = this.lift.baseZ - 128;
+      if (maxLiftRiders > 0 && totalDesiredLift > 0) {
+        for (const p of liftPlans) {
+          p.target = Math.max(1, Math.round((p.target / totalDesiredLift) * maxLiftRiders));
+        }
+        let totalSeeded = 0;
+        let planIdx = 0;
+        // Seat a share of friend groups together onto ascending chairs first (realistic group chairloading
+        // that also preserves the natural solo-to-group mix skiing across full trail width).
+        if (sector) {
+          const groups = new Map<number, SkierAgent[]>();
+          for (const a of this.agents) {
+            if (a.state === 'skiing' && a.archetype === 'group_member' && a.groupId > 0) {
+              let list = groups.get(a.groupId);
+              if (!list) {
+                list = [];
+                groups.set(a.groupId, list);
+              }
+              list.push(a);
+            }
           }
+          const maxGroupSeed = Math.floor(maxLiftRiders * 0.35);
+          for (const members of groups.values()) {
+            if (totalSeeded >= maxGroupSeed || totalSeeded + members.length > maxLiftRiders) break;
+            let seatedGroup = false;
+            for (let tries = 0; tries < liftPlans.length && !seatedGroup; tries++) {
+              const p = liftPlans[(planIdx + tries) % liftPlans.length];
+              if (p.seeded + members.length > p.target) continue;
+              for (let cTry = 0; cTry < p.ascChairs.length; cTry++) {
+                const chair = p.ascChairs[(p.cursor + cTry) % p.ascChairs.length];
+                const freeSlots: number[] = [];
+                for (let s = 0; s < chair.riders.length; s++) {
+                  if (chair.riders[s] === -1) freeSlots.push(s);
+                }
+                if (freeSlots.length >= members.length) {
+                  for (let m = 0; m < members.length; m++) {
+                    const member = members[m];
+                    const slot = freeSlots[m];
+                    chair.riders[slot] = member.id;
+                    member.state = 'riding_lift';
+                    member.assignedChairIdx = chair.index;
+                    member.assignedLiftIdx = p.lift.liftIndex;
+                    member.seatSlot = slot;
+                  }
+                  p.cursor = (p.cursor + cTry + 1) % p.ascChairs.length;
+                  p.seeded += members.length;
+                  totalSeeded += members.length;
+                  planIdx = (planIdx + tries + 1) % liftPlans.length;
+                  seatedGroup = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+        // Pick lower-slope solo riders next (from the tail of agents) so upper-slope riders stay active.
+        const candidates: SkierAgent[] = [];
+        for (let i = this.agents.length - 1; i >= 0; i--) {
+          const a = this.agents[i];
+          if (a.state === 'skiing' && a.groupId === 0 && a.archetype !== 'patrol' && a.z > lowerCutZ) {
+            candidates.push(a);
+          }
+        }
+        if (sector && candidates.length < maxLiftRiders) {
+          for (let i = this.agents.length - 1; i >= 0; i--) {
+            const a = this.agents[i];
+            if (a.state === 'skiing' && a.groupId === 0 && a.archetype !== 'patrol' && a.z <= lowerCutZ) {
+              candidates.push(a);
+            }
+          }
+        }
+        for (const a of candidates) {
+          if (totalSeeded >= maxLiftRiders) break;
+          let seated = false;
+          for (let tries = 0; tries < liftPlans.length && !seated; tries++) {
+            const p = liftPlans[(planIdx + tries) % liftPlans.length];
+            if (p.seeded >= p.target) continue;
+            for (let cTry = 0; cTry < p.ascChairs.length; cTry++) {
+              const chair = p.ascChairs[(p.cursor + cTry) % p.ascChairs.length];
+              const slot = chair.riders.indexOf(-1);
+              if (slot >= 0) {
+                chair.riders[slot] = a.id;
+                a.state = 'riding_lift';
+                a.assignedChairIdx = chair.index;
+                a.assignedLiftIdx = p.lift.liftIndex;
+                a.seatSlot = slot;
+                p.cursor = (p.cursor + cTry + 1) % p.ascChairs.length;
+                p.seeded++;
+                totalSeeded++;
+                planIdx = (planIdx + tries + 1) % liftPlans.length;
+                seated = true;
+                break;
+              }
+            }
+          }
+          if (!seated) break;
         }
       }
     }
@@ -2107,14 +2234,15 @@ export class SkierSimulation {
       const loadRatio = this.targetSkierCount / Math.max(30, inMotionCap);
       const excessDemand = Math.max(0, this.targetSkierCount - inMotionCap * 0.76);
       const targetCorralCount = Math.min(
-        Math.floor(this.targetSkierCount * 0.34),
+        Math.floor(this.targetSkierCount * 0.12),
         Math.max(2, Math.round(loadRatio * 5 + excessDemand * 0.48)),
       );
       let seededQueueCount = 0;
       for (let i = this.agents.length - 1; i >= 0 && seededQueueCount < targetCorralCount; i--) {
         const a = this.agents[i];
         if (a.state === 'skiing' && a.groupId === 0 && a.archetype !== 'patrol') {
-          const ql = this.chooseTargetLiftForAgent(a);
+          const chosen = this.chooseTargetLiftForAgent(a);
+          const ql = seedLifts.includes(chosen) ? chosen : seedLifts[seededQueueCount % seedLifts.length];
           const enterTime =
             this.simTime -
             ((targetCorralCount - seededQueueCount) / targetCorralCount) *

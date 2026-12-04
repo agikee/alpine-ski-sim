@@ -178,4 +178,22 @@ describe('interactive resort time', () => {
     expect(sim.agents).toHaveLength(18);
     expect(sim.agents.every(a => a.equipment === 'snowboard')).toBe(true);
   });
+
+  it.each(['kr-phoenix-pyeongchang', 'cypress-bc'])(
+    'pre-seeds ascending chairs and keeps riders circulating without dead-end stalls on %s',
+    async (id) => {
+      const sim = new SkierSimulation();
+      sim.setResortWithSector(getResortProfile(id), await loadResortSectorTerrain(id));
+      expect(sim.agents.filter(a => a.state === 'riding_lift').length).toBeGreaterThanOrEqual(40);
+      expect(sim.agents.filter(a => a.state === 'route_complete')).toHaveLength(0);
+
+      for (const targetSec of [60, 150, 240]) {
+        while (sim.simTime < targetSec) sim.step(1 / 15);
+        expect(sim.agents.filter(a => a.state === 'skiing').length).toBeGreaterThanOrEqual(15);
+        expect(sim.agents.filter(a => a.state === 'riding_lift').length).toBeGreaterThanOrEqual(40);
+        expect(sim.agents.filter(a => a.state === 'route_complete')).toHaveLength(0);
+      }
+    },
+    30_000,
+  );
 });
