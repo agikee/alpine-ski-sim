@@ -571,6 +571,8 @@ export async function bootstrap(): Promise<void> {
     mountainRenderer.rebuildSectorProps(sector);
     mountainRenderer.clearSnowTracks();
     showSector(sector, snap);
+    const starterIdx = sim.getStarterTrailIndex();
+    if (starterIdx >= 0) selectTrail(starterIdx, false);
     return snap;
   };
 
@@ -1065,7 +1067,12 @@ export async function bootstrap(): Promise<void> {
   showSector(opening.sector, sim.conditions.snapshot);
   hud.setCrowdCountUi(sim.targetSkierCount);
   if (opening.notice) hud.showResortLoadError(opening.notice.text, opening.notice.retryUrl);
-  if (opening.selectedTrail) selectTrail(0, true);
+  if (opening.selectedTrail) {
+    selectTrail(0, true);
+  } else if (!openWholeOnArrival) {
+    const starterIdx = sim.getStarterTrailIndex();
+    if (starterIdx >= 0) selectTrail(starterIdx, false);
+  }
   if (urlInit.crowd !== undefined && urlInit.crowd !== Math.round(sim.conditions.crowdFactor * 280)) {
     sim.setSkierCount(urlInit.crowd);
     hud.setCrowdCountUi(sim.targetSkierCount);

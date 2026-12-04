@@ -50,7 +50,6 @@ import type {
   SkierTypeCategory,
   SnowcatState,
   StanceSide,
-  TrailDifficulty,
   WeatherEditContext,
   WeatherOverrides,
 } from './types.ts';
@@ -1476,17 +1475,18 @@ export class SkierSimulation {
     this.trailConditionsCache = nextCache;
   }
 
-  /** Picks an approachable groomer, preferring less difficult runs. */
+  /** Picks the sector's signature starter run: primary descent on verified loops/courses, otherwise the longest approachable groomed run. */
   public getStarterTrailIndex(): number {
     const sector = this.sectorTerrain;
-    if (!sector) return -1;
-    let bestIdx = -1;
-    let bestScore = Infinity;
-    const difficultyRank: Record<TrailDifficulty, number> = { easy: 0, intermediate: 1, advanced: 2, expert: 3 };
+    if (!sector || sector.trailSummaries.length === 0) return -1;
+    if (sector.spec.courseRide || sector.spec.returnToLift) return 0;
+    let bestIdx = 0;
+    let bestScore = -Infinity;
     for (const trail of sector.trailSummaries) {
       const groomed = this.conditions.isTrailGroomed(trail.trailIdx);
-      const score = difficultyRank[trail.difficulty] * 1000 + (groomed ? 0 : 500) + trail.maxSlopeDeg;
-      if (score < bestScore) {
+      const approachable = trail.difficulty === 'easy' || trail.difficulty === 'intermediate';
+      const score = (groomed ? 2000 : 0) + (approachable ? 1000 : 0) + trail.lengthM;
+      if (score > bestScore) {
         bestScore = score;
         bestIdx = trail.trailIdx;
       }

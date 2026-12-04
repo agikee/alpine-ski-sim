@@ -647,6 +647,15 @@ export class AlpineHud {
   private readonly slopeCardRideBtn: HTMLButtonElement;
   private readonly slopeCardGroomBtn: HTMLButtonElement;
   private readonly slopeCardReportBtn: HTMLButtonElement;
+  private readonly railSlopePickerEl: HTMLElement;
+  private readonly railSlopeCounterEl: HTMLElement;
+  private readonly railSlopeSelectEl: HTMLSelectElement;
+  private readonly railSlopePrevBtn: HTMLButtonElement;
+  private readonly railSlopeNextBtn: HTMLButtonElement;
+  private readonly slopeCardCounterEl: HTMLElement;
+  private readonly slopeCardSelectEl: HTMLSelectElement;
+  private readonly slopeCardPrevBtn: HTMLButtonElement;
+  private readonly slopeCardNextBtn: HTMLButtonElement;
   private lastSelectedSlopeTelemetry: TrailLiveSummary | null = null;
   private lastSelectedSlopeTelemetryIdx = -1;
   private readonly trailMapListEl: HTMLElement;
@@ -831,6 +840,17 @@ export class AlpineHud {
           <svg viewBox="0 0 250 124" aria-hidden="true" focusable="false"><g id="atlas-relief"></g></svg>
           <span class="atlas-sector"><strong id="atlas-sector-name"></strong><span id="atlas-sector-size"></span></span>
         </button>
+        <div class="atlas-slope-picker" id="atlas-slope-picker" role="group" aria-label="Choose a slope">
+          <div class="atlas-slope-picker-head">
+            <label for="atlas-slope-select">Slope</label>
+            <span class="atlas-slope-counter" id="atlas-slope-counter"></span>
+          </div>
+          <div class="atlas-slope-picker-row">
+            <button type="button" class="hud-btn slope-step-btn" id="btn-rail-slope-prev" aria-label="Previous slope" title="Previous slope">‹</button>
+            <select id="atlas-slope-select" aria-label="Choose a slope"></select>
+            <button type="button" class="hud-btn slope-step-btn" id="btn-rail-slope-next" aria-label="Next slope" title="Next slope">›</button>
+          </div>
+        </div>
         <button type="button" class="hud-btn ride-self-btn" id="btn-ride-self" aria-pressed="false" title="Ski a run [P]">
           ${hudIcon('ski')}
           <span id="ride-entry-label">Ski a run</span>
@@ -850,13 +870,26 @@ export class AlpineHud {
         <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
       </label>
       <aside class="selected-slope-card glass-panel hud-interactive" id="selected-slope-card" aria-label="Selected slope details" hidden>
+        <div class="slope-card-nav">
+          <div class="slope-card-stepper">
+            <button type="button" class="hud-btn slope-step-btn" id="btn-slope-card-prev" aria-label="Previous slope" title="Previous slope">‹</button>
+            <label class="slope-card-jump" title="Switch to any slope in this area">
+              <span class="slope-card-counter" id="slope-card-counter" aria-hidden="true">1 of 1 ▾</span>
+              <select id="slope-card-select" aria-label="Switch slope"></select>
+            </label>
+            <button type="button" class="hud-btn slope-step-btn" id="btn-slope-card-next" aria-label="Next slope" title="Next slope">›</button>
+          </div>
+          <div class="slope-card-nav-right">
+            <button type="button" class="hud-btn slope-card-areas" id="btn-slope-card-areas" title="Explore all lifts and slopes on the resort map">All areas</button>
+            <button type="button" class="hud-btn slope-card-close" id="btn-close-slope-card" aria-label="Deselect slope" title="Close slope details [Esc]">✕</button>
+          </div>
+        </div>
         <div class="slope-card-head">
           <span class="slope-card-diff" id="slope-card-diff" aria-hidden="true"></span>
           <div class="slope-card-title-wrap">
             <h2 class="slope-card-name" id="slope-card-name"></h2>
             <span class="slope-card-sub" id="slope-card-sub"></span>
           </div>
-          <button type="button" class="hud-btn slope-card-close" id="btn-close-slope-card" aria-label="Deselect slope" title="Close slope details [Esc]">✕</button>
         </div>
         <div class="slope-card-status">
           <span class="slope-card-condition" id="slope-card-condition" hidden></span>
@@ -1536,6 +1569,38 @@ export class AlpineHud {
     this.slopeCardRideBtn = root.querySelector('#btn-slope-card-ride')!;
     this.slopeCardGroomBtn = root.querySelector('#btn-slope-card-groom')!;
     this.slopeCardReportBtn = root.querySelector('#btn-slope-card-report')!;
+    this.railSlopePickerEl = root.querySelector('#atlas-slope-picker')!;
+    this.railSlopeCounterEl = root.querySelector('#atlas-slope-counter')!;
+    this.railSlopeSelectEl = root.querySelector('#atlas-slope-select')!;
+    this.railSlopePrevBtn = root.querySelector('#btn-rail-slope-prev')!;
+    this.railSlopeNextBtn = root.querySelector('#btn-rail-slope-next')!;
+    this.slopeCardCounterEl = root.querySelector('#slope-card-counter')!;
+    this.slopeCardSelectEl = root.querySelector('#slope-card-select')!;
+    this.slopeCardPrevBtn = root.querySelector('#btn-slope-card-prev')!;
+    this.slopeCardNextBtn = root.querySelector('#btn-slope-card-next')!;
+    const stepSelectedSlope = (delta: -1 | 1): void => {
+      const count = this.activeTrailSummaries.length;
+      if (count === 0) return;
+      const base = this.selectedTrailIdx >= 0 ? this.selectedTrailIdx : delta > 0 ? -1 : 0;
+      const next = (base + delta + count) % count;
+      this.cb.onTrailSelect(next);
+    };
+    this.railSlopePrevBtn.addEventListener('click', () => stepSelectedSlope(-1));
+    this.railSlopeNextBtn.addEventListener('click', () => stepSelectedSlope(1));
+    this.slopeCardPrevBtn.addEventListener('click', () => stepSelectedSlope(-1));
+    this.slopeCardNextBtn.addEventListener('click', () => stepSelectedSlope(1));
+    this.railSlopeSelectEl.addEventListener('change', () => {
+      const val = Number.parseInt(this.railSlopeSelectEl.value, 10);
+      this.cb.onTrailSelect(Number.isFinite(val) ? val : -1);
+    });
+    this.slopeCardSelectEl.addEventListener('change', () => {
+      const val = Number.parseInt(this.slopeCardSelectEl.value, 10);
+      if (Number.isFinite(val) && val >= 0) this.cb.onTrailSelect(val);
+    });
+    root.querySelector('#btn-slope-card-areas')!.addEventListener('click', () => {
+      this.setMapScope('resort');
+      this.setTrailMapCollapsed(false);
+    });
     root.querySelector('#btn-close-slope-card')!.addEventListener('click', () => {
       this.cb.onTrailSelect(-1);
     });
@@ -3761,6 +3826,7 @@ export class AlpineHud {
     this.lastSelectedSlopeTelemetry = null;
     this.lastSelectedSlopeTelemetryIdx = -1;
     this.selectedSlopeCardEl.hidden = true;
+    this.populateSlopeSwitchers();
     this.ungroomedTrails.clear();
 
     const shortLift = sector.spec.lift.name.replace(/\s*Chairlift$/i, '');
@@ -4110,7 +4176,40 @@ export class AlpineHud {
       this.lastSelectedSlopeTelemetry = null;
       this.lastSelectedSlopeTelemetryIdx = -1;
     }
+    this.syncSlopeSwitchers();
     this.syncSelectedSlopeCard(trailIdx >= 0 && this.lastSelectedSlopeTelemetryIdx === trailIdx ? this.lastSelectedSlopeTelemetry : null);
+  }
+
+  private populateSlopeSwitchers(): void {
+    const trails = this.activeTrailSummaries;
+    this.railSlopePickerEl.hidden = trails.length === 0;
+    this.railSlopeSelectEl.replaceChildren(new Option('All slopes (overview)', '-1'));
+    this.slopeCardSelectEl.replaceChildren();
+    for (const t of trails) {
+      const label = `${TRAIL_DIFF_SYM[t.difficulty]} ${t.name} · ${t.avgSlopeDeg}°`;
+      this.railSlopeSelectEl.add(new Option(label, String(t.trailIdx)));
+      this.slopeCardSelectEl.add(new Option(label, String(t.trailIdx)));
+    }
+    const multi = trails.length > 1;
+    this.railSlopePrevBtn.disabled = !multi;
+    this.railSlopeNextBtn.disabled = !multi;
+    this.slopeCardPrevBtn.disabled = !multi;
+    this.slopeCardNextBtn.disabled = !multi;
+    this.syncSlopeSwitchers();
+  }
+
+  private syncSlopeSwitchers(): void {
+    const count = this.activeTrailSummaries.length;
+    const idx = this.selectedTrailIdx;
+    const hasSelection = idx >= 0 && idx < count;
+    this.railSlopeSelectEl.value = hasSelection ? String(idx) : '-1';
+    this.railSlopeCounterEl.textContent = hasSelection
+      ? `${idx + 1} of ${count}`
+      : `${count} ${count === 1 ? 'slope' : 'slopes'}`;
+    if (hasSelection) {
+      this.slopeCardSelectEl.value = String(idx);
+      this.slopeCardCounterEl.textContent = `${idx + 1} of ${count} ▾`;
+    }
   }
 
   private syncSelectedSlopeCard(telemetry: TrailLiveSummary | null): void {
