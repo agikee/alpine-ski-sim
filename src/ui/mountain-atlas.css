@@ -780,9 +780,11 @@ dialog.resort-picker-dialog {
   .atlas-key-slot .quality-lens-legend li i { box-shadow: inset 0 0 0 1px #16182340; }
   .forecast-dock {
     left: 16px; right: 16px; width: auto; max-width: 970px;
+    max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
     padding: 12px 16px 8px; display: grid; grid-template-columns: minmax(214px,.78fr) minmax(226px,1.25fr);
     align-items: center; gap: 6px 18px;
   }
+  #hud-root:has(.forecast-hour-details[open]) .selected-slope-card { display: none; }
   .forecast-header, .forecast-header:has(#btn-jump-best-hour[hidden]) { grid-template-columns: auto 1fr; gap: 5px 12px; }
   .forecast-header #btn-jump-best-hour { grid-column: 1/-1; display: flex; align-items: center; gap: 6px; min-height: 25px; padding: 2px 6px; justify-self: start; }
   .forecast-weather { grid-template-columns: auto auto; justify-content: space-between; gap: 5px; }
@@ -833,7 +835,19 @@ dialog.resort-picker-dialog {
   .atlas-viewpoint { top: 127px; right: 9px; }
   .forecast-dock {
     left: 8px; right: 8px; width: auto;
-    max-height: calc(100dvh - 141px - env(safe-area-inset-bottom)); padding: 7px 10px; margin-inline: auto; gap: 4px;
+    max-height: calc(100dvh - 141px - env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    padding: 7px 10px; margin-inline: auto; gap: 4px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-details-row {
+    position: sticky;
+    top: -7px;
+    z-index: 4;
+    margin-inline: -10px;
+    padding: 6px 10px;
+    background: #191a2b;
+    border-top: 1px solid #353752;
+    border-bottom: 1px solid #353752;
   }
   .forecast-dock .quality-lens-legend {
     padding-top: 5px;
@@ -910,10 +924,28 @@ dialog.resort-picker-dialog {
 .network-areas button {
   padding: 6px 10px; border: 1px solid #565a84; border-radius: 7px;
   background: #292b47; color: #f4f5fc; font: inherit; cursor: pointer;
-  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
 .network-areas button:hover { background: #363960; border-color: #7c80b4; }
+.network-areas button[aria-pressed="true"],
+.network-areas button.is-active {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+  font-weight: 650;
+}
+.network-areas button[aria-pressed="true"]:hover,
+.network-areas button.is-active:hover {
+  background: #3833d1;
+  border-color: #5b57ee;
+}
 .network-areas button:disabled, .network-explore:disabled { opacity: .6; cursor: wait; }
+.network-areas button[data-loading="true"],
+.network-explore[data-loading="true"] {
+  opacity: 1;
+  border-color: var(--atlas-lime);
+  box-shadow: 0 0 0 1px var(--atlas-lime);
+}
 .network-map-frame { position: relative; overflow: hidden; border-radius: 8px; background: #2e3748; }
 .network-traces { display: block; width: 100%; height: clamp(145px, 25dvh, 230px); touch-action: none; cursor: grab; }
 .is-expanded .network-traces { height: clamp(160px, 39dvh, 420px); }
@@ -973,12 +1005,22 @@ dialog.resort-picker-dialog {
 .forecast-graph-wrap { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px 0 4px; --metric-color: var(--atlas-lime); }
 .forecast-graph-wrap[data-metric="temperature"] { --metric-color: #ffd29c; }
 .forecast-graph-wrap[data-metric="snowfall"] { --metric-color: #a8dfff; }
-.forecast-metrics { display: flex; flex-wrap: wrap; gap: 3px; width: fit-content; margin-bottom: 8px; }
-.forecast-metrics button {
-  padding: 5px 10px; min-height: 32px; font: inherit; font-size: 13px; font-weight: 600;
-  color: #d3d4e0; border: 1px solid #5b5c70; border-radius: 5px; background: transparent; cursor: pointer;
+.forecast-metrics {
+  display: inline-flex; flex-wrap: wrap; gap: 3px; width: fit-content; max-width: 100%;
+  padding: 3px; margin-bottom: 10px;
+  background: #25273e; border: 1px solid #3c3f5e; border-radius: 9px;
 }
-.forecast-metrics button[aria-pressed="true"] { background: #eff0f7; border-color: #eff0f7; color: #202032; }
+.forecast-metrics button {
+  padding: 5px 11px; min-height: 32px; font: 600 13px/1.25 var(--atlas-font);
+  color: #d5d8eb; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+.forecast-metrics button:hover:not([aria-pressed="true"]) {
+  background: rgba(255, 255, 255, 0.06); color: #ffffff;
+}
+.forecast-metrics button[aria-pressed="true"] {
+  background: var(--atlas-blue); border-color: var(--atlas-blue); color: #ffffff;
+}
 .forecast-chart-heading, .regional-outlook header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 3px 10px; }
 .forecast-chart-heading h3, .regional-outlook h3 { font-size: 16px; line-height: 1.25; color: #f6f6fb; }
 #fg-live-readout { font-size: 14px; font-weight: 650; color: var(--metric-color); font-variant-numeric: tabular-nums; }
@@ -1013,9 +1055,15 @@ dialog.resort-picker-dialog {
 #fg-instruction { margin: 5px 0 0; font-size: 12px; color: #c2c5d2; }
 .forecast-hour-details { margin-top: 6px; font-size: 12px; color: #e0e2ed; }
 .forecast-hour-details summary { min-height: 32px; padding-block: 7px; cursor: pointer; }
+.forecast-hour-details #hourly-strip {
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
 .hour-columns, .hour-details-row { display: grid; grid-template-columns: .9fr 1.6fr 1fr 1fr; gap: 4px; align-items: center; }
 .hour-columns, .hour-details-row { text-align: left; padding: 5px 7px; }
-.hour-columns { color: #bbbfce; }
+.hour-columns { position: sticky; top: 0; z-index: 1; background: #191a2b; color: #bbbfce; }
 .hour-details-row { width: 100%; min-height: 32px; background: transparent; color: inherit; font: inherit; font-variant-numeric: tabular-nums; border: 0; border-top: 1px solid #45465a; cursor: pointer; }
 .hour-details-row[aria-pressed="true"] { background: #36384a; color: white; font-weight: 700; }
 .hour-details-row .hour-temp { color: inherit; font: inherit; }
@@ -1030,7 +1078,7 @@ dialog.resort-picker-dialog {
 [data-layer="snow_quality"] .map-trail-stroke { stroke: var(--surface-color, #98a3af); stroke-width: 4; }
 [data-layer="snow_quality"] .map-surface-mark { stroke: #243040; stroke-width: 1; stroke-dasharray: var(--surface-dash); }
 .map-trail-group[data-operation="closed"] .map-trail-casing { stroke: #c62534; stroke-dasharray: 4 2; stroke-width: 7; }
-#playback-date, #chart-resort-date { display: block; font-size: 0.73rem; line-height: 1.3; }
+#playback-date, #chart-resort-date { display: block; font-size: 12px; line-height: 1.35; color: #c8cada; }
 [data-layer="snow_quality"] .network-traces path[data-surface]:not(.selected-route) {
   stroke: var(--surface-color); stroke-dasharray: var(--surface-dash); stroke-width: 3.5px; stroke-linecap: round;
 }
@@ -1498,7 +1546,7 @@ dialog.resort-picker-dialog {
     min-width: 44px;
     min-height: 44px;
   }
-  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden])) :is(.selected-slope-card, .atlas-viewpoint),
+  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden]), #forecast-graph-wrap:not([hidden])) :is(.selected-slope-card, .atlas-viewpoint),
   #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-viewpoint {
     display: none;
   }
@@ -1626,6 +1674,104 @@ dialog.resort-picker-dialog {
   }
 }
 
+/* Trail Map header & simulation-area selected-run bar harmonized to Mountain Atlas */
+.trail-map-head-actions :is(.official-map-link, .trail-all-btn, .trail-expand-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  color: #e4e7f7;
+  font: 600 12px/1 var(--atlas-font);
+  text-decoration: none;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+.trail-map-head-actions .official-map-link,
+.trail-map-head-actions .trail-expand-btn {
+  padding: 0;
+  width: 30px;
+}
+.trail-map-head-actions :is(.official-map-link, .trail-all-btn, .trail-expand-btn):hover {
+  background: #333658;
+  border-color: #656994;
+  color: #ffffff;
+}
+.trail-map-card .trail-map-active-bar {
+  background: #23263e;
+  border: 1px solid #3c3f5e;
+  border-radius: 10px;
+  padding: 9px 10px;
+  gap: 6px;
+}
+.trail-map-card .trail-active-top {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  column-gap: 6px;
+}
+.trail-map-card .trail-focus-k {
+  font-size: 12px;
+  font-weight: 600;
+  color: #b7bcd4;
+}
+.trail-map-card .trail-focus-title {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+}
+.trail-map-card .trail-active-controls {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.trail-map-card .trail-active-controls :is(.trail-dropin-pill, .trail-groom-pill) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid #4d5175;
+  background: #2b2e4a;
+  color: #f2f4fb;
+  font: 600 12px/1.2 var(--atlas-font);
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+.trail-map-card .trail-active-controls #btn-trail-dropin {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+.trail-map-card .trail-active-controls #btn-trail-groom.is-natural {
+  background: #2b2e4a;
+  border-color: rgba(215, 247, 106, 0.55);
+  color: var(--atlas-lime);
+}
+.trail-map-card .trail-active-controls :is(.trail-dropin-pill, .trail-groom-pill):hover {
+  background: #363960;
+  border-color: #7c80b4;
+  color: #ffffff;
+}
+.trail-map-card .trail-active-controls #btn-trail-dropin:hover {
+  background: #3833d1;
+  border-color: #5b57ee;
+  color: #ffffff;
+}
+.trail-map-card .trail-focus-meta {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #c9cde2;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #btn-close-picker,
   .resort-picker-dialog .resort-search-field,
@@ -1636,6 +1782,9 @@ dialog.resort-picker-dialog {
   .mountain-nav .hud-btn,
   .hud-panel-heading .hud-btn,
   #btn-close-trail-map,
+  .trail-map-head-actions :is(.official-map-link, .trail-all-btn, .trail-expand-btn),
+  .trail-map-card .trail-active-controls :is(.trail-dropin-pill, .trail-groom-pill),
+  .forecast-metrics button,
   .plan-course .hud-btn,
   #btn-reset-weather,
   #btn-sync-live,

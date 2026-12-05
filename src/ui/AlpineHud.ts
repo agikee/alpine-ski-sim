@@ -1215,7 +1215,7 @@ export class AlpineHud {
               <span class="trail-focus-title" id="trail-focus-title">Sector Overview</span>
               <div class="trail-active-controls">
                 <button type="button" class="trail-dropin-pill" id="btn-report-trail" hidden>Report snow</button>
-                <button type="button" class="trail-dropin-pill" id="btn-trail-dropin" hidden title="Drop in and ski/ride this run yourself">⛷ Ride</button>
+                <button type="button" class="trail-dropin-pill" id="btn-trail-dropin" hidden title="Drop in and ski/ride this run yourself">Ride</button>
                 <button type="button" class="trail-groom-pill" id="btn-trail-groom" hidden title="Toggle grooming for this run">Groomed</button>
               </div>
             </div>

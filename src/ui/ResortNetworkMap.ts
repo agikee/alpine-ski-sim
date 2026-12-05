@@ -69,6 +69,8 @@ export class ResortNetworkMap {
   private readonly areas: HTMLElement;
   private readonly transfers: HTMLElement;
   private readonly message: HTMLElement;
+  private areaButtons: Array<{ area: NonNullable<ResortNetwork['areas']>[number]; lift: NetworkFeature; button: HTMLButtonElement }> = [];
+  private transferButtons: Array<{ id: string; name: string; button: HTMLButtonElement }> = [];
 
   constructor(private root: HTMLElement, private openSector: (spec: BakedSectorSpec) => Promise<void>) {
     root.innerHTML = `
@@ -140,8 +142,8 @@ export class ResortNetworkMap {
     this.operations = this.operationsZone = undefined;
     this.statuses.clear();
     this.entries = []; this.paths.clear(); this.svg.replaceChildren(); this.results.replaceChildren();
-    this.areas.replaceChildren(); this.areas.hidden = true;
-    this.transfers.replaceChildren(); this.transfers.hidden = true;
+    this.areas.replaceChildren(); this.areas.hidden = true; this.areaButtons = [];
+    this.transfers.replaceChildren(); this.transfers.hidden = true; this.transferButtons = [];
     this.summary.textContent = this.message.textContent = this.input.value = '';
     this.detail.hidden = true; this.selected = this.feature = undefined;
     this.filter = 'all'; this.root.querySelector('select')!.value = 'all'; this.limit = 24;
@@ -214,14 +216,17 @@ export class ResortNetworkMap {
 
   private renderAreas(network: ResortNetwork) {
     this.areas.replaceChildren();
+    this.areaButtons = [];
     for (const area of network.areas ?? []) {
       const lift = network.features.find(feature => feature.id === area.liftId);
       if (!lift || !canModel(lift)) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = area.name;
+      button.setAttribute('aria-pressed', 'false');
       button.onclick = () => void this.simulateFeature(lift, button);
       this.areas.append(button);
+      this.areaButtons.push({ area, lift, button });
     }
     this.areas.hidden = !this.areas.childElementCount;
     if (this.areas.hidden) return;
@@ -229,10 +234,12 @@ export class ResortNetworkMap {
     label.id = 'network-areas-label';
     label.textContent = 'Simulate a mountain area';
     this.areas.prepend(label);
+    this.syncActiveAreaButtons();
   }
 
   private renderTransfers(network: ResortNetwork, terrain: NetworkTerrain) {
     this.transfers.replaceChildren();
+    this.transferButtons = [];
     if (!network.transfers?.length && !network.transferNotice) return;
     this.transfers.hidden = false;
     const label = document.createElement('span');
@@ -244,9 +251,12 @@ export class ResortNetworkMap {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = transfer.name;
+      button.setAttribute('aria-pressed', 'false');
       button.onclick = () => void this.simulate(() => buildNetworkTransfer(network, terrain, transfer), button);
       this.transfers.append(button);
+      this.transferButtons.push({ id: transfer.id, name: transfer.name, button });
     }
+    this.syncActiveAreaButtons();
     if (network.transferNotice) {
       const note = document.createElement('p');
       note.textContent = network.transferNotice.text + ' ';
@@ -282,15 +292,20 @@ export class ResortNetworkMap {
 
   private async simulate(build: () => BakedSectorSpec, button: HTMLButtonElement) {
     const { loadVersion } = this;
-    const controls = [...this.root.querySelectorAll<HTMLButtonElement>('.network-areas button, .network-explore')];
+    const controls = [...this.root.querySelectorAll<HTMLButtonElement>('.network-areas button, .network-transfers button, .network-explore')];
     for (const control of controls) control.disabled = true;
+    button.dataset.loading = 'true';
+    button.setAttribute('aria-busy', 'true');
     try {
       await this.openSector(build());
     } catch {
       if (loadVersion === this.loadVersion) this.message.textContent = 'Could not open this simulation area. Try another mapped line.';
       if (button.isConnected) button.focus();
     } finally {
+      delete button.dataset.loading;
+      button.removeAttribute('aria-busy');
       for (const control of controls) control.disabled = false;
+      this.syncActiveAreaButtons();
     }
   }
 
@@ -315,6 +330,33 @@ export class ResortNetworkMap {
     this.sector = sector;
     this.ratings = [];
     this.linkRatings();
+    this.syncActiveAreaButtons();
+  }
+  private syncActiveAreaButtons() {
+    const sector = this.sector;
+    const network = this.network;
+    const sameResort = Boolean(sector && network && sector.resortId === network.resortId);
+    const activeTransfer = sameResort && sector!.mappedTransfer
+      ? this.transferButtons.find(t =>
+        sector!.podId === 'network-' + t.id || mapNameKey(sector!.podName) === mapNameKey(t.name))
+      : undefined;
+    const activeArea = sameResort && !sector!.mappedTransfer
+      ? this.areaButtons.find(a => sector!.lift.sourceId && a.area.liftId === sector!.lift.sourceId)
+        ?? this.areaButtons.find(a => sector!.podId === 'network-' + a.area.liftId)
+        ?? this.areaButtons.find(a => mapNameKey(sector!.podName) === mapNameKey(a.area.name))
+        ?? this.areaButtons.find(a => sector!.podId === network!.resortId + '-default' && a.area.name === network!.defaultArea)
+        ?? this.areaButtons.find(a => mapNameKey(sector!.lift.name) === mapNameKey(displayName(a.lift)))
+      : undefined;
+    for (const item of this.areaButtons) {
+      const isActive = item === activeArea;
+      item.button.setAttribute('aria-pressed', String(isActive));
+      item.button.classList.toggle('is-active', isActive);
+    }
+    for (const item of this.transferButtons) {
+      const isActive = item === activeTransfer;
+      item.button.setAttribute('aria-pressed', String(isActive));
+      item.button.classList.toggle('is-active', isActive);
+    }
   }
   private linkRatings() {
     for (const paths of this.rated.values()) for (const path of paths) {
