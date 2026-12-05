@@ -100,3 +100,37 @@ it('lets a group clear the same Lunkerville entry without a stall or station col
   expect(lap.cohorts[0]).toMatchObject({returned:8, passedTrailCheckpoints:8, stalledRiders:0,
     stationPenetrations:0, sustainedOverlaps:0, remoteEnqueues:0});
 }, 30_000);
+
+it.each([
+  ['niseko-jp', 'Hanazono'],
+  ['niseko-jp', 'Annupuri'],
+  ['zao-onsen-jp', 'Utopia'],
+  ['zao-onsen-jp', 'Yokokura & Omori'],
+])('completes 1-, 8-, and 16-rider declared returns on %s • %s', (id, name) => {
+  const { net, terrain } = mapped(id);
+  const area = net.areas.find(a => a.name === name);
+  expect(area?.returnToLift).toBe(true);
+  expect(area?.descent?.sections?.length).toBeGreaterThanOrEqual(2);
+  const lap = replayResortLap(net, terrain, area, getResortProfile(id), true, { counts: [1, 8, 16], diagnostics: true });
+  expect(lap.passed).toBe(true);
+  for (const [idx, count] of [1, 8, 16].entries()) {
+    expect(lap.cohorts[idx]).toMatchObject({
+      attempted: count,
+      returned: count,
+      passedTrailCheckpoints: count,
+      stalledRiders: 0,
+      remoteEnqueues: 0,
+      skippedApproaches: 0,
+    });
+  }
+}, 30_000);
+
+it('keeps genuine map-gap areas exploratory across Zao Onsen and Higashitateyama', () => {
+  const zao = mapped('zao-onsen-jp').net;
+  for (const name of ['Uwanodai', 'Paradise', 'Juhyo Summit']) {
+    expect(zao.areas.find(a => a.name === name)?.returnToLift).toBeUndefined();
+  }
+  const hsy = mapped('ikon-shig-hsy').net;
+  const olympic = hsy.areas.find(a => a.name.includes('Higashitateyama Olympic Course'));
+  expect(olympic?.returnToLift).toBeUndefined();
+});

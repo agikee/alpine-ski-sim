@@ -79,19 +79,24 @@ The figures measure simulation work in Node. Individual area timings varied, and
 
 The shared geometry check processed all 252 playable maps and their 351 named areas. Of those, 237 maps declare at least one return. All 336 declared routes passed with one and eight riders, for 3,024 physical queue returns with the named checkpoints crossed in sequence. The other 15 maps have no declared return, including nine with no named area. They remain visible as untested. [Catalog geometry](../ops/shared-rider-routing/catalog-geometry.json) · [Declared return replays](../ops/shared-rider-routing/catalog-final.json)
 
-Outside the public set, the Higashitateyama Olympic Course in Shiga Kogen also has two flagged gaps. The upper station is 127.5 m from the line and the base is 484.5 m away with 142.5 m of elevation difference. It needs a sourced upper access and a continuous lower connection, or a different mapped destination. The on-demand map baker accepted the current exploratory area, rejected an attempted return declaration on a test copy and preserved all 198 prior output files.
+Outside the public set, the Higashitateyama Olympic Course in Shiga Kogen (`ikon-shig-hsy`, gondola `b933b801`, run `1ddcca0c`) also remains exploratory. Although vertex 6 of the Olympic Course (`[1989, 82]`, `36.72900°N, 138.52029°E`) passes `38.3 m` horizontally and `7.9 m` vertically from the gondola summit (`[1984, 44]`, `36.72934°N, 138.52024°E`, `1,967.8 m`), the mapped start is `127.5 m` uphill (`[2111, 55]`) and its lower endpoint (`[1306, 522]`, `36.72504°N, 138.51263°E`, `1,689.2 m`) stops `484.5 m` horizontally and `142.5 m` vertically short of the gondola base (`[824, 571]`, `36.72460°N, 138.50722°E`, `1,545.9 m`) with zero rated runs within `80 m` of boarding. It needs a continuous sourced lower connection to the gondola base (its separate 5-section `Forest Course → Bunadaira` transfer remains verified). The on-demand map baker accepted the current exploratory area, rejected an attempted return declaration on a test copy and preserved all 198 prior output files.
 
-## Eight public routes still need source evidence
+## Resolution of the eight public exploratory routes (December 5, 2026)
 
-| Area | Mapped gap | Evidence or engineering needed |
-|---|---|---|
-| Hanazono | 53.4 m to Hanazono Quad #3 base | Verify the end of Youtei Sunset and the winter access to the queue. Several simulated returns used a different line. Replay the named corridor after verification. |
-| Annupuri | 93.8 m to Jumbo Pair #3 base | Identify a continuous lower Utopia connector or a different sourced descent to the chair. |
-| Uwanodai | 59.5 m to Sunrise Pair base | Identify the unnamed piste and trace its connection to the boarding area. |
-| Chuo | 55.2 m to Chuo No. 1 Pair base | Verify the final approach from Chuo Slope, then repeat the corridor check. Only three of eight group riders completed all primary-trail checkpoints. |
-| Paradise | 53.3 m to Paradise Pair A/B base | Source the last section or winter approach from Paradise Bypass. |
-| Juhyo Summit | 1,398.8 m horizontally and 200.8 m vertically from the summit-line base | Establish a full downhill itinerary to the boarding station or document the actual destination of this one-way descent. |
-| Utopia | 81.0 m from the upper terminal of Utopia No. 1 Pair | Identify a mapped unload-to-trail connection before describing the area as a return. |
-| Yokokura & Omori | 187.0 m horizontally and 25.2 m vertically from Yokokura No. 2 Pair base | Identify the descent and its lower connecting trail. Recheck elevations and queue access. |
+Five of the eight routes previously listed as exploratory now have verified, exact-shared-vertex returns declared in `config/reviewed-returns.json` (each passing `1`, `8`, and `16`-rider replays with `0` remote enqueues, `0` skipped approaches, and 100% named checkpoints within the `50 m` / `20 m` limits):
 
-All eight are exploratory areas. The replay granted zero new map declarations. [Source map and transfer history](resort-map-coverage.md) · [Onboarding commands](resort-onboarding.md#return-route-checks)
+- **Chuo** (`Chuo No. 1 Pair · Chuo Slope`, already declared in an earlier pass): summit `15.3 m / 0.5 m`, base `37.9 m / 2.5 m`.
+- **Hanazono** (`Hanazono Quad #3 · Youtei Sunset → Silver Dream`, `way/213556386 → way/1446633399` at `[2638, 1458]`): summit `0.0 m / 0.0 m`, base `36.0 m / 1.7 m`.
+- **Annupuri** (`Jumbo Pair #3 · Utopia`, `way/457906872 → way/457906861 → way/457906869`): summit `25.1 m / 4.7 m`, base `0.0 m / 0.0 m`.
+- **Utopia** (`Utopia No. 1 Pair · Utopia Slope`, `way/888270056 → way/488305005` `[2930, 3103] → [2650, 2985]`): summit `19.8 m / 0.9 m`, base `19.6 m / 1.1 m`.
+- **Yokokura & Omori** (`Yokokura No. 2 Pair · Yokokura Slope`, `way/488304994` to `[1727, 2392] → way/888270062` to `[1675, 2218]`): summit `8.5 m / 0.2 m`, base `27.3 m / 2.6 m`.
+
+Three public Zao areas (plus Higashitateyama Olympic Course above) genuinely lack mapped return ways within `50 m` / `20 m` and remain exploratory:
+
+| Area | Lift base / nearest mapped endpoint | Measured gap (H / V) | Evidence still needed |
+|---|---|---|---|
+| Zao · Uwanodai (`way/309920433`) | Base `[1773, 1205]` (`38.16714°N, 140.40113°E`, 955.2 m) ← `way/488304975` (`2a224bb6`) end `[1802, 1153]` (`38.16761°N, 140.40147°E`, 963.1 m) | `59.5 m / 7.9 m` | Identify the unnamed Uwanodai piste and source its lower apron connection to the Sunrise Pair boarding area. |
+| Zao · Paradise (`way/309920443`) | Base `[3594, 2133]` (`38.15879°N, 140.42196°E`, 1,350.1 m) ← `way/488304990` (`9eaf289e`) end `[3628, 2092]` (`38.15916°N, 140.42235°E`, 1,347.5 m); `way/488304979` passes `52.8 m` away | `53.3 m / 2.6 m` (`52.8 m / 3.0 m` to Taihei) | Source the final groomed approach from Paradise Bypass into the Paradise Pair A/B queue. |
+| Zao · Juhyo Summit (`way/309920444`) | Base `[2613, 2926]` (`38.15166°N, 140.41074°E`, 1,335.3 m) ← `way/488304992` (`63dbfeb5`) end `[3966, 2571]` (`1,536.1 m`); nearest lower `way/488305005` stops `68.3 m` from Juhyo Kogen | `1,398.8 m / 200.8 m` (`68.3 m / 5.1 m` via Utopia) | Source the winter station approach from lower Utopia to Juhyo Kogen boarding, or keep documented as a one-way upper-mountain descent. |
+
+[Source map and transfer history](resort-map-coverage.md) · [Onboarding commands](resort-onboarding.md#return-route-checks)

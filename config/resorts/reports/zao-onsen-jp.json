@@ -91,40 +91,36 @@
       {
         "name": "Utopia",
         "liftId": "e1299ade351f322e55aa06ef5470e56e718ebe72",
-        "runId": "632ce98d554886a1280ee74f9443e6285324b9eb",
-        "declared": false,
+        "runId": "f40720857923c0c7c3903d7d665d019e27efa4e7",
+        "declared": true,
         "gaps": [
           {
-            "horizontal": 81,
-            "vertical": 12.4375
+            "horizontal": 19.849433241279208,
+            "vertical": 0.923828125
           },
           {
-            "horizontal": 34.785054261852174,
-            "vertical": 3.212890625
+            "horizontal": 19.6468827043885,
+            "vertical": 1.13671875
           }
         ],
-        "issues": [
-          "unreachable-unload"
-        ]
+        "issues": []
       },
       {
         "name": "Yokokura & Omori",
         "liftId": "8155512a4e2b2379ed07f37e75a788c83d092ac5",
-        "runId": "b381f7a9ab10e9ea598e30f3c73cfca0e066bb90",
-        "declared": false,
+        "runId": "1ea016121824e2a508498fd4b7ed3b0f4c4429fa",
+        "declared": true,
         "gaps": [
           {
             "horizontal": 8.485281374238571,
             "vertical": 0.1640625
           },
           {
-            "horizontal": 186.9598887462228,
-            "vertical": 25.234375
+            "horizontal": 27.313000567495326,
+            "vertical": 2.572265625
           }
         ],
-        "issues": [
-          "unreachable-base"
-        ]
+        "issues": []
       },
       {
         "name": "Chuo No. 2 Pair A/B · Unnamed mapped piste → Chuo Slope",

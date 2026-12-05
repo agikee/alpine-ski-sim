@@ -314,6 +314,75 @@
           "https://www.openstreetmap.org/way/506403452",
           "https://www.openstreetmap.org/way/506403453"
         ]
+      },
+      {
+        "area": {
+          "name": "Hanazono",
+          "liftId": "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39",
+          "runId": "2ed2c2416978dd3f1440e8668f2dd948d557f26b",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-niseko-jp-31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39",
+            "name": "Youtei Sunset → Silver Dream",
+            "sections": [
+              {
+                "runId": "2ed2c2416978dd3f1440e8668f2dd948d557f26b"
+              },
+              {
+                "runId": "5e4920b90e340f4ec5e95b159fd5c333dfd0bc9d",
+                "from": [
+                  2638,
+                  1458
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "2ed2c2416978dd3f1440e8668f2dd948d557f26b": "5d372285b7e4371b6c960a915903c32876342a4e42ff56264e285ef6685e3c68",
+          "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39": "416dd6c23fb1e6bfed53dbd4f56c8b2c12d4c8201607052d281a82a51733334f",
+          "5e4920b90e340f4ec5e95b159fd5c333dfd0bc9d": "6848df999dee9f1175c4b3ab8bbe9fc240074a4d2e756c85df74b8463e7f3105"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/1446633399",
+          "https://www.openstreetmap.org/way/213556386",
+          "https://www.openstreetmap.org/way/22650107"
+        ]
+      },
+      {
+        "area": {
+          "name": "Annupuri",
+          "liftId": "8876ef40a80552ce4be70ab7301ab7fe68480807",
+          "runId": "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-niseko-jp-8876ef40a80552ce4be70ab7301ab7fe68480807",
+            "name": "Utopia",
+            "sections": [
+              {
+                "runId": "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519"
+              },
+              {
+                "runId": "6b2037aa37a8e3d9e01e1632cd1253f4daba1918"
+              },
+              {
+                "runId": "fa61c84d25488b7430c87a56f0abde958f6c2644"
+              }
+            ]
+          }
+        },
+        "paths": {
+          "6b2037aa37a8e3d9e01e1632cd1253f4daba1918": "ae86bae74ee34adfc3124b65011b82902bae2cf2e38477f1096795b3a21ed907",
+          "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519": "8b4a3beb15ef328b52a7b709b4ad81326767b683ce26b93893f3d5506d8765ac",
+          "8876ef40a80552ce4be70ab7301ab7fe68480807": "4fefa5dad05983d09a333724a190d50d459db19f2e00d8f93d446fceeb02bf9b",
+          "fa61c84d25488b7430c87a56f0abde958f6c2644": "29bf0a45200428fba56911c01575fbb3d9ed080ee4b91c3f74aacf014ee4a8ab"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/457906859",
+          "https://www.openstreetmap.org/way/457906861",
+          "https://www.openstreetmap.org/way/457906869",
+          "https://www.openstreetmap.org/way/457906872"
+        ]
       }
     ]
   },
@@ -577,6 +646,82 @@
           "https://www.openstreetmap.org/way/888270046",
           "https://www.openstreetmap.org/way/888270049",
           "https://www.openstreetmap.org/way/888270050"
+        ]
+      },
+      {
+        "area": {
+          "name": "Utopia",
+          "liftId": "e1299ade351f322e55aa06ef5470e56e718ebe72",
+          "runId": "f40720857923c0c7c3903d7d665d019e27efa4e7",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-zao-onsen-jp-e1299ade351f322e55aa06ef5470e56e718ebe72",
+            "name": "Utopia Slope",
+            "sections": [
+              {
+                "runId": "f40720857923c0c7c3903d7d665d019e27efa4e7"
+              },
+              {
+                "runId": "770b41c216e891bdd8b2792eb48760153b36d85c",
+                "from": [
+                  2930,
+                  3103
+                ],
+                "to": [
+                  2650,
+                  2985
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "770b41c216e891bdd8b2792eb48760153b36d85c": "ec42ae21b39ca8a10614ae2b23cda10d2f13c3e071fb96116754e6c14ea54fb8",
+          "e1299ade351f322e55aa06ef5470e56e718ebe72": "9defdd62ead98947ef1bcf27f8186bb93c4a8bebb090cde72157deb19debeeba",
+          "f40720857923c0c7c3903d7d665d019e27efa4e7": "018616400d92633309f7c2f29a748e8634e4b9d6df31de122ff070e8c9d646e3"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/309920446",
+          "https://www.openstreetmap.org/way/488305005",
+          "https://www.openstreetmap.org/way/888270056"
+        ]
+      },
+      {
+        "area": {
+          "name": "Yokokura & Omori",
+          "liftId": "8155512a4e2b2379ed07f37e75a788c83d092ac5",
+          "runId": "1ea016121824e2a508498fd4b7ed3b0f4c4429fa",
+          "returnToLift": true,
+          "descent": {
+            "id": "lap-reviewed-zao-onsen-jp-8155512a4e2b2379ed07f37e75a788c83d092ac5",
+            "name": "Yokokura Slope",
+            "sections": [
+              {
+                "runId": "1ea016121824e2a508498fd4b7ed3b0f4c4429fa",
+                "to": [
+                  1727,
+                  2392
+                ]
+              },
+              {
+                "runId": "12809b64fc6aac8f4f25af3b1312b4121f3967c1",
+                "to": [
+                  1675,
+                  2218
+                ]
+              }
+            ]
+          }
+        },
+        "paths": {
+          "12809b64fc6aac8f4f25af3b1312b4121f3967c1": "b2b956599fa1109e938f0976a4e9b64812c48051bd538fdabde251129baf8120",
+          "1ea016121824e2a508498fd4b7ed3b0f4c4429fa": "996edb89730d592ff95e21ba86ed7caee2beefd9d5902db2878856fc04e22c96",
+          "8155512a4e2b2379ed07f37e75a788c83d092ac5": "8657ff55b0d84a18cf70e63b1ae311c35a0c537370ef4fb1e2eedee4fc15425a"
+        },
+        "mapSources": [
+          "https://www.openstreetmap.org/way/309920458",
+          "https://www.openstreetmap.org/way/488304994",
+          "https://www.openstreetmap.org/way/888270062"
         ]
       }
     ]

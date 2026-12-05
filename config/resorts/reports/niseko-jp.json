@@ -52,20 +52,18 @@
         "name": "Hanazono",
         "liftId": "31e5e6b6c422b663cb04c4ac9cdbe44ca1842e39",
         "runId": "2ed2c2416978dd3f1440e8668f2dd948d557f26b",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 0,
             "vertical": 0
           },
           {
-            "horizontal": 53.36665625650534,
-            "vertical": 3.92578125
+            "horizontal": 36.013886210738214,
+            "vertical": 1.6640625
           }
         ],
-        "issues": [
-          "unreachable-base"
-        ]
+        "issues": []
       },
       {
         "name": "Niseko Village",
@@ -88,20 +86,18 @@
         "name": "Annupuri",
         "liftId": "8876ef40a80552ce4be70ab7301ab7fe68480807",
         "runId": "74c6cfc3ccf9f7d2c7ea5bfc564aaf3875bf3519",
-        "declared": false,
+        "declared": true,
         "gaps": [
           {
             "horizontal": 25.079872407968903,
             "vertical": 4.654296875
           },
           {
-            "horizontal": 93.77099764852669,
-            "vertical": 15.7197265625
+            "horizontal": 0,
+            "vertical": 0
           }
         ],
-        "issues": [
-          "unreachable-base"
-        ]
+        "issues": []
       }
     ]
   },
