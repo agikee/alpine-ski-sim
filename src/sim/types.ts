@@ -81,6 +81,13 @@ export interface RegionSpec {
   subLabel: string;
 }
 
+export interface DepthStationSpec {
+  provider: 'SNOTEL' | 'BC Snow Survey' | 'CDEC';
+  id: string;
+  name: string;
+  elevationM: number;
+}
+
 export interface ResortProfile {
   id: string;
   name: string;
@@ -109,6 +116,7 @@ export interface ResortProfile {
   snotelTriplet?: string;
   snotelName?: string;
   snotelElevationM?: number;
+  depthStation?: DepthStationSpec;
   officialTrailMapUrl?: string;
   modeledPodLabel?: string;
   scenarios?: Record<ScenarioId, ScenarioSpec>;

@@ -1,14 +1,24 @@
 import records from './generated/imported-resorts.json' with { type: 'json' };
-import type { RegionSpec, ResortProfile, ScenarioId, ScenarioSpec } from '../types.ts';
+import type { DepthStationSpec, RegionSpec, ResortProfile, ScenarioId, ScenarioSpec } from '../types.ts';
 
 type ImportedProfile = Omit<ResortProfile, 'scenarios'> & {
   scenarios?: Partial<Record<ScenarioId, Partial<Omit<ScenarioSpec, 'defaults'>> & { defaults?: Partial<ScenarioSpec['defaults']> }>>;
 };
 
+interface ImportedStation {
+  provider: 'SNOTEL' | 'BC Snow Survey' | 'CDEC' | 'JMA';
+  id: string;
+  name: string;
+  elevationM: number;
+  depth?: boolean;
+  temperature?: boolean;
+}
+
 interface ImportedResort {
   capability: 'playable' | 'weather-only' | 'unavailable';
   region?: RegionSpec & { timeZone: string };
   pickerOrder?: number;
+  station?: ImportedStation;
   operations?: { provider: 'vail' | 'alterra' | 'reportpal' | 'copper' | 'rcr' | 'aspen'; url: string; resortName?: string; inventoryUrl?: string; statusPageUrl?: string };
   profile?: ImportedProfile;
 }
@@ -28,11 +38,17 @@ export function resortStatusPage(resortId: string): string | undefined {
 
 export function importedProfile(id: string, defaults: Record<ScenarioId, ScenarioSpec>,
   records: Readonly<Record<string, ImportedResort>> = importedResorts): ResortProfile {
-  const { scenarios: overrides, ...profile } = records[id].profile!;
+  const record = records[id];
+  const { scenarios: overrides, ...profile } = record.profile!;
   const scenarios = { ...defaults };
   for (const key of Object.keys(overrides ?? {}) as ScenarioId[]) {
     const override = overrides![key]!;
     scenarios[key] = { ...defaults[key], ...override, defaults: { ...defaults[key].defaults, ...override.defaults } };
   }
-  return { ...profile, scenarios };
+  const station = record.station;
+  const depthStation: DepthStationSpec | undefined = station?.depth &&
+    (station.provider === 'SNOTEL' || station.provider === 'BC Snow Survey' || station.provider === 'CDEC')
+    ? { provider: station.provider, id: station.id, name: station.name, elevationM: station.elevationM }
+    : undefined;
+  return { ...profile, ...(depthStation ? { depthStation } : {}), scenarios };
 }

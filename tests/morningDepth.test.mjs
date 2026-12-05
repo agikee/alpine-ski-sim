@@ -21,7 +21,17 @@ it('distinguishes first forecast basis, timely receipt, stale readings and arriv
     recordMorningEdition(journal,resort,early,utc('14:05'));
     recordMorningEdition(journal,resort,{...early,publication:{revision:'later'}},utc('15:15'));
     expect(inspect()).toMatchObject({status:'no-recorded-eligible-reading',firstEdition:{revision:'first',basis:'weather',beforeOpening:true,
-      reason:'regional-depth-used-only-in-private-comparison'}});
+      reason:'no-accepted-station-reading-in-edition'}});
+    // Promoted regional depth stations (e.g. Whistler BC Snow Survey 3A20P) record station basis honestly.
+    const whistler = RESORT_LIST.find(r=>r.id==='whistler-bc');
+    recordMorningEdition(journal, whistler, {
+      resortId: whistler.id, forecastDate: day, completeForecast: true, depthTrendAvailable: true,
+      fetchedAtMs: utc('14:00'), publication: { revision: 'whistler-first' },
+      snotel: { triplet: '3A20P', stationName: 'Callaghan Creek', snowDepthCm: 48, observedDate: day, observedAt: new Date(utc('13:00')).toISOString() },
+      openingSnowpack: { baseDepthCm: 20, summitDepthCm: 140, freshSnowCm: 5, source: { kind: 'station', name: 'Callaghan Creek', observedAt: new Date(utc('13:00')).toISOString() } },
+    }, utc('14:05'));
+    expect(morningDepthCoverage(journal, whistler, day, { cutoffLocal: '08:30', cutoffSource: 'dated-primary-lift-hours' }, new Date(utc('20:00'))).firstEdition)
+      .toMatchObject({ revision: 'whistler-first', basis: 'station', station: '3A20P', beforeOpening: true });
     save(utc('03:00'),utc('13:00')); // Too old for the modeled 08:00 opening.
     expect(inspect().status).toBe('reading-too-old');
     save(utc('15:00'),utc('17:00'));

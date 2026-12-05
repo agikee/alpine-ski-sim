@@ -1,4 +1,5 @@
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { depthAtElevationFraction } from '../src/sim/openingDepth.ts';
 import { matchedReports } from './train-feedback.mjs';
 import { validationStation } from './station-observations.mjs';
 import { queryFeedback } from './feedback-store.mjs';
@@ -24,6 +25,7 @@ export function stationForecastSamples(resort, engine, feed, local, station = sc
   if (!station) return [];
   const { elevationFraction } = station;
   const rows = [];
+  const openingPoint = engine.snapshot.hourly.find(p => p.hour === 8);
   for (const slot of feed.hourlySlots) {
     if (slot.hour <= local.hour || slot.hour < 8 || slot.hour > 16) continue;
     const point = engine.snapshot.hourly.find(p => p.hour === slot.hour);
@@ -37,7 +39,9 @@ export function stationForecastSamples(resort, engine, feed, local, station = sc
       if (Number.isFinite(value) && Number.isFinite(weatherValue)) rows.push({ station, hour: slot.hour, metric, value, weatherValue });
     }
     if (needsDepth) {
-      record('depthCm', depth.baseDepthCm + elevationFraction * (depth.summitDepthCm - depth.baseDepthCm),
+      const openRef = openingPoint && [openingPoint.baseDepthCm, openingPoint.summitDepthCm].every(Number.isFinite)
+        ? openingPoint : depth;
+      record('depthCm', depthAtElevationFraction(feed, openRef, depth, elevationFraction),
         slot.baseSnowDepthCm + elevationFraction * (slot.summitSnowDepthCm - slot.baseSnowDepthCm));
     }
     if (station.temperature) {

@@ -1117,6 +1117,7 @@ export class MountainConditionsEngine {
   private cellInitMogul!: Float32Array;
   private cellTrailIdx!: Int16Array;
   private summitPisteCells: number[] = [];
+  private summitDepthCells: number[] = [];
   private trailSampleCells: number[][] = [];
   private trailDifficulties: TrailDifficulty[] = [];
   private readonly packedState = new Float32Array(WEATHER_GRID_SIZE * WEATHER_GRID_SIZE * 8);
@@ -1177,6 +1178,12 @@ export class MountainConditionsEngine {
     this.summitPisteCells = [];
     for (let i = 0; i < lut.cellElevM.length; i++) {
       if (lut.cellElevM[i] >= summitCut && lut.packedStatic[i * 10 + 1] > 0.3) this.summitPisteCells.push(i);
+    }
+    this.summitDepthCells = this.summitPisteCells.length > 0 ? this.summitPisteCells : [];
+    if (!this.summitDepthCells.length) {
+      for (let i = 0; i < lut.cellElevFrac.length; i++) {
+        if (lut.cellElevFrac[i] >= 0.85) this.summitDepthCells.push(i);
+      }
     }
     this.cellElevBin = lut.cellElevBin;
     this.cellSteepWear = lut.cellSteepWear;
@@ -1729,11 +1736,27 @@ export class MountainConditionsEngine {
     // Blend changes only. The early station reading remains the snowpack anchor.
     const trendWeight = live?.snotel && opening && live.depthTrendAvailable ? 0.5 : 0;
     const initPow = clamp((opening?.freshSnowCm ?? this.overrides.overnightFreshCm) / 32, 0, 1);
-    let baseDepthCm = opening?.baseDepthCm ?? (this.overrides.settledBaseCm + this.overrides.overnightFreshCm);
+    const openingBaseCm = opening?.baseDepthCm ?? (this.overrides.settledBaseCm + this.overrides.overnightFreshCm);
+    let baseDepthCm = openingBaseCm;
     const elevSpanM = Math.max(100, this.resort.summitElevationM - this.resort.baseElevationM);
     const liveBaseCm = opening?.baseDepthCm ?? live?.settledBaseCm ?? 0;
     const depthDifference = (opening?.summitDepthCm ?? live?.summitSnowDepthCm ?? 0) - liveBaseCm;
     const liveSummitDiff = live?.elevationWeather ? depthDifference : Math.max(0, depthDifference);
+    const openingSummitCm = live && opening ? Math.max(0, liveBaseCm + liveSummitDiff) : 0;
+    const openingAnchor = live && opening?.anchor && live.depthTrendAvailable ? opening.anchor : undefined;
+    const openingSlot = openingAnchor ? live!.hourlySlots.find(slot => slot.hour === 8) : undefined;
+    const anchorSpan = openingSlot ? openingSlot.summitSnowDepthCm - openingSlot.baseSnowDepthCm : 0;
+    const anchorCorrection = openingSlot && openingAnchor
+      ? openingAnchor.depthCm - (openingSlot.baseSnowDepthCm + openingAnchor.fraction * anchorSpan)
+      : 0;
+    const useAnchorProfile = Boolean(
+      openingSlot && openingAnchor &&
+      openingAnchor.fraction >= 0 && openingAnchor.fraction <= 1 &&
+      openingAnchor.depthCm >= 0 && Number.isFinite(openingAnchor.depthCm) &&
+      Number.isFinite(anchorCorrection),
+    );
+    const initBase = useAnchorProfile ? openingSlot!.baseSnowDepthCm + anchorCorrection : liveBaseCm;
+    const initSpan = useAnchorProfile ? anchorSpan : liveSummitDiff;
     const lapseCPerM = (this.resort.lapseRateCPerKm ?? 6.5) / 1000;
     const hw0BaseT = hw0.baseTempC;
     const hw0SpanT =
@@ -1769,6 +1792,14 @@ export class MountainConditionsEngine {
     const hourly = buildForecast ? [] : this.dailyForecast.slice();
     let startStepIdx = 0;
 
+    let openingUpperMean = 0;
+    if (live && opening && this.summitDepthCells.length) {
+      for (const i of this.summitDepthCells) {
+        openingUpperMean += Math.fround(Math.max(0, initBase + initSpan * packedStatic[i * 10]));
+      }
+      openingUpperMean /= this.summitDepthCells.length;
+    }
+
     if (canResumeCheckpoint) {
       if (bestRingSlot) {
         packedState.set(bestRingSlot.packedState!);
@@ -1795,7 +1826,7 @@ export class MountainConditionsEngine {
         const groomed = onPiste && (tIdx >= 0 && tIdx < nTrails ? trailGroomedLut[tIdx] === 1 : plazaGroomed);
         const steepWear = cellSteepWear[i];
         const cellDepth = live
-          ? Math.max(0, liveBaseCm + liveSummitDiff * elevFrac)
+          ? Math.max(0, initBase + initSpan * elevFrac)
           : Math.max(0, settledBase * (1 + elevFrac * 0.35) + overnightFresh * (1 + elevFrac * 0.22));
         const tMorning = hw0BaseT + elevFrac * hw0SpanT;
         const initCrustVal = live ? (history ? history.base.crust + elevFrac * (history.summit.crust - history.base.crust) : 0) : spec.initialCrust;
@@ -2096,10 +2127,16 @@ export class MountainConditionsEngine {
         }
 
         let upperDepth = 0;
-        for (const i of this.summitPisteCells) upperDepth += packedState[i * 8 + 6];
+        const depthCells = live && opening ? this.summitDepthCells : this.summitPisteCells;
+        for (const i of depthCells) upperDepth += packedState[i * 8 + 6];
+        const hourlySummitDepthCm = live && opening
+          ? (depthCells.length
+            ? Math.max(0, openingSummitCm + (upperDepth / depthCells.length - openingUpperMean))
+            : Math.max(0, openingSummitCm + (baseDepthCm - openingBaseCm)))
+          : (depthCells.length ? upperDepth / depthCells.length : baseDepthCm);
         hourly.push({
           hour: h, baseDepthCm,
-          summitDepthCm: this.summitPisteCells.length ? upperDepth / this.summitPisteCells.length : baseDepthCm,
+          summitDepthCm: hourlySummitDepthCm,
           trailSnow: this.forecastTrailSnow(hw.baseTempC, summitTempC),
           patrolDelayActive: this.hasPatrolDelay(h),
           baseTempC: hw.baseTempC,
@@ -2310,7 +2347,16 @@ export class MountainConditionsEngine {
     }
     this.weatherDirty = true;
 
-    const summitDepthCm = sumDepthN > 0 ? sumDepthSum / sumDepthN : baseDepthCm;
+    let summitDepthCm: number;
+    if (live && opening) {
+      let targetUpperDepth = 0;
+      for (const i of this.summitDepthCells) targetUpperDepth += packedState[i * 8 + 6];
+      summitDepthCm = this.summitDepthCells.length
+        ? Math.max(0, openingSummitCm + (targetUpperDepth / this.summitDepthCells.length - openingUpperMean))
+        : Math.max(0, openingSummitCm + (baseDepthCm - openingBaseCm));
+    } else {
+      summitDepthCm = sumDepthN > 0 ? sumDepthSum / sumDepthN : baseDepthCm;
+    }
 
     // Interpolate currentPoint cleanly for fractional hours (e.g. 10:15, 11:30)
     const idxLo = clamp(Math.floor(targetHour - 8), 0, hourly.length - 1);

@@ -6,6 +6,7 @@ import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { buildOpenMeteoBatchUrl, parseOpenMeteoResortPayload, fetchStationForWeather, openingStationCutoff } from '../src/sim/liveResortFeed.ts';
+import { fetchRegionalDepthReading } from './station-observations.mjs';
 import { captureDepthShadow } from './station-depth-shadow.mjs';
 import { recordMorningEdition } from './morning-depth.mjs';
 import { FORECAST_ENGINE_VERSION, isOpeningGrooming, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
@@ -147,7 +148,7 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
         const results = await Promise.allSettled(group.map(async (resort, i) => {
           const pair = raw.slice(i * 2, i * 2 + 2);
           const [station, operations] = await Promise.all([
-            fetchStationForWeather(resort, pair[0]),
+            fetchStationForWeather(resort, pair[0]).then(reading => reading ?? fetchRegionalDepthReading(resort, pair[0])),
             fetchResortOperations(resort, new Date(), fetch, sharedBoards).catch(() => null),
           ]);
           const feed = parseOpenMeteoResortPayload(resort, pair, station);

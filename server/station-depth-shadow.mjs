@@ -1,6 +1,6 @@
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
-import { correctedDepth, projectedOpeningDepth } from '../src/sim/openingDepth.ts';
+import { correctedDepth, depthAtElevationFraction, projectedOpeningDepth } from '../src/sim/openingDepth.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import { queryFeedback } from './feedback-store.mjs';
@@ -74,7 +74,7 @@ export async function captureDepthShadow(journal, resort, feed, sourceMs, cutoff
   const sector = await loadResortSectorTerrain(resort.id);
   const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector, { feed, hour: 8 });
   const snap = engine.snapshot;
-  const modelAtOpening = snap.baseDepthCm + fraction * (snap.summitDepthCm - snap.baseDepthCm);
+  const modelAtOpening = depthAtElevationFraction(feed, snap, snap, fraction);
   const rows = stationForecastSamples(resort, engine, feed, local, station);
   const issued = clock();
   const end = resortClock(resort.regionId, issued);

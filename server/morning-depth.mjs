@@ -24,7 +24,9 @@ export function recordMorningEdition(db, resort, edition, savedAt) {
       edition.forecastDate !== wallTime(resort.regionId, time).date) return;
   const snow = edition.openingSnowpack, input = edition.snotel;
   const observed = Date.parse(input?.observedAt);
-  const proven = snow && input?.triplet && input.triplet === resort.snotelTriplet &&
+  const expectedStation = scoringStation(resort);
+  const matchesStation = Boolean(input?.triplet && (input.triplet === resort.snotelTriplet || (expectedStation?.depth && input.triplet === expectedStation.id)));
+  const proven = snow && matchesStation &&
     observed % hourMs === 0 && observed <= edition.fetchedAtMs && Number.isFinite(input.snowDepthCm) &&
     input.snowDepthCm >= 0 && input.snowDepthCm < 1500 &&
     (snow.source?.kind === 'station' || (!snow.source && edition.sourceLabel === 'Open-Meteo + SNOTEL ' + input.triplet.split(':')[0]));
@@ -53,8 +55,7 @@ export function morningDepthCoverage(db, resort, date, opening, now) {
       basis: edition.basis, station: edition.station, observedAt: iso(edition.observed),
       ageMinutes: edition.observed == null ? null : Math.round((edition.savedAt - edition.observed) / 60000) } : null };
   if (edition?.basis === 'weather') {
-    result.firstEdition.reason = !station?.depth ? 'no-eligible-depth-station' : station.provider === 'SNOTEL'
-      ? 'no-accepted-station-reading-in-edition' : 'regional-depth-used-only-in-private-comparison';
+    result.firstEdition.reason = !station?.depth ? 'no-eligible-depth-station' : 'no-accepted-station-reading-in-edition';
   }
   if (!station?.depth) {
     result.status = configured?.depth ? 'station-outside-elevation-range' : 'no-configured-depth-station';

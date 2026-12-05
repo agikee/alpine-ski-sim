@@ -1,7 +1,8 @@
 import { stationHourMs } from './stationClock.ts';
 import { resortClock } from './trailReports.ts';
-import type { HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
+import type { DepthStationSpec, HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
 import type { OperationsObservation } from './forecastTrust.ts';
+import type { OpeningDepthAnchor } from './openingDepth.ts';
 
 export interface SnotelReading {
   triplet: string;
@@ -67,6 +68,7 @@ export interface LiveResortWeatherPayload {
     baseDepthCm: number;
     summitDepthCm: number;
     freshSnowCm: number;
+    anchor?: OpeningDepthAnchor;
   };
   settledBaseCm: number;
   summitSnowDepthCm: number;
@@ -117,7 +119,7 @@ interface OpenMeteoBlock {
 export const LIVE_CACHE_TTL_MS = 20 * 60 * 1000;
 export const LIVE_STORAGE_KEY = 'alpine_sim_live_wx_v3';
 const SNOTEL_DATA_UTC_OFFSET_HOURS = -8;
-const MAX_OPENING_STATION_AGE_MS = 12 * 3_600_000;
+export const MAX_OPENING_STATION_AGE_MS = 12 * 3_600_000;
 const liveWeatherCache = new Map<string, LiveResortWeatherPayload>();
 const inFlightRevalidations = new Map<string, Promise<void>>();
 let retryBaseDelayMs = 250;
@@ -612,12 +614,16 @@ export function parseOpenMeteoResortPayload(
   completeForecast &&= completeOpeningSnowfall;
   const observedMs = snotel?.observedAt ? Date.parse(snotel.observedAt) : NaN;
   const age = openingStationCutoff(baseObj, resort, localTimeIso) - observedMs;
-  const stationElevation = resort.snotelElevationM;
+  const depthStation = configuredDepthStation(resort);
+  const stationElevation = depthStation?.elevationM;
   let baseDepthCm = slots[0].baseSnowDepthCm;
   let summitDepthCm = slots[0].summitSnowDepthCm;
   let sourceLabel = 'Open-Meteo Multi-Elev';
-  if ((!targetDate || targetDate === localTimeIso.slice(0, 10)) && snotel && snotel.triplet === resort.snotelTriplet && Number.isFinite(snotel.snowDepthCm) &&
-    snotel.snowDepthCm >= 0 && stationElevation !== undefined && Number.isFinite(stationElevation) &&
+  let openingAnchor: OpeningDepthAnchor | undefined;
+  if ((!targetDate || targetDate === localTimeIso.slice(0, 10)) && snotel && depthStation &&
+    snotel.triplet === depthStation.id && Number.isFinite(snotel.snowDepthCm) &&
+    snotel.snowDepthCm >= 0 && snotel.snowDepthCm < 1500 &&
+    stationElevation !== undefined && Number.isFinite(stationElevation) &&
     stationElevation >= resort.baseElevationM && stationElevation <= resort.summitElevationM &&
     age >= 0 && age <= MAX_OPENING_STATION_AGE_MS) {
     const fraction = clamp(
@@ -627,7 +633,10 @@ export function parseOpenMeteoResortPayload(
     const adjustment = snotel.snowDepthCm - modeledDepth;
     baseDepthCm = Math.max(0, baseDepthCm + adjustment);
     summitDepthCm = Math.max(0, summitDepthCm + adjustment);
-    sourceLabel = `Open-Meteo + SNOTEL ${snotel.triplet.split(':')[0]}`;
+    openingAnchor = { fraction, depthCm: snotel.snowDepthCm };
+    sourceLabel = depthStation.provider === 'SNOTEL'
+      ? `Open-Meteo + SNOTEL ${snotel.triplet.split(':')[0]}`
+      : `Open-Meteo + ${depthStation.provider} ${snotel.triplet}`;
   } else {
     snotel = null;
   }
@@ -665,6 +674,7 @@ export function parseOpenMeteoResortPayload(
     sourceLabel,
     snotel,
     openingSnowpack: { baseDepthCm, summitDepthCm, freshSnowCm: openingFreshCm,
+      ...(openingAnchor ? { anchor: openingAnchor } : {}),
       source: snotel ? { kind: 'station', name: snotel.stationName, observedAt: snotel.observedAt! }
         : hasOpeningDepth ? { kind: 'weather', forecastTimeLocal: baseObj.current?.time } : { kind: 'fallback' } },
     settledBaseCm,
@@ -679,6 +689,19 @@ export function parseOpenMeteoResortPayload(
     currentVisibilityKm,
     hourlySlots: slots,
   };
+}
+
+export function configuredDepthStation(resort: ResortProfile): DepthStationSpec | undefined {
+  if (resort.snotelTriplet) {
+    if (resort.snotelElevationM === undefined || !Number.isFinite(resort.snotelElevationM)) return undefined;
+    return {
+      provider: 'SNOTEL',
+      id: resort.snotelTriplet,
+      name: resort.snotelName ?? resort.snotelTriplet,
+      elevationM: resort.snotelElevationM,
+    };
+  }
+  return resort.depthStation;
 }
 
 function shiftDateIso(dateIso: string, daysDelta: number): string {

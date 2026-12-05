@@ -8,6 +8,7 @@ import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { historicalDepthStation } from './regional-depth-archive.mjs';
 import { scoringStation } from '../server/engine-validation.mjs';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
+import { depthAtElevationFraction } from '../src/sim/openingDepth.ts';
 import { SkierSimulation } from '../src/sim/SkierSimulation.ts';
 
 const DEFAULT_DATASET = new URL('../tests/fixtures/heavenlyConditionsValidation.json.gz', import.meta.url);
@@ -89,10 +90,11 @@ function scoreStationDay(conditions, dataset, day) {
   const initialDepth = day.observations.find(({ local }) => local === `${day.date}T08:00`)?.depthCm;
   const persistenceDepth = (day.openingInput ? day.openingInput.depthCm : initialDepth) ?? null;
   const persistenceMethod = day.openingInput ? '07:00 station depth carried forward' : '08:00 station depth carried forward';
-  const depthAtStationElevation = (snap) =>
-    snap.baseDepthCm + elevationFraction * (snap.summitDepthCm - snap.baseDepthCm);
   const hourly = new Map(conditions.snapshot.hourly.map(point => [point.hour, point]));
-  const initialModelDepth = depthAtStationElevation(hourly.get(8));
+  const openingPoint = hourly.get(8);
+  const depthAtStationElevation = (snap) =>
+    depthAtElevationFraction(conditions.liveFeed, openingPoint, snap, elevationFraction);
+  const initialModelDepth = depthAtStationElevation(openingPoint);
   const rows = [];
   for (const observation of day.observations) {
     const hour = Number(observation.local.slice(11, 13));

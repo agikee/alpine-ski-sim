@@ -1,4 +1,5 @@
 import { stationHourMs } from '../src/sim/stationClock.ts';
+import { MAX_OPENING_STATION_AGE_MS, openingStationCutoff } from '../src/sim/liveResortFeed.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
@@ -104,6 +105,47 @@ export function regionalSnowStationUrl(station, start, end) {
     return 'https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query;
   }
   if (station.provider === 'BC Snow Survey') return 'https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv';
+}
+
+function shiftDateIso(dateIso, daysDelta) {
+  const [y, m, d] = dateIso.split('-').map(v => Number.parseInt(v, 10));
+  return new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + daysDelta)).toISOString().slice(0, 10);
+}
+
+// Fetch a fresh pre-opening depth reading for configured non-SNOTEL gauges (BC Snow Survey, CDEC).
+// Enforces the exact same pre-opening cutoff, elevation bounds, and 12h freshness guard as SNOTEL.
+export async function fetchRegionalDepthReading(resort, block, request = fetch, nowMs = Date.now()) {
+  const station = validationStation(resort);
+  if (!station?.depth || station.provider === 'SNOTEL') return null;
+  if (!(station.elevationM >= resort.baseElevationM && station.elevationM <= resort.summitElevationM)) return null;
+  const times = block?.hourly?.time;
+  const time = block?.current?.time ?? times?.[Math.min(24, (times?.length ?? 1) - 1)];
+  if (!block || !time) return null;
+  const cutoff = Math.min(nowMs, openingStationCutoff(block, resort, time));
+  if (!Number.isFinite(cutoff)) return null;
+  const anchorDate = time.slice(0, 10);
+  const url = regionalSnowStationUrl(station, shiftDateIso(anchorDate, -2), shiftDateIso(anchorDate, 1));
+  if (!url) return null;
+  try {
+    const response = await request(url, { signal: AbortSignal.timeout(4500) });
+    if (!response.ok) return null;
+    const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
+    const samples = parseStationData(station, raw)
+      .filter(s => s.metric === 'depthCm' && s.at <= cutoff && cutoff - s.at <= MAX_OPENING_STATION_AGE_MS)
+      .sort((a, b) => b.at - a.at);
+    const latest = samples[0];
+    if (!latest) return null;
+    const observedAt = new Date(latest.at).toISOString();
+    return {
+      triplet: station.id,
+      stationName: station.name,
+      snowDepthCm: latest.value,
+      observedDate: observedAt.slice(0, 10),
+      observedAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function stationUrls(db, resort, station, now) {
