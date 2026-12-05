@@ -137,6 +137,12 @@ export class ChairliftSystem {
     } else if (estimatedDispatchSec) {
       // A longer cable needs more carriers to maintain a reasonable dispatch interval.
       count = Math.max(count, Math.min(MAX_ESTIMATED_CARRIERS, Math.ceil(this.getLoopSec() / estimatedDispatchSec)));
+    } else if (this.timing) {
+      // Lifts with supplied/published ride durations or surface-lift estimates without
+      // rated hourly capacity still scale carriers with cable loop length so long lifts
+      // maintain realistic headways (<=18s on secondary lifts, <=28s on long primary lifts).
+      const targetHeadwaySec = this.liftIndex > 0 ? 18 : 28;
+      count = Math.max(count, Math.min(MAX_ESTIMATED_CARRIERS, Math.ceil(this.getLoopSec() / targetHeadwaySec)));
     }
     if (count !== this.chairs.length || this.chairs[0]?.riders.length !== this.seatsPerChair) {
       this.chairs.length = 0;

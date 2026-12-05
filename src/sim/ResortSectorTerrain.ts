@@ -1047,15 +1047,23 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
 
   public nextLiftTurn(trail: number, progress: number, openMask: number, previous?: number) {
     const levels = this.routesToOpenLifts(openMask);
-    const hops = remainingTrailChanges(levels, trail, progress);
-    if (hops === 0 || !Number.isFinite(hops)) return;
+    let hops = remainingTrailChanges(levels, trail, progress);
+    if (hops === 0) return;
+    // If a wipeout or hairpin lateral projection nudges a rider slightly past the last
+    // reachable turn on this trail, still recover to that turn within a short ski-back margin.
+    const totalLen = this.compiledTrails[trail]?.totalLen ?? 1;
+    const backMargin = !Number.isFinite(hops) ? Math.min(0.12, (18 * this.spec.worldUnitsPerMeter) / Math.max(1, totalLen)) : 0;
+    if (!Number.isFinite(hops) && backMargin > 0) {
+      hops = remainingTrailChanges(levels, trail, Math.max(0, progress - backMargin));
+    }
+    if (!Number.isFinite(hops)) return;
     // Stay on the chosen run until a downstream junction can cut the remaining
     // number of turns. Never undo the turn that put the rider on this trail.
     let turn;
     for (const junction of this.junctions) {
       if (junction.id === previous) continue;
       const branch = junction.branches.find(b => b.trailIdx === trail);
-      if (!branch || branch.progress01 < progress - 1e-5 || (turn && turn.progress >= branch.progress01)) continue;
+      if (!branch || branch.progress01 < progress - backMargin - 1e-5 || (turn && turn.progress >= branch.progress01)) continue;
       const exit = junction.exits.find(e => e.fromTrailIdx === trail &&
         remainingTrailChanges(levels, e.trailIdx, e.progress01, true) < hops);
       if (exit) turn = { junctionId: junction.id, targetTrail: exit.trailIdx, progress: branch.progress01,
@@ -1118,7 +1126,10 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
   public getLiftEntryForTrail(liftIdx: number, trailIdx: number, progress: number): LiftTrailAccess | undefined {
     const trail = this.compiledTrails[trailIdx];
     if (!trail || (this.liftExits[liftIdx]?.length ?? 0) === 0) return undefined;
-    const windowWorld = 18 * this.spec.worldUnitsPerMeter;
+    // Non-scaled sectors render full-size station footprints (~7 world units wide);
+    // keep the approach window clear of the terminal wall on compressed-scale resorts.
+    const terminalClearance = this.spec.mappedTransfer || this.spec.courseRide ? 0 : 9.5;
+    const windowWorld = Math.max(18 * this.spec.worldUnitsPerMeter, terminalClearance);
     return this.liftEntries[liftIdx]?.find(entry => entry.trailIdx === trailIdx &&
       Math.abs(entry.progress01 - progress) * trail.totalLen <= windowWorld);
   }
