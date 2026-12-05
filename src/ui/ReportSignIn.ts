@@ -15,6 +15,11 @@ export class ReportSignIn {
     this.signOut = panel.querySelector('[data-google-signout]')!;
     this.retry.onclick = () => void this.prepare();
     this.button.onclick = () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        this.message.textContent = 'You appear to be offline. Your draft is saved — reconnect to sign in.';
+        this.retry.hidden = false;
+        return;
+      }
       const params = new URLSearchParams({ query: window.location.search });
       window.location.assign('/api/auth/google/start?' + params);
     };

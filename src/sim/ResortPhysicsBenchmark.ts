@@ -135,6 +135,7 @@ interface PendingBenchmarkJob {
   key: string;
   ctx: BenchmarkComparisonContext;
   onResult: (rec: RegionalRecommendation) => void;
+  onError?: (err: unknown) => void;
 }
 
 /**
@@ -153,10 +154,11 @@ export class BenchmarkRequestCoordinator {
     key: string,
     ctx: BenchmarkComparisonContext,
     onResult: (rec: RegionalRecommendation) => void,
+    onError?: (err: unknown) => void,
   ): number {
     const reqId = ++this.seq;
     this.latestReqIdByKey.set(key, reqId);
-    const job: PendingBenchmarkJob = { reqId, key, ctx, onResult };
+    const job: PendingBenchmarkJob = { reqId, key, ctx, onResult, onError };
     if (this.inFlight) {
       this.pendingByKey.set(key, job);
       return reqId;
@@ -177,8 +179,10 @@ export class BenchmarkRequestCoordinator {
           job.onResult(rec);
         }
       })
-      .catch(() => {
-        // Fallback/error isolation for aborted worker messages
+      .catch((err) => {
+        if (job.reqId === this.latestReqIdByKey.get(job.key)) {
+          job.onError?.(err);
+        }
       })
       .finally(() => {
         this.inFlight = false;
@@ -206,7 +210,7 @@ function getOrCreateWorkerCoordinator(): BenchmarkRequestCoordinator | null {
     });
     const resolvers = new Map<
       number,
-      { resolve: (r: RegionalRecommendation) => void; reject: (err: unknown) => void }
+      { resolve: (r: RegionalRecommendation) => void; reject: (err: unknown) => void; fallback: () => void }
     >();
     worker.onmessage = (
       e: MessageEvent<{ reqId: number; key: string; rec?: RegionalRecommendation; error?: string }>,
@@ -220,28 +224,30 @@ function getOrCreateWorkerCoordinator(): BenchmarkRequestCoordinator | null {
     worker.onerror = () => {
       workerFailed = true;
       worker.terminate();
-      const err = new Error('Regional comparison worker unavailable');
-      resolvers.forEach((entry) => entry.reject(err));
+      resolvers.forEach((entry) => entry.fallback());
       resolvers.clear();
     };
 
     workerCoordinator = new BenchmarkRequestCoordinator((ctx) => {
-      return new Promise<RegionalRecommendation>((resolve) => {
+      return new Promise<RegionalRecommendation>((resolve, reject) => {
         if (workerFailed) {
-          resolve(loadRegionalPhysicsRecommendation(ctx));
+          loadRegionalPhysicsRecommendation(ctx).then(resolve, reject);
           return;
         }
         const reqId = ++workerMsgSeq;
         resolvers.set(reqId, {
           resolve,
-          reject: () => resolve(loadRegionalPhysicsRecommendation(ctx)),
+          reject,
+          fallback: () => {
+            loadRegionalPhysicsRecommendation(ctx).then(resolve, reject);
+          },
         });
         try {
           worker.postMessage({ reqId, key: 'bench', ctx });
         } catch {
           resolvers.delete(reqId);
           workerFailed = true;
-          resolve(loadRegionalPhysicsRecommendation(ctx));
+          loadRegionalPhysicsRecommendation(ctx).then(resolve, reject);
         }
       });
     });
@@ -256,7 +262,8 @@ export function scheduleRegionalPhysicsRecommendation(
   key: 'active' | 'picker',
   opts: BenchmarkComparisonContext,
   onResult: (rec: RegionalRecommendation) => void,
+  onError?: (err: unknown) => void,
 ): void {
   const coordinator = getOrCreateWorkerCoordinator() ?? fallbackCoordinator;
-  coordinator.schedule(key, opts, onResult);
+  coordinator.schedule(key, opts, onResult, onError);
 }

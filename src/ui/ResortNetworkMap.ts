@@ -151,6 +151,7 @@ export class ResortNetworkMap {
     this.areas.replaceChildren(); this.areas.hidden = true; this.areaButtons = [];
     this.transfers.replaceChildren(); this.transfers.hidden = true; this.transferButtons = [];
     this.summary.textContent = this.message.textContent = this.input.value = '';
+    delete this.root.dataset.loadError;
     this.detail.hidden = true; this.selected = this.feature = undefined;
     this.filter = 'all'; this.root.querySelector('select')!.value = 'all'; this.limit = 24;
     this.loading = false;
@@ -163,21 +164,26 @@ export class ResortNetworkMap {
   }
 
   async show() {
-    if (!this.resortId || this.network || this.loading) return;
+    if (!this.resortId || (this.network && this.terrain) || this.loading) return;
     const id = this.resortId, version = this.loadVersion;
-    this.loading = true; this.summary.textContent = 'Loading resort map…';
+    this.loading = true;
+    delete this.root.dataset.loadError;
+    this.summary.textContent = this.network ? 'Loading elevation data…' : 'Loading resort map…';
     try {
-      const data = await loadNetwork(id);
-      if (version !== this.loadVersion) return;
-      this.network = data; this.entries = networkDirectory(data);
-      this.statuses = matchAtlasOperations(this.entries, this.operations?.atlas);
-      this.renderPaths(); this.fit(); this.renderList();
+      let data = this.network;
+      if (!data) {
+        data = await loadNetwork(id);
+        if (version !== this.loadVersion) return;
+        this.network = data; this.entries = networkDirectory(data);
+        this.statuses = matchAtlasOperations(this.entries, this.operations?.atlas);
+        this.renderPaths(); this.fit(); this.renderList();
+        const returns = data.areas?.filter(area => area.returnToLift).length ?? 0;
+        const laps = returns ? `${returns} ${returns === 1 ? 'lift loop' : 'lift loops'} tested in the simulator.`
+          : 'Explore mapped descents. A return to the lift still needs verification.';
+        this.message.textContent = `${laps} Map snapshot ${data.snapshot}. Check the resort for today's openings.`;
+      }
       const named = this.entries.filter(e => e.kind === 'run' && e.features.length && e.aliases.size).length;
       this.summary.textContent = `${named} mapped run names · ${data.features.filter(f => f.kind === 'lift').length} lift lines`;
-      const returns = data.areas?.filter(area => area.returnToLift).length ?? 0;
-      const laps = returns ? `${returns} ${returns === 1 ? 'lift loop' : 'lift loops'} tested in the simulator.`
-        : 'Explore mapped descents. A return to the lift still needs verification.';
-      this.message.textContent = `${laps} Map snapshot ${data.snapshot}. Check the resort for today's openings.`;
       const terrain = await loadNetworkTerrain(data);
       if (version !== this.loadVersion) return;
       this.terrain = terrain; this.svg.prepend(reliefImage(data, terrain));
@@ -192,9 +198,20 @@ export class ResortNetworkMap {
     } catch {
       if (version !== this.loadVersion) return;
       const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry';
-      retry.onclick = () => { this.network = undefined; void this.show(); };
-      this.summary.textContent = this.network ? 'Elevation data unavailable. The trail map is still usable. ' : 'Could not load this resort map. ';
-      this.summary.append(retry);
+      retry.onclick = () => { void this.show(); };
+      if (!this.network) {
+        this.root.dataset.loadError = 'true';
+        this.summary.textContent = 'Could not load this resort map. ';
+        this.summary.append(retry);
+        const hint = document.createElement('span');
+        hint.className = 'network-error-hint';
+        hint.textContent = 'Switch to Simulation area to view modeled runs offline.';
+        this.summary.append(hint);
+      } else {
+        delete this.root.dataset.loadError;
+        this.summary.textContent = 'Elevation data unavailable. The trail map is still usable. ';
+        this.summary.append(retry);
+      }
     } finally { if (version === this.loadVersion) this.loading = false; }
   }
 

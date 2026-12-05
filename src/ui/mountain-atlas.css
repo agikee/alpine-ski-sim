@@ -2559,6 +2559,90 @@ dialog.resort-picker-dialog {
   }
 }
 
+/* Offline / Degraded-State Visual Polish (Trail Map & Report Snow) */
+#resort-network-map[data-load-error="true"] :is(.network-map-frame, .network-key, .network-search, .network-results, .network-detail) {
+  display: none;
+}
+#resort-network-map[data-load-error="true"] .network-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 10px 12px;
+  background: #23263e;
+  border-left: 3px solid #fbbf24;
+  border-radius: 0 8px 8px 0;
+  color: #f4f6fc;
+}
+#resort-network-map[data-load-error="true"] .network-summary button {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+  padding: 5px 12px;
+}
+#resort-network-map[data-load-error="true"] .network-summary button:hover {
+  background: #3833d1;
+  border-color: #5b57ee;
+}
+.network-error-hint {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #c7cbdf;
+}
+#trail-report .report-account:has([data-google-retry]:not([hidden])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  padding: 8px 10px;
+  border-left: 3px solid #fbbf24;
+  border-radius: 0 7px 7px 0;
+  background: rgba(251, 191, 36, 0.08);
+}
+#trail-report .report-account [data-google-message] {
+  flex: 1 1 170px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #f4f6fc;
+}
+#trail-report .report-account [data-google-retry] {
+  flex: none;
+  min-height: 30px;
+  padding: 4px 10px;
+  background: #25273e;
+  border: 1px solid #4d5175;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+}
+#trail-report .report-account [data-google-retry]:hover {
+  background: #333658;
+  border-color: #656994;
+}
+#trail-report form > [role="status"][data-status-tone="error"] {
+  padding: 7px 10px;
+  border-left: 3px solid #fbbf24;
+  border-radius: 0 7px 7px 0;
+  background: rgba(251, 191, 36, 0.08);
+  color: #fef3c7;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+#trail-report form > [role="status"][data-status-tone="ok"] {
+  padding: 7px 10px;
+  border-left: 3px solid #34d399;
+  border-radius: 0 7px 7px 0;
+  background: rgba(52, 211, 153, 0.1);
+  color: #d1fae5;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #btn-close-picker,
   .atlas-unit-toggle button,

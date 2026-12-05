@@ -95,7 +95,7 @@ export async function bootstrap(): Promise<void> {
 
   const atmosphere = new AlpineAtmosphere(scene, renderer);
   const sim = new SkierSimulation({
-    resort: getResortProfile(initialResortId), sector: opening.sector,
+    resort: getResortProfile(opening.sector.spec.resortId), sector: opening.sector,
     skierCount: savedPrefs.performanceMode === 'fast' ? FAST_MODE_RIDERS : undefined,
   });
 
@@ -518,7 +518,17 @@ export async function bootstrap(): Promise<void> {
       if (cameraRig.getMode() === 'whole_resort') {
         hud.setActiveCamera('drone');
         cameraRig.setMode('drone', sim);
-        hud.showResortLoadError('The whole-resort terrain could not load. The lift area is available. Choose Whole resort to retry.');
+        hud.showResortLoadError(
+          'The whole-resort terrain could not load. The lift area is available.',
+          undefined,
+          () => {
+            if (!sim.sectorTerrain) return;
+            hud.setActiveCamera('whole_resort');
+            cameraRig.setMode('whole_resort', sim);
+            loadLandscape(sim.sectorTerrain);
+            syncUrlToHistory();
+          },
+        );
         syncUrlToHistory();
       }
     }).finally(() => {
@@ -656,38 +666,60 @@ export async function bootstrap(): Promise<void> {
       }
     },
     onResortChange: (resortId, mappedLiftId) => {
-      directoryEntry = undefined;
-      hud.cancelTimeScrub();
-      hud.showResortLoadError(null);
-      if (resortId === sim.conditions.resort.id && !mappedLiftId) {
-        resortSwitchSeq++;
-        hud.setResortLoading(null);
-        hud.setDayPlanOpen(true);
-        return;
-      }
-      const profile = getResortProfile(resortId);
-      const switchRequest = applyResortSector(resortId, undefined, false, mappedLiftId);
-      const seq = resortSwitchSeq;
-      const showOpening = window.setTimeout(() => {
-        if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
-      }, 180);
-      void switchRequest.then((applied) => {
-        if (!applied) return;
-        hud.setDayPlanOpen(true);
-        syncUrlToHistory();
-        if (liveModeActive) void applyLiveForActiveResort();
-      }).catch((error: unknown) => {
-        console.error('Resort switch failed', error);
-        const retryUrl = getShareUrl();
-        retryUrl.searchParams.set('resort', resortId);
-        if (mappedLiftId) retryUrl.searchParams.set('area', mappedLiftId);
-        else retryUrl.searchParams.delete('area');
-        retryUrl.searchParams.delete('weather');
-        if (seq === resortSwitchSeq) hud.showResortLoadError(`Could not load ${profile.name}.`, retryUrl.href);
-      }).finally(() => {
-        window.clearTimeout(showOpening);
-        if (seq === resortSwitchSeq) hud.setResortLoading(null);
-      });
+      const switchResort = (targetResortId: string, targetLiftId?: string): void => {
+        directoryEntry = undefined;
+        hud.cancelTimeScrub();
+        hud.showResortLoadError(null);
+        // Cancel any in-flight live sync for the previous resort so stale responses
+        // cannot overwrite the new resort or leave the sync control stuck spinning.
+        if (pendingActiveLiveSeq !== null) {
+          liveRequestSeq++;
+          pendingActiveLiveSeq = null;
+          hud.setLiveStatusMessage(null, false);
+        }
+        if (targetResortId === sim.conditions.resort.id && !targetLiftId) {
+          resortSwitchSeq++;
+          hud.setResortLoading(null);
+          hud.setDayPlanOpen(true);
+          if (liveModeActive && liveWeatherAvailable(targetResortId) && !sim.conditions.liveFeed) {
+            void applyLiveForActiveResort();
+          }
+          return;
+        }
+        const profile = getResortProfile(targetResortId);
+        const switchRequest = applyResortSector(targetResortId, undefined, false, targetLiftId);
+        const seq = resortSwitchSeq;
+        const showOpening = window.setTimeout(() => {
+          if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
+        }, 180);
+        void switchRequest.then((applied) => {
+          if (!applied || seq !== resortSwitchSeq) return;
+          liveRequestSeq++;
+          pendingActiveLiveSeq = null;
+          hud.setLiveStatusMessage(null, false);
+          hud.setDayPlanOpen(true);
+          syncUrlToHistory();
+          if (liveModeActive) void applyLiveForActiveResort();
+        }).catch((error: unknown) => {
+          console.error('Resort switch failed', error);
+          const retryUrl = getShareUrl();
+          retryUrl.searchParams.set('resort', targetResortId);
+          if (targetLiftId) retryUrl.searchParams.set('area', targetLiftId);
+          else retryUrl.searchParams.delete('area');
+          retryUrl.searchParams.delete('weather');
+          if (seq === resortSwitchSeq) {
+            hud.showResortLoadError(
+              `Could not load ${profile.name}.`,
+              retryUrl.href,
+              () => switchResort(targetResortId, targetLiftId),
+            );
+          }
+        }).finally(() => {
+          window.clearTimeout(showOpening);
+          if (seq === resortSwitchSeq) hud.setResortLoading(null);
+        });
+      };
+      switchResort(resortId, mappedLiftId);
     },
     onPlanPreview: (trailIdx, hour) => {
       if (sim.isPlayerRiding()) exitRideSelfMode(false);
@@ -1106,18 +1138,22 @@ export async function bootstrap(): Promise<void> {
   dismissBootSplash();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   if (liveModeActive) void applyLiveForActiveResort();
-  const checkLiveWeatherAge = (): void => {
+  const checkLiveWeatherAge = (forceOnReconnect = false): void => {
     if (!document.hidden) hud.refreshForecastTrust();
     const feed = sim.conditions.liveFeed;
-    if (!document.hidden && liveModeActive && liveWeatherAvailable(sim.conditions.resort.id) && pendingActiveLiveSeq === null &&
+    if (!document.hidden && liveModeActive && liveWeatherAvailable(sim.conditions.resort.id) &&
+      (forceOnReconnect || pendingActiveLiveSeq === null) &&
       (!feed || feed.isStaleFallback || Date.now() - feed.fetchedAtMs >= LIVE_CACHE_TTL_MS)) {
-      void applyLiveForActiveResort();
+      void applyLiveForActiveResort(forceOnReconnect);
     }
   };
-  window.setInterval(checkLiveWeatherAge, 60_000);
+  window.setInterval(() => checkLiveWeatherAge(false), 60_000);
   document.addEventListener('visibilitychange', () => {
     lastTime = performance.now();
-    checkLiveWeatherAge();
+    checkLiveWeatherAge(false);
+  });
+  window.addEventListener('online', () => {
+    checkLiveWeatherAge(true);
   });
 
   // Keyboard shortcuts: 1-5 Camera views, P Ride Yourself, A/D/W/S/Space Playable carve/tuck/brake, E Swap ski/board, [/] Speed, G Groom, M Mute, R Render, Esc Exit/Clear

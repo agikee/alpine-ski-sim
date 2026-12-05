@@ -2,7 +2,13 @@ import { isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload }
 import type { ResortProfile } from './types.ts';
 import { publicForecastMaxAge } from './publicForecastCadence.ts';
 
-const requests = new Map<string, Promise<LiveResortWeatherPayload>>();
+interface PendingPublishedRequest {
+  job: Promise<LiveResortWeatherPayload>;
+  force: boolean;
+  abort: AbortController;
+}
+
+const requests = new Map<string, PendingPublishedRequest>();
 const recent = new Map<string, LiveResortWeatherPayload>();
 const storageKey = (id: string) => `alpine.publication.v1.${id}`;
 
@@ -14,6 +20,29 @@ function cached(id: string) {
   } catch { /* Storage is optional. */ }
 }
 
+export function getCachedPublishedWeather(id: string): LiveResortWeatherPayload | undefined {
+  return cached(id);
+}
+
+export function clearPublishedWeatherCache(clearStorage = false): void {
+  for (const pending of requests.values()) pending.abort.abort();
+  requests.clear();
+  recent.clear();
+  if (clearStorage) {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('alpine.publication.v1.')) localStorage.removeItem(key);
+      }
+    } catch { /* Storage is optional. */ }
+  }
+}
+
+function combinedTimeoutSignal(controller: AbortController, timeoutMs: number): { signal: AbortSignal; clear: () => void } {
+  const timer = setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), timeoutMs);
+  return { signal: controller.signal, clear: () => clearTimeout(timer) };
+}
+
 export async function fetchPublishedWeather(resort: ResortProfile, force = false): Promise<LiveResortWeatherPayload> {
   const id = resort.id;
   const saved = cached(id);
@@ -21,10 +50,16 @@ export async function fetchPublishedWeather(resort: ResortProfile, force = false
   const age = previous ? Date.now() - previous.fetchedAtMs : Infinity;
   if (!force && previous && age >= 0 && age < LIVE_CACHE_TTL_MS && !previous.isStaleFallback) return previous;
   const pending = requests.get(id);
-  if (pending) return pending;
+  if (pending) {
+    if (!force || pending.force) return pending.job;
+    // A manual refresh or post-reconnect retry should supersede a slow/stale non-forced fetch.
+    pending.abort.abort();
+  }
+  const abort = new AbortController();
+  const { signal, clear } = combinedTimeoutSignal(abort, 8000);
   const job = (async () => {
     try {
-      const res = await fetch(`/forecasts/${encodeURIComponent(id)}/latest.json`, { signal: AbortSignal.timeout(8000) });
+      const res = await fetch(`/forecasts/${encodeURIComponent(id)}/latest.json`, { signal });
       if (!res.ok) throw new Error(`Forecast HTTP ${res.status}`);
       const feed: unknown = await res.json();
       if (!isValidPayloadShape(feed) || feed.resortId !== id || !feed.publication?.revision ||
@@ -40,9 +75,15 @@ export async function fetchPublishedWeather(resort: ResortProfile, force = false
         return fallback;
       }
       throw error;
+    } finally {
+      clear();
     }
-  })().finally(() => requests.delete(id));
-  requests.set(id, job);
+  })();
+  const entry: PendingPublishedRequest = { job, force, abort };
+  requests.set(id, entry);
+  void job.catch(() => undefined).finally(() => {
+    if (requests.get(id) === entry) requests.delete(id);
+  });
   return job;
 }
 

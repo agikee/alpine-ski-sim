@@ -258,24 +258,62 @@ export class NetworkTerrain {
     return top + (yy - j) * (bottom - top);
   }
 }
+const networkCache = new Map<string, ResortNetwork>();
+const terrainCache = new Map<string, NetworkTerrain>();
+const networkInFlight = new Map<string, Promise<ResortNetwork>>();
+const terrainInFlight = new Map<string, Promise<NetworkTerrain>>();
+
+export function clearNetworkCache(): void {
+  networkCache.clear();
+  terrainCache.clear();
+  networkInFlight.clear();
+  terrainInFlight.clear();
+}
+
 async function readJson(path: string) {
-  const response = await fetch('/resort-networks/' + path + '.json');
+  const response = await fetch('/resort-networks/' + path + '.json', { signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw new Error('Map unavailable');
   return response.json();
 }
 export async function loadNetwork(id: string): Promise<ResortNetwork> {
-  const data = await readJson(id);
-  if (data.resortId !== id || !data.features?.length || !Array.isArray(data.listings)) throw new Error('Invalid resort map');
-  return data;
+  const cached = networkCache.get(id);
+  if (cached) return cached;
+  const pending = networkInFlight.get(id);
+  if (pending) return pending;
+  const job = (async () => {
+    const data = await readJson(id);
+    if (data.resortId !== id || !data.features?.length || !Array.isArray(data.listings)) throw new Error('Invalid resort map');
+    networkCache.set(id, data);
+    return data as ResortNetwork;
+  })();
+  networkInFlight.set(id, job);
+  void job.catch(() => undefined).finally(() => {
+    if (networkInFlight.get(id) === job) networkInFlight.delete(id);
+  });
+  return job;
 }
 export async function loadNetworkTerrain(network: ResortNetwork) {
-  const data = await readJson('terrain/' + network.resortId);
-  const { origin, cols, rows, step, margin } = data;
-  if (!Array.isArray(origin) || origin.length !== 2 || !origin.every((value, i) => value === network.origin[i]))
-    throw new Error('Terrain origin mismatch');
-  if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 2 || rows < 2 || cols * rows > 10_000_000 ||
-      !Number.isFinite(step) || step <= 0 || !Number.isFinite(margin) || margin < 0 ||
-      (cols-1)*step < network.size[0]+margin || (rows-1)*step < network.size[1]+margin)
-    throw new Error('Terrain grid does not cover this resort');
-  return new NetworkTerrain(data.cols, data.rows, data.step, data.margin, data.elevations);
+  const key = `${network.resortId}:${network.origin[0]},${network.origin[1]}`;
+  const cached = terrainCache.get(key);
+  if (cached) return cached;
+  const pending = terrainInFlight.get(key);
+  if (pending) return pending;
+  const job = (async () => {
+    const data = await readJson('terrain/' + network.resortId);
+    const { origin, cols, rows, step, margin } = data;
+    if (!Array.isArray(origin) || origin.length !== 2 || !origin.every((value, i) => value === network.origin[i]))
+      throw new Error('Terrain origin mismatch');
+    if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 2 || rows < 2 || cols * rows > 10_000_000 ||
+        !Number.isFinite(step) || step <= 0 || !Number.isFinite(margin) || margin < 0 ||
+        (cols-1)*step < network.size[0]+margin || (rows-1)*step < network.size[1]+margin)
+      throw new Error('Terrain grid does not cover this resort');
+    const terrain = new NetworkTerrain(data.cols, data.rows, data.step, data.margin, data.elevations);
+    terrainCache.set(key, terrain);
+    return terrain;
+  })();
+  terrainInFlight.set(key, job);
+  void job.catch(() => undefined).finally(() => {
+    if (terrainInFlight.get(key) === job) terrainInFlight.delete(key);
+  });
+  return job;
 }

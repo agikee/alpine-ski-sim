@@ -279,6 +279,8 @@ function recordRateLimitCooldown(res: Response): void {
 }
 
 async function fetchWithBackoff(url: string, signal: AbortSignal, maxRetries = 2): Promise<Response> {
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  const effectiveRetries = offline ? 0 : maxRetries;
   const attemptFetch = async (targetUrl: string, retries: number): Promise<Response> => {
     let lastErr: unknown;
     for (let attempt = 0; attempt <= retries; attempt++) {
@@ -311,14 +313,14 @@ async function fetchWithBackoff(url: string, signal: AbortSignal, maxRetries = 2
   const proxyBase = customWeatherProxyBaseUrl || readEnvWeatherProxyUrl();
   const isProxyRequest = Boolean(proxyBase && url.startsWith(proxyBase));
   try {
-    const res = await attemptFetch(url, maxRetries);
-    if (isProxyRequest && res.status >= 500) {
+    const res = await attemptFetch(url, effectiveRetries);
+    if (isProxyRequest && res.status >= 500 && !offline) {
       const fallbackUrl = `${DIRECT_OPEN_METEO_FORECAST_URL}${url.slice(proxyBase!.length)}`;
       return await attemptFetch(fallbackUrl, 1);
     }
     return res;
   } catch (err) {
-    if (isProxyRequest && !signal.aborted) {
+    if (isProxyRequest && !signal.aborted && !offline) {
       const fallbackUrl = `${DIRECT_OPEN_METEO_FORECAST_URL}${url.slice(proxyBase!.length)}`;
       return await attemptFetch(fallbackUrl, 1);
     }

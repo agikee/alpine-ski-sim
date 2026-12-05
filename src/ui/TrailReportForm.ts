@@ -68,7 +68,7 @@ export class TrailReportForm {
     panel.querySelector('[data-google-button]')!.addEventListener('click', () => this.saveDraft(), { capture:true });
     this.form.addEventListener('input', e => {
       if (e.target === this.date) this.setHours('');
-      this.status.textContent = '';
+      this.setStatus('');
       this.saveDraft();
       this.sync();
     });
@@ -90,7 +90,7 @@ export class TrailReportForm {
     this.panel.open = false;
     this.panel.hidden = !trailReportingAvailable(resort.id);
     this.form.reset();
-    this.status.textContent = '';
+    this.setStatus('');
     this.panel.querySelector('[data-report-resort]')!.textContent = resort.name;
     this.trail.replaceChildren(new Option('Choose a trail', ''), ...sector.trailSummaries.map(t => new Option(t.name,t.id)));
     this.restore();
@@ -154,6 +154,11 @@ export class TrailReportForm {
     this.hour.replaceChildren(...options);
     if (options.some(o => o.value === selected && !o.disabled)) this.hour.value = selected;
   }
+  private setStatus(message: string, tone: '' | 'error' | 'ok' = '') {
+    this.status.textContent = message;
+    if (tone) this.status.dataset.statusTone = tone;
+    else delete this.status.dataset.statusTone;
+  }
   private async send() {
     if (!this.resort || this.busy || !this.signIn.authenticated || !this.form.reportValidity()) return;
     const generation = this.generation;
@@ -163,23 +168,23 @@ export class TrailReportForm {
     this.saveDraft();
     this.busy = true;
     this.sync();
-    this.status.textContent = 'Sending your report…';
+    this.setStatus('Sending your report…');
     try {
       const response = await fetch('/api/trail-reports', {method:'POST', credentials:'same-origin',
         headers:{'Content-Type':'application/json', ...(invite && {'X-Heavenly-Invite':invite})},
         body:JSON.stringify(payload), signal:AbortSignal.timeout(15000)});
-      const result = await response.json();
+      const result = await response.json().catch(() => ({})) as { code?: string; error?: string; received?: boolean };
       if (generation !== this.generation) return;
       if (response.status === 401 || result.code === 'email_unverified') {
-        this.status.textContent = 'Your draft is saved.';
+        this.setStatus('Your draft is saved.', 'error');
         return this.signIn.clear(result.error || 'Sign in again to send.');
       }
       if (!response.ok || result.received !== true) throw Error(result.error || 'Delivery could not be confirmed. Your selections are here to retry.');
-      this.status.textContent = 'Report received. Thanks for sharing what you skied.';
+      this.setStatus('Report received. Thanks for sharing what you skied.', 'ok');
       this.form.querySelectorAll<HTMLInputElement>('[name=surface]').forEach(radio => { radio.checked = false; });
       try { sessionStorage.removeItem(this.draftKey); } catch { /* Storage is optional. */ }
     } catch (e) {
-      if (generation === this.generation) this.status.textContent = e instanceof Error && !(e instanceof TypeError || e instanceof DOMException) ? e.message : 'Delivery could not be confirmed. Your selections are here to retry.';
+      if (generation === this.generation) this.setStatus(e instanceof Error && !(e instanceof TypeError || e instanceof SyntaxError || e instanceof DOMException) ? e.message : 'Delivery could not be confirmed. Your selections are here to retry.', 'error');
     } finally {
       if (generation === this.generation) { this.busy = false; this.sync(); }
     }

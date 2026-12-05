@@ -3591,13 +3591,22 @@ export class AlpineHud {
     return this.pinsVisible;
   }
 
-  public showResortLoadError(message: string | null, retryUrl?: string): void {
+  public showResortLoadError(message: string | null, retryUrl?: string, onRetry?: () => void): void {
     const alert = this.root.querySelector<HTMLElement>('#resort-load-error')!;
     alert.hidden = !message;
     alert.querySelector('span')!.textContent = message ?? '';
-    const retry = alert.querySelector('a')!;
-    retry.hidden = !retryUrl;
+    const retry = alert.querySelector<HTMLAnchorElement>('a')!;
+    retry.hidden = !retryUrl && !onRetry;
     if (retryUrl) retry.href = retryUrl;
+    else retry.removeAttribute('href');
+    retry.textContent = onRetry ? 'Retry' : 'Reload to retry';
+    retry.onclick = onRetry
+      ? (e) => {
+          e.preventDefault();
+          this.showResortLoadError(null);
+          onRetry();
+        }
+      : null;
   }
 
   public getDisplayedExperience(): ExperienceReport | null {
@@ -4867,6 +4876,15 @@ export class AlpineHud {
             : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
         this.applyRegionalRecommendationDom(curSnap, pickerRec);
       },
+      () => {
+        if (this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(activeRegionId) &&
+            this.pickerOpen && this.pickerMode === 'compare') {
+          this.showComparisonStatus(
+            `Could not load ${getRegionSpec(activeRegionId).name} comparison offline. `,
+            activeRegionId,
+          );
+        }
+      },
     );
 
     if (this.selectedRegionId !== activeRegionId &&
@@ -4884,15 +4902,35 @@ export class AlpineHud {
             this.applyRegionalRecommendationDom(this.lastSnap, pickerRec);
           }
         },
+        () => {
+          if (this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(requestedRegionId) &&
+              this.pickerOpen && this.pickerMode === 'compare') {
+            this.showComparisonStatus(
+              `Could not load ${getRegionSpec(requestedRegionId).name} comparison offline. `,
+              requestedRegionId,
+            );
+          }
+        },
       );
     }
 
     void activeExp;
   }
 
-  private showComparisonStatus(message: string | null): void {
+  private showComparisonStatus(message: string | null, retryRegionId?: RegionId): void {
     this.pickerCompareStatus.hidden = message === null;
-    this.pickerCompareStatus.textContent = message ?? '';
+    this.pickerCompareStatus.replaceChildren();
+    if (message !== null) {
+      this.pickerCompareStatus.append(message);
+      if (retryRegionId) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'hud-btn';
+        retry.textContent = 'Retry';
+        retry.onclick = () => this.setSelectedRegion(retryRegionId);
+        this.pickerCompareStatus.append(retry);
+      }
+    }
     this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!.hidden = message !== null;
   }
 
