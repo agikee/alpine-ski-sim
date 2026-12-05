@@ -96,23 +96,63 @@
 #btn-ride-self:not(.active) .hud-icon { color: var(--atlas-lime); }
 #ride-entry-label, #ride-entry-trail { grid-column: 2; }
 #ride-entry-trail { max-width: 100%; color: #e9e7ff; }
-.atlas-viewpoint {
+.atlas-top-controls {
   position: absolute;
   top: 16px;
   right: 16px;
   z-index: 11;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+}
+.atlas-unit-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 42px;
+  padding: 3px;
+  border: 1px solid #b6b7c3;
+  border-radius: 21px;
+  background: var(--atlas-paper);
+}
+.atlas-unit-toggle button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 17px;
+  background: transparent;
+  color: var(--atlas-dim);
+  font: 650 var(--atlas-fs-meta)/1 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+.atlas-unit-toggle button:hover:not([aria-pressed="true"]) {
+  color: var(--atlas-ink);
+  background: rgba(23, 24, 42, 0.06);
+}
+.atlas-unit-toggle button[aria-pressed="true"] {
+  background: var(--atlas-ink);
+  color: #ffffff;
+}
+.atlas-unit-toggle button:focus-visible {
+  outline: 2px solid var(--atlas-blue);
+  outline-offset: 1px;
+}
+.atlas-viewpoint {
+  display: inline-flex;
+  align-items: center;
   gap: 5px;
   padding: 2px 10px;
   border: 1px solid #b6b7c3;
-  border-radius: 20px;
+  border-radius: 21px;
   background: var(--atlas-paper);
   color: var(--atlas-dim);
   font-size: var(--atlas-fs-meta);
 }
 .atlas-viewpoint select { min-height: 36px; max-width: 120px; border: 0; background: transparent; color: var(--atlas-ink); font: inherit; font-weight: 700; cursor: pointer; }
-#hud-root:is(.report-only,.is-riding) .atlas-viewpoint, #hud-root:has(.zen-hidden.hud-topbar) .atlas-viewpoint { display: none; }
+#hud-root:is(.report-only,.is-riding) .atlas-top-controls, #hud-root:has(.zen-hidden.hud-topbar) .atlas-top-controls { display: none; }
 
 #hud-root { --forecast-bottom: 16px; }
 
@@ -832,7 +872,7 @@ dialog.resort-picker-dialog {
   .is-riding .mountain-nav { display: none; }
   #btn-ride-self { min-height: 41px; padding: 4px 9px; flex-shrink: 0; }
   #ride-entry-trail { max-width: 13ch; }
-  .atlas-viewpoint { top: 127px; right: 9px; }
+  .atlas-top-controls { top: 127px; right: 9px; gap: 6px; }
   .forecast-dock {
     left: 8px; right: 8px; width: auto;
     max-height: calc(100dvh - 141px - env(safe-area-inset-bottom));
@@ -875,7 +915,7 @@ dialog.resort-picker-dialog {
   .hud-topbar { height: 48px; }
   .mountain-nav { position: static; display: flex; border: 0; padding: 0; }
   .mountain-nav .hud-btn { min-height: 36px; padding: 3px 5px; }
-  .atlas-viewpoint { top: 53px; }
+  .atlas-top-controls { top: 53px; }
   .forecast-dock { max-height: calc(100dvh - 64px); }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover { top: 55px; max-height: calc(100dvh - 65px); }
   .ride-self-banner { top: 55px; }
@@ -1546,8 +1586,8 @@ dialog.resort-picker-dialog {
     min-width: 44px;
     min-height: 44px;
   }
-  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden]), #forecast-graph-wrap:not([hidden])) :is(.selected-slope-card, .atlas-viewpoint),
-  #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-viewpoint {
+  #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden]), #forecast-graph-wrap:not([hidden])) :is(.selected-slope-card, .atlas-top-controls),
+  #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-top-controls {
     display: none;
   }
 }
@@ -1655,7 +1695,7 @@ dialog.resort-picker-dialog {
     width: min(350px, calc(100% - 170px));
     max-height: calc(100dvh - 64px);
   }
-  .atlas-viewpoint {
+  .atlas-top-controls {
     top: 54px;
     right: 9px;
   }
@@ -1772,8 +1812,555 @@ dialog.resort-picker-dialog {
   text-overflow: clip;
 }
 
+/* ========================================================================
+   PeakSignal-inspired Alpine Telemetry Widgets (Mountain Atlas native)
+   ======================================================================== */
+
+/* Widget A: Vertical Mountain Profile, Freeze Line & Wind Compass */
+.vertical-telemetry-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(112px, 0.9fr);
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #353752;
+}
+.vertical-telemetry-block[hidden] { display: none; }
+.vmt-profile-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.vmt-profile-diagram {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+  min-height: 112px;
+}
+.vmt-bar-rail {
+  position: relative;
+  width: 20px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(41, 189, 250, 0.34), rgba(148, 184, 219, 0.14));
+  border: 1px solid #444768;
+  overflow: visible;
+}
+.vmt-bar-fill {
+  position: absolute;
+  inset: 2px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(41, 189, 250, 0.24), rgba(68, 63, 229, 0.14));
+}
+.vmt-freeze-bound {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  height: 0;
+  border-top: 1.5px dashed rgba(201, 205, 226, 0.6);
+  pointer-events: none;
+}
+.vmt-freeze-line {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  height: 2.5px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  box-shadow: 0 0 6px rgba(36, 235, 255, 0.55);
+  pointer-events: none;
+}
+.vmt-bands {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.vmt-band-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.vmt-band-temp {
+  flex: none;
+  min-width: 38px;
+  font-size: var(--atlas-fs-body);
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--atlas-fs-meta);
+  color: #e5e8f6;
+}
+.vmt-band-meta strong { font-weight: 650; }
+.vmt-band-meta small {
+  font-size: 12px;
+  color: #b4b9d0;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-freeze-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #c7cbdf;
+}
+.vmt-freeze-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #eef1fb;
+}
+.vmt-freeze-now strong {
+  color: #24ebff;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-freeze-swatch {
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  flex: none;
+}
+.vmt-freeze-range {
+  color: #b4b9d0;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-inversion-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--atlas-lime);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-inversion-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--atlas-lime);
+  flex: none;
+}
+.vmt-wind-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 1px solid #353752;
+  text-align: center;
+}
+.vmt-wind-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: #c7cbdf;
+}
+.vmt-compass-svg {
+  width: 78px;
+  height: 78px;
+  display: block;
+}
+.vmt-compass-ring {
+  fill: #23263e;
+  stroke: #464a6c;
+  stroke-width: 1.5;
+}
+.vmt-compass-cardinal {
+  font: 650 8.5px/1 var(--atlas-font);
+  fill: #9ea3be;
+}
+.vmt-compass-arrow {
+  fill: var(--atlas-lime);
+}
+.vmt-compass-speed {
+  font: 750 17px/1 var(--atlas-font);
+  fill: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-compass-unit {
+  font: 600 9.5px/1 var(--atlas-font);
+  fill: #b4b9d0;
+}
+.vmt-wind-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #b4b9d0;
+  font-variant-numeric: tabular-nums;
+}
+.vmt-wind-meta strong {
+  color: #eef1fb;
+  font-weight: 650;
+}
+
+/* Widget B: Aspect x Elevation Snow-Quality Rose (10:00 vs 14:00) */
+.aspect-rose-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0 6px;
+  border-top: 1px solid #353752;
+}
+.aspect-rose-section[hidden] { display: none; }
+.aspect-rose-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aspect-rose-head h3 {
+  margin: 0;
+  font-size: var(--atlas-fs-body);
+  font-weight: 700;
+  color: #f4f6fc;
+}
+.aspect-rose-readout {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #b4b9d0;
+  font-variant-numeric: tabular-nums;
+  min-height: 17px;
+}
+.aspect-rose-readout.is-active {
+  color: var(--atlas-lime);
+  font-weight: 600;
+}
+.aspect-rose-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.aspect-rose-item {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.aspect-rose-time {
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  color: #eef1fb;
+  font-variant-numeric: tabular-nums;
+}
+.aspect-rose-svg {
+  width: 100%;
+  max-width: 162px;
+  height: auto;
+  display: block;
+}
+.aspect-rose-core {
+  fill: #191b2e;
+  stroke: #353752;
+  stroke-width: 1;
+}
+.aspect-wedge {
+  stroke: #191b2e;
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: opacity 150ms var(--atlas-ease), stroke-width 150ms var(--atlas-ease);
+}
+.aspect-wedge:hover,
+.aspect-wedge:focus-visible,
+.aspect-wedge.is-inspected {
+  stroke: #ffffff;
+  stroke-width: 2.2;
+  outline: none;
+}
+.aspect-cardinal {
+  font: 650 9.5px/1 var(--atlas-font);
+  fill: #c7cbdf;
+  pointer-events: none;
+}
+.aspect-rose-caption {
+  font-size: 12px;
+  color: #b4b9d0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.aspect-rose-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px 10px;
+  font-size: 12px;
+  color: #c7cbdf;
+}
+.aspect-rose-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.aspect-legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.aspect-legend-swatch.is-hatch {
+  border: 1px solid #565a84;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(199, 203, 223, 0.34),
+    rgba(199, 203, 223, 0.34) 2px,
+    #23263e 2px,
+    #23263e 4px
+  );
+}
+
+/* Widget D: Tactile 08:00-16:00 Hour-Tick Timeline */
+.forecast-timeline .forecast-times {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 2px;
+}
+.forecast-timeline .hour-tick {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  min-height: 30px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #b8bdd4;
+  font: 600 11px/1 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease);
+}
+.forecast-timeline .hour-tick::before {
+  content: '';
+  width: 4px;
+  height: 10px;
+  border-radius: 999px;
+  background: #5b5f7d;
+  transition: background-color 150ms var(--atlas-ease), height 150ms var(--atlas-ease), width 150ms var(--atlas-ease);
+}
+.forecast-timeline .hour-tick[data-jump-hour="12"]::before {
+  height: 13px;
+  background: #7d83a8;
+}
+.forecast-timeline .hour-tick[data-best-hour="true"]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--atlas-lime);
+}
+.forecast-timeline .hour-tick:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.forecast-timeline .hour-tick:hover::before {
+  background: #9ca3c9;
+}
+.forecast-timeline .hour-tick[aria-current="time"] {
+  background: rgba(215, 247, 106, 0.12);
+  color: #f5ffd3;
+  font-weight: 750;
+}
+.forecast-timeline .hour-tick[aria-current="time"]::before {
+  width: 6px;
+  height: 15px;
+  background: var(--atlas-lime);
+}
+.forecast-timeline .hour-tick:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 1px;
+}
+@container forecast (max-width: 448px) {
+  .forecast-timeline .hour-tick:not(.is-anchor) span {
+    display: none;
+  }
+  .forecast-timeline .hour-tick.is-anchor span {
+    font-size: 10.5px;
+  }
+  .forecast-timeline .hour-tick:not(.is-anchor) {
+    justify-content: center;
+  }
+}
+
+/* Widget E: Model accuracy link + How forecasts are verified scorecard */
+.forecast-details-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+@container forecast (max-width: 390px) {
+  .forecast-details-row {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .forecast-details-row #forecast-provenance {
+    flex: 1 1 100%;
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+  .forecast-details-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+#scale-guide-popover {
+  padding-top: 0;
+}
+#scale-guide-popover .guide-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: 0 -14px 8px;
+  padding: 12px 14px 10px;
+  background: #191b2e;
+  border-bottom: 1px solid #353752;
+}
+.dock-verify-link {
+  border: 0;
+  padding: 4px 2px;
+  min-height: 28px;
+  background: transparent;
+  color: #c8cde6;
+  font: 600 12px/1.2 var(--atlas-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(200, 205, 230, 0.45);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms var(--atlas-ease);
+}
+.dock-verify-link:hover,
+.dock-verify-link:focus-visible {
+  color: var(--atlas-lime);
+  text-decoration-color: var(--atlas-lime);
+}
+.guide-verification-section {
+  border-bottom: 1px solid #353752;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+.guide-verification-section h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.verify-scorecard {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top: 1px solid #353752;
+}
+.verify-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(66px, 0.6fr) minmax(0, 1.05fr);
+  gap: 8px;
+  align-items: baseline;
+  padding: 7px 0;
+  border-bottom: 1px solid #2d3049;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #e6e8f6;
+  font-variant-numeric: tabular-nums;
+}
+.verify-row.verify-head {
+  padding: 5px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #a9aec8;
+  border-bottom-color: #3c3f5e;
+}
+.verify-row strong {
+  display: block;
+  font-weight: 650;
+  color: #ffffff;
+}
+.verify-row small {
+  display: block;
+  font-size: 11.5px;
+  color: #aeb3cc;
+}
+.verify-val {
+  font-weight: 750;
+  color: #ffffff;
+}
+.verify-val.is-accent {
+  color: var(--atlas-lime);
+}
+.verify-base {
+  color: #c7cbdf;
+}
+.verify-honesty-note {
+  margin: 9px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #c2c6dc;
+}
+
+/* Compact 320px responsiveness for Widgets A, B & C */
+@media (max-width: 360px) {
+  .atlas-top-controls {
+    gap: 5px;
+  }
+  .atlas-unit-toggle {
+    height: 36px;
+    padding: 2px;
+  }
+  .atlas-unit-toggle button {
+    min-height: 30px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .atlas-viewpoint {
+    padding: 1px 8px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .atlas-viewpoint select {
+    min-height: 32px;
+    max-width: 92px;
+  }
+  .vertical-telemetry-block {
+    grid-template-columns: minmax(0, 1.25fr) 104px;
+    gap: 8px;
+  }
+  .vmt-wind-col {
+    padding-left: 8px;
+  }
+  .vmt-compass-svg {
+    width: 68px;
+    height: 68px;
+  }
+  .aspect-rose-pair {
+    gap: 6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #btn-close-picker,
+  .atlas-unit-toggle button,
+  .aspect-wedge,
+  .forecast-timeline .hour-tick,
+  .forecast-timeline .hour-tick::before,
+  .dock-verify-link,
   .resort-picker-dialog .resort-search-field,
   .resort-picker-dialog .resort-browse-row,
   .resort-picker-dialog .picker-footer #btn-picker-view,

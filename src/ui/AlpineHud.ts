@@ -2,6 +2,12 @@ import type { LiftPath } from '../sim/LiftPath.ts';
 import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
 import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
 import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
+import {
+  bindAspectRoseInteraction,
+  renderAspectElevationRoses,
+  renderVerificationSection,
+  renderVerticalTelemetry,
+} from './AlpineTelemetryWidgets.ts';
 import { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
@@ -477,6 +483,14 @@ export class AlpineHud {
   private lastActiveRec: RegionalRecommendation | null = null;
   private readonly lastPickerRecByRegion = new Map<RegionId, RegionalRecommendation>();
   private readonly unitToggleBtn: HTMLButtonElement;
+  private readonly topUnitButtons: NodeListOf<HTMLButtonElement>;
+  private readonly verifyGuideBtn: HTMLButtonElement;
+  private readonly verticalTelemetryEl: HTMLElement;
+  private readonly aspectRoseSectionEl: HTMLElement;
+  private readonly aspectRoseBodyEl: HTMLElement;
+  private readonly aspectRoseReadoutEl: HTMLElement;
+  private lastVerticalSignature = '';
+  private lastRoseSignature = '';
   private readonly freezeKeyEl: HTMLElement | null;
   private readonly valLiftWait: HTMLElement;
   private readonly valSkiers: HTMLElement;
@@ -866,9 +880,15 @@ export class AlpineHud {
         <div class="atlas-key-slot" id="atlas-key-slot"></div>
       </header>
 
-      <label class="atlas-viewpoint hud-interactive">
-        <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
-      </label>
+      <div class="atlas-top-controls hud-interactive">
+        <div class="atlas-unit-toggle" id="atlas-unit-toggle" role="group" aria-label="Measurement units">
+          <button type="button" data-unit-choice="metric" aria-pressed="true">°C·cm</button>
+          <button type="button" data-unit-choice="imperial" aria-pressed="false">°F·in</button>
+        </div>
+        <label class="atlas-viewpoint">
+          <span>Camera</span><select id="atlas-viewpoint" aria-label="Mountain viewpoint"></select>
+        </label>
+      </div>
       <aside class="selected-slope-card glass-panel hud-interactive" id="selected-slope-card" aria-label="Selected slope details" hidden>
         <div class="slope-card-nav">
           <div class="slope-card-stepper">
@@ -1245,6 +1265,7 @@ export class AlpineHud {
             <p id="report-weather-observed" hidden></p>
             <div class="verdict-top"><span class="verdict-score-pill" id="simple-verdict-badge"></span></div>
             <p id="simple-headline" class="verdict-headline"></p>
+            <section class="vertical-telemetry-block" id="vertical-telemetry-block" aria-label="Elevation profile and wind" hidden></section>
             <div class="conditions-grid">
               <div class="condition-card">
                 <div class="cond-k">Base / summit temperature</div>
@@ -1267,6 +1288,13 @@ export class AlpineHud {
                 <div class="cond-s" id="cond-vis-sub">Wet-bulb -2°C · 55% RH</div>
               </div>
             </div>
+            <section class="aspect-rose-section" id="aspect-rose-section" aria-labelledby="aspect-rose-heading" hidden>
+              <div class="aspect-rose-head">
+                <h3 id="aspect-rose-heading">Snow quality by aspect</h3>
+                <span class="aspect-rose-readout" id="aspect-rose-readout" aria-live="polite">Tap or hover a sector</span>
+              </div>
+              <div id="aspect-rose-body"></div>
+            </section>
             <p class="report-traffic"><span id="m-skiers"></span><span id="m-wait"></span></p>
             <details class="hud-disclosure">
               <summary>Ride score details</summary>
@@ -1484,15 +1512,22 @@ export class AlpineHud {
           <div class="forecast-timeline">
             <input type="range" min="8" max="16" step="0.25" value="10" class="forecast-scrubber" id="rng-time" aria-label="Resort time of day">
             <div class="forecast-times">
-              <button type="button" class="hud-btn" data-jump-hour="8">08:00</button>
-              <button type="button" class="hud-btn" data-jump-hour="12">12:00</button>
-              <button type="button" class="hud-btn" data-jump-hour="16">16:00</button>
+              ${[8, 9, 10, 11, 12, 13, 14, 15, 16].map((h) => {
+                const isAnchor = h === 8 || h === 12 || h === 16;
+                const full = `${String(h).padStart(2, '0')}:00`;
+                return isAnchor
+                  ? `<button type="button" class="hud-btn hour-tick is-anchor" data-jump-hour="${h}"><span>${full}</span></button>`
+                  : `<button type="button" class="hud-btn hour-tick" data-jump-hour="${h}" aria-label="${full}" title="${full}"><span>${h}</span></button>`;
+              }).join('')}
             </div>
           </div>
         </div>
         <div class="forecast-details-row">
           <p id="forecast-provenance"></p>
-          <button type="button" class="hud-btn dock-mini-btn" id="btn-toggle-chart" aria-expanded="false" aria-controls="forecast-graph-wrap">Hourly forecast</button>
+          <div class="forecast-details-actions">
+            <button type="button" class="dock-verify-link" id="btn-forecast-verification" aria-controls="scale-guide-popover">Model accuracy</button>
+            <button type="button" class="hud-btn dock-mini-btn" id="btn-toggle-chart" aria-expanded="false" aria-controls="forecast-graph-wrap">Hourly forecast</button>
+          </div>
         </div>
         <div class="forecast-graph-wrap" id="forecast-graph-wrap" hidden>
           <p id="chart-resort-date"></p>
@@ -1686,6 +1721,12 @@ export class AlpineHud {
     this.heroWinnerReasonEl = root.querySelector('#hero-winner-reason')!;
     this.heroRegionListEl = root.querySelector('#hero-region-list')!;
     this.unitToggleBtn = root.querySelector('#btn-unit-toggle')!;
+    this.topUnitButtons = root.querySelectorAll<HTMLButtonElement>('#atlas-unit-toggle [data-unit-choice]');
+    this.verifyGuideBtn = root.querySelector('#btn-forecast-verification')!;
+    this.verticalTelemetryEl = root.querySelector('#vertical-telemetry-block')!;
+    this.aspectRoseSectionEl = root.querySelector('#aspect-rose-section')!;
+    this.aspectRoseBodyEl = root.querySelector('#aspect-rose-body')!;
+    this.aspectRoseReadoutEl = root.querySelector('#aspect-rose-readout')!;
     this.freezeKeyEl = root.querySelector('#lbl-freeze-key');
     this.valLiftWait = root.querySelector('#m-wait')!;
     this.valSkiers = root.querySelector('#m-skiers')!;
@@ -1992,6 +2033,18 @@ export class AlpineHud {
       const unitId: UnitSystem = this.units === 'metric' ? 'imperial' : 'metric';
       this.setUnits(unitId, false);
     });
+    this.topUnitButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const unitId = btn.dataset.unitChoice as UnitSystem;
+        if (unitId && unitId !== this.units) this.setUnits(unitId, false);
+      });
+    });
+    this.verifyGuideBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.setGuideOpen(true);
+      this.guidePopoverEl.scrollTop = 0;
+    });
+    bindAspectRoseInteraction(this.aspectRoseBodyEl, this.aspectRoseReadoutEl);
 
     root.querySelectorAll<HTMLButtonElement>('[data-lab-mode]').forEach((btn) => {
       const modeId = btn.dataset.labMode as 'simple' | 'pro';
@@ -2381,6 +2434,8 @@ export class AlpineHud {
         e.target.closest('#scale-guide-popover') ||
         e.target.closest('#btn-guide') ||
         e.target.closest('[data-open-guide]') ||
+        e.target.closest('#btn-forecast-verification') ||
+        e.target.closest('#atlas-unit-toggle') ||
         e.target.closest('.unit-seg')
       ) {
         return;
@@ -2508,6 +2563,9 @@ export class AlpineHud {
       unitId === 'imperial'
         ? 'US Units (in, ft, °F, mph) · click to switch to Metric'
         : 'Metric (cm, m, °C, km/h) · click to switch to Imperial';
+    this.topUnitButtons.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.unitChoice === unitId));
+    });
     if (this.freezeKeyEl) this.freezeKeyEl.textContent = unitId === 'imperial' ? '32°F' : '0°C';
     if (!silent) {
       this.cb.onUnitChange(unitId);
@@ -3182,6 +3240,7 @@ export class AlpineHud {
         .join('');
 
     this.guideBodyEl.innerHTML = `
+      ${renderVerificationSection()}
       <div class="guide-section">
         <div class="guide-sec-head">
           <span>Mogul Bumps (Peak Crest Height)</span>
@@ -3626,9 +3685,17 @@ export class AlpineHud {
     this.forecastBaseTempEl.textContent = tempAtBase;
     this.forecastWindEl.textContent = formatWind(pt.summitWindKmh, u);
     this.syncBestHour(snap);
+    const activeTickHour = Math.max(8, Math.min(16, Math.floor(snap.selectedHour)));
+    const bestTickHour = !this.bestHourBtn.hidden && this.bestHourBtn.value ? Math.round(Number(this.bestHourBtn.value)) : null;
+    const solarPeakTick = snap.verticalTelemetry ? Math.round(snap.verticalTelemetry.solarPeakHour) : null;
     this.jumpHourButtons.forEach(button => {
-      if (Number(button.dataset.jumpHour) === snap.selectedHour) button.setAttribute('aria-current', 'time');
+      const h = Number(button.dataset.jumpHour);
+      if (h === activeTickHour) button.setAttribute('aria-current', 'time');
       else button.removeAttribute('aria-current');
+      if (bestTickHour !== null && h === bestTickHour) button.dataset.bestHour = 'true';
+      else delete button.dataset.bestHour;
+      if (solarPeakTick !== null && h === solarPeakTick) button.dataset.solarPeak = 'true';
+      else delete button.dataset.solarPeak;
     });
     this.reportTime.textContent = `Simulation · ${hrStr} local`;
     this.timeSlider.value = String(this.scrubTarget ?? snap.selectedHour);
@@ -3682,6 +3749,49 @@ export class AlpineHud {
     this.condWindSub.textContent = `Gusts ${formatWind(gustKmh, u)} · ${windImpact.shortLabel}`;
     this.condVisMain.textContent = formatVisibility(visKm, u);
     this.condVisSub.textContent = `Wet-bulb ${formatTemp(wbVal, u)} · ${rhVal}% RH`;
+
+    // Widget A: Vertical mountain profile, freeze line & wind compass
+    if (snap.verticalTelemetry) {
+      const vt = snap.verticalTelemetry;
+      const vSig = [
+        snap.resort.id, u,
+        Math.round(vt.baseTempC * 10), Math.round(vt.midTempC * 10), Math.round(vt.summitTempC * 10),
+        Math.round(vt.freezingLevelM), Math.round(vt.dayMinFreezeM), Math.round(vt.dayMaxFreezeM),
+        vt.inversionActive ? 1 : 0, vt.inversionStartHour ?? '', vt.inversionHours,
+        Math.round(vt.windSpeedKmh), Math.round(vt.windGustKmh), Math.round(vt.windDirectionDeg),
+        snap.hourly.length,
+      ].join('|');
+      this.verticalTelemetryEl.hidden = false;
+      if (vSig !== this.lastVerticalSignature) {
+        this.lastVerticalSignature = vSig;
+        this.verticalTelemetryEl.innerHTML = renderVerticalTelemetry(vt, snap.hourly, u);
+      }
+    } else {
+      this.verticalTelemetryEl.hidden = true;
+      this.lastVerticalSignature = '';
+    }
+
+    // Widget B: Aspect x Elevation Snow-Quality Rose (10:00 vs 14:00)
+    if (snap.aspectRose) {
+      const ar = snap.aspectRose;
+      const rSig = [
+        snap.resort.id, u,
+        ar.morning.modeledWedges, ar.afternoon.modeledWedges,
+        Math.round(snap.baseDepthCm), Math.round(snap.summitDepthCm),
+        ar.morning.cells.map(c => c.surface ?? '-').join(','),
+        ar.afternoon.cells.map(c => c.surface ?? '-').join(','),
+      ].join('|');
+      this.aspectRoseSectionEl.hidden = false;
+      if (rSig !== this.lastRoseSignature) {
+        this.lastRoseSignature = rSig;
+        this.aspectRoseBodyEl.innerHTML = renderAspectElevationRoses(ar, u);
+        this.aspectRoseReadoutEl.textContent = 'Tap or hover a sector';
+        this.aspectRoseReadoutEl.classList.remove('is-active');
+      }
+    } else {
+      this.aspectRoseSectionEl.hidden = true;
+      this.lastRoseSignature = '';
+    }
 
     // Sync the report and hourly forecast.
     const v = snap.verdict;
