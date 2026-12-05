@@ -34,6 +34,49 @@ Apply [the serving table migration](../server/public-mapped-forecasts.sql) once 
 
 The map and day plan display the original publication time in the resort’s time zone. An issue at least 45 minutes old, an outdated provider observation, or a failed refresh with a saved edition shows **Stale weather**. A failed first load shows **Live forecast unavailable · showing preset**. Trail surface and lap estimates are experimental. [Four-week service plan](service-improvement-plan.md)
 
+### Seven-day delivery reliability, capacity & failure-recovery audit · December 5, 2026
+
+Read-only audit covering **2026-11-29 through 2026-12-05** (`10:45 PT` / `18:45 UTC` cutoff) across Neon (`heavenly_beta_editions`, `public_mapped_forecasts`), the detached Mac backend (`/tmp/alpine-ski-5191.log`, `~/.alpine-ski-sim/public-forecasts/.weather-inputs.sqlite`), and live public endpoints (`https://snow-on-the-slopes.vercel.app/forecasts/*/latest.json`). All checkpoints include stale and missing windows in the denominator.
+
+#### 1. Measured delivery freshness (overall & ski hours)
+
+| Public resort & publisher | Window measured | Overall scheduled freshness | Ski-hours freshness (08:00–16:00 local) | Notes |
+| --- | --- | ---: | ---: | --- |
+| **Heavenly** (`heavenly-tahoe`, Vercel 15-min cron 05:00–18:59 PT) | 2026-11-29 → 2026-12-05 (`350` editions) | `344 / 360` (`95.6%`) | `203 / 204` (`99.5%`) | 1 stale ski-hour checkpoint (Nov 30); early-morning gap on Dec 1 (`49/56` editions). Live `v5-opening-depth/1` on `2026-12-05T18:35Z`. |
+| **Bruson** (`epic-bruson-ch`, Mac 30-min → R2 → Neon) | Retained 48-slot window `12-03T08:37Z` → `12-05T18:45Z` | `48 / 116` (`41.4%`) · pre-outage `47 / 58` (`81.0%`) | `26 / 44` (`59.1%`) · pre-outage `25 / 26` (`96.2%`) | Frozen at `2026-12-04T13:37:45Z` (`v4-operations/1`, `29.1 h` outage). Pre-outage gap was `330 min` overnight on Dec 3 (`429`). |
+| **Grouse Mountain** (`ikon-grouse-mountain`, Mac 30-min → R2 → Neon) | Retained 48-slot window `12-03T08:37Z` → `12-05T18:45Z` | `47 / 116` (`40.5%`) · pre-outage `46 / 58` (`79.3%`) | `9 / 40` (`22.5%`) · pre-outage `9 / 16` (`56.3%`) | Same `29.1 h` freeze at `2026-12-04T13:37:45Z`. Pre-outage `330 min` Dec 3 Open-Meteo `429` pause (`18:30–00:00Z`) hit `10:30–16:00 PST`. |
+
+**Root cause of Bruson & Grouse Dec 4 staleness (`v4` vs Heavenly `v5`):**
+1. **Primary outage (non-interactive Wrangler OAuth failure):** `scripts/publish-public-mapped.mjs` (scheduled every 30 min by `server/forecast-schedule.mjs` under `ALPINE_R2_OFFLOAD=1`) invokes `openR2ArchiveStore()` on line 9 *before* fetching local forecasts. Because `server/.env` configured interactive `ALPINE_R2_WRANGLER_DIR` without `CLOUDFLARE_API_TOKEN` or scoped S3 R2 keys, Wrangler threw `UserError: In a non-interactive environment, it's necessary to set a CLOUDFLARE_API_TOKEN environment variable for wrangler to work` on every 30-minute run (and hourly R2 offload) since `2026-12-04T13:37:45Z`. Because Bruson and Grouse are on-demand mapped resorts (outside the 55-resort `publish-forecasts.mjs` loop), neither their local disk files nor R2/Neon updated past `v4-operations/1`.
+2. **Compounding provider ceiling:** Even when R2 auth was working, the Mac's shared Open-Meteo free quota (`10,000` weighted units/day) hit `HTTP 429` (`remaining: 0`, paused until UTC midnight) on **4 of 7 UTC days** (Nov 29, Dec 3, Dec 4, Dec 5). Heavenly remained unaffected because Vercel's `heavenly-publish` cron runs from its own cloud IP (`~56` reqs/day) and writes directly to Neon.
+
+#### 2. Measured bytes per resort-day, storage & provider budget
+
+| Metric | Heavenly (Vercel, ~54.5 ed/day) | Bruson (Mac, 48 ed/day) | Grouse (Mac, 48 ed/day) | 3-resort public total | Projected 20-resort cohort |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Uncompressed JSON / resort-day | `1.96 MB` (`35.9 KB/ed`) | `1.99 MB` (`41.5 KB/ed`) | `1.72 MB` (`35.9 KB/ed`) | `5.67 MB/day` | `~38 MB/day` |
+| Gzipped payload / resort-day | `414.7 KB` (`7.6 KB/ed`) | `406.1 KB` (`8.5 KB/ed`) | `363.0 KB` (`7.6 KB/ed`) | `1.18 MB/day` | `~7.9 MB/day` |
+| Monthly R2 storage (gzipped) | `12.4 MB/mo` | `12.2 MB/mo` | `10.9 MB/mo` | `35.5 MB/mo` (`0.35%` of 10 GB) | `~237 MB/mo` (`2.4%` of 10 GB) |
+| Neon steady-state cache (48 slots) | full history (`~12.4 MB/mo`) | `406 KB` | `363 KB` | `~13.2 MB` | `~20 MB` |
+| R2 Class A / B ops (30-min mirror) | n/a (Neon) | `96` PUT / `~192` HEAD+GET/day | `96` PUT / `~192` HEAD+GET/day | `~5.8k` A / `~11.5k` B / mo | `~58k` A (`5.8%`) / `~115k` B (`1.2%`) / mo |
+
+**Mac 7-day Open-Meteo usage (`pnpm forecasts:usage`, Nov 29 – Dec 5 UTC):** `770`–`1,526` HTTP requests/day (`4,516`–`8,252` requested locations/day across 55 scheduled resorts + ~232 directory destinations), hitting `HTTP 429` (`remaining: 0 / 10,000`, `86,400 s` window) on **4 of 7 days** (Nov 29, Dec 3, Dec 4, Dec 5 at `16:40Z`). By contrast, `mapped_budget` used only `14`–`113` of `240` daily mapped attempts/day, and the `60 s` burst window stayed healthy (`379 / 600` remaining).
+
+#### 3. Isolated failure & recovery rehearsals (`tests/deliveryRecoveryRehearsal.test.mjs`)
+
+All three Priority 4 failure modes were rehearsed in complete local isolation (scratch temp directories, in-memory SQLite, mock Neon cache, and in-memory flaky R2 store — zero live mutations):
+
+1. **Publisher crash / restart mid-cycle:** Orphaned `.tmp` file + aborted/incomplete feed left last-good `latest.json` serving `200`, preserved first-issued opening trail-hours in SQLite without overwriting, and recovered cleanly to the next revision within 1 cycle (`immutable` prior revision remained readable).
+2. **Database outage during publication / capture:** `mappedWeatherHandler` returned honest `503` (`Cache-Control: no-store`), local `mappedForecastReader` continued serving cached `latest.json`, failed Neon cache writes left existing slots untouched, and DB restoration resumed cleanly with zero duplicate rows. Fixed `server/publish-forecasts.mjs` so a feedback-DB outage no longer aborts `publishDirectoryWeather`.
+3. **Archive / R2 mirror outage (read & write failures):** Simulated R2 auth/write failure and corrupted verification read both aborted before advancing `latest.json`; origin misses during R2 read outage returned honest `503` (`Cache-Control: no-store`); restoring R2 restored `latest.json` pointer parity and `200 immutable` historical reads on the next cycle. Fixed `server/r2-forecast-store.mjs` so explicit non-interactive S3 R2 credentials (`ALPINE_R2_ACCESS_KEY_ID` / `ALPINE_R2_SECRET_ACCESS_KEY`) always take precedence over interactive `ALPINE_R2_WRANGLER_DIR`.
+
+#### 4. Measured limiting resource & recommendation before expanding the public cohort
+
+- **Storage and Neon/R2 ops are NOT the bottleneck** (`< 1%` of free-tier R2 storage and Class A/B limits even at 3×–6× the current cohort).
+- **The two measured limiting resources are:**
+  1. **Non-interactive R2 credentials on the Mac publisher:** Replace interactive Wrangler OAuth (`ALPINE_R2_WRANGLER_DIR`) with scoped S3 R2 access keys (`ALPINE_R2_ACCESS_KEY_ID` / `ALPINE_R2_SECRET_ACCESS_KEY`) or `CLOUDFLARE_API_TOKEN` in `server/.env` and restart the detached backend so `publish-public-mapped.mjs` and hourly offload recover cleanly.
+  2. **Open-Meteo's `10,000`-unit/day free quota on the Mac's shared IP:** Currently saturating `57%` of days (`4/7`) because all 55 local scheduled resorts + ~232 directory resorts share one free IP quota. **Before enabling another public resort cohort:** either (a) configure a paid commercial `OPEN_METEO_API_KEY` (explicit owner approval required), (b) move public mapped cohort publishing into Vercel's cloud cron (like Heavenly) or trim local 15-min polling for non-public resorts to 60 min so public resorts never starve on the Mac's shared quota, and (c) re-measure 7 consecutive days at `>= 98%` ski-hour freshness across all public resorts.
+
 The frontend and reporting backend deploy independently. On the backend host, run Node 24 and `pnpm feedback:serve` with `NODE_ENV=production`, `ALPINE_REPORT_MODE=heavenly-beta`, `ALPINE_FEEDBACK_HOST=0.0.0.0`, and the host's `PORT`. The beta service needs `ALPINE_BETA_DATABASE_URL` for the restricted Neon role and `ALPINE_BETA_INVITE_HASHES` for the invite checks. Configure the Google and session settings below on that host. The service accepts reporting and authentication requests in this mode. The Vercel publisher continues the existing weather and scheduled work.
 
 For a frontend release, set `ALPINE_REPORT_BACKEND_ORIGIN` to the backend's public HTTPS origin when running `pnpm build:beta /path/to/new-staging-directory`. The build produces the simulator, weather handler, private publisher, and same-origin rewrites to the external backend. The browser accesses the callback and session through the app hostname. The Vercel weather and publisher functions retain their existing database configuration. Share each owner's private beta code with its intended tester. The local code file is `~/.alpine-ski-sim/heavenly-beta-invites.txt`.

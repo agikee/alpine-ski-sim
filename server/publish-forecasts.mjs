@@ -179,12 +179,15 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
         errors.push(`${group[0].id} batch: ${error.message}`);
       }
     }
-    const db = await openConfiguredFeedbackStore();
+    let db;
     try {
+      db = await openConfiguredFeedbackStore();
       const results = await Promise.allSettled([capturePilot(db, new Date(), published, weather.get), captureForecasts(db, published)]);
       for (const result of results) if (result.status === 'rejected') errors.push(result.reason.message);
       await writeJson(root, 'pilot.json', await pilotReport(db));
-    } finally { await db.close(); }
+    } catch (error) {
+      errors.push('feedback db: ' + error.message);
+    } finally { await db?.close(); }
     errors.push(...await publishDirectoryWeather(root, weather.get));
     if (errors.length) throw new Error(errors.join('\n'));
   } finally { weather?.close(); lock.close(); }

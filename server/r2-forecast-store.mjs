@@ -61,7 +61,9 @@ export function r2ForecastStore(env = process.env) {
 }
 
 export async function openR2ArchiveStore(env = process.env) {
-  if (!env.ALPINE_R2_WRANGLER_DIR) return r2ForecastStore(env);
+  if ((env.ALPINE_R2_ACCESS_KEY_ID && env.ALPINE_R2_SECRET_ACCESS_KEY) || !env.ALPINE_R2_WRANGLER_DIR) {
+    return r2ForecastStore(env);
+  }
   const { wranglerR2Store } = await import('./wrangler-r2-store.mjs');
   return wranglerR2Store(env.ALPINE_R2_WRANGLER_DIR, env.ALPINE_R2_ACCOUNT_ID, env.ALPINE_R2_BUCKET);
 }
