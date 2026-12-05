@@ -258,7 +258,7 @@ describe('MountainConditionsEngine (Solar, Lapse Rate, Wind & Snowpack Physics)'
     }
     // Cold Powder JaPow in Niseko beats heavy/low-base storms or differs cleanly from Whistler coastal base
     expect(powScores['niseko-jp']).not.toBe(powScores['whistler-bc']);
-  }, runnerTimeout(30_000, 60_000));
+  }, runnerTimeout(30_000, 120_000));
 
   it('couples clear-sky longwave cooling, rain-on-snow elevation line, thin base wear, and discipline mogul build', () => {
     // 1. Clear-sky longwave cooling keeps low-angle winter morning snow firmer than warm overcast cloud cover

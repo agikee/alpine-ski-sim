@@ -1432,10 +1432,33 @@ test('opens the mapped Forest Course transfer and a Korean operator-only slope',
   await expect(atlas.locator('.network-detail')).toContainText('no matched map line');
 });
 
-test('auto-selects a signature slope on resort load and populates the slope card across resorts', async ({ page }) => {
+function isUncachedForecastPath(pathname) {
+  return pathname.startsWith('/forecasts/') || pathname === '/api/forecast-pilot';
+}
+
+function collectUnexpectedPageErrors(page) {
   const errors = [];
+  let forecast503Seen = false;
+  page.on('response', res => {
+    try {
+      if (res.status() === 503 && isUncachedForecastPath(new URL(res.url()).pathname)) forecast503Seen = true;
+    } catch { /* ignore non-URL responses */ }
+  });
   page.on('pageerror', err => errors.push(err.message));
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('console', msg => {
+    if (msg.type() !== 'error') return;
+    const loc = msg.location()?.url ?? '';
+    const text = msg.text();
+    // With ALPINE_SCHEDULE=0 (CI), uncached /forecasts/* and /api/forecast-pilot legitimately return HTTP 503.
+    const fromForecast = loc.includes('/forecasts/') || loc.includes('/api/forecast-pilot');
+    if (text.includes('503') && (fromForecast || forecast503Seen)) return;
+    errors.push(text);
+  });
+  return errors;
+}
+
+test('auto-selects a signature slope on resort load and populates the slope card across resorts', async ({ page }) => {
+  const errors = collectUnexpectedPageErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
 
   for (const resortId of ['kirkwood-tahoe', 'heavenly-tahoe']) {
@@ -1465,9 +1488,7 @@ test('auto-selects a signature slope on resort load and populates the slope card
 });
 
 test('1-click slope switchers stay synchronized across rail, slope card, grooming, and overview', async ({ page }) => {
-  const errors = [];
-  page.on('pageerror', err => errors.push(err.message));
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  const errors = collectUnexpectedPageErrors(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await openMountain(page, '/?resort=kirkwood-tahoe&wx=bluebird_corn&hour=8&crowd=80');
 

@@ -466,6 +466,34 @@ interface StaticTerrainLut {
   worldMaxY: number;
 }
 
+interface TerrainGeometryBase {
+  cellX: Float32Array;
+  cellY: Float32Array;
+  cellZ: Float32Array;
+  cellElevFrac: Float32Array;
+  cellElevBin: Uint8Array;
+  cellNx: Float32Array;
+  cellNy: Float32Array;
+  cellNz: Float32Array;
+  cellSlopeDeg: Float32Array;
+  cellSinSlope: Float32Array;
+  cellSteepWear: Float32Array;
+  cellInitMogul: Float32Array;
+  cellSlopeGate: Float32Array;
+  cellPisteMask: Float32Array;
+  cellTrailIdx: Int16Array;
+  cellTrafficWeight: Float32Array;
+  cellIslandMask: Float32Array;
+  cellSkyView: Float32Array;
+  cellCanopyCover: Float32Array;
+  cellDiffuseShade: Float32Array;
+  pisteIndices: Int32Array;
+  packedBase: Float32Array;
+  worldHeightLut: Float32Array;
+  worldMaxY: number;
+}
+
+const TERRAIN_GEOMETRY_CACHE = new WeakMap<TerrainSurfaceProvider, TerrainGeometryBase>();
 const TERRAIN_LUT_CACHE = new WeakMap<TerrainSurfaceProvider, Map<string, StaticTerrainLut>>();
 const SOLAR_SHADOW_CACHE = new WeakMap<TerrainSurfaceProvider, Map<string, Uint8Array>>();
 
@@ -554,13 +582,8 @@ function getSolarDirectLut(
   return out;
 }
 
-function buildStaticTerrainLut(
-  resort: ResortProfile,
-  terrain: TerrainSurfaceProvider,
-): StaticTerrainLut {
-  const key = `${terrain.id}:${resort.id}:${resort.baseElevationM}:${resort.summitElevationM}:${resort.downhillCompassBearingDeg}:v5`;
-  const cache = TERRAIN_LUT_CACHE.get(terrain) ?? new Map();
-  const cached = cache.get(key);
+function getTerrainGeometryBase(terrain: TerrainSurfaceProvider): TerrainGeometryBase {
+  const cached = TERRAIN_GEOMETRY_CACHE.get(terrain);
   if (cached) return cached;
 
   const n = WEATHER_GRID_SIZE;
@@ -568,7 +591,6 @@ function buildStaticTerrainLut(
   const cellX = new Float32Array(total);
   const cellY = new Float32Array(total);
   const cellZ = new Float32Array(total);
-  const cellElevM = new Float32Array(total);
   const cellElevFrac = new Float32Array(total);
   const cellElevBin = new Uint8Array(total);
   const cellNx = new Float32Array(total);
@@ -582,11 +604,11 @@ function buildStaticTerrainLut(
   const cellPisteMask = new Float32Array(total);
   const cellTrailIdx = new Int16Array(total).fill(-1);
   const cellTrafficWeight = new Float32Array(total);
-  const cellWindExposure = new Float32Array(total);
+  const cellIslandMask = new Float32Array(total);
   const cellSkyView = new Float32Array(total);
   const cellCanopyCover = new Float32Array(total);
   const cellDiffuseShade = new Float32Array(total);
-  const packedStatic = new Float32Array(total * 10);
+  const packedBase = new Float32Array(total * 10);
   const worldHeightLut = new Float32Array(total);
 
   const wb = terrain.worldBounds;
@@ -624,7 +646,6 @@ function buildStaticTerrainLut(
       const slopeDeg = terrain.getSlopeDeg(x, z);
 
       const elevT = clamp((y - terrain.localBaseY) / localElevSpan, 0, 1);
-      const elevM = resort.baseElevationM + elevT * (resort.summitElevationM - resort.baseElevationM);
       const sinSlope = Math.sin(degToRad(slopeDeg));
       const tIdx = trail.nearestTrailIdx ?? -1;
       let slopeGate = clamp((slopeDeg - 13.0) / 11.0, 0, 1.25);
@@ -642,7 +663,6 @@ function buildStaticTerrainLut(
       cellX[idx] = x;
       cellY[idx] = y;
       cellZ[idx] = z;
-      cellElevM[idx] = elevM;
       cellElevFrac[idx] = elevT;
       cellElevBin[idx] = (elevT * 16 + 0.5) | 0;
       cellNx[idx] = norm.x;
@@ -654,6 +674,7 @@ function buildStaticTerrainLut(
       cellSlopeGate[idx] = slopeGate;
       cellPisteMask[idx] = trail.pisteMask;
       cellTrailIdx[idx] = tIdx;
+      cellIslandMask[idx] = trail.islandMask;
 
       const outsideDist =
         trail.outsidePisteDist ?? Math.abs(x - trail.nearestCenterX) - trail.corridorHalfWidth;
@@ -679,29 +700,17 @@ function buildStaticTerrainLut(
         trail.pisteMask * (0.28 + 0.72 * lateralCenter) * (0.55 + 0.9 * steepZone + 0.45 * mergeZone);
       cellTrafficWeight[idx] = trafficWeight;
       cellSteepWear[idx] = clamp((slopeDeg - 18) / 14, 0, 1) * trafficWeight;
-      const ridgeBoost = clamp(
-        (elevM - resort.midElevationM) / (resort.summitElevationM - resort.midElevationM),
-        0,
-        1,
-      );
-      const windExposure = clamp(
-        (0.18 + ridgeBoost * 0.75 - trail.islandMask * 0.25) * (1 - canopy * 0.52),
-        0.05,
-        1.0,
-      );
-      cellWindExposure[idx] = windExposure;
 
       const so = idx * 10;
-      packedStatic[so] = elevT;
-      packedStatic[so + 1] = trail.pisteMask;
-      packedStatic[so + 2] = trafficWeight;
-      packedStatic[so + 3] = windExposure;
-      packedStatic[so + 4] = canopy;
-      packedStatic[so + 5] = diffuseShade;
-      packedStatic[so + 6] = sinSlope;
-      packedStatic[so + 7] = slopeGate;
-      packedStatic[so + 8] = norm.x;
-      packedStatic[so + 9] = norm.z;
+      packedBase[so] = elevT;
+      packedBase[so + 1] = trail.pisteMask;
+      packedBase[so + 2] = trafficWeight;
+      packedBase[so + 4] = canopy;
+      packedBase[so + 5] = diffuseShade;
+      packedBase[so + 6] = sinSlope;
+      packedBase[so + 7] = slopeGate;
+      packedBase[so + 8] = norm.x;
+      packedBase[so + 9] = norm.z;
     }
   }
 
@@ -711,13 +720,10 @@ function buildStaticTerrainLut(
       pisteIdxList.push(i);
     }
   }
-  const pisteIndices = Int32Array.from(pisteIdxList);
-
-  const lut: StaticTerrainLut = {
+  const base: TerrainGeometryBase = {
     cellX,
     cellY,
     cellZ,
-    cellElevM,
     cellElevFrac,
     cellElevBin,
     cellNx,
@@ -731,14 +737,75 @@ function buildStaticTerrainLut(
     cellPisteMask,
     cellTrailIdx,
     cellTrafficWeight,
-    cellWindExposure,
+    cellIslandMask,
     cellSkyView,
     cellCanopyCover,
     cellDiffuseShade,
-    pisteIndices,
-    packedStatic,
+    pisteIndices: Int32Array.from(pisteIdxList),
+    packedBase,
     worldHeightLut,
     worldMaxY,
+  };
+  TERRAIN_GEOMETRY_CACHE.set(terrain, base);
+  return base;
+}
+
+function buildStaticTerrainLut(
+  resort: ResortProfile,
+  terrain: TerrainSurfaceProvider,
+): StaticTerrainLut {
+  const key = `${terrain.id}:${resort.id}:${resort.baseElevationM}:${resort.summitElevationM}:${resort.downhillCompassBearingDeg}:v5`;
+  const cache = TERRAIN_LUT_CACHE.get(terrain) ?? new Map();
+  const cached = cache.get(key);
+  if (cached) return cached;
+
+  const base = getTerrainGeometryBase(terrain);
+  const total = WEATHER_GRID_SIZE * WEATHER_GRID_SIZE;
+  const cellElevM = new Float32Array(total);
+  const cellWindExposure = new Float32Array(total);
+  const packedStatic = new Float32Array(base.packedBase);
+  const elevSpan = resort.summitElevationM - resort.baseElevationM;
+  const ridgeSpan = resort.summitElevationM - resort.midElevationM;
+
+  for (let idx = 0; idx < total; idx++) {
+    const elevM = resort.baseElevationM + base.cellElevFrac[idx] * elevSpan;
+    cellElevM[idx] = elevM;
+    const ridgeBoost = clamp((elevM - resort.midElevationM) / ridgeSpan, 0, 1);
+    const windExposure = clamp(
+      (0.18 + ridgeBoost * 0.75 - base.cellIslandMask[idx] * 0.25) * (1 - base.cellCanopyCover[idx] * 0.52),
+      0.05,
+      1.0,
+    );
+    cellWindExposure[idx] = windExposure;
+    packedStatic[idx * 10 + 3] = windExposure;
+  }
+
+  const lut: StaticTerrainLut = {
+    cellX: base.cellX,
+    cellY: base.cellY,
+    cellZ: base.cellZ,
+    cellElevM,
+    cellElevFrac: base.cellElevFrac,
+    cellElevBin: base.cellElevBin,
+    cellNx: base.cellNx,
+    cellNy: base.cellNy,
+    cellNz: base.cellNz,
+    cellSlopeDeg: base.cellSlopeDeg,
+    cellSinSlope: base.cellSinSlope,
+    cellSteepWear: base.cellSteepWear,
+    cellInitMogul: base.cellInitMogul,
+    cellSlopeGate: base.cellSlopeGate,
+    cellPisteMask: base.cellPisteMask,
+    cellTrailIdx: base.cellTrailIdx,
+    cellTrafficWeight: base.cellTrafficWeight,
+    cellWindExposure,
+    cellSkyView: base.cellSkyView,
+    cellCanopyCover: base.cellCanopyCover,
+    cellDiffuseShade: base.cellDiffuseShade,
+    pisteIndices: base.pisteIndices,
+    packedStatic,
+    worldHeightLut: base.worldHeightLut,
+    worldMaxY: base.worldMaxY,
   };
   TERRAIN_LUT_CACHE.set(terrain, cache);
   cache.set(key, lut);
@@ -1194,7 +1261,7 @@ export class MountainConditionsEngine {
     scenarioId: ScenarioId,
     season: SeasonId,
     equipmentMode: EquipmentMode,
-    targetHour: number,
+    targetHour?: number,
     livePayload?: LiveResortWeatherPayload,
   ): MountainConditionsSnapshot {
     this.weatherEdited = false;
@@ -1213,7 +1280,7 @@ export class MountainConditionsEngine {
     this.dataSource = 'preset';
     this.season = season;
     this.overrides = scenarioInputs(this.getScenarioSpec(scenarioId), 100, resort);
-    return this.solveAtHour(targetHour);
+    return this.solveAtHour(targetHour ?? this.selectedHour);
   }
 
   public setLiveFeed(feed: LiveResortWeatherPayload | null, selectedHour?: number): MountainConditionsSnapshot {
@@ -3046,20 +3113,20 @@ export function computeResortComparisonScores(
     COMPARISON_ENGINE = new MountainConditionsEngine(resorts[0] ?? HEAVENLY_TAHOE_PROFILE);
   }
 
-  COMPARISON_ENGINE.equipmentMode = equipmentMode;
   const scores: Record<string, number> = {};
   for (const resort of resorts) {
     const tProv = terrainsByResort?.[resort.id] ?? DEFAULT_BOWL_TERRAIN_PROVIDER;
-    COMPARISON_ENGINE.setResort(resort, tProv);
     const livePayload = liveFeeds?.[resort.id];
-    if (livePayload) {
-      const snap = COMPARISON_ENGINE.setLiveFeed(livePayload);
-      scores[resort.id] = snap.verdict.overallScore;
-    } else {
-      COMPARISON_ENGINE.setScenario(scenarioId);
-      const snap = COMPARISON_ENGINE.setSeason(season);
-      scores[resort.id] = snap.verdict.overallScore;
-    }
+    const snap = COMPARISON_ENGINE.loadForComparison(
+      resort,
+      tProv,
+      scenarioId,
+      season,
+      equipmentMode,
+      undefined,
+      livePayload,
+    );
+    scores[resort.id] = snap.verdict.overallScore;
   }
 
   if (isDefaultList) {
