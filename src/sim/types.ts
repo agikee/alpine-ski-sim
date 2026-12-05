@@ -313,6 +313,53 @@ export type PerceivedSurface =
   | 'Moguls'
   | 'Blue Ice';
 
+export type CompassOctant = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+export type ElevationBandId = 'base' | 'mid' | 'top';
+
+export interface AspectBandCell {
+  octant: CompassOctant;
+  band: ElevationBandId;
+  cellCount: number;
+  coverage: 'modeled' | 'none';
+  surface: PerceivedSurface | null;
+  snowDepthCm: number;
+  sunExposure: number;
+  elevationM: number;
+}
+
+export interface AspectElevationRose {
+  hour: number;
+  baseElevM: number;
+  midElevM: number;
+  summitElevM: number;
+  cells: AspectBandCell[];
+  modeledWedges: number;
+  totalWedges: 24;
+}
+
+export interface VerticalMountainTelemetry {
+  baseElevM: number;
+  midElevM: number;
+  summitElevM: number;
+  baseTempC: number;
+  midTempC: number;
+  summitTempC: number;
+  freezingLevelM: number;
+  freezingLevelFrac01: number;
+  dayMinFreezeM: number;
+  dayMaxFreezeM: number;
+  inversionActive: boolean;
+  inversionStartHour: number | null;
+  inversionHours: number;
+  windSpeedKmh: number;
+  windGustKmh: number;
+  windDirectionDeg: number;
+  windCompassLabel: string;
+  sunriseHour: number | null;
+  sunsetHour: number | null;
+  solarPeakHour: number;
+}
+
 export type ObstacleType = 'slow_sign' | 'safety_net';
 
 export interface PlacedObstacle {

@@ -3,6 +3,13 @@ import { datedSolarTerms, type DatedSolarTerms } from './datedSolarTerms.ts';
 import { FORECAST_ENGINE_VERSION } from './forecastTrust.ts';
 import { activeCalibration, classifySurface, predictTrailSurface } from './surfaceCalibration.ts';
 import {
+  buildRoseBucketMap,
+  computeVerticalMountainTelemetry,
+  sampleAspectRoseFromGrids,
+  sampleAspectRoseFromPackedState,
+  type RoseBucketMap,
+} from './aspectSnowRose.ts';
+import {
   WORLD_MAX_X,
   WORLD_MAX_Z,
   WORLD_MIN_X,
@@ -27,6 +34,7 @@ import {
   type LiveResortWeatherPayload,
 } from './liveResortFeed.ts';
 import type {
+  AspectElevationRose,
   ElevationSnowBand,
   ElevationSnowProfile,
   EquipmentMode,
@@ -50,6 +58,7 @@ import type {
   TrailDifficulty,
   TrailSnowForecast,
   UnitSystem,
+  VerticalMountainTelemetry,
   WeatherEditContext,
   WeatherObservation,
   WeatherOverrides,
@@ -410,6 +419,14 @@ export interface MountainConditionsSnapshot {
   freshSnowDensityPct: number;
   /** True during early-morning avalanche mitigation hold on steep alpine lifts after 35+ cm overnight dumps. */
   patrolDelayActive: boolean;
+  /** 24-wedge (8 compass octants × 3 elevation bands) aspect snow rose at morning (10:00), afternoon (14:00), and current hour. */
+  aspectRose?: {
+    morning: AspectElevationRose;
+    afternoon: AspectElevationRose;
+    current: AspectElevationRose;
+  };
+  /** Vertical elevation, freezing-line, inversion, wind, and astronomical daylight telemetry. */
+  verticalTelemetry?: VerticalMountainTelemetry;
 }
 
 /**
@@ -464,6 +481,7 @@ interface StaticTerrainLut {
   packedStatic: Float32Array;
   worldHeightLut: Float32Array;
   worldMaxY: number;
+  roseBuckets?: RoseBucketMap;
 }
 
 interface TerrainGeometryBase {
@@ -1128,6 +1146,9 @@ export class MountainConditionsEngine {
   private cachedStepIdx = -1;
   private cachedBaseDepthCm = 0;
   private dailyForecast: HourlyWeatherPoint[] = [];
+  private skipTelemetry = false;
+  private cachedMorningRose: AspectElevationRose | null = null;
+  private cachedAfternoonRose: AspectElevationRose | null = null;
   private readonly diurnalCheckpoints = Array.from({ length: 9 }, (_, hour) => ({
     stepIdx: hour * 4,
     valid: false,
@@ -1281,13 +1302,18 @@ export class MountainConditionsEngine {
     this.trailGroomOverrides.clear();
     this.applyTerrainLut(buildStaticTerrainLut(resort, terrain), terrain);
 
-    if (livePayload) return this.setLiveFeed(livePayload, targetHour);
+    this.skipTelemetry = true;
+    try {
+      if (livePayload) return this.setLiveFeed(livePayload, targetHour);
 
-    this.liveFeed = null;
-    this.dataSource = 'preset';
-    this.season = season;
-    this.overrides = scenarioInputs(this.getScenarioSpec(scenarioId), 100, resort);
-    return this.solveAtHour(targetHour ?? this.selectedHour);
+      this.liveFeed = null;
+      this.dataSource = 'preset';
+      this.season = season;
+      this.overrides = scenarioInputs(this.getScenarioSpec(scenarioId), 100, resort);
+      return this.solveAtHour(targetHour ?? this.selectedHour);
+    } finally {
+      this.skipTelemetry = false;
+    }
   }
 
   public setLiveFeed(feed: LiveResortWeatherPayload | null, selectedHour?: number): MountainConditionsSnapshot {
@@ -1669,6 +1695,24 @@ export class MountainConditionsEngine {
     return `${this.resort.id}|${this.resort.baseElevationM}|${this.resort.summitElevationM}|${this.resort.downhillCompassBearingDeg}|${this.season}|${this.scenarioId}|${this.equipmentMode}|${this.dataSource}|${this.crowdFactor}|${this.slopesGroomed ? 1 : 0}|${this.groomingMode}|${this.groomedBaselineHour}|${groomStr}|${o.settledBaseCm}|${o.overnightFreshCm}|${o.basePeakTempC}|${o.relativeHumidityPct ?? 55}|${o.cloudCover}|${o.visibilityKm ?? -1}|${o.snowfallCmHr}|${o.rainMmHr ?? 0}|${o.summitWindKmh}|${o.windGustKmh ?? -1}|${o.windDirectionDeg ?? 235}`;
   }
 
+  private ensureRoseBuckets(): RoseBucketMap {
+    const lut = this.currentLut;
+    if (!lut.roseBuckets) {
+      lut.roseBuckets = buildRoseBucketMap(
+        lut.cellNx,
+        lut.cellNz,
+        lut.cellSlopeDeg,
+        lut.cellElevFrac,
+        lut.cellElevM,
+        lut.cellPisteMask,
+        this.resort.downhillCompassBearingDeg,
+        this.resort.baseElevationM,
+        this.resort.summitElevationM,
+      );
+    }
+    return lut.roseBuckets;
+  }
+
   public solveAtHour(rawHour: number): MountainConditionsSnapshot {
     const targetHour = clamp(rawHour, 8.0, 16.0);
     const solveKey = this.buildSolveCacheKey();
@@ -1678,6 +1722,8 @@ export class MountainConditionsEngine {
       this.liveFeed === this.cachedLiveRef;
     if (!cacheKeyMatches) {
       this.dailyForecast = [];
+      this.cachedMorningRose = null;
+      this.cachedAfternoonRose = null;
       this.cachedStepIdx = -1;
       for (let c = 0; c < this.diurnalCheckpoints.length; c++) {
         this.diurnalCheckpoints[c].valid = false;
@@ -1696,6 +1742,9 @@ export class MountainConditionsEngine {
           trails && published.trails.length === trails.length && published.trails.every((id, i) => id === trails[i].spec.id) &&
           published.hourly.length === 9 && published.hourly.every((point, i) => point.hour === i + 8 && point.trailSnow?.length === trails.length)) {
         this.dailyForecast = published.hourly;
+        if (!this.skipTelemetry && targetHour < 14 && !this.cachedAfternoonRose) {
+          return this.solveSelectedHour(14, false, targetHour);
+        }
       } else {
         return this.solveSelectedHour(16, true, targetHour);
       }
@@ -2068,6 +2117,29 @@ export class MountainConditionsEngine {
         }
       }
 
+      if (fullStep && !this.skipTelemetry && (stepIdx === 8 || stepIdx === 24)) {
+        const isMorning = stepIdx === 8;
+        if ((isMorning && !this.cachedMorningRose) || (!isMorning && !this.cachedAfternoonRose)) {
+          const buckets = this.ensureRoseBuckets();
+          const rose = sampleAspectRoseFromPackedState(
+            isMorning ? 10 : 14,
+            this.resort,
+            buckets.cellRoseBucket,
+            buckets.bucketMeanElevM,
+            packedState,
+            packedStatic,
+            shadowLut,
+            shadowBase,
+            beamScale,
+            diffusePool,
+            baseTempC,
+            tempSpanC,
+          );
+          if (isMorning) this.cachedMorningRose = rose;
+          else this.cachedAfternoonRose = rose;
+        }
+      }
+
       const pisteSum = hourlyStatsOut[0];
       const iceSum = hourlyStatsOut[1];
       const slushSum = hourlyStatsOut[2];
@@ -2185,9 +2257,9 @@ export class MountainConditionsEngine {
 
     if (buildForecast) {
       this.dailyForecast = hourly.slice();
-      // The full-day solve has already produced its strip and checkpoints.
-      if (displayHour !== targetHour) return this.solveSelectedHour(displayHour, false);
     }
+    // The full-day (or telemetry-capture) solve has already produced its checkpoints.
+    if (displayHour !== targetHour) return this.solveSelectedHour(displayHour, false);
 
     // 3. Evaluate exact selectedHour irradiance & pack 128x128 weather texture
     const curSolar = computeSolarPosition(
@@ -2454,6 +2526,41 @@ export class MountainConditionsEngine {
       snotel?.densityPct,
     );
     const patrolDelayActive = this.hasPatrolDelay(targetHour);
+    const compassWindLabel = compassSector(curWeather.windDirectionDeg);
+
+    let aspectRose: MountainConditionsSnapshot['aspectRose'];
+    let verticalTelemetry: VerticalMountainTelemetry | undefined;
+    if (!this.skipTelemetry) {
+      const buckets = this.ensureRoseBuckets();
+      const currentRose = sampleAspectRoseFromGrids(
+        targetHour,
+        this.resort,
+        buckets.cellRoseBucket,
+        buckets.bucketMeanElevM,
+        wetnessGrid,
+        powderGrid,
+        crustGrid,
+        corduroyGrid,
+        mogulGrid,
+        iceGrid,
+        depthGrid,
+        sunGrid,
+        this.airTemperatureGrid,
+      );
+      aspectRose = {
+        morning: this.cachedMorningRose ?? currentRose,
+        afternoon: this.cachedAfternoonRose ?? currentRose,
+        current: currentRose,
+      };
+      verticalTelemetry = computeVerticalMountainTelemetry(
+        this.resort,
+        hourly,
+        currentPoint,
+        compassWindLabel,
+        this.season,
+        solarTerms,
+      );
+    }
 
     const tempSnap: MountainConditionsSnapshot = {
       upperPisteSampleCount: sumDepthN,
@@ -2485,7 +2592,7 @@ export class MountainConditionsEngine {
       resortOperations: this.liveFeed?.operations,
       publicationRevision: this.dailyForecast === this.liveFeed?.publication?.hourly ? this.liveFeed.publication.revision : undefined,
       snotelSummary,
-      compassWindLabel: compassSector(curWeather.windDirectionDeg),
+      compassWindLabel,
       resort: this.resort,
       season: this.season,
       scenarioId: this.scenarioId,
@@ -2500,6 +2607,8 @@ export class MountainConditionsEngine {
       liftWindFactor,
       freshSnowDensityPct,
       patrolDelayActive,
+      ...(aspectRose ? { aspectRose } : {}),
+      ...(verticalTelemetry ? { verticalTelemetry } : {}),
     };
     const experience = computeExperienceReport(tempSnap, undefined, 'metric');
     verdict.overallScore = experience.overallScore;
