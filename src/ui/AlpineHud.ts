@@ -786,25 +786,31 @@ export class AlpineHud {
       const mapHref = r.officialTrailMapUrl ?? '#';
       return `
         <article class="picker-resort-card${idx === 0 ? ' active' : ''}" data-resort="${r.id}" data-resort-region="${regionId}" hidden>
+          <div class="picker-rank-col">
+            <span class="picker-rank-badge" data-resort-rank="${r.id}">#${idx + 1}</span>
+          </div>
           <div class="picker-card-left">
             <div class="picker-card-title-row">
-              <span class="picker-rank-badge" data-resort-rank="${r.id}">#${idx + 1}</span>
               <span class="picker-card-name">${r.name}</span>
               <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
+              <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
             </div>
             <div class="picker-card-sub" data-resort-meta="${r.id}">${r.characterTag ?? r.region}</div>
-            <div class="picker-card-pod-row">
-              <span class="picker-card-pod">${r.modeledPodLabel ?? r.region}</span>
-              <div class="picker-card-links">
-                <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${r.name} head-to-head with active resort">Compare</button>
-                <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
-                <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${r.name}">Open</button>
-              </div>
-            </div>
+            <div class="picker-card-pod">${r.modeledPodLabel ?? r.region}</div>
             <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
+            <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
             <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
           </div>
-          <span class="resort-score" data-resort-score="${r.id}">--</span>
+          <div class="picker-card-right">
+            <div class="picker-score-col">
+              <span class="resort-score" data-resort-score="${r.id}">--</span>
+              <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
+            </div>
+            <div class="picker-card-links">
+              <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${r.name} head-to-head with active resort">Compare</button>
+              <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${r.name}">Open</button>
+            </div>
+          </div>
         </article>`;
     }).join('');
 
@@ -4906,7 +4912,10 @@ export class AlpineHud {
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
     this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}`;
     this.pickerWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : pw.resort.name;
-    this.pickerWinnerScoreEl.textContent = `Overall ${pw.score.toFixed(1)}/10 · ${pw.ratingLabel}`;
+    const ratingSentence = pw.ratingLabel
+      ? pw.ratingLabel.charAt(0).toUpperCase() + pw.ratingLabel.slice(1).toLowerCase()
+      : '';
+    this.pickerWinnerScoreEl.textContent = `Overall ${pw.score.toFixed(1)}/10 · ${ratingSentence}`;
     this.pickerWinnerScoreEl.className = `verdict-score-pill ${
       pw.score < 5.8 ? 'danger' : pw.score < 7.4 ? 'warn' : ''
     }`;
@@ -4934,6 +4943,8 @@ export class AlpineHud {
       const srcEl = btn.querySelector<HTMLElement>(`[data-resort-src="${r.resort.id}"]`);
       const metaEl = btn.querySelector<HTMLElement>(`[data-resort-meta="${r.resort.id}"]`);
       const statsEl = btn.querySelector<HTMLElement>(`[data-resort-stats="${r.resort.id}"]`);
+      const simEl = btn.querySelector<HTMLElement>(`[data-resort-sim="${r.resort.id}"]`);
+      const meterEl = btn.querySelector<HTMLElement>(`[data-resort-meter="${r.resort.id}"]`);
       const factorsEl = btn.querySelector<HTMLElement>(`[data-resort-factors="${r.resort.id}"]`);
       const scoreEl = this.resortScoreEls.get(r.resort.id);
       if (rankEl) rankEl.textContent = `#${r.rank}`;
@@ -4944,15 +4955,16 @@ export class AlpineHud {
       }
       if (metaEl) metaEl.textContent = `${r.resort.characterTag ?? r.resort.region} · ${r.standoutTag}`;
       if (statsEl) {
-        if (r.simTelemetry) {
-          statsEl.textContent = this.formatSimBenchmarkLine(r.simTelemetry);
-        } else {
-          const freshPart =
-            r.freshCm >= 4 && !r.standoutTag.includes('fresh')
-              ? `${formatDepth(r.freshCm, u)} fresh · `
-              : '';
-          statsEl.textContent = `${freshPart}${formatDepth(r.baseCm, u)} base · ${formatWind(r.windKmh, u)} · ${formatTemp(r.midTempC, u)}`;
-        }
+        const freshPart =
+          r.freshCm >= 1
+            ? `${formatDepth(r.freshCm, u)} fresh · `
+            : '';
+        const elevSpan = `${formatElev(r.resort.baseElevationM, u)}–${formatElev(r.resort.summitElevationM, u)}`;
+        statsEl.textContent = `${freshPart}${formatDepth(r.baseCm, u)} base · ${formatTemp(r.midTempC, u)} mid · ${formatWind(r.windKmh, u)} · ${elevSpan}`;
+      }
+      if (simEl) {
+        simEl.hidden = !r.simTelemetry;
+        if (r.simTelemetry) simEl.textContent = this.formatSimBenchmarkLine(r.simTelemetry);
       }
       if (factorsEl && r.factors?.length) {
         factorsEl.innerHTML = renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive);
@@ -4960,6 +4972,9 @@ export class AlpineHud {
       if (scoreEl) {
         scoreEl.textContent = r.score.toFixed(1);
         scoreEl.className = `resort-score ${r.tier}`;
+      }
+      if (meterEl) {
+        meterEl.style.width = `${Math.max(4, Math.min(100, r.score * 10)).toFixed(0)}%`;
       }
       if (this.pickerOpen && this.pickerMode === 'compare') {
         const before = this.pickerResortListEl.children[rankIdx];

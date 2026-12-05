@@ -161,7 +161,7 @@ export function renderVerticalTelemetry(
       </svg>
       <div class="vmt-wind-meta">
         <span>Gusts <strong>${escapeHtml(gustLabel)}</strong></span>
-        <span>Mid high ${escapeHtml(formatTemp(dayHighC, units))} · low ${escapeHtml(formatTemp(dayLowC, units))}</span>
+        <span class="vmt-wind-range">Mid ${escapeHtml(formatTemp(dayLowC, units).replace(/[CF]$/, ''))} / ${escapeHtml(formatTemp(dayHighC, units))}</span>
       </div>
     </div>
   `;

@@ -710,34 +710,134 @@ dialog.resort-picker-dialog {
   border-top: 1px solid var(--atlas-line);
 }
 #picker-resort-list .picker-resort-card {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--atlas-line);
   border-radius: 0;
-  padding: 11px 6px;
+  padding: 13px 8px;
   box-shadow: none;
   transition: background-color 150ms var(--atlas-ease);
 }
 #picker-resort-list .picker-resort-card.active {
   background: #eeedff;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 #picker-resort-list .card-source-pill { display: none; }
+#picker-resort-list .picker-rank-col {
+  display: flex;
+  justify-content: center;
+  padding-top: 1px;
+}
 #picker-resort-list .picker-rank-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 999px;
   background: transparent;
   border: 0;
-  padding: 0;
-  color: var(--atlas-blue);
+  color: var(--atlas-dim);
   font-size: var(--atlas-fs-meta);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+#picker-resort-list .picker-resort-card.is-winner .picker-rank-badge {
+  background: var(--atlas-blue);
+  color: #ffffff;
+}
+#picker-resort-list .picker-card-left {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+#picker-resort-list .picker-card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
 #picker-resort-list .picker-card-name { color: var(--atlas-ink); font-size: 15px; font-weight: 700; }
-#picker-resort-list .picker-card-sub,
-#picker-resort-list .picker-card-stats { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
-#picker-resort-list .picker-card-pod { color: var(--atlas-blue); font-size: var(--atlas-fs-meta); font-weight: 600; }
+#picker-resort-list .picker-card-sub { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); line-height: 1.35; }
+#picker-resort-list .picker-card-pod { color: var(--atlas-blue); font-size: 12.5px; font-weight: 600; }
+#picker-resort-list .picker-card-stats {
+  color: var(--atlas-ink);
+  font-size: 12.5px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+#picker-resort-list .picker-card-sim {
+  color: var(--atlas-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+#picker-resort-list .picker-card-sim[hidden] { display: none; }
+#picker-resort-list .official-map-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: var(--atlas-blue);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(68, 63, 229, 0.35);
+}
+#picker-resort-list .official-map-chip:hover {
+  text-decoration-color: var(--atlas-blue);
+}
+#picker-resort-list .picker-card-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+#picker-resort-list .picker-score-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+#picker-resort-list .resort-score {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--atlas-ink);
+  font: 750 18px/1 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+}
+#picker-resort-list .picker-score-meter {
+  display: block;
+  width: 56px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e2e4ee;
+  overflow: hidden;
+}
+#picker-resort-list .picker-score-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--atlas-blue);
+}
+#picker-resort-list .picker-card-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 #picker-resort-list .compare-mini-chip,
-#picker-resort-list .official-map-chip,
 #picker-resort-list .picker-open-btn {
   min-height: 30px;
   padding: 4px 10px;
@@ -753,13 +853,38 @@ dialog.resort-picker-dialog {
   border-color: var(--atlas-blue);
   color: #ffffff;
 }
-#picker-resort-list .resort-score {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--atlas-ink);
-  font: 750 17px/1.1 var(--atlas-font);
-  font-variant-numeric: tabular-nums;
+#picker-resort-list .card-factor-bars {
+  font-family: var(--atlas-font);
+  margin-top: 3px;
+}
+@media (max-width: 540px) {
+  #picker-winner-banner .picker-winner-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  #picker-winner-banner #btn-pick-winner {
+    width: 100%;
+    justify-content: center;
+  }
+  #picker-resort-list .picker-resort-card {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 6px 8px;
+    padding: 12px 4px;
+  }
+  #picker-resort-list .picker-card-right {
+    grid-column: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 4px;
+  }
+  #picker-resort-list .picker-score-col {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
 }
 
 .ride-results {
@@ -942,7 +1067,7 @@ dialog.resort-picker-dialog {
 
 .trail-map-card [hidden], #day-plan [hidden] { display: none !important; }
 .trail-map-card[data-scope="resort"] #btn-trail-all { display: none; }
-.trail-map-card[data-scope="resort"] { width: min(390px, calc(100vw - 24px)); overflow-y: auto; }
+.trail-map-card[data-scope="resort"] { width: min(390px, calc(100vw - 24px)); overflow-y: auto; padding-bottom: 14px; }
 .trail-map-card[data-scope="resort"].is-expanded { width: min(620px, calc(100vw - 24px)); }
 .network-scopes { display: flex; gap: 3px; background: #25273e; border: 1px solid #3c3f5e; padding: 3px; border-radius: 9px; margin: 8px 0; }
 .network-scopes button, .network-zoom button, .network-detail button, .network-return, .network-more, .network-summary button {
@@ -2004,6 +2129,9 @@ dialog.resort-picker-dialog {
   color: #eef1fb;
   font-weight: 650;
 }
+.vmt-wind-range {
+  white-space: nowrap;
+}
 
 /* Widget B: Aspect x Elevation Snow-Quality Rose (10:00 vs 14:00) */
 .aspect-rose-section {
@@ -2351,6 +2479,83 @@ dialog.resort-picker-dialog {
   }
   .aspect-rose-pair {
     gap: 6px;
+  }
+}
+
+/* Priority 1: Short-screen portrait phones compact #forecast-dock when a primary drawer is open
+   so drawers gain ~215px of usable vertical room while keeping time controls & Hourly forecast tappable. */
+@media (max-width: 959px) and (max-height: 700px) and (orientation: portrait) {
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 8px;
+    padding: 6px 10px 5px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock :is(
+    .quality-lens-legend,
+    #forecast-provenance,
+    .dock-verify-link,
+    #playback-date,
+    .forecast-weather,
+    .rider-position-key,
+    .speed-caption,
+    .forecast-clock label,
+    #btn-jump-best-hour
+  ) {
+    display: none;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-header {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-clock time {
+    font-size: 19px;
+    line-height: 1;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-details-row {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    border-top: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-details-actions {
+    width: auto;
+    justify-content: flex-end;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock #btn-toggle-chart {
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: 12px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    gap: 7px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .timeline-playback {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .timeline-playback .play-day-btn {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock #playback-speed {
+    min-height: 30px;
+    padding: 2px 6px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock .forecast-timeline .hour-tick {
+    min-height: 24px;
+    gap: 2px;
   }
 }
 
