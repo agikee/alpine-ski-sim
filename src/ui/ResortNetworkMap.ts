@@ -6,7 +6,7 @@ import { acceptedLiftRideSec, liftTiming, type LiftTiming } from '../sim/liftTim
 import { describeMapLine, displayName, liftCableMeters, linkedLiftRide, loadNetwork, loadNetworkTerrain, mapNameKey, matchAtlasOperations, networkDirectory, unavailableItinerary, type NetworkEntry, type NetworkFeature,
   type NetworkTerrain, type ResortNetwork } from '../sim/resorts/resortNetwork.ts';
 import { areaDescent, buildNetworkSector, buildNetworkTransfer, courseSelection, canModel } from '../sim/resorts/networkSector.ts';
-import type { BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
+import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { resortStatusPage } from '../sim/resorts/importedResorts.ts';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -48,6 +48,7 @@ export class ResortNetworkMap {
   private feature?: NetworkFeature;
   private paths = new Map<NetworkFeature, SVGPathElement>();
   private sector?: BakedSectorSpec;
+  private defaultSectors = new Map<string, BakedSectorSpec>();
   private descentPath?: SVGPathElement;
   private rated = new Map<number, SVGPathElement[]>();
   private ratings: readonly TrailRideCondition[] = [];
@@ -69,7 +70,12 @@ export class ResortNetworkMap {
   private readonly areas: HTMLElement;
   private readonly transfers: HTMLElement;
   private readonly message: HTMLElement;
-  private areaButtons: Array<{ area: NonNullable<ResortNetwork['areas']>[number]; lift: NetworkFeature; button: HTMLButtonElement }> = [];
+  private areaButtons: Array<{
+    area?: NonNullable<ResortNetwork['areas']>[number];
+    lift?: NetworkFeature;
+    defaultSector?: BakedSectorSpec;
+    button: HTMLButtonElement;
+  }> = [];
   private transferButtons: Array<{ id: string; name: string; button: HTMLButtonElement }> = [];
 
   constructor(private root: HTMLElement, private openSector: (spec: BakedSectorSpec) => Promise<void>) {
@@ -217,6 +223,27 @@ export class ResortNetworkMap {
   private renderAreas(network: ResortNetwork) {
     this.areas.replaceChildren();
     this.areaButtons = [];
+    const defaultSector = this.defaultSectors.get(network.resortId);
+    const hasMatchingArea = Boolean(defaultSector && (network.areas ?? []).some(area => {
+      const lift = network.features.find(feature => feature.id === area.liftId);
+      if (!lift || !canModel(lift)) return false;
+      return Boolean(
+        (defaultSector.lift.sourceId && area.liftId === defaultSector.lift.sourceId)
+        || defaultSector.podId === 'network-' + area.liftId
+        || mapNameKey(defaultSector.podName) === mapNameKey(area.name)
+        || (defaultSector.podId === network.resortId + '-default' && area.name === network.defaultArea)
+        || mapNameKey(defaultSector.lift.name) === mapNameKey(displayName(lift)),
+      );
+    }));
+    if (defaultSector && !hasMatchingArea && (network.areas?.length ?? 0) > 0) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = defaultSector.podName;
+      button.setAttribute('aria-pressed', 'false');
+      button.onclick = () => void this.simulate(() => defaultSector, button);
+      this.areas.append(button);
+      this.areaButtons.push({ defaultSector, button });
+    }
     for (const area of network.areas ?? []) {
       const lift = network.features.find(feature => feature.id === area.liftId);
       if (!lift || !canModel(lift)) continue;
@@ -328,9 +355,17 @@ export class ResortNetworkMap {
   }
   setArea(sector: BakedSectorSpec) {
     this.sector = sector;
+    const learnedDefault = !isExploredArea(sector) && !sector.mappedTransfer && !this.defaultSectors.has(sector.resortId);
+    if (!isExploredArea(sector) && !sector.mappedTransfer) {
+      this.defaultSectors.set(sector.resortId, sector);
+    }
     this.ratings = [];
     this.linkRatings();
-    this.syncActiveAreaButtons();
+    if (learnedDefault && this.network && this.terrain && this.network.resortId === sector.resortId) {
+      this.renderAreas(this.network);
+    } else {
+      this.syncActiveAreaButtons();
+    }
   }
   private syncActiveAreaButtons() {
     const sector = this.sector;
@@ -341,11 +376,12 @@ export class ResortNetworkMap {
         sector!.podId === 'network-' + t.id || mapNameKey(sector!.podName) === mapNameKey(t.name))
       : undefined;
     const activeArea = sameResort && !sector!.mappedTransfer
-      ? this.areaButtons.find(a => sector!.lift.sourceId && a.area.liftId === sector!.lift.sourceId)
-        ?? this.areaButtons.find(a => sector!.podId === 'network-' + a.area.liftId)
-        ?? this.areaButtons.find(a => mapNameKey(sector!.podName) === mapNameKey(a.area.name))
-        ?? this.areaButtons.find(a => sector!.podId === network!.resortId + '-default' && a.area.name === network!.defaultArea)
-        ?? this.areaButtons.find(a => mapNameKey(sector!.lift.name) === mapNameKey(displayName(a.lift)))
+      ? this.areaButtons.find(a => a.defaultSector && sector!.podId === a.defaultSector.podId)
+        ?? this.areaButtons.find(a => a.area && sector!.lift.sourceId && a.area.liftId === sector!.lift.sourceId)
+        ?? this.areaButtons.find(a => a.area && sector!.podId === 'network-' + a.area.liftId)
+        ?? this.areaButtons.find(a => a.area && mapNameKey(sector!.podName) === mapNameKey(a.area.name))
+        ?? this.areaButtons.find(a => a.area && sector!.podId === network!.resortId + '-default' && a.area.name === network!.defaultArea)
+        ?? this.areaButtons.find(a => a.lift && mapNameKey(sector!.lift.name) === mapNameKey(displayName(a.lift)))
       : undefined;
     for (const item of this.areaButtons) {
       const isActive = item === activeArea;
@@ -368,6 +404,7 @@ export class ResortNetworkMap {
     const map = this.network, sector = this.sector;
     if (!map || !sector || sector.resortId !== map.resortId) return;
     const [south,west,north,east] = sector.bbox;
+    const legacyPad = 0.003;
     sector.trails.forEach((trail, i) => {
       const paths: SVGPathElement[] = [];
       const area = map.areas?.find(row => row.descent?.id === trail.id);
@@ -382,12 +419,18 @@ export class ResortNetworkMap {
         this.descentPath = path;
         paths.push(path);
       }
+      const trailKey = mapNameKey(trail.name);
+      const strippedKey = /^advanced\s+/i.test(trail.name) ? mapNameKey(trail.name.replace(/^advanced\s+/i, '')) : '';
       for (const [f,path] of this.paths) {
         if (f.kind !== 'run' || f.area) continue;
-        const sameLegacyRun = !sector.networkElevation && f.name.split(/,\s*/).some(n => mapNameKey(n) === mapNameKey(trail.name)) &&
-          f.paths[0].every(([x,y]) => {
+        const nameMatch = f.name.split(/,\s*/).some(n => {
+          const k = mapNameKey(n);
+          return k === trailKey || (Boolean(strippedKey) && k === strippedKey);
+        });
+        const sameLegacyRun = !sector.networkElevation && nameMatch &&
+          f.paths[0].some(([x,y]) => {
             const lat = map.origin[1] - y / 111195, lon = map.origin[0] + x / map.metersPerDegreeLon;
-            return lat >= south && lat <= north && lon >= west && lon <= east;
+            return lat >= south - legacyPad && lat <= north + legacyPad && lon >= west - legacyPad && lon <= east + legacyPad;
           });
         if (trail.id === f.id || sameLegacyRun) paths.push(path);
       }
@@ -522,7 +565,19 @@ export class ResortNetworkMap {
     const timing = f.kind === 'lift' && canModel(f) ? liftTiming(this.resortId, displayName(f),
       acceptedLiftRideSec(f.rideSeconds, liftCableMeters(line), source?.source),
       { cableMeters: liftCableMeters(line, this.terrain), type: f.grade, source: source?.source }) : undefined;
-    subtitle.textContent = [zone, f.grade.replaceAll('_',' '), describeMapLine(f, this.terrain)].filter(Boolean).join(' · ');
+    let gradeLabel = f.grade;
+    if (f.kind === 'run' && this.sector && !this.sector.networkElevation && this.sector.resortId === this.resortId) {
+      const targetPath = this.paths.get(f);
+      if (targetPath) {
+        for (const [trailIdx, paths] of this.rated) {
+          if (paths.includes(targetPath)) {
+            gradeLabel = this.sector.trails[trailIdx]?.difficulty ?? gradeLabel;
+            break;
+          }
+        }
+      }
+    }
+    subtitle.textContent = [zone, gradeLabel.replaceAll('_',' '), describeMapLine(f, this.terrain)].filter(Boolean).join(' · ');
     const review = this.network && this.terrain && courseSelection(this.network, this.terrain, f);
     if (review) {
       const link = document.createElement('a');

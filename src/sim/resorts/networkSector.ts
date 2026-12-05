@@ -1,7 +1,7 @@
 import { acceptedLiftRideSec } from '../liftTiming.ts';
 import type { BakedSectorSpec } from './sectorTypes.ts';
 import type { ResortProfile, TrailDifficulty } from '../types.ts';
-import { displayName, liftCableMeters, linkedLiftRide, measureMapLine, unavailableItinerary, type MapPoint, type NetworkArea, type NetworkCourse, type NetworkFeature, type NetworkSection, type NetworkTerrain, type NetworkTransfer, type ResortNetwork } from './resortNetwork.ts';
+import { displayName, liftCableMeters, linkedLiftRide, mapNameKey, measureMapLine, unavailableItinerary, type MapPoint, type NetworkArea, type NetworkCourse, type NetworkFeature, type NetworkSection, type NetworkTerrain, type NetworkTransfer, type ResortNetwork } from './resortNetwork.ts';
 import { getResortProfile } from './resortRegistry.ts';
 import { STATION_APPROACH_M as STATION_ACCESS_LIMIT_M } from '../trailRouting.ts';
 
@@ -582,13 +582,17 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     return { ...(bends && { via: ordered.slice(1,-1).map(project) }),
       ...(returning && { returnVia: returning.slice(1,-1).map(project) }) };
   }
-  // Some parallel installations share their terminal coordinates. Keep the
-  // source identity in this case so their overlays can be registered uniquely.
+  // Some lifts share terminal coordinates or display names (e.g. "Unnamed chair lift"
+  // or two-stage lifts). Keep sourceId on those default sectors and on every dynamic
+  // selection so trail-map sync and landscape registration always pick the exact line.
   const sharedStations = lines.some(f => {
     if (f === lift || f.kind !== 'lift') return false;
     const [top, bottom] = endpoints(f, terrain);
     return distance(base, bottom) <= 2 && distance(summit, top) <= 4;
   });
+  const liftNameKey = mapNameKey(displayName(lift));
+  const duplicateLiftName = lines.some(f => f !== lift && f.kind === 'lift' && mapNameKey(displayName(f)) === liftNameKey);
+  const keepLiftSourceId = sharedStations || duplicateLiftName || !isDefaultBaked;
   const insideX = isDefaultBaked ? 170 : 205;
   const insideZ = isDefaultBaked ? 275 : 305;
   const inside = (f: NetworkFeature) => f.paths[0].every(point => {
@@ -650,14 +654,14 @@ function buildSector(network: ResortNetwork, terrain: NetworkTerrain, selected: 
     realBaseElevM: Math.round(terrain.height(base[0], base[1])), realSummitElevM: Math.round(terrain.height(summit[0], summit[1])),
     bearingDeg: (Math.atan2(downX, -downY) * 180 / Math.PI + 360) % 360,
     lift: { name: displayName(lift), type: lift.grade, ...rideReference(lift),
-      ...(sharedStations && { sourceId: lift.id }), ...cable(lift),
+      ...(keepLiftSourceId && { sourceId: lift.id }), ...cable(lift),
       baseX: bottom.x, baseZ: bottom.z, summitX: top.x, summitZ: top.z },
     secondaryLifts: (route ? [route.arrival] : isDefaultBaked
       ? lines.filter(f => f !== lift && f.kind === 'lift' && inside(f)).slice(0, 3)
       : lines.filter(f => f !== lift && f.kind === 'lift' && inside(f))
         .map(f => ({ f, cost: near(f) })).sort((a, b) => a.cost - b.cost).slice(0, 6).map(item => item.f)).map(f => {
       const [hi, lo] = endpoints(f, terrain).map(project);
-      return { name: displayName(f), type: f.grade, ...rideReference(f), ...cable(f), x1: lo.x, z1: lo.z, x2: hi.x, z2: hi.z };
+      return { name: displayName(f), type: f.grade, ...rideReference(f), ...(!isDefaultBaked && { sourceId: f.id }), ...cable(f), x1: lo.x, z1: lo.z, x2: hi.x, z2: hi.z };
     }),
     trails, heightU16Base64: btoa(String.fromCharCode(...new Uint8Array(buffer))),
   };

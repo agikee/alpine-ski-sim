@@ -17,6 +17,7 @@ export interface BakedSecondaryLiftSpec {
   type: string;
   rideSeconds?: number;
   rideTimeSource?: LinkedLiftRideSource;
+  sourceId?: string;
   via?: Array<{ x: number; z: number }>;
   returnVia?: Array<{ x: number; z: number }>;
   x1: number;
