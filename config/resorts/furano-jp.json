@@ -23,6 +23,7 @@
     }
   },
   "officialTrailMapUrl": "https://www.princehotels.com/en/ski/furano/index.html#mountainmap",
+  "officialStatusPageUrl": "https://furapuri.com/ski/",
   "base": {
     "lat": 43.325,
     "lon": 142.3532,

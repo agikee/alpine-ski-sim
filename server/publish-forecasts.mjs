@@ -23,7 +23,7 @@ import { fetchResortOperations } from './resort-operations.mjs';
 import { digest, writeJson, forecastDirectory } from './published-files.mjs';
 import { datedSolarTerms } from '../src/sim/datedSolarTerms.ts';
 
-import { failureLabel, publicationEvidence, recordPoll } from './opening-journal.mjs';
+import { failureLabel, publicationEvidence, recordOperationsStatus, recordPoll } from './opening-journal.mjs';
 
 const modeled = new Set(RESORT_LIST.map(r => r.id));
 const maxWeatherLocations = 20;
@@ -163,6 +163,10 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
             ? Date.parse(edition.localTimeIso + 'Z') - offset * 1000 : NaN;
           const [outcome, details] = publicationEvidence(resort, edition, at, sourceMs);
           observe(resort, outcome, at, details);
+          if (journal) {
+            try { recordOperationsStatus(journal, resort, operations, at); }
+            catch (error) { errors.push(resort.id + ' operations status audit: ' + error.message); }
+          }
           if (journal && outcome === 'saved') {
             try { recordMorningEdition(journal, resort, edition, at); }
             catch (error) { errors.push(resort.id + ' morning depth audit: ' + error.message); }

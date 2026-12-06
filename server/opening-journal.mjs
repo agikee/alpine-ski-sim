@@ -2,6 +2,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { resortClock, resortTimeZone, SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
+import { importedResorts, resortStatusPage } from '../src/sim/resorts/importedResorts.ts';
 import { feedbackDirectory } from './feedback-store.mjs';
 
 export const validationDirectory = () => process.env.ALPINE_VALIDATION_DIR || join(feedbackDirectory, 'validation', 'daily');
@@ -67,7 +68,11 @@ export function openJournal(directory = validationDirectory(), now = new Date())
       PRIMARY KEY(resort,date,area));
     CREATE TABLE IF NOT EXISTS paired_depth_controls (
       version TEXT, resort TEXT, station TEXT, date TEXT, hour INTEGER, revision TEXT NOT NULL, issuedAt TEXT NOT NULL,
-      elevation REAL NOT NULL, persistence REAL NOT NULL, regime TEXT NOT NULL, PRIMARY KEY(version,resort,station,date,hour));`);
+      elevation REAL NOT NULL, persistence REAL NOT NULL, regime TEXT NOT NULL, PRIMARY KEY(version,resort,station,date,hour));
+    CREATE TABLE IF NOT EXISTS operator_status_coverage (
+      resort TEXT, date TEXT, provider TEXT NOT NULL, status TEXT NOT NULL, observedAt TEXT, received INTEGER NOT NULL,
+      primaryLift TEXT, matchedLifts INTEGER NOT NULL, matchedTrails INTEGER NOT NULL, attempts INTEGER NOT NULL,
+      PRIMARY KEY(resort,date));`);
   db.prepare('INSERT OR IGNORE INTO monitor VALUES (1,?)').run(now.toISOString());
   db.prepare('INSERT OR IGNORE INTO morning_depth_monitor VALUES (1,?)').run(now.toISOString());
   return db;
@@ -141,4 +146,49 @@ export function openingCoverage(resort, date, polls, startedAt, now) {
     cutoffSource: hours.length ? 'dated-primary-lift-hours' : 'modeled-08:00', firstSavedAt: first?.firstAt ?? null,
     revision: first?.revision ?? null, weatherSourceAt: first?.sourceTime ?? null,
     lastAttemptAt: rows.map(p => p.lastAt).sort().at(-1) ?? null, attempts: rows.reduce((n,p) => n + p.attempts, 0) };
+}
+
+export function recordOperationsStatus(journal, resort, operations, now = new Date()) {
+  const config = importedResorts[resort.id]?.operations;
+  if (!journal || !config) return;
+  const { date, hour } = resortClock(resort.regionId, now);
+  const at = operations ? Date.parse(operations.observedAt) : NaN;
+  const current = operations && operations.resortId === resort.id && operations.date === date &&
+    Number.isFinite(at) && at <= +now && +now - at <= hourMs;
+  if (current) {
+    const matchedLifts = Object.keys(operations.atlas?.lifts ?? {}).length;
+    const matchedTrails = Object.keys(operations.atlas?.trails ?? {}).length;
+    journal.prepare(`INSERT INTO operator_status_coverage VALUES (?,?,?,?,?,?,?,?,?,1)
+      ON CONFLICT(resort,date) DO UPDATE SET
+      provider=excluded.provider, status='observed', observedAt=excluded.observedAt, received=excluded.received,
+      primaryLift=excluded.primaryLift, matchedLifts=excluded.matchedLifts, matchedTrails=excluded.matchedTrails,
+      attempts=operator_status_coverage.attempts+1`).run(
+      resort.id, date, config.provider, 'observed', operations.observedAt, +now, operations.lift ?? 'unknown',
+      matchedLifts, matchedTrails,
+    );
+    return;
+  }
+  if (hour >= 5 && hour < 16) {
+    journal.prepare(`INSERT INTO operator_status_coverage VALUES (?,?,?,'unverified',NULL,?,'unknown',0,0,1)
+      ON CONFLICT(resort,date) DO UPDATE SET attempts=operator_status_coverage.attempts+1`).run(
+      resort.id, date, config.provider, +now,
+    );
+  }
+}
+
+export function operationsStatusCoverage(journal, resort, date) {
+  const config = importedResorts[resort.id]?.operations;
+  const statusPageUrl = resortStatusPage(resort.id) ?? null;
+  const row = journal?.prepare(`SELECT provider, status, observedAt, received, primaryLift, matchedLifts, matchedTrails, attempts
+    FROM operator_status_coverage WHERE resort=? AND date=?`).get(resort.id, date);
+  return {
+    configuredProvider: config?.provider ?? null,
+    statusPageUrl,
+    state: row ? row.status : config ? 'awaiting-poll' : 'unverified',
+    observedAt: row?.observedAt ?? null,
+    primaryLift: row?.primaryLift ?? 'unknown',
+    matchedLifts: row?.matchedLifts ?? 0,
+    matchedTrails: row?.matchedTrails ?? 0,
+    attempts: row?.attempts ?? 0,
+  };
 }

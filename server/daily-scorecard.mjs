@@ -92,6 +92,25 @@ export function dailyScorecard(report) {
     }
     lines.push('');
   }
+  const withOps = report.resorts.filter(r => r.operations);
+  if (withOps.length) {
+    const configured = withOps.filter(r => r.operations.configuredProvider);
+    const observed = configured.filter(r => r.operations.state === 'observed');
+    const linkOnly = withOps.filter(r => !r.operations.configuredProvider && r.operations.statusPageUrl);
+    lines.push('## Operator lift and trail status', '',
+      `Configured feeds · ${configured.length} resorts (${observed.length} observed today). Official status links only · ${linkOnly.length} resorts.`,
+      '', '| Resort | Local date | Provider | Status | Observed (UTC) | Primary lift | Matched lifts / trails |',
+      '|---|---|---|---|---|---|---|');
+    for (const resort of withOps) {
+      const op = resort.operations;
+      if (!op.configuredProvider && !op.statusPageUrl) continue;
+      const provider = op.configuredProvider ?? 'link-only';
+      const state = op.configuredProvider ? op.state.replaceAll('-', ' ') : 'unverified (status link)';
+      const counts = op.state === 'observed' ? `${op.matchedLifts} / ${op.matchedTrails}` : '—';
+      lines.push(`| ${resort.name} | ${resort.localDate} | ${provider} | ${state} | ${op.observedAt ?? '—'} | ${op.primaryLift} | ${counts} |`);
+    }
+    lines.push('');
+  }
   lines.push('## Learning from skier reports', '');
   if (learning) {
     if (learning.batch) lines.push(`Daily batch through ${learning.batch.throughSkiDate} · ${learning.batch.newReports} newly included reports.`, '');

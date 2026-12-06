@@ -95,6 +95,7 @@ export function validateManifest(raw) {
   }
   check(summit.elevationM > base.elevationM, 'Summit elevation must exceed base elevation');
   check(!raw.officialTrailMapUrl || httpsUrl(raw.officialTrailMapUrl), 'Invalid officialTrailMapUrl');
+  check(!raw.officialStatusPageUrl || httpsUrl(raw.officialStatusPageUrl), 'Invalid officialStatusPageUrl');
   if (map) {
     check(Array.isArray(map.areaIds) && map.areaIds.length > 0 && new Set(map.areaIds).size === map.areaIds.length &&
       map.areaIds.every(key => typeof key === 'string' && /^(node|way|relation|skimap)\/[1-9]\d*$/.test(key)), 'Expected OpenStreetMap or Skimap.org area IDs');
@@ -123,13 +124,15 @@ export function validateManifest(raw) {
   if (operations) {
     const liftAliases = Object.values(operations.liftAliases ?? {});
     const trailAliases = Object.values(operations.trailAliases ?? {});
-    check(['vail', 'alterra', 'reportpal', 'copper', 'rcr', 'aspen'].includes(operations.provider) && httpsUrl(operations.url) &&
+    check(['vail', 'alterra', 'reportpal', 'copper', 'rcr', 'aspen', 'rusutsu', 'yukiyama'].includes(operations.provider) && httpsUrl(operations.url) &&
       (operations.provider === 'aspen' ? httpsUrl(operations.inventoryUrl) : operations.inventoryUrl === undefined) &&
       (operations.statusPageUrl === undefined || httpsUrl(operations.statusPageUrl)) &&
       (operations.area === undefined || text(operations.area)) &&
       (operations.resortName === undefined || (operations.provider === 'alterra' && text(operations.resortName))) &&
       (operations.areaNames === undefined || (operations.provider === 'reportpal' && Array.isArray(operations.areaNames) &&
         operations.areaNames.length > 0 && operations.areaNames.every(text))) &&
+      (operations.provider === 'yukiyama' ? Array.isArray(operations.areaIds) && operations.areaIds.length > 0 &&
+        operations.areaIds.every(id => Number.isSafeInteger(id) && id > 0) : operations.areaIds === undefined) &&
       liftAliases.every(text) && trailAliases.every(names => Array.isArray(names) && names.length && names.every(text)),
     'Invalid operations provider or aliases');
   }

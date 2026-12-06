@@ -175,6 +175,115 @@ function readAlterra(feed, now) {
   };
 }
 
+// Official English names from Rusutsu's published output-lift.js and output-trail.js tables.
+const RUSUTSU_LIFT_NAMES = {
+  wg: 'Yotei gondola', w1q: 'West No.1 Quad Lift', w2q: 'West No.2 Quad Lift', wtp: 'West Tiger Pair Lift',
+  eg1: 'East No.1 Gondola', eg2: 'East No.2 Gondola', eq: 'East Quad Lift', e1p: 'East No.1 Pair Lift',
+  e2p: 'East No.2 Pair Lift', tp: 'Tower Pair Lift', ig: 'Isola Gondola', a1p: 'Across No.1 Pair Lift',
+  a2p: 'Across No.2 Pair Lift', i1q: 'Isola No.1 Quad Lift', i2q: 'Isola No.2 Quad Lift',
+  i3q: 'Isola No.3 Quad Lift', i4qq: 'Isola No.4 Quad Lift', i5p: 'Isola No.5 Pair Lift',
+};
+const RUSUTSU_TRAIL_ZONES = ['west', 'east', 'isola', 'spark'];
+const RUSUTSU_TRAIL_NAMES = {
+  'wm-fm': 'Family', 'wm-wl': 'White Lover', 'wm-bu': 'Bambi - Upper Zone', 'wm-bl': 'Bambi - Lower Zone',
+  'wm-ev': 'Eva', 'wm-el': 'Elite', 'wm-n': 'Natural', 'wm-tg': 'Tiger',
+  'wm-rbu': 'Rainbow - Upper Zone', 'wm-rbm': 'Rainbow - Middle Zone', 'wm-rbl': 'Rainbow - Lower Zone',
+  'wm-dm': 'Dynamic', 'wm-su': 'Sky - Upper Zone', 'wm-sl': 'Sky - Lower Zone',
+  'wm-gu': 'Giant - Upper Zone', 'wm-gl': 'Giant - Lower Zone',
+  'em-ev': 'East Vivaldi', 'em-et': 'Easy Trail', 'em-fb': 'Fuboru',
+  'em-etu': 'East Tignes - Upper Zone', 'em-etl': 'East Tignes - Lower Zone',
+  'em-se': 'Super East', 'em-aa': 'Across A', 'em-ab': 'Across B', 'em-j': 'Joint',
+  'mi-fu': 'Furikozawa - Upper Zone', 'mi-fm': 'Furikozawa - Middle Zone', 'mi-fl': 'Furikozawa - Lower Zone',
+  'mi-igu': 'Isola Grand - Upper Zone', 'mi-igm': 'Isola Grand - Middle Zone', 'mi-igl': 'Isola Grand - Lower Zone',
+  'mi-ia': 'Isola A', 'mi-ib': 'Isola B', 'mi-ic': 'Isola C', 'mi-id': 'Isola D',
+  'mi-idb': 'Isola D Bypass', 'mi-isb': 'Isola Summit Bypass', 'mi-igb': 'Isola Grand Bypass',
+  'mi-sbau': 'Steamboat A - Upper Zone', 'mi-sbal': 'Steamboat A - Lower Zone',
+  'mi-sbbu': 'Steamboat B - Upper Zone', 'mi-sbbm': 'Steamboat B - Middle Zone', 'mi-sbbl': 'Steamboat B - Lower Zone',
+  'mi-r1': 'Rusutsu No. 1', 'mi-hc': 'Heavenly Canyon', 'mi-hs': 'Heavenly Spirit',
+  'mi-hv': 'Heavenly View', 'mi-hra': 'Heavenly Ridge A', 'mi-hrb': 'Heavenly Ridge B', 'mi-ht': 'Heavenly Trail',
+  'sp-scp': 'Side Country Park', 'sp-fp': 'Freedom Park', 'sp-dp': 'Debut Park',
+};
+
+function rusutsuLiftStatus(value) {
+  const key = typeof value === 'string' ? value.trim() : '';
+  if (key === '運転中' || key === '減速運転') return 'open';
+  if (key === '運行待ち' || key === '待機調査中') return 'hold';
+  if (key === '運休' || key === '運休/本日営業終了' || key === '本日営業終了') return 'closed';
+  return 'unknown';
+}
+
+function rusutsuTrailStatus(value) {
+  const key = typeof value === 'string' ? value.trim() : '';
+  if (key === 'オープン') return 'open';
+  if (key === '一部規制あり') return 'hold';
+  if (key === 'クローズ') return 'closed';
+  return 'unknown';
+}
+
+function formatClock(hourValue, minuteValue) {
+  const hour = Number(hourValue), minute = Number(minuteValue);
+  if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour >= 24 || minute < 0 || minute >= 60) return;
+  return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
+}
+
+function readRusutsu(feed, now) {
+  const rawUpdate = String(feed?.other?.update ?? '').trim();
+  if (!/^\d{9,11}$/.test(rawUpdate) || !Array.isArray(feed?.lift)) return;
+  const observedAt = new Date(Number(rawUpdate) * 1000).toISOString();
+  if (!validAge(observedAt, now)) return;
+  const lifts = feed.lift.flatMap(item => {
+    const name = RUSUTSU_LIFT_NAMES[item?.k];
+    if (!name) return [];
+    const open = formatClock(item.sh, item.sm), close = formatClock(item.eh, item.em);
+    const hasHours = open && close && open !== close;
+    return [{ name, status: rusutsuLiftStatus(item.stat), ...(hasHours && { open, close }) }];
+  });
+  // Keep alpine zones and terrain parks; exclude kids park, parking, and summer trekking trails.
+  const trails = RUSUTSU_TRAIL_ZONES.flatMap(zone => (Array.isArray(feed?.trail?.[zone]) ? feed.trail[zone] : []).flatMap(item => {
+    const name = RUSUTSU_TRAIL_NAMES[item?.k];
+    if (!name) return [];
+    return [{ name, status: rusutsuTrailStatus(item.stat) }];
+  }));
+  return { observedAt, lifts, trails };
+}
+
+function yukiyamaLiftStatus(value) {
+  const key = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  if (key === 'OPERATING' || key === 'OPERATION_SLOWED') return 'open';
+  if (key === 'STANDBY' || key === 'OPERATION_TEMPORARILY_SUSPENDED') return 'hold';
+  if (key === 'TODAY_CLOSED' || key === 'SUSPENDED') return 'closed';
+  return 'unknown';
+}
+
+function yukiyamaCourseStatus(value) {
+  const key = typeof value === 'string' ? value.trim().toUpperCase() : '';
+  if (key === 'OPEN') return 'open';
+  if (key === 'PARTIALLY_OPEN' || key === 'PARTIAL_OPEN') return 'hold';
+  if (key === 'CLOSED' || key === 'TODAY_CLOSED') return 'closed';
+  return 'unknown';
+}
+
+// Yukiyama timestamps each lift and course individually in ISO UTC. Like Copper,
+// a fresh change on one item cannot refresh stale items or confirm daily grooming.
+function readYukiyama(feed, region, now) {
+  const today = resortClock(region, now).date;
+  let earliest = Infinity;
+  const current = (items, mapStatus, includeHours) => (Array.isArray(items) ? items : []).flatMap(item => {
+    const name = typeof item?.name === 'string' ? item.name.trim() : '';
+    const updated = typeof item?.updateDate === 'string' ? item.updateDate.trim() : '';
+    if (!name || !/(?:Z|[+-]\d{2}:\d{2})$/.test(updated) || !validAge(updated, now)) return [];
+    const at = Date.parse(updated);
+    if (resortClock(region, new Date(at)).date !== today) return [];
+    const status = mapStatus(item.status);
+    if (status === 'unknown') return [];
+    earliest = Math.min(at, earliest);
+    return [{ name, status, ...(includeHours && { open: item.start_time, close: item.end_time }) }];
+  });
+  const lifts = current(feed?.lifts, yukiyamaLiftStatus, true);
+  const trails = current(feed?.courses, yukiyamaCourseStatus, false);
+  if (Number.isFinite(earliest)) return { observedAt: new Date(earliest).toISOString(), lifts, trails };
+}
+
 function uniqueByName(rows) {
   const byName = new Map();
   for (const row of rows) {
@@ -207,7 +316,10 @@ export function parseResortOperations(raw, config, resort, sector, now = new Dat
     : config.provider === 'aspen' ? readAspen(raw, now)
     : config.provider === 'rcr' ? readRcr(raw, resort.regionId, now)
     : config.provider === 'reportpal' ? readReportPal(raw, config, now)
-    : config.provider === 'copper' ? readCopper(raw, resort.regionId, now) : readAlterra(alterraResortBoard(raw, config), now);
+    : config.provider === 'copper' ? readCopper(raw, resort.regionId, now)
+    : config.provider === 'rusutsu' ? readRusutsu(raw, now)
+    : config.provider === 'yukiyama' ? readYukiyama(raw, resort.regionId, now)
+    : readAlterra(alterraResortBoard(raw, config), now);
   if (!data) return null;
   const mappedLifts = uniqueByName(data.lifts);
   const mappedTrails = uniqueByName(data.trails);
@@ -250,6 +362,26 @@ export async function fetchResortOperations(resort, now = new Date(), request = 
   const { hour } = resortClock(resort.regionId, now);
   if (!config || hour < 5 || hour >= 16) return null;
   async function readBoard() {
+    if (config.provider === 'yukiyama') {
+      const areaIds = Array.isArray(config.areaIds) ? config.areaIds : [];
+      if (!areaIds.length) return null;
+      const readList = async facilityType => {
+        const settled = await Promise.allSettled(areaIds.map(async areaId => {
+          const url = new URL(config.url);
+          url.searchParams.set('facilityType', facilityType);
+          url.searchParams.set('lang', 'en');
+          url.searchParams.set('skiareaId', String(areaId));
+          const response = await request(url.href, { signal: AbortSignal.timeout(8000) });
+          if (!response.ok) return null;
+          const body = await response.json();
+          return Array.isArray(body?.results) ? body.results : null;
+        }));
+        const lists = settled.filter(result => result.status === 'fulfilled' && Array.isArray(result.value)).map(result => result.value);
+        return lists.length ? lists.flat() : null;
+      };
+      const [lifts, courses] = await Promise.all([readList('lift'), readList('course')]);
+      return lifts || courses ? { lifts: lifts ?? [], courses: courses ?? [] } : null;
+    }
     const response = await request(config.url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) return null;
     return ['vail', 'rcr'].includes(config.provider) ? response.text() : response.json();

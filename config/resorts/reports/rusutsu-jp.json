@@ -215,5 +215,67 @@
     "elevationM": 440,
     "temperature": true
   },
+  "operations": {
+    "provider": "rusutsu",
+    "url": "https://rusutsu.com/assets/partial/ajax/trail-and-lift/get-front.php",
+    "statusPageUrl": "https://rusutsu.com/en/lift-and-trail-status/",
+    "liftAliases": {
+      "East Gondola No.1": "East No.1 Gondola",
+      "East Gondola No.2": "East No.2 Gondola",
+      "East Quad": "East Quad Lift",
+      "Isola No1 Quad": "Isola No.1 Quad Lift",
+      "Isola No2 Quad": "Isola No.2 Quad Lift",
+      "Isola No3 Quad": "Isola No.3 Quad Lift",
+      "Isola No4 Quad": "Isola No.4 Quad Lift",
+      "West Gondola": "Yotei gondola",
+      "West No.1 Quad": "West No.1 Quad Lift",
+      "West No.2 Quad": "West No.2 Quad Lift"
+    },
+    "trailAliases": {
+      "Bambi": [
+        "Bambi - Upper Zone",
+        "Bambi - Lower Zone"
+      ],
+      "East Tignes": [
+        "East Tignes - Upper Zone",
+        "East Tignes - Lower Zone"
+      ],
+      "Furikozawa": [
+        "Furikozawa - Upper Zone",
+        "Furikozawa - Middle Zone",
+        "Furikozawa - Lower Zone"
+      ],
+      "Giant": [
+        "Giant - Upper Zone",
+        "Giant - Lower Zone"
+      ],
+      "Isola Grand": [
+        "Isola Grand - Upper Zone",
+        "Isola Grand - Middle Zone",
+        "Isola Grand - Lower Zone"
+      ],
+      "Isola Top Bypass": [
+        "Isola Summit Bypass"
+      ],
+      "Rainbow": [
+        "Rainbow - Upper Zone",
+        "Rainbow - Middle Zone",
+        "Rainbow - Lower Zone"
+      ],
+      "Sky": [
+        "Sky - Upper Zone",
+        "Sky - Lower Zone"
+      ],
+      "Steamboat-A": [
+        "Steamboat A - Upper Zone",
+        "Steamboat A - Lower Zone"
+      ],
+      "Steamboat-B": [
+        "Steamboat B - Upper Zone",
+        "Steamboat B - Middle Zone",
+        "Steamboat B - Lower Zone"
+      ]
+    }
+  },
   "issues": []
 }

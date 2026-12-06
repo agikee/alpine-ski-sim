@@ -19,7 +19,15 @@ interface ImportedResort {
   region?: RegionSpec & { timeZone: string };
   pickerOrder?: number;
   station?: ImportedStation;
-  operations?: { provider: 'vail' | 'alterra' | 'reportpal' | 'copper' | 'rcr' | 'aspen'; url: string; resortName?: string; inventoryUrl?: string; statusPageUrl?: string };
+  operations?: {
+    provider: 'vail' | 'alterra' | 'reportpal' | 'copper' | 'rcr' | 'aspen' | 'rusutsu' | 'yukiyama';
+    url: string;
+    resortName?: string;
+    inventoryUrl?: string;
+    statusPageUrl?: string;
+    areaIds?: number[];
+  };
+  officialStatusPageUrl?: string;
   profile?: ImportedProfile;
 }
 
@@ -33,7 +41,8 @@ export function vailStatusPage(resortId: string): string | undefined {
 }
 
 export function resortStatusPage(resortId: string): string | undefined {
-  return importedResorts[resortId]?.operations?.statusPageUrl ?? vailStatusPage(resortId);
+  const record = importedResorts[resortId];
+  return record?.operations?.statusPageUrl ?? record?.officialStatusPageUrl ?? vailStatusPage(resortId);
 }
 
 export function importedProfile(id: string, defaults: Record<ScenarioId, ScenarioSpec>,

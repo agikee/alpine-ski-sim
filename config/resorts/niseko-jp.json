@@ -47,6 +47,54 @@
     "elevationM": 176,
     "temperature": true
   },
+  "operations": {
+    "provider": "yukiyama",
+    "url": "https://web-api.yukiyama.biz/web-api/latest-facility/backward",
+    "statusPageUrl": "https://www.niseko.ne.jp/en/niseko-lift-status/",
+    "areaIds": [
+      390,
+      379,
+      394,
+      393
+    ],
+    "liftAliases": {
+      "Ace Gondola": "Ace Gondola - 10 Person",
+      "King Gondola": "King Gondola - 8 Person",
+      "Ace Family Quad #1": "Ace Family Quad Lift",
+      "Ace Pair #3": "Ace Quad Lift #3",
+      "Ace Pair #4": "Ace Pair Lift #4",
+      "King Holiday Pair #1": "King Holiday Pair Lift",
+      "King Hooded Lift #3": "King Sixpack Lift #3",
+      "King Lift #4": "King Single Lift #4",
+      "Hanazono Hooded Lift #1": "Hanazono Lift#1",
+      "Hanazono Quad #2": "Hanazono 2",
+      "Hanazono Quad #3": "Hanazono 3",
+      "Niseko Annupuri Gondola": "Annupuri Gondola",
+      "Jumbo Quad Lift #1": "Jumbo Quad #1",
+      "Jumbo Pair Lift #2": "Jumbo Pair #2",
+      "Wonderland Chair A": "Wonderland Chair",
+      "Wonderland Chair B": "Wonderland Chair"
+    },
+    "trailAliases": {
+      "Super to Sennoki": [
+        "Super",
+        "Sennoki"
+      ],
+      "Kokutai & Ni-Kabe": [
+        "Kokutai",
+        "Dai-ni no kabe"
+      ],
+      "Youtei Sunset": [
+        "Yotei Sunset"
+      ],
+      "Snorkel": [
+        "Snowkel"
+      ],
+      "Don't Bliink": [
+        "Don't Blink"
+      ]
+    }
+  },
   "simulation": {
     "characterTag": "Grand Hirafu · Super and Sennoki",
     "lapseRateCPerKm": 6.4,

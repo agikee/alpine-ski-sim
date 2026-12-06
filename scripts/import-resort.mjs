@@ -170,7 +170,7 @@ async function processResort({ manifest, pinDir, snapshot, map, pointPins, weath
 function summarizeResort(input, snapshot) {
   const { manifest, catalog, forecastOnly, network, coverage, terrain, sector, authoredSectorSha, profile, forecastPin, pointPin,
     operator, observationPins, dataIssues } = input;
-  const { id, pickerOrder, region, station, operations } = manifest;
+  const { id, pickerOrder, region, station, operations, officialStatusPageUrl } = manifest;
   const asOf = timestamp(snapshot.asOf);
   const forecast = forecastOnly ? { status: 'not-requested' } : assessWeather(forecastPin, 'forecast', manifest, profile, asOf);
   const pointWeather = assessWeather(pointPin, 'point-weather', manifest, profile, asOf);
@@ -194,10 +194,11 @@ function summarizeResort(input, snapshot) {
     observations: observationsCoverage(observationPins, asOf),
     station: manifest.station ?? null,
     ...(operations && { operations }),
+    ...(officialStatusPageUrl && { officialStatusPageUrl }),
     issues: dataIssues.sort(),
   };
   const record = { capability, region, ...(capability !== 'unavailable' && { catalog }),
-    ...(sector && { profile, station, pickerOrder, operations }) };
+    ...(sector && { profile, station, pickerOrder, operations, ...(officialStatusPageUrl && { officialStatusPageUrl }) }) };
   return { manifest, report, record, network, grid: terrain?.grid, sector };
 }
 

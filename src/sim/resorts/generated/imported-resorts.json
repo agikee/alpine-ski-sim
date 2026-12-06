@@ -2624,7 +2624,8 @@
       "elevationM": 174,
       "temperature": true
     },
-    "pickerOrder": 10
+    "pickerOrder": 10,
+    "officialStatusPageUrl": "https://furapuri.com/ski/"
   },
   "heavenly-tahoe": {
     "capability": "playable",
@@ -7484,7 +7485,55 @@
       "elevationM": 176,
       "temperature": true
     },
-    "pickerOrder": 8
+    "pickerOrder": 8,
+    "operations": {
+      "provider": "yukiyama",
+      "url": "https://web-api.yukiyama.biz/web-api/latest-facility/backward",
+      "statusPageUrl": "https://www.niseko.ne.jp/en/niseko-lift-status/",
+      "areaIds": [
+        390,
+        379,
+        394,
+        393
+      ],
+      "liftAliases": {
+        "Ace Gondola": "Ace Gondola - 10 Person",
+        "King Gondola": "King Gondola - 8 Person",
+        "Ace Family Quad #1": "Ace Family Quad Lift",
+        "Ace Pair #3": "Ace Quad Lift #3",
+        "Ace Pair #4": "Ace Pair Lift #4",
+        "King Holiday Pair #1": "King Holiday Pair Lift",
+        "King Hooded Lift #3": "King Sixpack Lift #3",
+        "King Lift #4": "King Single Lift #4",
+        "Hanazono Hooded Lift #1": "Hanazono Lift#1",
+        "Hanazono Quad #2": "Hanazono 2",
+        "Hanazono Quad #3": "Hanazono 3",
+        "Niseko Annupuri Gondola": "Annupuri Gondola",
+        "Jumbo Quad Lift #1": "Jumbo Quad #1",
+        "Jumbo Pair Lift #2": "Jumbo Pair #2",
+        "Wonderland Chair A": "Wonderland Chair",
+        "Wonderland Chair B": "Wonderland Chair"
+      },
+      "trailAliases": {
+        "Super to Sennoki": [
+          "Super",
+          "Sennoki"
+        ],
+        "Kokutai & Ni-Kabe": [
+          "Kokutai",
+          "Dai-ni no kabe"
+        ],
+        "Youtei Sunset": [
+          "Yotei Sunset"
+        ],
+        "Snorkel": [
+          "Snowkel"
+        ],
+        "Don't Bliink": [
+          "Don't Blink"
+        ]
+      }
+    }
   },
   "northstar-tahoe": {
     "capability": "playable",
@@ -7784,7 +7833,69 @@
       "elevationM": 440,
       "temperature": true
     },
-    "pickerOrder": 9
+    "pickerOrder": 9,
+    "operations": {
+      "provider": "rusutsu",
+      "url": "https://rusutsu.com/assets/partial/ajax/trail-and-lift/get-front.php",
+      "statusPageUrl": "https://rusutsu.com/en/lift-and-trail-status/",
+      "liftAliases": {
+        "East Gondola No.1": "East No.1 Gondola",
+        "East Gondola No.2": "East No.2 Gondola",
+        "East Quad": "East Quad Lift",
+        "Isola No1 Quad": "Isola No.1 Quad Lift",
+        "Isola No2 Quad": "Isola No.2 Quad Lift",
+        "Isola No3 Quad": "Isola No.3 Quad Lift",
+        "Isola No4 Quad": "Isola No.4 Quad Lift",
+        "West Gondola": "Yotei gondola",
+        "West No.1 Quad": "West No.1 Quad Lift",
+        "West No.2 Quad": "West No.2 Quad Lift"
+      },
+      "trailAliases": {
+        "Bambi": [
+          "Bambi - Upper Zone",
+          "Bambi - Lower Zone"
+        ],
+        "East Tignes": [
+          "East Tignes - Upper Zone",
+          "East Tignes - Lower Zone"
+        ],
+        "Furikozawa": [
+          "Furikozawa - Upper Zone",
+          "Furikozawa - Middle Zone",
+          "Furikozawa - Lower Zone"
+        ],
+        "Giant": [
+          "Giant - Upper Zone",
+          "Giant - Lower Zone"
+        ],
+        "Isola Grand": [
+          "Isola Grand - Upper Zone",
+          "Isola Grand - Middle Zone",
+          "Isola Grand - Lower Zone"
+        ],
+        "Isola Top Bypass": [
+          "Isola Summit Bypass"
+        ],
+        "Rainbow": [
+          "Rainbow - Upper Zone",
+          "Rainbow - Middle Zone",
+          "Rainbow - Lower Zone"
+        ],
+        "Sky": [
+          "Sky - Upper Zone",
+          "Sky - Lower Zone"
+        ],
+        "Steamboat-A": [
+          "Steamboat A - Upper Zone",
+          "Steamboat A - Lower Zone"
+        ],
+        "Steamboat-B": [
+          "Steamboat B - Upper Zone",
+          "Steamboat B - Middle Zone",
+          "Steamboat B - Lower Zone"
+        ]
+      }
+    }
   },
   "whistler-bc": {
     "capability": "playable",
@@ -7957,6 +8068,7 @@
       "elevationM": 153,
       "temperature": true
     },
-    "pickerOrder": 11
+    "pickerOrder": 11,
+    "officialStatusPageUrl": "https://zaomountainresort.com/ropeway-lift-information/"
   }
 }

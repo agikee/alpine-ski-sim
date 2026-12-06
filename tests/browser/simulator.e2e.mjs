@@ -976,6 +976,53 @@ test('the whole-resort map distinguishes a reported lift hold from unverified st
   await expect(map.locator('[data-operator-link]')).toHaveCount(0);
 });
 
+test('Japan resorts link official status pages in Day plan and Trail map while keeping unmatched items unverified', async ({ page }) => {
+  const expectedLinks = [
+    ['niseko-jp', 'https://www.niseko.ne.jp/en/niseko-lift-status/', 'Ace Gondola'],
+    ['rusutsu-jp', 'https://rusutsu.com/en/lift-and-trail-status/', 'Isola Gondola'],
+    ['furano-jp', 'https://furapuri.com/ski/', 'Furano Ropeway'],
+    ['zao-onsen-jp', 'https://zaomountainresort.com/ropeway-lift-information/', 'Sunrise Pair'],
+  ];
+  const now = new Date('2026-12-06T01:30:00Z'); // 10:30 JST
+  await page.clock.setFixedTime(now);
+  const rusutsu = RESORT_LIST.find(row => row.id === 'rusutsu-jp');
+  const time = Array.from({ length: 24 }, (_, hour) => `2026-12-06T${String(hour).padStart(2, '0')}:00`);
+  const block = { current: { time: '2026-12-06T10:00' }, hourly: { time, temperature_2m: time.map(() => -5) } };
+  const rusutsuFeed = parseOpenMeteoResortPayload(rusutsu, [block, block]);
+  await page.route('**/forecasts/rusutsu-jp/latest.json', route => route.fulfill({ json: {
+    ...rusutsuFeed, fetchedAtMs: +now, publication: { revision: 'jp-test', trails: [], hourly: [] },
+    operations: { resortId: 'rusutsu-jp', date: '2026-12-06', hour: 10, observedAt: '2026-12-06T01:20:00.000Z',
+      lift: 'open', trails: {}, atlas: { lifts: { isolagondola: 'open' }, trails: {} } },
+  } }));
+
+  for (const [id, statusUrl, sampleLift] of expectedLinks) {
+    const query = id === 'rusutsu-jp' ? `/?resort=${id}&wx=live&hour=10&crowd=40` : `/?resort=${id}&wx=bluebird_corn&hour=10&crowd=40`;
+    await openMountain(page, query);
+    await page.keyboard.press('r');
+    await expect(page.locator('#alpine-canvas')).toBeHidden();
+    await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+    await expect(page.locator('#plan-official-status')).toHaveAttribute('href', statusUrl);
+    await expect(page.locator('#plan-epic-app')).toBeHidden();
+    await page.locator('#btn-close-plan').click();
+
+    await page.getByRole('button', { name: 'Trail map', exact: true }).click();
+    const map = page.locator('#trail-map-card');
+    await expect(map.getByRole('button', { name: 'Whole resort', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    const search = map.getByRole('searchbox', { name: 'Find a run or lift' });
+    await search.fill(sampleLift);
+    await map.locator('.network-results').getByRole('button', { name: new RegExp(sampleLift) }).first().press('Enter');
+    await expect(map.locator('[data-operator-link]')).toHaveAttribute('href', statusUrl);
+    if (id === 'rusutsu-jp') {
+      await expect(map.locator('[data-operator-status]')).toHaveText('Resort reports open · 10:20 local');
+      await search.fill('Yotei gondola');
+      await map.locator('.network-results').getByRole('button', { name: /Yotei gondola/i }).first().press('Enter');
+      await expect(map.locator('[data-operator-status]')).toHaveText('Resort status unverified');
+    } else {
+      await expect(map.locator('[data-operator-status]')).toHaveText('Resort status unverified');
+    }
+  }
+});
+
 for (const { id } of RESORT_LIST) {
   test(`${id} opens from its shared resort URL`, async ({ page }) => {
     await openMountain(page, `/?resort=${id}&wx=bluebird_corn&hour=9&crowd=80`);

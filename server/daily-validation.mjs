@@ -5,7 +5,7 @@ import { scoringStation } from './engine-validation.mjs';
 import { validationStation } from './station-observations.mjs';
 import { matchedReports, issuedBefore } from './train-feedback.mjs';
 import { scoreTrailHours } from './trail-accuracy.mjs';
-import { openingCoverage, shiftDate, wallTime } from './opening-journal.mjs';
+import { openingCoverage, operationsStatusCoverage, shiftDate, wallTime } from './opening-journal.mjs';
 import { morningDepthCoverage } from './morning-depth.mjs';
 import { operatorDepthReport } from './operator-depth.mjs';
 import { japanDepthVersion } from './japan-depth-trial.mjs';
@@ -153,6 +153,7 @@ export async function dailyValidation(journal, db, now = new Date(), resorts = R
     return { resort: resort.id, name: resort.name, localDate: local.date, station: station ? { id: station.id, provider: station.provider } : null,
       lastStationPoll: lastCheck ? { at: lastCheck.lastAt, outcome: lastCheck.outcome } : null,
       lastIndependentReading: latest ? Object.fromEntries(metricNames.map(m => [m, latest.find(r => r.metric === m)?.latest ?? null])) : null,
+      operations: operationsStatusCoverage(journal, resort, local.date),
       stationMetrics: stationMetrics(evidence, resort, dates), trailSurfaces: trailMetrics(evidence, resort, dates),
       days: dates.map(date => {
         const opening = coverage(date);
