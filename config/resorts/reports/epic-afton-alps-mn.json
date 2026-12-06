@@ -283,7 +283,8 @@
       "15": "Chair 15",
       "16": "Chair 16",
       "17": "Chair 17"
-    }
+    },
+    "pollUntilHour": 21
   },
   "issues": []
 }

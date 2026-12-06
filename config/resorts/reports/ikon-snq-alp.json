@@ -169,7 +169,8 @@
       "Sessel": "Sessel Chair",
       "Internationale": "Internationale Chair"
     },
-    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report",
+    "pollUntilHour": 22
   },
   "issues": []
 }

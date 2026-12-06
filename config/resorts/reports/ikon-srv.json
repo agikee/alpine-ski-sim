@@ -358,7 +358,8 @@
       "Barker 6": "Barker 6 #1",
       "Lower Sundance Surface Lift": "Lower Sundance Surface Lift #16"
     },
-    "statusPageUrl": "https://www.sundayriver.com/mountain-report"
+    "statusPageUrl": "https://www.sundayriver.com/mountain-report",
+    "pollUntilHour": 19
   },
   "issues": []
 }

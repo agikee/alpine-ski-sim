@@ -26,6 +26,7 @@ interface ImportedResort {
     inventoryUrl?: string;
     statusPageUrl?: string;
     areaIds?: number[];
+    pollUntilHour?: number;
   };
   officialStatusPageUrl?: string;
   profile?: ImportedProfile;

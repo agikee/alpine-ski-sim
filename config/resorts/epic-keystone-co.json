@@ -53,7 +53,8 @@
   "pickerOrder": 14,
   "operations": {
     "provider": "vail",
-    "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+    "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+    "pollUntilHour": 19
   },
   "simulation": {
     "modeledPodLabel": "Dercum Mountain · Scout"

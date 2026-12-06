@@ -228,7 +228,8 @@
       "Walls Street": [
         "Walls St."
       ]
-    }
+    },
+    "pollUntilHour": 22
   },
   "issues": []
 }

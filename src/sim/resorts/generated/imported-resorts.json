@@ -88,7 +88,8 @@
       "url": "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true",
       "liftAliases": {
         "Lions Express Quad": "Lions Express"
-      }
+      },
+      "pollUntilHour": 22
     }
   },
   "epic-afton-alps-mn": {
@@ -164,7 +165,8 @@
         "15": "Chair 15",
         "16": "Chair 16",
         "17": "Chair 17"
-      }
+      },
+      "pollUntilHour": 21
     }
   },
   "epic-alpe-cimbra-it": {
@@ -1061,7 +1063,8 @@
     "pickerOrder": 14,
     "operations": {
       "provider": "vail",
-      "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx"
+      "url": "https://www.keystoneresort.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",
+      "pollUntilHour": 19
     }
   },
   "epic-kicking-horse-bc": {
@@ -2094,7 +2097,8 @@
         "Walls Street": [
           "Walls St."
         ]
-      }
+      },
+      "pollUntilHour": 22
     }
   },
   "epic-stoneham-qc": {
@@ -3336,7 +3340,8 @@
       "liftAliases": {
         "MC1": "MC 1"
       },
-      "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
+      "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information",
+      "pollUntilHour": 21
     }
   },
   "ikon-beid": {
@@ -3409,7 +3414,8 @@
     "operations": {
       "provider": "reportpal",
       "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
-      "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report"
+      "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report",
+      "pollUntilHour": 21
     }
   },
   "ikon-big": {
@@ -3549,7 +3555,8 @@
         "Silver Bullet Express": "Silver Bullet",
         "Southern Comfort Express": "Southern Comfort"
       },
-      "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report"
+      "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report",
+      "pollUntilHour": 21
     }
   },
   "ikon-blmt": {
@@ -3631,7 +3638,8 @@
       "liftAliases": {
         "Super Bowl": "Superbowl"
       },
-      "statusPageUrl": "https://www.boynemountain.com/mountain-report"
+      "statusPageUrl": "https://www.boynemountain.com/mountain-report",
+      "pollUntilHour": 21
     }
   },
   "ikon-bri": {
@@ -3704,7 +3712,8 @@
       "liftAliases": {
         "Crest Express": "Crest 6",
         "Snake Creek Express": "Snake Creek"
-      }
+      },
+      "pollUntilHour": 21
     }
   },
   "ikon-buck-hill": {
@@ -5043,7 +5052,8 @@
       "statusPageUrl": "https://www.steamboat.com/the-mountain/mountain-report",
       "liftAliases": {
         "Morningside Lift": "Morningside"
-      }
+      },
+      "pollUntilHour": 21
     }
   },
   "ikon-sb3": {
@@ -5560,7 +5570,8 @@
       },
       "liftAliases": {
         "Ballhooter High Speed Quad": "Ballhooter"
-      }
+      },
+      "pollUntilHour": 21
     }
   },
   "ikon-snowy-range-ski-area": {
@@ -5667,7 +5678,8 @@
         "Silver Fir": "Silver Fir Express",
         "Rampart": "Rampart Chair"
       },
-      "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report"
+      "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report",
+      "pollUntilHour": 22
     }
   },
   "ikon-snq-alp": {
@@ -5746,7 +5758,8 @@
         "Sessel": "Sessel Chair",
         "Internationale": "Internationale Chair"
       },
-      "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
+      "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report",
+      "pollUntilHour": 22
     }
   },
   "ikon-snwr": {
@@ -6020,7 +6033,8 @@
         "Barker 6": "Barker 6 #1",
         "Lower Sundance Surface Lift": "Lower Sundance Surface Lift #16"
       },
-      "statusPageUrl": "https://www.sundayriver.com/mountain-report"
+      "statusPageUrl": "https://www.sundayriver.com/mountain-report",
+      "pollUntilHour": 19
     }
   },
   "ikon-stmz": {
@@ -6377,7 +6391,8 @@
           "Mambo Alley",
           "Thunder Mountain"
         ]
-      }
+      },
+      "pollUntilHour": 21
     }
   },
   "ikon-svr": {
@@ -6522,7 +6537,8 @@
           "Cathedral Aisle",
           "Cedar Park"
         ]
-      }
+      },
+      "pollUntilHour": 19
     }
   },
   "ikon-tamarack-resort": {
@@ -7532,7 +7548,8 @@
         "Don't Bliink": [
           "Don't Blink"
         ]
-      }
+      },
+      "pollUntilHour": 20
     }
   },
   "northstar-tahoe": {
@@ -7894,7 +7911,8 @@
           "Steamboat B - Middle Zone",
           "Steamboat B - Lower Zone"
         ]
-      }
+      },
+      "pollUntilHour": 20
     }
   },
   "whistler-bc": {

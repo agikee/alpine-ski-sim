@@ -1023,6 +1023,67 @@ test('Japan resorts link official status pages in Day plan and Trail map while k
   }
 });
 
+test('Day plan honors fractional and extended verified lift hours and excludes confirmed closures', async ({ page }) => {
+  const now = new Date('2026-12-06T00:30:00Z'); // 09:30 JST
+  await page.clock.setFixedTime(now);
+  const time = ['2026-12-05', '2026-12-06'].flatMap(d => Array.from({ length: 24 }, (_, hour) => `${d}T${String(hour).padStart(2, '0')}:00`));
+  const block = {
+    current: { time: '2026-12-06T09:00' },
+    hourly: {
+      time, temperature_2m: time.map(() => -5), rain: time.map(() => 0),
+      snowfall: time.map(() => 1.5), snow_depth: time.map(() => 1.2), wind_speed_10m: time.map(() => 10),
+    },
+  };
+
+  const rusutsu = RESORT_LIST.find(row => row.id === 'rusutsu-jp');
+  const rusutsuFeed = parseOpenMeteoResortPayload(rusutsu, [block, block]);
+  await page.route('**/forecasts/rusutsu-jp/latest.json', route => route.fulfill({ json: {
+    ...rusutsuFeed, fetchedAtMs: +now, publication: { revision: 'jp-hours', trails: [], hourly: [] },
+    operations: {
+      resortId: 'rusutsu-jp', sectorId: 'rusutsu-jp:rusutsu-jp-default',
+      date: '2026-12-06', hour: 9, observedAt: '2026-12-06T00:20:00.000Z',
+      lift: 'open', hours: { open: 9.25, close: 15.5 },
+      trails: { 'lap-reviewed-rusutsu-jp-e6f058a05db0368ba3d7e376ee96b67da0d96a48': 'closed' },
+      atlas: { lifts: { isolagondola: 'open' }, trails: { isolagrand: 'closed' } },
+    },
+  } }));
+  await openMountain(page, '/?resort=rusutsu-jp&wx=live&hour=9.5&crowd=40');
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
+  await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+  await expect(page.locator('#plan-source')).toContainText('Primary lift reported open · Verified lift hours 09:15–15:30');
+  await expect(page.locator('#plan-source')).not.toContainText('Lift status unverified');
+  const legs = page.locator('#plan-legs li');
+  // 08:00–09:15 (before open) and 09:15–10:00 (sole loop trail Isola Grand confirmed closed at 09:20) merge into 08:00–10:00 closed.
+  await expect(legs.first()).toContainText('08:00–10:00');
+  await expect(legs.first()).toContainText('published lift hours');
+  await expect(legs.nth(1)).toContainText('10:00–12:00');
+  await expect(legs.nth(3)).toContainText('14:00–15:30');
+  await expect(legs.last()).toContainText('15:30–16:00');
+  await expect(legs.last()).toContainText('published lift hours');
+
+  const niseko = RESORT_LIST.find(row => row.id === 'niseko-jp');
+  const nisekoFeed = parseOpenMeteoResortPayload(niseko, [block, block]);
+  await page.route('**/forecasts/niseko-jp/latest.json', route => route.fulfill({ json: {
+    ...nisekoFeed, fetchedAtMs: +now, publication: { revision: 'jp-night', trails: [], hourly: [] },
+    operations: {
+      resortId: 'niseko-jp', sectorId: 'niseko-jp:niseko-jp-default',
+      date: '2026-12-06', hour: 9, observedAt: '2026-12-06T00:25:00.000Z',
+      lift: 'open', hours: { open: 8.5, close: 20 }, trails: {},
+      atlas: { lifts: { acegondola: 'open' }, trails: {} },
+    },
+  } }));
+  await openMountain(page, '/?resort=niseko-jp&wx=live&hour=16&crowd=40');
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
+  await page.getByRole('button', { name: 'Day plan', exact: true }).click();
+  await expect(page.locator('#plan-source')).toContainText('Verified lift hours 08:30–20:00 (snow model covers 08:00–16:00)');
+  await expect(page.locator('#plan-legs li').first()).toContainText('08:00–08:30');
+  await expect(page.locator('#plan-legs li').nth(1)).toContainText('08:30–10:00');
+  await page.locator('#plan-start').click();
+  await expect(page.locator('#plan-legs li').first()).toContainText('Verified primary lift hours run until 20:00.');
+});
+
 for (const { id } of RESORT_LIST) {
   test(`${id} opens from its shared resort URL`, async ({ page }) => {
     await openMountain(page, `/?resort=${id}&wx=bluebird_corn&hour=9&crowd=80`);

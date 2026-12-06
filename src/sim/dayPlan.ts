@@ -5,7 +5,7 @@ import type { PerceivedSurface, RiderProfile, TrailDifficulty, TrailSnowForecast
 import { fallbackPassengerRideSec } from './ChairliftSystem.ts';
 import type { LiftTiming } from './liftTiming.ts';
 
-import { currentOperations, forecastSource, goodSnowHour, operationAt, type OperationsObservation } from './forecastTrust.ts';
+import { currentOperations, forecastSource, goodSnowHour, operationAppliesToHour, operationAt, type OperationsObservation } from './forecastTrust.ts';
 
 const REPEAT_COST = 0.6;
 
@@ -181,7 +181,7 @@ export function explainDayPlan(legs: DayPlanLeg[], profile: RiderProfile, maximu
 /** Plan connected laps in the active sector. The full polylines include modeled feeders and returns. */
 export function buildDayPlan(
   snap: MountainConditionsSnapshot, sector: ResortSectorTerrain, profile: RiderProfile, maximum: TrailDifficulty,
-  startHour = 8, operations?: OperationsObservation, timing?: PlanTiming,
+  startHour = 8, operations?: OperationsObservation, timing?: PlanTiming, currentHour?: number,
 ): DayPlanLeg[] {
   if (snap.resort.id !== sector.spec.resortId || !Number.isFinite(startHour) || startHour >= 16) return [];
   const start = Math.max(8, startHour);
@@ -190,29 +190,51 @@ export function buildDayPlan(
   const lift = sector.podLifts[timing?.liftIdx ?? 0];
   type Window = { start: number; end: number; pause?: DayPlanLeg['pause']; trails: TrailSummary[]; options: Candidate[] };
   const windows: Window[] = [];
-  // Keep the route readable in two-hour blocks, splitting at any hourly change in lift availability.
+  const forecastDate = snap.weatherObservation?.forecastDate;
+  const liftHours = lift?.index === 0 && operations?.date === forecastDate && operations?.hours &&
+    operations.hours.open < operations.hours.close ? operations.hours : undefined;
+  const pushSlice = (sliceStart: number, sliceEnd: number, pause: DayPlanLeg['pause'], openTrails: TrailSummary[], hour: number) => {
+    if (sliceEnd <= sliceStart) return;
+    const previous = windows.at(-1);
+    const shared = previous?.trails.filter((trail) => openTrails.includes(trail)) ?? [];
+    if (previous && previous.pause === pause && previous.end === sliceStart &&
+        (pause || (hour % 2 !== 0 && shared.length > 0))) {
+      previous.end = sliceEnd;
+      previous.trails = shared;
+    } else {
+      windows.push({ start: sliceStart, end: sliceEnd, pause, trails: pause ? [] : openTrails, options: [] });
+    }
+  };
+  // Keep the route readable in two-hour blocks, splitting at any hourly or published lift-hour boundary.
   for (let hour = Math.floor(start); hour < 16; hour++) {
+    const slotStart = Math.max(start, hour);
+    const slotEnd = hour + 1;
     const point = snap.hourly.find((entry) => entry.hour === hour);
     const covered = trails.filter((trail) => (point?.trailSnow?.[trail.trailIdx]?.minDepthCm ?? 0) > 0);
-    const openTrails = covered.filter(trail => operationAt(operations, snap.weatherObservation?.forecastDate, hour, trail.id) !== 'closed');
+    const openTrails = covered.filter(trail => operationAt(operations, forecastDate, hour, trail.id, currentHour) !== 'closed');
+    const liftStatus = lift
+      ? (lift.index === 0 ? (operations?.lift && operations.lift !== 'unknown' ? operations.lift : operations?.lifts?.[lift.name])
+        : operations?.lifts?.[lift.name])
+      : undefined;
+    const liftClosed = operationAppliesToHour(operations, forecastDate, hour, currentHour) && liftStatus === 'closed';
     let pause: DayPlanLeg['pause'];
     if (!point || !lift || !point.trailSnow?.length) pause = 'forecast';
-    else if (lift.index === 0 && operations?.date === snap.weatherObservation?.forecastDate && operations?.hours &&
-        (hour < operations.hours.open || hour + 1 > operations.hours.close)) pause = 'closed';
-    else if (operations?.date === snap.weatherObservation?.forecastDate && operations?.hour === hour &&
-        (lift.index === 0 ? operations.lift : operations.lifts?.[lift.name]) === 'closed') pause = 'closed';
+    else if (liftClosed) pause = 'closed';
     else if (isPodLiftOnHold(lift, point, Boolean(point.patrolDelayActive))) pause = 'lift';
     else if (!fits.length) pause = 'difficulty';
     else if (!trails.length) pause = 'access';
     else if (!covered.length) pause = 'cover';
     else if (!openTrails.length) pause = 'closed';
-    const previous = windows.at(-1);
-    const shared = previous?.trails.filter((trail) => openTrails.includes(trail)) ?? [];
-    if (previous && previous.pause === pause && (pause || (hour % 2 !== 0 && shared.length > 0))) {
-      previous.end = hour + 1;
-      previous.trails = shared;
+    if (liftHours && pause !== 'forecast') {
+      if (slotEnd <= liftHours.open || slotStart >= liftHours.close) {
+        pushSlice(slotStart, slotEnd, 'closed', [], hour);
+        continue;
+      }
+      if (slotStart < liftHours.open) pushSlice(slotStart, liftHours.open, 'closed', [], hour);
+      pushSlice(Math.max(slotStart, liftHours.open), Math.min(slotEnd, liftHours.close), pause, openTrails, hour);
+      if (liftHours.close < slotEnd) pushSlice(liftHours.close, slotEnd, 'closed', [], hour);
     } else {
-      windows.push({ start: Math.max(start, hour), end: hour + 1, pause, trails: openTrails, options: [] });
+      pushSlice(slotStart, slotEnd, pause, openTrails, hour);
     }
   }
   for (const window of windows) {
@@ -298,11 +320,14 @@ export function recommendedTripHour(
   observation: OperationsObservation | undefined, now = new Date(),
 ): number | null {
   const operations = currentOperations(observation, snap, now.getTime());
-  if (forecastSource(snap, now) !== 'Weather forecast' || !operations?.hours || operations.lift === 'closed') return null;
+  const primaryName = sector.podLifts[0]?.name;
+  const primaryClosed = operations?.lift === 'closed' || (primaryName !== undefined && operations?.lifts?.[primaryName] === 'closed');
+  if (forecastSource(snap, now) !== 'Weather forecast' || !operations?.hours || primaryClosed) return null;
   const timing = planTiming(sector);
   if (timing.liftIdx !== 0) return null;
-  const start = Math.max(8, resortClock(snap.resort.regionId, now).hour);
-  const legs = buildDayPlan(snap, sector, profile, maximum, start, operations, timing);
+  const nowHour = resortClock(snap.resort.regionId, now).hour;
+  const start = Math.max(8, nowHour);
+  const legs = buildDayPlan(snap, sector, profile, maximum, start, operations, timing, nowHour);
   const eligible = snap.hourly.filter(point => {
     const leg = legs.find(item => item.start <= point.hour && point.hour < item.end);
     const trail = leg?.trail;

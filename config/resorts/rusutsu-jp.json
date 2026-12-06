@@ -109,7 +109,8 @@
         "Steamboat B - Middle Zone",
         "Steamboat B - Lower Zone"
       ]
-    }
+    },
+    "pollUntilHour": 20
   },
   "simulation": {
     "characterTag": "Mt. Isola · Sheltered Birch Pow",

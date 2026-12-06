@@ -93,7 +93,8 @@
       "Don't Bliink": [
         "Don't Blink"
       ]
-    }
+    },
+    "pollUntilHour": 20
   },
   "simulation": {
     "characterTag": "Grand Hirafu · Super and Sennoki",

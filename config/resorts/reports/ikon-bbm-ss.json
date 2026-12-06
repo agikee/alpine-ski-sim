@@ -189,7 +189,8 @@
     "liftAliases": {
       "MC1": "MC 1"
     },
-    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information"
+    "statusPageUrl": "https://www.bigbearmountainresort.com/mountain-information",
+    "pollUntilHour": 21
   },
   "issues": []
 }

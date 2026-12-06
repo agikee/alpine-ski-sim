@@ -133,6 +133,8 @@ export function validateManifest(raw) {
         operations.areaNames.length > 0 && operations.areaNames.every(text))) &&
       (operations.provider === 'yukiyama' ? Array.isArray(operations.areaIds) && operations.areaIds.length > 0 &&
         operations.areaIds.every(id => Number.isSafeInteger(id) && id > 0) : operations.areaIds === undefined) &&
+      (operations.pollUntilHour === undefined || (Number.isSafeInteger(operations.pollUntilHour) &&
+        operations.pollUntilHour >= 17 && operations.pollUntilHour <= 23)) &&
       liftAliases.every(text) && trailAliases.every(names => Array.isArray(names) && names.length && names.every(text)),
     'Invalid operations provider or aliases');
   }

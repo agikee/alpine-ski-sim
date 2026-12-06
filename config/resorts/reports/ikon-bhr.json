@@ -227,7 +227,8 @@
   "operations": {
     "provider": "reportpal",
     "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
-    "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report"
+    "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report",
+    "pollUntilHour": 21
   },
   "issues": []
 }

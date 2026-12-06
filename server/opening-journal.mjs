@@ -4,6 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { resortClock, resortTimeZone, SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
 import { importedResorts, resortStatusPage } from '../src/sim/resorts/importedResorts.ts';
 import { feedbackDirectory } from './feedback-store.mjs';
+import { inOperationsPollingWindow } from './resort-operations.mjs';
 
 export const validationDirectory = () => process.env.ALPINE_VALIDATION_DIR || join(feedbackDirectory, 'validation', 'daily');
 const hourMs = 3_600_000;
@@ -168,7 +169,7 @@ export function recordOperationsStatus(journal, resort, operations, now = new Da
     );
     return;
   }
-  if (hour >= 5 && hour < 16) {
+  if (inOperationsPollingWindow(config, hour)) {
     journal.prepare(`INSERT INTO operator_status_coverage VALUES (?,?,?,'unverified',NULL,?,'unknown',0,0,1)
       ON CONFLICT(resort,date) DO UPDATE SET attempts=operator_status_coverage.attempts+1`).run(
       resort.id, date, config.provider, +now,

@@ -47,22 +47,23 @@
     "provider": "vail",
     "url": "https://www.aftonalps.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",
     "liftAliases": {
-      "9": "Chair 9",
-      "17": "Chair 17",
-      "5": "Chair 5",
-      "12": "Chair 12",
-      "7": "Chair 7",
-      "3": "Chair 3",
-      "2": "Chair 2",
-      "16": "Chair 16",
-      "10": "Chair 10",
-      "13": "Chair 13",
-      "6": "Chair 6",
-      "11": "Chair 11",
-      "15": "Chair 15",
       "1": "Chair 1",
-      "4": "Chair 4"
-    }
+      "2": "Chair 2",
+      "3": "Chair 3",
+      "4": "Chair 4",
+      "5": "Chair 5",
+      "6": "Chair 6",
+      "7": "Chair 7",
+      "9": "Chair 9",
+      "10": "Chair 10",
+      "11": "Chair 11",
+      "12": "Chair 12",
+      "13": "Chair 13",
+      "15": "Chair 15",
+      "16": "Chair 16",
+      "17": "Chair 17"
+    },
+    "pollUntilHour": 21
   },
   "simulation": {
     "modeledPodLabel": "9 · Susie's Meadow"

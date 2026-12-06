@@ -58,7 +58,8 @@
     },
     "liftAliases": {
       "Ballhooter High Speed Quad": "Ballhooter"
-    }
+    },
+    "pollUntilHour": 21
   },
   "simulation": {
     "modeledPodLabel": "Cascade · Cascade"

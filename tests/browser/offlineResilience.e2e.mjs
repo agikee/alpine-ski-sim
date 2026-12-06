@@ -202,7 +202,10 @@ test('Report snow preserves draft offline across resort switches and submits cle
   const pageErrors = [];
   page.on('pageerror', err => pageErrors.push(err.message));
 
-  const expiresAt = Date.now() + 3_600_000;
+  // Pin clock to midday Heavenly time (12:00 PST) so morning report hours are always selectable regardless of wall clock.
+  const fixedNow = new Date('2026-12-06T20:00:00Z');
+  await page.clock.setFixedTime(fixedNow);
+  const expiresAt = fixedNow.getTime() + 3_600_000;
   let offline = false;
   let submitted = 0;
   await page.route('**/api/report-auth', route =>
@@ -216,6 +219,8 @@ test('Report snow preserves draft offline across resort switches and submits cle
   await page.goto('/?resort=heavenly-tahoe&wx=bluebird_corn&hour=11&crowd=40');
   await expect(page.locator('#directory-shell')).toBeHidden();
   await expect(page.locator('#btn-resort-picker')).toBeVisible();
+  await page.keyboard.press('r');
+  await expect(page.locator('#alpine-canvas')).toBeHidden();
 
   // Preload Niseko online so offline switch back-and-forth works cleanly
   await switchResort(page, 'Niseko', 'niseko-jp');

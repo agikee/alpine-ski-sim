@@ -17,7 +17,7 @@ import { TrailReportForm, trailReportMarkup } from './TrailReportForm.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
 import { currentOperations, forecastSource, openingDepthDescription, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
-import { REGION_TIME_ZONES, resortTimeZone } from '../sim/trailReports.ts';
+import { REGION_TIME_ZONES, resortClock, resortTimeZone } from '../sim/trailReports.ts';
 import { recommendedTripHour, buildDayPlan, explainDayPlan, planTiming, TRAIL_LEVELS } from '../sim/dayPlan.ts';
 import {
   classifyMogulScale,
@@ -2659,6 +2659,7 @@ export class AlpineHud {
     const sourceLine = this.forecastDescription(snap);
     const depthSource = openingDepthDescription(snap);
     const operations = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const liveHour = operations ? resortClock(snap.resort.regionId, new Date()).hour : undefined;
     const startButton = this.planPanel.querySelector<HTMLButtonElement>('#plan-start')!;
     const start = this.planFromSelectedTime ? snap.selectedHour : 8;
     startButton.textContent = this.planFromSelectedTime ? 'Show full day' : `From ${formatHourLabel(snap.selectedHour)}`;
@@ -2667,7 +2668,7 @@ export class AlpineHud {
     const sampledWait = this.lastTelemetry?.primaryLiftSampleWaitSec;
     const waitRange = this.lastTelemetry?.primaryLiftWaitRangeSec;
     const queue = sampledWait === undefined ? undefined : Math.round(sampledWait);
-    const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, depthSource, operations?.observedAt, queue].join('|');
+    const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, depthSource, operations?.observedAt, liveHour, queue].join('|');
     if (filter === this.planLastFilter && this.planLastHour === snap.hourly[0]) {
       this.markPlanWindow(snap.selectedHour);
       return;
@@ -2681,11 +2682,19 @@ export class AlpineHud {
     find('#plan-resort').textContent = snap.resort.name;
     find('#plan-point-forecast').hidden = !hasMappedSlope(snap.resort.id) || IS_SITES_DEMO || IS_HEAVENLY_BETA;
     find('#plan-depth-source').textContent = depthSource;
-    find('#plan-source').textContent = sector.spec.podName + ' · ' + sourceLine + (IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && snap.weatherObservation
-      ? ` · ${operations?.lift === 'closed' ? 'Primary lift reported closed' : operations?.lift === 'open' ? 'Primary lift reported open' : 'Lift status unverified'}`
-      : '');
-    if (hasMappedSlope(snap.resort.id)) find('#plan-source').append(sector.spec.returnToLift ?
-      ' · Rider-tested lift return · Lift status unverified' : ' · Mapped descent · Lift return unverified');
+    const primaryLiftStatus = operations?.lift === 'closed' ? 'Primary lift reported closed'
+      : operations?.lift === 'open' ? 'Primary lift reported open' : '';
+    const verifiedHours = operations?.hours
+      ? `Verified lift hours ${formatHourLabel(operations.hours.open)}–${formatHourLabel(operations.hours.close)}` +
+        (operations.hours.close > 16 ? ' (snow model covers 08:00–16:00)' : '')
+      : '';
+    const statusParts = [primaryLiftStatus, verifiedHours].filter(Boolean);
+    const showBetaUnverified = IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && snap.weatherObservation && !statusParts.length;
+    find('#plan-source').textContent = [sector.spec.podName, sourceLine, ...statusParts,
+      ...(showBetaUnverified ? ['Lift status unverified'] : [])].join(' · ');
+    if (hasMappedSlope(snap.resort.id)) find('#plan-source').append(sector.spec.returnToLift
+      ? (statusParts.length ? ' · Rider-tested lift return' : ' · Rider-tested lift return · Lift status unverified')
+      : ' · Mapped descent · Lift return unverified');
     const source = forecastSource(snap);
     find('#plan-context').textContent = source === 'Weather forecast'
       ? 'Experimental lap windows · resort time' : 'Simulation preview · resort time';
@@ -2709,14 +2718,16 @@ export class AlpineHud {
     map.hidden = !snap.resort.officialTrailMapUrl;
     if (snap.resort.officialTrailMapUrl) map.href = snap.resort.officialTrailMapUrl;
     const maximum = this.planLevel.value as TrailDifficulty;
-    const legs = buildDayPlan(snap, sector, this.riderProfile, maximum, start, operations, assumptions);
+    const legs = buildDayPlan(snap, sector, this.riderProfile, maximum, start, operations, assumptions, liveHour);
     find('#plan-why').hidden = !legs.length;
     find('#plan-strategy').textContent = legs.length ? explainDayPlan(legs, this.riderProfile, maximum) : '';
     const list = find('#plan-legs');
     if (!legs.length) {
       const message = document.createElement('li');
       message.className = 'plan-pause';
-      message.textContent = 'The modeled ski day ends at 16:00.';
+      message.textContent = operations?.hours && operations.hours.close > 16
+        ? `The modeled daylight snow window ends at 16:00. Verified primary lift hours run until ${formatHourLabel(operations.hours.close)}.`
+        : 'The modeled ski day ends at 16:00.';
       list.replaceChildren(message);
       return;
     }
@@ -3430,8 +3441,10 @@ export class AlpineHud {
     }
     this.verdictWindowEl.textContent = hour === null ? '' : formatHourLabel(hour);
     this.verdictWindowEl.parentElement!.hidden = hour === null;
+    const primaryClosed = ops?.lift === 'closed' || (this.activeSector?.podLifts[0]?.name !== undefined &&
+      ops?.lifts?.[this.activeSector.podLifts[0].name] === 'closed');
     this.forecastProvenance.textContent = this.forecastDescription(snap) +
-      (ops?.lift === 'closed' ? ' · Primary lift reported closed' : source === 'Weather forecast' && !ops?.hours ? ' · Lift hours unverified' : '');
+      (primaryClosed ? ' · Primary lift reported closed' : source === 'Weather forecast' && !ops?.hours ? ' · Lift hours unverified' : '');
     if (snap.publicationRevision && !isExploredArea(this.activeSector?.spec)) {
       const link = document.createElement('a');
       link.textContent = 'Forecast record';
@@ -4714,9 +4727,10 @@ export class AlpineHud {
     const snap = this.lastSnap;
     const operations = snap && currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
     if (operations && snap) {
+      const liveHour = resortClock(snap.resort.regionId, new Date()).hour;
       tiers = tiers.map(info => {
         const trail = this.activeTrailSummaries[info.trailIdx];
-        const status = trail && operationAt(operations, snap.weatherObservation?.forecastDate, Math.floor(snap.selectedHour), trail.id);
+        const status = trail && operationAt(operations, snap.weatherObservation?.forecastDate, Math.floor(snap.selectedHour), trail.id, liveHour);
         return { ...info, operatingStatus: status ?? 'unknown' };
       });
     }

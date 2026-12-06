@@ -54,7 +54,8 @@
       "Sessel": "Sessel Chair",
       "Internationale": "Internationale Chair"
     },
-    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report"
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report",
+    "pollUntilHour": 22
   },
   "simulation": {
     "modeledPodLabel": "Armstrong Express · Debbie's Gold"

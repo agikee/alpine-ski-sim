@@ -53,7 +53,8 @@
     "liftAliases": {
       "Super Bowl": "Superbowl"
     },
-    "statusPageUrl": "https://www.boynemountain.com/mountain-report"
+    "statusPageUrl": "https://www.boynemountain.com/mountain-report",
+    "pollUntilHour": 21
   },
   "simulation": {
     "modeledPodLabel": "Meadows · The Meadows"

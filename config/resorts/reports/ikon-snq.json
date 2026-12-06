@@ -368,7 +368,8 @@
       "Silver Fir": "Silver Fir Express",
       "Rampart": "Rampart Chair"
     },
-    "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report"
+    "statusPageUrl": "https://www.summitatsnoqualmie.com/mountain-report",
+    "pollUntilHour": 22
   },
   "issues": []
 }

@@ -294,7 +294,8 @@
     "liftAliases": {
       "Crest Express": "Crest 6",
       "Snake Creek Express": "Snake Creek"
-    }
+    },
+    "pollUntilHour": 21
   },
   "issues": []
 }

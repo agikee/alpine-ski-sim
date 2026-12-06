@@ -317,7 +317,8 @@
     "statusPageUrl": "https://www.steamboat.com/the-mountain/mountain-report",
     "liftAliases": {
       "Morningside Lift": "Morningside"
-    }
+    },
+    "pollUntilHour": 21
   },
   "issues": []
 }

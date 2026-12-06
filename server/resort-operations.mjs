@@ -5,6 +5,20 @@ import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { resortInstant } from './morning-depth.mjs';
 import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
 
+export const DEFAULT_OPERATIONS_START_HOUR = 5;
+export const DEFAULT_OPERATIONS_END_HOUR = 16;
+
+export function operationsPollingWindow(config) {
+  const endHour = Number.isSafeInteger(config?.pollUntilHour) && config.pollUntilHour > DEFAULT_OPERATIONS_END_HOUR && config.pollUntilHour <= 23
+    ? config.pollUntilHour : DEFAULT_OPERATIONS_END_HOUR;
+  return { startHour: DEFAULT_OPERATIONS_START_HOUR, endHour };
+}
+
+export function inOperationsPollingWindow(config, hour) {
+  const { startHour, endHour } = operationsPollingWindow(config);
+  return Number.isFinite(hour) && hour >= startHour && hour < endHour;
+}
+
 const validAge = (stamp, now) => {
   const at = Date.parse(stamp);
   const age = now.getTime() - at;
@@ -360,7 +374,7 @@ export function parseResortOperations(raw, config, resort, sector, now = new Dat
 export async function fetchResortOperations(resort, now = new Date(), request = fetch, sharedBoards) {
   const config = imported[resort.id]?.operations;
   const { hour } = resortClock(resort.regionId, now);
-  if (!config || hour < 5 || hour >= 16) return null;
+  if (!config || !inOperationsPollingWindow(config, hour)) return null;
   async function readBoard() {
     if (config.provider === 'yukiyama') {
       const areaIds = Array.isArray(config.areaIds) ? config.areaIds : [];

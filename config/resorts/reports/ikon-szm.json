@@ -497,7 +497,8 @@
         "Cathedral Aisle",
         "Cedar Park"
       ]
-    }
+    },
+    "pollUntilHour": 19
   },
   "issues": []
 }

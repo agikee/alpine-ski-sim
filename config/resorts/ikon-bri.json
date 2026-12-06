@@ -56,7 +56,8 @@
     "liftAliases": {
       "Crest Express": "Crest 6",
       "Snake Creek Express": "Snake Creek"
-    }
+    },
+    "pollUntilHour": 21
   },
   "simulation": {
     "modeledPodLabel": "Snake Creek Express · Sunshine"

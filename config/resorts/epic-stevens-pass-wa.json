@@ -61,7 +61,8 @@
       "Walls Street": [
         "Walls St."
       ]
-    }
+    },
+    "pollUntilHour": 22
   },
   "simulation": {
     "modeledPodLabel": "Kehr's Chair · Showcase"

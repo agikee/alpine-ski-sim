@@ -245,7 +245,8 @@
     "url": "https://www.cypressmountain.com/api/reportpal?resortName=cy&useReportPal=true",
     "liftAliases": {
       "Lions Express Quad": "Lions Express"
-    }
+    },
+    "pollUntilHour": 22
   },
   "issues": []
 }

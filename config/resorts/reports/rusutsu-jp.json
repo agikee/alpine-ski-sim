@@ -275,7 +275,8 @@
         "Steamboat B - Middle Zone",
         "Steamboat B - Lower Zone"
       ]
-    }
+    },
+    "pollUntilHour": 20
   },
   "issues": []
 }

@@ -305,7 +305,8 @@
       "Silver Bullet Express": "Silver Bullet",
       "Southern Comfort Express": "Southern Comfort"
     },
-    "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report"
+    "statusPageUrl": "https://www.bluemountain.ca/mountain/mountain-report",
+    "pollUntilHour": 21
   },
   "issues": []
 }

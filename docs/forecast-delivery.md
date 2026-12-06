@@ -130,6 +130,20 @@ Other mapped resorts refresh once per four-hour UTC window outside those daytime
 
 Run `pnpm forecasts:usage` on the publishing Mac to see seven UTC dates of the publisher’s upstream HTTP requests, requested locations and HTTP 429 responses, grouped by full hourly, current-only and directory weather. The report also shows the latest allowance, remaining balance, observation time and reset for each window the provider returned in response headers. A cached or locally deferred request consumes no upstream call. The provider’s balance also reflects independent jobs sharing the endpoint. A multi-location request can consume multiple units of the provider’s allowance. [Open-Meteo usage accounting](https://open-meteo.com/en/pricing)
 
+### Low-quota Mac cadence checkpoint · December 6, 2026 (`10:12Z`)
+
+Read-only checkpoint after switching the local Mac scheduler to the `30`-minute alpine / `6`-hour directory cadence (`LOCAL_FORECAST_PUBLISHER_MINUTES = 30`, `DIRECTORY_WEATHER_REFRESH_HOURS = 6`, commit `ece35dd`):
+
+| UTC Date | Cadence | Requests | Locations (`current` / `directory` / `hourly`) | `rate_limited` | Notes |
+| --- | --- | ---: | ---: | ---: | --- |
+| `2026-11-30` → `2026-12-02` (3 full days) | 15-min / 3-h | `1,490–1,526` | `7,990–8,252` (`~4,280` / `~1,856` / `~2,080`) | `0` | Borderline against `10,000` weighted units/day |
+| `2026-12-03` → `2026-12-05` (3 days) | 15-min / 3-h | `770–1,231` | `4,516–6,782` (truncated at `429`) | `1` / day | Hit `HTTP 429` (`remaining: 0 / 10,000`) each day |
+| **`2026-12-06` (`00:00–10:12Z`, `10.2 h`)** | **30-min / 6-h** | **`256`** | **`1,682` (`422` / `696` / `564`)** | **`0`** | `60 s` window `539/600` remaining; `mapped_budget: 0`; on pace for `~4,580` locations (`~5,200–5,600` weighted units/day, `>40%` headroom below `<9,000`/day) |
+
+- **Zero Open-Meteo quota impact from night-skiing operator polling:** Extending `fetchResortOperations` and `recordOperationsStatus` to each night-skiing resort's `pollUntilHour` only calls resort operator status endpoints during existing `publish-forecasts.mjs` passes; `publish-forecasts.mjs` keeps `afterHours: hour < 5 || hour >= 18` unchanged for Open-Meteo (`0` extra weather calls).
+- **Live operator coverage table:** `operator_status_coverage` in `~/.alpine-ski-sim/validation/daily/coverage.sqlite` began logging automatically at `2026-12-06T10:07Z` (`14` East Coast resorts recorded `05:07 EST` pre-opening checks).
+- **Full 24-hour confirmation:** Complete first full UTC day verification (`<9,000` weighted units and `rate_limited: 0`) at **`2026-12-07T00:00Z`**.
+
 
 Set `ALPINE_FORECAST_DIR` to the persistent publication directory. The default is `~/.alpine-ski-sim/public-forecasts`. The publisher and feedback service share the [configured feedback database](./conditions-validation.md#receiving-reports). Set `OPEN_METEO_API_KEY` on the publisher for a commercial weather account. Directory weather is fetched in batches of up to 20 destinations every three hours. Modeled resorts use regional batches and configured snow stations. Normal page loads only read publications. A failed or incomplete upstream response leaves the previous file in place and the client checks its timestamps.
 

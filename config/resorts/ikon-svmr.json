@@ -65,7 +65,8 @@
         "Mambo Alley",
         "Thunder Mountain"
       ]
-    }
+    },
+    "pollUntilHour": 21
   },
   "simulation": {
     "modeledPodLabel": "Chair 1 · Upper Wine Rock to Thunder Mountain"

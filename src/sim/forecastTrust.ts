@@ -69,8 +69,16 @@ export function goodSnowHour(snow: TrailSnowForecast) {
     (snow.surface === 'Corduroy' || snow.surface === 'Spring Corn' || snow.surface === 'Fresh Powder');
 }
 
-export function operationAt(ops: OperationsObservation | undefined, date: string | undefined, hour: number, trail: string): OperatingStatus {
-  return ops && ops.date === date && ops.hour === hour ? ops.trails[trail] ?? 'unknown' : 'unknown';
+export function operationAppliesToHour(
+  ops: OperationsObservation | undefined, date: string | undefined, hour: number, currentHour?: number,
+): boolean {
+  return Boolean(ops && ops.date === date && (ops.hour === hour || (currentHour !== undefined && hour === currentHour)));
+}
+
+export function operationAt(
+  ops: OperationsObservation | undefined, date: string | undefined, hour: number, trail: string, currentHour?: number,
+): OperatingStatus {
+  return operationAppliesToHour(ops, date, hour, currentHour) ? ops!.trails[trail] ?? 'unknown' : 'unknown';
 }
 
 export function currentOperations(ops: OperationsObservation | undefined, snap: MountainConditionsSnapshot, now = Date.now()) {

@@ -367,3 +367,37 @@ At Snow Valley, for example, Chair 1 returns via Upper Wine Rock, The Chute, Big
 **Forecast delivery.** At 16:01 Pacific on November 28 the local service returned a fresh edition for all 55 playable resorts and three-day weather for all 183 other destinations. The eleven new resorts supplied nine modeled hours for each of 106 starting-area trails, covering 954 trail-hours. Both the latest URL and the edition-specific URL returned the same forecast at each resort. Schweitzer and Crested Butte supplied station readings. All eleven starting lifts showed unknown operating status at this check. The 16:00 Pacific weather reports arrived after the new resorts’ same-day opening windows. The daily scorecard keeps those missed openings visible.
 
 **Local storage and provider load.** The eleven atlas, elevation and lazy-loaded sector packages add 1,678,791 bytes. The two compact replay packages total 964,678 bytes, including the saved weather. On the first complete refresh the publisher used 23 full-weather HTTP requests for 110 elevation points and ten directory requests for 183 destinations. All returned without HTTP 429. Full-versus-compact replays of all 55 resorts’ archived inputs produced identical hourly predictions. A full operating day’s allowance usage still needs measurement.
+
+## Operating hours, night skiing and day-plan eligibility · December 6, 2026
+
+All 55 playable resorts were audited for official daytime and night-skiing operating schedules. Previously, `server/resort-operations.mjs` and `server/opening-journal.mjs` hardcoded a `05:00–16:00` local polling window for every resort, cutting off live status polling at `16:00` even for resorts that operate late afternoon or night skiing. Each configured feed now uses `operationsPollingWindow(config)`: `05:00–16:00` local by default for the 35 day-only resorts, and `05:00–pollUntilHour` for the 18 configured-feed resorts with published night or twilight skiing (calling only operator endpoints, with zero additional Open-Meteo requests).
+
+| Resort (`id`) | Region / TZ | Ops provider | Published daytime hours | Published night / twilight schedule | `pollUntilHour` |
+| --- | --- | --- | --- | --- | ---: |
+| Niseko United (`niseko-jp`) | Asia/Tokyo | `yukiyama` | `08:30–16:30` | `16:00–19:30` (Hirafu/Hanazono/Village `19:00`, Annupuri `19:30`) | `20` |
+| Rusutsu Resort (`rusutsu-jp`) | Asia/Tokyo | `rusutsu` | `09:00–16:00` (`09:00–15:45` early) | `16:00–20:00` (West Mt., last ride `19:45`) | `20` |
+| Cypress Mountain (`cypress-bc`) | America/Vancouver | `reportpal` | `09:00–16:00` | `17:00–22:00` daily (mid-Dec–late Mar) | `22` |
+| Stevens Pass (`epic-stevens-pass-wa`) | America/Los_Angeles | `vail` | `09:00–16:00` | `15:00–22:00` Wed–Sun | `22` |
+| The Summit at Snoqualmie (`ikon-snq`) | America/Los_Angeles | `reportpal` | `09:00–16:00` | Until `21:30–22:00` (Summit West/Central) | `22` |
+| Alpental (`ikon-snq-alp`) | America/Los_Angeles | `reportpal` | `09:00–16:00` | Until `21:00–22:00` (select nights) | `22` |
+| Brighton (`ikon-bri`) | America/Denver | `reportpal` | `09:00–16:00` | `16:00–21:00` (Mon–Sat / select nights) | `21` |
+| Keystone (`epic-keystone-co`) | America/Denver | `vail` | `08:30–16:00` | `16:00–19:00` Fri–Sat & holidays | `19` |
+| Steamboat (`ikon-sb`) | America/Denver | `alterra` | `08:30–16:00` | `17:30–20:30` Thu–Sun | `21` |
+| Schweitzer (`ikon-szm`) | America/Los_Angeles | `alterra` | `09:00–15:30` | `15:00–19:00` twilight Fri–Sat & holidays | `19` |
+| Snow Summit (`ikon-bbm-ss`) | America/Los_Angeles | `alterra` | `08:30–16:00` | `15:00–20:30` select Night Sessions | `21` |
+| Snow Valley (`ikon-svmr`) | America/Los_Angeles | `alterra` | `09:00–16:00` | `15:00–20:30` select Night Sessions | `21` |
+| Afton Alps (`epic-afton-alps-mn`) | America/Chicago | `vail` | `09:30–16:00` | `15:00–21:00` daily night skiing | `21` |
+| Blue Mountain ON (`ikon-blm`) | America/Toronto | `alterra` | `09:00–16:00` | `15:30–21:00` (select nights / daily peak) | `21` |
+| Boyne Mountain (`ikon-bmr`) | America/Detroit | `reportpal` | `09:00–16:30` | `17:00–21:00` (select nights) | `21` |
+| The Highlands (`ikon-bhr`) | America/Detroit | `reportpal` | `09:00–16:30` | `17:00–21:00` Wed–Sat & holidays | `21` |
+| Snowshoe (`ikon-sno`) | America/New_York | `alterra` | `09:00–16:30` | `16:30–21:00` (Silver Creek) | `21` |
+| Sunday River (`ikon-srv`) | America/New_York | `reportpal` | `08:00/09:00–16:00` | `15:00–18:30` twilight Fri–Sat & holidays | `19` |
+| Furano (`furano-jp`) | Asia/Tokyo | link-only | `08:30–16:00` | `16:00–18:00` / `19:30` wknds (Kitanomine) | n/a (unverified) |
+| Zao Onsen (`zao-onsen-jp`) | Asia/Tokyo | link-only | `08:30–16:30` | `17:00–21:00` (Uwanodai) | n/a (unverified) |
+| 35 day-only configured resorts | US / CA | `vail` / `alterra` / `reportpal` / `copper` / `rcr` / `aspen` | `08:00/08:30/09:00–15:30/16:00` | None (day-only) | `16` (default) |
+
+**Route and day-plan eligibility rules:**
+- `pollUntilHour` only controls live operator polling; static schedules never mark a lift or night session open. Only a fresh (`<= 60 min`, same local date) operator observation establishes verified lift hours or open/closed status.
+- `buildDayPlan` clips hourly windows to fractional verified lift hours (for example Rusutsu `09:15–15:30` yields `08:00–09:15` closed, `09:15–15:30` eligible skiing, and `15:30–16:00` closed rather than dropping the entire `09:00` and `15:00` hours).
+- Fresh observations spanning an hour boundary (for example observed at `09:50`, viewed at `10:05`) now apply to both the observation hour and the live current hour without projecting closures onto future hours.
+- When verified primary lift hours extend past `16:00` (for example Niseko `08:30–16:30` or night skiing until `20:00–22:00`), the Day plan displays the verified hours explicitly while noting that the solar snow-surface model covers `08:00–16:00`. Stale or missing operator reports stay visibly unverified.
