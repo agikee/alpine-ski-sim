@@ -92,14 +92,18 @@ it('runs the learner on the Pacific deadline, retries a failed batch and keeps t
   let stop;
   const count = action => calls.filter(value => value === action).length;
   try {
-    const { scheduleFeedbackMaintenance } = await import('../server/forecast-schedule.mjs');
+    const { LOCAL_FORECAST_PUBLISHER_MINUTES, scheduleFeedbackMaintenance } = await import('../server/forecast-schedule.mjs');
+    expect(LOCAL_FORECAST_PUBLISHER_MINUTES).toBe(30);
     stop = scheduleFeedbackMaintenance();
     expect(count('pipeline')).toBe(1); // Startup catch-up.
+    expect(count('publisher')).toBe(1);
     await vi.advanceTimersByTimeAsync(30 * 60_000 - 1);
     expect(count('pipeline')).toBe(1);
+    expect(count('publisher')).toBe(1);
     failNext = true;
     await vi.advanceTimersByTimeAsync(1); // 00:15 Pacific.
     expect(count('pipeline')).toBe(2);
+    expect(count('publisher')).toBe(2);
     await vi.advanceTimersByTimeAsync(15 * 60_000);
     expect(count('pipeline')).toBe(3);
     await vi.advanceTimersByTimeAsync(23 * 60 * 60_000);

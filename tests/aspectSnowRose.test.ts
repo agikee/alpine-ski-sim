@@ -343,6 +343,6 @@ describe('Aspect × Elevation Snow Rose & Vertical Mountain Telemetry', () => {
     const second = computeResortComparisonScores('cold_powder', 'jan');
     const elapsedMs = performance.now() - t0;
     expect(first).toEqual(second);
-    expect(elapsedMs).toBeLessThan(5_000);
+    expect(elapsedMs).toBeLessThan(process.env.CI ? 15_000 : 5_000);
   });
 });

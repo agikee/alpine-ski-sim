@@ -27,6 +27,7 @@ import { failureLabel, publicationEvidence, recordPoll } from './opening-journal
 
 const modeled = new Set(RESORT_LIST.map(r => r.id));
 const maxWeatherLocations = 20;
+export const DIRECTORY_WEATHER_REFRESH_HOURS = 6;
 
 function* batches(rows, size) {
   for (let start = 0; start < rows.length; start += size) yield rows.slice(start, start + size);
@@ -79,7 +80,7 @@ async function publishDirectoryWeather(root, request) {
   for (const row of destinations.filter(r => !modeled.has(r.id))) {
     try {
       const file = JSON.parse(await readFile(join(root, 'weather', row.id + '.json'), 'utf8'));
-      if (Number.isFinite(file.sourceTimeMs) && Date.now() - file.fetchedAtMs < 3 * 3_600_000) continue;
+      if (Number.isFinite(file.sourceTimeMs) && Date.now() - file.fetchedAtMs < DIRECTORY_WEATHER_REFRESH_HOURS * 3_600_000) continue;
     } catch (error) { if (error.code !== 'ENOENT' && !(error instanceof SyntaxError)) throw error; }
     pending.push(row);
   }

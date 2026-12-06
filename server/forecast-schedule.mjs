@@ -3,12 +3,16 @@ import { fileURLToPath } from 'node:url';
 import { feedbackBatchWindow } from './feedback-batch-clock.mjs';
 import { PUBLIC_FORECAST_REFRESH_MINUTES } from '../src/sim/publicForecastCadence.ts';
 
+// Half-hourly local polling keeps Mac Open-Meteo usage comfortably below 9,000 units/day
+// while preserving hourly daytime capture for all 55 scheduled resorts and 30-min public feeds.
+export const LOCAL_FORECAST_PUBLISHER_MINUTES = 30;
+
 export function scheduleFeedbackMaintenance() {
   if (process.env.ALPINE_SCHEDULE === '0') return () => {};
   // The daily worker checks for catch-up on startup, then waits for the next Pacific cutoff.
   const stopDailyBatch = schedule('../scripts/feedback.mjs', ['pipeline','--summary']);
   const stopStations = schedule('../scripts/feedback.mjs', ['maintain'], 30);
-  const stopPublisher = schedule('../scripts/publish-forecasts.mjs', [], 15);
+  const stopPublisher = schedule('../scripts/publish-forecasts.mjs', [], LOCAL_FORECAST_PUBLISHER_MINUTES);
   const stopMapped = process.env.ALPINE_R2_OFFLOAD === '1'
     ? schedule('../scripts/publish-public-mapped.mjs', [], PUBLIC_FORECAST_REFRESH_MINUTES)
     : undefined;

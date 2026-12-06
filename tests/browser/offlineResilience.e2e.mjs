@@ -29,6 +29,14 @@ function buildFixtureFeed(resortId, fetchedAtMs, revision = 'a'.repeat(24)) {
   };
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const key = 'alpineski_user_prefs_v1';
+    const preferences = JSON.parse(localStorage.getItem(key) ?? '{}');
+    localStorage.setItem(key, JSON.stringify({ ...preferences, performanceMode: 'fast' }));
+  });
+});
+
 async function switchResort(page, search, id) {
   await page.locator('#btn-resort-picker').click();
   await page.locator('#resort-search').fill(search);
@@ -39,9 +47,8 @@ test('Day plan stays usable offline with cached live weather, recovers on reconn
   const pageErrors = [];
   page.on('pageerror', err => pageErrors.push(err.message));
 
-  const fixedNow = Date.parse('2026-02-14T14:15:00Z');
-  await page.clock.setFixedTime(new Date(fixedNow));
-  const heavenlyFeed = buildFixtureFeed('heavenly-tahoe', fixedNow - 60_000, '1'.repeat(24));
+  const nowMs = Date.now();
+  const heavenlyFeed = buildFixtureFeed('heavenly-tahoe', nowMs - 60_000, '1'.repeat(24));
   let offline = false;
   let mapBlocked = true;
 
@@ -55,8 +62,9 @@ test('Day plan stays usable offline with cached live weather, recovers on reconn
   await page.route('**/resort-networks/heavenly-tahoe.json', route =>
     offline || mapBlocked ? route.abort('internetdisconnected') : route.continue());
 
-  await page.goto('/?resort=heavenly-tahoe&wx=live&hour=9');
+  await page.goto('/?resort=heavenly-tahoe&wx=live&hour=9&crowd=40');
   await expect(page.locator('#directory-shell')).toBeHidden();
+  await expect(page.locator('#btn-resort-picker')).toBeVisible();
   await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast');
 
   // Verify Day plan is open and usable
@@ -98,11 +106,11 @@ test('rapid resort switches isolate stale responses, Browse & Compare works offl
   const pageErrors = [];
   page.on('pageerror', err => pageErrors.push(err.message));
 
-  const fixedNow = Date.parse('2026-02-14T14:15:00Z');
-  await page.clock.setFixedTime(new Date(fixedNow));
-  const heavenlyFeed = buildFixtureFeed('heavenly-tahoe', fixedNow - 60_000, 'a'.repeat(24));
-  const nisekoFeed = buildFixtureFeed('niseko-jp', fixedNow - 30_000, 'b'.repeat(24));
+  const nowMs = Date.now();
+  const heavenlyFeed = buildFixtureFeed('heavenly-tahoe', nowMs - 60_000, 'a'.repeat(24));
+  const nisekoFeed = buildFixtureFeed('niseko-jp', nowMs - 30_000, 'b'.repeat(24));
   let offline = false;
+  let delayKirkwood = false;
   let releaseKirkwood;
   const kirkwoodDelayed = new Promise(resolve => { releaseKirkwood = resolve; });
 
@@ -112,16 +120,19 @@ test('rapid resort switches isolate stale responses, Browse & Compare works offl
     if (url.includes('/forecasts/heavenly-tahoe/latest.json')) return route.fulfill({ json: heavenlyFeed });
     if (url.includes('/forecasts/niseko-jp/latest.json')) return route.fulfill({ json: nisekoFeed });
     if (url.includes('/forecasts/kirkwood-tahoe/latest.json')) {
-      await kirkwoodDelayed;
+      if (delayKirkwood) await kirkwoodDelayed;
       return route.fulfill({ status: 503, body: '' });
     }
     return route.fulfill({ status: 503, body: '' });
   });
 
-  await page.goto('/?resort=heavenly-tahoe&wx=live&hour=10');
+  await page.goto('/?resort=heavenly-tahoe&wx=live&hour=10&crowd=40');
+  await expect(page.locator('#directory-shell')).toBeHidden();
+  await expect(page.locator('#btn-resort-picker')).toBeVisible();
   await expect(page.locator('#forecast-provenance')).toContainText('Weather forecast');
 
   // Switch A (Heavenly) -> B (Kirkwood, slow/failing forecast) -> C (Niseko) rapidly
+  delayKirkwood = true;
   await switchResort(page, 'Kirkwood', 'kirkwood-tahoe');
   await switchResort(page, 'Niseko', 'niseko-jp');
 
@@ -202,8 +213,9 @@ test('Report snow preserves draft offline across resort switches and submits cle
     return route.fulfill({ status: 201, json: { received: true } });
   });
 
-  await page.goto('/?resort=heavenly-tahoe&wx=bluebird_corn&hour=11');
+  await page.goto('/?resort=heavenly-tahoe&wx=bluebird_corn&hour=11&crowd=40');
   await expect(page.locator('#directory-shell')).toBeHidden();
+  await expect(page.locator('#btn-resort-picker')).toBeVisible();
 
   // Preload Niseko online so offline switch back-and-forth works cleanly
   await switchResort(page, 'Niseko', 'niseko-jp');
@@ -218,8 +230,10 @@ test('Report snow preserves draft offline across resort switches and submits cle
   await report.locator('summary').click();
   await expect(report.locator('[data-google-message]')).toContainText('Google account verified');
   const trailSelect = report.locator('select[name=trail]');
+  const hourSelect = report.locator('select[name=hour]');
   const chosenTrail = await trailSelect.locator('option').nth(1).getAttribute('value');
   await trailSelect.selectOption(chosenTrail);
+  await hourSelect.selectOption('10');
   await report.getByRole('radio', { name: 'Fresh powder' }).check();
 
   offline = true;
@@ -237,6 +251,7 @@ test('Report snow preserves draft offline across resort switches and submits cle
 
   await report.locator('summary').click();
   await expect(trailSelect).toHaveValue(chosenTrail);
+  await expect(hourSelect).toHaveValue('10');
   await expect(report.getByRole('radio', { name: 'Fresh powder' })).toBeChecked();
 
   // Reconnect and resend cleanly
