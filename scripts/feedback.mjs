@@ -11,6 +11,7 @@ import { collectJapanDepthInputs } from '../server/japan-depth-trial.mjs';
 import { collectJuneTrialInput, saveOpeningDepthInputs } from '../server/station-depth-shadow.mjs';
 import { collectNwsWeatherShadow } from '../server/nws-weather-shadow.mjs';
 import { collectEcccWeatherShadow } from '../server/eccc-weather-shadow.mjs';
+import { collectJmaWeatherShadow } from '../server/jma-weather-shadow.mjs';
 import { trailAccuracyReport } from '../server/trail-accuracy.mjs';
 import { SIMULATOR_REGISTRY } from '../src/sim/resorts/resortRegistry.ts';
 import { engineValidationReport } from '../server/engine-validation.mjs';
@@ -44,6 +45,8 @@ try {
       catch (error) { console.error('NWS weather shadow unavailable:', error.message); }
       try { await collectEcccWeatherShadow(journal); }
       catch (error) { console.error('ECCC weather shadow unavailable:', error.message); }
+      try { await collectJmaWeatherShadow(journal); }
+      catch (error) { console.error('JMA weather shadow unavailable:', error.message); }
     }
   }
   if (action !== 'replay') db = await openConfiguredFeedbackStore(process.env, { readOnly: action === 'batch-report' || (action === 'train' && !values.apply) });

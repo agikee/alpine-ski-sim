@@ -177,6 +177,38 @@ export function dailyScorecard(report) {
   } else if (eccc?.status === 'unavailable') {
     lines.push('Regional ECCC weather comparison unavailable.', '');
   }
+  const jma = nws?.japanJma;
+  if (jma?.summary && (jma.summary.settledTempTargets > 0 || jma.summary.upcomingTempTargets > 0 || jma.summary.coverage.pop6hTargets > 0)) {
+    const s = jma.summary;
+    const fmt = v => (Number.isFinite(v) ? v.toFixed(2) : '—');
+    lines.push('### Japan weather shadow (JMA)', '',
+      `Private pre-target JMA native daily min/max, 6h PoP, and weather-code comparison across ${s.jpStationResorts} JMA station resorts (latest receipt ${s.latestReceivedAt ?? '—'}). ` +
+      `Settled / upcoming daily temp targets: ${s.settledTempTargets} / ${s.upcomingTempTargets} (requires >= ${s.minObsHoursPerDay} observed JST hours/day). ` +
+      `Coverage (daily min / daily max / 6h PoP / weather code): ${s.coverage.dailyMinTargets} / ${s.coverage.dailyMaxTargets} / ${s.coverage.pop6hTargets} / ${s.coverage.weatherCodeTargets}.`, '');
+    if (s.dailyMax.matchedDays > 0 || s.dailyMin.matchedDays > 0) {
+      lines.push(`Daily max (n=${s.dailyMax.matchedDays}) · JMA raw / elev-adj MAE (°C): ${fmt(s.dailyMax.jmaRawMae)} / ${fmt(s.dailyMax.jmaAdjustedMae)}` +
+        (s.dailyMax.paired.days > 0 ? ` · paired vs Open-Meteo 08–16 JST (n=${s.dailyMax.paired.days}): ${[s.dailyMax.paired.jmaRawMae, s.dailyMax.paired.jmaAdjustedMae, s.dailyMax.paired.openMeteoModelMae, s.dailyMax.paired.openMeteoWeatherMae].map(fmt).join(' / ')}.` : '.') +
+        ` Daily min (n=${s.dailyMin.matchedDays}) · JMA raw / elev-adj MAE (°C): ${fmt(s.dailyMin.jmaRawMae)} / ${fmt(s.dailyMin.jmaAdjustedMae)}.`, '');
+    }
+    const active = jma.resorts.filter(r => r.settledTempTargets > 0 || r.upcomingTempTargets > 0 || r.coverage.pop6hTargets > 0);
+    if (active.length) {
+      lines.push('| Resort | JMA point (elev m -> stn m) | Settled / upcoming temp | Daily max n · JMA raw / adj / OM model (°C) | Daily min n · JMA raw / adj (°C) | 6h PoP / wx targets |',
+        '|---|---|---:|---|---|---:|');
+      for (const r of active) {
+        const ptLabel = `${r.officeCode}/${r.tempAreaCode} ${r.tempAreaName} (${r.forecastStationElevationM ?? '—'} -> ${r.stationElevationM ?? '—'})`;
+        const maxStr = r.dailyMax.matchedDays > 0
+          ? `${r.dailyMax.matchedDays} · ${fmt(r.dailyMax.jmaRawMae)} / ${fmt(r.dailyMax.jmaAdjustedMae)} / ${fmt(r.dailyMax.paired.openMeteoModelMae)}`
+          : '—';
+        const minStr = r.dailyMin.matchedDays > 0
+          ? `${r.dailyMin.matchedDays} · ${fmt(r.dailyMin.jmaRawMae)} / ${fmt(r.dailyMin.jmaAdjustedMae)}`
+          : '—';
+        lines.push(`| ${r.name} | ${ptLabel} | ${r.settledTempTargets} / ${r.upcomingTempTargets} | ${maxStr} | ${minStr} | ${r.coverage.pop6hTargets} / ${r.coverage.weatherCodeTargets} |`);
+      }
+      lines.push('');
+    }
+  } else if (jma?.status === 'unavailable') {
+    lines.push('Regional JMA weather comparison unavailable.', '');
+  }
   lines.push('## Learning from skier reports', '');
   if (learning) {
     if (learning.batch) lines.push(`Daily batch through ${learning.batch.throughSkiDate} · ${learning.batch.newReports} newly included reports.`, '');

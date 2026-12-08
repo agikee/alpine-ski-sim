@@ -65,6 +65,18 @@
         "liftId": "090411716c380528671bbaaaf25d3b613f65ebd1",
         "runId": "e25b999d52b6e197cf9ac4f75e6da453e2e29038",
         "returnToLift": true
+      },
+      {
+        "name": "Rendezvous · Union Park",
+        "liftId": "cfd150896af41a8276367a619abad10372deaf50",
+        "runId": "ec3620cad56e5c6b3d412bde411c22361e918c65",
+        "returnToLift": true
+      },
+      {
+        "name": "Alpine · Far East",
+        "liftId": "1ed94906d7e4f8784fe068315dc3bdf984a6536f",
+        "runId": "4cc042154c9e45793360c482807df61ca7ba18dc",
+        "returnToLift": true
       }
     ],
     "defaultArea": "Excelerator · Ptarmigan",

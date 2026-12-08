@@ -150,6 +150,12 @@
         "liftId": "ef3343517ac7b0b7d771ec2f8faa0fc59c61972a",
         "runId": "358d9a0a4f0fb6b9259ff58dd3e220a82c11aadb",
         "returnToLift": true
+      },
+      {
+        "name": "Black Mountain Express · High Noon",
+        "liftId": "7c65162757fd7a4e1764d5cc902603aaf5efb994",
+        "runId": "e6dc37237b685fdd1a24f2210304133beb1d2b62",
+        "returnToLift": true
       }
     ],
     "defaultArea": "Zuma Lift · Cooper",

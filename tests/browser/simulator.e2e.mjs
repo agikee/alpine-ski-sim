@@ -443,7 +443,7 @@ for (const [id, region, expected] of [
   ['ikon-bri', 'Utah', ['Snake Creek Express · Sunshine']],
   ['ikon-sol', 'Utah', ['Apex Express · TBD', 'Link · Easy Street', 'Sunrise · Roller Coaster']],
   ['epic-beaver-creek-co', 'Colorado', ['Red Buffalo Express · Red Buffalo', 'McCoy Park Express · Journey', 'Bachelor Gulch Express · Cabin Fever']],
-  ['ikon-cop', 'Colorado', ['Excelerator · Ptarmigan', 'Timberline Express · Windsong', 'Sierra · Revenge', 'Storm King · Bariloche']],
+  ['ikon-cop', 'Colorado', ['Excelerator · Ptarmigan', 'Timberline Express · Windsong', 'Sierra · Revenge', 'Storm King · Bariloche', 'Rendezvous · Union Park', 'Alpine · Far East']],
   ['ikon-sb', 'Colorado', ['Pony Express · Pony Express Liftline', 'South Peak · Spike', 'Morningside · Morningside Liftline', 'Mahogany Ridge Express · Edge of the World']],
 ]) {
   test(id + ' opens and restores its featured return laps', async ({ page }) => {

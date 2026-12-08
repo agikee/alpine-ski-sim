@@ -12,6 +12,7 @@ import { japanDepthVersion } from './japan-depth-trial.mjs';
 import { depthShadowReport, daytimeDepthVersion, juneStationTrial } from './station-depth-shadow.mjs';
 import { nwsWeatherShadowReport } from './nws-weather-shadow.mjs';
 import { ecccWeatherShadowReport } from './eccc-weather-shadow.mjs';
+import { jmaWeatherShadowReport } from './jma-weather-shadow.mjs';
 
 const week = start => Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
 const metricNames = ['depthCm', 'tempC'];
@@ -186,6 +187,12 @@ export async function dailyValidation(journal, db, now = new Date(), resorts = R
   } catch (error) {
     regionalWeatherShadow.canadaEccc = { provider: 'ECCC', status: 'unavailable' };
     console.error('Regional ECCC weather comparison unavailable:', error.code ?? error.name);
+  }
+  try {
+    regionalWeatherShadow.japanJma = await jmaWeatherShadowReport(journal, db, now, resorts);
+  } catch (error) {
+    regionalWeatherShadow.japanJma = { provider: 'JMA', status: 'unavailable' };
+    console.error('Regional JMA weather comparison unavailable:', error.code ?? error.name);
   }
   return { generatedAt: now.toISOString(), monitorStartedAt: startedAt, evidenceStatus, feedbackLearning: evidence?.learning ?? null, resortCount: entries.length,
     currentOpenings: statusCounts(entries.map(r => r.days.at(-1).opening)),

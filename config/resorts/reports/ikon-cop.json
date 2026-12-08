@@ -72,6 +72,40 @@
           }
         ],
         "issues": []
+      },
+      {
+        "name": "Rendezvous · Union Park",
+        "liftId": "cfd150896af41a8276367a619abad10372deaf50",
+        "runId": "ec3620cad56e5c6b3d412bde411c22361e918c65",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 23.08679276123039,
+            "vertical": 3.140625
+          },
+          {
+            "horizontal": 37.94733192202055,
+            "vertical": 2.5625
+          }
+        ],
+        "issues": []
+      },
+      {
+        "name": "Alpine · Far East",
+        "liftId": "1ed94906d7e4f8784fe068315dc3bdf984a6536f",
+        "runId": "4cc042154c9e45793360c482807df61ca7ba18dc",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 39.56008088970496,
+            "vertical": 7.8125
+          },
+          {
+            "horizontal": 35.805027579936315,
+            "vertical": 0.28125
+          }
+        ],
+        "issues": []
       }
     ]
   },

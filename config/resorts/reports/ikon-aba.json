@@ -21,6 +21,23 @@
           }
         ],
         "issues": []
+      },
+      {
+        "name": "Black Mountain Express · High Noon",
+        "liftId": "7c65162757fd7a4e1764d5cc902603aaf5efb994",
+        "runId": "e6dc37237b685fdd1a24f2210304133beb1d2b62",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 17.26267650163207,
+            "vertical": 0.7724609375
+          },
+          {
+            "horizontal": 45.177427992306065,
+            "vertical": 5.6796875
+          }
+        ],
+        "issues": []
       }
     ]
   },

@@ -409,3 +409,15 @@ All 55 playable resorts were audited for official daytime and night-skiing opera
   - **Live operator check (STILL CLOSED):** The live RCR board (`https://skinakiska.com/refresh/refresh.php`, timestamped `DECEMBER 8, 2026 | 4:57am`, 3 lifts / 10 runs open) reports `GOLD CHAIR: OPEN`, `SILVER CHAIR: OPEN`, `MONSTER MAGIC CARPET: OPEN`, and **`BRONZE CHAIR: CLOSED`** (`OLYMPIC CHAIR: CLOSED`, scheduled Sat 10:00 am). Disposition: keep Bronze Chair unfeatured until Nakiska publishes a fresh Bronze Chair reopening; Gold Chair and Silver Chair remain the two featured laps.
 - **Four remaining lift-return gaps & S-chanf (unchanged on `2026-11-23` snapshot):**
   - `ikon-shig-hsy` (Higashitateyama — 2 lifts, 8 runs, `return: false`), `kr-konjiam` (Konjiam — 5 lifts, 7 runs, `ThinQ 2 → ixi-O` ends ~64 m from boarding), `kr-o2` (O₂ Resort — 3 lifts, 6 runs, `Happy` starts ~175 m from Cherry unload), `kr-welli-hilli-park` (Welli Hilli Park — 9 lifts, 1 mapped run `Superpipe D2`), and `ikon-stmz-s-chanf` (S-chanf — Bügls winter-sports zone only, no mapped lift or piste centerline) remain honestly blocked on upstream georeferenced OSM/source traces rather than fabricated connectors.
+
+## Colorado return-route promotions · December 8, 2026
+
+Re-auditing the three November 27–28 Colorado return-route exclusions on the existing pinned `2026-11-23` OpenSkiData maps (zero OSM edits or synthetic connectors) confirmed all three satisfy the `<= 50 m` horizontal / `<= 20 m` vertical terminal-access bounds and pass full `1`-, `8`-, and `16`-rider return replays with `0` stalls, `0` station penetrations, `0` sustained overlaps, `0` remote enqueues, and `100%` trail checkpoints under the current rider-routing and station-clearance engine:
+
+| Resort (`id`) | Promoted featured lap | Lift ID → Run ID | Length | Top gap (H / V) | Bottom gap (H / V) | Replay (`1 / 8 / 16` riders) |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| Copper Mountain (`ikon-cop`) | `Rendezvous · Union Park` | `cfd150896af41a8276367a619abad10372deaf50` → `ec3620cad56e5c6b3d412bde411c22361e918c65` | 991 m | `23.1 m / 3.1 m` | `37.9 m / 2.6 m` | `1/1` (584 s), `8/8` (666 s), `16/16` (667 s) · 0 issues |
+| Copper Mountain (`ikon-cop`) | `Alpine · Far East` | `1ed94906d7e4f8784fe068315dc3bdf984a6536f` → `4cc042154c9e45793360c482807df61ca7ba18dc` | 1,663 m | `39.6 m / 7.8 m` | `35.8 m / 0.3 m` | `1/1` (1,028 s), `8/8` (1,152 s), `16/16` (1,151 s) · 0 issues |
+| Arapahoe Basin (`ikon-aba`) | `Black Mountain Express · High Noon` | `7c65162757fd7a4e1764d5cc902603aaf5efb994` → `e6dc37237b685fdd1a24f2210304133beb1d2b62` | 952 m | `17.3 m / 0.8 m` | `45.2 m / 5.7 m` | `1/1` (413 s), `8/8` (471 s), `16/16` (473 s) · 0 issues |
+
+All existing default areas (`Excelerator · Ptarmigan` at Copper, `Zuma Lift · Cooper` at Arapahoe Basin), terrain grids, and published map IDs are preserved byte-for-byte. Copper now offers **6** declared return laps and Arapahoe Basin offers **2**.
