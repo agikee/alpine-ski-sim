@@ -111,6 +111,38 @@ export function dailyScorecard(report) {
     }
     lines.push('');
   }
+  const nws = report.regionalWeatherShadow;
+  if (nws?.summary && (nws.summary.cachedGrids > 0 || nws.summary.issuedHours > 0 || nws.summary.futureHours > 0)) {
+    const s = nws.summary;
+    const p = s.paired;
+    const fmt = v => (Number.isFinite(v) ? v.toFixed(2) : '—');
+    lines.push('## Regional weather shadow (NWS)', '',
+      `Private pre-target-hour NWS NBM comparison across ${s.usStationResorts} US station resorts (${s.cachedGrids} cached grids; latest receipt ${s.latestReceivedAt ?? '—'}). ` +
+      `Settled / upcoming hours: ${s.issuedHours} / ${s.futureHours}. ` +
+      `Coverage (snowfall / precip / phase / wind): ${s.coverage.snowfallHours} / ${s.coverage.precipHours} / ${s.coverage.precipPhaseHours} / ${s.coverage.windHours} hours.`, '');
+    if (p.hours > 0) {
+      lines.push(`Paired temperature hours (n=${p.hours}, ${p.dates} dates) · NWS raw / NWS elev-adj / Open-Meteo model / Open-Meteo weather MAE (°C): ${[p.nwsRawMae, p.nwsAdjustedMae, p.openMeteoModelMae, p.openMeteoWeatherMae].map(fmt).join(' / ')}. ` +
+        `NWS elev-adj vs model (better / worse / tied): ${p.adjustedBetter} / ${p.adjustedWorse} / ${p.adjustedTied}.`, '');
+    } else if (s.matchedTempHours > 0) {
+      lines.push(`Matched temperature hours (n=${s.matchedTempHours}, ${s.matchedDates} dates) · NWS raw / NWS elev-adj MAE (°C): ${fmt(s.nwsRawMae)} / ${fmt(s.nwsAdjustedMae)}.`, '');
+    }
+    const active = nws.resorts.filter(r => r.issuedHours > 0 || r.futureHours > 0 || r.matchedTempHours > 0);
+    if (active.length) {
+      lines.push('| Resort | Grid (elev m -> stn m) | Settled / upcoming | Matched temp | Paired n · NWS raw / adj / OM model / OM weather (°C) | Snow / phase / wind hrs |',
+        '|---|---|---:|---:|---|---:|');
+      for (const r of active) {
+        const elev = `${r.gridId ?? '—'} (${r.gridElevationM ?? '—'} -> ${r.stationElevationM ?? '—'})`;
+        const rp = r.paired;
+        const pairedStr = rp.hours > 0
+          ? `${rp.hours} · ${[rp.nwsRawMae, rp.nwsAdjustedMae, rp.openMeteoModelMae, rp.openMeteoWeatherMae].map(fmt).join(' / ')}`
+          : r.matchedTempHours > 0 ? `0 · ${fmt(r.nwsRawMae)} / ${fmt(r.nwsAdjustedMae)} / — / —` : '—';
+        lines.push(`| ${r.name} | ${elev} | ${r.issuedHours} / ${r.futureHours} | ${r.matchedTempHours} | ${pairedStr} | ${r.coverage.snowfallHours} / ${r.coverage.precipPhaseHours} / ${r.coverage.windHours} |`);
+      }
+      lines.push('');
+    }
+  } else if (nws?.status === 'unavailable') {
+    lines.push('Regional NWS weather comparison unavailable.', '');
+  }
   lines.push('## Learning from skier reports', '');
   if (learning) {
     if (learning.batch) lines.push(`Daily batch through ${learning.batch.throughSkiDate} · ${learning.batch.newReports} newly included reports.`, '');

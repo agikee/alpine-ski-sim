@@ -1206,10 +1206,10 @@ export class AlpineHud {
             <span class="control-sub trail-map-lift" id="trail-map-lift">Canyon Express</span>
           </div>
           <div class="trail-map-head-actions">
-            <a class="official-map-link" id="trail-official-map-link" href="#" target="_blank" rel="noopener noreferrer" title="Open resort official trail map (new tab)">↗</a>
+            <a class="official-map-link" id="trail-official-map-link" href="#" target="_blank" rel="noopener noreferrer" title="Open resort official trail map (new tab)" aria-label="Open resort official trail map in a new tab">↗</a>
             <button type="button" class="hud-btn trail-all-btn" id="btn-trail-all" hidden title="Return to full mountain overview">All</button>
             <button type="button" class="hud-btn" id="btn-close-trail-map" aria-label="Close trail map">✕</button>
-            <button type="button" class="hud-btn trail-expand-btn" id="btn-trail-expand" aria-pressed="false" title="Expand or compact trail map">⤢</button>
+            <button type="button" class="hud-btn trail-expand-btn" id="btn-trail-expand" aria-pressed="false" title="Expand or compact trail map" aria-label="Expand trail map">⤢</button>
           </div>
         </div>
         <div class="network-scopes" role="group" aria-label="Trail map coverage">
@@ -2089,6 +2089,7 @@ export class AlpineHud {
       this.trailMapCardEl.classList.toggle('is-expanded', this.trailMapExpanded);
       this.trailExpandBtn.classList.toggle('active', this.trailMapExpanded);
       this.trailExpandBtn.setAttribute('aria-pressed', String(this.trailMapExpanded));
+      this.trailExpandBtn.setAttribute('aria-label', this.trailMapExpanded ? 'Compact trail map' : 'Expand trail map');
       this.trailExpandBtn.textContent = this.trailMapExpanded ? '⤡' : '⤢';
     });
     this.speedSelect.addEventListener('change', () => {
@@ -3677,7 +3678,9 @@ export class AlpineHud {
     if (snap.resort.officialTrailMapUrl) {
       this.trailOfficialLinkEl.href = snap.resort.officialTrailMapUrl;
       this.trailOfficialLinkEl.hidden = false;
-      this.trailOfficialLinkEl.title = `Open ${snap.resort.name} official trail map in a new tab`;
+      const mapLabel = `Open ${snap.resort.name} official trail map in a new tab`;
+      this.trailOfficialLinkEl.title = mapLabel;
+      this.trailOfficialLinkEl.setAttribute('aria-label', mapLabel);
     } else {
       this.trailOfficialLinkEl.hidden = true;
     }

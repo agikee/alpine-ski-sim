@@ -10,6 +10,7 @@ import { morningDepthCoverage } from './morning-depth.mjs';
 import { operatorDepthReport } from './operator-depth.mjs';
 import { japanDepthVersion } from './japan-depth-trial.mjs';
 import { depthShadowReport, daytimeDepthVersion, juneStationTrial } from './station-depth-shadow.mjs';
+import { nwsWeatherShadowReport } from './nws-weather-shadow.mjs';
 
 const week = start => Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
 const metricNames = ['depthCm', 'tempC'];
@@ -172,10 +173,18 @@ export async function dailyValidation(journal, db, now = new Date(), resorts = R
     const local = wallTime(resort.regionId, now);
     return local.date > trialDates[6] || (local.date === trialDates[6] && local.minutes >= 16 * 60 + 45);
   });
+  let regionalWeatherShadow;
+  try {
+    regionalWeatherShadow = await nwsWeatherShadowReport(journal, db, now, resorts);
+  } catch (error) {
+    regionalWeatherShadow = { provider: 'NWS', status: 'unavailable' };
+    console.error('Regional NWS weather comparison unavailable:', error.code ?? error.name);
+  }
   return { generatedAt: now.toISOString(), monitorStartedAt: startedAt, evidenceStatus, feedbackLearning: evidence?.learning ?? null, resortCount: entries.length,
     currentOpenings: statusCounts(entries.map(r => r.days.at(-1).opening)),
     trial: { firstDate, lastDate: trialDates[6], members, days: trialDays, endOfSkiDayPassed,
       settledDays: trialDays.filter(d => d.resorts.every(r => r.cutoffPassed)).length },
+    regionalWeatherShadow,
     resorts: entries };
 }
 
