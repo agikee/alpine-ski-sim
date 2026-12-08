@@ -765,7 +765,12 @@
       "Lewis and Clark 4 - High Speed": "Lewis and Clark 4",
       "Ramcharger 8 - High Speed": "Ramcharger 8"
     },
-    "statusPageUrl": "https://www.bigskyresort.com/current-conditions"
+    "statusPageUrl": "https://www.bigskyresort.com/current-conditions",
+    "trailAliases": {
+      "Steep & Deep": [
+        "Steep and Deep"
+      ]
+    }
   },
   "issues": []
 }

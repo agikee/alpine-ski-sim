@@ -89,7 +89,15 @@
       "liftAliases": {
         "Lions Express Quad": "Lions Express"
       },
-      "pollUntilHour": 22
+      "pollUntilHour": 22,
+      "trailAliases": {
+        "Upper Bowen → Bowen Face → Lower Bowen → Collins": [
+          "Upper Bowen",
+          "Bowen Face",
+          "Lower Bowen",
+          "Collins"
+        ]
+      }
     }
   },
   "epic-afton-alps-mn": {
@@ -3518,7 +3526,12 @@
       "provider": "reportpal",
       "url": "https://www.highlandsharborsprings.com/api/reportpal?resortName=th&useReportPal=true",
       "statusPageUrl": "https://www.highlandsharborsprings.com/mountain-report",
-      "pollUntilHour": 21
+      "pollUntilHour": 21,
+      "trailAliases": {
+        "The Gultch": [
+          "The Gulch"
+        ]
+      }
     }
   },
   "ikon-big": {
@@ -3593,7 +3606,12 @@
         "Lewis and Clark 4 - High Speed": "Lewis and Clark 4",
         "Ramcharger 8 - High Speed": "Ramcharger 8"
       },
-      "statusPageUrl": "https://www.bigskyresort.com/current-conditions"
+      "statusPageUrl": "https://www.bigskyresort.com/current-conditions",
+      "trailAliases": {
+        "Steep & Deep": [
+          "Steep and Deep"
+        ]
+      }
     }
   },
   "ikon-blm": {
@@ -3816,7 +3834,12 @@
         "Crest Express": "Crest 6",
         "Snake Creek Express": "Snake Creek"
       },
-      "pollUntilHour": 21
+      "pollUntilHour": 21,
+      "trailAliases": {
+        "Snake Creek Access": [
+          "Racecourse (Snake Creek Access)"
+        ]
+      }
     }
   },
   "ikon-buck-hill": {
@@ -5594,6 +5617,9 @@
       "trailAliases": {
         "Haul Back": [
           "Haulback"
+        ],
+        "L. Narrow Gauge": [
+          "Lower Narrow Gauge"
         ]
       },
       "liftAliases": {
@@ -5872,10 +5898,16 @@
       "liftAliases": {
         "Edelweiss": "Edelweiss Chair",
         "Sessel": "Sessel Chair",
-        "Internationale": "Internationale Chair"
+        "Internationale": "Internationale Chair",
+        "Saint Bernard": "St. Bernard Chair"
       },
       "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report",
-      "pollUntilHour": 22
+      "pollUntilHour": 22,
+      "trailAliases": {
+        "Lower Internationale": [
+          "Lower International"
+        ]
+      }
     }
   },
   "ikon-snwr": {
@@ -6674,6 +6706,9 @@
           "Timber Cruiser",
           "Cathedral Aisle",
           "Cedar Park"
+        ],
+        "Bud's Chute": [
+          "Bud's Chute (B)"
         ]
       },
       "pollUntilHour": 19
@@ -7536,6 +7571,12 @@
       "url": "https://www.mtnpowder.com/feed?resortId=60",
       "liftAliases": {
         "Stump Alley Express": "Stump Alley Express 2"
+      },
+      "trailAliases": {
+        "Mambo": [
+          "Mambo (Upper)",
+          "Mambo (Lower)"
+        ]
       }
     }
   },

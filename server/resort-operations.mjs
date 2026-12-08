@@ -1,4 +1,4 @@
-import { resortClock } from '../src/sim/trailReports.ts';
+import { resortClock, resortTimeZone } from '../src/sim/trailReports.ts';
 import { OPERATIONS_MAX_AGE_MS } from '../src/sim/forecastTrust.ts';
 import { mapNameKey } from '../src/sim/resorts/resortNetwork.ts';
 import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
@@ -37,14 +37,19 @@ function operatingStatus(value) {
 const rideStatus = status => status === 'hold' ? 'closed' : status;
 
 function clockHour(value, date) {
-  const match = /^(?:(\d{4}-\d\d-\d\d)T)?(\d{1,2}):([0-5]\d)(?::00)?(?: (AM|PM))?$/.exec(value ?? '');
+  const raw = typeof value === 'string' ? value.trim() : '';
+  const match = /^(?:(\d{4}-\d\d-\d\d)T)?(\d{1,2})(?::([0-5]\d)(?::00)?)?(?:\s*(AM?|PM?))?$/i.exec(raw);
   if (!match || (match[1] && match[1] !== date)) return NaN;
+  const meridiem = match[4]?.toUpperCase();
+  // Require minutes when no AM/PM meridiem is present (reject bare integers like "9").
+  if (!match[3] && !meridiem) return NaN;
   let h = Number(match[2]);
-  if (match[4]) {
+  const m = match[3] ? Number(match[3]) : 0;
+  if (meridiem) {
     if (h < 1 || h > 12) return NaN;
-    h = h % 12 + (match[4] === 'PM' ? 12 : 0);
+    h = h % 12 + (meridiem.startsWith('P') ? 12 : 0);
   }
-  return h < 24 ? h + Number(match[3]) / 60 : NaN;
+  return h < 24 ? h + m / 60 : NaN;
 }
 
 function readVail(html, config, now) {
@@ -136,17 +141,18 @@ function readCopper(feed, region, now) {
   const rows = copperWinterRows(feed);
   const today = resortClock(region, now).date;
   let earliest = Infinity;
-  const current = items => items.flatMap(item => {
+  const current = (items, includeHours) => items.flatMap(item => {
     const at = item.updated * 1000;
     if (!Number.isSafeInteger(item.updated) || at > +now || +now - at > OPERATIONS_MAX_AGE_MS ||
         resortClock(region, new Date(at)).date !== today) return [];
     const status = operatingStatus(item.status);
     if (!item.name || status === 'unknown') return [];
     earliest = Math.min(at, earliest);
-    return [{ name: item.name, status }];
+    const [open, close] = includeHours && typeof item.hours === 'string' ? item.hours.split('-').map(part => part.trim()) : [];
+    return [{ name: item.name, status, ...(open && close ? { open, close } : {}) }];
   });
-  const lifts = current(rows.lifts), trails = current(rows.trails);
-  if (Number.isFinite(earliest)) return { observedAt:new Date(earliest).toISOString(), lifts, trails };
+  const lifts = current(rows.lifts, true), trails = current(rows.trails, false);
+  if (Number.isFinite(earliest)) return { observedAt: new Date(earliest).toISOString(), lifts, trails };
 }
 
 export function alterraDownhillAreas(feed) {
@@ -175,17 +181,21 @@ function readAspen(board, now) {
   return { observedAt: board.lastUpdated, lifts, trails: [] };
 }
 
-function readAlterra(feed, now) {
+function readAlterra(feed, region, now) {
   if (!feed || !validAge(feed.LastUpdate, now) || !Array.isArray(feed.MountainAreas)) return;
   const alpine = alterraDownhillAreas(feed);
-  const map = entries => entries.filter(item => validAge(item.UpdateDate, now)).map(item => ({
-    name: item.Name, status: operatingStatus(item.StatusEnglish),
-  }));
+  const weekday = new Intl.DateTimeFormat('en-US', { timeZone: resortTimeZone(region, now), weekday: 'long' }).format(now);
+  const map = (entries, includeHours) => entries.filter(item => validAge(item.UpdateDate, now)).map(item => {
+    const dayHours = includeHours ? item.Hours?.[weekday] : undefined;
+    const open = typeof dayHours?.Open === 'string' && dayHours.Open.trim() ? dayHours.Open.trim() : undefined;
+    const close = typeof dayHours?.Close === 'string' && dayHours.Close.trim() ? dayHours.Close.trim() : undefined;
+    return { name: item.Name, status: operatingStatus(item.StatusEnglish), ...(open && close ? { open, close } : {}) };
+  });
   // This feed includes a Grooming attribute in the inventory. Treat daily grooming
   // as unknown until an explicitly timestamped daily report confirms it.
   return { observedAt: feed.LastUpdate,
-    lifts: map(alpine.flatMap(area => area.Lifts ?? [])),
-    trails: map(alpine.flatMap(area => area.Trails ?? []).filter(trail => trail.Nordic !== 'Yes' && !/^snowshoe$/i.test(trail.Difficulty))),
+    lifts: map(alpine.flatMap(area => area.Lifts ?? []), true),
+    trails: map(alpine.flatMap(area => area.Trails ?? []).filter(trail => trail.Nordic !== 'Yes' && !/^snowshoe$/i.test(trail.Difficulty)), false),
   };
 }
 
@@ -333,7 +343,7 @@ export function parseResortOperations(raw, config, resort, sector, now = new Dat
     : config.provider === 'copper' ? readCopper(raw, resort.regionId, now)
     : config.provider === 'rusutsu' ? readRusutsu(raw, now)
     : config.provider === 'yukiyama' ? readYukiyama(raw, resort.regionId, now)
-    : readAlterra(alterraResortBoard(raw, config), now);
+    : readAlterra(alterraResortBoard(raw, config), resort.regionId, now);
   if (!data) return null;
   const mappedLifts = uniqueByName(data.lifts);
   const mappedTrails = uniqueByName(data.trails);

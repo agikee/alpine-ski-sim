@@ -52,10 +52,16 @@
     "liftAliases": {
       "Edelweiss": "Edelweiss Chair",
       "Sessel": "Sessel Chair",
-      "Internationale": "Internationale Chair"
+      "Internationale": "Internationale Chair",
+      "Saint Bernard": "St. Bernard Chair"
     },
     "statusPageUrl": "https://www.summitatsnoqualmie.com/alpental/mountain-report",
-    "pollUntilHour": 22
+    "pollUntilHour": 22,
+    "trailAliases": {
+      "Lower Internationale": [
+        "Lower International"
+      ]
+    }
   },
   "simulation": {
     "modeledPodLabel": "Armstrong Express · Debbie's Gold"

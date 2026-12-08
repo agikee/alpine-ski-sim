@@ -167,3 +167,104 @@ it('uses only an explicitly dated Aspen lift board for current access', () => {
   raw.lastUpdated = '2026-11-28T08:00:00-07:00';
   expect(parse()).toBeNull();
 });
+
+it('extracts Alterra weekday lift hours and Copper compact lift hours while preserving strict freshness', () => {
+  // 1. Alterra weekday Hours extraction in resort-local time zone (Tuesday 2026-12-08 08:30 MST = 15:30Z).
+  const now = new Date('2026-12-08T15:30:00Z');
+  const fresh = new Date(+now - 10 * 60_000).toISOString();
+  const stale = new Date(+now - 2 * 3_600_000).toISOString();
+  const alterraRaw = {
+    LastUpdate: fresh,
+    MountainAreas: [{
+      Name: 'Winter Park',
+      Lifts: [{
+        Name: 'Super Gauge Express',
+        StatusEnglish: 'open',
+        UpdateDate: fresh,
+        Hours: {
+          Monday: { Open: '9:00 AM', Close: '4:00 PM' },
+          Tuesday: { Open: '8:30 AM', Close: '3:45 PM' },
+        },
+      }],
+      Trails: [{ Name: 'Bluebell', StatusEnglish: 'open', UpdateDate: stale }],
+    }],
+  };
+  const wpSector = { id: 'default', spec: { lift: { name: 'Super Gauge Express' } }, trailSummaries: [{ id: 't1', name: 'Bluebell' }] };
+  const wpOps = parseResortOperations(alterraRaw, { provider: 'alterra', url: 'https://www.mtnpowder.com/feed?resortId=5' }, getResortProfile('ikon-wp'), wpSector, now);
+  expect(wpOps).toMatchObject({ lift: 'open', hours: { open: 8.5, close: 15.75 }, trails: {} });
+
+  // Stale lift update (>60 min) is excluded even when LastUpdate is fresh.
+  alterraRaw.MountainAreas[0].Lifts[0].UpdateDate = stale;
+  expect(parseResortOperations(alterraRaw, { provider: 'alterra', url: 'https://www.mtnpowder.com/feed?resortId=5' }, getResortProfile('ikon-wp'), wpSector, now)).toBeNull();
+
+  // 2. Copper compact hours ("9A-4P", "9a-2:30P", "11A-5PM").
+  const sec = Math.floor(+now / 1000);
+  const copperRaw = {
+    lift: [
+      { name: 'American Eagle', updated: sec - 60, season: 'all', status: 'open', hours: '9A-3:30P' },
+      { name: 'Woodward Express', updated: sec - 60, season: 'winter', status: 'open', hours: '11A-5PM' },
+    ],
+    trail: [],
+  };
+  const copSector = { id: 'default', spec: { lift: { name: 'American Eagle' } }, trailSummaries: [] };
+  const copOps = parseResortOperations(copperRaw, { provider: 'copper', url: 'https://api.coppercolorado.com' }, getResortProfile('ikon-cop'), copSector, now);
+  expect(copOps).toMatchObject({ lift: 'open', hours: { open: 9, close: 15.5 } });
+
+  // 3. Date-only RCR LiftsSaveDate (like Nakiska "Dec 8, 2026  ") stays unverified rather than borrowing TodaySaveDate.
+  const nakiskaHtml = [
+    `parent.document.getElementById('snowReportTH_SnowreportTodaySaveDate').innerHTML= "DECEMBER 8, 2026 | 8:20am ";`,
+    `parent.document.getElementById('snowReportTH_SnowreportLiftsSaveDate').innerHTML= "Dec 8, 2026  ";`,
+    `parent.document.getElementById('snowReportGoldStatus').innerHTML= "GOLD CHAIR: <span style='color:#004b85;'>OPEN</span> ";`,
+  ].join('\n');
+  const nakSector = { id: 'default', spec: { lift: { name: 'Gold Chair' } }, trailSummaries: [] };
+  expect(parseResortOperations(nakiskaHtml, { provider: 'rcr', url: 'https://skinakiska.com/refresh/refresh.php' }, getResortProfile('epic-nakiska-ab'), nakSector, now)).toBeNull();
+});
+
+it('resolves verified composite and spelling aliases across ReportPal and Alterra manifests', () => {
+  const now = new Date('2026-12-08T16:00:00Z');
+  const fresh = now.toISOString();
+
+  // Cypress composite trail alias closes the combined run if any leg is closed.
+  const cyConfig = JSON.parse(readFileSync('config/resorts/cypress-bc.json', 'utf8')).operations;
+  const cySector = { id: 'default', spec: { lift: { name: 'Lions Express Quad' } },
+    trailSummaries: [{ id: 'bowen', name: 'Upper Bowen → Bowen Face → Lower Bowen → Collins' }] };
+  const cyRaw = {
+    liftsUpdated: fresh,
+    trailsUpdated: fresh,
+    facilities: { areas: { area: [{
+      name: 'Mt. Strachan',
+      lifts: { lift: [{ name: 'Lions Express', status: 'Open', openTime: '09:00', closeTime: '16:00' }] },
+      trails: { trail: [
+        { name: 'Upper Bowen', status: 'Open' },
+        { name: 'Bowen Face', status: 'Open' },
+        { name: 'Lower Bowen', status: 'Closed' },
+        { name: 'Collins', status: 'Open' },
+      ] },
+    }] } },
+  };
+  expect(parseResortOperations(cyRaw, cyConfig, getResortProfile('cypress-bc'), cySector, now)).toMatchObject({
+    lift: 'open',
+    trails: { bowen: 'closed' },
+  });
+  cyRaw.facilities.areas.area[0].trails.trail[2].status = 'Open';
+  expect(parseResortOperations(cyRaw, cyConfig, getResortProfile('cypress-bc'), cySector, now)?.trails.bowen).toBe('open');
+
+  // Alpental lift + trail alias ("Saint Bernard" -> "St. Bernard Chair", "Lower Internationale" -> "Lower International").
+  const alpConfig = JSON.parse(readFileSync('config/resorts/ikon-snq-alp.json', 'utf8')).operations;
+  const alpSector = { id: 'default', spec: { lift: { name: 'Armstrong Express' } },
+    podLifts: [{ name: 'Armstrong Express' }, { name: 'Saint Bernard' }],
+    trailSummaries: [{ id: 'intl', name: 'Lower Internationale' }] };
+  const alpRaw = {
+    liftsUpdated: fresh,
+    trailsUpdated: fresh,
+    facilities: { areas: { area: [{
+      name: 'Alpental',
+      lifts: { lift: [{ name: 'Armstrong Express', status: 'Open' }, { name: 'St. Bernard Chair', status: 'Open' }] },
+      trails: { trail: [{ name: 'Lower International', status: 'Open' }] },
+    }] } },
+  };
+  expect(parseResortOperations(alpRaw, alpConfig, getResortProfile('ikon-snq-alp'), alpSector, now)).toMatchObject({
+    lifts: { 'Armstrong Express': 'open', 'Saint Bernard': 'open' },
+    trails: { intl: 'open' },
+  });
+});

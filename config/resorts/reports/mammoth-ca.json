@@ -989,6 +989,12 @@
     "url": "https://www.mtnpowder.com/feed?resortId=60",
     "liftAliases": {
       "Stump Alley Express": "Stump Alley Express 2"
+    },
+    "trailAliases": {
+      "Mambo": [
+        "Mambo (Upper)",
+        "Mambo (Lower)"
+      ]
     }
   },
   "issues": []

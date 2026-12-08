@@ -2706,6 +2706,48 @@ dialog.resort-picker-dialog {
   line-height: 1.4;
   color: #f4f6fc;
 }
+#trail-report .report-account [data-google-button] {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  background: #25273e;
+  border: 1px solid #4d5175;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+#trail-report .report-account [data-google-button]:hover {
+  background: #333658;
+  border-color: #656994;
+}
+#trail-report .report-account [data-google-button]:focus-visible,
+#trail-report .report-account [data-google-retry]:focus-visible,
+#trail-report .report-account [data-google-signout]:focus-visible,
+#trail-report form > button[type="submit"]:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+}
+#trail-report .report-account [data-google-signout] {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid #434663;
+  border-radius: 7px;
+  color: #d5d8eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+#trail-report .report-account [data-google-signout]:hover {
+  background: #25273e;
+  border-color: #656994;
+  color: #ffffff;
+}
 #trail-report .report-account [data-google-retry] {
   flex: none;
   min-height: 30px;
@@ -2716,10 +2758,34 @@ dialog.resort-picker-dialog {
   color: #ffffff;
   font-size: 12px;
   font-weight: 650;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
 }
 #trail-report .report-account [data-google-retry]:hover {
   background: #333658;
   border-color: #656994;
+}
+#trail-report form > button[type="submit"] {
+  min-height: 36px;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--atlas-lime);
+  background: var(--atlas-lime);
+  color: #161826;
+  font-size: var(--atlas-fs-meta);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), opacity 160ms var(--atlas-ease);
+}
+#trail-report form > button[type="submit"]:hover:not(:disabled) {
+  background: #e1ff8a;
+  border-color: #e1ff8a;
+}
+#trail-report form > button[type="submit"]:disabled {
+  background: #25273e;
+  border-color: #353752;
+  color: #8c91ab;
+  opacity: 0.72;
+  cursor: not-allowed;
 }
 #trail-report form > [role="status"][data-status-tone="error"] {
   padding: 7px 10px;
@@ -2738,6 +2804,49 @@ dialog.resort-picker-dialog {
   color: #d1fae5;
   font-size: 12.5px;
   line-height: 1.4;
+}
+
+@container forecast (max-width: 330px) {
+  .forecast-header,
+  .forecast-header:has(#btn-jump-best-hour[hidden]) {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    gap: 4px 10px;
+  }
+  #playback-date {
+    white-space: nowrap;
+    font-size: 11px;
+  }
+  .quality-key-heading {
+    gap: 3px 7px;
+  }
+  .quality-key-heading #btn-quality-legend-off {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .forecast-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .forecast-metrics button {
+    padding: 5px 4px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    text-align: center;
+  }
+}
+
+@media (max-width: 360px) {
+  #resort-picker-popover .picker-footer {
+    gap: 8px 10px;
+  }
+  #resort-picker-popover .picker-footer #btn-picker-view {
+    padding: 6px 10px;
+    font-size: 12.5px;
+  }
+  #resort-picker-popover .picker-footer #resort-options summary {
+    padding: 8px 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2766,6 +2875,10 @@ dialog.resort-picker-dialog {
   #btn-reset-weather,
   #btn-sync-live,
   #trail-report .report-surfaces label,
+  #trail-report .report-account [data-google-button],
+  #trail-report .report-account [data-google-signout],
+  #trail-report .report-account [data-google-retry],
+  #trail-report form > button[type="submit"],
   .lab-mode-switch .hud-btn,
   .view-settings :is(.settings-cameras, .settings-actions) .hud-btn,
   .ride-self-banner .chip-btn,

@@ -496,6 +496,9 @@
         "Timber Cruiser",
         "Cathedral Aisle",
         "Cedar Park"
+      ],
+      "Bud's Chute": [
+        "Bud's Chute (B)"
       ]
     },
     "pollUntilHour": 19

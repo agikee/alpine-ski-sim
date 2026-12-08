@@ -295,7 +295,12 @@
       "Crest Express": "Crest 6",
       "Snake Creek Express": "Snake Creek"
     },
-    "pollUntilHour": 21
+    "pollUntilHour": 21,
+    "trailAliases": {
+      "Snake Creek Access": [
+        "Racecourse (Snake Creek Access)"
+      ]
+    }
   },
   "issues": []
 }

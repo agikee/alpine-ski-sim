@@ -246,7 +246,15 @@
     "liftAliases": {
       "Lions Express Quad": "Lions Express"
     },
-    "pollUntilHour": 22
+    "pollUntilHour": 22,
+    "trailAliases": {
+      "Upper Bowen → Bowen Face → Lower Bowen → Collins": [
+        "Upper Bowen",
+        "Bowen Face",
+        "Lower Bowen",
+        "Collins"
+      ]
+    }
   },
   "issues": []
 }
