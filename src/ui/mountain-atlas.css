@@ -207,14 +207,25 @@ input[type='range'].forecast-scrubber::-moz-range-thumb { background: #fafef0; b
   padding: 12px 13px 10px;
 }
 .hud-panel-heading .hud-btn,
-#btn-close-trail-map {
+#btn-close-trail-map,
+#scale-guide-popover #btn-close-guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   min-width: 36px;
   min-height: 36px;
+  padding: 0;
   border-radius: 50%;
   background: #25273e;
   border: 1px solid #3c3f5e;
   color: #eef0fa;
-  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+  font-size: 13px;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
+}
+#scale-guide-popover #btn-close-guide:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
 }
 .hud-panel-heading h2, .plan-location h3, .trail-map-title { font-family: var(--atlas-font); letter-spacing: -.035em; }
 #plan-legs li[data-start-hour] { position: relative; padding: 2px 2px 2px 21px; border: 0; }
@@ -1764,6 +1775,7 @@ dialog.resort-picker-dialog {
 @media (hover:hover) and (pointer:fine) {
   .hud-panel-heading .hud-btn:hover,
   #btn-close-trail-map:hover,
+  #scale-guide-popover #btn-close-guide:hover,
   .plan-course .hud-btn:hover,
   #btn-reset-weather:hover,
   #btn-sync-live:hover,
@@ -2394,7 +2406,7 @@ dialog.resort-picker-dialog {
   }
 }
 #scale-guide-popover {
-  padding-top: 0;
+  padding: 0 14px 14px;
 }
 #scale-guide-popover .guide-header {
   position: sticky;
@@ -2404,6 +2416,47 @@ dialog.resort-picker-dialog {
   padding: 12px 14px 10px;
   background: #191b2e;
   border-bottom: 1px solid #353752;
+}
+#scale-guide-popover .guide-title-wrap {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+#scale-guide-popover .guide-title {
+  font-size: 15px;
+  letter-spacing: -.02em;
+  color: #ffffff;
+}
+#scale-guide-popover .guide-unit-badge {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  color: #d5d8eb;
+  font-size: 11px;
+  font-weight: 650;
+}
+@media (max-width: 540px) {
+  #scale-guide-popover .guide-two-col {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #scale-guide-popover .guide-sec-head {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  #scale-guide-popover .guide-row {
+    grid-template-columns: minmax(48px, auto) minmax(82px, auto) minmax(0, 1fr);
+    gap: 5px;
+  }
+  #scale-guide-popover .guide-row.compact {
+    grid-template-columns: minmax(52px, auto) minmax(56px, auto) minmax(0, 1fr);
+    gap: 5px;
+  }
+  #scale-guide-popover .guide-desc {
+    overflow-wrap: anywhere;
+  }
 }
 .dock-verify-link {
   border: 0;
@@ -2705,6 +2758,7 @@ dialog.resort-picker-dialog {
   .mountain-nav .hud-btn,
   .hud-panel-heading .hud-btn,
   #btn-close-trail-map,
+  #scale-guide-popover #btn-close-guide,
   .trail-map-head-actions :is(.official-map-link, .trail-all-btn, .trail-expand-btn),
   .trail-map-card .trail-active-controls :is(.trail-dropin-pill, .trail-groom-pill),
   .forecast-metrics button,

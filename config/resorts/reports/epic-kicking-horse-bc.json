@@ -816,7 +816,13 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "2A31P",
+    "name": "Caribou Creek",
+    "elevationM": 2201,
+    "temperature": true
+  },
   "operations": {
     "provider": "rcr",
     "url": "https://kickinghorseresort.com/refresh/refresh.php",

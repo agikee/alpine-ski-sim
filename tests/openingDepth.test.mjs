@@ -19,6 +19,8 @@ import {
   collectStationObservations,
   fetchRegionalDepthReading,
   fetchSnotelBatchReadings,
+  parseStationData,
+  regionalSnowStationUrl,
   validationStation,
 } from '../server/station-observations.mjs';
 
@@ -371,12 +373,12 @@ it('batches unique SNOTEL triplets during collectStationObservations instead of 
       polls.set(resort.id, error ?? null);
     }, undefined, { retryDelayMs: 0 });
 
-    // 23 SNOTEL resorts share 20 unique triplets -> 4 batched AWDB requests of <=5 triplets each.
+    // 31 SNOTEL/SCAN resorts share 26 unique triplets -> 6 batched AWDB requests of <=5 triplets each.
     expect(SNOTEL_BATCH_SIZE).toBe(5);
-    expect(awdbCalls.length).toBe(4);
+    expect(awdbCalls.length).toBe(6);
     expect(awdbCalls.every(chunk => chunk.length <= SNOTEL_BATCH_SIZE)).toBe(true);
-    expect(awdbCalls.flat().length).toBe(20);
-    expect(new Set(awdbCalls.flat()).size).toBe(20);
+    expect(awdbCalls.flat().length).toBe(26);
+    expect(new Set(awdbCalls.flat()).size).toBe(26);
     expect(polls.get('ikon-szm')).toBeNull();
     expect(polls.get('epic-crested-butte-co')).toBeNull();
 
@@ -444,4 +446,69 @@ it('recovers from a chunk-level AWDB 504 plus a transient per-triplet 504 via pe
   } finally {
     feedback.close();
   }
+});
+
+it('handles Eastern SCAN UTC-5 timestamps, CDEC event (:00) filtering, and BC depth/temp-only stations', async () => {
+  // 1. Stowe (2041:VT:SCAN) reports in EST (UTC-5): 07:00 EST -> 12:00Z, not 15:00Z.
+  const stowe = RESORT_LIST.find(r => r.id === 'epic-stowe-vt');
+  const stoweStation = validationStation(stowe);
+  expect(stoweStation).toMatchObject({ provider: 'SNOTEL', id: '2041:VT:SCAN', utcOffsetHours: -5 });
+  const scanPayload = [{
+    stationTriplet: '2041:VT:SCAN',
+    data: [
+      {
+        stationElement: { elementCode: 'SNWD', storedUnitCode: 'in', ordinal: 1, durationName: 'HOURLY' },
+        values: [{ date: '2026-12-08 07:00', value: 3, qcFlag: 'V' }],
+      },
+      {
+        stationElement: { elementCode: 'TOBS', storedUnitCode: 'degF', ordinal: 1, durationName: 'HOURLY' },
+        values: [{ date: '2026-12-08 07:00', value: 23, qcFlag: 'V' }],
+      },
+    ],
+  }];
+  const stoweSamples = parseStationData(stoweStation, scanPayload);
+  expect(stoweSamples).toEqual([
+    { at: Date.parse('2026-12-08T12:00:00.000Z'), metric: 'depthCm', value: 3 * 2.54 },
+    { at: Date.parse('2026-12-08T12:00:00.000Z'), metric: 'tempC', value: -5 },
+  ]);
+  const stoweBlock = { utc_offset_seconds: -5 * 3600, current: { time: '2026-12-08T07:30' }, hourly: { time: ['2026-12-08T07:30'] } };
+  const batch = await fetchSnotelBatchReadings(
+    [stowe],
+    new Map([[stowe.id, stoweBlock]]),
+    async () => Response.json(scanPayload),
+    Date.parse('2026-12-08T12:30:00Z'),
+    { retryDelayMs: 0 },
+  );
+  expect(batch.get('epic-stowe-vt')).toMatchObject({
+    triplet: '2041:VT:SCAN',
+    snowDepthCm: 3 * 2.54,
+    observedAt: '2026-12-08T12:00:00.000Z',
+  });
+
+  // 2. Snow Valley (CDEC YLP, durCode='E'): builds dur_code=E URL, keeps exact :00 hourly rows, drops :15/:45.
+  const snowValley = RESORT_LIST.find(r => r.id === 'ikon-svmr');
+  const ylpStation = validationStation(snowValley);
+  expect(ylpStation).toMatchObject({ provider: 'CDEC', id: 'YLP', durCode: 'E', depth: true, temperature: true });
+  expect(new URL(regionalSnowStationUrl(ylpStation, '2026-12-06', '2026-12-09')).searchParams.get('dur_code')).toBe('E');
+  const ylpJson = [
+    { stationId: 'YLP', durCode: 'E', SENSOR_NUM: 18, units: 'INCHES', value: 4, obsDate: '2026-12-8 6:00', dataFlag: ' ' },
+    { stationId: 'YLP', durCode: 'E', SENSOR_NUM: 18, units: 'INCHES', value: 5, obsDate: '2026-12-8 6:15', dataFlag: ' ' },
+    { stationId: 'YLP', durCode: 'E', SENSOR_NUM: 4, units: 'DEG F', value: 23, obsDate: '2026-12-8 6:00', dataFlag: ' ' },
+    { stationId: 'YLP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 99, obsDate: '2026-12-8 6:00', dataFlag: ' ' },
+  ];
+  expect(parseStationData(ylpStation, ylpJson)).toEqual([
+    { at: Date.parse('2026-12-08T14:00:00.000Z'), metric: 'depthCm', value: 4 * 2.54 },
+    { at: Date.parse('2026-12-08T14:00:00.000Z'), metric: 'tempC', value: -5 },
+  ]);
+  const svBlock = { utc_offset_seconds: -8 * 3600, current: { time: '2026-12-08T07:00' }, hourly: { time: ['2026-12-08T07:00'] } };
+  const ylpAnchor = await fetchRegionalDepthReading(snowValley, svBlock, async () => Response.json(ylpJson), Date.parse('2026-12-08T15:00:00Z'));
+  expect(ylpAnchor).toMatchObject({ triplet: 'YLP', snowDepthCm: 4 * 2.54, observedAt: '2026-12-08T14:00:00.000Z' });
+
+  // 3. Fernie (BC 2C09Q depth+temp) and Kicking Horse (BC 2A31P temp-only).
+  const fernie = RESORT_LIST.find(r => r.id === 'epic-fernie-alpine-resort-bc');
+  const kh = RESORT_LIST.find(r => r.id === 'epic-kicking-horse-bc');
+  expect(validationStation(fernie)).toMatchObject({ provider: 'BC Snow Survey', id: '2C09Q', depth: true, temperature: true });
+  expect(validationStation(kh)).toMatchObject({ provider: 'BC Snow Survey', id: '2A31P', temperature: true });
+  expect(validationStation(kh).depth).toBeUndefined();
+  expect(await fetchRegionalDepthReading(kh, svBlock, async () => { throw new Error('should not fetch'); }, Date.now())).toBeNull();
 });

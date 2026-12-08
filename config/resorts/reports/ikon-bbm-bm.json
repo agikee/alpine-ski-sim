@@ -191,7 +191,15 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "CDEC",
+    "id": "YLP",
+    "name": "Yellow Post",
+    "elevationM": 2362,
+    "depth": true,
+    "temperature": true,
+    "durCode": "E"
+  },
   "operations": {
     "provider": "alterra",
     "url": "https://www.mtnpowder.com/feed?resortId=57",

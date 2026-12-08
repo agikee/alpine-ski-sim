@@ -42,6 +42,14 @@
     "defaultArea": "Coney Express · Coney Glade to Fanny Hill"
   },
   "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/snowmass/trail-maps",
+  "station": {
+    "provider": "SNOTEL",
+    "id": "669:CO:SNTL",
+    "name": "North Lost Trail SNOTEL",
+    "elevationM": 2801,
+    "depth": true,
+    "temperature": true
+  },
   "operations": {
     "provider": "aspen",
     "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Snowmass&areas=&isSummer=False",

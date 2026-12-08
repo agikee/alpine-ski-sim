@@ -716,6 +716,14 @@
       "baseZoneName": "Base",
       "modeledPodLabel": "White Pass Quad · Quite Right"
     },
+    "station": {
+      "provider": "BC Snow Survey",
+      "id": "2C09Q",
+      "name": "Morrissey Ridge",
+      "elevationM": 1860,
+      "depth": true,
+      "temperature": true
+    },
     "pickerOrder": 42,
     "operations": {
       "provider": "rcr",
@@ -1120,6 +1128,13 @@
       "baseZoneName": "Base",
       "modeledPodLabel": "Stairway to Heaven · Cloud Nine"
     },
+    "station": {
+      "provider": "BC Snow Survey",
+      "id": "2A31P",
+      "name": "Caribou Creek",
+      "elevationM": 2201,
+      "temperature": true
+    },
     "pickerOrder": 43,
     "operations": {
       "provider": "rcr",
@@ -1416,7 +1431,20 @@
       "steepPitchName": "Olympic",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Outpost #10 · Olympic"
+      "modeledPodLabel": "Outpost #10 · Olympic",
+      "snotelTriplet": "2042:VT:SCAN",
+      "snotelName": "Lye Brook SCAN",
+      "snotelElevationM": 744,
+      "snotelUtcOffsetHours": -5
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "2042:VT:SCAN",
+      "name": "Lye Brook SCAN",
+      "elevationM": 744,
+      "depth": true,
+      "temperature": true,
+      "utcOffsetHours": -5
     },
     "pickerOrder": 25,
     "operations": {
@@ -2168,7 +2196,20 @@
       "steepPitchName": "Upper Sterling to Lower Sterling",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Sensation Quad · Upper Sterling to Lower Sterling"
+      "modeledPodLabel": "Sensation Quad · Upper Sterling to Lower Sterling",
+      "snotelTriplet": "2041:VT:SCAN",
+      "snotelName": "Mount Mansfield SCAN",
+      "snotelElevationM": 704,
+      "snotelUtcOffsetHours": -5
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "2041:VT:SCAN",
+      "name": "Mount Mansfield SCAN",
+      "elevationM": 704,
+      "depth": true,
+      "temperature": true,
+      "utcOffsetHours": -5
     },
     "pickerOrder": 47,
     "operations": {
@@ -2927,7 +2968,18 @@
       "steepPitchName": "Ruthie's Run to Summer Road",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Ruthie's · Ruthie's Run to Summer Road"
+      "modeledPodLabel": "Ruthie's · Ruthie's Run to Summer Road",
+      "snotelTriplet": "1101:CO:SNTL",
+      "snotelName": "Chapman Tunnel SNOTEL",
+      "snotelElevationM": 3075
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "1101:CO:SNTL",
+      "name": "Chapman Tunnel SNOTEL",
+      "elevationM": 3075,
+      "depth": true,
+      "temperature": true
     },
     "pickerOrder": 51,
     "operations": {
@@ -3002,7 +3054,18 @@
       "steepPitchName": "Big Face Hollow",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "West Buttermilk Express · Big Face Hollow"
+      "modeledPodLabel": "West Buttermilk Express · Big Face Hollow",
+      "snotelTriplet": "658:CO:SNTL",
+      "snotelName": "Nast Lake SNOTEL",
+      "snotelElevationM": 2655
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "658:CO:SNTL",
+      "name": "Nast Lake SNOTEL",
+      "elevationM": 2655,
+      "depth": true,
+      "temperature": true
     },
     "pickerOrder": 53,
     "operations": {
@@ -3070,7 +3133,18 @@
       "steepPitchName": "Gunbarrel to Red Onion",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Cloud Nine · Gunbarrel to Red Onion"
+      "modeledPodLabel": "Cloud Nine · Gunbarrel to Red Onion",
+      "snotelTriplet": "1101:CO:SNTL",
+      "snotelName": "Chapman Tunnel SNOTEL",
+      "snotelElevationM": 3075
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "1101:CO:SNTL",
+      "name": "Chapman Tunnel SNOTEL",
+      "elevationM": 3075,
+      "depth": true,
+      "temperature": true
     },
     "pickerOrder": 52,
     "operations": {
@@ -3148,7 +3222,18 @@
       "steepPitchName": "Coney Glade to Fanny Hill",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Coney Express · Coney Glade to Fanny Hill"
+      "modeledPodLabel": "Coney Express · Coney Glade to Fanny Hill",
+      "snotelTriplet": "669:CO:SNTL",
+      "snotelName": "North Lost Trail SNOTEL",
+      "snotelElevationM": 2801
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "669:CO:SNTL",
+      "name": "North Lost Trail SNOTEL",
+      "elevationM": 2801,
+      "depth": true,
+      "temperature": true
     },
     "pickerOrder": 54,
     "operations": {
@@ -3270,6 +3355,15 @@
       "baseZoneName": "Base",
       "modeledPodLabel": "Access Xpress · Easy Street"
     },
+    "station": {
+      "provider": "CDEC",
+      "id": "YLP",
+      "name": "Yellow Post",
+      "elevationM": 2362,
+      "depth": true,
+      "temperature": true,
+      "durCode": "E"
+    },
     "pickerOrder": 28,
     "operations": {
       "provider": "alterra",
@@ -3332,6 +3426,15 @@
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
       "modeledPodLabel": "Chair 9 · Skyline Creek"
+    },
+    "station": {
+      "provider": "CDEC",
+      "id": "YLP",
+      "name": "Yellow Post",
+      "elevationM": 2362,
+      "depth": true,
+      "temperature": true,
+      "durCode": "E"
     },
     "pickerOrder": 29,
     "operations": {
@@ -4694,7 +4797,20 @@
       "steepPitchName": "Cruiser",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Lincoln Express Quad · Cruiser"
+      "modeledPodLabel": "Lincoln Express Quad · Cruiser",
+      "snotelTriplet": "2069:NH:SCAN",
+      "snotelName": "Hubbard Brook SCAN",
+      "snotelElevationM": 451,
+      "snotelUtcOffsetHours": -5
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "2069:NH:SCAN",
+      "name": "Hubbard Brook SCAN",
+      "elevationM": 451,
+      "depth": true,
+      "temperature": true,
+      "utcOffsetHours": -5
     },
     "pickerOrder": 34,
     "operations": {
@@ -6244,7 +6360,20 @@
       "steepPitchName": "Sunriser Supertrail",
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
-      "modeledPodLabel": "Sunrise Express · Sunriser Supertrail"
+      "modeledPodLabel": "Sunrise Express · Sunriser Supertrail",
+      "snotelTriplet": "2042:VT:SCAN",
+      "snotelName": "Lye Brook SCAN",
+      "snotelElevationM": 744,
+      "snotelUtcOffsetHours": -5
+    },
+    "station": {
+      "provider": "SNOTEL",
+      "id": "2042:VT:SCAN",
+      "name": "Lye Brook SCAN",
+      "elevationM": 744,
+      "depth": true,
+      "temperature": true,
+      "utcOffsetHours": -5
     },
     "pickerOrder": 40,
     "operations": {
@@ -6366,6 +6495,15 @@
       "summitZoneName": "Summit",
       "baseZoneName": "Base",
       "modeledPodLabel": "Chair 1 · Upper Wine Rock to Thunder Mountain"
+    },
+    "station": {
+      "provider": "CDEC",
+      "id": "YLP",
+      "name": "Yellow Post",
+      "elevationM": 2362,
+      "depth": true,
+      "temperature": true,
+      "durCode": "E"
     },
     "pickerOrder": 50,
     "operations": {

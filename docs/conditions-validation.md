@@ -535,3 +535,37 @@ Following deployment of batched SNOTEL prefetch + causal `depth_inputs` fallback
 | June Mountain (`june-ca`, CDEC `MHP`) | **0 / 1** | — | Upstream CDEC `MHP` depth sensor remains silent since `2026-12-05T19:00Z` (private `juneStationTrial` `846:CA:SNTL` recorded `33.02 cm` at `14:00Z`) |
 
 **Residual `11:13Z` AWDB `504`/timeout diagnosis & hardening:** `coverage.sqlite` logged 8 single-attempt (`x1`) station poll failures at `2026-12-08T11:13:44Z` — 4 `station-timeout` (`palisades-tahoe`, `mammoth-ca`, `epic-breckenridge-co`, `ikon-cop`) and 4 `station-http-504` (`epic-keystone-co`, `ikon-aba`, `ikon-bri`, `ikon-sol`), all inside chunk 1 of the 10-triplet AWDB batch (5 unique triplets, 3 shared across resort pairs), with zero failures across chunk 2 (`10..19`) or any subsequent cycle (`11:42Z–14:42Z`). To eliminate single-chunk gateway timeouts, `server/station-observations.mjs` now reduces `SNOTEL_BATCH_SIZE` from `10` to **`5`** unique triplets per AWDB call (4 lighter `~38 KB` chunks instead of 2 heavier `~77 KB` chunks), adds exponential retry backoff (`400 ms` base) on `5xx`/`429`/timeout, and retries individual triplet fallbacks once (`retries: 1`) instead of failing on the first transient `504`.
+
+#### December 8, 2026 25-resort free-station expansion audit
+
+All 25 previously unstationed scheduled playable resorts were audited against free official station catalogs (`USDA AWDB` active `SNTL`/`SCAN`/`SNTLT`, `BC Snow Survey` `SnowAll/` ASWS catalog, `California DWR CDEC`, `ECCC swob-realtime`, and `Alberta River Basins`). **13 resorts** qualified with live `2026-12-08` elevation-matched observations — **12 with live snow-depth anchoring + temperature** and **1 temperature-only** (`epic-kicking-horse-bc`) — expanding scheduled station coverage from **`30 / 55`** to **`43 / 55`** resorts (`38 / 55` depth-anchored, `41 / 55` temperature-scored) without adding any paid APIs or altering the fixed 19-resort opening trial.
+
+| Resort (`id`) | Vertical span (m) | Candidate station (network, ID) | Distance | Station elev. (frac) | Live `2026-12-08` reading | Disposition |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| Aspen Mountain (`ikon-asn-ajax`) | 2,425–3,431 | USDA SNOTEL `1101:CO:SNTL` Chapman Tunnel | 18.3 km | 3,075 m (`0.65`) | `45.7 cm` / `-20.0 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Aspen Highlands (`ikon-asn-hil`) | 2,460–3,527 | USDA SNOTEL `1101:CO:SNTL` Chapman Tunnel | 20.5 km | 3,075 m (`0.58`) | `45.7 cm` / `-20.0 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Buttermilk (`ikon-asn-btm`) | 2,401–3,012 | USDA SNOTEL `658:CO:SNTL` Nast Lake | 24.0 km | 2,655 m (`0.42`) | `30.5 cm` / `-22.0 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Snowmass (`ikon-asn-sm`) | 2,474–3,625 | USDA SNOTEL `669:CO:SNTL` North Lost Trail | 24.4 km | 2,801 m (`0.28`) | `45.7 cm` / `-15.2 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Fernie Alpine Resort (`epic-fernie-alpine-resort-bc`) | 1,059–2,098 | BC Snow Survey `2C09Q` Morrissey Ridge | 8.3 km | 1,860 m (`0.77`) | `30.0 cm` / `-3.0 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Kicking Horse (`epic-kicking-horse-bc`) | 1,262–2,424 | BC Snow Survey `2A31P` Caribou Creek | 24.4 km | 2,201 m (`0.81`) | Temp-only `-6.0 °C` (`13:00Z`; no `SD` sensor) | **Wired** (`temp` only) |
+| Snow Valley (`ikon-svmr`) | 2,049–2,388 | CDEC `YLP` Yellow Post (`durCode: E`, `:00` hrly) | 5.3 km | 2,362 m (`0.92`) | `10.2 cm` / `-3.3 °C` (`14:00Z`; peak `30.5 cm` Dec 2) | **Wired** (`depth` + `temp`) |
+| Snow Summit (`ikon-bbm-ss`) | 2,125–2,494 | CDEC `YLP` Yellow Post (`durCode: E`, `:00` hrly) | 8.7 km | 2,362 m (`0.64`) | `10.2 cm` / `-3.3 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Bear Mountain (`ikon-bbm-bm`) | 2,177–2,680 | CDEC `YLP` Yellow Post (`durCode: E`, `:00` hrly) | 11.0 km | 2,362 m (`0.37`) | `10.2 cm` / `-3.3 °C` (`14:00Z`) | **Wired** (`depth` + `temp`) |
+| Stowe (`epic-stowe-vt`) | 400–1,116 | USDA SCAN `2041:VT:SCAN` Mount Mansfield (`UTC−5`) | 6.0 km | 704 m (`0.42`) | `7.6 cm` / `-3.8 °C` (`13:00Z`; `71 cm` Feb 2026) | **Wired** (`depth` + `temp`) |
+| Stratton (`ikon-str`) | 608–1,183 | USDA SCAN `2042:VT:SCAN` Lye Brook (`UTC−5`) | 12.8 km | 744 m (`0.24`) | `0.0 cm` / `-2.1 °C` (`13:00Z`; `66 cm` Feb 2026) | **Wired** (`depth` + `temp`) |
+| Mount Snow (`epic-mount-snow-vt`) | 590–1,093 | USDA SCAN `2042:VT:SCAN` Lye Brook (`UTC−5`) | 15.8 km | 744 m (`0.31`) | `0.0 cm` / `-2.1 °C` (`13:00Z`; `66 cm` Feb 2026) | **Wired** (`depth` + `temp`) |
+| Loon Mountain (`ikon-loo`) | 262–929 | USDA SCAN `2069:NH:SCAN` Hubbard Brook (`UTC−5`) | 12.5 km | 451 m (`0.28`) | `0.0 cm` / `+0.8 °C` (`13:00Z`; `58 cm` Feb 2026) | **Wired** (`depth` + `temp`) |
+| Nakiska (`epic-nakiska-ab`) | 1,500–2,257 | Nearest BC pillow `2C14P` Floe Lake (`70.4 km`) | 70.4 km | 2,090 m | Alberta River Basins has no public REST API; ECCC Bow Valley lacks snow depth & is below base | Unstationed |
+| Okemo (`epic-okemo-vt`) | 353–1,013 | Nearest SCAN `2042:VT:SCAN` Lye Brook | 48.2 km | 744 m | Exceeds 25 km proximity gate | Unstationed |
+| Sugarbush (`ikon-sug`) | 461–1,240 | Nearest SCAN `2041:VT:SCAN` Mount Mansfield | 40.2 km | 704 m | Exceeds 25 km proximity gate | Unstationed |
+| Wildcat (`epic-wildcat-nh`) | 588–1,211 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| Sugarloaf (`ikon-slf`) | 425–1,269 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| Sunday River (`ikon-srv`) | 248–955 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| Snowshoe (`ikon-sno`) | 994–1,470 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| Afton Alps (`epic-afton-alps-mn`) | 213–310 | None within 50 km in AWDB | >50 km | — | Nearest MN SCAN (`2002:MN:SCAN`) is >95 km away | Unstationed |
+| Boyne Mountain (`ikon-bmr`) | 218–352 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| The Highlands (`ikon-bhr`) | 242–400 | None within 50 km in AWDB | >50 km | — | No active AWDB snow gauge within 50 km | Unstationed |
+| Tremblant (`ikon-trb`) | 257–876 | ECCC `7045335` La Macaza (`15 km`, `252 m`) | 15.0 km | 252 m | Below resort base (`257 m`); valley airport gauge only | Unstationed |
+| Blue Mountain ON (`ikon-blm`) | 230–451 | ECCC `6119296` Wasaga (`21.1 km`, `183 m`) | 21.1 km | 183 m | Below resort base (`230 m`); shoreline gauge only | Unstationed |
+
+Implementation notes: Eastern USDA `SCAN` stations (`2041:VT:SCAN`, `2042:VT:SCAN`, `2069:NH:SCAN`) report hourly timestamps in fixed Eastern Standard Time (`dataTimeZone: -5`) rather than SNOTEL’s fixed Pacific Standard Time (`-8`), so `station.utcOffsetHours` (`-5`) is stored in their manifests and respected by both `parseSnotelPayload` and `parseStationData`. California DWR `CDEC` `YLP` (`Yellow Post`) publishes 15-minute event records (`durCode: "E"`), so `station.durCode` selects `dur_code=E` while `parseStationData` retains only exact top-of-hour (`:00`) readings. All 26 unique SNOTEL/SCAN triplets now batch across 6 sequential AWDB calls (`<= 5` triplets per call).

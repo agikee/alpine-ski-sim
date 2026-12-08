@@ -731,6 +731,7 @@ export function parseSnotelPayload(
 
   const depths = new Map<number, { value: number; date: string }>();
   const waterEquivalents = new Map<number, number>();
+  const offsetHours = resort.snotelUtcOffsetHours ?? SNOTEL_DATA_UTC_OFFSET_HOURS;
   for (const el of elements) {
     const sensor = el.stationElement;
     if (sensor?.ordinal !== 1 || sensor.durationName !== 'HOURLY' || sensor.storedUnitCode !== 'in') continue;
@@ -739,7 +740,7 @@ export function parseSnotelPayload(
     for (const { date, value, qcFlag } of vals ?? []) {
       if (qcFlag === 'S' || qcFlag === 'M') continue;
       if (!date || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value >= 400) continue;
-      const observedMs = stationHourMs(date, SNOTEL_DATA_UTC_OFFSET_HOURS);
+      const observedMs = stationHourMs(date, offsetHours);
       if (!Number.isFinite(observedMs) || observedMs > cutoffMs) continue;
       if (code === 'SNWD') depths.set(observedMs, { value, date });
       if (code === 'WTEQ') waterEquivalents.set(observedMs, value);

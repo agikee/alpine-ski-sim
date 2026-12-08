@@ -43,6 +43,14 @@
     "defaultArea": "White Pass Quad · Quite Right"
   },
   "pickerOrder": 42,
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "2C09Q",
+    "name": "Morrissey Ridge",
+    "elevationM": 1860,
+    "depth": true,
+    "temperature": true
+  },
   "simulation": {
     "modeledPodLabel": "White Pass Quad · Quite Right"
   },

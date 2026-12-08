@@ -269,16 +269,18 @@ describe('Live Resort API Feed & Coupled Snow/Weather Physics', () => {
   it.each(RESORT_LIST.filter((resort) => resort.snotelTriplet))(
     'adjusts $name at its own station elevation and discards stale or mismatched readings', (resort) => {
       const raw = buildSyntheticOpenMeteoResponse();
+      const observedAt = new Date(Date.UTC(2026, 1, 14, 7 - resort.utcOffsetHours)).toISOString();
+      const staleAt = new Date(Date.UTC(2026, 1, 13, 7 - resort.utcOffsetHours)).toISOString();
       const reading = {
         triplet: resort.snotelTriplet!, stationName: resort.snotelName!, snowDepthCm: 85,
-        observedDate: '2026-02-14', observedAt: '2026-02-14T15:00:00Z',
+        observedDate: '2026-02-14', observedAt,
       };
       const elevationFraction = (resort.snotelElevationM! - resort.baseElevationM) /
         (resort.summitElevationM - resort.baseElevationM);
       const feed = parseOpenMeteoResortPayload(resort, raw, reading);
       expect(feed.snotel).toEqual(reading);
       expect(feed.openingSnowpack?.baseDepthCm).toBeCloseTo(85 - elevationFraction * 50);
-      for (const rejected of [{ ...reading, observedAt: '2026-02-13T15:00:00Z' }, { ...reading, triplet: 'other' }]) {
+      for (const rejected of [{ ...reading, observedAt: staleAt }, { ...reading, triplet: 'other' }]) {
         const fallback = parseOpenMeteoResortPayload(resort, raw, rejected);
         expect(fallback.snotel).toBeNull();
         expect(fallback.openingSnowpack?.baseDepthCm).toBe(95);

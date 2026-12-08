@@ -42,6 +42,14 @@
     "defaultArea": "Ruthie's · Ruthie's Run to Summer Road"
   },
   "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-mountain/trail-maps",
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1101:CO:SNTL",
+    "name": "Chapman Tunnel SNOTEL",
+    "elevationM": 3075,
+    "depth": true,
+    "temperature": true
+  },
   "operations": {
     "provider": "aspen",
     "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenMountain&areas=&isSummer=False",

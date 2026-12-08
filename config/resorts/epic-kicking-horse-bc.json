@@ -43,6 +43,13 @@
     "defaultArea": "Stairway to Heaven · Cloud Nine"
   },
   "pickerOrder": 43,
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "2A31P",
+    "name": "Caribou Creek",
+    "elevationM": 2201,
+    "temperature": true
+  },
   "simulation": {
     "modeledPodLabel": "Stairway to Heaven · Cloud Nine"
   },

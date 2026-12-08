@@ -42,6 +42,14 @@
     "defaultArea": "Cloud Nine · Gunbarrel to Red Onion"
   },
   "officialTrailMapUrl": "https://www.aspensnowmass.com/four-mountains/aspen-highlands/trail-maps",
+  "station": {
+    "provider": "SNOTEL",
+    "id": "1101:CO:SNTL",
+    "name": "Chapman Tunnel SNOTEL",
+    "elevationM": 3075,
+    "depth": true,
+    "temperature": true
+  },
   "operations": {
     "provider": "aspen",
     "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=AspenHighlands&areas=&isSummer=False",

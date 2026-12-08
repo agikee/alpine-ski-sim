@@ -331,7 +331,14 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "BC Snow Survey",
+    "id": "2C09Q",
+    "name": "Morrissey Ridge",
+    "elevationM": 1860,
+    "depth": true,
+    "temperature": true
+  },
   "operations": {
     "provider": "rcr",
     "url": "https://skifernie.com/refresh/refresh.php",

@@ -43,6 +43,15 @@
     "defaultArea": "Sunrise Express · Sunriser Supertrail"
   },
   "pickerOrder": 40,
+  "station": {
+    "provider": "SNOTEL",
+    "id": "2042:VT:SCAN",
+    "name": "Lye Brook SCAN",
+    "elevationM": 744,
+    "depth": true,
+    "temperature": true,
+    "utcOffsetHours": -5
+  },
   "operations": {
     "provider": "alterra",
     "url": "https://www.mtnpowder.com/feed?resortId=1",

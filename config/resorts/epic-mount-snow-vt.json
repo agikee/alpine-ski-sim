@@ -43,6 +43,15 @@
     "defaultArea": "Outpost #10 · Olympic"
   },
   "pickerOrder": 25,
+  "station": {
+    "provider": "SNOTEL",
+    "id": "2042:VT:SCAN",
+    "name": "Lye Brook SCAN",
+    "elevationM": 744,
+    "depth": true,
+    "temperature": true,
+    "utcOffsetHours": -5
+  },
   "operations": {
     "provider": "vail",
     "url": "https://www.mountsnow.com/the-mountain/mountain-conditions/lift-and-terrain-status.aspx",

@@ -12,6 +12,8 @@ interface ImportedStation {
   elevationM: number;
   depth?: boolean;
   temperature?: boolean;
+  utcOffsetHours?: number;
+  durCode?: 'H' | 'E';
 }
 
 interface ImportedResort {

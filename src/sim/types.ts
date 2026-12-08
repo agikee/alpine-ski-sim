@@ -116,6 +116,7 @@ export interface ResortProfile {
   snotelTriplet?: string;
   snotelName?: string;
   snotelElevationM?: number;
+  snotelUtcOffsetHours?: number;
   depthStation?: DepthStationSpec;
   officialTrailMapUrl?: string;
   modeledPodLabel?: string;

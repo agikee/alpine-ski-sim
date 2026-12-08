@@ -42,6 +42,15 @@
     "defaultArea": "Chair 1 · Upper Wine Rock to Thunder Mountain"
   },
   "pickerOrder": 50,
+  "station": {
+    "provider": "CDEC",
+    "id": "YLP",
+    "name": "Yellow Post",
+    "elevationM": 2362,
+    "depth": true,
+    "temperature": true,
+    "durCode": "E"
+  },
   "operations": {
     "provider": "alterra",
     "url": "https://www.mtnpowder.com/feed",

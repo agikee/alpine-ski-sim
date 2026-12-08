@@ -217,7 +217,14 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "SNOTEL",
+    "id": "658:CO:SNTL",
+    "name": "Nast Lake SNOTEL",
+    "elevationM": 2655,
+    "depth": true,
+    "temperature": true
+  },
   "operations": {
     "provider": "aspen",
     "url": "https://www.aspensnowmass.com/AspenSnowmass/LiftStatus/Feed?mountain=Buttermilk&areas=&isSummer=False",

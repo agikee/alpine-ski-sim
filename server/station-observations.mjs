@@ -10,8 +10,12 @@ const SNOTEL_SERVER_TIMEOUT_MS = 15_000;
 const SNOTEL_RETRY_BASE_MS = 400;
 
 export function validationStation(resort) {
-  if (resort.snotelTriplet) return { provider: 'SNOTEL', id: resort.snotelTriplet, name: resort.snotelName,
-    elevationM: resort.snotelElevationM, depth: true, temperature: true };
+  if (resort.snotelTriplet) {
+    const utcOffsetHours = resort.snotelUtcOffsetHours ?? imported[resort.id]?.station?.utcOffsetHours;
+    return { provider: 'SNOTEL', id: resort.snotelTriplet, name: resort.snotelName,
+      elevationM: resort.snotelElevationM, depth: true, temperature: true,
+      ...(utcOffsetHours !== undefined ? { utcOffsetHours } : {}) };
+  }
   return imported[resort.id]?.station;
 }
 
@@ -57,15 +61,16 @@ export function parseStationData(station, raw) {
     if (usableSample(station, at, metric, value)) samples.push({ at, metric, value });
   }
   if (station.provider === 'SNOTEL') {
-    const readings = nrcsStationObservations(raw, { id: station.id, utcOffsetHours: -8 });
+    const readings = nrcsStationObservations(raw, { id: station.id, utcOffsetHours: station.utcOffsetHours ?? -8 });
     for (const [utc, row] of readings) {
       const at = Date.parse(utc);
       add(at, 'depthCm', row.depthCm);
       add(at, 'tempC', row.tempC);
     }
   } else if (station.provider === 'CDEC') {
+    const durCode = station.durCode ?? 'H';
     for (const row of raw) {
-      if (row.stationId !== station.id || row.durCode !== 'H' || !Number.isFinite(row.value) || row.dataFlag?.trim()) continue;
+      if (row.stationId !== station.id || row.durCode !== durCode || !Number.isFinite(row.value) || row.dataFlag?.trim()) continue;
       const at = stationHourMs(row.obsDate, -8);
       if (row.SENSOR_NUM === 18 && row.units === 'INCHES') add(at, 'depthCm', row.value * 2.54);
       if (row.SENSOR_NUM === 4 && row.units === 'DEG F') add(at, 'tempC', (row.value - 32) * 5 / 9);
@@ -105,7 +110,7 @@ export function regionalSnowStationUrl(station, start, end) {
     return 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query;
   }
   if (station.provider === 'CDEC') {
-    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: 'H', Start: start, End: end });
+    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: station.durCode ?? 'H', Start: start, End: end });
     return 'https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query;
   }
   if (station.provider === 'BC Snow Survey') return 'https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv';
@@ -269,7 +274,7 @@ export async function fetchRegionalDepthReading(resort, block, request = fetch, 
   const url = regionalSnowStationUrl(station, shiftDateIso(anchorDate, -2), shiftDateIso(anchorDate, 1));
   if (!url) return null;
   try {
-    const response = await request(url, { signal: AbortSignal.timeout(4500) });
+    const response = await request(url, { signal: AbortSignal.timeout(8000) });
     if (!response.ok) return null;
     const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
     const samples = parseStationData(station, raw)

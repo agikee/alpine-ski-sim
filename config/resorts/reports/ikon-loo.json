@@ -164,7 +164,15 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "SNOTEL",
+    "id": "2069:NH:SCAN",
+    "name": "Hubbard Brook SCAN",
+    "elevationM": 451,
+    "depth": true,
+    "temperature": true,
+    "utcOffsetHours": -5
+  },
   "operations": {
     "provider": "reportpal",
     "url": "https://www.loonmtn.com/api/reportpal?resortName=lm&useReportPal=true",

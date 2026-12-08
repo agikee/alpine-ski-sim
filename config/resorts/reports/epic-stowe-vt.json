@@ -236,7 +236,15 @@
     "status": "missing",
     "observations": []
   },
-  "station": null,
+  "station": {
+    "provider": "SNOTEL",
+    "id": "2041:VT:SCAN",
+    "name": "Mount Mansfield SCAN",
+    "elevationM": 704,
+    "depth": true,
+    "temperature": true,
+    "utcOffsetHours": -5
+  },
   "operations": {
     "provider": "vail",
     "url": "https://www.stowe.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx",

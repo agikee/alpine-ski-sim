@@ -119,7 +119,9 @@ export function validateManifest(raw) {
   if (station) {
     check(['JMA', 'BC Snow Survey', 'CDEC', 'SNOTEL'].includes(station.provider) && /^[a-z\d:-]+$/i.test(station.id ?? '') &&
       text(station.name) && range(station.elevationM, -100, 6500) && (station.temperature === true || station.depth === true) &&
-      [station.temperature, station.depth].every(metric => metric === undefined || typeof metric === 'boolean'), 'Invalid validation station');
+      [station.temperature, station.depth].every(metric => metric === undefined || typeof metric === 'boolean') &&
+      (station.utcOffsetHours === undefined || (Number.isSafeInteger(station.utcOffsetHours) && station.utcOffsetHours >= -12 && station.utcOffsetHours <= 14)) &&
+      (station.durCode === undefined || (station.provider === 'CDEC' && ['H', 'E'].includes(station.durCode))), 'Invalid validation station');
   }
   if (operations) {
     const liftAliases = Object.values(operations.liftAliases ?? {});
@@ -161,7 +163,12 @@ export function profileFromManifest(manifest, sector) {
     officialTrailMapUrl, downhillCompassBearingDeg: sector?.bearingDeg ?? 180,
     westTrailName, eastTrailName: sector?.trails[1]?.name ?? 'East side', steepPitchName: westTrailName,
     summitZoneName: 'Summit', baseZoneName: 'Base', modeledPodLabel: sector?.podName,
-    ...(station?.provider === 'SNOTEL' && { snotelTriplet: station.id, snotelName: station.name, snotelElevationM: station.elevationM }),
+    ...(station?.provider === 'SNOTEL' && {
+      snotelTriplet: station.id,
+      snotelName: station.name,
+      snotelElevationM: station.elevationM,
+      ...(station.utcOffsetHours !== undefined && { snotelUtcOffsetHours: station.utcOffsetHours }),
+    }),
     ...simulation,
   };
 }
