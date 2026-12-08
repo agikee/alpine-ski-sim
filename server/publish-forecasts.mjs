@@ -27,7 +27,7 @@ import { failureLabel, publicationEvidence, recordOperationsStatus, recordPoll }
 
 const modeled = new Set(RESORT_LIST.map(r => r.id));
 const maxWeatherLocations = 20;
-export const DIRECTORY_WEATHER_REFRESH_HOURS = 6;
+export const DIRECTORY_WEATHER_REFRESH_HOURS = 12;
 
 function* batches(rows, size) {
   for (let start = 0; start < rows.length; start += size) yield rows.slice(start, start + size);

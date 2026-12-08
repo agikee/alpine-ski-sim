@@ -15,6 +15,7 @@ import { cachePublicEdition, mappedWeatherHandler } from '../server/public-mappe
 import { openFeedbackStore, queryFeedback } from '../server/feedback-store.mjs';
 import { captureForecasts, saveForecast } from '../server/capture-forecasts.mjs';
 import { openR2ArchiveStore } from '../server/r2-forecast-store.mjs';
+import { publishPublicMappedEdition } from '../scripts/publish-public-mapped.mjs';
 import { resortClock } from '../src/sim/trailReports.ts';
 
 const tempDirs = [];
@@ -301,5 +302,55 @@ describe('Priority 4 isolated delivery failure & recovery rehearsals', () => {
     expect(typeof store.head).toBe('function');
     expect(typeof store.put).toBe('function');
     store.close();
+  });
+
+  it('Rehearsal 4: publishes Bruson/Grouse editions directly to Neon when R2 auth is unavailable, then resumes R2 mirroring on recovery', async () => {
+    const dir = await scratchDir();
+    const id = 'epic-bruson-ch';
+    const resort = getResortProfile(id);
+    const cache = makeFakeNeonPublicCache();
+    const warnings = [];
+    const t1 = Date.parse('2026-12-06T08:00:00Z');
+    const t2 = Date.parse('2026-12-06T08:30:00Z');
+    const t3 = Date.parse('2026-12-06T09:00:00Z');
+
+    // 1. R2 store unavailable (null): publishes directly to Neon cache with local-only pointer
+    const e1 = await publishResort(dir, resort, makeFeed(id, t1, -4.0));
+    const bytes1 = Buffer.from(JSON.stringify(e1));
+    const res1 = await publishPublicMappedEdition({
+      resort: id, bytes: bytes1, store: null, cache, now: () => t1 + 60_000, warn: m => warnings.push(m),
+    });
+    expect(res1).toMatchObject({ revision: e1.publication.revision, pointer: 'local-only', r2Mirrored: false, cached: true });
+    expect(cache.readLatest(id).revision).toBe(e1.publication.revision);
+
+    // 2. Rejects future-dated edition even when R2 is unavailable
+    await expect(publishPublicMappedEdition({
+      resort: id, bytes: bytes1, store: null, cache, now: () => t1 - 60_000, warn: m => warnings.push(m),
+    })).rejects.toThrow('future');
+
+    // 3. R2 store throws auth outage mid-publish: logs warning and still updates Neon cache
+    const e2 = await publishResort(dir, resort, makeFeed(id, t2, -2.5));
+    const bytes2 = Buffer.from(JSON.stringify(e2));
+    const failingStore = {
+      head: () => Promise.reject(new Error('Wrangler OAuth expired')),
+      get: () => Promise.reject(new Error('Wrangler OAuth expired')),
+      put: () => Promise.reject(new Error('Wrangler OAuth expired')),
+    };
+    const res2 = await publishPublicMappedEdition({
+      resort: id, bytes: bytes2, store: failingStore, cache, now: () => t2 + 60_000, warn: m => warnings.push(m),
+    });
+    expect(res2).toMatchObject({ revision: e2.publication.revision, pointer: 'local-only', r2Mirrored: false, cached: true });
+    expect(cache.readLatest(id).revision).toBe(e2.publication.revision);
+    expect(warnings.some(w => w.includes('Wrangler OAuth expired'))).toBe(true);
+
+    // 4. R2 recovers: next edition mirrors to R2 and updates Neon cache cleanly
+    const healthyStore = memoryForecastStore();
+    const e3 = await publishResort(dir, resort, makeFeed(id, t3, -1.0));
+    const bytes3 = Buffer.from(JSON.stringify(e3));
+    const res3 = await publishPublicMappedEdition({
+      resort: id, bytes: bytes3, store: healthyStore, cache, now: () => t3 + 60_000, warn: m => warnings.push(m),
+    });
+    expect(res3).toMatchObject({ revision: e3.publication.revision, pointer: 'written', r2Mirrored: true, cached: true });
+    expect(cache.readLatest(id).revision).toBe(e3.publication.revision);
   });
 });

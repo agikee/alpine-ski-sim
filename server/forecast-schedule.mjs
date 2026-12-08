@@ -3,9 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { feedbackBatchWindow } from './feedback-batch-clock.mjs';
 import { PUBLIC_FORECAST_REFRESH_MINUTES } from '../src/sim/publicForecastCadence.ts';
 
-// Half-hourly local polling keeps Mac Open-Meteo usage comfortably below 9,000 units/day
-// while preserving hourly daytime capture for all 55 scheduled resorts and 30-min public feeds.
-export const LOCAL_FORECAST_PUBLISHER_MINUTES = 30;
+// Hourly local polling keeps Mac Open-Meteo usage comfortably below 9,000 weighted units/day
+// (accounting for Open-Meteo's ~3x multi-variable weighting) while preserving every daytime
+// hourly capture for all 55 scheduled resorts and 30-min public Bruson/Grouse publishing.
+export const LOCAL_FORECAST_PUBLISHER_MINUTES = 60;
 
 export function scheduleFeedbackMaintenance() {
   if (process.env.ALPINE_SCHEDULE === '0') return () => {};
