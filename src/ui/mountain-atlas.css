@@ -1004,12 +1004,12 @@ dialog.resort-picker-dialog {
     padding: 6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
     border: 0; border-bottom: 1px solid var(--atlas-line); border-radius: 0; box-shadow: none;
   }
-  .brand-group { flex: 1; overflow: hidden; }
+  .brand-group { flex: 1; min-width: 0; overflow: hidden; }
   #btn-resort-picker { grid-template-columns: minmax(0,auto) auto; align-items: center; justify-content: start; gap: 1px 7px; }
   .resort-nameplate { display: contents; }
-  .atlas-region { grid-row: 1; grid-column: 1; }
-  .resort-nameplate .brand-title { grid-row: 2; grid-column: 1 / -1; font-size: 22px; }
-  #btn-resort-picker .picker-region-tag { grid-row: 1; grid-column: 2; font-size: 11px; }
+  .atlas-region { grid-row: 1; grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resort-nameplate .brand-title { grid-row: 2; grid-column: 1 / -1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 22px; }
+  #btn-resort-picker .picker-region-tag { grid-row: 1; grid-column: 2; font-size: 11px; white-space: nowrap; }
   #btn-resort-picker .resort-word { display: none; }
   .mountain-nav {
     position: fixed; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 2px;

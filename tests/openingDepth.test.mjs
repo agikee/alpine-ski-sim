@@ -14,6 +14,7 @@ import { openFeedbackStore } from '../server/feedback-store.mjs';
 import { captureDepthShadow, depthShadowReport, saveOpeningDepthInputs, juneStationTrial } from '../server/station-depth-shadow.mjs';
 import { scoringStation, stationForecastSamples } from '../server/engine-validation.mjs';
 import {
+  SNOTEL_BATCH_SIZE,
   cachedOpeningDepthReading,
   collectStationObservations,
   fetchRegionalDepthReading,
@@ -259,7 +260,7 @@ it('batches deduplicated SNOTEL requests with 504 retry and falls back to strict
     return Response.json(payload);
   };
 
-  const readings = await fetchSnotelBatchReadings(group, blocks, fakeFetch, nowMs);
+  const readings = await fetchSnotelBatchReadings(group, blocks, fakeFetch, nowMs, { retryDelayMs: 0 });
   // 4 resorts sharing 3 unique triplets (415:CO:SNTL deduplicated) -> 1 batch URL retried once after 504.
   expect(requests).toHaveLength(2);
   expect(new URL(requests[0]).searchParams.get('stationTriplets').split(',')).toEqual([
@@ -368,10 +369,12 @@ it('batches unique SNOTEL triplets during collectStationObservations instead of 
     const polls = new Map();
     await collectStationObservations(feedback, now, fakeFetch, (resort, error) => {
       polls.set(resort.id, error ?? null);
-    });
+    }, undefined, { retryDelayMs: 0 });
 
-    // 23 SNOTEL resorts share 20 unique triplets -> 2 batched AWDB requests of <=10 triplets each.
-    expect(awdbCalls.length).toBe(2);
+    // 23 SNOTEL resorts share 20 unique triplets -> 4 batched AWDB requests of <=5 triplets each.
+    expect(SNOTEL_BATCH_SIZE).toBe(5);
+    expect(awdbCalls.length).toBe(4);
+    expect(awdbCalls.every(chunk => chunk.length <= SNOTEL_BATCH_SIZE)).toBe(true);
     expect(awdbCalls.flat().length).toBe(20);
     expect(new Set(awdbCalls.flat()).size).toBe(20);
     expect(polls.get('ikon-szm')).toBeNull();
@@ -385,6 +388,59 @@ it('batches unique SNOTEL triplets during collectStationObservations instead of 
       { resort: 'ikon-szm', station: '738:ID:SNTL', metric: 'depthCm', value: 23 * 2.54 },
       { resort: 'ikon-szm', station: '738:ID:SNTL', metric: 'tempC', value: -5 },
     ]);
+  } finally {
+    feedback.close();
+  }
+});
+
+it('recovers from a chunk-level AWDB 504 plus a transient per-triplet 504 via per-station retry', async () => {
+  const feedback = openFeedbackStore(':memory:');
+  try {
+    const now = new Date('2026-12-08T15:00:00Z');
+    const seen = new Map();
+    const fakeFetch = async (url) => {
+      const parsed = new URL(url);
+      if (parsed.hostname === 'wcc.sc.egov.usda.gov') {
+        const key = parsed.searchParams.get('stationTriplets');
+        const triplets = key.split(',');
+        const count = (seen.get(key) ?? 0) + 1;
+        seen.set(key, count);
+        // Simulate chunk 1 (containing 784:CA:SNTL) returning 504 on both batch attempts,
+        // and 784:CA:SNTL also returning one transient 504 before succeeding on its retry.
+        if (triplets.length > 1 && triplets.includes('784:CA:SNTL')) {
+          return new Response('Gateway Timeout', { status: 504 });
+        }
+        if (key === '784:CA:SNTL' && count === 1) {
+          return new Response('Gateway Timeout', { status: 504 });
+        }
+        return Response.json(triplets.map(triplet => ({
+          stationTriplet: triplet,
+          data: [
+            {
+              stationElement: { elementCode: 'SNWD', storedUnitCode: 'in', ordinal: 1, durationName: 'HOURLY' },
+              values: [{ date: '2026-12-08 06:00', value: 32, qcFlag: 'V' }],
+            },
+            {
+              stationElement: { elementCode: 'TOBS', storedUnitCode: 'degF', ordinal: 1, durationName: 'HOURLY' },
+              values: [{ date: '2026-12-08 06:00', value: 23, qcFlag: 'V' }],
+            },
+          ],
+        })));
+      }
+      if (parsed.hostname === 'cdec.water.ca.gov') return Response.json([]);
+      if (parsed.hostname === 'www.env.gov.bc.ca') return new Response('Location ID,Elevation,DateTime,SD,Unit_SD,Grade_SD\n');
+      if (parsed.hostname === 'www.jma.go.jp') return new Response(null, { status: 404 });
+      throw new Error('Unexpected URL: ' + url);
+    };
+
+    const polls = new Map();
+    await collectStationObservations(feedback, now, fakeFetch, (resort, error) => {
+      polls.set(resort.id, error ?? null);
+    }, undefined, { retryDelayMs: 0 });
+
+    // Every SNOTEL resort succeeded with zero poll errors after chunk fallback + single-triplet retry.
+    expect([...polls.values()].filter(Boolean)).toHaveLength(0);
+    expect(seen.get('784:CA:SNTL')).toBe(2);
   } finally {
     feedback.close();
   }
