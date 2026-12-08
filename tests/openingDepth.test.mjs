@@ -511,4 +511,28 @@ it('handles Eastern SCAN UTC-5 timestamps, CDEC event (:00) filtering, and BC de
   expect(validationStation(kh)).toMatchObject({ provider: 'BC Snow Survey', id: '2A31P', temperature: true });
   expect(validationStation(kh).depth).toBeUndefined();
   expect(await fetchRegionalDepthReading(kh, svBlock, async () => { throw new Error('should not fetch'); }, Date.now())).toBeNull();
+
+  // 4. Shared CDEC station (YLP across Snow Valley, Snow Summit, Bear Mountain) deduplicates to 1 fetch with transient retry.
+  const ylpResorts = ['ikon-svmr', 'ikon-bbm-ss', 'ikon-bbm-bm'].map(id => RESORT_LIST.find(r => r.id === id));
+  const sharedCache = new Map();
+  let ylpCalls = 0;
+  const flakyYlpFetch = async () => {
+    ylpCalls += 1;
+    if (ylpCalls === 1) throw new Error('fetch failed');
+    return Response.json(ylpJson);
+  };
+  const ylpResults = await Promise.all(
+    ylpResorts.map(resort => fetchRegionalDepthReading(
+      resort,
+      svBlock,
+      flakyYlpFetch,
+      Date.parse('2026-12-08T15:00:00Z'),
+      { cache: sharedCache, retryDelayMs: 0 },
+    )),
+  );
+  // 1 failed attempt + 1 retry shared across all 3 resorts = 2 calls total (not 3–6 parallel bursts).
+  expect(ylpCalls).toBe(2);
+  for (const reading of ylpResults) {
+    expect(reading).toMatchObject({ triplet: 'YLP', snowDepthCm: 4 * 2.54, observedAt: '2026-12-08T14:00:00.000Z' });
+  }
 });

@@ -259,9 +259,45 @@ export function cachedOpeningDepthReading(journal, resort, block, nowMs = Date.n
   };
 }
 
+function fetchRegionalPayload(
+  url,
+  provider,
+  request = fetch,
+  { timeoutMs = 12_000, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS, cache } = {},
+) {
+  const key = `${provider}\0${url}`;
+  if (cache?.has(key)) return cache.get(key);
+  const promise = (async () => {
+    let lastError;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const response = await request(url, { signal: AbortSignal.timeout(timeoutMs) });
+        if (response.status === 404 && provider === 'JMA') return { skipped: true, raw: null };
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const raw = provider === 'BC Snow Survey' ? await response.text() : await response.json();
+        return { skipped: false, raw };
+      } catch (error) {
+        lastError = error;
+        if (attempt < retries && retryDelayMs > 0) {
+          await new Promise(resolve => setTimeout(resolve, retryDelayMs * (attempt + 1)));
+        }
+      }
+    }
+    throw lastError;
+  })();
+  cache?.set(key, promise);
+  return promise;
+}
+
 // Fetch a fresh pre-opening depth reading for configured non-SNOTEL gauges (BC Snow Survey, CDEC).
 // Enforces the exact same pre-opening cutoff, elevation bounds, and 12h freshness guard as SNOTEL.
-export async function fetchRegionalDepthReading(resort, block, request = fetch, nowMs = Date.now()) {
+export async function fetchRegionalDepthReading(
+  resort,
+  block,
+  request = fetch,
+  nowMs = Date.now(),
+  { cache, timeoutMs = 8000, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS } = {},
+) {
   const station = validationStation(resort);
   if (!station?.depth || station.provider === 'SNOTEL') return null;
   if (!(station.elevationM >= resort.baseElevationM && station.elevationM <= resort.summitElevationM)) return null;
@@ -274,9 +310,13 @@ export async function fetchRegionalDepthReading(resort, block, request = fetch, 
   const url = regionalSnowStationUrl(station, shiftDateIso(anchorDate, -2), shiftDateIso(anchorDate, 1));
   if (!url) return null;
   try {
-    const response = await request(url, { signal: AbortSignal.timeout(8000) });
-    if (!response.ok) return null;
-    const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
+    const { skipped, raw } = await fetchRegionalPayload(url, station.provider, request, {
+      cache,
+      timeoutMs,
+      retries,
+      retryDelayMs,
+    });
+    if (skipped) return null;
     const samples = parseStationData(station, raw)
       .filter(s => s.metric === 'depthCm' && s.at <= cutoff && cutoff - s.at <= MAX_OPENING_STATION_AGE_MS)
       .sort((a, b) => b.at - a.at);
@@ -414,15 +454,19 @@ export async function collectStationObservations(
     }
   }
 
+  const regionalUrlCache = new Map();
   const otherResults = await Promise.allSettled(otherEntries.map(async ({ resort, station }) => {
     let saved = 0;
     const urlFailures = [];
     for (const url of await stationUrls(db, resort, station, now)) {
       try {
-        const response = await request(url, { signal: AbortSignal.timeout(12000) });
-        if (response.status === 404 && station.provider === 'JMA') continue;
-        if (!response.ok) throw new Error('HTTP ' + response.status);
-        const raw = station.provider === 'BC Snow Survey' ? await response.text() : await response.json();
+        const { skipped, raw } = await fetchRegionalPayload(url, station.provider, request, {
+          cache: regionalUrlCache,
+          timeoutMs: 12_000,
+          retries: 1,
+          retryDelayMs,
+        });
+        if (skipped) continue;
         const samples = parseStationData(station, raw);
         saved += await storeStationSamples(db, resort, station, samples, now);
         onSamples?.(resort, station, samples, new Date());

@@ -148,12 +148,13 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
         const { raw, hourlyFetchedAtMs } = result;
         const blocksByResortId = new Map(group.map((resort, i) => [resort.id, raw[i * 2]]));
         const snotelBatch = await fetchSnotelBatchReadings(group, blocksByResortId);
+        const sharedRegionalDepths = new Map();
         const results = await Promise.allSettled(group.map(async (resort, i) => {
           const pair = raw.slice(i * 2, i * 2 + 2);
           const [liveStation, operations] = await Promise.all([
             resort.snotelTriplet
               ? Promise.resolve(snotelBatch.get(resort.id) ?? null)
-              : fetchRegionalDepthReading(resort, pair[0]),
+              : fetchRegionalDepthReading(resort, pair[0], fetch, Date.now(), { cache: sharedRegionalDepths }),
             fetchResortOperations(resort, new Date(), fetch, sharedBoards).catch(() => null),
           ]);
           const station = liveStation ?? cachedOpeningDepthReading(journal, resort, pair[0]);
