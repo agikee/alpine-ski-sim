@@ -1921,6 +1921,15 @@ dialog.resort-picker-dialog {
   }
 }
 
+@media (max-width: 959px) {
+  .trail-map-card.is-expanded,
+  .trail-map-card[data-scope="resort"].is-expanded {
+    top: 70px;
+    width: min(620px, calc(100vw - 20px));
+    max-height: calc(100dvh - var(--forecast-height, 200px) - 139px - env(safe-area-inset-bottom));
+  }
+}
+
 @media (max-height:540px) and (orientation:landscape) {
   .selected-slope-card {
     top: 54px;
@@ -1935,6 +1944,23 @@ dialog.resort-picker-dialog {
   }
   .ride-self-banner {
     top: 54px;
+  }
+  .trail-map-card[data-scope="resort"],
+  .trail-map-card[data-scope="resort"].is-expanded {
+    top: 55px;
+    width: calc(50% - 15px);
+    max-height: calc(100dvh - 65px);
+  }
+  #forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+  #forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .quality-lens-legend,
+  #forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-date {
+    display: none;
+  }
+  #forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
+    font-size: 24px;
   }
 }
 

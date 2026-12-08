@@ -2,11 +2,8 @@ import type { BakedSectorSpec } from './sectorTypes.ts';
 import { IMPORTED_SECTOR_LOADERS } from './generated/sector-importers.ts';
 import mappedProfiles from './generated/mapped-profiles.json' with { type: 'json' };
 import { RESORT_LIST } from './resortRegistry.ts';
-import heavenlySector from './sectors/heavenly-tahoe.ts';
 
-const LOADED_SPECS: Record<string, BakedSectorSpec> = {
-  'heavenly-tahoe': heavenlySector,
-};
+const LOADED_SPECS: Record<string, BakedSectorSpec> = {};
 
 const SECTOR_IMPORTERS: Record<string, () => Promise<{ default: BakedSectorSpec }>> = IMPORTED_SECTOR_LOADERS;
 
@@ -23,7 +20,9 @@ export function hasLoadedBakedSectorSpec(resortId: string): boolean {
 }
 
 export function getLoadedBakedSectorSpec(resortId: string): BakedSectorSpec {
-  return LOADED_SPECS[resortId] ?? LOADED_SPECS['heavenly-tahoe'];
+  const spec = LOADED_SPECS[resortId] ?? LOADED_SPECS['heavenly-tahoe'];
+  if (!spec) throw new Error(`Sector spec not loaded yet: ${resortId}`);
+  return spec;
 }
 
 export async function loadBakedSectorSpec(resortId: string): Promise<BakedSectorSpec> {

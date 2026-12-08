@@ -12,7 +12,7 @@ describe('Sprint 1 Public Launch Foundation', () => {
     const { loadResortSectorTerrain } = await import('../src/sim/ResortSectorTerrain.ts');
     const { RESORT_LIST } = await import('../src/sim/resorts/resortRegistry.ts');
     expect(KNOWN_SECTOR_IDS).toEqual(RESORT_LIST.map(resort => resort.id));
-    expect(KNOWN_SECTOR_IDS.filter(hasLoadedBakedSectorSpec)).toEqual(['heavenly-tahoe']);
+    expect(KNOWN_SECTOR_IDS.filter(hasLoadedBakedSectorSpec)).toEqual([]);
     for (const id of KNOWN_SECTOR_IDS) {
       const spec = await loadBakedSectorSpec(id);
       expect(spec.resortId).toBe(id);

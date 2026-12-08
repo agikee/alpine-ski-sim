@@ -8,12 +8,13 @@ import {
   renderVerificationSection,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
-import { ResortNetworkMap } from './ResortNetworkMap.ts';
+import type { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { terrainRelief } from './terrainRelief.ts';
 import { addDirectoryRegions, addDirectoryRows, linkedAreas, memberAreas, hasMappedSlope, passDestinations, searchText, showPointWeather } from './PassDirectory.ts';
-import { TrailReportForm, trailReportMarkup } from './TrailReportForm.ts';
+import type { TrailReportForm } from './TrailReportForm.ts';
+import { trailReportMarkup } from './trailReportMarkup.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
 import { currentOperations, forecastSource, openingDepthDescription, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
@@ -37,7 +38,6 @@ import {
   formatWind,
   type MountainConditionsSnapshot,
 } from '../sim/MountainConditionsEngine.ts';
-import { scheduleRegionalPhysicsRecommendation } from '../sim/ResortPhysicsBenchmark.ts';
 import type { CarveAudioDiagnostics } from '../audio/AlpineAudio.ts';
 import type { LiveResortWeatherPayload } from '../sim/liveResortFeed.ts';
 import {
@@ -632,7 +632,13 @@ export class AlpineHud {
   private trailPinEls: HTMLElement[] = [];
   private trailPinTrailIdx: number[] = [];
 
-  private readonly networkMap: ResortNetworkMap;
+  private readonly networkMapEl: HTMLElement;
+  private networkMap?: ResortNetworkMap;
+  private networkMapPromise?: Promise<ResortNetworkMap>;
+  private pendingNetworkResort?: { id: string; url?: string };
+  private pendingNetworkArea?: BakedSectorSpec;
+  private pendingNetworkOps?: { ops: ReturnType<typeof currentOperations>; timeZone?: string };
+  private pendingNetworkRatings?: { tiers: Parameters<ResortNetworkMap['setRatings']>[0]; hourLabel: string };
   private mapScope: 'resort' | 'sector' = 'resort';
   private readonly trailMapCardEl: HTMLElement;
   private readonly trailMapLiftEl: HTMLElement;
@@ -752,7 +758,10 @@ export class AlpineHud {
 
   private drawerOpen = false;
   private readonly planPanel: HTMLElement;
-  private readonly reportForm?: TrailReportForm;
+  private readonly reportPanelEl?: HTMLDetailsElement;
+  private reportForm?: TrailReportForm;
+  private reportFormPromise?: Promise<TrailReportForm | undefined>;
+  private pendingReportTarget?: { resort: Parameters<TrailReportForm['setResort']>[0]; sector: ResortSectorTerrain };
   private readonly planButton: HTMLButtonElement;
   private readonly planLevel: HTMLSelectElement;
   private readonly planProfile: HTMLSelectElement;
@@ -1590,10 +1599,15 @@ export class AlpineHud {
     this.resortTitleEl = root.querySelector('#lbl-resort-title')!;
     this.pickerTriggerBtn = root.querySelector('#btn-resort-picker')!;
     this.planPanel = root.querySelector('#day-plan')!;
-    if (!IS_SITES_DEMO) this.reportForm = new TrailReportForm(this.planPanel.querySelector('#trail-report')!);
+    if (!IS_SITES_DEMO) {
+      this.reportPanelEl = this.planPanel.querySelector<HTMLDetailsElement>('#trail-report') ?? undefined;
+      this.reportPanelEl?.addEventListener('toggle', () => {
+        if (this.reportPanelEl?.open) void this.ensureReportForm();
+      });
+    }
     const openReport = (trail?: string) => {
       this.setDayPlanOpen(true);
-      this.reportForm?.open(trail);
+      void this.ensureReportForm().then(form => form?.open(trail));
     };
     root.querySelector<HTMLButtonElement>('#btn-report-snow')!.onclick = () => openReport();
     root.querySelector<HTMLButtonElement>('#btn-report-trail')!.onclick = () => openReport(this.activeTrailSummaries[this.trailActiveIdx]?.id);
@@ -1959,10 +1973,7 @@ export class AlpineHud {
     this.singlesBadge = root.querySelector('#badge-singles')!;
 
     this.trailMapCardEl = root.querySelector('#trail-map-card')!;
-    this.networkMap = new ResortNetworkMap(root.querySelector('#resort-network-map')!, async spec => {
-      await this.cb.onNetworkAreaChange(spec);
-      if (this.activeSector?.spec.podId === spec.podId) this.setMapScope('sector');
-    });
+    this.networkMapEl = root.querySelector('#resort-network-map')!;
     root.querySelectorAll<HTMLButtonElement>('[data-map-scope]').forEach(btn => {
       btn.onclick = () => this.setMapScope(btn.dataset.mapScope as 'resort' | 'sector');
     });
@@ -2655,7 +2666,9 @@ export class AlpineHud {
         : 'Day plans are available in the resort’s original lift area.';
       return;
     }
-    this.reportForm?.setResort(snap.resort, sector);
+    this.pendingReportTarget = { resort: snap.resort, sector };
+    if (this.reportForm) this.reportForm.setResort(snap.resort, sector);
+    else if (this.reportPanelEl) void this.ensureReportForm();
     this.planProfile.value = this.riderProfile;
     const sourceLine = this.forecastDescription(snap);
     const depthSource = openingDepthDescription(snap);
@@ -2821,7 +2834,71 @@ export class AlpineHud {
     }
     if (this.activeSector) this.trailMapLiftEl.textContent = scope === 'resort'
       ? getResortProfile(this.activeSector.spec.resortId).name : this.activeSector.spec.podName;
-    if (scope === 'resort' && !this.trailMapCollapsed) void this.networkMap.show();
+    if (scope === 'resort' && !this.trailMapCollapsed) {
+      this.openNetworkMap();
+    }
+  }
+
+  private openNetworkMap(): void {
+    void this.ensureNetworkMap()
+      .then(map => map.show())
+      .catch(() => {
+        if (this.networkMap) return;
+        this.networkMapEl.innerHTML = '';
+        const summary = document.createElement('p');
+        summary.className = 'network-summary';
+        summary.append('Could not load this resort map. ');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'hud-btn network-retry';
+        retry.textContent = 'Retry';
+        retry.onclick = () => this.openNetworkMap();
+        summary.append(retry);
+        this.networkMapEl.append(summary);
+      });
+  }
+
+  private ensureNetworkMap(): Promise<ResortNetworkMap> {
+    if (this.networkMap) return Promise.resolve(this.networkMap);
+    if (!this.networkMapPromise) {
+      this.networkMapPromise = import('./ResortNetworkMap.ts').then(({ ResortNetworkMap }) => {
+        this.networkMapEl.innerHTML = '';
+        const map = new ResortNetworkMap(this.networkMapEl, async spec => {
+          await this.cb.onNetworkAreaChange(spec);
+          if (this.activeSector?.spec.podId === spec.podId) this.setMapScope('sector');
+        });
+        this.networkMap = map;
+        if (this.pendingNetworkResort) map.setResort(this.pendingNetworkResort.id, this.pendingNetworkResort.url);
+        if (this.pendingNetworkArea) map.setArea(this.pendingNetworkArea);
+        if (this.pendingNetworkOps) map.setOperations(this.pendingNetworkOps.ops, this.pendingNetworkOps.timeZone);
+        if (this.pendingNetworkRatings) map.setRatings(this.pendingNetworkRatings.tiers, this.pendingNetworkRatings.hourLabel);
+        return map;
+      }).catch(err => {
+        this.networkMapPromise = undefined;
+        throw err;
+      });
+    }
+    return this.networkMapPromise;
+  }
+
+  private ensureReportForm(): Promise<TrailReportForm | undefined> {
+    if (!this.reportPanelEl) return Promise.resolve(undefined);
+    if (this.reportForm) return Promise.resolve(this.reportForm);
+    if (!this.reportFormPromise) {
+      const panel = this.reportPanelEl;
+      this.reportFormPromise = import('./TrailReportForm.ts').then(({ TrailReportForm }) => {
+        const form = new TrailReportForm(panel);
+        this.reportForm = form;
+        if (this.pendingReportTarget) form.setResort(this.pendingReportTarget.resort, this.pendingReportTarget.sector);
+        return form;
+      }).catch(() => {
+        this.reportFormPromise = undefined;
+        const status = panel.querySelector<HTMLElement>('[role=status]');
+        if (status) status.textContent = 'Trail reporting is unavailable offline. Reconnect and reopen to try again.';
+        return undefined;
+      });
+    }
+    return this.reportFormPromise;
   }
 
   public setTrailMapCollapsed(collapsed: boolean): void {
@@ -3655,11 +3732,11 @@ export class AlpineHud {
     if (resortChanged && snap.resort.id === PILOT_RESORT) this.refreshForecastTrust();
     this.trailRatingTime.textContent = `Modeled · ${formatHourLabel(snap.selectedHour)}`;
     const returnHash = window.location?.hash;
-    if (this.reportForm && ['#trail-report', '#report-signin-failed', '#report-signin-cancelled'].includes(returnHash)
+    if (this.reportPanelEl && ['#trail-report', '#report-signin-failed', '#report-signin-cancelled'].includes(returnHash)
         && this.activeSector?.spec.resortId === snap.resort.id) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
       this.setDayPlanOpen(true);
-      this.reportForm.resume(returnHash);
+      void this.ensureReportForm().then(form => form?.resume(returnHash));
     }
     this.renderDayPlan();
     this.syncHomePinButton();
@@ -3966,8 +4043,11 @@ export class AlpineHud {
   public setTrailMapSector(sector: ResortSectorTerrain): void {
     this.activeSector = sector;
     this.root.querySelector<HTMLElement>('#btn-report-snow')!.hidden = !trailReportingAvailable(sector.spec.resortId) || isExploredArea(sector.spec);
-    this.networkMap.setResort(sector.spec.resortId, getResortProfile(sector.spec.resortId).officialTrailMapUrl);
-    this.networkMap.setArea(sector.spec);
+    const officialUrl = getResortProfile(sector.spec.resortId).officialTrailMapUrl;
+    this.pendingNetworkResort = { id: sector.spec.resortId, url: officialUrl };
+    this.pendingNetworkArea = sector.spec;
+    this.networkMap?.setResort(sector.spec.resortId, officialUrl);
+    this.networkMap?.setArea(sector.spec);
     this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
     this.root.querySelector('#atlas-relief')!.innerHTML = terrainRelief(sector);
     this.root.querySelector('#atlas-sector-name')!.textContent = sector.spec.podName;
@@ -4762,9 +4842,13 @@ export class AlpineHud {
     this.trailRatings = tiers;
     const now = new Date();
     const live = snap?.dataSource === 'live_api';
-    this.networkMap.setOperations(snap ? currentOperations(snap.resortOperations, snap, +now) : undefined,
-      live ? resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', now) : undefined);
-    this.networkMap.setRatings(tiers, snap ? formatHourLabel(snap.selectedHour) : '');
+    const ops = snap ? currentOperations(snap.resortOperations, snap, +now) : undefined;
+    const tz = live ? resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', now) : undefined;
+    const hourLabel = snap ? formatHourLabel(snap.selectedHour) : '';
+    this.pendingNetworkOps = { ops, timeZone: tz };
+    this.pendingNetworkRatings = { tiers, hourLabel };
+    this.networkMap?.setOperations(ops, tz);
+    this.networkMap?.setRatings(tiers, hourLabel);
     for (const [tier, count] of Object.entries(counts)) {
       const node = this.trailMapCardEl.querySelector(`[data-count="${tier}"]`)!;
       if (node.textContent !== String(count)) node.textContent = String(count);
@@ -4876,60 +4960,69 @@ export class AlpineHud {
       this.applyRegionalRecommendationDom(snap, cachedPicker);
     }
 
-    scheduleRegionalPhysicsRecommendation(
-      'active',
-      {
-        ...benchmarkCtx,
-        regionId: activeRegionId,
-      },
-      (activeRec) => {
-        this.lastActiveRec = activeRec;
-        this.lastPickerRecByRegion.set(activeRegionId, activeRec);
-        const curSnap = this.lastSnap ?? snap;
-        const curActiveRegion: RegionId = curSnap.resort.regionId ?? 'lake_tahoe';
-        const pickerRec =
-          this.selectedRegionId === curActiveRegion
-            ? activeRec
-            : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
-        this.applyRegionalRecommendationDom(curSnap, pickerRec);
-      },
-      () => {
-        if (this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(activeRegionId) &&
-            this.pickerOpen && this.pickerMode === 'compare') {
-          this.showComparisonStatus(
-            `Could not load ${getRegionSpec(activeRegionId).name} comparison offline. `,
-            activeRegionId,
-          );
-        }
-      },
-    );
-
-    if (this.selectedRegionId !== activeRegionId &&
-      ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
-      const requestedRegionId = this.selectedRegionId;
+    void import('../sim/ResortPhysicsBenchmark.ts').then(({ scheduleRegionalPhysicsRecommendation }) => {
       scheduleRegionalPhysicsRecommendation(
-        'picker',
+        'active',
         {
           ...benchmarkCtx,
-          regionId: requestedRegionId,
+          regionId: activeRegionId,
         },
-        (pickerRec) => {
-          this.lastPickerRecByRegion.set(requestedRegionId, pickerRec);
-          if (this.selectedRegionId === requestedRegionId && this.lastSnap) {
-            this.applyRegionalRecommendationDom(this.lastSnap, pickerRec);
-          }
+        (activeRec) => {
+          this.lastActiveRec = activeRec;
+          this.lastPickerRecByRegion.set(activeRegionId, activeRec);
+          const curSnap = this.lastSnap ?? snap;
+          const curActiveRegion: RegionId = curSnap.resort.regionId ?? 'lake_tahoe';
+          const pickerRec =
+            this.selectedRegionId === curActiveRegion
+              ? activeRec
+              : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
+          this.applyRegionalRecommendationDom(curSnap, pickerRec);
         },
         () => {
-          if (this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(requestedRegionId) &&
+          if (this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(activeRegionId) &&
               this.pickerOpen && this.pickerMode === 'compare') {
             this.showComparisonStatus(
-              `Could not load ${getRegionSpec(requestedRegionId).name} comparison offline. `,
-              requestedRegionId,
+              `Could not load ${getRegionSpec(activeRegionId).name} comparison offline. `,
+              activeRegionId,
             );
           }
         },
       );
-    }
+
+      if (this.selectedRegionId !== activeRegionId &&
+        ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
+        const requestedRegionId = this.selectedRegionId;
+        scheduleRegionalPhysicsRecommendation(
+          'picker',
+          {
+            ...benchmarkCtx,
+            regionId: requestedRegionId,
+          },
+          (pickerRec) => {
+            this.lastPickerRecByRegion.set(requestedRegionId, pickerRec);
+            if (this.selectedRegionId === requestedRegionId && this.lastSnap) {
+              this.applyRegionalRecommendationDom(this.lastSnap, pickerRec);
+            }
+          },
+          () => {
+            if (this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(requestedRegionId) &&
+                this.pickerOpen && this.pickerMode === 'compare') {
+              this.showComparisonStatus(
+                `Could not load ${getRegionSpec(requestedRegionId).name} comparison offline. `,
+                requestedRegionId,
+              );
+            }
+          },
+        );
+      }
+    }).catch(() => {
+      if (this.pickerOpen && this.pickerMode === 'compare') {
+        this.showComparisonStatus(
+          `Could not load ${getRegionSpec(this.selectedRegionId).name} comparison offline. `,
+          this.selectedRegionId,
+        );
+      }
+    });
 
     void activeExp;
   }

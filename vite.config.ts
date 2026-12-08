@@ -19,8 +19,45 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes('vite/preload-helper')) return 'vite-preload';
           if (id.includes('node_modules/three')) return 'three-vendor';
           if (id.includes('src/sim/resorts/bakedSectors')) return 'resort-sectors-all';
+          if (
+            id.includes('src/sim/resorts/generated/imported-resorts.json') ||
+            id.includes('src/sim/resorts/generated/mapped-profiles.json') ||
+            id.includes('config/mapped-resorts.json')
+          ) {
+            return 'resort-catalog';
+          }
+          if (
+            id.includes('/src/render/') &&
+            !id.includes('MappedMountain.ts') &&
+            !id.includes('SnapshotCardExporter.ts')
+          ) {
+            return 'render-engine';
+          }
+          if (
+            id.includes('/src/ui/') &&
+            !id.includes('ResortNetworkMap.ts') &&
+            !id.includes('TrailReportForm.ts') &&
+            !id.includes('ReportSignIn.ts') &&
+            !id.includes('pointForecastView.ts')
+          ) {
+            return 'alpine-hud';
+          }
+          if (
+            id.includes('/src/sim/') &&
+            !id.includes('/src/sim/resorts/sectors/') &&
+            !id.includes('/src/sim/resorts/mapped-sectors/') &&
+            !id.includes('/src/sim/resorts/generated/') &&
+            !id.includes('ResortPhysicsBenchmark.ts') &&
+            !id.includes('resortBenchmark.worker.ts') &&
+            !id.includes('resortNetwork.ts') &&
+            !id.includes('networkSector.ts') &&
+            !id.includes('landscape.ts')
+          ) {
+            return 'sim-engine';
+          }
           return undefined;
         },
       },

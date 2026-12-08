@@ -143,6 +143,40 @@ export function dailyScorecard(report) {
   } else if (nws?.status === 'unavailable') {
     lines.push('Regional NWS weather comparison unavailable.', '');
   }
+  const eccc = nws?.canadaEccc;
+  if (eccc?.summary && (eccc.summary.issuedHours > 0 || eccc.summary.futureHours > 0)) {
+    const s = eccc.summary;
+    const p = s.paired;
+    const fmt = v => (Number.isFinite(v) ? v.toFixed(2) : '—');
+    lines.push('### Canada BC weather shadow (ECCC)', '',
+      `Private pre-target-hour ECCC citypage comparison across ${s.bcStationResorts} BC station resorts (${s.tempScoredResorts} with hourly temperature gauges; latest receipt ${s.latestReceivedAt ?? '—'}). ` +
+      `Settled / upcoming hours: ${s.issuedHours} / ${s.futureHours}. ` +
+      `Coverage (temp / LOP / phase / wind): ${s.coverage.tempHours} / ${s.coverage.lopHours} / ${s.coverage.precipPhaseHours} / ${s.coverage.windHours} hours.`, '');
+    if (p.hours > 0) {
+      lines.push(`Paired temperature hours (n=${p.hours}, ${p.dates} dates) · ECCC raw / ECCC elev-adj / Open-Meteo model / Open-Meteo weather MAE (°C): ${[p.ecccRawMae, p.ecccAdjustedMae, p.openMeteoModelMae, p.openMeteoWeatherMae].map(fmt).join(' / ')}. ` +
+        `ECCC elev-adj vs model (better / worse / tied): ${p.adjustedBetter} / ${p.adjustedWorse} / ${p.adjustedTied}.`, '');
+    } else if (s.matchedTempHours > 0) {
+      lines.push(`Matched temperature hours (n=${s.matchedTempHours}, ${s.matchedDates} dates) · ECCC raw / ECCC elev-adj MAE (°C): ${fmt(s.ecccRawMae)} / ${fmt(s.ecccAdjustedMae)}.`, '');
+    }
+    const active = eccc.resorts.filter(r => r.issuedHours > 0 || r.futureHours > 0 || r.matchedTempHours > 0);
+    if (active.length) {
+      lines.push('| Resort | ECCC site (elev m -> stn m) | Settled / upcoming | Matched temp | Paired n · ECCC raw / adj / OM model / OM weather (°C) | LOP / phase / wind hrs |',
+        '|---|---|---:|---:|---|---:|');
+      for (const r of active) {
+        const siteLabel = `${r.siteId} ${r.siteName} (${r.siteElevationM ?? '—'} -> ${r.stationElevationM ?? '—'})`;
+        const rp = r.paired;
+        const pairedStr = !r.stationHasTemperature
+          ? 'Depth-only gauge'
+          : rp.hours > 0
+            ? `${rp.hours} · ${[rp.ecccRawMae, rp.ecccAdjustedMae, rp.openMeteoModelMae, rp.openMeteoWeatherMae].map(fmt).join(' / ')}`
+            : r.matchedTempHours > 0 ? `0 · ${fmt(r.ecccRawMae)} / ${fmt(r.ecccAdjustedMae)} / — / —` : '—';
+        lines.push(`| ${r.name} | ${siteLabel} | ${r.issuedHours} / ${r.futureHours} | ${r.stationHasTemperature ? r.matchedTempHours : '—'} | ${pairedStr} | ${r.coverage.lopHours} / ${r.coverage.precipPhaseHours} / ${r.coverage.windHours} |`);
+      }
+      lines.push('');
+    }
+  } else if (eccc?.status === 'unavailable') {
+    lines.push('Regional ECCC weather comparison unavailable.', '');
+  }
   lines.push('## Learning from skier reports', '');
   if (learning) {
     if (learning.batch) lines.push(`Daily batch through ${learning.batch.throughSkiDate} · ${learning.batch.newReports} newly included reports.`, '');

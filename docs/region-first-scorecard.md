@@ -31,6 +31,24 @@ This paired rerun used ten cold visits for each build and viewport, Chromium 159
 
 The frozen builds returned identical forecast snapshots, trail ratings, terrain vertices, piste masks and flow textures at Kirkwood, High1, Zao’s Chuo transfer and the default area used by an unavailable Zao transfer link. Individual riders and chairs can open at different positions because the animation clock now starts on the selected mountain. Regression checks compare all rider positions and chair states at 08:00 and 10:15 for a direct opening and an in-app sector change. [Entry benchmark](../scripts/benchmark-entry.mjs) · [Simulation checks](../tests/riderTimeline.test.ts)
 
+### December 8, 2026 cold mountain-entry JS bundle split
+
+The previous production build bundled all non-Three.js simulator code, resort catalog metadata, HUD, whole-resort trail map, audio engine, snapshot exporter, physics benchmark, and Heavenly's 66 kB sector into a single `dist/assets/main-*.js` chunk (`1,218.88 kB` raw / `379.32 kB` gzipped), triggering Vite's `> 800 kB` chunk-size warning.
+
+Splitting non-startup features behind dynamic `import()` (`heavenly-tahoe.ts`, `ResortNetworkMap.ts`, `networkSector.ts`, `resortNetwork.ts`, `AlpineAudio.ts`, `MappedMountain.ts`, `TrailReportForm.ts`, `SnapshotCardExporter.ts`, `ResortPhysicsBenchmark.ts`) and organizing core startup bundles via `manualChunks` in `vite.config.ts` (`sim-engine`, `resort-catalog`, `alpine-hud`, `render-engine`, `three-vendor`, `vite-preload`) eliminates the chunk-size warning completely and trims cold non-Heavenly mountain startup by **`137.4 kB` raw / `69.6 kB` gzipped (`-18.3%` gz)** while keeping `/` landing (`index-*.js` + `vite-preload`) at **`50.9 kB` raw / `12.5 kB` gzipped** with zero heavy modulepreloads:
+
+| Production bundle chunk | Before (raw / gzip) | After (raw / gzip) | Loaded on cold entry? |
+| --- | ---: | ---: | --- |
+| `index-*.js` (+ `vite-preload`) | 50.80 / 12.40 kB | **50.9 / 12.5 kB** | `/` landing only |
+| `main-*.js` | 1,218.88 / 379.32 kB | **32.42 / 11.64 kB** | Cold 3D mountain entry |
+| `sim-engine-*.js` | *(in main)* | **325.07 / 107.88 kB** | Cold 3D mountain entry |
+| `resort-catalog-*.js` | *(in main)* | **325.55 / 78.71 kB** | Cold 3D mountain entry |
+| `alpine-hud-*.js` | *(in main)* | **240.80 / 65.22 kB** | Cold 3D mountain entry |
+| `render-engine-*.js` | *(in main)* | **157.27 / 45.87 kB** | Cold 3D mountain entry |
+| `three-vendor-*.js` | 603.05 / 148.61 kB | **603.05 / 148.61 kB** | Cold 3D mountain entry |
+| **Non-Three cold mountain startup total** | **1,218.88 / 379.32 kB** | **1,082.1 / 309.9 kB** | **−136.8 kB raw / −69.4 kB gz (−18.3% gz)** |
+| Lazy on-demand chunks (`heavenly-tahoe`, `ResortNetworkMap`, `networkSector`, `resortNetwork`, `AlpineAudio`, `MappedMountain`, `TrailReportForm`, `SnapshotCardExporter`, `ResortPhysicsBenchmark`) | *(in main)* | **150.3 / 77.2 kB** | Deferred until feature/resort opened |
+
 ## Mountain graphics and playback
 
 Both views use six shared surface categories. On the map, patterns indicate modeled snow, shields indicate difficulty, and text identifies operating status. The three camera scenes cover morning light, afternoon shade and low visibility with red-green color vision deficiency emulation. The panoramic and close views use the same simulation coordinates. On a phone, the six-item key fits above the single-row navigation bar. The station platform has a contrasting deck edge. [Surface palette](../src/render/terrainLayers.ts) · [Camera and clock checks](../tests/browser/mountainGraphics.e2e.mjs)

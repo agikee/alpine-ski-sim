@@ -82,7 +82,13 @@ export function openJournal(directory = validationDirectory(), now = new Date())
       received_at INTEGER NOT NULL, grid_elevation_m REAL, station_elevation_m REAL,
       temp_c REAL, adjusted_temp_c REAL, snowfall_cm REAL, precip_mm REAL, precip_phase TEXT, wind_kmh REAL,
       PRIMARY KEY(resort,target_at));
-    CREATE INDEX IF NOT EXISTS nws_weather_shadow_target ON nws_weather_shadow(target_at);`);
+    CREATE INDEX IF NOT EXISTS nws_weather_shadow_target ON nws_weather_shadow(target_at);
+    CREATE TABLE IF NOT EXISTS eccc_weather_shadow (
+      resort TEXT NOT NULL, station TEXT NOT NULL, site_id TEXT NOT NULL, target_at INTEGER NOT NULL,
+      issued_at INTEGER NOT NULL, received_at INTEGER NOT NULL, site_elevation_m REAL, station_elevation_m REAL,
+      temp_c REAL, adjusted_temp_c REAL, lop_pct REAL, precip_phase TEXT, wind_kmh REAL,
+      PRIMARY KEY(resort,target_at));
+    CREATE INDEX IF NOT EXISTS eccc_weather_shadow_target ON eccc_weather_shadow(target_at);`);
   db.prepare('INSERT OR IGNORE INTO monitor VALUES (1,?)').run(now.toISOString());
   db.prepare('INSERT OR IGNORE INTO morning_depth_monitor VALUES (1,?)').run(now.toISOString());
   return db;

@@ -4,14 +4,13 @@ import './ui/mountain-atlas.css';
 import * as THREE from 'three';
 import { passDestinations } from './ui/PassDirectory.ts';
 import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable } from './deployment.ts';
-import { AlpineAudio } from './audio/AlpineAudio.ts';
-import { MappedMountain } from './render/MappedMountain.ts';
+import type { AlpineAudio } from './audio/AlpineAudio.ts';
+import type { MappedMountain } from './render/MappedMountain.ts';
 import { AlpineAtmosphere } from './render/AlpineAtmosphere.ts';
 import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
 import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
 import { InstancedMountainRenderer } from './render/InstancedMountainRenderer.ts';
 import { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
-import { exportSnapshotCard } from './render/SnapshotCardExporter.ts';
 import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
 import {
   LIVE_CACHE_TTL_MS,
@@ -19,8 +18,7 @@ import {
 } from './sim/liveResortFeed.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
 import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.ts';
-import { describeMapLine, displayName, type NetworkFeature, loadNetwork, loadNetworkTerrain, unavailableItinerary } from './sim/resorts/resortNetwork.ts';
-import { buildNetworkSector, buildNetworkTransfer, courseSelection, canModel } from './sim/resorts/networkSector.ts';
+import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
@@ -31,20 +29,46 @@ import { AlpineHud } from './ui/AlpineHud.ts';
 
 const FAST_MODE_RIDERS = 160;
 
+type NetworkMods = {
+  resortNetwork: typeof import('./sim/resorts/resortNetwork.ts');
+  networkSector: typeof import('./sim/resorts/networkSector.ts');
+};
+let cachedNetworkMods: NetworkMods | undefined;
+let networkModsPromise: Promise<NetworkMods> | undefined;
+function loadNetworkMods(): Promise<NetworkMods> {
+  if (cachedNetworkMods) return Promise.resolve(cachedNetworkMods);
+  if (!networkModsPromise) {
+    networkModsPromise = Promise.all([
+      import('./sim/resorts/resortNetwork.ts'),
+      import('./sim/resorts/networkSector.ts'),
+    ]).then(([resortNetwork, networkSector]) => {
+      cachedNetworkMods = { resortNetwork, networkSector };
+      return cachedNetworkMods;
+    }).catch(err => {
+      networkModsPromise = undefined;
+      throw err;
+    });
+  }
+  return networkModsPromise;
+}
+
 async function loadOpeningSector(resortId: string, area?: string) {
   let notice: { text: string; retryUrl?: string } | undefined;
   if (area) {
     try {
-      const map = await loadNetwork(resortId);
-      const unavailable = unavailableItinerary(map, area);
+      const { resortNetwork, networkSector } = await loadNetworkMods();
+      const map = await resortNetwork.loadNetwork(resortId);
+      const unavailable = resortNetwork.unavailableItinerary(map, area);
       if (unavailable) {
         notice = { text: unavailable.text + ' The default area is open.' };
       } else {
         const feature = map.features.find(item => item.id === area);
         const transfer = map.transfers?.find(item => item.id === area);
         if (!feature && !transfer) throw new Error('Unknown mapped area');
-        const relief = await loadNetworkTerrain(map);
-        const spec = transfer ? buildNetworkTransfer(map, relief, transfer) : buildNetworkSector(map, relief, feature!);
+        const relief = await resortNetwork.loadNetworkTerrain(map);
+        const spec = transfer
+          ? networkSector.buildNetworkTransfer(map, relief, transfer)
+          : networkSector.buildNetworkSector(map, relief, feature!);
         return { sector: new ResortSectorTerrain(spec), selectedTrail: spec.trails[0]?.id === area, notice };
       }
     } catch {
@@ -112,7 +136,31 @@ export async function bootstrap(): Promise<void> {
   let northUp = false;
   const openWholeOnArrival = new URLSearchParams(location.search).get('view') === 'mountain';
   const cameraRig = new AlpineCameraRig(camera, canvas);
-  const audio = new AlpineAudio();
+  let audio: AlpineAudio | undefined;
+  let audioPromise: Promise<AlpineAudio> | undefined;
+  let audioPaused = true;
+  const setAudioRenderPaused = (paused: boolean): void => {
+    audioPaused = paused;
+    audio?.setRenderPaused(paused);
+  };
+  const toggleAudioMute = (): void => {
+    if (audio) {
+      hud.setMuted(audio.toggleMute());
+      return;
+    }
+    if (!audioPromise) {
+      audioPromise = import('./audio/AlpineAudio.ts').then(({ AlpineAudio }) => {
+        const instance = new AlpineAudio();
+        instance.setRenderPaused(audioPaused);
+        audio = instance;
+        return instance;
+      }).catch(err => {
+        audioPromise = undefined;
+        throw err;
+      });
+    }
+    void audioPromise.then(instance => hud.setMuted(instance.toggleMute())).catch(() => hud.setMuted(true));
+  };
 
   let clickTool: ClickTool = 'inspect';
   let activeUnits: UnitSystem = 'metric';
@@ -238,7 +286,7 @@ export async function bootstrap(): Promise<void> {
     playback = mode;
     sim.setTimelinePaused(mode === 'paused');
     hud.setPlayingDay(mode !== 'paused');
-    audio.setRenderPaused(!renderEnabled || mode === 'paused');
+    setAudioRenderPaused(!renderEnabled || mode === 'paused');
     if (mode !== 'paused' && animateFrame && rafId === 0) rafId = requestAnimationFrame(animateFrame);
   };
 
@@ -294,7 +342,7 @@ export async function bootstrap(): Promise<void> {
       return;
     }
 
-    audio.setRenderPaused(playback === 'paused');
+    setAudioRenderPaused(playback === 'paused');
     syncAllConditionsToRender(sim.conditions.snapshot);
     renderSceneFrame();
     lastTime = performance.now();
@@ -473,16 +521,17 @@ export async function bootstrap(): Promise<void> {
       area => area.returnToLift && area.liftId === pickedLine?.id,
     )?.descent;
     const detail = hudRoot.querySelector<HTMLElement>('#resort-terrain-detail')!;
-    detail.textContent = returnRoute && pickedLine ? displayName(pickedLine) + ' · Ski back via ' + returnRoute.name :
+    const nm = cachedNetworkMods;
+    detail.textContent = returnRoute && pickedLine && nm ? nm.resortNetwork.displayName(pickedLine) + ' · Ski back via ' + returnRoute.name :
       message ?? (landscape ? 'Select a run or lift to see its name.' : 'Loading mapped terrain…');
     const outline = hudRoot.querySelector<HTMLElement>('#resort-area-outline')!;
     outline.hidden = !landscape;
     outline.textContent = landscape?.context.visible ? '▱ Outlined area is the current simulation' :
       'The original lift area could not be aligned. Select a mapped lift or run to ride its terrain.';
-    const review = pickedLine && landscape && courseSelection(landscape.network, landscape.terrain, pickedLine);
+    const review = pickedLine && landscape && nm && nm.networkSector.courseSelection(landscape.network, landscape.terrain, pickedLine);
     landscape?.selectCourse(review?.playable ? pickedLine?.id : undefined);
     const ride = hudRoot.querySelector<HTMLButtonElement>('#resort-terrain-ride')!;
-    ride.hidden = !pickedLine || !canModel(pickedLine) || review?.playable === false;
+    ride.hidden = !pickedLine || !nm?.networkSector.canModel(pickedLine) || review?.playable === false;
     ride.textContent = review ? 'Ride mapped descent' : pickedLine?.kind === 'run' ? 'Ride mapped run' : 'Open lift area';
     if (review) detail.textContent =
       review.text + (review.playable ? ' The circle marks the finish.' : '');
@@ -504,8 +553,12 @@ export async function bootstrap(): Promise<void> {
     const request = { id };
     landscapeRequest = request;
     void (async () => {
-      const network = await loadNetwork(id);
-      const dem = await loadNetworkTerrain(network);
+      const [{ resortNetwork }, { MappedMountain }] = await Promise.all([
+        loadNetworkMods(),
+        import('./render/MappedMountain.ts'),
+      ]);
+      const network = await resortNetwork.loadNetwork(id);
+      const dem = await resortNetwork.loadNetworkTerrain(network);
       if (landscapeRequest !== request || sim.sectorTerrain?.spec.resortId !== id) return;
       landscape = new MappedMountain(network, dem);
       landscape.align(sim.sectorTerrain);
@@ -560,10 +613,11 @@ export async function bootstrap(): Promise<void> {
     let sector;
     try {
       if (mappedLiftId) {
-        const network = await loadNetwork(resortId);
+        const { resortNetwork, networkSector } = await loadNetworkMods();
+        const network = await resortNetwork.loadNetwork(resortId);
         const lift = network.features.find(f => f.kind === 'lift' && f.id === mappedLiftId);
         if (!lift) throw new Error('Mapped lift is unavailable');
-        spec = buildNetworkSector(network, await loadNetworkTerrain(network), lift, profile);
+        spec = networkSector.buildNetworkSector(network, await resortNetwork.loadNetworkTerrain(network), lift, profile);
       }
       sector = spec ? new ResortSectorTerrain(spec) : await loadResortSectorTerrain(resortId);
     } catch (error) {
@@ -894,7 +948,7 @@ export async function bootstrap(): Promise<void> {
       sim.clearObstacles();
     },
     onMuteToggle: () => {
-      hud.setMuted(audio.toggleMute());
+      toggleAudioMute();
     },
     onRenderToggle: (enabled) => {
       setRenderActive(enabled);
@@ -1027,6 +1081,7 @@ export async function bootstrap(): Promise<void> {
       const activeIdx = selectedTrailIdx >= 0 ? selectedTrailIdx : focus.trailIdx;
       const activeTrailName =
         activeIdx >= 0 ? sim.sectorTerrain?.trailSummaries[activeIdx]?.name ?? null : null;
+      const { exportSnapshotCard } = await import('./render/SnapshotCardExporter.ts');
       const res = await exportSnapshotCard(canvas, {
         snap: sim.conditions.snapshot,
         units: activeUnits,
@@ -1081,7 +1136,7 @@ export async function bootstrap(): Promise<void> {
 
   // Sync initial default-muted audio button, persisted user prefs & shareable URL state (URL overrides prefs)
   setPlayback('paused');
-  hud.setMuted(audio.isMuted());
+  hud.setMuted(audio ? audio.isMuted() : true);
   hud.setGroomingMode(sim.groomingMode);
   hud.setSimulationFactorsUi(sim.factors);
   if (savedPrefs.units) {
@@ -1220,7 +1275,7 @@ export async function bootstrap(): Promise<void> {
       e.preventDefault();
       hud.togglePlayDay();
     } else if (e.key === 'm' || e.key === 'M') {
-      hud.setMuted(audio.toggleMute());
+      toggleAudioMute();
     } else if (e.key === 'r' || e.key === 'R') {
       setRenderActive(!renderEnabled);
     } else if (e.key === 'Escape' && hud.isZenMode()) {
@@ -1273,10 +1328,11 @@ export async function bootstrap(): Promise<void> {
   };
 
   hudRoot.querySelector<HTMLButtonElement>('#resort-terrain-ride')!.onclick = async () => {
-    if (!landscape || !pickedLine || !canModel(pickedLine)) return;
+    const nm = cachedNetworkMods;
+    if (!landscape || !pickedLine || !nm?.networkSector.canModel(pickedLine)) return;
     const id = landscape.network.resortId;
     try {
-      const spec = buildNetworkSector(landscape.network, landscape.terrain, pickedLine);
+      const spec = nm.networkSector.buildNetworkSector(landscape.network, landscape.terrain, pickedLine);
       const snap = await applyResortSector(id, spec, true);
       if (!snap) return;
       selectTrail(0, true);
@@ -1300,10 +1356,11 @@ export async function bootstrap(): Promise<void> {
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     if (cameraRig.getMode() === 'whole_resort') {
-      if (landscape) {
+      const nm = cachedNetworkMods;
+      if (landscape && nm) {
         pickedLine = landscape.featureAt(ndc, camera, rect.height);
-        describeLandscape(pickedLine ? [displayName(pickedLine), pickedLine.grade.replaceAll('_', ' '), describeMapLine(pickedLine, landscape.terrain),
-          canModel(pickedLine) ? '' : 'Map only'].filter(Boolean).join(' · ') : undefined);
+        describeLandscape(pickedLine ? [nm.resortNetwork.displayName(pickedLine), pickedLine.grade.replaceAll('_', ' '), nm.resortNetwork.describeMapLine(pickedLine, landscape.terrain),
+          nm.networkSector.canModel(pickedLine) ? '' : 'Map only'].filter(Boolean).join(' · ') : undefined);
       }
       return;
     }
@@ -1446,7 +1503,7 @@ export async function bootstrap(): Promise<void> {
     const rLen = Math.hypot(rx, rz) || 1;
     camRightXZ.x = rx / rLen;
     camRightXZ.z = rz / rLen;
-    audio.update(sim, camModeNow, camera.position, camRightXZ, rawDt);
+    audio?.update(sim, camModeNow, camera.position, camRightXZ, rawDt);
     if (activePerformanceMode === 'balanced' && seconds > 0 && (frameCounter & 3) === 0) {
       renderer.shadowMap.needsUpdate = true;
     }
@@ -1574,7 +1631,7 @@ export async function bootstrap(): Promise<void> {
     if (hudTimer >= 0.14) {
       hudTimer = 0;
       hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
-      hud.updateAudioActivity(audio.getDiagnostics());
+      if (audio) hud.updateAudioActivity(audio.getDiagnostics());
       const activeSkier = sim.selectedSkierId >= 0 ? sim.agents[sim.selectedSkierId] ?? null : null;
       hud.updateInspector(activeSkier);
       if (sim.isPlayerRiding()) {
