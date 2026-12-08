@@ -712,14 +712,70 @@ function shiftDateIso(dateIso: string, daysDelta: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+export interface AwdbStationPayload {
+  stationTriplet?: string;
+  data?: Array<{
+    stationElement?: { elementCode?: string; storedUnitCode?: string; ordinal?: number; durationName?: string };
+    values?: Array<{ date?: string; value?: number | null; qcFlag?: string }>;
+  }>;
+}
+
+export function parseSnotelPayload(
+  resort: ResortProfile,
+  json: AwdbStationPayload[],
+  cutoffMs: number,
+): SnotelReading | null {
+  if (!resort.snotelTriplet || !Array.isArray(json)) return null;
+  const elements = json.find(station => station.stationTriplet === resort.snotelTriplet)?.data;
+  if (!Array.isArray(elements) || elements.length === 0) return null;
+
+  const depths = new Map<number, { value: number; date: string }>();
+  const waterEquivalents = new Map<number, number>();
+  for (const el of elements) {
+    const sensor = el.stationElement;
+    if (sensor?.ordinal !== 1 || sensor.durationName !== 'HOURLY' || sensor.storedUnitCode !== 'in') continue;
+    const code = sensor.elementCode;
+    const vals = el.values;
+    for (const { date, value, qcFlag } of vals ?? []) {
+      if (qcFlag === 'S' || qcFlag === 'M') continue;
+      if (!date || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value >= 400) continue;
+      const observedMs = stationHourMs(date, SNOTEL_DATA_UTC_OFFSET_HOURS);
+      if (!Number.isFinite(observedMs) || observedMs > cutoffMs) continue;
+      if (code === 'SNWD') depths.set(observedMs, { value, date });
+      if (code === 'WTEQ') waterEquivalents.set(observedMs, value);
+    }
+  }
+  const latestMs = Math.max(...depths.keys());
+  const depth = depths.get(latestMs);
+  if (!depth) return null;
+  const wteqIn = waterEquivalents.get(latestMs);
+  const snowDepthCm = depth.value * 2.54;
+  const sweMm = wteqIn !== undefined ? Math.round(wteqIn * 25.4) : undefined;
+  const densityPct =
+    sweMm !== undefined && snowDepthCm > 2 ? Math.round((sweMm / (snowDepthCm * 10)) * 100) : undefined;
+
+  return {
+    triplet: resort.snotelTriplet,
+    stationName: resort.snotelName ?? resort.snotelTriplet,
+    snowDepthCm,
+    sweMm,
+    densityPct,
+    observedDate: depth.date,
+    observedAt: new Date(latestMs).toISOString(),
+  };
+}
+
 export async function fetchSnotelTelemetry(
   resort: ResortProfile,
   anchorDateIso: string,
   cutoffMs = Date.now(),
+  options?: { timeoutMs?: number; request?: typeof fetch },
 ): Promise<SnotelReading | null> {
   if (!resort.snotelTriplet) return null;
+  const timeoutMs = options?.timeoutMs ?? 3200;
+  const request = options?.request ?? fetch;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 3200);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const beginDate = shiftDateIso(anchorDateIso, -2);
     const endDate = shiftDateIso(anchorDateIso, 1);
@@ -727,52 +783,10 @@ export async function fetchSnotelTelemetry(
       `https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data` +
       `?stationTriplets=${encodeURIComponent(resort.snotelTriplet)}` +
       `&elements=SNWD,WTEQ&duration=HOURLY&beginDate=${beginDate}&endDate=${endDate}&periodRef=END&returnFlags=true&returnSuspectData=false`;
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await request(url, { signal: controller.signal });
     if (!res.ok) return null;
-    const json = (await res.json()) as Array<{
-      stationTriplet?: string;
-      data?: Array<{
-        stationElement?: { elementCode?: string; storedUnitCode?: string; ordinal?: number; durationName?: string };
-        values?: Array<{ date?: string; value?: number | null; qcFlag?: string }>;
-      }>;
-    }>;
-    const elements = json.find(station => station.stationTriplet === resort.snotelTriplet)?.data;
-    if (!Array.isArray(elements) || elements.length === 0) return null;
-
-    const depths = new Map<number, { value: number; date: string }>();
-    const waterEquivalents = new Map<number, number>();
-    for (const el of elements) {
-      const sensor = el.stationElement;
-      if (sensor?.ordinal !== 1 || sensor.durationName !== 'HOURLY' || sensor.storedUnitCode !== 'in') continue;
-      const code = sensor.elementCode;
-      const vals = el.values;
-      for (const { date, value, qcFlag } of vals ?? []) {
-        if (qcFlag === 'S' || qcFlag === 'M') continue;
-        if (!date || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value >= 400) continue;
-        const observedMs = stationHourMs(date, SNOTEL_DATA_UTC_OFFSET_HOURS);
-        if (!Number.isFinite(observedMs) || observedMs > cutoffMs) continue;
-        if (code === 'SNWD') depths.set(observedMs, { value, date });
-        if (code === 'WTEQ') waterEquivalents.set(observedMs, value);
-      }
-    }
-    const latestMs = Math.max(...depths.keys());
-    const depth = depths.get(latestMs);
-    if (!depth) return null;
-    const wteqIn = waterEquivalents.get(latestMs);
-    const snowDepthCm = depth.value * 2.54;
-    const sweMm = wteqIn !== undefined ? Math.round(wteqIn * 25.4) : undefined;
-    const densityPct =
-      sweMm !== undefined && snowDepthCm > 2 ? Math.round((sweMm / (snowDepthCm * 10)) * 100) : undefined;
-
-    return {
-      triplet: resort.snotelTriplet,
-      stationName: resort.snotelName ?? resort.snotelTriplet,
-      snowDepthCm,
-      sweMm,
-      densityPct,
-      observedDate: depth.date,
-      observedAt: new Date(latestMs).toISOString(),
-    };
+    const json = (await res.json()) as AwdbStationPayload[];
+    return parseSnotelPayload(resort, json, cutoffMs);
   } catch {
     return null;
   } finally {

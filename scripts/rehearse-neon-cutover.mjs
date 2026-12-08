@@ -70,7 +70,8 @@ function stationFixture(input) {
       stationElement: { elementCode, storedUnitCode, ordinal: 1, durationName: 'HOURLY' },
       values: [{ date: day + ' 09:00', value, qcFlag: 'V' }],
     }));
-    return Response.json(url.searchParams.get('stationTriplets') === heavenly.id ? [{ stationTriplet: heavenly.id, data }] : []);
+    const triplets = (url.searchParams.get('stationTriplets') ?? '').split(',');
+    return Response.json(triplets.includes(heavenly.id) ? [{ stationTriplet: heavenly.id, data }] : []);
   }
   if (url.hostname === 'cdec.water.ca.gov') {
     return Response.json(url.searchParams.get('Stations') === june.id ? [{

@@ -474,3 +474,50 @@ The existing Mac maintenance worker checks for each configured operator once per
 - Rusutsu supplies date-level snow accumulation for West, East and Isola. At the November 28 poll all three latest reports were dated October 23 and lacked a depth. The collector preserves measured zeros and leaves missing values empty. [Rusutsu official report](https://rusutsu.com/en/snow-and-weather-report/)
 - The four Aspen Snowmass mountains use their own dated winter report. On November 28 the 04:33 local bulletin gave Aspen Mountain 33 cm and Snowmass 46 cm. Buttermilk and Aspen Highlands were closed and published zeros, which the collector left unscored. A report needs a current resort-local date, a unique issue time, open status, and consistent inch and centimetre values. The recorded depth refers to the operator’s reported base. No elevation-specific adjustment or trail-surface score is derived from it. [Aspen Mountain report](https://www.aspensnowmass.com/four-mountains/aspen-mountain/snow-and-grooming-report) · [Snowmass report](https://www.aspensnowmass.com/four-mountains/snowmass/snow-and-grooming-report)
 - Cypress has a live Mt. Strachan gauge, 3A30P. The provincial historical depth matrix excludes it. For the December–April periods of the five study winters, the BC transportation archive supplied 18,137 rows at Mt. Strachan Precip and 3,620 at the summit station. All 21,757 snow-pack fields were empty. The ski operator’s mountain report was dated November 19 at the time of checking. Five-winter hourly coverage remains unverified. [Archive check](../ops/snow-accuracy/cypress-mt-strachan-archive-2026-11-28.json) · [BC Weather Archive](https://wa.th.gov.bc.ca/) · [Cypress official conditions](https://www.cypressmountain.com/mountain-report)
+
+### December 8, 2026 regional station validation
+
+The rolling seven-day Mac scorecard (`2026-12-01` through `2026-12-07`, snapshot generated `2026-12-08T00:45:16Z`) covers all 55 mapped resorts: **30 station-backed resorts** (23 USDA SNOTEL across 20 unique triplets, 2 BC Snow Survey, 1 California DWR CDEC, 4 Japan JMA; 30/30 polling `poll-complete`) and **25 resorts without an eligible public station**. The fixed 19-resort trial (`trial-2026-11-28.json`, `2026-11-28`–`2026-12-04`) remains unchanged.
+
+Promotion of `dated-solar-surface-v5-opening-depth` on December 5 immediately improved regional non-SNOTEL and sub-range anchoring: on December 6–7, Whistler dropped from `10.08 cm` (Dec 1–5) to **`0.65 cm`** (vs `16.8 cm` weather), Cypress dropped from `11.05 cm` to **`2.04 cm`** (vs `29.4 cm` weather), and on December 5 Park City dropped from `38.6–53.7 cm` to **`1.1 cm`** while Solitude dropped from `14.43 cm` to **`1.5 cm`**.
+
+However, the audit uncovered a production SNOTEL outage regression on December 6–7: **all 23 SNOTEL resorts dropped from 45/45 anchored hours on Dec 1–5 to 0/18 anchored hours on Dec 6–7**, reverting their first-issued morning editions to raw weather depth (`12.2–46.6 cm` MAE vs `0.95–3.22 cm` when anchored). Root cause in `coverage.sqlite`: `collectStationObservations` fanned out 23 concurrent unbatched AWDB HTTP requests and `refreshPublications` fired up to 10 parallel single-station SNOTEL fetches with a 3.2 s browser abort timeout, hitting `station-http-504` and `station-timeout` during peak morning reporting (`12:00–16:30 UTC`) with no fallback to fresh (`<= 12 h`) pre-cutoff observations already received in `depth_inputs`. Both paths now deduplicate and batch SNOTEL triplets (`<= 10` per AWDB request, 15 s server timeout with 5xx/timeout retry) and fall back causally to already-received `<= 12 h` pre-cutoff `depth_inputs` if live AWDB still times out.
+
+| Resort | Station (Elevation) | Depth matched | 7d Depth MAE, model / weather (cm) | Dec 1–5 Depth MAE (cm) | Dec 6–7 Depth MAE (cm) | Temp matched | 7d Temp MAE (°C) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heavenly (`heavenly-tahoe`) | SNOTEL `518:CA:SNTL` (2,603 m) | 63 / 63 | 9.26 / 27.71 | 0.99 | 29.93 | 63 / 63 | 1.28 |
+| Palisades Tahoe (`palisades-tahoe`) | SNOTEL `784:CA:SNTL` (2,441 m) | 63 / 63 | 13.92 / 39.63 | 3.22 | 40.68 | 63 / 63 | 1.09 |
+| Kirkwood (`kirkwood-tahoe`) | SNOTEL `1067:CA:SNTL` (2,548 m) | 63 / 63 | 1.56 / 5.75 | 1.06 | 2.83 | 63 / 63 | 1.17 |
+| Northstar (`northstar-tahoe`) | SNOTEL `809:CA:SNTL` (2,060 m) | 63 / 63 | 5.07 / 11.97 | 0.95 | 15.36 | 63 / 63 | 1.25 |
+| Mammoth (`mammoth-ca`) | SNOTEL `846:CA:SNTL` (2,865 m) | 63 / 63 | 1.78 / 3.44 | 1.57 | 2.30 | 63 / 63 | 1.58 |
+| June Mountain (`june-ca`) | CDEC `MHP` (2,835 m) | 12 / 63 | 13.17 / 10.59 | 13.17 | — | 62 / 63 | 2.53 |
+| Whistler Blackcomb (`whistler-bc`) | BC Snow Survey `3A20P` (1,017 m) | 63 / 63 | 7.39 / 14.32 | 10.08 | 0.65 | 63 / 63 | 0.95 |
+| Cypress Mountain (`cypress-bc`) | BC Snow Survey `3A30P` (1,215 m) | 57 / 63 | 8.21 / 20.27 | 11.05 | 2.04 | — | — |
+| Niseko United (`niseko-jp`) | JMA `16217` Kutchan (176 m) | — | — | — | — | 46 / 53 | 1.44 |
+| Rusutsu (`rusutsu-jp`) | JMA `16281` Makkari (440 m) | — | — | — | — | 46 / 53 | 0.90 |
+| Furano (`furano-jp`) | JMA `12626` Furano (174 m) | — | — | — | — | 46 / 53 | 2.13 |
+| Zao Onsen (`zao-onsen-jp`) | JMA `35426` Yamagata (153 m) | — | — | — | — | 0 / 0 | — |
+| Breckenridge (`epic-breckenridge-co`) | SNOTEL `415:CO:SNTL` (3,200 m) | 60 / 63 | 6.97 / 14.04 | 3.20 | 18.26 | 63 / 63 | 1.52 |
+| Winter Park (`ikon-wp`) | SNOTEL `335:CO:SNTL` (3,444 m) | 63 / 63 | 10.06 / 14.35 | 7.48 | 16.53 | 63 / 63 | 1.39 |
+| Keystone (`epic-keystone-co`) | SNOTEL `505:CO:SNTL` (3,386 m) | 63 / 63 | 9.25 / 23.74 | 2.00 | 27.35 | 63 / 63 | 1.09 |
+| Brighton (`ikon-bri`) | SNOTEL `366:UT:SNTL` (2,679 m) | 63 / 63 | 9.14 / 26.69 | 3.00 | 24.49 | 63 / 63 | 0.87 |
+| Solitude (`ikon-sol`) | SNOTEL `366:UT:SNTL` (2,679 m) | 63 / 63 | 12.15 / 14.81 | 14.43 | 6.43 | 63 / 63 | 0.82 |
+| Vail (`epic-vail-co`) | SNOTEL `842:CO:SNTL` (3,136 m) | 63 / 63 | 6.56 / 16.56 | 1.15 | 20.09 | 63 / 63 | 1.04 |
+| Arapahoe Basin (`ikon-aba`) | SNOTEL `505:CO:SNTL` (3,386 m) | 63 / 63 | 7.66 / 20.20 | 1.86 | 22.17 | 63 / 63 | 1.00 |
+| Beaver Creek (`epic-beaver-creek-co`) | SNOTEL `1040:CO:SNTL` (2,896 m) | 63 / 63 | 8.95 / 20.30 | 1.85 | 26.70 | 63 / 63 | 0.88 |
+| Copper Mountain (`ikon-cop`) | SNOTEL `415:CO:SNTL` (3,200 m) | 60 / 63 | 3.99 / 10.81 | 1.27 | 12.16 | 63 / 63 | 1.59 |
+| Steamboat (`ikon-sb`) | SNOTEL `457:CO:SNTL` (2,512 m) | 63 / 63 | 7.82 / 21.98 | 1.95 | 22.49 | 63 / 63 | 1.17 |
+| Stevens Pass (`epic-stevens-pass-wa`) | SNOTEL `791:WA:SNTL` (1,201 m) | 60 / 63 | 9.28 / 22.24 | 2.39 | 26.71 | 62 / 63 | 2.62 |
+| Crystal Mountain (`ikon-crm`) | SNOTEL `642:WA:SNTL` (1,646 m) | 63 / 63 | 15.21 / 44.31 | 2.67 | 46.56 | 63 / 63 | 1.68 |
+| Park City (`epic-park-city-ut`) | SNOTEL `814:UT:SNTL` (2,822 m) | 63 / 63 | 25.41 / 9.37 | 34.84 | 1.83 | 63 / 63 | 1.42 |
+| Big Sky (`ikon-big`) | SNOTEL `590:MT:SNTL` (2,688 m) | 63 / 63 | 13.35 / 39.59 | 1.63 | 42.64 | 63 / 63 | 1.77 |
+| Summit at Snoqualmie (`ikon-snq`) | SNOTEL `899:WA:SNTL` (914 m) | 8 / 63 | 0.00 / 0.00 | 0.00 | 0.00 | 63 / 63 | 0.97 |
+| Alpental (`ikon-snq-alp`) | SNOTEL `672:WA:SNTL` (1,222 m) | 63 / 63 | 4.33 / 2.58 | 5.27 | 1.98 | 63 / 63 | 1.20 |
+| Crested Butte (`epic-crested-butte-co`) | SNOTEL `380:CO:SNTL` (3,106 m) | 63 / 63 | 10.81 / 29.19 | 1.84 | 33.25 | 63 / 63 | 1.09 |
+| Schweitzer (`ikon-szm`) | SNOTEL `738:ID:SNTL` (1,856 m) | 63 / 63 | 11.92 / 38.65 | 1.46 | 38.06 | 63 / 63 | 1.04 |
+
+Remaining station and evidence gaps:
+- **June Mountain (`june-ca`):** CDEC `MHP` temperature reported reliably (`62/63`, `2.53 °C` MAE), while `MHP` snow depth (`SENSOR_NUM 18`) had upstream dropouts (`12/63` hours, last reading `2026-12-05T19:00Z`). The private Virginia Lakes Ridge (`846:CA:SNTL`) shadow scored `14.14 cm` vs `13.17 cm` current and `10.59 cm` weather over those 12 hours.
+- **Summit at Snoqualmie (`ikon-snq`):** Tinkham Creek SNOTEL (`899:WA:SNTL`, `914 m`) reported temperature continuously (`63/63`, `0.97 °C`), while early-season bare/intermittent snow depth produced only `8/63` matched hours (`0.00 cm` MAE).
+- **Japan JMA (`niseko-jp`, `rusutsu-jp`, `furano-jp`, `zao-onsen-jp`):** Niseko, Rusutsu, and Furano scored `46/53` temperature hours (`0.90–2.13 °C` MAE) with no production depth gauge (in the private `japanDepthTrial`, Niseko/Kimobetsu improved depth MAE from `5.60 cm` to `1.65 cm` over 46 matched hours). Zao Onsen’s Yamagata gauge (`35426`, `153 m`) remains `outside-scoring-elevation` (`627 m` below resort base).
+- **25 non-station resorts:** Aspen Snowmass (`ikon-asn-{ajax,hil,btm,sm}`), Fernie (`epic-fernie-alpine-resort-bc`), Kicking Horse (`epic-kicking-horse-bc`), Nakiska (`epic-nakiska-ab`), Snow Valley / Big Bear (`ikon-svmr`, `ikon-bbm-{bm,ss}`), and 15 Midwest/Eastern/Ontario/Quebec resorts lack a configured public elevation-matched snow gauge and rely on weather-only initialization plus operator depth reports where configured.

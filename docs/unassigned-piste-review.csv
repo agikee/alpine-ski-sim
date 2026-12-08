@@ -6,24 +6,24 @@ cypress-bc,Crater Glades,2,1,yes,https://www.openstreetmap.org/way/1120473836,20
 cypress-bc,Meteor,2,1,yes,https://www.openstreetmap.org/way/40040384,2026-11-23,2026-11-23,Restored,
 cypress-bc,Under The Volcano Glades,2,1,yes,https://www.openstreetmap.org/way/1120473835,2026-11-23,2026-11-23,Restored,
 epic-beaver-creek-co,Falcon Park,2,1,yes,https://www.openstreetmap.org/way/328764745,2026-11-23,2026-11-23,Restored,
-epic-breckenridge-co,Devils Crotch,2,1,yes,https://www.openstreetmap.org/way/329393804,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-epic-breckenridge-co,Goodbye Girl,2,1,yes,https://www.openstreetmap.org/way/128932722,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-epic-breckenridge-co,Mach 1,2,1,yes,https://www.openstreetmap.org/way/128932721,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-epic-breckenridge-co,Southern Cross,2,1,yes,https://www.openstreetmap.org/way/128932120,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-epic-breckenridge-co,Spitfire,2,1,yes,https://www.openstreetmap.org/way/777194845,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
+epic-breckenridge-co,Devils Crotch,2,1,yes,https://www.openstreetmap.org/way/329393804,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (12 nodes, expert, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
+epic-breckenridge-co,Goodbye Girl,2,1,yes,https://www.openstreetmap.org/way/128932722,2026-11-26,2026-11-23,Needs review,Compare with the installed 2026-11-26 map edition (start vertex 3.6 m from nearest mapped run)
+epic-breckenridge-co,Mach 1,2,1,yes,https://www.openstreetmap.org/way/128932721,2026-11-26,2026-11-23,Needs review,Compare with the installed 2026-11-26 map edition (start vertex 2.0 m from nearest mapped run)
+epic-breckenridge-co,Southern Cross,2,1,yes,https://www.openstreetmap.org/way/128932120,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (13 nodes, expert, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
+epic-breckenridge-co,Spitfire,2,1,yes,https://www.openstreetmap.org/way/777194845,2026-11-26,2026-11-23,Excluded,Duplicate run name already present in installed 2026-11-26 atlas (Spitfire)
 epic-crested-butte-co,Bakery Trees,2,1,yes,https://www.openstreetmap.org/way/377783977,2026-11-23,2026-11-23,Restored,
 epic-crested-butte-co,Gully Glades,2,1,yes,https://www.openstreetmap.org/way/377783996,2026-11-23,2026-11-23,Restored,
 epic-crested-butte-co,Paradise Access,2,1,yes,https://www.openstreetmap.org/way/377783943,2026-11-23,2026-11-23,Restored,
 epic-crested-butte-co,Peoria,2,1,yes,https://www.openstreetmap.org/way/546369752,2026-11-23,2026-11-23,Restored,
 epic-crested-butte-co,Tulsa,2,1,yes,https://www.openstreetmap.org/way/377783950,2026-11-23,2026-11-23,Restored,
-epic-kicking-horse-bc,Sluiceway,2,1,yes,https://www.openstreetmap.org/way/316623724,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+epic-kicking-horse-bc,Sluiceway,2,1,yes,https://www.openstreetmap.org/way/316623724,2026-11-23,2026-11-23,Excluded,Duplicate run name already present in installed atlas (2 Sluiceway segments)
 epic-mount-snow-vt,Ripcord,2,1,yes,https://www.openstreetmap.org/way/143903019,2026-11-23,2026-11-23,Restored,
 epic-park-city-ut,Pinyon Ridge,2,1,yes,https://www.openstreetmap.org/way/1421199909,2026-11-23,2026-11-23,Restored,
 epic-park-city-ut,Silverado Bowl,2,1,yes,https://www.openstreetmap.org/way/777199427,2026-11-23,2026-11-23,Restored,
 epic-park-city-ut,Tunnel of Fun,2,1,yes,https://www.openstreetmap.org/way/844809429,2026-11-23,2026-11-23,Restored,
 epic-stevens-pass-wa,Cloud 9,2,1,yes,https://www.openstreetmap.org/way/386644640,2026-11-23,2026-11-23,Restored,
-epic-stevens-pass-wa,Corona Bowl,2,1,yes,https://www.openstreetmap.org/way/386638941,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
-epic-stevens-pass-wa,Lower Terminal,2,1,yes,https://www.openstreetmap.org/way/992722424,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+epic-stevens-pass-wa,Corona Bowl,2,1,yes,https://www.openstreetmap.org/way/386638941,2026-11-23,2026-11-23,Excluded,Duplicate run name already present in installed atlas (Corona Bowl)
+epic-stevens-pass-wa,Lower Terminal,2,1,yes,https://www.openstreetmap.org/way/992722424,2026-11-23,2026-11-23,Needs review,Outside packaged terrain grid bounds (17/27 nodes out of bounds)
 epic-stevens-pass-wa,Parachute 2,2,1,yes,https://www.openstreetmap.org/way/1144609744,2026-11-23,2026-11-23,Restored,
 epic-stevens-pass-wa,Rock Garden,2,1,yes,https://www.openstreetmap.org/way/386644888,2026-11-23,2026-11-23,Restored,
 epic-stevens-pass-wa,Rollercoaster,2,1,yes,https://www.openstreetmap.org/way/1350600826,2026-11-23,2026-11-23,Restored,
@@ -48,14 +48,14 @@ ikon-aba,The Cellar,2,1,yes,https://www.openstreetmap.org/way/1213733500,2026-11
 ikon-aba,Timber Glades,2,1,yes,https://www.openstreetmap.org/way/1455898206,2026-11-23,2026-11-23,Restored,
 ikon-aba,Turbo,2,1,yes,https://www.openstreetmap.org/way/1455898204,2026-11-23,2026-11-23,Restored,
 ikon-aba,West Turbo,2,1,yes,https://www.openstreetmap.org/way/1455898205,2026-11-23,2026-11-23,Restored,
-ikon-asn-ajax,Glade #1,2,1,yes,https://www.openstreetmap.org/way/1049271339,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-asn-ajax,Glade #1,2,1,yes,https://www.openstreetmap.org/way/1049271339,2026-11-23,2026-11-23,Excluded,Duplicate run name already present in installed atlas (Glade #1)
 ikon-asn-ajax,Lower Kristi,2,1,yes,https://www.openstreetmap.org/way/1208418229,2026-11-23,2026-11-23,Restored,
 ikon-asn-ajax,Lower Walsh's,2,1,yes,https://www.openstreetmap.org/way/1208418228,2026-11-23,2026-11-23,Restored,
 ikon-asn-ajax,Mike Drop,2,1,yes,https://www.openstreetmap.org/way/1208418230,2026-11-23,2026-11-23,Restored,
 ikon-asn-ajax,Perry's Prowl,2,1,yes,https://www.openstreetmap.org/way/1049271313,2026-11-23,2026-11-23,Restored,
-ikon-asn-ajax,Ridge of Bell,2,1,yes,https://www.openstreetmap.org/way/1049271311,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
-ikon-asn-ajax,Ridge of Bell,2,1,yes,https://www.openstreetmap.org/way/1049271327,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
-ikon-asn-hil,Audacious,2,1,yes,https://www.openstreetmap.org/way/772755587,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-asn-ajax,Ridge of Bell,2,1,yes,https://www.openstreetmap.org/way/1049271311,2026-11-23,2026-11-23,Excluded,Duplicate run name already present in installed atlas (Ridge of Bell)
+ikon-asn-ajax,Ridge of Bell,2,1,yes,https://www.openstreetmap.org/way/1049271327,2026-11-23,2026-11-23,Excluded,Duplicate run name already present in installed atlas (Ridge of Bell)
+ikon-asn-hil,Audacious,2,1,yes,https://www.openstreetmap.org/way/772755587,2026-11-23,2026-11-23,Needs review,Two-node chord (<3 centerline vertices) and unsupported piste:difficulty=extreme
 ikon-asn-hil,Lower Golden Horn,2,1,yes,https://www.openstreetmap.org/way/772755589,2026-11-23,2026-11-23,Restored,
 ikon-asn-hil,The Wall,2,1,yes,https://www.openstreetmap.org/way/772755563,2026-11-23,2026-11-23,Restored,
 ikon-asn-sm,Cirque Headwall,2,1,yes,https://www.openstreetmap.org/way/772798771,2026-11-23,2026-11-23,Restored,
@@ -65,7 +65,7 @@ ikon-bhr,Maple Hollow,2,1,yes,https://www.openstreetmap.org/way/1473512030,2026-
 ikon-big,Alder Gulch,2,1,yes,https://www.openstreetmap.org/way/1339938661,2026-11-23,2026-11-23,Restored,
 ikon-big,Bolivia,2,1,yes,https://www.openstreetmap.org/way/1370691428,2026-11-23,2026-11-23,Restored,
 ikon-big,Cold Spring,2,1,yes,https://www.openstreetmap.org/way/1366303376,2026-11-23,2026-11-23,Restored,
-ikon-big,Jack Creek,2,1,yes,https://www.openstreetmap.org/way/1467806475,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-big,Jack Creek,2,1,yes,https://www.openstreetmap.org/way/1467806475,2026-11-23,2026-11-23,Needs review,"Unsupported piste:difficulty=extreme (14 nodes, in bounds, 2 touching ends; needs extreme-grade policy and 2026-11-23 archive 3D export)"
 ikon-big,Little Tree,2,1,yes,https://www.openstreetmap.org/way/1366368875,2026-11-23,2026-11-23,Restored,
 ikon-big,Peru,2,1,yes,https://www.openstreetmap.org/way/1370691429,2026-11-23,2026-11-23,Restored,
 ikon-blm,Bear Trail Glades,2,1,yes,https://www.openstreetmap.org/way/195255961,2026-11-23,2026-11-23,Restored,
@@ -73,23 +73,23 @@ ikon-bmr,Nose Dive,2,1,yes,https://www.openstreetmap.org/way/780730274,2026-11-2
 ikon-crm,I-5,2,1,yes,https://www.openstreetmap.org/way/388926556,2026-11-23,2026-11-23,Restored,
 ikon-loo,Big Dipper,2,1,yes,https://www.openstreetmap.org/way/143797801,2026-11-23,2026-11-23,Restored,
 ikon-loo,Bucksaw,2,1,yes,https://www.openstreetmap.org/way/1360454251,2026-11-23,2026-11-23,Restored,
-ikon-loo,Lower Walking Boss Woods,2,1,yes,https://www.openstreetmap.org/way/1360454248,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-loo,Lower Walking Boss Woods,2,1,yes,https://www.openstreetmap.org/way/1360454248,2026-11-23,2026-11-23,Needs review,Outside packaged terrain grid bounds (6/21 nodes out of bounds)
 ikon-loo,Mike's Way,2,1,yes,https://www.openstreetmap.org/way/1489649652,2026-11-23,2026-11-23,Restored,
 ikon-loo,Missing Link,2,1,yes,https://www.openstreetmap.org/way/1489649651,2026-11-23,2026-11-23,Restored,
 ikon-loo,Off the Grid,2,1,yes,https://www.openstreetmap.org/way/1489649649,2026-11-23,2026-11-23,Restored,
 ikon-loo,Skidder,2,1,yes,https://www.openstreetmap.org/way/1360454249,2026-11-23,2026-11-23,Restored,
-ikon-slf,Misery Whip,2,1,yes,https://www.openstreetmap.org/way/141016730,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-slf,Misery Whip,2,1,yes,https://www.openstreetmap.org/way/141016730,2026-11-23,2026-11-23,Needs review,Two-node chord (<3 centerline vertices)
 ikon-slf,Powder Keg,2,1,yes,https://www.openstreetmap.org/way/198987701,2026-11-23,2026-11-23,Restored,
 ikon-snq,Freefall,2,1,yes,https://www.openstreetmap.org/way/130432058,2026-11-23,2026-11-23,Restored,
 ikon-snq-alp,Snake Dance,2,1,yes,https://www.openstreetmap.org/way/127125770,2026-11-23,2026-11-23,Restored,
-ikon-sol,Cathedral Cirque,2,1,yes,https://www.openstreetmap.org/way/618358881,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-ikon-sol,Here Be Dragons,2,1,yes,https://www.openstreetmap.org/way/618586009,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-ikon-sol,Navarone,2,1,yes,https://www.openstreetmap.org/way/618586010,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
-ikon-sol,Powderhorn Cirque,2,1,yes,https://www.openstreetmap.org/way/618358887,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
+ikon-sol,Cathedral Cirque,2,1,yes,https://www.openstreetmap.org/way/618358881,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (39 nodes, expert, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
+ikon-sol,Here Be Dragons,2,1,yes,https://www.openstreetmap.org/way/618586009,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (5 nodes, expert, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
+ikon-sol,Navarone,2,1,yes,https://www.openstreetmap.org/way/618586010,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (5 nodes, expert, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
+ikon-sol,Powderhorn Cirque,2,1,yes,https://www.openstreetmap.org/way/618358887,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (16 nodes, advanced, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
 ikon-str,Free Fall Gully,2,1,yes,https://www.openstreetmap.org/way/885645021,2026-11-23,2026-11-23,Restored,
 ikon-str,Moon Dance,2,1,yes,https://www.openstreetmap.org/way/885645025,2026-11-23,2026-11-23,Restored,
 ikon-str,Shredwood Forest,2,1,yes,https://www.openstreetmap.org/way/885645026,2026-11-23,2026-11-23,Restored,
-ikon-str,Test Pilot,2,1,yes,https://www.openstreetmap.org/way/885645018,2026-11-23,2026-11-23,Needs review,"Check duplicate names, vertical gaps and terrain bounds"
+ikon-str,Test Pilot,2,1,yes,https://www.openstreetmap.org/way/885645018,2026-11-23,2026-11-23,Needs review,Outside packaged terrain grid bounds (5/20 nodes out of bounds)
 ikon-str,Upper Downeaster,2,1,yes,https://www.openstreetmap.org/way/32683398,2026-11-23,2026-11-23,Restored,
 ikon-str,Vertigo,2,1,yes,https://www.openstreetmap.org/way/885645019,2026-11-23,2026-11-23,Restored,
 ikon-str,Why Not,2,1,yes,https://www.openstreetmap.org/way/885645023,2026-11-23,2026-11-23,Restored,
@@ -102,7 +102,7 @@ ikon-trb,"Ryan Bas, Lower Ryan",2,1,yes,https://www.openstreetmap.org/way/317868
 ikon-trb,"Ryan Haut, Upper Ryan",2,1,yes,https://www.openstreetmap.org/way/31250715,2026-11-23,2026-11-23,Restored,
 ikon-trb,Tam Tam,2,1,yes,https://www.openstreetmap.org/way/878776913,2026-11-23,2026-11-23,Restored,
 ikon-trb,Vertige,2,1,yes,https://www.openstreetmap.org/way/30764819,2026-11-23,2026-11-23,Restored,
-ikon-wp,Belle Fourche,2,1,yes,https://www.openstreetmap.org/way/1032351494,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition
+ikon-wp,Belle Fourche,2,1,yes,https://www.openstreetmap.org/way/1032351494,2026-11-26,2026-11-23,Needs review,"Compare with the installed 2026-11-26 map edition (14 nodes, advanced, in bounds, 2 touching ends; awaiting 2026-11-26 full OpenSkiData 3D archive)"
 kirkwood-tahoe,The Wall,2,1,yes,https://www.openstreetmap.org/way/130100784,2026-11-23,2026-11-23,Restored,
 niseko-jp,"シューノケル, Snorkel",2,1,yes,https://www.openstreetmap.org/way/334591432,2026-11-23,2026-11-23,Restored,
 niseko-jp,"林間コース, Rinkan",2,1,yes,https://www.openstreetmap.org/way/213556381,2026-11-23,2026-11-23,Restored,
@@ -279,9 +279,9 @@ whistler-bc,Ruby Bowl,1,1,yes,https://www.openstreetmap.org/way/1167852431,2026-
 whistler-bc,Surprise,1,1,yes,https://www.openstreetmap.org/way/1172204654,2026-11-23,2026-11-23,Needs review,Verify the unmatched end or its lift connection
 whistler-bc,The Couloir,1,1,yes,https://www.openstreetmap.org/way/256649288,2026-11-23,2026-11-23,Needs review,Verify the unmatched end or its lift connection
 whistler-bc,West Cirque,1,1,yes,https://www.openstreetmap.org/way/1173097986,2026-11-23,2026-11-23,Needs review,Verify the unmatched end or its lift connection
-ikon-sol,Corner Chute,2,2,yes,https://www.openstreetmap.org/way/618365029,2026-11-26,2026-11-23,Needs review,Compare with the installed map edition | Confirm resort membership on the shared boundary
-palisades-tahoe,D6,2,2,yes,https://www.openstreetmap.org/way/909851415,2026-11-23,2026-11-23,Needs review,Confirm resort membership on the shared boundary
-palisades-tahoe,D7,2,2,yes,https://www.openstreetmap.org/way/909851413,2026-11-23,2026-11-23,Needs review,Confirm resort membership on the shared boundary
+ikon-sol,Corner Chute,2,2,yes,https://www.openstreetmap.org/way/618365029,2026-11-26,2026-11-23,Needs review,Compare with the installed 2026-11-26 map edition | Confirm Solitude vs Brighton boundary ownership (listed by Solitude; touches ikon-bri at 1 end)
+palisades-tahoe,D6,2,2,yes,https://www.openstreetmap.org/way/909851415,2026-11-23,2026-11-23,Needs review,Confirm Palisades vs Alpine Meadows (ikon-sqa-am) boundary ownership (listed under Summit Peak in palisades-tahoe; touches both packages at 2 ends)
+palisades-tahoe,D7,2,2,yes,https://www.openstreetmap.org/way/909851413,2026-11-23,2026-11-23,Needs review,Confirm Palisades vs Alpine Meadows (ikon-sqa-am) boundary ownership (listed under Summit Peak in palisades-tahoe; touches both packages at 2 ends)
 palisades-tahoe,Chimney,1,2,yes,https://www.openstreetmap.org/way/1103347775,2026-11-23,2026-11-23,Needs review,Confirm resort membership on the shared boundary | Verify the unmatched end or its lift connection
 palisades-tahoe,Chute That Seldom Slides,1,2,yes,https://www.openstreetmap.org/way/452731644,2026-11-23,2026-11-23,Needs review,Confirm resort membership on the shared boundary | Verify the unmatched end or its lift connection
 palisades-tahoe,Gentian Gully,1,2,yes,https://www.openstreetmap.org/way/452731636,2026-11-23,2026-11-23,Needs review,Confirm resort membership on the shared boundary | Verify the unmatched end or its lift connection

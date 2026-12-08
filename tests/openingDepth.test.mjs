@@ -13,7 +13,13 @@ import { openJournal } from '../server/opening-journal.mjs';
 import { openFeedbackStore } from '../server/feedback-store.mjs';
 import { captureDepthShadow, depthShadowReport, saveOpeningDepthInputs, juneStationTrial } from '../server/station-depth-shadow.mjs';
 import { scoringStation, stationForecastSamples } from '../server/engine-validation.mjs';
-import { fetchRegionalDepthReading } from '../server/station-observations.mjs';
+import {
+  cachedOpeningDepthReading,
+  collectStationObservations,
+  fetchRegionalDepthReading,
+  fetchSnotelBatchReadings,
+  validationStation,
+} from '../server/station-observations.mjs';
 
 it('anchors the station elevation even when the sector has only base terrain or bedrock at its base', () => {
   const feed = { depthTrendAvailable: true, hourlySlots: [{ hour: 8, baseSnowDepthCm: 10, summitSnowDepthCm: 70 }] };
@@ -202,4 +208,184 @@ it('anchors regional BC Snow Survey and CDEC depth gauges when fresh and rejects
   // 5. Japan JMA temperature-only resorts remain unanchored by regional depth fetcher.
   const niseko = RESORT_LIST.find(r => r.id === 'niseko-jp');
   expect(await fetchRegionalDepthReading(niseko, block, async () => { throw new Error('should not fetch'); }, cutoffMs)).toBeNull();
+});
+
+it('batches deduplicated SNOTEL requests with 504 retry and falls back to strictly causal journal depth_inputs', async () => {
+  const fixture = JSON.parse(gunzipSync(await readFile(new URL('./fixtures/heavenlyConditionsValidation.json.gz', import.meta.url))));
+  const day = fixture.days[0];
+  const date = day.date;
+  const pair = structuredClone(day.archivePair);
+  const block = pair[0];
+
+  const schweitzer = RESORT_LIST.find(r => r.id === 'ikon-szm');
+  const crestedButte = RESORT_LIST.find(r => r.id === 'epic-crested-butte-co');
+  const breck = RESORT_LIST.find(r => r.id === 'epic-breckenridge-co');
+  const copper = RESORT_LIST.find(r => r.id === 'ikon-cop');
+  const group = [schweitzer, crestedButte, breck, copper];
+
+  // Build blocks with resort-appropriate UTC offsets (Pacific -8h, Mountain -7h) and 06:15 local time.
+  const blocks = new Map(group.map(resort => {
+    const b = structuredClone(block);
+    b.utc_offset_seconds = resort.utcOffsetHours * 3600;
+    b.current = { ...b.current, time: `${date}T06:15` };
+    return [resort.id, b];
+  }));
+  const nowMs = Date.parse(`${date}T14:23:00Z`);
+
+  const requests = [];
+  let attempt = 0;
+  const fakeFetch = async (url) => {
+    requests.push(String(url));
+    attempt += 1;
+    if (attempt === 1) return new Response('Gateway Timeout', { status: 504 });
+    const triplets = new URL(url).searchParams.get('stationTriplets').split(',');
+    const payload = triplets.map((triplet, idx) => ({
+      stationTriplet: triplet,
+      data: [
+        {
+          stationElement: { elementCode: 'SNWD', storedUnitCode: 'in', ordinal: 1, durationName: 'HOURLY' },
+          values: [
+            { date: `${date} 05:00`, value: 20 + idx, qcFlag: 'V' }, // 13:00Z — valid pre-cutoff for all
+            { date: `${date} 07:00`, value: 99, qcFlag: 'V' },      // 15:00Z — post-cutoff (> nowMs), must be excluded
+            { date: `${date} 06:00`, value: 88, qcFlag: 'S' },      // suspect flag, must be excluded
+          ],
+        },
+        {
+          stationElement: { elementCode: 'WTEQ', storedUnitCode: 'in', ordinal: 1, durationName: 'HOURLY' },
+          values: [{ date: `${date} 05:00`, value: 5 + idx, qcFlag: 'V' }],
+        },
+      ],
+    }));
+    return Response.json(payload);
+  };
+
+  const readings = await fetchSnotelBatchReadings(group, blocks, fakeFetch, nowMs);
+  // 4 resorts sharing 3 unique triplets (415:CO:SNTL deduplicated) -> 1 batch URL retried once after 504.
+  expect(requests).toHaveLength(2);
+  expect(new URL(requests[0]).searchParams.get('stationTriplets').split(',')).toEqual([
+    '738:ID:SNTL',
+    '380:CO:SNTL',
+    '415:CO:SNTL',
+  ]);
+  expect(readings.get('ikon-szm')).toMatchObject({
+    triplet: '738:ID:SNTL',
+    snowDepthCm: 20 * 2.54,
+    observedAt: `${date}T13:00:00.000Z`,
+  });
+  expect(readings.get('epic-crested-butte-co')).toMatchObject({
+    triplet: '380:CO:SNTL',
+    snowDepthCm: 21 * 2.54,
+    observedAt: `${date}T13:00:00.000Z`,
+  });
+  // Breckenridge and Copper both receive the deduplicated 415:CO:SNTL reading.
+  expect(readings.get('epic-breckenridge-co')?.snowDepthCm).toBeCloseTo(22 * 2.54);
+  expect(readings.get('ikon-cop')?.snowDepthCm).toBeCloseTo(22 * 2.54);
+
+  // Feed parsing anchors Schweitzer Basin cleanly.
+  const szmPair = [blocks.get('ikon-szm'), structuredClone(pair[1])];
+  szmPair[1].utc_offset_seconds = schweitzer.utcOffsetHours * 3600;
+  const szmFeed = parseOpenMeteoResortPayload(schweitzer, szmPair, readings.get('ikon-szm'));
+  expect(szmFeed.sourceLabel).toBe('Open-Meteo + SNOTEL 738');
+  expect(szmFeed.openingSnowpack?.anchor?.depthCm).toBeCloseTo(20 * 2.54);
+  expect(szmFeed.openingSnowpack?.source).toEqual({
+    kind: 'station',
+    name: 'Schweitzer Basin SNOTEL',
+    observedAt: `${date}T13:00:00.000Z`,
+  });
+
+  // Strictly causal journal fallback when live AWDB is completely unavailable.
+  const dir = await mkdtemp(join(tmpdir(), 'snotel-fallback-'));
+  const journal = openJournal(dir);
+  try {
+    const station = validationStation(schweitzer);
+    const szmBlock = blocks.get('ikon-szm');
+    const cutoff = Math.min(nowMs, openingStationCutoff(szmBlock, schweitzer, `${date}T06:15`));
+    // Stale (>12h), valid pre-cutoff (4h old), post-cutoff (future obs), and late receipt (received > nowMs).
+    saveOpeningDepthInputs(journal, schweitzer, station, [
+      { metric: 'depthCm', at: cutoff - 13 * 3600_000, value: 11 },
+      { metric: 'depthCm', at: Date.parse(`${date}T10:00:00Z`), value: 58.42 },
+    ], new Date(`${date}T10:22:00Z`));
+    saveOpeningDepthInputs(journal, schweitzer, station, [
+      { metric: 'depthCm', at: Date.parse(`${date}T14:00:00Z`), value: 77 },
+    ], new Date(`${date}T14:52:00Z`)); // received AFTER nowMs (14:23Z) -> must not leak!
+
+    const fallback = cachedOpeningDepthReading(journal, schweitzer, szmBlock, nowMs);
+    expect(fallback).toMatchObject({
+      triplet: '738:ID:SNTL',
+      stationName: 'Schweitzer Basin SNOTEL',
+      snowDepthCm: 58.42,
+      observedAt: `${date}T10:00:00.000Z`,
+    });
+
+    // If only stale readings exist (>12h old at cutoff), fallback returns null.
+    const lateNow = Date.parse(`${date}T23:00:00Z`);
+    const lateBlock = structuredClone(szmBlock);
+    lateBlock.current.time = `${date}T15:00`;
+    // Cutoff caps at 08:00 local (16:00Z), so 10:00Z is still 6h before 16:00Z — test against next day instead.
+    const nextDay = '2025-02-02';
+    const nextBlock = structuredClone(szmBlock);
+    nextBlock.current.time = `${nextDay}T06:15`;
+    expect(cachedOpeningDepthReading(journal, schweitzer, nextBlock, Date.parse(`${nextDay}T14:23:00Z`))).toBeNull();
+  } finally {
+    journal.close();
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+it('batches unique SNOTEL triplets during collectStationObservations instead of issuing one request per resort', async () => {
+  const feedback = openFeedbackStore(':memory:');
+  try {
+    const now = new Date('2026-12-07T20:00:00Z');
+    const awdbCalls = [];
+    const fakeFetch = async (url) => {
+      const parsed = new URL(url);
+      if (parsed.hostname === 'wcc.sc.egov.usda.gov') {
+        const triplets = parsed.searchParams.get('stationTriplets').split(',');
+        awdbCalls.push(triplets);
+        const body = triplets
+          .filter(t => t === '738:ID:SNTL' || t === '380:CO:SNTL')
+          .map(triplet => ({
+            stationTriplet: triplet,
+            data: [
+              {
+                stationElement: { elementCode: 'SNWD', storedUnitCode: 'in', ordinal: 1, durationName: 'HOURLY' },
+                values: [{ date: '2026-12-07 09:00', value: 23, qcFlag: 'V' }],
+              },
+              {
+                stationElement: { elementCode: 'TOBS', storedUnitCode: 'degF', ordinal: 1, durationName: 'HOURLY' },
+                values: [{ date: '2026-12-07 09:00', value: 23, qcFlag: 'V' }],
+              },
+            ],
+          }));
+        return Response.json(body);
+      }
+      if (parsed.hostname === 'cdec.water.ca.gov') return Response.json([]);
+      if (parsed.hostname === 'www.env.gov.bc.ca') return new Response('Location ID,Elevation,DateTime,SD,Unit_SD,Grade_SD\n');
+      if (parsed.hostname === 'www.jma.go.jp') return new Response(null, { status: 404 });
+      throw new Error('Unexpected URL: ' + url);
+    };
+
+    const polls = new Map();
+    await collectStationObservations(feedback, now, fakeFetch, (resort, error) => {
+      polls.set(resort.id, error ?? null);
+    });
+
+    // 23 SNOTEL resorts share 20 unique triplets -> 2 batched AWDB requests of <=10 triplets each.
+    expect(awdbCalls.length).toBe(2);
+    expect(awdbCalls.flat().length).toBe(20);
+    expect(new Set(awdbCalls.flat()).size).toBe(20);
+    expect(polls.get('ikon-szm')).toBeNull();
+    expect(polls.get('epic-crested-butte-co')).toBeNull();
+
+    const rows = feedback.prepare(`SELECT resort, station, metric, value FROM station_observations
+      WHERE resort IN ('ikon-szm', 'epic-crested-butte-co') ORDER BY resort, metric`).all();
+    expect(rows).toEqual([
+      { resort: 'epic-crested-butte-co', station: '380:CO:SNTL', metric: 'depthCm', value: 23 * 2.54 },
+      { resort: 'epic-crested-butte-co', station: '380:CO:SNTL', metric: 'tempC', value: -5 },
+      { resort: 'ikon-szm', station: '738:ID:SNTL', metric: 'depthCm', value: 23 * 2.54 },
+      { resort: 'ikon-szm', station: '738:ID:SNTL', metric: 'tempC', value: -5 },
+    ]);
+  } finally {
+    feedback.close();
+  }
 });

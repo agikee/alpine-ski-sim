@@ -1,9 +1,12 @@
 import { stationHourMs } from '../src/sim/stationClock.ts';
-import { MAX_OPENING_STATION_AGE_MS, openingStationCutoff } from '../src/sim/liveResortFeed.ts';
+import { MAX_OPENING_STATION_AGE_MS, openingStationCutoff, parseSnotelPayload } from '../src/sim/liveResortFeed.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
 import { queryFeedback, writeFeedbackBatches } from './feedback-store.mjs';
+
+const SNOTEL_BATCH_SIZE = 10;
+const SNOTEL_SERVER_TIMEOUT_MS = 15_000;
 
 export function validationStation(resort) {
   if (resort.snotelTriplet) return { provider: 'SNOTEL', id: resort.snotelTriplet, name: resort.snotelName,
@@ -112,6 +115,127 @@ function shiftDateIso(dateIso, daysDelta) {
   return new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + daysDelta)).toISOString().slice(0, 10);
 }
 
+async function fetchAwdbJson(url, request = fetch, { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1 } = {}) {
+  let lastError;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const response = await request(url, { signal: AbortSignal.timeout(timeoutMs) });
+      if (response.ok) return await response.json();
+      lastError = new Error('HTTP ' + response.status);
+      if (response.status < 500 && response.status !== 429) throw lastError;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError;
+}
+
+function snotelBatchUrl(triplets, elements, start, end) {
+  const query = new URLSearchParams({
+    stationTriplets: triplets.join(','),
+    elements,
+    duration: 'HOURLY',
+    beginDate: start,
+    endDate: end,
+    periodRef: 'END',
+    returnFlags: 'true',
+    returnSuspectData: 'false',
+  });
+  return 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query;
+}
+
+// Fetch opening SNOTEL depth/SWE readings for a batch of resorts in one deduplicated AWDB call
+// per chunk instead of fanning out concurrent 3.2s browser-timeout requests.
+export async function fetchSnotelBatchReadings(
+  resorts,
+  blocksByResortId,
+  request = fetch,
+  nowMs = Date.now(),
+  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1 } = {},
+) {
+  const entries = [];
+  for (const resort of resorts) {
+    if (!resort?.snotelTriplet) continue;
+    const block = blocksByResortId.get(resort.id);
+    const times = block?.hourly?.time;
+    const time = block?.current?.time ?? times?.[Math.min(24, (times?.length ?? 1) - 1)];
+    if (!block || !time) continue;
+    const cutoff = Math.min(nowMs, openingStationCutoff(block, resort, time));
+    if (!Number.isFinite(cutoff)) continue;
+    entries.push({ resort, anchorDate: time.slice(0, 10), cutoff });
+  }
+  const readings = new Map();
+  if (!entries.length) return readings;
+
+  const uniqueTriplets = [...new Set(entries.map(e => e.resort.snotelTriplet))];
+  let minDate = entries[0].anchorDate;
+  let maxDate = entries[0].anchorDate;
+  for (const e of entries) {
+    if (e.anchorDate < minDate) minDate = e.anchorDate;
+    if (e.anchorDate > maxDate) maxDate = e.anchorDate;
+  }
+  const beginDate = shiftDateIso(minDate, -2);
+  const endDate = shiftDateIso(maxDate, 1);
+
+  const combined = [];
+  for (let i = 0; i < uniqueTriplets.length; i += SNOTEL_BATCH_SIZE) {
+    const chunk = uniqueTriplets.slice(i, i + SNOTEL_BATCH_SIZE);
+    try {
+      const json = await fetchAwdbJson(snotelBatchUrl(chunk, 'SNWD,WTEQ', beginDate, endDate), request, { timeoutMs, retries });
+      if (Array.isArray(json)) combined.push(...json);
+    } catch {
+      // Fall back to individual triplets in this chunk only if the batch request failed.
+      for (const triplet of chunk) {
+        try {
+          const single = await fetchAwdbJson(snotelBatchUrl([triplet], 'SNWD,WTEQ', beginDate, endDate), request, { timeoutMs, retries: 0 });
+          if (Array.isArray(single)) combined.push(...single);
+        } catch {
+          // Leave missing; caller may fall back to a fresh journal receipt.
+        }
+      }
+    }
+  }
+  for (const { resort, cutoff } of entries) {
+    const parsed = parseSnotelPayload(resort, combined, cutoff);
+    if (parsed) readings.set(resort.id, parsed);
+  }
+  return readings;
+}
+
+// Strictly causal fallback when live station fetches time out: read the latest depth observation
+// already received into the local journal before both nowMs and the resort's pre-opening cutoff,
+// within the same 12-hour freshness and elevation-span guards as live fetches.
+export function cachedOpeningDepthReading(journal, resort, block, nowMs = Date.now()) {
+  if (!journal || !resort || !block) return null;
+  const station = validationStation(resort);
+  if (!station?.depth) return null;
+  if (!(station.elevationM >= resort.baseElevationM && station.elevationM <= resort.summitElevationM)) return null;
+  const times = block.hourly?.time;
+  const time = block.current?.time ?? times?.[Math.min(24, (times?.length ?? 1) - 1)];
+  if (!time) return null;
+  const cutoff = Math.min(nowMs, openingStationCutoff(block, resort, time));
+  if (!Number.isFinite(cutoff)) return null;
+  const row = journal.prepare(`SELECT observed, received, depth FROM depth_inputs
+    WHERE resort=? AND station=? AND observed<=? AND observed>=? AND received>=observed AND received<=?
+      AND depth>=0 AND depth<1500
+    ORDER BY observed DESC LIMIT 1`).get(
+    resort.id,
+    station.id,
+    cutoff,
+    cutoff - MAX_OPENING_STATION_AGE_MS,
+    nowMs,
+  );
+  if (!row || !Number.isFinite(row.depth) || !Number.isFinite(row.observed)) return null;
+  const observedAt = new Date(row.observed).toISOString();
+  return {
+    triplet: station.id,
+    stationName: station.name,
+    snowDepthCm: row.depth,
+    observedDate: observedAt.slice(0, 10),
+    observedAt,
+  };
+}
+
 // Fetch a fresh pre-opening depth reading for configured non-SNOTEL gauges (BC Snow Survey, CDEC).
 // Enforces the exact same pre-opening cutoff, elevation bounds, and 12h freshness guard as SNOTEL.
 export async function fetchRegionalDepthReading(resort, block, request = fetch, nowMs = Date.now()) {
@@ -190,11 +314,71 @@ export async function storeStationSamples(db, resort, station, samples, now) {
 }
 
 export async function collectStationObservations(db, now = new Date(), request = fetch, onPoll, onSamples) {
-  const results = await Promise.allSettled(RESORT_LIST.map(async resort => {
+  const snotelEntries = [];
+  const otherEntries = [];
+  for (const resort of RESORT_LIST) {
     const station = validationStation(resort);
-    if (!station) return 0;
+    if (!station) continue;
+    if (station.provider === 'SNOTEL') snotelEntries.push({ resort, station });
+    else otherEntries.push({ resort, station });
+  }
+
+  let totalSaved = 0;
+  const failures = [];
+  const day = delta => new Date(+now + delta * 86400000).toISOString().slice(0, 10);
+  const start = day(-2);
+  const end = day(1);
+
+  // Batch unique SNOTEL triplets sequentially in small chunks so USDA AWDB does not 504
+  // under a 23-request parallel burst.
+  const snotelByTriplet = new Map();
+  for (const entry of snotelEntries) {
+    const list = snotelByTriplet.get(entry.station.id) ?? [];
+    list.push(entry);
+    snotelByTriplet.set(entry.station.id, list);
+  }
+  const uniqueTriplets = [...snotelByTriplet.keys()];
+  const payloadByTriplet = new Map();
+  const errorByTriplet = new Map();
+  for (let i = 0; i < uniqueTriplets.length; i += SNOTEL_BATCH_SIZE) {
+    const chunk = uniqueTriplets.slice(i, i + SNOTEL_BATCH_SIZE);
+    try {
+      const raw = await fetchAwdbJson(snotelBatchUrl(chunk, 'SNWD,TOBS', start, end), request);
+      for (const triplet of chunk) payloadByTriplet.set(triplet, Array.isArray(raw) ? raw : []);
+    } catch {
+      for (const triplet of chunk) {
+        try {
+          const raw = await fetchAwdbJson(snotelBatchUrl([triplet], 'SNWD,TOBS', start, end), request, { retries: 0 });
+          payloadByTriplet.set(triplet, Array.isArray(raw) ? raw : []);
+        } catch (error) {
+          errorByTriplet.set(triplet, error);
+        }
+      }
+    }
+  }
+  for (const { resort, station } of snotelEntries) {
+    const fetchErr = errorByTriplet.get(station.id);
+    if (fetchErr) {
+      const err = new Error(resort.id + ': ' + fetchErr.message);
+      onPoll?.(resort, err);
+      failures.push(err);
+      continue;
+    }
+    try {
+      const samples = parseStationData(station, payloadByTriplet.get(station.id) ?? []);
+      totalSaved += await storeStationSamples(db, resort, station, samples, now);
+      onSamples?.(resort, station, samples, new Date());
+      onPoll?.(resort, undefined);
+    } catch (error) {
+      const err = new Error(resort.id + ': ' + error.message);
+      onPoll?.(resort, err);
+      failures.push(err);
+    }
+  }
+
+  const otherResults = await Promise.allSettled(otherEntries.map(async ({ resort, station }) => {
     let saved = 0;
-    const failures = [];
+    const urlFailures = [];
     for (const url of await stationUrls(db, resort, station, now)) {
       try {
         const response = await request(url, { signal: AbortSignal.timeout(12000) });
@@ -204,16 +388,21 @@ export async function collectStationObservations(db, now = new Date(), request =
         const samples = parseStationData(station, raw);
         saved += await storeStationSamples(db, resort, station, samples, now);
         onSamples?.(resort, station, samples, new Date());
-      } catch (error) { failures.push(error.message); }
+      } catch (error) { urlFailures.push(error.message); }
     }
-    if (failures.length) throw new Error(resort.id + ': ' + [...new Set(failures)].join(', '));
+    if (urlFailures.length) throw new Error(resort.id + ': ' + [...new Set(urlFailures)].join(', '));
     return saved;
   }));
-  if (onPoll) results.forEach((result, i) => {
-    const resort = RESORT_LIST[i];
-    if (validationStation(resort)) onPoll(resort, result.status === 'rejected' ? result.reason : undefined);
+  otherResults.forEach((result, i) => {
+    const { resort } = otherEntries[i];
+    if (result.status === 'rejected') {
+      onPoll?.(resort, result.reason);
+      failures.push(result.reason);
+    } else {
+      onPoll?.(resort, undefined);
+      totalSaved += result.value;
+    }
   });
-  const errors = results.filter(r => r.status === 'rejected');
-  if (errors.length) throw new Error('Station observations: ' + errors.map(r => r.reason.message).join('; '));
-  return results.reduce((sum, r) => sum + r.value, 0);
+  if (failures.length) throw new Error('Station observations: ' + failures.map(e => e.message).join('; '));
+  return totalSaved;
 }
