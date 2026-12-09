@@ -195,12 +195,29 @@ describe('Multi-Scale Tactile Slope Texture & Context-Aware Carving Audio', () =
     expect(iceDiag.surfaceMode).toBe('hockey_stop');
     expect(iceDiag.iceScrapeGain).toBeGreaterThan(0.06);
 
-    // 4. Airborne & Chairlift riding -> strictly silent
+    // 4. Snowboard deeper carve timbre vs skis on identical snow & speed
+    const audioBoard = new AlpineAudio();
+    sim.snowField.corduroy.fill(0.95);
+    sim.snowField.ice.fill(0.0);
+    rider.state = 'skiing';
+    rider.airborne = false;
+    rider.equipment = 'skis';
+    let skiDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.2);
+    for (let i = 0; i < 4; i++) {
+      skiDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.05);
+    }
+    rider.equipment = 'snowboard';
+    const boardDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.05);
+    expect(boardDiag.carveFreqHz).toBeLessThan(skiDiag.carveFreqHz);
+    rider.equipment = 'skis';
+
+    // 5. Airborne & Chairlift riding -> strictly silent edge audio (while snowcatGain stays populated)
     rider.airborne = true;
     const airDiag = audioIce.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.05);
     expect(airDiag.surfaceMode).toBe('silent');
     expect(airDiag.carveGain).toBe(0);
     expect(airDiag.iceScrapeGain).toBe(0);
+    expect(typeof airDiag.snowcatGain).toBe('number');
 
     rider.airborne = false;
     rider.state = 'riding_lift';

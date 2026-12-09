@@ -597,7 +597,11 @@ export async function bootstrap(): Promise<void> {
     }
     loadLandscape(sector);
     atmosphere.rebuildFloodlights(sector);
-    atmosphere.fitShadowBounds(sector.snowBounds);
+    atmosphere.fitShadowBounds(
+      sector.snowBounds,
+      (sector.spec.minY + sector.spec.maxY) * 0.5,
+      Math.max(80, sector.spec.maxY - sector.spec.minY),
+    );
     hud.setTrailMapSector(sector);
     hud.setTrailCallouts(sector.trailCallouts);
     const camMode = cameraRig.getMode();

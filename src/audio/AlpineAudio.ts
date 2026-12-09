@@ -331,6 +331,14 @@ export class AlpineAudio {
       (focusSkier.state === 'skiing' || focusSkier.state === 'hockey_stop') &&
       focusSkier.speed >= (isRiderCam ? 1.6 : 2.2);
 
+    const snowcatGain = sim.snowcat.active
+      ? clamp(
+          (1 - Math.hypot(sim.snowcat.x - camPos.x, sim.snowcat.z - camPos.z) / 145) * 0.16,
+          0,
+          0.16,
+        )
+      : 0;
+
     if (!canCarve || !focusSkier) {
       if (dt > 0) {
         this.smoothedTurnBite *= Math.exp(-12 * clamp(dt, 0.001, 0.1));
@@ -347,6 +355,7 @@ export class AlpineAudio {
         audibleRiderId: this.lastAudibleRiderId,
         proximity: 0,
         turnBite: this.smoothedTurnBite,
+        snowcatGain,
       };
       return this.lastDiag;
     }
@@ -390,7 +399,8 @@ export class AlpineAudio {
     const playerCarveGainBoost = isPlayerFocus ? 1.0 + playerGExcess * 0.34 : 1.0;
     const playerCarveFreqShift = isPlayerFocus ? playerGExcess * 320 + (focusSkier.state === 'hockey_stop' ? 240 : 0) : 0;
 
-    let carveFreqHz = 820 + speedNorm * 820 + turnBite * 580 + playerCarveFreqShift;
+    const boardPitchScale = focusSkier.equipment === 'snowboard' ? 0.84 : 1.0;
+    let carveFreqHz = (820 + speedNorm * 820 + turnBite * 580 + playerCarveFreqShift) * boardPitchScale;
     let carveGain =
       proximity *
       speedNorm *
@@ -442,14 +452,6 @@ export class AlpineAudio {
     const panScale = isRiderCam ? 0.35 : 0.85;
     const stereoPan = clamp(((dx * camRight.x + dz * camRight.z) / distXZ) * panScale, -0.85, 0.85);
 
-    const snowcatGain = sim.snowcat.active
-      ? clamp(
-          (1 - Math.hypot(sim.snowcat.x - camPos.x, sim.snowcat.z - camPos.z) / 145) * 0.16,
-          0,
-          0.16,
-        )
-      : 0;
-
     this.lastDiag = {
       muted: this.muted,
       audibleRiderId: focusSkier.id,
@@ -488,12 +490,14 @@ export class AlpineAudio {
     if (this.initialized && this.ctx && !this.muted && !this.renderPaused && this.ctx.state === 'running') {
       const now = this.ctx.currentTime;
 
-      // Wind shifts smoothly with elevation & live ridge gusts
+      // Wind shifts smoothly with elevation, live ridge gusts, and apparent rider speed in Follow/1st-person POV
       const altFactor = clamp(camPos.y / 210, 0.2, 1.0);
+      const isRiderCam = cameraMode === 'follow' || cameraMode === 'ski_pov';
+      const riderSpeedNorm = isRiderCam && rider ? clamp((rider.speed - 4.0) / 20.0, 0, 1) : 0;
       const windNorm = clamp((sim.conditions.snapshot.currentPoint.summitWindKmh ?? 20) / 70, 0, 1);
       if (this.windFilter && this.windGain) {
-        this.windFilter.frequency.setTargetAtTime(240 + altFactor * 280 + windNorm * 220, now, 0.15);
-        this.windGain.gain.setTargetAtTime(0.05 + altFactor * 0.09 + windNorm * 0.11, now, 0.15);
+        this.windFilter.frequency.setTargetAtTime(240 + altFactor * 280 + windNorm * 220 + riderSpeedNorm * 340, now, 0.12);
+        this.windGain.gain.setTargetAtTime(0.05 + altFactor * 0.09 + windNorm * 0.11 + riderSpeedNorm * 0.14, now, 0.12);
       }
 
       if (this.carvePanner) {
@@ -518,17 +522,19 @@ export class AlpineAudio {
         this.iceChatterOsc.frequency.setTargetAtTime(22 + clamp(diag.iceScrapeGain / 0.25, 0, 1) * 14, now, 0.08);
       }
 
-      // One-shot transient bursts for sudden hockey-stop sprays & ski landings
-      if (sameRider && rider && diag.proximity > 0.15) {
+      // One-shot transient bursts for sudden hockey-stop sprays, ollie launches & ski landings.
+      // Note: diag.proximity is 0 when airborne so continuous edge audio stays silent; use live rider-cam proximity for launch whoosh.
+      const transientProximity = Math.max(diag.proximity, isRiderCam && rider ? 1.0 : 0);
+      if (sameRider && rider && transientProximity > 0.15) {
         if (prevState !== 'hockey_stop' && curState === 'hockey_stop' && now - this.lastSprayBurstAt > 0.45) {
           this.lastSprayBurstAt = now;
-          this.triggerSprayBurst(diag.proximity, diag.surfaceMode === 'powder');
+          this.triggerSprayBurst(transientProximity, diag.surfaceMode === 'powder');
         }
         if (!prevAir && curAir) {
-          this.triggerOllieWhoosh(diag.proximity);
+          this.triggerOllieWhoosh(transientProximity);
         }
         if (prevAir && !curAir) {
-          this.triggerLandingThud(diag.proximity);
+          this.triggerLandingThud(transientProximity);
         }
       }
 

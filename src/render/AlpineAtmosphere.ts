@@ -159,6 +159,7 @@ export class AlpineAtmosphere {
   private readonly cTmpB = new THREE.Color();
   private readonly cTmpC = new THREE.Color();
   private readonly vTargetOffset = new THREE.Vector3(0, 62, 10);
+  private shadowSunDist = 360;
 
   constructor(scene: THREE.Scene, private readonly renderer: THREE.WebGLRenderer) {
     this.renderer.shadowMap.enabled = true;
@@ -848,7 +849,7 @@ export class AlpineAtmosphere {
 
     const sd = snap.solar.sunDir;
     this.sunDirection.set(sd.x, sd.y, sd.z).normalize();
-    this.sunLight.position.copy(this.sunDirection).multiplyScalar(360).add(this.vTargetOffset);
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(this.shadowSunDist).add(this.vTargetOffset);
 
     const elWarmth = clamp((pt.sunElevationDeg - 8) / 28, 0, 1);
     const alpenglow = snap.selectedHour >= 14.5 ? clamp((snap.selectedHour - 14.5) / 1.5, 0, 1) * (1 - clamp(pt.cloudCover, 0, 1) * 0.75) : 0;
@@ -895,22 +896,29 @@ export class AlpineAtmosphere {
     this.renderer.shadowMap.needsUpdate = true;
   }
 
-  public fitShadowBounds(bounds: { minX: number; maxX: number; minZ: number; maxZ: number }): void {
+  public fitShadowBounds(
+    bounds: { minX: number; maxX: number; minZ: number; maxZ: number },
+    midY = 62,
+    elevSpan = 160,
+  ): void {
     const cx = (bounds.minX + bounds.maxX) * 0.5;
     const cz = (bounds.minZ + bounds.maxZ) * 0.5;
     const halfSpanX = Math.max(160, (bounds.maxX - bounds.minX) * 0.5 + 35);
     const halfSpanZ = Math.max(180, (bounds.maxZ - bounds.minZ) * 0.5 + 35);
-    this.vTargetOffset.set(cx, 62, cz);
-    this.sunLight.target.position.set(cx, 62, cz);
+    const verticalPad = Math.max(0, elevSpan * 0.55 - 80);
+    const halfFrustumY = halfSpanZ + verticalPad;
+    this.shadowSunDist = Math.max(360, Math.max(halfSpanX, halfFrustumY) + elevSpan * 0.55);
+    this.vTargetOffset.set(cx, midY, cz);
+    this.sunLight.target.position.set(cx, midY, cz);
     this.sunLight.target.updateMatrixWorld();
     const sc = this.sunLight.shadow.camera;
     sc.left = -halfSpanX;
     sc.right = halfSpanX;
-    sc.top = halfSpanZ;
-    sc.bottom = -halfSpanZ;
-    sc.far = Math.max(960, halfSpanZ * 3.0);
+    sc.top = halfFrustumY;
+    sc.bottom = -halfFrustumY;
+    sc.far = Math.max(960, this.shadowSunDist * 2.4 + halfFrustumY);
     sc.updateProjectionMatrix();
-    this.sunLight.position.copy(this.sunDirection).multiplyScalar(360).add(this.vTargetOffset);
+    this.sunLight.position.copy(this.sunDirection).multiplyScalar(this.shadowSunDist).add(this.vTargetOffset);
     this.renderer.shadowMap.needsUpdate = true;
   }
 
@@ -1031,8 +1039,9 @@ export class AlpineAtmosphere {
       let py = arr[i3 + 1] - (fallSpeed * (0.7 + seed * 0.6)) * dt;
       let pz = arr[i3 + 2] + windDriftZ * dt;
 
-      if (py < minY) py += spanY;
-      else if (py > minY + spanY) py -= spanY;
+      if (py < minY || py > minY + spanY) {
+        py = minY + (((py - minY) % spanY) + spanY) % spanY;
+      }
 
       const dx = px - camPos.x;
       if (dx < -halfXZ) px += spanXZ * Math.ceil((-halfXZ - dx) / spanXZ);
