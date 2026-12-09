@@ -128,15 +128,26 @@ function directory() {
   } catch { /* Browsing also works without storage. */ }
   const featured = buildFeaturedSection();
   const validCountry = countries.has(country);
-  if (validCountry) body.replaceChildren(back, heading(country), searchWrap, summary, result);
+  const titleEl = heading(validCountry ? country : 'Where are you skiing?');
+  back.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    history.pushState(null, '', '?');
+    directory();
+  });
+  if (validCountry) body.replaceChildren(back, titleEl, searchWrap, summary, result);
   else {
     shell.classList.add('directory-home');
-    body.replaceChildren(...[heading('Where are you skiing?'), searchWrap, home, featured, summary, result].filter((n): n is HTMLElement => !!n));
+    body.replaceChildren(...[titleEl, searchWrap, home, featured, summary, result].filter((n): n is HTMLElement => !!n));
   }
   const render = () => {
     result.replaceChildren();
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
     if (featured) featured.hidden = validCountry || terms.length > 0;
+    home.hidden = terms.length > 0;
+    if (validCountry) {
+      titleEl.textContent = terms.length > 0 ? 'Search results' : country;
+    }
     if (!validCountry && !terms.length) {
       summary.textContent = 'Browse by country';
       result.className = 'directory-results countries';
@@ -160,11 +171,20 @@ function directory() {
       const keywords = normalize([r.name, r.localName, ...(r.aliases ?? []), r.country, r.subdivision, r.region, r.place].join(' '));
       return terms.every(t => keywords.includes(t));
     });
-    summary.textContent = matches.length ? matches.length + (matches.length === 1 ? ' resort' : ' resorts') : 'No resorts found. Try another name or region.';
+    const countLabel = matches.length + (matches.length === 1 ? ' resort' : ' resorts');
+    summary.textContent = matches.length
+      ? (validCountry && terms.length > 0 ? `${countLabel} across all regions` : countLabel)
+      : 'No resorts found. Try another name or region.';
     result.append(...matches.map(resortRow));
   };
   search.addEventListener('input', render);
-  search.addEventListener('keydown', e => { if (e.key === 'Enter') result.querySelector('a')?.click(); });
+  search.addEventListener('keydown', e => {
+    if (e.key === 'Enter') result.querySelector('a')?.click();
+    else if (e.key === 'Escape' && search.value) {
+      search.value = '';
+      render();
+    }
+  });
   render();
 }
 function details(resort: DirectoryResort, problem?: string) {
