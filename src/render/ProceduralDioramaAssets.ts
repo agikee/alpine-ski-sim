@@ -546,18 +546,23 @@ function buildStructures() {
   ];
 
   // 3. Six-Pack Detachable Chair (y=0 = cable grip, y=-2.32 = bench seat matching ChairliftSystem)
+  // Galvanized steel hanger + alpine-slate rear shell + safety-amber trim strip keep chairs crisp from behind/below.
   const chairParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.058, 0.058, 2.32, 6), 0x334155, 0, -1.16, -0.20),
-    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.14, 0.54), 0x0f172a, 0, -2.32, 0.0),
-    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.48, 0.12), 0x1e293b, 0, -2.02, -0.24),
-    // Seat cushion dividers + lowered safety bar & dual vertical footrest hangers
-    makeTransformedPart(new THREE.BoxGeometry(3.16, 0.06, 0.44), 0x1e293b, 0, -2.23, 0.02),
-    makeTransformedPart(new THREE.BoxGeometry(3.22, 0.055, 0.055), 0x475569, 0, -1.78, 0.28),
-    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x64748b, -1.05, -2.31, 0.26),
-    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x64748b, 1.05, -2.31, 0.26),
-    makeTransformedPart(new THREE.BoxGeometry(3.15, 0.065, 0.09), 0x94a3b8, 0, -2.84, 0.25),
-    makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x334155, 0, -1.68, -0.10, -0.25, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.062, 0.062, 2.32, 6), 0x94a3b8, 0, -1.16, -0.20),
+    // Brushed aluminum under-seat frame + seat bench
+    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.14, 0.54), 0x475569, 0, -2.32, 0.0),
+    // Alpine-slate backrest shell + high-vis amber rear trim stripe
+    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.48, 0.12), 0x3b5278, 0, -2.02, -0.24),
+    makeTransformedPart(new THREE.BoxGeometry(2.96, 0.10, 0.04), 0xf59e0b, 0, -2.02, -0.31),
+    // Padded dark-slate seat cushions + silver-steel safety bar & footrests
+    makeTransformedPart(new THREE.BoxGeometry(3.16, 0.06, 0.44), 0x263248, 0, -2.23, 0.02),
+    makeTransformedPart(new THREE.BoxGeometry(3.22, 0.055, 0.055), 0xcbd5e1, 0, -1.78, 0.28),
+    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x94a3b8, -1.05, -2.31, 0.26),
+    makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x94a3b8, 1.05, -2.31, 0.26),
+    makeTransformedPart(new THREE.BoxGeometry(3.15, 0.065, 0.09), 0xcbd5e1, 0, -2.84, 0.25),
+    // Galvanized headrest/canopy frame bar
+    makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x64748b, 0, -1.68, -0.10, -0.25, 0, 0),
   ];
 
   // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (Doppelmayr CWA Omega silhouette, y=0 grip -> y=-2.86 floor)

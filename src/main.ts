@@ -936,11 +936,7 @@ export async function bootstrap(): Promise<void> {
       hud.setDrawerOpen(false);
       if (!sim.isPlayerRiding()) {
         hud.setActiveCamera('drone');
-        if (sim.sectorTerrain && targetTrail >= 0) {
-          cameraRig.focusOnTrail(sim.sectorTerrain, targetTrail, false);
-        } else {
-          cameraRig.flyToWorldPoint(sim, sim.snowcat.x, sim.snowcat.z, 130, false);
-        }
+        cameraRig.flyToWorldPoint(sim, sim.snowcat.x, sim.snowcat.z, 62, false);
       }
       hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
     },
