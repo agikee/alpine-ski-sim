@@ -1535,6 +1535,54 @@ dialog.resort-picker-dialog {
   .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, #forecast-provenance, .speed-caption) {
     display: none;
   }
+  /* Compact expanded Hourly Forecast dock on short phones so the full SVG curve & 08:00-16:00 axis sit cleanly above the fold */
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) {
+    padding: 6px 9px 7px;
+    gap: 4px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) :is(
+    #playback-date,
+    .forecast-clock label,
+    .rider-position-key,
+    .speed-caption,
+    #forecast-provenance,
+    #chart-resort-date,
+    #fg-instruction
+  ) {
+    display: none;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-clock time {
+    font-size: 21px;
+    line-height: 1;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-details-row {
+    padding: 4px 9px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-graph-wrap {
+    gap: 5px;
+    padding-top: 2px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-metrics {
+    padding: 2px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-metrics button {
+    min-height: 28px;
+    padding: 4px 4px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) .forecast-chart-heading {
+    gap: 2px 8px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) #fg-heading {
+    font-size: 14.5px;
+    line-height: 1.2;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) #fg-live-readout {
+    font-size: 12.5px;
+  }
+  .forecast-dock:has(#forecast-graph-wrap:not([hidden])) #fg-summary {
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
 }
 @media (max-width:540px) {
   dialog.resort-picker-dialog { padding: 13px; }
