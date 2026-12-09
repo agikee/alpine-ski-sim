@@ -44,11 +44,13 @@ export class AlpineCameraRig {
   private readonly povNScratch = { x: 0, y: 1, z: 0 };
   private lastPovAgentId = -1;
   private lastPovRumbleAmp = 0;
+  private readonly baseFov: number;
 
   constructor(
     public readonly camera: THREE.PerspectiveCamera,
     domElement: HTMLElement,
   ) {
+    this.baseFov = camera.fov;
     this.controls = new OrbitControls(camera, domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.065;
@@ -274,9 +276,9 @@ export class AlpineCameraRig {
     );
     const lookDist = 18.0;
     this.povLookGoal.set(
-      this.povTargetPos.x + this.povFwdVec.x * lookDist - this.povNormVec.x * (2.1 - rumbleVert * 2.4),
-      this.povTargetPos.y + this.povFwdVec.y * lookDist - this.povNormVec.y * (2.1 - rumbleVert * 2.4),
-      this.povTargetPos.z + this.povFwdVec.z * lookDist - this.povNormVec.z * (2.1 - rumbleVert * 2.4),
+      this.povTargetPos.x + this.povFwdVec.x * lookDist - this.povNormVec.x * (2.85 - rumbleVert * 2.4),
+      this.povTargetPos.y + this.povFwdVec.y * lookDist - this.povNormVec.y * (2.85 - rumbleVert * 2.4),
+      this.povTargetPos.z + this.povFwdVec.z * lookDist - this.povNormVec.z * (2.85 - rumbleVert * 2.4),
     );
 
     const bank = clamp(pose.carveLean * 0.24 + rumbleRoll, -0.25, 0.25);
@@ -510,6 +512,15 @@ export class AlpineCameraRig {
     return next;
   }
 
+  private updateDynamicFov(targetFov: number, dt: number): void {
+    const alpha = 1 - Math.exp(-dt * 5.5);
+    const nextFov = this.camera.fov + (targetFov - this.camera.fov) * alpha;
+    if (Math.abs(nextFov - this.camera.fov) > 0.02) {
+      this.camera.fov = nextFov;
+      this.camera.updateProjectionMatrix();
+    }
+  }
+
   private resolveFollowSkier(sim: SkierSimulation): SkierAgent | null {
     if (sim.isPlayerRiding()) {
       return sim.agents[sim.playerAgentId];
@@ -602,10 +613,12 @@ export class AlpineCameraRig {
       if (this.camera.position.y < groundY + 4.0) {
         this.camera.position.y = groundY + 4.0;
       }
+      this.updateDynamicFov(this.baseFov, dt);
       return;
     }
 
     if (this.mode === 'lift_pov') {
+      this.updateDynamicFov(this.baseFov, dt);
       let chair = sim.lift.chairs[this.liftPovChairIdx];
       if (!chair || !chair.ascending || chair.s > 0.40 || chair.s < 0.05) {
         const nextAsc =
@@ -669,9 +682,22 @@ export class AlpineCameraRig {
 
       this.camera.position.copy(this.followPos);
       this.camera.lookAt(this.followLook);
+      const speedNorm = sim.isPlayerLapFinished() ? 0 : clamp((target.speed * 3.6 - 24) / 65, 0, 1);
+      this.updateDynamicFov(this.baseFov + speedNorm * 7.5, dt);
     } else if (this.mode === 'ski_pov') {
       const target = this.resolveFollowSkier(sim);
       if (!target) return;
+      if (sim.isPlayerLapFinished()) {
+        // Pull cleanly out to the sunlit base-plaza finish angle instead of staying stuck inside the base lift corral.
+        this.computeFollowGoals(sim, target, this.followGoalPos, this.followGoalLook);
+        this.followPos.lerp(this.followGoalPos, smooth);
+        this.followLook.lerp(this.followGoalLook, smooth * 1.4);
+        this.camera.up.lerp(this.povWorldUp, smooth * 1.5).normalize();
+        this.camera.position.copy(this.followPos);
+        this.camera.lookAt(this.followLook);
+        this.updateDynamicFov(this.baseFov, dt);
+        return;
+      }
       this.computePovGoals(sim, target, interpAlpha);
       const switchedAgent = target.id !== this.lastPovAgentId;
       this.lastPovAgentId = target.id;
@@ -685,6 +711,8 @@ export class AlpineCameraRig {
       this.camera.up.lerp(this.povUpVec, switchedAgent ? 1.0 : 1 - Math.exp(-dt * 10.0)).normalize();
       this.camera.position.copy(this.followPos);
       this.camera.lookAt(this.followLook);
+      const speedNorm = clamp((target.speed * 3.6 - 22) / 68, 0, 1);
+      this.updateDynamicFov(62.0 + speedNorm * 8.0, dt);
     }
   }
 }

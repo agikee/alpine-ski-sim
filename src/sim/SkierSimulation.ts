@@ -27,6 +27,7 @@ import { MountainConditionsEngine, type MountainConditionsSnapshot } from './Mou
 import type { LiveResortWeatherPayload } from './liveResortFeed.ts';
 import { profileTrailPreference } from './dayPlan.ts';
 import { isPodLiftOnHold, type ResortSectorTerrain, type TrailGuidanceSample } from './ResortSectorTerrain.ts';
+import { computeDownhillDropInProgress } from './dropInPlacement.ts';
 import { SnowField, type SnowSample } from './SnowField.ts';
 import type {
   EquipmentMode,
@@ -1150,13 +1151,15 @@ export class SkierSimulation {
       // An appended lift return should not shift the named run's drop-in.
       const trail = trails[tIdx];
       const runShare = trail.spec.mappedReturn ? trail.coreEndP : 1;
-      const dropProg = this.sectorTerrain.spec.courseRide ? 0 : hasPreferred
+      const baseDropProg = this.sectorTerrain.spec.courseRide ? 0 : hasPreferred
         ? clamp(Math.max(0.06, trail.coreStartP / runShare + 0.04), 0.05, 0.78) * runShare
         : 0.08 * runShare;
+      const dropProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, baseDropProg);
       let pt = this.sectorTerrain.samplePointAtProgress(tIdx, dropProg);
       if (!this.sectorTerrain.spec.courseRide && !hasPreferred && pt.z > this.lift.baseZ - 85) {
         tIdx = this.sectorTerrain.primaryGroomTrailIdx;
-        pt = this.sectorTerrain.samplePointAtProgress(tIdx, 0.08);
+        const fallbackProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, 0.08);
+        pt = this.sectorTerrain.samplePointAtProgress(tIdx, fallbackProg);
       }
       agent.assignedTrailIdx = tIdx;
       agent.x = pt.x;

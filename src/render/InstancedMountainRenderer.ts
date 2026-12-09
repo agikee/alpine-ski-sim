@@ -1432,6 +1432,7 @@ export class InstancedMountainRenderer {
     let skiBodyCount = 0;
     let patrolCrossCount = 0;
     let boardCount = 0;
+    let boardDeckCount = 0;
     let helmetCount = 0;
     let coneCount = 0;
     let shadowCount = 0;
@@ -1517,7 +1518,7 @@ export class InstancedMountainRenderer {
             this.mSkiL.makeBasis(this.vTmpA, this.vBankUp, this.vTmpB);
             const bootSide = a.stance === 'regular' ? 0.10 : -0.10;
             this.mSkiL.setPosition(pose.x + this.vLeft.x * bootSide, pose.y - 0.45, pose.z + this.vLeft.z * bootSide);
-            seatPart(this.snowboardDeck, boardCount, this.mSkiL);
+            seatPart(this.snowboardDeck, boardDeckCount++, this.mSkiL);
 
             boardCount++;
             helmetCount++;
@@ -1721,17 +1722,6 @@ export class InstancedMountainRenderer {
           this.cTmp.setHex(a.jacketColor);
           setGroupColor(this.boarderTorso, boardCount, this.cTmp);
 
-          // 3. SnowboardDeck stays un-squashed vertically on snow contact point
-          this.mSkiL.makeBasis(this.vTmpA, this.vBankUp, this.vTmpB);
-          if (scaleBody !== 1.0) {
-            this.mSkiL.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
-          }
-          this.mSkiL.setPosition(pose.x, pose.y, pose.z);
-          setGroupMatrix(this.snowboardDeck, boardCount, this.mSkiL);
-          if (boardCount === 0) {
-            this.lastTestBoardDeckMat.copy(this.mSkiL);
-          }
-
           // 4. Helmet positioned above hip-pinned torso neck collar, looking downhill along travel (+headYaw)
           this.qTmp.setFromAxisAngle(this.vTorsoUp, pose.headYaw);
           const hL = this.vTmpA.copy(this.vTorsoLeft).applyQuaternion(this.qTmp);
@@ -1752,6 +1742,26 @@ export class InstancedMountainRenderer {
           boardCount++;
           helmetCount++;
         }
+
+        // 3. SnowboardDeck stays un-squashed vertically on snow contact point (also visible in 1st-person POV!)
+        this.qTmp.setFromAxisAngle(this.vBankUp, yawOnBoard);
+        this.vTmpA.copy(this.vBankLeft).applyQuaternion(this.qTmp);
+        this.vTmpB.copy(this.vFwd).applyQuaternion(this.qTmp);
+        this.mSkiL.makeBasis(this.vTmpA, this.vBankUp, this.vTmpB);
+        if (scaleBody !== 1.0) {
+          this.mSkiL.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
+        }
+        const boardTipNudge = isPovSelf ? 0.52 : 0;
+        this.mSkiL.setPosition(
+          pose.x + this.vFwd.x * boardTipNudge,
+          pose.y + this.vFwd.y * boardTipNudge,
+          pose.z + this.vFwd.z * boardTipNudge,
+        );
+        setGroupMatrix(this.snowboardDeck, boardDeckCount, this.mSkiL);
+        if (boardDeckCount === 0) {
+          this.lastTestBoardDeckMat.copy(this.mSkiL);
+        }
+        boardDeckCount++;
 
         // Contact shadow projected cleanly onto underlying snow elevation along board yaw
         this.vLeft.crossVectors(this.vNorm, this.vGroundFwd).normalize();
@@ -1941,7 +1951,7 @@ export class InstancedMountainRenderer {
         this.mSkiR.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
       }
 
-      const tipNudge = isPovSelf ? 0.34 : 0;
+      const tipNudge = isPovSelf ? 0.58 : 0;
       this.mSkiL.setPosition(
         pose.x + this.vBankLeft.x * skiOffset + this.vFwd.x * tipNudge,
         pose.y + this.vBankLeft.y * skiOffset + this.vFwd.y * tipNudge,
@@ -1993,7 +2003,7 @@ export class InstancedMountainRenderer {
     commitGroup(this.patrolCross, patrolCrossCount);
     commitGroup(this.boarderTorso, boardCount, true);
     commitGroup(this.boarderLegsBoots, boardCount);
-    commitGroup(this.snowboardDeck, boardCount);
+    commitGroup(this.snowboardDeck, boardDeckCount);
     commitGroup(this.skierHelmetGoggles, helmetCount);
     this.skierShadowMesh.count = shadowCount;
     this.skierShadowMesh.instanceMatrix.needsUpdate = true;
