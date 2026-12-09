@@ -1,5 +1,6 @@
 import { LiftPath } from './LiftPath.ts';
 import { liftTiming, type LiftTiming } from './liftTiming.ts';
+import { SECONDARY_TERMINAL_SCALE } from './SlopeContacts.ts';
 import { buildDirectedJunctions, liftReachability, liftTrailAccess, remainingTrailChanges, type LiftTrailAccess } from './trailRouting.ts';
 import { withHeavenlyReturns } from './resorts/heavenlyReturns.ts';
 import { LIFT_PYLON_COUNT, type LiftPylonSpec, type TrailSample, type Vec3Tuple } from './BowlTerrain.ts';
@@ -977,7 +978,8 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const anchors = this.podPylonElevs[podIdx] ?? this.podPylonElevs[0];
     const elevs = returning && anchors.down ? anchors.down : anchors.up;
     const ct = clamp(t, 0, 1);
-    const {x, z} = (returning && pod.returnPath ? pod.returnPath : pod.path).at(ct);
+    const activePath = returning && pod.returnPath ? pod.returnPath : pod.path;
+    const { x, z } = activePath.at(ct);
     const groundY = this.getElevation(x, z);
 
     const nSpans = Math.max(1, elevs.length - 1);
@@ -986,9 +988,32 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const spanFrac = sIdx - i0;
     const spanEnvelopeY = elevs[i0] + (elevs[i0 + 1] - elevs[i0]) * spanFrac;
 
-    const endDrop = smoothstep(0.0, 0.08, ct) * (1 - smoothstep(0.92, 1.0, ct));
-    const catenarySag = Math.sin(spanFrac * Math.PI) * 0.95 * endDrop;
-    return Math.max(groundY, spanEnvelopeY) + 3.45 + endDrop * (podIdx === 0 ? 10.2 : 8.4) - catenarySag;
+    // Keep the haul cable level at bullwheel height inside the base/summit terminal portals so
+    // cables and chairs never clip through station roofs, then ramp smoothly to pylon sheave height (12.75).
+    const termScale = podIdx === 0 ? 1 : SECONDARY_TERMINAL_SCALE;
+    const bullwheelRelY = 3.45 * termScale;
+    const pathLen = Math.max(1, activePath.length);
+    const portalT = Math.min(0.24, (6.1 * termScale + 0.4) / pathLen);
+    const rampT = Math.min(0.14, Math.max(0.05, 24 / pathLen));
+    const endDrop =
+      smoothstep(portalT, Math.min(0.49, portalT + rampT), ct) *
+      (1 - smoothstep(Math.max(0.51, 1 - portalT - rampT), 1 - portalT, ct));
+    const hasInteriorPylons = nSpans > 1;
+    const liftGain = hasInteriorPylons ? 12.75 - bullwheelRelY : 0.55;
+    const catenarySag = hasInteriorPylons ? Math.sin(spanFrac * Math.PI) * 0.95 * endDrop : 0;
+    const midY = Math.max(groundY, spanEnvelopeY) + bullwheelRelY + endDrop * liftGain - catenarySag;
+
+    const baseBlend = 1 - smoothstep(portalT, Math.min(0.48, portalT + rampT * 0.65), ct);
+    if (baseBlend > 0) {
+      const baseRailY = elevs[0] + bullwheelRelY;
+      return baseRailY * baseBlend + midY * (1 - baseBlend);
+    }
+    const sumBlend = smoothstep(Math.max(0.52, 1 - portalT - rampT * 0.65), 1 - portalT, ct);
+    if (sumBlend > 0) {
+      const sumRailY = elevs[elevs.length - 1] + bullwheelRelY;
+      return sumRailY * sumBlend + midY * (1 - sumBlend);
+    }
+    return midY;
   }
 
   private readonly preferredTrails = new Map<SkierArchetype, number[]>();
