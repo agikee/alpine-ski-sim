@@ -743,25 +743,25 @@ export class AlpineAtmosphere {
     } else {
       this.sunDirection.set(0.45, 0.42, -0.78).normalize();
       this.sunLight.position.copy(this.sunDirection).multiplyScalar(360).add(new THREE.Vector3(0, 62, 10));
-      this.sunLight.color.setHex(0x4d73b8);
-      this.sunLight.intensity = 0.14;
-      this.hemiLight.color.setHex(0x182b52);
-      this.hemiLight.groundColor.setHex(0x060a14);
-      this.hemiLight.intensity = 0.16;
-      this.fillLight.color.setHex(0x21365e);
-      this.fillLight.intensity = 0.06;
-      this.fog.color.setHex(0x071021);
-      this.fog.density = 0.00072;
-      this.renderer.toneMappingExposure = 1.10;
-      this.skyUniforms.uZenithColor.value.setHex(0x030712);
-      this.skyUniforms.uHorizonColor.value.setHex(0x0f1f3d);
-      this.skyUniforms.uGroundColor.value.setHex(0x040812);
-      this.skyUniforms.uSunColor.value.setHex(0x6b90d6);
+      this.sunLight.color.setHex(0x88b2f2);
+      this.sunLight.intensity = 0.62;
+      this.hemiLight.color.setHex(0x325594);
+      this.hemiLight.groundColor.setHex(0x16233d);
+      this.hemiLight.intensity = 0.56;
+      this.fillLight.color.setHex(0x466ba6);
+      this.fillLight.intensity = 0.26;
+      this.fog.color.setHex(0x0b1730);
+      this.fog.density = 0.00042;
+      this.renderer.toneMappingExposure = 1.14;
+      this.skyUniforms.uZenithColor.value.setHex(0x050b1c);
+      this.skyUniforms.uHorizonColor.value.setHex(0x162d57);
+      this.skyUniforms.uGroundColor.value.setHex(0x091326);
+      this.skyUniforms.uSunColor.value.setHex(0x8eb4f0);
       this.skyUniforms.uNightFactor.value = 1.0;
-      this.distMountainUniforms.uAerialHazeColor.value.setHex(0x0a1730);
+      this.distMountainUniforms.uAerialHazeColor.value.setHex(0x13264a);
       this.distMountainUniforms.uNightFactor.value = 1.0;
       this.floodGroup.visible = true;
-      for (const fl of this.floodlights) fl.light.intensity = 1150;
+      for (const fl of this.floodlights) fl.light.intensity = 1900;
     }
 
     this.skyUniforms.uSunDir.value.copy(this.sunDirection);

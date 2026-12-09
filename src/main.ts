@@ -857,8 +857,10 @@ export async function bootstrap(): Promise<void> {
         else loadLandscape(sim.sectorTerrain);
       }
       syncUrlToHistory();
-      if ((mode === 'follow' || mode === 'ski_pov') && sim.selectedSkierId >= 0) {
+      if ((mode === 'follow' || mode === 'ski_pov') && sim.selectedSkierId >= 0 && !sim.isPlayerRiding()) {
         hud.setInspectorVisible(true);
+      } else if (sim.isPlayerRiding()) {
+        hud.setInspectorVisible(false);
       }
       if (sim.isPlayerRiding()) {
         hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, mode);
@@ -1254,17 +1256,21 @@ export async function bootstrap(): Promise<void> {
     } else if (e.key === '4') {
       hud.setActiveCamera('follow');
       cameraRig.setMode('follow', sim);
-      hud.setInspectorVisible(true);
       if (sim.isPlayerRiding()) {
+        hud.setInspectorVisible(false);
         hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, 'follow');
+      } else {
+        hud.setInspectorVisible(true);
       }
       refreshTrailMapHud();
     } else if (e.key === '5') {
       hud.setActiveCamera('ski_pov');
       cameraRig.setMode('ski_pov', sim);
-      hud.setInspectorVisible(true);
       if (sim.isPlayerRiding()) {
+        hud.setInspectorVisible(false);
         hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, 'ski_pov');
+      } else {
+        hud.setInspectorVisible(true);
       }
       refreshTrailMapHud();
     } else if (e.key === 'g' || e.key === 'G') {

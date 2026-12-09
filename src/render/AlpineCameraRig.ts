@@ -568,22 +568,28 @@ export class AlpineCameraRig {
         this.liftPovChairIdx = nextAsc.index;
         chair = nextAsc;
       }
-      // Rigid GoPro-style mount at open front-left passenger edge forward of seat/bar (zero lag & zero chair occlusion)
+      // Mount on the outward edge of the ascending chair (away from steel lift pylons) looking uphill & across the ski runs.
       const fx = Math.sin(chair.yaw);
       const fz = Math.cos(chair.yaw);
-      const lx = Math.cos(chair.yaw);  // Left (-X toward center bowl)
-      const lz = -Math.sin(chair.yaw);
+      const sideX = Math.cos(chair.yaw);
+      const sideZ = -Math.sin(chair.yaw);
+      const liftMidX = (sim.lift.baseX + sim.lift.summitX) * 0.5;
+      const liftMidZ = (sim.lift.baseZ + sim.lift.summitZ) * 0.5;
+      // Determine which lateral side points AWAY from the lift tower centerline.
+      const awaySign = (chair.x - liftMidX) * sideX + (chair.z - liftMidZ) * sideZ >= 0 ? 1 : -1;
+      const outX = sideX * awaySign;
+      const outZ = sideZ * awaySign;
       this.camera.position.set(
-        chair.x + lx * 2.1 + fx * 1.15,
-        chair.y - 1.92,
-        chair.z + lz * 2.1 + fz * 1.15,
+        chair.x + outX * 1.45 + fx * 1.35,
+        chair.y - 1.88,
+        chair.z + outZ * 1.45 + fz * 1.35,
       );
 
-      // Look uphill & diagonally across center bowl aligned to chair yaw/pitch bearing
+      // Look uphill & slightly across the open mountain slope (never into a lift tower).
       this.camera.lookAt(
-        chair.x + fx * 68 + lx * 18,
-        chair.y + Math.sin(chair.pitch) * 52 - 3.5,
-        chair.z + fz * 68 + lz * 18,
+        chair.x + fx * 72 + outX * 16,
+        chair.y + Math.sin(chair.pitch) * 52 - 3.2,
+        chair.z + fz * 72 + outZ * 16,
       );
       return;
     }

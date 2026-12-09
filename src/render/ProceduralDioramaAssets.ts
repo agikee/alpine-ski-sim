@@ -447,7 +447,8 @@ function buildStructures() {
   const termGroup = new THREE.Group();
   const termMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const termParts = [
-    makeTransformedPart(new THREE.BoxGeometry(STATION_DECK.width, 0.95, STATION_DECK.depth), 0x94a3b8, 0, 0.48, 0),
+    // Deep concrete foundation skirt keeps station deck anchored on sloped terrain while preserving deck top at y=0.955.
+    makeTransformedPart(new THREE.BoxGeometry(STATION_DECK.width, 3.95, STATION_DECK.depth), 0x94a3b8, 0, -1.02, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, -3.2, 2.25, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, 3.2, 2.25, 0),
     // Cantilevered lift-operator booth + blue smoked glass window band
@@ -485,7 +486,8 @@ function buildStructures() {
 
   // 2. Lift Tower Pylon (sheave beam right at y=12.75 matching getLiftCordHeightAtT)
   const pylonParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.08, 1.25, 8), 0x94a3b8, 0, 0.62, 0),
+    // Concrete pier extends below y=0 so lift towers stay grounded on steep pitches.
+    makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.18, 3.85, 8), 0x94a3b8, 0, -0.68, 0),
     // Bright orange impact tower pad around base
     makeTransformedPart(new THREE.CylinderGeometry(0.64, 0.72, 2.1, 8), 0xf97316, 0, 1.95, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.56, 10.6, 8), 0x475569, 0, 7.4, 0),
@@ -561,8 +563,16 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 0.0, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 3.9, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 7.8, 2.08, 9.0),
-    // Main timber great-room + side dining wing
+    // Main timber great-room + panoramic window timber mullions + side dining wing
     makeTransformedPart(new THREE.BoxGeometry(14.0, 4.4, 9.8), 0xb45309, 0, 3.75, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 4.80, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 2.30, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(10.8, 0.14, 10.20), 0x451a03, 0, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 2.65, 10.22), 0x451a03, -5.3, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 2.65, 10.22), 0x451a03, -2.65, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 2.65, 10.22), 0x451a03, 0.0, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 2.65, 10.22), 0x451a03, 2.65, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 2.65, 10.22), 0x451a03, 5.3, 3.55, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(6.8, 3.4, 6.4), 0x9a3412, 6.2, 3.25, 1.6),
     // Steep main gable slate roof + thick frosted snow blanket + wing roof
     makeTransformedPart(new THREE.ConeGeometry(11.6, 4.0, 4), 0x334155, 0, 7.85, -0.2, 0, Math.PI * 0.25, 0),
