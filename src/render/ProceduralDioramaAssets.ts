@@ -716,18 +716,26 @@ function buildStructures() {
   winMesh.position.set(0, 3.55, -0.15);
   chalet.add(winMesh);
 
-  // 5. RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
+  // 5. Axess/Skidata RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
   const rfidParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.9), 0x334155, -0.45, 0.525, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.9), 0x334155, 0.45, 0.525, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.04, 0.16, 0.35), 0xf59e0b, 0, 1.42, 0),
+    makeTransformedAoPart(new THREE.BoxGeometry(1.24, 0.14, 1.06), 0xd4e2f0, 0xf2f7fc, -0.07, 0.07, 0, 0.03, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.90), 0x334155, -0.45, 0.525, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.90), 0x334155, 0.45, 0.525, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.03, 0.72, 0.62), 0xe2e8f0, -0.37, 0.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.03, 0.72, 0.62), 0xe2e8f0, 0.37, 0.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.22, 0.94), 0x1e293b, -0.45, 1.32, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.22, 0.94), 0x1e293b, 0.45, 1.32, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.06, 0.16, 0.36), 0xf59e0b, 0, 1.44, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.32, 0.07, 0.39), 0x22c55e, 0, 1.44, 0),
   ];
   // Hinged RFID wicket barrier paddle pivoted at local origin (x=0, z=0) extending -X across lane
   const rfidArmParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.76, 0.14, 0.05), 0x38bdf8, -0.38, 0.88, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.16, 0.16, 0.06), 0xfbbf24, -0.70, 0.88, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.06, 0.16, 0.07), 0x1e293b, -0.78, 0.88, 0),
   ];
   const markerShaftParts = [
+    makeTransformedAoPart(new THREE.ConeGeometry(0.22, 0.16, 6), 0xd4e2f0, 0xf2f7fc, -0.08, 0.08, 0, 0.04, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.065, 3.00, 6), 0xf1f5f9, 0, 1.05, 0),
   ];
   const markerBadgeParts = [

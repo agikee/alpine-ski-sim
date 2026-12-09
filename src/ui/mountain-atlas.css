@@ -344,6 +344,14 @@ input[type='range'].alpine-slider:focus-visible {
   background: #22243a;
   border: 1px solid #363954;
   border-radius: 10px;
+  align-items: flex-start;
+}
+.hero-row-left {
+  align-items: flex-start;
+}
+.hero-row-name {
+  flex-wrap: wrap;
+  gap: 3px 6px;
 }
 .hero-resort-row.is-winner {
   border-color: rgba(215, 247, 106, 0.45);
@@ -1460,6 +1468,58 @@ dialog.resort-picker-dialog {
   }
   .ride-self-banner { top: 70px; }
   .hud-topbar.zen-hidden { display: none; }
+  .render-off-backdrop {
+    padding: calc(68px + env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      calc(var(--forecast-height, 148px) + var(--forecast-bottom) + 8px) max(10px, env(safe-area-inset-left));
+  }
+  .render-off-card {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  .render-off-content {
+    gap: 5px;
+  }
+  .render-off-card .comparison-location {
+    gap: 6px;
+    font-size: 12px;
+  }
+  .render-off-card .comparison-location select {
+    min-height: 30px;
+    padding: 4px 26px 4px 9px;
+    font-size: 12px;
+  }
+  .render-off-card .persona-seg-row .hud-btn {
+    min-height: 26px;
+    padding: 3px 5px;
+    font-size: 11px;
+  }
+  .render-off-title {
+    font-size: 15px;
+    line-height: 1.24;
+  }
+  .render-off-sub {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .render-off-card .hero-resume-btn,
+  .render-off-card .hero-resume-btn.active {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    margin-top: 0;
+  }
+}
+@media (max-width:959px) and (max-height:680px) {
+  .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+    padding: 5px 9px;
+    gap: 3px;
+  }
+  .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
+    font-size: 24px;
+  }
+  .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, #forecast-provenance, .speed-caption) {
+    display: none;
+  }
 }
 @media (max-width:540px) {
   dialog.resort-picker-dialog { padding: 13px; }
