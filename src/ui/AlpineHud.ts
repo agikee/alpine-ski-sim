@@ -2427,6 +2427,15 @@ export class AlpineHud {
     });
 
     this.nightCheck.addEventListener('change', () => {
+      const part = this.nightCheck.checked
+        ? 'Night'
+        : this.timeSlider.valueAsNumber < 11
+          ? 'Morning'
+          : this.timeSlider.valueAsNumber < 14
+            ? 'Midday'
+            : 'Afternoon';
+      this.forecastDockEl.dataset.daypart = part.toLowerCase();
+      this.forecastDockEl.querySelector('#atlas-daypart')!.textContent = part;
       this.cb.onNightToggle(this.nightCheck.checked);
     });
 
@@ -3892,10 +3901,16 @@ export class AlpineHud {
     this.root.querySelector('#chart-resort-date')!.textContent = `${dayLabel} · ${hrStr} resort time`;
     const tempAtBase = formatTemp(pt.baseTempC, u);
     const timeDescription = `${hrStr} · ${tempAtBase} at base`;
-    if (this.resortTimeEl.dateTime !== hrStr) {
+    const part = this.nightCheck.checked
+      ? 'Night'
+      : snap.selectedHour < 11
+        ? 'Morning'
+        : snap.selectedHour < 14
+          ? 'Midday'
+          : 'Afternoon';
+    if (this.resortTimeEl.dateTime !== hrStr || this.forecastDockEl.dataset.daypart !== part.toLowerCase()) {
       const dayFraction = clampHud((snap.selectedHour - 8) / 8, 0, 1);
       this.forecastDockEl.style.setProperty('--day-progress', `${(dayFraction * 100).toFixed(1)}%`);
-      const part = snap.selectedHour < 11 ? 'Morning' : snap.selectedHour < 14 ? 'Midday' : 'Afternoon';
       this.forecastDockEl.dataset.daypart = part.toLowerCase();
       this.forecastDockEl.querySelector('#atlas-daypart')!.textContent = part;
     }

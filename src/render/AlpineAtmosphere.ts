@@ -7,6 +7,7 @@ import type { LightingMode, PerformanceMode } from '../sim/types.ts';
 interface FloodlightUnit {
   pole: THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>;
   fixture: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
+  lens: THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
   cone: THREE.Mesh;
   light: THREE.PointLight;
 }
@@ -692,6 +693,8 @@ export class AlpineAtmosphere {
       first.pole.material.dispose();
       first.fixture.geometry.dispose();
       first.fixture.material.dispose();
+      first.lens.geometry.dispose();
+      first.lens.material.dispose();
       first.cone.geometry.dispose();
     }
     this.floodlights.length = 0;
@@ -714,13 +717,16 @@ export class AlpineAtmosphere {
   }
 
   private buildFloodlights(sector: ResortSectorTerrain | null = null): void {
-    const poleGeo = new THREE.CylinderGeometry(0.14, 0.20, 12.0, 8);
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.45, metalness: 0.72 });
-    const headGeo = new THREE.BoxGeometry(1.5, 0.45, 0.55);
-    const headMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+    // Sub-grade grounded steel tower + dark-steel stadium hood with warm-amber front lens bank
+    const poleGeo = new THREE.CylinderGeometry(0.14, 0.22, 13.0, 8);
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x253041, roughness: 0.48, metalness: 0.68 });
+    const headGeo = new THREE.BoxGeometry(1.72, 0.44, 0.44);
+    const headMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.55, metalness: 0.55 });
+    const lensGeo = new THREE.BoxGeometry(1.48, 0.30, 0.08);
+    const lensMat = new THREE.MeshStandardMaterial({
+      color: 0xfff7e6,
       emissive: 0xffd29a,
-      emissiveIntensity: 3.6,
+      emissiveIntensity: 3.4,
       roughness: 0.2,
     });
     const coneGeo = new THREE.ConeGeometry(8.5, 13.5, 24, 1, true);
@@ -742,13 +748,16 @@ export class AlpineAtmosphere {
     for (const p of placements) {
       const groundY = elevFn(p.x, p.z);
       const pole = new THREE.Mesh(poleGeo, poleMat);
-      pole.position.set(p.x, groundY + 5.6, p.z);
+      pole.position.set(p.x, groundY + 5.1, p.z);
       pole.castShadow = false;
       this.floodGroup.add(pole);
 
       const fixture = new THREE.Mesh(headGeo, headMat);
       fixture.position.set(p.x, groundY + 11.6, p.z);
       fixture.lookAt(p.aimX, elevFn(p.aimX, p.aimZ), p.aimZ);
+      const lens = new THREE.Mesh(lensGeo, lensMat);
+      lens.position.set(0, 0, 0.23);
+      fixture.add(lens);
       this.floodGroup.add(fixture);
 
       const cone = new THREE.Mesh(coneGeo, this.coneMat);
@@ -766,7 +775,7 @@ export class AlpineAtmosphere {
         this.floodGroup.add(light);
       }
 
-      this.floodlights.push({ pole, fixture, cone, light });
+      this.floodlights.push({ pole, fixture, lens, cone, light });
     }
   }
 
@@ -826,9 +835,9 @@ export class AlpineAtmosphere {
       this.sunLight.position.copy(this.sunDirection).multiplyScalar(360).add(new THREE.Vector3(0, 62, 10));
       this.sunLight.color.setHex(0x88b2f2);
       this.sunLight.intensity = 0.62;
-      this.hemiLight.color.setHex(0x325594);
-      this.hemiLight.groundColor.setHex(0x16233d);
-      this.hemiLight.intensity = 0.56;
+      this.hemiLight.color.setHex(0x3e5f99);
+      this.hemiLight.groundColor.setHex(0x253552);
+      this.hemiLight.intensity = 0.60;
       this.fillLight.color.setHex(0x466ba6);
       this.fillLight.intensity = 0.26;
       this.fog.color.setHex(0x0b1730);
