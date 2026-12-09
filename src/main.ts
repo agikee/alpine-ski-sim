@@ -1539,7 +1539,7 @@ export async function bootstrap(): Promise<void> {
     } else {
       terrain.syncTextures(seconds);
       mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview, camera.position, detailDistance);
-      atmosphere.updateWeatherParticles(seconds, camera.position);
+      atmosphere.updateWeatherParticles(playback === 'paused' ? rawDt * 0.55 : seconds, camera.position);
     }
     cameraRig.update(sim, rawDt, alpha);
     const rx = camera.matrixWorld.elements[0];

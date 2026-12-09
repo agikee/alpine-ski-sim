@@ -360,9 +360,9 @@ export class AlpineAtmosphere {
     this.weatherPos = new Float32Array(flakeCount * 3);
     this.weatherSeeds = new Float32Array(flakeCount);
     for (let i = 0; i < flakeCount; i++) {
-      this.weatherPos[i * 3] = (Math.sin(i * 12.9898) * 0.5) * 140;
-      this.weatherPos[i * 3 + 1] = ((i * 0.6180339) % 1) * 58;
-      this.weatherPos[i * 3 + 2] = (Math.cos(i * 78.233) * 0.5) * 140;
+      this.weatherPos[i * 3] = (Math.sin(i * 12.9898) * 0.5) * 104;
+      this.weatherPos[i * 3 + 1] = ((i * 0.6180339) % 1) * 46;
+      this.weatherPos[i * 3 + 2] = (Math.cos(i * 78.233) * 0.5) * 104;
       this.weatherSeeds[i] = ((Math.sin(i * 93.7) * 43758.54) % 1 + 1) % 1;
     }
     const weatherGeo = new THREE.BufferGeometry();
@@ -375,10 +375,10 @@ export class AlpineAtmosphere {
       for (let ix = 0; ix < flakeRes; ix++) {
         const dx = (ix + 0.5) / (flakeRes * 0.5) - 1;
         const r = Math.hypot(dx, dz);
-        const a = r >= 1 ? 0 : Math.pow(1 - r, 1.55) * 0.96;
+        const a = r >= 1 ? 0 : Math.pow(1 - r, 1.25) * 0.98;
         const o = (iz * flakeRes + ix) * 4;
-        flakeData[o] = 248;
-        flakeData[o + 1] = 251;
+        flakeData[o] = 250;
+        flakeData[o + 1] = 252;
         flakeData[o + 2] = 255;
         flakeData[o + 3] = Math.round(a * 255);
       }
@@ -390,11 +390,11 @@ export class AlpineAtmosphere {
 
     const weatherMat = new THREE.PointsMaterial({
       map: flakeTex,
-      color: 0xf6faff,
-      size: 0.92,
+      color: 0xf8fbff,
+      size: 1.15,
       transparent: true,
       alphaTest: 0.02,
-      opacity: 0.82,
+      opacity: 0.86,
       depthWrite: false,
     });
     this.weatherPoints = new THREE.Points(weatherGeo, weatherMat);
@@ -414,11 +414,11 @@ export class AlpineAtmosphere {
     driftGeo.setAttribute('position', new THREE.BufferAttribute(this.spindriftPos, 3));
     const driftMat = new THREE.PointsMaterial({
       map: flakeTex,
-      color: 0xeef5ff,
-      size: 1.85,
+      color: 0xf2f7ff,
+      size: 2.15,
       transparent: true,
       alphaTest: 0.01,
-      opacity: 0.36,
+      opacity: 0.42,
       depthWrite: false,
     });
     this.spindriftPoints = new THREE.Points(driftGeo, driftMat);
@@ -1006,7 +1006,7 @@ export class AlpineAtmosphere {
     } else {
       this.spindriftPoints.visible = true;
       const dMat = this.spindriftPoints.material as THREE.PointsMaterial;
-      dMat.opacity = clamp(0.10 + spindriftWindFactor * 0.42, 0.08, 0.52);
+      dMat.opacity = clamp(0.14 + spindriftWindFactor * 0.46, 0.12, 0.58);
       const dPos = this.spindriftPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
       const dArr = dPos.array as Float32Array;
       const rb = this.ridgeAnchorBounds;
@@ -1061,15 +1061,15 @@ export class AlpineAtmosphere {
 
     this.weatherPoints.visible = true;
     const mat = this.weatherPoints.material as THREE.PointsMaterial;
-    mat.opacity = clamp(0.36 + activeIntensity * 0.42, 0.34, 0.88);
-    mat.size = clamp(0.76 + activeIntensity * 0.34, 0.76, 1.24);
+    mat.opacity = clamp(0.45 + activeIntensity * 0.40, 0.42, 0.90);
+    mat.size = clamp(1.05 + activeIntensity * 0.45, 1.05, 1.62);
 
     const posAttr = this.weatherPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
-    const spanXZ = 140;
-    const halfXZ = 70;
-    const minY = camPos.y - 24;
-    const spanY = 58;
+    const spanXZ = 104;
+    const halfXZ = 52;
+    const minY = camPos.y - 20;
+    const spanY = 46;
 
     const fallSpeed = 3.2 + this.activeSnowfallCmHr * 1.4;
     const effWindMs = (this.activeWindKmh * 0.7 + this.activeWindGustKmh * 0.3) / 3.6;
