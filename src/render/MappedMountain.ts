@@ -12,26 +12,103 @@ export function computeAlpineReliefColor(elevNorm: number, slopeY: number): [num
   let b: number;
   if (t < 0.35) {
     const u = t / 0.35;
-    r = 0.49 + (0.69 - 0.49) * u;
-    g = 0.60 + (0.77 - 0.60) * u;
-    b = 0.59 + (0.83 - 0.59) * u;
+    r = 0.48 + (0.74 - 0.48) * u;
+    g = 0.59 + (0.81 - 0.59) * u;
+    b = 0.61 + (0.88 - 0.61) * u;
   } else if (t < 0.72) {
     const u = (t - 0.35) / 0.37;
-    r = 0.69 + (0.85 - 0.69) * u;
-    g = 0.77 + (0.90 - 0.77) * u;
-    b = 0.83 + (0.94 - 0.83) * u;
+    r = 0.74 + (0.89 - 0.74) * u;
+    g = 0.81 + (0.93 - 0.81) * u;
+    b = 0.88 + (0.97 - 0.88) * u;
   } else {
     const u = (t - 0.72) / 0.28;
-    r = 0.85 + (0.94 - 0.85) * u;
-    g = 0.90 + (0.96 - 0.90) * u;
-    b = 0.94 + (0.99 - 0.94) * u;
+    r = 0.89 + (0.97 - 0.89) * u;
+    g = 0.93 + (0.985 - 0.93) * u;
+    b = 0.97 + (1.0 - 0.97) * u;
   }
   // Steep alpine cliff faces expose cool granite slate through the snowpack
   const rockMask = Math.max(0, Math.min(1, (0.82 - slopeY) / 0.28)) * 0.55;
-  r = r * (1 - rockMask) + 0.47 * rockMask;
-  g = g * (1 - rockMask) + 0.53 * rockMask;
+  r = r * (1 - rockMask) + 0.46 * rockMask;
+  g = g * (1 - rockMask) + 0.52 * rockMask;
   b = b * (1 - rockMask) + 0.60 * rockMask;
   return [r, g, b];
+}
+
+/**
+ * Builds an outward-facing slate-granite architectural plinth skirt around the
+ * 4 outer perimeter chains of a terrain PlaneGeometry plus a solid base cap,
+ * turning the floating topographic sheet into a museum-grade 3D relief block.
+ */
+export function buildReliefPlinthGeometry(
+  positions: THREE.BufferAttribute | THREE.InterleavedBufferAttribute,
+  cols: number,
+  rows: number,
+  baseY: number,
+): THREE.BufferGeometry {
+  const segCount = 2 * cols + 2 * rows;
+  // 2 triangles (6 vertices) per perimeter segment + 2 triangles (6 vertices) for the bottom cap
+  const totalVerts = (segCount + 1) * 6;
+  const posArr = new Float32Array(totalVerts * 3);
+  const colArr = new Float32Array(totalVerts * 3);
+  let cursor = 0;
+
+  const topR = 0.34, topG = 0.40, topB = 0.49;
+  const botR = 0.16, botG = 0.18, botB = 0.25;
+
+  const pushTri = (
+    ax: number, ay: number, az: number, ar: number, ag: number, ab: number,
+    bx: number, by: number, bz: number, br: number, bg: number, bb: number,
+    cx: number, cy: number, cz: number, cr: number, cg: number, cb: number,
+  ) => {
+    posArr[cursor] = ax; posArr[cursor + 1] = ay; posArr[cursor + 2] = az;
+    colArr[cursor] = ar; colArr[cursor + 1] = ag; colArr[cursor + 2] = ab;
+    cursor += 3;
+    posArr[cursor] = bx; posArr[cursor + 1] = by; posArr[cursor + 2] = bz;
+    colArr[cursor] = br; colArr[cursor + 1] = bg; colArr[cursor + 2] = bb;
+    cursor += 3;
+    posArr[cursor] = cx; posArr[cursor + 1] = cy; posArr[cursor + 2] = cz;
+    colArr[cursor] = cr; colArr[cursor + 1] = cg; colArr[cursor + 2] = cb;
+    cursor += 3;
+  };
+
+  const pushWall = (idxA: number, idxB: number) => {
+    const ax = positions.getX(idxA), ay = positions.getY(idxA), az = positions.getZ(idxA);
+    const bx = positions.getX(idxB), by = positions.getY(idxB), bz = positions.getZ(idxB);
+    pushTri(ax, ay, az, topR, topG, topB, ax, baseY, az, botR, botG, botB, bx, by, bz, topR, topG, topB);
+    pushTri(bx, by, bz, topR, topG, topB, ax, baseY, az, botR, botG, botB, bx, baseY, bz, botR, botG, botB);
+  };
+
+  const stride = cols + 1;
+  // South edge (+Z outward): j = rows, i = 0 -> cols
+  for (let i = 0; i < cols; i++) pushWall(rows * stride + i, rows * stride + i + 1);
+  // East edge (+X outward): i = cols, j = rows -> 0
+  for (let j = rows; j > 0; j--) pushWall(j * stride + cols, (j - 1) * stride + cols);
+  // North edge (-Z outward): j = 0, i = cols -> 0
+  for (let i = cols; i > 0; i--) pushWall(i, i - 1);
+  // West edge (-X outward): i = 0, j = 0 -> rows
+  for (let j = 0; j < rows; j++) pushWall(j * stride, (j + 1) * stride);
+
+  // Solid bottom cap (-Y outward)
+  const nw = 0;
+  const ne = cols;
+  const sw = rows * stride;
+  const se = rows * stride + cols;
+  pushTri(
+    positions.getX(nw), baseY, positions.getZ(nw), botR, botG, botB,
+    positions.getX(ne), baseY, positions.getZ(ne), botR, botG, botB,
+    positions.getX(se), baseY, positions.getZ(se), botR, botG, botB,
+  );
+  pushTri(
+    positions.getX(nw), baseY, positions.getZ(nw), botR, botG, botB,
+    positions.getX(se), baseY, positions.getZ(se), botR, botG, botB,
+    positions.getX(sw), baseY, positions.getZ(sw), botR, botG, botB,
+  );
+
+  const plinthGeo = new THREE.BufferGeometry();
+  plinthGeo.setAttribute('position', new THREE.BufferAttribute(posArr.subarray(0, cursor), 3));
+  plinthGeo.setAttribute('color', new THREE.BufferAttribute(colArr.subarray(0, cursor), 3));
+  plinthGeo.computeVertexNormals();
+  return plinthGeo;
 }
 
 function runStrokeColor(grade: string): string {
@@ -155,6 +232,7 @@ export class MappedMountain {
   readonly scene = new THREE.Scene();
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
   readonly context: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
+  private readonly plinth: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
   readonly bounds: THREE.Box3;
   readonly baseDirection = new THREE.Vector2(0, 1);
   private readonly registrationBounds = new THREE.Vector4();
@@ -218,11 +296,22 @@ export class MappedMountain {
     this.mesh.position.copy(centre).multiplyScalar(-scale);
     this.scene.add(this.mesh);
     this.bounds = new THREE.Box3().setFromObject(this.mesh);
+    const plinthBaseY = minH - Math.max(95, spanH * 0.18);
+    const plinthGeo = buildReliefPlinthGeometry(positions, cols, rows, plinthBaseY);
+    const plinthMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.plinth = new THREE.Mesh(plinthGeo, plinthMat);
+    this.plinth.name = 'Whole resort relief plinth';
+    this.plinth.scale.copy(this.mesh.scale);
+    this.plinth.position.copy(this.mesh.position);
+    this.scene.add(this.plinth);
     this.scene.background = new THREE.Color(0xcddfef);
-    this.scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x4b6380, 0.90));
-    const sun = new THREE.DirectionalLight(0xfff6e5, 2.25);
-    sun.position.set(-4, 2.6, -2.5);
+    this.scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x627c9d, 1.05));
+    const sun = new THREE.DirectionalLight(0xfff7ea, 2.25);
+    sun.position.set(-4, 2.8, -2.5);
     this.scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xd8e8ff, 0.55);
+    fill.position.set(3.5, 2.0, 3.0);
+    this.scene.add(fill);
 
     const outer = this.material.clone();
     outer.map = this.contextMap;
@@ -248,8 +337,10 @@ export class MappedMountain {
           vec2 edges = min(liftArea - activeSectorBounds.xy, activeSectorBounds.zw - liftArea);
           float inset = min(edges.x, edges.y);
           float pixel = max(fwidth(inset), 0.05);
-          float border = 1.0 - smoothstep(0.0, pixel * 1.6, abs(inset));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.76, 0.40, 0.09), registered * border);
+          float border = 1.0 - smoothstep(0.0, pixel * 2.2, abs(inset));
+          float halo = (1.0 - smoothstep(pixel * 1.6, pixel * 4.0, abs(inset))) * 0.5;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), registered * halo);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.267, 0.247, 0.898), registered * border);
         `);
     };
     // Space station names across the map. Keep unnamed installations drawn.
@@ -313,6 +404,8 @@ export class MappedMountain {
     this.context.removeFromParent();
     this.selectCourse();
     this.mesh.geometry.dispose();
+    this.plinth.geometry.dispose();
+    this.plinth.material.dispose();
     this.baseMap.dispose();
     this.contextMap.dispose();
     this.material.dispose();

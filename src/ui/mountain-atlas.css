@@ -881,16 +881,51 @@ dialog.resort-picker-dialog {
   background: #ffffff;
   border: 1px solid var(--atlas-line);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 12px 14px;
+  gap: 8px;
+}
+#picker-h2h-card .picker-h2h-sels {
+  flex-wrap: wrap;
+  gap: 6px;
 }
 #picker-h2h-card .h2h-select {
   background: var(--atlas-paper);
-  border-color: #c3c5d3;
+  border: 1px solid #c3c5d3;
+  border-radius: 7px;
+  padding: 5px 8px;
   color: var(--atlas-ink);
   font-size: var(--atlas-fs-meta);
+  font-weight: 600;
+  max-width: 190px;
+}
+#picker-h2h-card .h2h-select:focus-visible {
+  outline: 2px solid var(--atlas-blue);
+  outline-offset: 2px;
 }
 #picker-h2h-card .h2h-vs,
-#picker-h2h-verdict { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
+#picker-h2h-verdict { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); line-height: 1.45; }
+#picker-h2h-card .picker-h2h-deltas {
+  gap: 6px;
+}
+#picker-h2h-card .h2h-chip {
+  font-size: 11.5px;
+  font-weight: 650;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eceef6;
+  border: 1px solid #cfd3e3;
+  color: #2f334a;
+}
+#picker-h2h-card .h2h-chip.is-pos {
+  background: #e4f6ee;
+  border-color: #9ddcc0;
+  color: #065f46;
+}
+#picker-h2h-card .h2h-chip.is-neg {
+  background: #fdeaea;
+  border-color: #f3b5b5;
+  color: #991b1b;
+}
 
 #picker-resort-list {
   gap: 0;
@@ -1090,6 +1125,17 @@ dialog.resort-picker-dialog {
   }
   #picker-resort-list .picker-score-meter {
     width: 34px;
+  }
+  #picker-h2h-card {
+    padding: 10px;
+  }
+  #picker-h2h-card .picker-h2h-sels {
+    width: 100%;
+  }
+  #picker-h2h-card .h2h-select {
+    flex: 1 1 112px;
+    min-width: 0;
+    max-width: 100%;
   }
 }
 
