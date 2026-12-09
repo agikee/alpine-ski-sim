@@ -4117,7 +4117,9 @@ export class AlpineHud {
     this.networkMap?.setArea(sector.spec);
     this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
     this.root.querySelector('#atlas-relief')!.innerHTML = terrainRelief(sector);
-    this.root.querySelector('#atlas-sector-name')!.textContent = sector.spec.podName;
+    const sectorNameEl = this.root.querySelector<HTMLElement>('#atlas-sector-name')!;
+    sectorNameEl.textContent = sector.spec.podName;
+    sectorNameEl.title = sector.spec.podName;
     const lifts = 1 + (sector.spec.secondaryLifts?.length ?? 0);
     this.root.querySelector('#atlas-sector-size')!.textContent =
       sector.spec.courseRide ?? `${sector.trailSummaries.length} modeled runs · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
@@ -4550,6 +4552,7 @@ export class AlpineHud {
     this.slopeCardDiffEl.textContent = TRAIL_DIFF_SYM[summary.difficulty];
     this.slopeCardDiffEl.className = `slope-card-diff diff-${summary.difficulty}`;
     this.slopeCardNameEl.textContent = summary.name;
+    this.slopeCardNameEl.title = summary.name;
     this.slopeCardSubEl.textContent = `${diffWord} · ${isGroomed ? 'Groomed' : 'Natural'}`;
 
     const rating = this.trailRatings[idx];
