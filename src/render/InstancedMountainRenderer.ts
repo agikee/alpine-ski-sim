@@ -2047,7 +2047,7 @@ export class InstancedMountainRenderer {
         this.mSkiR.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
       }
 
-      const tipNudge = isPovSelf ? 1.05 * scaleBody : 0;
+      const tipNudge = isPovSelf ? 1.18 * scaleBody : 0;
       const skiEdgeLift = (a.airborne ? 0 : Math.abs(sinT) * 0.055 + (isPovSelf ? 0.035 : 0)) * scaleBody;
       this.mSkiL.setPosition(
         pose.x + this.vLeft.x * skiOffset + this.vFwd.x * tipNudge + this.vUp.x * skiEdgeLift,

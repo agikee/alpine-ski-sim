@@ -400,11 +400,16 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 6), 0x0f172a, -0.33, 0.22, -0.26, 0.62, 0, 0.04),
   ];
 
-  // Single SkiBlade (centered X=0, stretched along +Z/-Z, cobalt tip flare at +Z)
+  // Single Alpine Carving Ski (centered X=0, seamless curved upturned cobalt shovel tip at +Z, racing stripe & binding plate)
   const skiParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.105, 0.032, 1.54), 0x0f172a, 0, 0.022, 0.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.108, 0.028, 0.20), 0x38bdf8, 0, 0.062, 0.80, -0.38, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.095, 0.042, 0.24), 0x475569, 0, 0.045, -0.04),
+    makeTransformedPart(new THREE.BoxGeometry(0.105, 0.030, 1.44), 0x0f172a, 0, 0.020, -0.02),
+    makeTransformedPart(new THREE.BoxGeometry(0.054, 0.033, 1.02), 0x38bdf8, 0, 0.022, 0.19),
+    // Seamless upturned shovel ramp + flush rounded tip cap (+Z) & slight rounded tail (-Z)
+    makeTransformedPart(new THREE.BoxGeometry(0.105, 0.028, 0.16), 0x38bdf8, 0, 0.044, 0.75, -0.34, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.0525, 0.0525, 0.028, 10), 0x38bdf8, 0, 0.071, 0.825, -0.34, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.0525, 0.0525, 0.028, 10), 0x1e293b, 0, 0.026, -0.74, 0.16, 0, 0),
+    // Alpine ski binding toe/heel track
+    makeTransformedPart(new THREE.BoxGeometry(0.092, 0.044, 0.28), 0x475569, 0, 0.046, -0.04),
   ];
 
   // Signature Ski Patrol crisp white chest & backpack medical cross emblem
@@ -502,8 +507,10 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, -3.85, 1.25, 1.2),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, 3.85, 1.25, 1.2),
     makeTransformedPart(new THREE.CylinderGeometry(1.1, 1.25, 1.2, 10), 0x334155, 0, 4.05, -2.6),
-    // Architectural overhang roof + snow cornice
+    // Architectural overhang roof + Doppelmayr D-Line slate/amber fascia trim + snow cornice
     makeTransformedPart(new THREE.BoxGeometry(9.4, 1.32, 12.2), 0x1e293b, 0, 4.55, 0),
+    makeTransformedPart(new THREE.BoxGeometry(9.52, 0.22, 12.32), 0x3b5278, 0, 4.92, 0),
+    makeTransformedPart(new THREE.BoxGeometry(9.56, 0.12, 12.36), 0xf59e0b, 0, 4.08, 0),
     makeTransformedPart(new THREE.BoxGeometry(9.7, 0.28, 12.5), 0xf8fafc, 0, 5.32, 0),
   ];
   const termMesh = new THREE.Mesh(mergeParts(termParts), termMat);
@@ -652,8 +659,8 @@ function buildStructures() {
 
   // 5. RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
   const rfidParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.4, 0.9), 0x334155, -0.45, 0.7, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.4, 0.9), 0x334155, 0.45, 0.7, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.9), 0x334155, -0.45, 0.525, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.9), 0x334155, 0.45, 0.525, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.04, 0.16, 0.35), 0xf59e0b, 0, 1.42, 0),
   ];
   // Hinged RFID wicket barrier paddle pivoted at local origin (x=0, z=0) extending -X across lane
@@ -662,7 +669,7 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.16, 0.16, 0.06), 0xfbbf24, -0.70, 0.88, 0),
   ];
   const markerShaftParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.065, 2.55, 6), 0xf1f5f9, 0, 1.28, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.065, 3.00, 6), 0xf1f5f9, 0, 1.05, 0),
   ];
   const markerBadgeParts = [
     makeTransformedPart(new THREE.CylinderGeometry(0.072, 0.072, 0.68, 6), 0xffffff, 0, 2.18, 0),
