@@ -1576,37 +1576,37 @@ export class AlpineHud {
         </div>
       </section>
 
-      <section class="inspector-card glass-panel hud-interactive" id="skier-inspector" hidden>
+      <section class="inspector-card glass-panel hud-interactive" id="skier-inspector" aria-label="Selected rider telemetry" hidden>
         <div class="insp-header">
           <div class="insp-title-wrap">
             <span class="jacket-swatch" id="insp-swatch"></span>
             <span class="insp-name" id="insp-name">Carver #12</span>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;">
+          <div class="insp-header-actions">
             <span class="state-badge" id="insp-state">Carving</span>
-            <button class="hud-btn" id="btn-close-insp" style="padding:2px 6px;">✕</button>
+            <button type="button" class="hud-btn" id="btn-close-insp" aria-label="Close rider inspector">✕</button>
           </div>
         </div>
         <div class="insp-grid">
           <div class="insp-cell"><div class="insp-cell-label">Speed</div><div class="insp-cell-val" id="insp-speed">42 km/h</div></div>
-          <div class="insp-cell"><div class="insp-cell-label">Carve Lean</div><div class="insp-cell-val" id="insp-lean">34°</div></div>
-          <div class="insp-cell"><div class="insp-cell-label">Snow Felt</div><div class="insp-cell-val" id="insp-surface">Spring Corn</div></div>
-          <div class="insp-cell"><div class="insp-cell-label">Nearest TTC</div><div class="insp-cell-val" id="insp-ttc">Clear</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Edge lean</div><div class="insp-cell-val" id="insp-lean">34°</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Snow feel</div><div class="insp-cell-val" id="insp-surface">Spring Corn</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Path ahead</div><div class="insp-cell-val" id="insp-ttc">Clear</div></div>
         </div>
         <div class="insp-session" id="insp-session">Run 1 · 0m vert · Top 0 km/h</div>
         <div class="bar-row">
-          <span class="bar-label">Fear / Alert</span>
+          <span class="bar-label">Caution</span>
           <div class="bar-track"><div class="bar-fill" id="insp-fear-bar" style="width:18%;background:#f59e0b;"></div></div>
         </div>
         <div class="bar-row">
-          <span class="bar-label">Leg Fatigue</span>
+          <span class="bar-label">Leg fatigue</span>
           <div class="bar-track"><div class="bar-fill" id="insp-fatigue-bar" style="width:22%;background:#38bdf8;"></div></div>
         </div>
         <div class="insp-actions">
-          <button class="hud-btn ride-takeover-btn" id="btn-insp-ride" title="Take over and ski/ride this exact rider yourself">⛷ Ride</button>
-          <button class="hud-btn" id="btn-insp-follow">Follow</button>
-          <button class="hud-btn" id="btn-insp-next">Next</button>
-          <button class="hud-btn active-amber" id="btn-insp-audio" title="Toggle Mountain &amp; Carving Audio [M]">🔇</button>
+          <button type="button" class="hud-btn ride-takeover-btn" id="btn-insp-ride" title="Take over and ski/ride this exact rider yourself">Ride</button>
+          <button type="button" class="hud-btn" id="btn-insp-follow">Follow</button>
+          <button type="button" class="hud-btn" id="btn-insp-next">Next</button>
+          <button type="button" class="hud-btn active-amber" id="btn-insp-audio" aria-label="Toggle mountain audio" aria-pressed="false" title="Toggle Mountain &amp; Carving Audio [M]">Muted</button>
         </div>
       </section>
     `;
@@ -3688,7 +3688,8 @@ export class AlpineHud {
     this.muteBtn.setAttribute('aria-pressed', String(!muted));
     this.muteBtn.classList.toggle('active-amber', muted);
     if (muted) this.muteBtn.classList.remove('is-live-carve');
-    this.inspAudioBtn.textContent = muted ? '🔇' : '🔊';
+    this.inspAudioBtn.textContent = muted ? 'Muted' : 'Sound';
+    this.inspAudioBtn.setAttribute('aria-pressed', String(!muted));
     this.inspAudioBtn.classList.toggle('active-amber', muted);
     if (muted) this.inspAudioBtn.classList.remove('is-live-carve');
   }
