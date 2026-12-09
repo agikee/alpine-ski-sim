@@ -1731,8 +1731,19 @@ dialog.resort-picker-dialog {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
 .resort-terrain-key-head > span { font-weight: 650; color: var(--atlas-ink); }
-.resort-terrain-key .rt-key-run { color: var(--atlas-blue); font-weight: 800; }
-.resort-terrain-key .rt-key-lift { color: #d63b3b; font-weight: 800; }
+.resort-terrain-key .rt-key-run,
+.resort-terrain-key .rt-key-lift {
+  display: inline-block;
+  width: 15px;
+  height: 0;
+  margin: 0 2px 1px 4px;
+  vertical-align: middle;
+  font-size: 0;
+  line-height: 0;
+  overflow: hidden;
+}
+.resort-terrain-key .rt-key-run { border-top: 2.5px solid #2262d6; }
+.resort-terrain-key .rt-key-lift { border-top: 2.5px dashed #c81e2b; }
 .resort-terrain-key-actions {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }

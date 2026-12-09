@@ -276,13 +276,16 @@ export class MappedMountain {
     const vCount = positions.count;
     const colors = new Float32Array(vCount * 3);
     const spanH = Math.max(1, maxH - minH);
+    const reliefColor = new THREE.Color();
     for (let k = 0; k < vCount; k++) {
       const elevNorm = (positions.getY(k) - minH) / spanH;
       const slopeY = normals.getY(k);
       const [r, g, b] = computeAlpineReliefColor(elevNorm, slopeY);
-      colors[k * 3] = r;
-      colors[k * 3 + 1] = g;
-      colors[k * 3 + 2] = b;
+      // Convert sRGB hypsometric ramp to linear vertex color space so valleys stay pine-slate & summits stay crisp snow.
+      reliefColor.setRGB(r, g, b, THREE.SRGBColorSpace);
+      colors[k * 3] = reliefColor.r;
+      colors[k * 3 + 1] = reliefColor.g;
+      colors[k * 3 + 2] = reliefColor.b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     this.baseMap = trailTexture(network, west, north, width, depth);
@@ -304,13 +307,14 @@ export class MappedMountain {
     this.plinth.scale.copy(this.mesh.scale);
     this.plinth.position.copy(this.mesh.position);
     this.scene.add(this.plinth);
-    this.scene.background = new THREE.Color(0xcddfef);
-    this.scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x627c9d, 1.05));
-    const sun = new THREE.DirectionalLight(0xfff7ea, 2.25);
-    sun.position.set(-4, 2.8, -2.5);
+    this.scene.background = new THREE.Color(0xc8dcf0);
+    // Raking Swiss-cartography oblique lighting carves sunlit snow ridges & cool glacial shadow bowls
+    this.scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x4b688d, 0.96));
+    const sun = new THREE.DirectionalLight(0xfff9ee, 2.55);
+    sun.position.set(-3.2, 3.6, 2.8);
     this.scene.add(sun);
-    const fill = new THREE.DirectionalLight(0xd8e8ff, 0.55);
-    fill.position.set(3.5, 2.0, 3.0);
+    const fill = new THREE.DirectionalLight(0xa9ccf8, 0.58);
+    fill.position.set(3.6, 1.9, -2.4);
     this.scene.add(fill);
 
     const outer = this.material.clone();
