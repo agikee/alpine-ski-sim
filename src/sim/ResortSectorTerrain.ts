@@ -130,6 +130,11 @@ function decodeUint16Base64(b64: string): Uint16Array {
  * and real OpenStreetMap trails + chairlift geometry, implementing TerrainSurfaceProvider
  * plus per-trail guidance for multi-run skier routing.
  */
+export function computeSecondaryLiftPylonCount(lengthWorld: number): number {
+  if (lengthWorld < 42) return 0;
+  return clamp(Math.round(lengthWorld / 52) - 1, 1, 8);
+}
+
 export class ResortSectorTerrain implements TerrainSurfaceProvider {
   public readonly id: string;
   public readonly spec: BakedSectorSpec;
@@ -368,7 +373,8 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
       return this.supplementPlazaAccess(lift, strict, false);
     });
     this.podPylonElevs = this.podLifts.map((pod, pIdx) => {
-      const samples = pIdx === 0 ? LIFT_PYLON_COUNT + 2 : 10; // 8 interior pylons + 2 terminal anchors
+      const pylonCount = pIdx === 0 ? LIFT_PYLON_COUNT : computeSecondaryLiftPylonCount(pod.path.length);
+      const samples = pylonCount + 2; // interior pylons + 2 terminal anchors
       const profile = (path: LiftPath) => {
         const arr = new Float32Array(samples);
         for (let i = 0; i < samples; i++) {
@@ -955,7 +961,7 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
     const pod = this.podLifts[podIdx];
     if (!pod) return [];
     const pylons: LiftPylonSpec[] = [];
-    const count = 8;
+    const count = computeSecondaryLiftPylonCount(pod.path.length);
     for (let i = 1; i <= count; i++) {
       const t = i / (count + 1);
       pylons.push({
