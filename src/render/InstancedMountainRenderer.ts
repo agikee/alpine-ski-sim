@@ -1846,7 +1846,7 @@ export class InstancedMountainRenderer {
         if (scaleBody !== 1.0) {
           this.mSkiL.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
         }
-        const boardTipNudge = isPovSelf ? 0.96 * scaleBody : 0;
+        const boardTipNudge = isPovSelf ? 1.28 * scaleBody : 0;
         const boardEdgeLift = (a.airborne ? 0 : Math.abs(sinBT) * 0.11 + (isPovSelf ? 0.04 : 0)) * scaleBody;
         this.mSkiL.setPosition(
           pose.x + this.vFwd.x * boardTipNudge + this.vUp.x * boardEdgeLift,

@@ -458,11 +458,13 @@ function buildBoarderMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, -0.27, 0, -0.18, 0),
   ];
 
-  // Unmistakable wide twin-tip snowboard with vibrant orange rail & dual highbacks
+  // Unmistakable wide twin-tip freeride snowboard with rounded upturned nose/tail, racing stripe & dual highbacks
   const deckParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.032, 1.32), 0x1e293b, 0, 0.024, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.29, 0.026, 0.22), 0xf97316, 0, 0.056, 0.71, -0.34, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.29, 0.026, 0.22), 0xf97316, 0, 0.056, -0.71, 0.34, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.032, 1.24), 0x1e293b, 0, 0.024, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.085, 0.035, 1.18), 0x38bdf8, 0, 0.025, 0),
+    // Smooth rounded upturned twin-tip nose (+Z) and tail (-Z)
+    makeTransformedPart(new THREE.CylinderGeometry(0.142, 0.142, 0.028, 12), 0xf97316, 0, 0.056, 0.66, -0.34, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.142, 0.142, 0.028, 12), 0xf97316, 0, 0.056, -0.66, 0.34, 0, 0),
     // Binding discs & heelside highbacks at +X edge
     makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, 0.27),
     makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, -0.27),

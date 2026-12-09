@@ -232,7 +232,7 @@
   border-radius: 14px;
   box-shadow: 0 5px 22px #10132531;
 }
-.forecast-clock label, .forecast-weather dt { color: #c8cada; }
+.forecast-clock label, .forecast-weather dt, .forecast-dock #forecast-provenance { color: #c8cada; }
 #atlas-daypart { margin-left: 4px; color: var(--atlas-lime); }
 .forecast-clock time { font: 680 34px/.97 var(--atlas-font); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
 .forecast-weather dd { font: 650 16px/1.3 var(--atlas-font); }
