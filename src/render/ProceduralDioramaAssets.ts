@@ -630,8 +630,12 @@ function buildStructures() {
   const gondolaParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.48, 6), 0x94a3b8, 0, -0.74, 0),
-    // Galvanized roof hanger yoke + white cabin crown
-    makeTransformedPart(new THREE.BoxGeometry(0.85, 0.10, 0.16), 0x64748b, 0, -1.40, 0),
+    // Galvanized roof hanger yoke + aerodynamic CWA Omega V stepped roof fairing, skylight vent & grab rails
+    makeTransformedPart(new THREE.BoxGeometry(0.92, 0.12, 0.20), 0x64748b, 0, -1.36, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.76, 0.14, 2.08), 0xe2e8f0, 0, -1.42, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.95, 0.08, 1.35), 0x334155, 0, -1.35, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.08, 1.92), 0x94a3b8, -0.78, -1.35, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.08, 1.92), 0x94a3b8, 0.78, -1.35, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.15, 0.24, 2.55), 0xf8fafc, 0, -1.52, 0),
     // 4 vertical dark structural corner window pillars framing the panoramic glass
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, -0.99, -2.02, -1.20),

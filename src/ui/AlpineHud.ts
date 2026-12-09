@@ -5512,8 +5512,8 @@ export class AlpineHud {
     const vertStr =
       lapVertM >= 5
         ? this.units === 'imperial'
-          ? ` · ${Math.round(lapVertM * 3.28084)}ft`
-          : ` · ${Math.round(lapVertM)}m`
+          ? ` · ${Math.round(lapVertM * 3.28084).toLocaleString()} ft vert`
+          : ` · ${Math.round(lapVertM).toLocaleString()} m vert`
         : '';
     const surf = agent.airborne ? 'Airborne' : agent.perceivedSurface;
     this.rideStatsEl.textContent = `${spdStr} · ${gStr}${vertStr} · ${surf}`;

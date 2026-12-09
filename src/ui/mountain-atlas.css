@@ -2754,16 +2754,18 @@ body.is-placing-obstacle canvas {
   margin-top: 2px;
 }
 .trail-map-card .trail-active-controls :is(.trail-dropin-pill, .trail-groom-pill) {
+  flex: 1 1 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
+  min-height: 32px;
   padding: 4px 10px;
   border-radius: 7px;
   border: 1px solid #4d5175;
   background: #2b2e4a;
   color: #f2f4fb;
   font: 600 12px/1.2 var(--atlas-font);
+  white-space: nowrap;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
 .trail-map-card .trail-active-controls #btn-trail-dropin {
