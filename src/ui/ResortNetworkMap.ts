@@ -7,6 +7,7 @@ import { describeMapLine, displayName, liftCableMeters, linkedLiftRide, loadNetw
   type NetworkTerrain, type ResortNetwork } from '../sim/resorts/resortNetwork.ts';
 import { areaDescent, buildNetworkSector, buildNetworkTransfer, courseSelection, canModel } from '../sim/resorts/networkSector.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
+import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { resortStatusPage } from '../sim/resorts/importedResorts.ts';
 
 const ns = 'http://www.w3.org/2000/svg';
@@ -255,7 +256,8 @@ export class ResortNetworkMap {
     if (defaultSector && !hasMatchingArea && (network.areas?.length ?? 0) > 0) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = defaultSector.podName;
+      button.textContent = formatDisplaySectorName(defaultSector.podName);
+      button.title = defaultSector.podName;
       button.setAttribute('aria-pressed', 'false');
       button.onclick = () => void this.simulate(() => defaultSector, button);
       this.areas.append(button);
@@ -266,7 +268,8 @@ export class ResortNetworkMap {
       if (!lift || !canModel(lift)) continue;
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = area.name;
+      button.textContent = formatDisplaySectorName(area.name);
+      button.title = area.name;
       button.setAttribute('aria-pressed', 'false');
       button.onclick = () => void this.simulateFeature(lift, button);
       this.areas.append(button);
@@ -294,7 +297,8 @@ export class ResortNetworkMap {
       if (unavailableItinerary(network, transfer.id)) continue;
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = transfer.name;
+      button.textContent = formatDisplaySectorName(transfer.name);
+      button.title = transfer.name;
       button.setAttribute('aria-pressed', 'false');
       button.onclick = () => void this.simulate(() => buildNetworkTransfer(network, terrain, transfer), button);
       this.transfers.append(button);
@@ -519,7 +523,7 @@ export class ResortNetworkMap {
     for (const entry of matches.slice(0,this.limit)) {
       const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'network-row';
       btn.setAttribute('aria-pressed', String(entry === this.selected));
-      const label = document.createElement('span'); label.textContent = entry.name;
+      const label = document.createElement('span'); label.textContent = formatDisplayTrailName(entry.name); label.title = entry.name;
       const kind = document.createElement('small'); kind.textContent = entry.features.length ? entry.kind === 'lift' ? 'Lift' : 'Run' : 'Resort list';
       btn.append(label,kind); btn.onclick = () => this.select(entry); this.results.append(btn);
     }
@@ -549,7 +553,7 @@ export class ResortNetworkMap {
     const entry = this.selected, f = this.feature;
     this.detail.replaceChildren(); this.detail.hidden = !entry;
     if (!entry) return;
-    const name = document.createElement('strong'); name.textContent = entry.name; this.detail.append(name);
+    const name = document.createElement('strong'); name.textContent = formatDisplayTrailName(entry.name); name.title = entry.name; this.detail.append(name);
     const operations = document.createElement('span'); operations.dataset.operatorStatus = '';
     this.detail.append(operations);
     const statusUrl = resortStatusPage(this.resortId);

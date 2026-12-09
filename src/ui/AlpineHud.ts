@@ -684,6 +684,8 @@ export class AlpineHud {
   private readonly trailRunsCountEl: HTMLElement;
   private readonly simpleSnowLayersEl: HTMLElement;
   private readonly watchSnowcatBtns: HTMLButtonElement[] = [];
+  private readonly slopeToolBannerEl: HTMLElement;
+  private readonly slopeToolTextEl: HTMLElement;
   private readonly rideResultsEl: HTMLElement;
   private readonly rideLapTitleEl: HTMLElement;
   private readonly rideLapStatsEl: HTMLElement;
@@ -1078,6 +1080,13 @@ export class AlpineHud {
       </div>
 
       <button type="button" class="hud-btn zen-exit-pill glass-panel hud-interactive hidden" id="btn-exit-zen" title="Restore HUD panels [H]">Show HUD [H]</button>
+
+      <div class="slope-tool-banner glass-panel hud-interactive" id="slope-tool-banner" role="status" aria-live="polite" hidden>
+        <span class="slope-tool-dot" aria-hidden="true"></span>
+        <span class="slope-tool-text" id="slope-tool-text">Click slope to place Slow sign</span>
+        <button type="button" class="hud-btn chip-btn" id="btn-tool-banner-clear">Clear</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-tool-banner-done">Done [Esc]</button>
+      </div>
 
       <section class="ride-results glass-panel hud-interactive" id="ride-results" role="dialog" aria-labelledby="ride-results-heading" aria-describedby="ride-lap-title ride-lap-stats" hidden>
         <h2 id="ride-results-heading">
@@ -1886,6 +1895,8 @@ export class AlpineHud {
         this.pickerH2hDetailsEl.scrollIntoView({ block: 'nearest' });
       });
     });
+    this.slopeToolBannerEl = root.querySelector('#slope-tool-banner')!;
+    this.slopeToolTextEl = root.querySelector('#slope-tool-text')!;
     this.rideResultsEl = root.querySelector('#ride-results')!;
     this.rideLapTitleEl = root.querySelector('#ride-lap-title')!;
     this.rideLapStatsEl = root.querySelector('#ride-lap-stats')!;
@@ -2392,11 +2403,14 @@ export class AlpineHud {
       const t = btn.dataset.tool as ClickTool;
       this.toolButtons.set(t, btn);
       btn.addEventListener('click', () => {
-        this.activeTool = t;
-        this.setActiveGroup(this.toolButtons, t);
-        this.syncAdvBadge();
-        this.cb.onClickToolChange(t);
+        this.setActiveClickTool(t, t !== 'inspect');
       });
+    });
+    root.querySelector('#btn-tool-banner-clear')!.addEventListener('click', () => {
+      this.cb.onClearObstacles();
+    });
+    root.querySelector('#btn-tool-banner-done')!.addEventListener('click', () => {
+      this.setActiveClickTool('inspect', false);
     });
 
     this.playDayBtn.addEventListener('click', () => {
@@ -3636,6 +3650,27 @@ export class AlpineHud {
     else this.playDayBtn.title = this.renderEnabled
       ? 'Animate riders, lifts, and slope conditions through the day'
       : 'Advance the forecast while the 3D view is paused';
+  }
+
+  public getActiveClickTool(): ClickTool {
+    return this.activeTool;
+  }
+
+  public setActiveClickTool(tool: ClickTool, closeDrawerOnPlace = false): void {
+    this.activeTool = tool;
+    this.setActiveGroup(this.toolButtons, tool);
+    this.syncAdvBadge();
+    const placing = tool !== 'inspect';
+    this.slopeToolBannerEl.hidden = !placing;
+    if (placing) {
+      const label = tool === 'slow_sign' ? 'Slow sign' : 'Safety net';
+      this.slopeToolTextEl.textContent = `Click slope to place ${label}`;
+    }
+    document.body.classList.toggle('is-placing-obstacle', placing);
+    if (placing && closeDrawerOnPlace) {
+      this.setDrawerOpen(false);
+    }
+    this.cb.onClickToolChange(tool);
   }
 
   public setActiveCamera(mode: CameraMode): void {

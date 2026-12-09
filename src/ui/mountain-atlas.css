@@ -2435,6 +2435,61 @@ dialog.resort-picker-dialog {
   border-color: var(--atlas-blue);
   color: #ffffff;
 }
+body.is-placing-obstacle canvas {
+  cursor: crosshair;
+}
+#slope-tool-banner.slope-tool-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 22, 36, 0.94);
+  border: 1px solid #414566;
+  color: #f4f6fc;
+  box-shadow: 0 10px 28px rgba(8, 10, 22, 0.48);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#slope-tool-banner.slope-tool-banner[hidden] {
+  display: none;
+}
+.slope-tool-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--atlas-lime);
+  flex: none;
+}
+.slope-tool-banner .chip-btn {
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #25273e;
+  border: 1px solid #464a6c;
+  color: #eef0fa;
+  font-size: 12px;
+  font-weight: 650;
+}
+.slope-tool-banner #btn-tool-banner-done {
+  background: var(--atlas-lime);
+  border-color: var(--atlas-lime);
+  color: #161826;
+}
+@media (max-width: 959px) {
+  .slope-tool-banner {
+    top: 66px;
+    max-width: calc(100vw - 20px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 12px;
+  }
+}
 #skier-inspector .insp-actions #btn-insp-ride.ride-takeover-btn {
   background: var(--atlas-lime);
   border-color: var(--atlas-lime);

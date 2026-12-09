@@ -1306,6 +1306,8 @@ export async function bootstrap(): Promise<void> {
       setRenderActive(!renderEnabled);
     } else if (e.key === 'Escape' && hud.isZenMode()) {
       hud.setZenMode(false);
+    } else if (e.key === 'Escape' && hud.getActiveClickTool() !== 'inspect') {
+      hud.setActiveClickTool('inspect', false);
     } else if (e.key === 'Escape' && sim.isPlayerRiding()) {
       exitRideSelfMode(true);
     } else if (e.key === 'Escape' && !e.defaultPrevented && selectedTrailIdx >= 0) {
