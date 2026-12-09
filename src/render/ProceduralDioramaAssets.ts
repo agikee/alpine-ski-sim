@@ -521,14 +521,25 @@ function buildStructures() {
   const termGroup = new THREE.Group();
   const termMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const termParts = [
-    // Deep concrete foundation skirt keeps station deck anchored on sloped terrain while preserving deck top at y=0.955.
+    // Deep concrete foundation skirt + snow-drift apron keep station deck anchored on sloped terrain while preserving deck top at y=0.955.
     makeTransformedPart(new THREE.BoxGeometry(STATION_DECK.width, 3.95, STATION_DECK.depth), 0x94a3b8, 0, -1.02, 0),
+    makeTransformedAoPart(new THREE.BoxGeometry(STATION_DECK.width + 1.1, 0.42, STATION_DECK.depth + 1.1), 0xcfddec, 0xf2f7fc, -0.21, 0.21, 0, 0.04, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, -3.2, 2.25, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, 3.2, 2.25, 0),
-    // Cantilevered lift-operator booth + blue smoked glass window band + grounded hillside support pier
+    // Galvanized support column collars & bracing
+    makeTransformedPart(new THREE.BoxGeometry(1.32, 0.34, 1.66), 0x64748b, -3.2, 1.12, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.32, 0.34, 1.66), 0x64748b, 3.2, 1.12, 0),
+    // Cantilevered lift-operator booth + panoramic sapphire glass mullions + sloped snow roof + hillside pier
     makeTransformedPart(new THREE.BoxGeometry(2.3, 3.6, 2.8), 0x64748b, 4.9, -1.25, 2.4),
     makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x334155, 4.9, 1.85, 2.4),
-    makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x38bdf8, 4.9, 2.25, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x60a5fa, 4.9, 2.25, 2.4),
+    // Dark anodized booth corner mullions & sloped snow-capped booth overhang
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 3.58, 2.25, 0.96),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 6.22, 2.25, 0.96),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 3.58, 2.25, 3.84),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 6.22, 2.25, 3.84),
+    makeTransformedPart(new THREE.BoxGeometry(2.96, 0.20, 3.52), 0x1e293b, 4.9, 3.30, 2.4, 0, 0, -0.06),
+    makeTransformedPart(new THREE.BoxGeometry(2.86, 0.16, 3.42), 0xf4f8fc, 4.9, 3.46, 2.4, 0, 0, -0.06),
     // Paired edge markings make the raised platform ends visible beneath the roof.
     ...[-1, 1].flatMap(end => [
       makeTransformedPart(new THREE.BoxGeometry(8.6, 0.08, 0.52), 0x253044, 0, 0.98, end * 5.24),
@@ -538,11 +549,20 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, -3.85, 1.25, 1.2),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 1.05, 8.2), 0xf59e0b, 3.85, 1.25, 1.2),
     makeTransformedPart(new THREE.CylinderGeometry(1.1, 1.25, 1.2, 10), 0x334155, 0, 4.05, -2.6),
-    // Architectural overhang roof + Doppelmayr D-Line slate/amber fascia trim + snow cornice
+    // Architectural Doppelmayr D-Line canopy + cobalt/amber fascia trim + standing-seam ribs & sculpted snow crown
     makeTransformedPart(new THREE.BoxGeometry(9.4, 1.32, 12.2), 0x1e293b, 0, 4.55, 0),
     makeTransformedPart(new THREE.BoxGeometry(9.52, 0.22, 12.32), 0x3b5278, 0, 4.92, 0),
     makeTransformedPart(new THREE.BoxGeometry(9.56, 0.12, 12.36), 0xf59e0b, 0, 4.08, 0),
-    makeTransformedPart(new THREE.BoxGeometry(9.7, 0.28, 12.5), 0xf8fafc, 0, 5.32, 0),
+    makeTransformedPart(new THREE.BoxGeometry(9.62, 0.18, 12.42), 0x334155, 0, 5.24, 0),
+    // Recessed aluminum standing-seam roof deck & central skylight housing
+    makeTransformedPart(new THREE.BoxGeometry(9.30, 0.12, 12.06), 0xcfd9e6, 0, 5.36, 0),
+    ...[-3.4, -1.7, 0, 1.7, 3.4].map(rx =>
+      makeTransformedPart(new THREE.BoxGeometry(0.14, 0.12, 11.96), 0x8da0b8, rx, 5.42, 0),
+    ),
+    // Softly crowned rooftop snow drift pillow + central drive-housing skylight ridge
+    makeTransformedAoPart(new THREE.BoxGeometry(8.5, 0.20, 11.1), 0xdae6f4, 0xf8fbff, -0.10, 0.10, 0, 5.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.6, 0.24, 6.2), 0x475569, 0, 5.62, -0.6),
+    makeTransformedPart(new THREE.BoxGeometry(2.2, 0.12, 5.6), 0x93c5fd, 0, 5.74, -0.6),
   ];
   const termMesh = new THREE.Mesh(mergeParts(termParts), termMat);
   termMesh.castShadow = true;

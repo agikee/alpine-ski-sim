@@ -391,6 +391,10 @@ input[type='range'].alpine-slider:focus-visible {
 .forecast-header #btn-jump-best-hour { color: var(--atlas-lime); background: #282d2d; border-color: #6d774d; }
 .atlas-key-slot:empty { display: none; }
 
+.glass-panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
 .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover, .ride-self-banner, .inspector-card {
   background: #191b2e; border-color: #4e506a; border-radius: 12px;
 }

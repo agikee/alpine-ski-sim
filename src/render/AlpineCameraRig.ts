@@ -201,7 +201,7 @@ export class AlpineCameraRig {
     const camScale = sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0;
     const camBack = (spectating ? 10.2 : 8.8) * camScale;
     let desiredCamX = pose.x - fx * camBack;
-    const desiredCamZ = pose.z - fz * camBack;
+    let desiredCamZ = pose.z - fz * camBack;
     // Keep Follow Cam safely out of treeline & central island trunks!
     const camTrail = sim.getTrailInfoAt(desiredCamX, desiredCamZ);
     let treeLiftY = 0;
@@ -210,8 +210,41 @@ export class AlpineCameraRig {
       desiredCamX += (camTrail.nearestCenterX - desiredCamX) * pull * 0.72;
       treeLiftY = pull * 2.4;
     }
+    // Keep chase camera clear of lift terminal canopies (e.g. summit drop-in on portrait mobile)
+    let terminalMinY = -Infinity;
+    const lifts = sim.getAllLifts();
+    const isInsideTerminal = (cx: number, cz: number): number => {
+      for (let li = 0; li < lifts.length; li++) {
+        const terms = lifts[li].terminals;
+        for (let ti = 0; ti < terms.length; ti++) {
+          const term = terms[ti];
+          if (Math.abs(cx - term.x) < term.extentX + 2.2 && Math.abs(cz - term.z) < term.extentZ + 2.2) {
+            return term.top + 1.85;
+          }
+        }
+      }
+      return -Infinity;
+    };
+    if (isInsideTerminal(desiredCamX, desiredCamZ) > -Infinity) {
+      const dx0 = desiredCamX - pose.x;
+      const dz0 = desiredCamZ - pose.z;
+      let cleared = false;
+      for (const frac of [0.85, 0.72, 0.60, 0.48, 0.38]) {
+        const tx = pose.x + dx0 * frac;
+        const tz = pose.z + dz0 * frac;
+        if (isInsideTerminal(tx, tz) === -Infinity) {
+          desiredCamX = tx;
+          desiredCamZ = tz;
+          cleared = true;
+          break;
+        }
+      }
+      if (!cleared) {
+        terminalMinY = isInsideTerminal(desiredCamX, desiredCamZ);
+      }
+    }
     const groundAtCam = sim.getElevationAt(desiredCamX, desiredCamZ);
-    const desiredCamY = Math.max(pose.y + (spectating ? 4.1 : 3.7) + treeLiftY, groundAtCam + 2.5);
+    const desiredCamY = Math.max(pose.y + (spectating ? 4.1 : 3.7) + treeLiftY, groundAtCam + 2.5, terminalMinY);
     outPos.set(desiredCamX, desiredCamY, desiredCamZ);
 
     const lookAhead = spectating ? 11.5 : 13.0;
