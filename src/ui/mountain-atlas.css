@@ -171,7 +171,7 @@
   color: var(--atlas-dim);
   font-size: var(--atlas-fs-meta);
 }
-.atlas-viewpoint select { min-height: 36px; max-width: 120px; border: 0; background: transparent; color: var(--atlas-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.atlas-viewpoint select { min-height: 36px; max-width: 138px; padding-right: 4px; border: 0; background: transparent; color: var(--atlas-ink); font: inherit; font-weight: 700; cursor: pointer; }
 #hud-root:is(.report-only,.is-riding) .atlas-top-controls, #hud-root:has(.zen-hidden.hud-topbar) .atlas-top-controls { display: none; }
 
 #hud-root { --forecast-bottom: 16px; }

@@ -1005,12 +1005,12 @@ export class ResortSectorTerrain implements TerrainSurfaceProvider {
 
     const baseBlend = 1 - smoothstep(portalT, Math.min(0.48, portalT + rampT * 0.65), ct);
     if (baseBlend > 0) {
-      const baseRailY = elevs[0] + bullwheelRelY;
+      const baseRailY = this.getElevation(pod.baseX, pod.baseZ) + bullwheelRelY;
       return baseRailY * baseBlend + midY * (1 - baseBlend);
     }
     const sumBlend = smoothstep(Math.max(0.52, 1 - portalT - rampT * 0.65), 1 - portalT, ct);
     if (sumBlend > 0) {
-      const sumRailY = elevs[elevs.length - 1] + bullwheelRelY;
+      const sumRailY = this.getElevation(pod.summitX, pod.summitZ) + bullwheelRelY;
       return sumRailY * sumBlend + midY * (1 - sumBlend);
     }
     return midY;

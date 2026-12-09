@@ -86,10 +86,22 @@ function trailTexture(
         ctx.fillStyle = backdropOnly ? 'rgba(242, 248, 255, 0.36)' : 'rgba(235, 246, 255, 0.55)';
         ctx.fill('evenodd');
       } else if (f.kind === 'lift') {
-        ctx.strokeStyle = backdropOnly ? 'rgba(56, 74, 98, 0.34)' : '#243247';
-        ctx.lineWidth = Math.max(backdropOnly ? 3 : 4, (backdropOnly ? 1.4 : 1.9) / pxPerM);
-        ctx.setLineDash([ctx.lineWidth * 3, ctx.lineWidth * 1.6]);
-        ctx.stroke();
+        if (backdropOnly) {
+          ctx.strokeStyle = 'rgba(56, 74, 98, 0.34)';
+          ctx.lineWidth = Math.max(3, 1.4 / pxPerM);
+          ctx.setLineDash([ctx.lineWidth * 3, ctx.lineWidth * 1.6]);
+          ctx.stroke();
+        } else {
+          const liftW = Math.max(7, 3.2 / pxPerM);
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = liftW * 1.65;
+          ctx.stroke();
+          ctx.strokeStyle = '#c81e2b';
+          ctx.lineWidth = liftW;
+          ctx.setLineDash([liftW * 2.6, liftW * 1.35]);
+          ctx.stroke();
+        }
       } else if (backdropOnly) {
         // Subtle natural snow-cut ski glades on surrounding mountains behind the active 3D lift sector.
         ctx.setLineDash([]);
@@ -102,10 +114,10 @@ function trailTexture(
         ctx.stroke();
       } else {
         ctx.setLineDash([]);
-        // Soft pale snow casing then difficulty-coded centerline so runs read cleanly on snow & forest.
-        const coreW = Math.max(11, 4.0 / pxPerM);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
-        ctx.lineWidth = coreW * 1.6;
+        // Crisp pale snow casing then bold difficulty-coded centerline so trails pop across wide resorts.
+        const coreW = Math.max(14, 6.2 / pxPerM);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = coreW * 1.65;
         ctx.stroke();
         ctx.strokeStyle = runStrokeColor(f.grade);
         ctx.lineWidth = coreW;
@@ -206,10 +218,10 @@ export class MappedMountain {
     this.mesh.position.copy(centre).multiplyScalar(-scale);
     this.scene.add(this.mesh);
     this.bounds = new THREE.Box3().setFromObject(this.mesh);
-    this.scene.background = new THREE.Color(0xdbe8f2);
-    this.scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x8da4b8, 1.55));
-    const sun = new THREE.DirectionalLight(0xfff8eb, 1.85);
-    sun.position.set(-3, 3, -2);
+    this.scene.background = new THREE.Color(0xcddfef);
+    this.scene.add(new THREE.HemisphereLight(0xeaf2ff, 0x4b6380, 0.90));
+    const sun = new THREE.DirectionalLight(0xfff6e5, 2.25);
+    sun.position.set(-4, 2.6, -2.5);
     this.scene.add(sun);
 
     const outer = this.material.clone();

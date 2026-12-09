@@ -66,4 +66,48 @@ describe('Lift terminal roof clearance and pylon sheave alignment across all 55 
     expect(shortArcViolations).toEqual([]);
     expect(sheaveViolations).toEqual([]);
   }, 60_000);
+
+  it('keeps dynamic networkSector featured lifts clear of summit and base roofs even over summit knolls', async () => {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const { NetworkTerrain } = await import('../src/sim/resorts/resortNetwork.ts');
+    const { buildNetworkSector, canModel } = await import('../src/sim/resorts/networkSector.ts');
+
+    const flagshipResorts = ['epic-park-city-ut', 'ikon-asn-sm', 'epic-vail-co', 'whistler-bc', 'niseko-jp'];
+    const roofViolations = [];
+    let dynamicAreas = 0;
+
+    for (const rid of flagshipResorts) {
+      const netPath = path.resolve('public/resort-networks', `${rid}.json`);
+      const terPath = path.resolve('public/resort-networks/terrain', `${rid}.json`);
+      if (!fs.existsSync(netPath) || !fs.existsSync(terPath)) continue;
+      const net = JSON.parse(fs.readFileSync(netPath, 'utf8'));
+      const td = JSON.parse(fs.readFileSync(terPath, 'utf8'));
+      const terrain = new NetworkTerrain(td.cols, td.rows, td.step, td.margin, td.elevations);
+      const lifts = (net.features ?? []).filter((f) => f.kind === 'lift' && canModel(f)).slice(0, 6);
+      for (const liftFeat of lifts) {
+        let spec;
+        try {
+          spec = buildNetworkSector(net, terrain, liftFeat);
+        } catch {
+          continue;
+        }
+        dynamicAreas++;
+        const sector = new ResortSectorTerrain(spec);
+        for (let i = 0; i < sector.podLifts.length; i++) {
+          const pod = sector.podLifts[i];
+          const termScale = i === 0 ? 1 : SECONDARY_TERMINAL_SCALE;
+          const tPortal = Math.min(0.23, (6.1 * termScale - 0.3) / Math.max(1, pod.path.length));
+          const baseClip = sector.getPodLiftCordHeightAtT(i, tPortal, false) - (sector.getElevation(pod.baseX, pod.baseZ) + 3.89 * termScale);
+          const sumClip = sector.getPodLiftCordHeightAtT(i, 1 - tPortal, false) - (sector.getElevation(pod.summitX, pod.summitZ) + 3.89 * termScale);
+          if (baseClip > 0.05 || sumClip > 0.05) {
+            roofViolations.push(`${rid} :: ${liftFeat.name || liftFeat.id} pod ${i}: base=${baseClip.toFixed(2)}, sum=${sumClip.toFixed(2)}`);
+          }
+        }
+      }
+    }
+
+    expect(dynamicAreas).toBeGreaterThanOrEqual(20);
+    expect(roofViolations).toEqual([]);
+  }, 60_000);
 });
