@@ -957,7 +957,7 @@ export class AlpineHud {
       <div id="resort-station-labels" aria-hidden="true"></div>
       <div class="resort-terrain-key hud-interactive" hidden>
         <div class="resort-terrain-key-head">
-          <span>Whole resort · <b>━</b> Run <b>┄</b> Lift</span>
+          <span>Whole resort · <b class="rt-key-run">━</b> Run <b class="rt-key-lift">┄</b> Lift</span>
           <button type="button" class="hud-btn resort-terrain-back" id="btn-whole-resort-back">← Back to lift view</button>
         </div>
         <span id="resort-area-outline" hidden>▱ Outlined area is the current simulation</span>

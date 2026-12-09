@@ -1723,6 +1723,8 @@ dialog.resort-picker-dialog {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
 .resort-terrain-key-head > span { font-weight: 650; color: var(--atlas-ink); }
+.resort-terrain-key .rt-key-run { color: var(--atlas-blue); font-weight: 800; }
+.resort-terrain-key .rt-key-lift { color: #d63b3b; font-weight: 800; }
 .resort-terrain-key-actions {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }

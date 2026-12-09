@@ -356,8 +356,9 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.CapsuleGeometry(0.18, 0.36, 4, 8), 0xffffff, 0, 1.12, -0.02, 0.14, 0, 0),
     // Smooth rounded shoulder cap spanning cleanly into left (+X) and right (-X) arm sockets
     makeTransformedPart(new THREE.CapsuleGeometry(0.096, 0.30, 4, 8), 0xf8fafc, 0, 1.30, 0.035, 0.12, 0, Math.PI / 2),
-    // Compact avalanche pack shading slightly darker than jacket
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.28, 0.11), 0xb8c4d4, 0, 1.15, -0.17, 0.14, 0, 0),
+    // Sculpted tonal avalanche pack + light top-lid accent for depth in Chase cam
+    makeTransformedPart(new THREE.CapsuleGeometry(0.105, 0.15, 4, 8), 0x4b586b, 0, 1.14, -0.17, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.045, 0.08), 0xe2e8f0, 0, 1.25, -0.185, 0.14, 0, 0),
     // Left & Right upper/forearms angling cleanly from shoulders (x=±0.21, y=1.28) to mittens (x=±0.29, y=0.96, z=+0.26)
     makeTransformedPart(new THREE.CapsuleGeometry(0.064, 0.33, 3, 6), 0xf1f5f9, 0.242, 1.13, 0.125, -0.62, 0, 0.18),
     makeTransformedPart(new THREE.CapsuleGeometry(0.064, 0.33, 3, 6), 0xf1f5f9, -0.242, 1.13, 0.125, -0.62, 0, -0.18),
@@ -366,9 +367,9 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, -0.30, 0.96, 0.27),
   ];
 
-  // Pants & alpine boots (grounded around x = ±0.14 with solid hip block eliminating waist gap)
+  // Pants & alpine boots (grounded around x = ±0.14 with smooth rounded hip pelvis eliminating waist gap)
   const pantsParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.36, 0.18, 0.24), 0x1e293b, 0, 0.80, -0.04),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.115, 0.16, 4, 8), 0x1e293b, 0, 0.80, -0.04, 0, 0, Math.PI / 2),
     makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, 0.14, 0.64, -0.02, -0.18, 0, 0),
     makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, -0.14, 0.64, -0.02, -0.18, 0, 0),
     makeTransformedPart(new THREE.CapsuleGeometry(0.075, 0.30, 3, 6), 0x1e293b, 0.14, 0.34, 0.04, 0.16, 0, 0),
@@ -450,8 +451,8 @@ function buildBoarderMeshes() {
   ];
 
   const legsParts = [
-    // Solid snowboard-pants hip/pelvis seat connecting torso cleanly into both thighs
-    makeTransformedPart(new THREE.BoxGeometry(0.26, 0.18, 0.34), 0x1e293b, 0.0, 0.80, 0.0),
+    // Smooth rounded snowboard-pants hip/pelvis seat connecting torso cleanly into both thighs
+    makeTransformedPart(new THREE.CapsuleGeometry(0.115, 0.15, 4, 8), 0x1e293b, 0.0, 0.80, 0.0, Math.PI / 2, 0, 0),
     // Athletic A-frame freeride thighs angling outward from hips (z=±0.12) to knees (z=±0.24)
     makeTransformedPart(new THREE.CapsuleGeometry(0.088, 0.34, 3, 6), 0x1e293b, -0.02, 0.65, 0.175, -0.34, 0, 0),
     makeTransformedPart(new THREE.CapsuleGeometry(0.088, 0.34, 3, 6), 0x1e293b, 0.02, 0.65, -0.175, 0.34, 0, 0),
