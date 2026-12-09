@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { loadBakedSectorSpec } from '../src/sim/resorts/sectorLoader.ts';
 import { ResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
-import { computeSafeCrestPose, computeSafeOverviewPose } from '../src/render/cameraFraming.ts';
+import { LiftPath } from '../src/sim/LiftPath.ts';
+import { computeLiftPovPose, computeSafeCrestPose, computeSafeOverviewPose } from '../src/render/cameraFraming.ts';
 
 describe('overview and crest camera framing across all playable resorts', () => {
   it('never places the overview camera underground or behind an occluding ridge across all 55 resorts', async () => {
@@ -57,6 +58,40 @@ describe('overview and crest camera framing across all playable resorts', () => 
           violations.push(`${resort.id} crest sightline blocked at t=${t.toFixed(2)}`);
           break;
         }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it('mounts Chairlift POV strictly outward from lift towers and above snow across all 55 resorts', async () => {
+    const violations = [];
+
+    for (const resort of RESORT_LIST) {
+      const spec = await loadBakedSectorSpec(resort.id);
+      const sector = new ResortSectorTerrain(spec);
+      const liftPath = new LiftPath(
+        { x: spec.lift.baseX, z: spec.lift.baseZ },
+        { x: spec.lift.summitX, z: spec.lift.summitZ },
+        spec.lift.via ?? [],
+      );
+      const p = liftPath.at(0.35);
+      const yaw = Math.atan2(p.dirX, p.dirZ);
+      const chair = {
+        x: p.x - p.dirZ * 2.9,
+        y: sector.getElevation(p.x, p.z) + 12.5,
+        z: p.z + p.dirX * 2.9,
+        yaw,
+        pitch: 0.2,
+      };
+      const pose = computeLiftPovPose(chair, (x, z) => sector.getElevation(x, z));
+      const distFromCenterline = liftPath.distanceTo(pose.camX, pose.camZ);
+      if (distFromCenterline < 5.0) {
+        violations.push(`${resort.id} lift_pov too close to lift tower centerline (${distFromCenterline.toFixed(2)}u)`);
+      }
+      const groundY = sector.getElevation(pose.camX, pose.camZ);
+      if (pose.camY < groundY + 2.1) {
+        violations.push(`${resort.id} lift_pov too close to ground (${pose.camY.toFixed(1)} vs ${groundY.toFixed(1)})`);
       }
     }
 

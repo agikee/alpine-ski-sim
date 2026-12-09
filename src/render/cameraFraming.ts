@@ -124,3 +124,31 @@ export function computeSafeCrestPose(sector?: ResortSectorTerrain | null): Camer
 
   return { camX, camY, camZ, targetX, targetY, targetZ };
 }
+
+/**
+ * Computes a clear, unobstructed passenger-side Chairlift POV camera pose mounted
+ * cleanly on the outward side of an ascending chair/gondola (away from steel lift
+ * pylons on both straight and curved lifts) looking uphill and across the open runs.
+ */
+export function computeLiftPovPose(
+  chair: { x: number; y: number; z: number; yaw: number; pitch: number },
+  elevFn?: (x: number, z: number) => number,
+): CameraOverviewPose {
+  const fx = Math.sin(chair.yaw);
+  const fz = Math.cos(chair.yaw);
+  // Ascending chairs ride at +BULLWHEEL_RADIUS along (-dirZ, +dirX) = (-fz, +fx),
+  // which is guaranteed outward from the lift tower centerline even on bent lifts.
+  const outX = -fz;
+  const outZ = fx;
+
+  const camX = chair.x + outX * 2.45 + fx * 1.65;
+  const camZ = chair.z + outZ * 2.45 + fz * 1.65;
+  const groundY = elevFn ? elevFn(camX, camZ) : -Infinity;
+  const camY = Math.max(chair.y - 1.95, groundY + 2.2);
+
+  const targetX = chair.x + fx * 62 + outX * 26;
+  const targetZ = chair.z + fz * 62 + outZ * 26;
+  const targetY = chair.y + Math.sin(chair.pitch) * 44 - 2.4;
+
+  return { camX, camY, camZ, targetX, targetY, targetZ };
+}

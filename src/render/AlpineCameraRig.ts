@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import type { InterpolatedAgentPose, SkierSimulation } from '../sim/SkierSimulation.ts';
 import type { CameraMode, SkierAgent } from '../sim/types.ts';
-import { computeSafeCrestPose, computeSafeOverviewPose, ensureClearSightlineY } from './cameraFraming.ts';
+import { computeLiftPovPose, computeSafeCrestPose, computeSafeOverviewPose, ensureClearSightlineY } from './cameraFraming.ts';
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
@@ -148,7 +148,9 @@ export class AlpineCameraRig {
         this.camera.lookAt(this.followLook);
       }
     } else if (mode === 'lift_pov' && sim) {
-      const ascending = sim.lift.chairs.find((c) => c.ascending && c.s > 0.06 && c.s < 0.36);
+      const ascending =
+        sim.lift.chairs.find((c) => c.ascending && c.s >= 0.14 && c.s <= 0.34) ??
+        sim.lift.chairs.find((c) => c.ascending && c.s > 0.06 && c.s < 0.40);
       if (ascending) this.liftPovChairIdx = ascending.index;
     }
   }
@@ -628,35 +630,17 @@ export class AlpineCameraRig {
     if (this.mode === 'lift_pov') {
       this.updateDynamicFov(this.baseFov, dt);
       let chair = sim.lift.chairs[this.liftPovChairIdx];
-      if (!chair || !chair.ascending || chair.s > 0.40 || chair.s < 0.05) {
+      if (!chair || !chair.ascending || chair.s > 0.43 || chair.s < 0.06) {
         const nextAsc =
-          sim.lift.chairs.find((c) => c.ascending && c.s >= 0.07 && c.s <= 0.25) ?? sim.lift.chairs[0];
+          sim.lift.chairs.find((c) => c.ascending && c.s >= 0.14 && c.s <= 0.34) ??
+          sim.lift.chairs.find((c) => c.ascending && c.s >= 0.07 && c.s <= 0.40) ??
+          sim.lift.chairs[0];
         this.liftPovChairIdx = nextAsc.index;
         chair = nextAsc;
       }
-      // Mount on the outward edge of the ascending chair (away from steel lift pylons) looking uphill & across the ski runs.
-      const fx = Math.sin(chair.yaw);
-      const fz = Math.cos(chair.yaw);
-      const sideX = Math.cos(chair.yaw);
-      const sideZ = -Math.sin(chair.yaw);
-      const liftMidX = (sim.lift.baseX + sim.lift.summitX) * 0.5;
-      const liftMidZ = (sim.lift.baseZ + sim.lift.summitZ) * 0.5;
-      // Determine which lateral side points AWAY from the lift tower centerline.
-      const awaySign = (chair.x - liftMidX) * sideX + (chair.z - liftMidZ) * sideZ >= 0 ? 1 : -1;
-      const outX = sideX * awaySign;
-      const outZ = sideZ * awaySign;
-      this.camera.position.set(
-        chair.x + outX * 1.45 + fx * 1.35,
-        chair.y - 1.88,
-        chair.z + outZ * 1.45 + fz * 1.35,
-      );
-
-      // Look uphill & slightly across the open mountain slope (never into a lift tower).
-      this.camera.lookAt(
-        chair.x + fx * 72 + outX * 16,
-        chair.y + Math.sin(chair.pitch) * 52 - 3.2,
-        chair.z + fz * 72 + outZ * 16,
-      );
+      const pose = computeLiftPovPose(chair, (x, z) => sim.getElevationAt(x, z));
+      this.camera.position.set(pose.camX, pose.camY, pose.camZ);
+      this.camera.lookAt(pose.targetX, pose.targetY, pose.targetZ);
       return;
     }
 

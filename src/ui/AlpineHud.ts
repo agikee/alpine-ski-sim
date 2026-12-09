@@ -1229,8 +1229,8 @@ export class AlpineHud {
           <div class="trail-map-head-actions">
             <a class="official-map-link" id="trail-official-map-link" href="#" target="_blank" rel="noopener noreferrer" title="Open resort official trail map (new tab)" aria-label="Open resort official trail map in a new tab">↗</a>
             <button type="button" class="hud-btn trail-all-btn" id="btn-trail-all" hidden title="Return to full mountain overview">All</button>
-            <button type="button" class="hud-btn" id="btn-close-trail-map" aria-label="Close trail map">✕</button>
             <button type="button" class="hud-btn trail-expand-btn" id="btn-trail-expand" aria-pressed="false" title="Expand or compact trail map" aria-label="Expand trail map">⤢</button>
+            <button type="button" class="hud-btn" id="btn-close-trail-map" aria-label="Close trail map">✕</button>
           </div>
         </div>
         <div class="network-scopes" role="group" aria-label="Trail map coverage">
