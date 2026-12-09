@@ -20,6 +20,7 @@ import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import { MAX_SKIERS, SkierSimulation, type InterpolatedAgentPose } from '../sim/SkierSimulation.ts';
 import type { PlacedObstacle, SkierAgent } from '../sim/types.ts';
 import { buildProceduralDioramaKit } from './ProceduralDioramaAssets.ts';
+import { findSafeChaletPlacement } from './chaletPlacement.ts';
 
 interface InstancedPartGroup {
   meshes: THREE.InstancedMesh[];
@@ -716,21 +717,49 @@ export class InstancedMountainRenderer {
       });
     };
 
-    const baseSide = sector ? (baseX >= 0 ? -1 : 1) : -1;
-    const baseCx = clamp(baseX + baseSide * 26, -175, 175);
-    const baseCz = clamp(baseZ + 12, 160, 295);
+    const chaletLifts = sector?.podLifts.flatMap(lift => lift.returnPath ? [lift.path, lift.returnPath] : [lift.path]) ?? [path];
+    const chaletTerminals = sector?.podLifts.flatMap(lift => [
+      { x: lift.baseX, z: lift.baseZ },
+      { x: lift.summitX, z: lift.summitZ },
+    ]) ?? [{ x: baseX, z: baseZ }, { x: summitX, z: summitZ }];
+    const chaletBounds = sector ? sector.worldBounds : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
+
+    const basePlacement = findSafeChaletPlacement({
+      anchorX: baseX,
+      anchorZ: baseZ,
+      preferredSide: sector ? (baseX >= 0 ? -1 : 1) : -1,
+      preferredDz: 12,
+      bounds: chaletBounds,
+      lifts: chaletLifts,
+      terminals: chaletTerminals,
+      trailFn,
+      slopeFn,
+    });
+    const baseCx = basePlacement.x;
+    const baseCz = basePlacement.z;
+    const baseChaletYaw = basePlacement.yaw;
     const baseChalet = kit.chalet.clone(true);
     baseChalet.position.set(baseCx, elevFn(baseCx, baseCz), baseCz);
-    baseChalet.rotation.y = Math.PI * 0.94;
+    baseChalet.rotation.y = baseChaletYaw;
     registerChalet(baseChalet);
     this.sectorPropsGroup.add(baseChalet);
 
-    const sumSide = sector ? (summitX >= 0 ? -1 : 1) : -1;
-    const sumCx = clamp(summitX + sumSide * 28, -175, 175);
-    const sumCz = clamp(summitZ - 8, -298, -140);
+    const summitPlacement = findSafeChaletPlacement({
+      anchorX: summitX,
+      anchorZ: summitZ,
+      preferredSide: sector ? (summitX >= 0 ? -1 : 1) : -1,
+      preferredDz: -8,
+      bounds: chaletBounds,
+      lifts: chaletLifts,
+      terminals: chaletTerminals,
+      trailFn,
+      slopeFn,
+    });
+    const sumCx = summitPlacement.x;
+    const sumCz = summitPlacement.z;
     const summitChalet = kit.chalet.clone(true);
     summitChalet.position.set(sumCx, elevFn(sumCx, sumCz), sumCz);
-    summitChalet.rotation.y = -0.15;
+    summitChalet.rotation.y = summitPlacement.yaw;
     summitChalet.scale.setScalar(1.08);
     registerChalet(summitChalet);
     this.sectorPropsGroup.add(summitChalet);
@@ -768,6 +797,10 @@ export class InstancedMountainRenderer {
       kit.firMeshGeo,
       kit.firMeshMat,
       sector,
+      baseCx,
+      baseCz,
+      sumCx,
+      sumCz,
     );
     this.populateAlpineRocks(
       kit.rockMeshGeo,
@@ -785,8 +818,8 @@ export class InstancedMountainRenderer {
       slopeFn,
       trailFn,
     );
-    this.populatePisteMarkers(kit.pisteMarker, sector, elevFn);
-    this.populateResortFurniture(kit, sector, baseX, baseZ, summitX, summitZ, baseCx, baseCz, elevFn);
+    this.populatePisteMarkers(kit.pisteMarker, sector, elevFn, trailFn);
+    this.populateResortFurniture(kit, sector, baseX, baseZ, summitX, summitZ, baseCx, baseCz, baseChaletYaw, elevFn, trailFn);
   }
 
   private buildLiftHaulCables(
@@ -820,14 +853,21 @@ export class InstancedMountainRenderer {
     firGeo: THREE.BufferGeometry,
     firMat: THREE.MeshStandardMaterial,
     sector: ResortSectorTerrain | null,
+    baseCx: number,
+    baseCz: number,
+    sumCx: number,
+    sumCz: number,
   ): void {
     const { pineSpots, birchSpots, firSpots } = getSectorForestLayout(sector);
+    const keepClearOfChalets = (sp: TreeSpot): boolean =>
+      Math.hypot(sp.x - baseCx, sp.z - baseCz) > 14.5 && Math.hypot(sp.x - sumCx, sp.z - sumCz) > 14.5;
 
     const emitForest = (
       geo: THREE.BufferGeometry,
       mat: THREE.MeshStandardMaterial,
-      spots: TreeSpot[],
+      rawSpots: TreeSpot[],
     ): void => {
+      const spots = rawSpots.filter(keepClearOfChalets);
       if (spots.length === 0) return;
       const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
       mesh.name = 'Mapped forest';
@@ -880,8 +920,6 @@ export class InstancedMountainRenderer {
     trailFn: (x: number, z: number) => { outsidePisteDist?: number; islandMask: number },
   ): void {
     const wb = sector ? sector.worldBounds : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
-    const spanX = wb.maxX - wb.minX;
-    const spanZ = wb.maxZ - wb.minZ;
     const maxRocks = 145;
     const spots: Array<{ x: number; y: number; z: number; sx: number; sy: number; sz: number; yaw: number; pitch: number; roll: number }> = [];
 
@@ -893,9 +931,14 @@ export class InstancedMountainRenderer {
 
     const lifts = sector?.podLifts.flatMap(lift => lift.returnPath ? [lift.path, lift.returnPath] : [lift.path]) ??
       [new LiftPath({ x: baseX, z: baseZ }, { x: summitX, z: summitZ })];
+    const edgeMargin = 14;
+    const minRockX = wb.minX + edgeMargin;
+    const spanRockX = Math.max(10, wb.maxX - wb.minX - edgeMargin * 2);
+    const minRockZ = wb.minZ + edgeMargin;
+    const spanRockZ = Math.max(10, wb.maxZ - wb.minZ - edgeMargin * 2);
     for (let attempt = 0; attempt < 3600 && spots.length < maxRocks; attempt++) {
-      const x = wb.minX + nextRand() * spanX;
-      const z = wb.minZ + nextRand() * spanZ;
+      const x = minRockX + nextRand() * spanRockX;
+      const z = minRockZ + nextRand() * spanRockZ;
       const trail = trailFn(x, z);
       const outD = trail.outsidePisteDist ?? 0;
       if (outD < 6.2) continue;
@@ -908,9 +951,10 @@ export class InstancedMountainRenderer {
       const onBoulderField = outD > 14.0 && slope >= 14.0 && nextRand() < 0.30;
       if (onSteepRidge || onBoulderField) {
         const baseScale = 0.85 + nextRand() * 1.55;
+        const slopeSink = 0.45 + Math.min(1.2, (slope / 35) * 0.85) * baseScale;
         spots.push({
           x,
-          y: elevFn(x, z) - 0.35,
+          y: elevFn(x, z) - slopeSink,
           z,
           sx: baseScale * (0.9 + nextRand() * 0.4),
           sy: baseScale * (0.75 + nextRand() * 0.45),
@@ -926,9 +970,10 @@ export class InstancedMountainRenderer {
           const tx = x + Math.cos(ang) * distT;
           const tz = z + Math.sin(ang) * distT;
           const talusScale = baseScale * (0.38 + nextRand() * 0.28);
+          const talusSlope = slopeFn(tx, tz);
           spots.push({
             x: tx,
-            y: elevFn(tx, tz) - 0.25,
+            y: elevFn(tx, tz) - (0.3 + Math.min(0.8, (talusSlope / 35) * 0.6) * talusScale),
             z: tz,
             sx: talusScale * 1.15,
             sy: talusScale * 0.72,
@@ -968,20 +1013,33 @@ export class InstancedMountainRenderer {
     markerMeshes: THREE.Mesh[],
     sector: ResortSectorTerrain | null,
     elevFn: (x: number, z: number) => number,
+    trailFn: (x: number, z: number) => { outsidePisteDist?: number },
   ): void {
     const markerSpots: Array<{ x: number; z: number; yaw: number; hex: number }> = [];
     const diffHex = (diff: string): number =>
       diff === 'easy' ? 0x22c55e : diff === 'intermediate' ? 0x38bdf8 : diff === 'advanced' ? 0xf97316 : 0xef4444;
+    const tryAddMarker = (x: number, z: number, yaw: number, hex: number): void => {
+      if (markerSpots.length >= 440) return;
+      // Keep boundary poles strictly on outer piste edges, never inside merged or shared runs.
+      if ((trailFn(x, z).outsidePisteDist ?? 0) < -2.2) return;
+      for (let i = 0; i < markerSpots.length; i++) {
+        const dx = markerSpots[i].x - x;
+        const dz = markerSpots[i].z - z;
+        if (dx * dx + dz * dz < 100) return;
+      }
+      markerSpots.push({ x, z, yaw, hex });
+    };
 
     if (sector) {
       for (let tIdx = 0; tIdx < sector.compiledTrails.length && markerSpots.length < 440; tIdx++) {
         const ct = sector.compiledTrails[tIdx];
-        const hw = Math.max(6, ct.spec.halfWidth - 1.8);
+        const hw = Math.max(6, ct.spec.halfWidth - 1.2);
         const hex = diffHex(ct.spec.difficulty);
-        for (let d = 22; d < ct.totalLen - 22 && markerSpots.length < 440; d += 20) {
+        const startD = Math.max(22, ct.coreStartP * ct.totalLen);
+        for (let d = startD; d < ct.totalLen - 22 && markerSpots.length < 440; d += 22) {
           const pt = sector.samplePointAtProgress(tIdx, d / ct.totalLen);
-          markerSpots.push({ x: pt.x - pt.rightX * hw, z: pt.z - pt.rightZ * hw, yaw: 0.08, hex });
-          markerSpots.push({ x: pt.x + pt.rightX * hw, z: pt.z + pt.rightZ * hw, yaw: -0.08, hex });
+          tryAddMarker(pt.x - pt.rightX * hw, pt.z - pt.rightZ * hw, 0.08, hex);
+          tryAddMarker(pt.x + pt.rightX * hw, pt.z + pt.rightZ * hw, -0.08, hex);
         }
       }
     } else {
@@ -1031,7 +1089,9 @@ export class InstancedMountainRenderer {
     summitZ: number,
     baseCx: number,
     baseCz: number,
+    baseChaletYaw: number,
     elevFn: (x: number, z: number) => number,
+    trailFn: (x: number, z: number) => { outsidePisteDist?: number },
   ): void {
     // 1. Snowmaking Tower Fan Guns along primary/easy/intermediate groomer margins
     const gunSpots: Array<{ x: number; z: number; yaw: number }> = [];
@@ -1048,6 +1108,8 @@ export class InstancedMountainRenderer {
           const side = gunSpots.length % 2 === 0 ? 1 : -1;
           const gx = pt.x + pt.rightX * hw * side;
           const gz = pt.z + pt.rightZ * hw * side;
+          // Never drop a snow gun inside an adjacent merged ski run.
+          if ((trailFn(gx, gz).outsidePisteDist ?? 0) < -1.0) continue;
           const yaw = Math.atan2(-pt.rightX * side + pt.tangentX * 0.45, -pt.rightZ * side + pt.tangentZ * 0.45);
           gunSpots.push({ x: gx, z: gz, yaw });
         }
@@ -1072,36 +1134,59 @@ export class InstancedMountainRenderer {
       commitGroup(gunGroup, gunSpots.length);
     }
 
-    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza
+    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza (kept off trail centerlines)
     const signSpots: Array<{ x: number; z: number; yaw: number }> = [];
+    const pushSignIfEdge = (x: number, z: number, yaw: number): void => {
+      if ((trailFn(x, z).outsidePisteDist ?? 0) >= -2.5) signSpots.push({ x, z, yaw });
+    };
     if (sector) {
       for (const jn of sector.junctions.slice(0, 10)) {
         const side = jn.worldX >= 0 ? -1 : 1;
-        signSpots.push({ x: jn.worldX + side * 4.5, z: jn.worldZ - 3.5, yaw: Math.atan2(-side * 0.3, 1.0) });
+        // Step outward from junction center to place the signpost cleanly at the snow margin.
+        let sx = jn.worldX + side * 6.5;
+        const sz = jn.worldZ - 3.5;
+        for (let step = 0; step < 5 && (trailFn(sx, sz).outsidePisteDist ?? 0) < -2.0; step++) {
+          sx += side * 4.5;
+        }
+        pushSignIfEdge(sx, sz, Math.atan2(-side * 0.3, 1.0));
       }
     }
-    signSpots.push({ x: summitX - 6.5, z: summitZ + 7.5, yaw: 0.25 });
-    signSpots.push({ x: summitX + 6.5, z: summitZ + 7.5, yaw: -0.25 });
-    const signGroup = buildInstancedGroup(this.sectorPropsGroup, kit.trailSignpost, signSpots.length, true, true);
-    for (let i = 0; i < signSpots.length; i++) {
-      const ss = signSpots[i];
-      this.mTmp.makeRotationY(ss.yaw);
-      this.mTmp.setPosition(ss.x, elevFn(ss.x, ss.z), ss.z);
-      setGroupMatrix(signGroup, i, this.mTmp);
+    pushSignIfEdge(summitX - 7.5, summitZ + 7.5, 0.25);
+    pushSignIfEdge(summitX + 7.5, summitZ + 7.5, -0.25);
+    if (signSpots.length > 0) {
+      const signGroup = buildInstancedGroup(this.sectorPropsGroup, kit.trailSignpost, signSpots.length, true, true);
+      for (let i = 0; i < signSpots.length; i++) {
+        const ss = signSpots[i];
+        this.mTmp.makeRotationY(ss.yaw);
+        this.mTmp.setPosition(ss.x, elevFn(ss.x, ss.z), ss.z);
+        setGroupMatrix(signGroup, i, this.mTmp);
+      }
+      commitGroup(signGroup, signSpots.length);
     }
-    commitGroup(signGroup, signSpots.length);
 
-    // 3. Base Plaza Ski Racks aligned in front of Base Day Lodge
-    const rackCount = 5;
-    const rackGroup = buildInstancedGroup(this.sectorPropsGroup, kit.skiRack, rackCount, true, true);
-    for (let i = 0; i < rackCount; i++) {
-      const rx = baseCx + (i - 2) * 3.6;
-      const rz = baseCz - 8.4;
-      this.mTmp.makeRotationY(0.18);
-      this.mTmp.setPosition(rx, elevFn(rx, rz), rz);
-      setGroupMatrix(rackGroup, i, this.mTmp);
+    // 3. Base Plaza Ski Racks aligned along the front apron of the Base Day Lodge (kept off ski trails)
+    const rackSpots: Array<{ x: number; z: number; yaw: number }> = [];
+    const fwdX = Math.sin(baseChaletYaw);
+    const fwdZ = Math.cos(baseChaletYaw);
+    const rightX = Math.cos(baseChaletYaw);
+    const rightZ = -Math.sin(baseChaletYaw);
+    for (let i = 0; i < 5; i++) {
+      const along = (i - 2) * 3.4;
+      const rx = baseCx + fwdX * 8.6 + rightX * along;
+      const rz = baseCz + fwdZ * 8.6 + rightZ * along;
+      if ((trailFn(rx, rz).outsidePisteDist ?? 0) < 1.5) continue;
+      rackSpots.push({ x: rx, z: rz, yaw: baseChaletYaw });
     }
-    commitGroup(rackGroup, rackCount);
+    if (rackSpots.length > 0) {
+      const rackGroup = buildInstancedGroup(this.sectorPropsGroup, kit.skiRack, rackSpots.length, true, true);
+      for (let i = 0; i < rackSpots.length; i++) {
+        const rs = rackSpots[i];
+        this.mTmp.makeRotationY(rs.yaw);
+        this.mTmp.setPosition(rs.x, elevFn(rs.x, rs.z), rs.z);
+        setGroupMatrix(rackGroup, i, this.mTmp);
+      }
+      commitGroup(rackGroup, rackSpots.length);
+    }
   }
 
   private attachSnowcatHeadlights(): void {

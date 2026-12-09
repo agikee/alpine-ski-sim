@@ -545,12 +545,16 @@ function buildStructures() {
   const chalet = new THREE.Group();
   const chaletWindowMats: THREE.MeshLambertMaterial[] = [];
   const chaletStructParts = [
-    // Granite foundation + chimney stack
-    makeTransformedPart(new THREE.BoxGeometry(15.6, 1.55, 11.8), 0x64748b, 0, 0.78, 0),
+    // Deep granite foundation skirt (extends below y=0 to stay anchored on alpine slopes) + chimney stack
+    makeTransformedPart(new THREE.BoxGeometry(15.6, 6.0, 11.8), 0x64748b, 0, -1.45, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.5, 10.6, 1.5), 0x475569, -4.6, 5.3, -2.6),
     makeTransformedPart(new THREE.BoxGeometry(1.72, 0.28, 1.72), 0xf8fafc, -4.6, 10.68, -2.6),
-    // Wrap-around timber sun deck + railing
+    // Wrap-around timber sun deck + railing + deep hillside pilings
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0x92400e, 0, 1.60, 6.8),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, -7.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, -2.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, 2.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, 7.6, -1.4, 8.75),
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.12, 0.14), 0x78350f, 0, 2.52, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -7.8, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -3.9, 2.08, 9.0),

@@ -14,6 +14,8 @@ export class AlpineCameraRig {
   private mode: CameraMode = 'drone';
   private followPos = new THREE.Vector3(-45, 95, 110);
   private followLook = new THREE.Vector3(0, 58, 10);
+  private readonly followGoalPos = new THREE.Vector3();
+  private readonly followGoalLook = new THREE.Vector3();
   private liftPovChairIdx = 4;
   private tweenActive = false;
   private readonly tweenCamGoal = new THREE.Vector3();
@@ -132,8 +134,9 @@ export class AlpineCameraRig {
     } else if (mode === 'follow' && sim) {
       const target = this.resolveFollowSkier(sim);
       if (target) {
-        this.followPos.set(target.x - Math.sin(target.yaw) * 8, target.y + 3.4, target.z - Math.cos(target.yaw) * 8);
-        this.followLook.set(target.x + Math.sin(target.yaw) * 10, target.y + 0.8, target.z + Math.cos(target.yaw) * 10);
+        this.computeFollowGoals(sim, target, this.followPos, this.followLook);
+        this.camera.position.copy(this.followPos);
+        this.camera.lookAt(this.followLook);
       }
     } else if (mode === 'ski_pov' && sim) {
       const target = this.resolveFollowSkier(sim);
@@ -150,6 +153,36 @@ export class AlpineCameraRig {
       const ascending = sim.lift.chairs.find((c) => c.ascending && c.s > 0.06 && c.s < 0.36);
       if (ascending) this.liftPovChairIdx = ascending.index;
     }
+  }
+
+  private computeFollowGoals(
+    sim: SkierSimulation,
+    pose: Pick<InterpolatedAgentPose, 'x' | 'y' | 'z' | 'yaw'>,
+    outPos: THREE.Vector3,
+    outLook: THREE.Vector3,
+  ): void {
+    const fx = Math.sin(pose.yaw);
+    const fz = Math.cos(pose.yaw);
+    const camBack = 8.2 * (sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0);
+    let desiredCamX = pose.x - fx * camBack;
+    const desiredCamZ = pose.z - fz * camBack;
+    // Keep Follow Cam safely out of treeline & central island trunks!
+    const camTrail = sim.getTrailInfoAt(desiredCamX, desiredCamZ);
+    let treeLiftY = 0;
+    if ((camTrail.outsidePisteDist ?? 0) > -3.5) {
+      const pull = Math.min(1, ((camTrail.outsidePisteDist ?? 0) + 3.5) / 10.0);
+      desiredCamX += (camTrail.nearestCenterX - desiredCamX) * pull * 0.72;
+      treeLiftY = pull * 2.4;
+    }
+    const groundAtCam = sim.getElevationAt(desiredCamX, desiredCamZ);
+    const desiredCamY = Math.max(pose.y + 3.6 + treeLiftY, groundAtCam + 2.5);
+    outPos.set(desiredCamX, desiredCamY, desiredCamZ);
+
+    const lookX = pose.x + fx * 13.5;
+    const lookZ = pose.z + fz * 13.5;
+    const lookGroundY = sim.getElevationAt(lookX, lookZ);
+    const lookY = Math.min(pose.y + 1.05, lookGroundY + 1.6);
+    outLook.set(lookX, lookY, lookZ);
   }
 
   public getActiveFollowAgentId(sim: SkierSimulation): number {
@@ -565,36 +598,23 @@ export class AlpineCameraRig {
           ? sim.getInterpolatedAgentPoseInto(agentIdx, interpAlpha, this.poseScratch)
           : target;
 
-      const fx = Math.sin(pose.yaw);
-      const fz = Math.cos(pose.yaw);
-      const camBack = 8.2 * (sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0);
-      let desiredCamX = pose.x - fx * camBack;
-      const desiredCamZ = pose.z - fz * camBack;
-      // Keep Follow Cam safely out of treeline & central island trunks!
-      const camTrail = sim.getTrailInfoAt(desiredCamX, desiredCamZ);
-      let treeLiftY = 0;
-      if ((camTrail.outsidePisteDist ?? 0) > -3.5) {
-        const pull = Math.min(1, ((camTrail.outsidePisteDist ?? 0) + 3.5) / 10.0);
-        desiredCamX += (camTrail.nearestCenterX - desiredCamX) * pull * 0.72;
-        treeLiftY = pull * 2.4;
+      this.computeFollowGoals(sim, pose, this.followGoalPos, this.followGoalLook);
+      // Snap cleanly on large teleports (e.g. "↻ Top" redrop or switching trails) instead of flying through terrain.
+      if (this.followPos.distanceToSquared(this.followGoalPos) > 900) {
+        this.followPos.copy(this.followGoalPos);
+        this.followLook.copy(this.followGoalLook);
+      } else {
+        this.followPos.x += (this.followGoalPos.x - this.followPos.x) * smooth;
+        this.followPos.y += (this.followGoalPos.y - this.followPos.y) * smooth;
+        this.followPos.z += (this.followGoalPos.z - this.followPos.z) * smooth;
+        const postGroundY = sim.getElevationAt(this.followPos.x, this.followPos.z);
+        if (this.followPos.y < postGroundY + 2.2) {
+          this.followPos.y = postGroundY + 2.2;
+        }
+        this.followLook.x += (this.followGoalLook.x - this.followLook.x) * smooth * 1.4;
+        this.followLook.y += (this.followGoalLook.y - this.followLook.y) * smooth * 1.4;
+        this.followLook.z += (this.followGoalLook.z - this.followLook.z) * smooth * 1.4;
       }
-      const groundAtCam = sim.getElevationAt(desiredCamX, desiredCamZ);
-      const desiredCamY = Math.max(pose.y + 3.5 + treeLiftY, groundAtCam + 2.5);
-
-      this.followPos.x += (desiredCamX - this.followPos.x) * smooth;
-      this.followPos.y += (desiredCamY - this.followPos.y) * smooth;
-      this.followPos.z += (desiredCamZ - this.followPos.z) * smooth;
-      const postGroundY = sim.getElevationAt(this.followPos.x, this.followPos.z);
-      if (this.followPos.y < postGroundY + 2.2) {
-        this.followPos.y = postGroundY + 2.2;
-      }
-
-      const lookX = pose.x + fx * 11.5;
-      const lookZ = pose.z + fz * 11.5;
-      const lookY = pose.y + 1.05;
-      this.followLook.x += (lookX - this.followLook.x) * smooth * 1.4;
-      this.followLook.y += (lookY - this.followLook.y) * smooth * 1.4;
-      this.followLook.z += (lookZ - this.followLook.z) * smooth * 1.4;
 
       this.camera.position.copy(this.followPos);
       this.camera.lookAt(this.followLook);
