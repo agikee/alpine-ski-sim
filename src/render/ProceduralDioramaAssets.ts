@@ -695,27 +695,40 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x64748b, 0, -1.68, -0.10, -0.25, 0, 0),
   ];
 
-  // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (Doppelmayr CWA Omega silhouette, y=0 grip -> y=-2.86 floor)
+  // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (Doppelmayr CWA Omega V silhouette, y=0 grip -> y=-2.86 floor)
   const gondolaParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.48, 6), 0x94a3b8, 0, -0.74, 0),
-    // Galvanized roof hanger yoke + aerodynamic CWA Omega V stepped roof fairing, skylight vent & grab rails
-    makeTransformedPart(new THREE.BoxGeometry(0.92, 0.12, 0.20), 0x64748b, 0, -1.36, 0),
+    // Detachable haul-rope grip clamp jaws, spring box & guide rollers
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.22, 0.42), 0xf59e0b, 0, 0.0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.46), 0x1e293b, 0, 0.08, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 8), 0x334155, -0.14, 0.02, 0.14, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 0.08, 8), 0x334155, -0.14, 0.02, -0.14, 0, 0, Math.PI * 0.5),
+    // Swept galvanized suspension hanger arm + dual angled roof-yoke struts
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.065, 1.38, 8), 0x94a3b8, 0, -0.69, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.96, 0.12, 0.22), 0x64748b, 0, -1.36, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.42, 0.10), 0x64748b, -0.32, -1.22, 0, 0, 0, 0.52),
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.42, 0.10), 0x64748b, 0.32, -1.22, 0, 0, 0, -0.52),
+    // Aerodynamic CWA Omega V stepped roof fairing, tinted skylight vent & brushed grab rails
     makeTransformedPart(new THREE.BoxGeometry(1.76, 0.14, 2.08), 0xe2e8f0, 0, -1.42, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.95, 0.08, 1.35), 0x334155, 0, -1.35, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.08, 0.08, 1.92), 0x94a3b8, -0.78, -1.35, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.08, 0.08, 1.92), 0x94a3b8, 0.78, -1.35, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.15, 0.24, 2.55), 0xf8fafc, 0, -1.52, 0),
-    // 4 vertical dark structural corner window pillars framing the panoramic glass
+    // 4 vertical dark structural corner window pillars + slim mid-door seam framing panoramic glass
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, -0.99, -2.02, -1.20),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, 0.99, -2.02, -1.20),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, -0.99, -2.02, 1.20),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, 0.99, -2.02, 1.20),
-    // Brushed-silver beltline trim + vibrant alpine-crimson lower body + exterior ski-quiver racks + slate bumper
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.90, 0.05), 0x1e293b, -1.00, -2.02, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.90, 0.05), 0x1e293b, 1.00, -2.02, 0),
+    // Brushed-silver beltline trim + vibrant alpine-crimson lower body + exterior ski-quiver racks with stowed skis + slate bumper
     makeTransformedPart(new THREE.BoxGeometry(2.22, 0.07, 2.62), 0xe2e8f0, 0, -2.28, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.18, 0.50, 2.58), 0xdc2626, 0, -2.56, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x475569, -1.14, -2.52, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x475569, 1.14, -2.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.54, 0.76), 0x475569, -1.15, -2.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.54, 0.76), 0x475569, 1.15, -2.52, 0),
+    // Stowed alpine skis peeking cleanly above exterior cabin quivers
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.68, 0.10), 0x38bdf8, -1.16, -2.06, -0.18, 0, 0, -0.05),
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.62, 0.14), 0xf59e0b, -1.16, -2.10, 0.16, 0, 0, -0.05),
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.68, 0.10), 0x22c55e, 1.16, -2.06, -0.14, 0, 0, 0.05),
     makeTransformedPart(new THREE.BoxGeometry(2.05, 0.14, 2.45), 0x334155, 0, -2.86, 0),
   ];
   const gondolaWinGeo = new THREE.BoxGeometry(1.94, 0.84, 2.38);
@@ -812,23 +825,40 @@ function buildStructures() {
   const winMesh = new THREE.Mesh(mergeParts(winParts), windowMat);
   chalet.add(winMesh);
 
-  // 5. Axess/Skidata RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
+  // 5. Open-Top Axess/Skidata RFID Ski-Pass Gate Pedestals (zero chest-height crossbar clipping skiers!), Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack
   const rfidParts = [
-    makeTransformedAoPart(new THREE.BoxGeometry(1.24, 0.14, 1.06), 0xd4e2f0, 0xf2f7fc, -0.07, 0.07, 0, 0.03, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.90), 0x334155, -0.45, 0.525, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.75, 0.90), 0x334155, 0.45, 0.525, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.03, 0.72, 0.62), 0xe2e8f0, -0.37, 0.86, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.03, 0.72, 0.62), 0xe2e8f0, 0.37, 0.86, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.22, 0.94), 0x1e293b, -0.45, 1.32, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.22, 0.94), 0x1e293b, 0.45, 1.32, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.06, 0.16, 0.36), 0xf59e0b, 0, 1.44, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.32, 0.07, 0.39), 0x22c55e, 0, 1.44, 0),
+    // Grounded ribbed snow-apron mat + brushed-steel base threshold + subtle yellow lane-edge guide strips
+    makeTransformedAoPart(new THREE.BoxGeometry(1.26, 0.12, 1.12), 0xd4e2f0, 0xf2f7fc, -0.06, 0.06, 0, 0.02, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.96, 0.04, 0.94), 0x475569, 0, 0.06, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.06, 0.05, 0.96), 0xf59e0b, -0.44, 0.07, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.06, 0.05, 0.96), 0xf59e0b, 0.44, 0.07, 0),
+    // Twin open-top sculpted slate-and-silver RFID reader pedestals (waist-to-shoulder height, clear headroom across lane)
+    ...[-0.45, 0.45].flatMap((px) => {
+      const inward = px < 0 ? 1 : -1;
+      return [
+        // Main pedestal tower column + brushed-aluminum front/back side rails
+        makeTransformedPart(new THREE.BoxGeometry(0.14, 1.24, 0.86), 0x1e293b, px, 0.62, 0),
+        makeTransformedPart(new THREE.BoxGeometry(0.16, 1.18, 0.08), 0x94a3b8, px, 0.62, 0.43),
+        makeTransformedPart(new THREE.BoxGeometry(0.16, 1.18, 0.08), 0x94a3b8, px, 0.62, -0.43),
+        // White contactless pass-scan antenna panel + alpine-cyan RFID wave badge facing inward into ski lane
+        makeTransformedPart(new THREE.BoxGeometry(0.03, 0.72, 0.64), 0xe2e8f0, px + inward * 0.075, 0.68, 0),
+        makeTransformedPart(new THREE.BoxGeometry(0.02, 0.24, 0.34), 0x38bdf8, px + inward * 0.088, 0.78, 0),
+        // Angled top scanner bezel with Doppelmayr gold trim cap & bright green GO status LED strip
+        makeTransformedPart(new THREE.BoxGeometry(0.18, 0.14, 0.90), 0x0f172a, px, 1.28, 0),
+        makeTransformedPart(new THREE.BoxGeometry(0.19, 0.06, 0.92), 0xf59e0b, px, 1.37, 0),
+        makeTransformedPart(new THREE.BoxGeometry(0.14, 0.05, 0.28), 0x22c55e, px, 1.40, 0.24),
+      ];
+    }),
   ];
   // Hinged RFID wicket barrier paddle pivoted at local origin (x=0, z=0) extending -X across lane
   const rfidArmParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.76, 0.14, 0.05), 0x38bdf8, -0.38, 0.88, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.16, 0.06), 0xfbbf24, -0.70, 0.88, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.06, 0.16, 0.07), 0x1e293b, -0.78, 0.88, 0),
+    // Brushed stainless vertical pivot hub collar
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.055, 0.26, 8), 0xcbd5e1, 0, 0.86, 0),
+    // Sleek alpine-cyan barrier arm + white center stripe + high-vis yellow tip & rubber bumper
+    makeTransformedPart(new THREE.BoxGeometry(0.76, 0.14, 0.045), 0x0ea5e9, -0.38, 0.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.56, 0.035, 0.055), 0xf8fafc, -0.34, 0.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.15, 0.15, 0.055), 0xfbbf24, -0.71, 0.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.05, 0.16, 0.065), 0x1e293b, -0.79, 0.86, 0),
   ];
   const markerShaftParts = [
     makeTransformedAoPart(new THREE.ConeGeometry(0.22, 0.16, 6), 0xd4e2f0, 0xf2f7fc, -0.08, 0.08, 0, 0.04, 0),
@@ -1033,8 +1063,8 @@ function buildTexturedSlowFaces(): THREE.Mesh {
   const snowGunParts = [
     // Grounded snow-drift collar + chamfered concrete/steel hydrant pedestal + base flange plate
     makeTransformedAoPart(new THREE.ConeGeometry(0.98, 0.44, 10), 0xcfddec, 0xf2f7fc, -0.22, 0.22, 0, 0.04, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.86, 0.92, 0.86), 0x475569, 0, -0.10, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.68, 0.10, 0.68), 0x334155, 0, 0.39, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.82, 0.95, 0.82), 0x475569, 0, -0.12, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.66, 0.10, 0.66), 0x334155, 0, 0.38, 0),
     // Base hydrant valve body (alpine blue), brass shutoff wheel & pressurized supply hose riser
     makeTransformedPart(new THREE.CylinderGeometry(0.08, 0.09, 0.56, 8), 0x2563eb, -0.34, 0.56, 0.14),
     makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 8), 0xd97706, -0.34, 0.86, 0.14),
