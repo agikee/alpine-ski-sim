@@ -77,6 +77,19 @@ All three Priority 4 failure modes were rehearsed in complete local isolation (s
   1. **Non-interactive R2 credentials on the Mac publisher:** Replace interactive Wrangler OAuth (`ALPINE_R2_WRANGLER_DIR`) with scoped S3 R2 access keys (`ALPINE_R2_ACCESS_KEY_ID` / `ALPINE_R2_SECRET_ACCESS_KEY`) or `CLOUDFLARE_API_TOKEN` in `server/.env` and restart the detached backend so `publish-public-mapped.mjs` and hourly offload recover cleanly.
   2. **Open-Meteo's `10,000`-unit/day free quota on the Mac's shared IP:** Currently saturating `57%` of days (`4/7`) because all 55 local scheduled resorts + ~232 directory resorts share one free IP quota. **Before enabling another public resort cohort:** either (a) configure a paid commercial `OPEN_METEO_API_KEY` (explicit owner approval required), (b) move public mapped cohort publishing into Vercel's cloud cron (like Heavenly) or trim local 15-min polling for non-public resorts to 60 min so public resorts never starve on the Mac's shared quota, and (c) re-measure 7 consecutive days at `>= 98%` ski-hour freshness across all public resorts.
 
+#### 5. Verified 24-hour Mac `60`-min / `12`-h free-allowance close · December 8, 2026 UTC
+
+Following restoration of scoped R2 S3 credentials in `server/.env` and tightening the Mac scheduler to `LOCAL_FORECAST_PUBLISHER_MINUTES = 60` / `DIRECTORY_WEATHER_REFRESH_HOURS = 12` (`8da2178`), the full 24-hour `2026-12-08` UTC operating day (`pnpm forecasts:usage`, verified at `2026-12-09T00:05Z`) completed cleanly with **zero Open-Meteo `HTTP 429` rate limits** — the first rate-limit-free UTC day since December 2:
+
+| UTC Date | Cadence | `current` (reqs / locs / 429) | `directory` (reqs / locs / 429) | `hourly` (reqs / locs / 429) | 24h Total (reqs / locs / 429) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `2026-12-06` | `30m / 6h` | `242 / 1,188 / 0` | `48 / 928 / 0` | `340 / 1,478 / 1` | `630 / 3,594 / 1` |
+| `2026-12-07` | `30m / 6h` | `198 / 966 / 0` | `48 / 928 / 0` | `323 / 1,444 / 2` | `569 / 3,338 / 2` |
+| **`2026-12-08`** | **`60m / 12h`** | **`144 / 616 / 0`** | **`24 / 464 / 0`** | **`440 / 1,920 / 0`** | **`608 / 3,000 / 0`** |
+
+- All `62` scheduled Dec 8 resort publications saved with `0` `weather-http-429` events after `2026-12-08T00:00Z` (the 4 `2026-12-08` JST Japan `429` rows occurred at `2026-12-07T20:22Z–23:52Z`, prior to UTC midnight reset).
+- Both `epic-bruson-ch` and `ikon-grouse-mountain` published fresh 30-minute `v5` editions with `r2Mirrored: true`, and hourly R2 `--backfill --offload` continued cleanly (`80.1%` archive compression savings).
+
 The frontend and reporting backend deploy independently. On the backend host, run Node 24 and `pnpm feedback:serve` with `NODE_ENV=production`, `ALPINE_REPORT_MODE=heavenly-beta`, `ALPINE_FEEDBACK_HOST=0.0.0.0`, and the host's `PORT`. The beta service needs `ALPINE_BETA_DATABASE_URL` for the restricted Neon role and `ALPINE_BETA_INVITE_HASHES` for the invite checks. Configure the Google and session settings below on that host. The service accepts reporting and authentication requests in this mode. The Vercel publisher continues the existing weather and scheduled work.
 
 For a frontend release, set `ALPINE_REPORT_BACKEND_ORIGIN` to the backend's public HTTPS origin when running `pnpm build:beta /path/to/new-staging-directory`. The build produces the simulator, weather handler, private publisher, and same-origin rewrites to the external backend. The browser accesses the callback and session through the app hostname. The Vercel weather and publisher functions retain their existing database configuration. Share each owner's private beta code with its intended tester. The local code file is `~/.alpine-ski-sim/heavenly-beta-invites.txt`.

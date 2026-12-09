@@ -614,3 +614,16 @@ A read-only check of the live Mac journal (`coverage.sqlite`) and `pnpm forecast
 - **Canada BC ECCC (`4` resorts, `96` hours, `4` settled) & Japan JMA (`4` resorts, `20` targets, `4` upcoming `daily_max_c`):** Actively populated; awaiting the next hourly BC Snow Survey observation cycle and first completed JST day (`2026-12-09`) for initial settled matches.
 - **Open-Meteo `2026-12-08` UTC budget (`18:37Z`, >77% of day elapsed):** `2,434 / 10,000` locations used (`594` current, `464` directory, `1,376` hourly) with **`0` rate limits**.
 
+#### December 8, 2026 full-day regional weather shadow & station close (`2026-12-09T00:06Z`)
+
+Read-only Neon + `coverage.sqlite` scoring at UTC day close confirmed **`43 / 43` station-backed resorts `poll-complete` (`0` errors for 8+ straight hours since `69f2efb` at `15:42Z`)** and yielded the first full-day paired US + Canada regional weather shadow results (`0` Open-Meteo quota used):
+
+- **US NOAA/NWS (`35` resorts, `1,925` stored hours, `280` settled, `232` matched & paired `tempC` hours):**
+  - Raw NWS grid MAE `2.51 °C` (`+1.13 °C` bias) → elevation-adjusted NWS MAE **`1.76 °C`** (`-0.22 °C` bias; `-0.75 °C` improvement from lapse adjustment).
+  - Paired Open-Meteo MAE across the same `232` hours: **`1.47 °C`** (`91` NWS adjusted better / `138` worse / `3` tied).
+- **Canada BC ECCC (`4` resorts, `120` stored hours, `28` settled, `15` matched & paired `tempC` hours across 3 temp-equipped BC resorts):**
+  - Raw valley ECCC MAE `4.13 °C` (`+4.13 °C` bias) → elevation-adjusted ECCC MAE **`1.56 °C`** (`-1.18 °C` bias) vs paired Open-Meteo **`0.72 °C`** (`5` better / `10` worse).
+  - Per-resort Day 1 breakdown: Whistler (`bc-86`) adjusted ECCC **`0.59 °C`** beat Open-Meteo `0.69 °C` (`5` hours); Fernie (`bc-52`) `0.89 °C` vs `0.44 °C`; Kicking Horse (`bc-34`, `1,413 m` Golden Valley→Caribou Creek inversion gap) `3.19 °C` vs `1.04 °C`.
+- **Japan JMA (`4` resorts, `44` stored targets — `4` `daily_min_c`, `8` `daily_max_c`, `28` `pop_6h`, `4` `weather_code`):** Awaiting first completed JST day (`2026-12-09` settles after `2026-12-09T15:00Z`).
+- **Morning depth anchoring & field-trial status:** The 12 newly wired depth resorts had already frozen their `2026-12-08` morning editions as `weather` before `69f2efb` deployed at `15:42Z`; their first live `station`-basis morning freezes occur on `2026-12-09` (`11:00–16:00Z`). Live RCR check confirmed Nakiska `BRONZE CHAIR: CLOSED` (stays unfeatured); Neon `reports` count remains `0`. Multi-day prospective shadow evidence continues accumulating while Open-Meteo remains the default weather feed.
+
