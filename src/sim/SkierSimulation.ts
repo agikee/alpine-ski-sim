@@ -2822,6 +2822,7 @@ export class SkierSimulation {
       agent.vy = 0;
       const y = this.getElevationAt(x, z);
       agent.verticalMeters = (agent.verticalMeters ?? 0) + Math.max(0, agent.y - y) / scale;
+      agent.peakSpeedKmh = Math.max(agent.peakSpeedKmh ?? 0, speed * 3.6);
       agent.x = x;
       agent.y = y;
       agent.z = z;

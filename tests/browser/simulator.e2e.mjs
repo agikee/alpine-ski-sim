@@ -1117,7 +1117,8 @@ test('Keystone atlas opens its three return laps and identifies mapped chair tim
 test('Niseko atlas opens all four mountain areas', async ({ page }) => {
   await openMountain(page, '/?resort=niseko-jp&wx=bluebird_corn&hour=9&crowd=80&view=mountain');
   await expect(page.locator('#atlas-sector-name')).toHaveText('Grand Hirafu · Ace Gondola');
-  await expect(page.locator('#resort-area-outline')).toHaveText('▱ Outlined area is the current simulation');
+  await expect(page.locator('#resort-area-outline')).toHaveText('Outlined area is the current simulation');
+  await expect(page.locator('#resort-area-outline')).toHaveClass(/is-outlined/);
   expect(await page.evaluate(() => window.__alpineApp.landscape.context.visible)).toBe(true);
   const opening = () => page.evaluate(() => {
     const spec = window.__alpineApp.sim.sectorTerrain.spec;

@@ -434,7 +434,10 @@ export async function bootstrap(): Promise<void> {
 
   const selectSkier = (agentId: number, openInspector = true): void => {
     sim.selectedSkierId = agentId;
-    if (openInspector) hud.setInspectorVisible(true);
+    if (openInspector) {
+      hud.setInspectorVisible(true);
+      hud.updateInspector(sim.agents[agentId] ?? null);
+    }
   };
 
   const selectTrail = (trailIdx: number, moveCamera = true): void => {
@@ -878,6 +881,7 @@ export async function bootstrap(): Promise<void> {
       syncUrlToHistory();
       if ((mode === 'follow' || mode === 'ski_pov') && sim.selectedSkierId >= 0 && !sim.isPlayerRiding()) {
         hud.setInspectorVisible(true);
+        hud.updateInspector(sim.agents[sim.selectedSkierId] ?? null);
       } else if (sim.isPlayerRiding()) {
         hud.setInspectorVisible(false);
       }

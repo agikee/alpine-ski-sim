@@ -723,6 +723,7 @@ export class AlpineHud {
   private readonly inspFearBar: HTMLElement;
   private readonly inspFatigueBar: HTMLElement;
   private readonly inspSessionEl: HTMLElement;
+  private lastInspectedAgent: SkierAgent | null = null;
   private readonly inspAudioBtn: HTMLButtonElement;
   private readonly rideSelfBtn: HTMLButtonElement;
   private readonly rideEntryLabelEl: HTMLElement;
@@ -1591,20 +1592,20 @@ export class AlpineHud {
         <div class="insp-header">
           <div class="insp-title-wrap">
             <span class="jacket-swatch" id="insp-swatch"></span>
-            <span class="insp-name" id="insp-name">Carver #12</span>
+            <span class="insp-name" id="insp-name">Rider</span>
           </div>
           <div class="insp-header-actions">
-            <span class="state-badge" id="insp-state">Carving</span>
+            <span class="state-badge" id="insp-state">Skiing</span>
             <button type="button" class="hud-btn" id="btn-close-insp" aria-label="Close rider inspector">✕</button>
           </div>
         </div>
         <div class="insp-grid">
-          <div class="insp-cell"><div class="insp-cell-label">Speed</div><div class="insp-cell-val" id="insp-speed">42 km/h</div></div>
-          <div class="insp-cell"><div class="insp-cell-label">Edge lean</div><div class="insp-cell-val" id="insp-lean">34°</div></div>
-          <div class="insp-cell"><div class="insp-cell-label">Snow feel</div><div class="insp-cell-val" id="insp-surface">Spring Corn</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Speed</div><div class="insp-cell-val" id="insp-speed">—</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Edge lean</div><div class="insp-cell-val" id="insp-lean">—</div></div>
+          <div class="insp-cell"><div class="insp-cell-label">Snow feel</div><div class="insp-cell-val" id="insp-surface">—</div></div>
           <div class="insp-cell"><div class="insp-cell-label">Path ahead</div><div class="insp-cell-val" id="insp-ttc">Clear</div></div>
         </div>
-        <div class="insp-session" id="insp-session">Run 1 · 0m vert · Top 0 km/h</div>
+        <div class="insp-session" id="insp-session">Run 1 · 0 m vert · Top 0 km/h</div>
         <div class="bar-row">
           <span class="bar-label">Caution</span>
           <div class="bar-track"><div class="bar-fill" id="insp-fear-bar" style="width:18%;background:#f59e0b;"></div></div>
@@ -2653,6 +2654,9 @@ export class AlpineHud {
       this.cb.onUnitChange(unitId);
     }
     this.syncSimpleMogulReadout();
+    if (this.inspectorOpen && this.lastInspectedAgent) {
+      this.updateInspector(this.lastInspectedAgent);
+    }
     if (this.activeSector) {
       this.renderTrailMapSvg();
       this.syncTrailActiveBar(null);
@@ -5415,6 +5419,7 @@ export class AlpineHud {
   }
 
   public updateInspector(agent: SkierAgent | null): void {
+    this.lastInspectedAgent = agent;
     if (!this.inspectorOpen || !agent) return;
     this.inspSwatch.style.backgroundColor = `#${agent.jacketColor.toString(16).padStart(6, '0')}`;
     const equipBadge = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
@@ -5447,7 +5452,7 @@ export class AlpineHud {
       this.units === 'imperial'
         ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084).toLocaleString()} ft vert`
         : `${Math.round(agent.verticalMeters ?? 0).toLocaleString()} m vert`;
-    const topKmh = agent.peakSpeedKmh ?? kmh;
+    const topKmh = Math.max(agent.peakSpeedKmh ?? 0, kmh);
     const topOut =
       this.units === 'imperial'
         ? `Top ${Math.round(topKmh * 0.621371)} mph`
