@@ -2356,8 +2356,8 @@ export class InstancedMountainRenderer {
         const idx = this.sprayCursor;
         this.sprayCursor = (this.sprayCursor + 1) % MAX_SPRAY_PARTICLES;
         const p3 = idx * 3;
-        const jitterX = (Math.sin(idx * 17.3 + sim.simTime) * 0.45);
-        const jitterZ = (Math.cos(idx * 23.1 + sim.simTime) * 0.45);
+        const jitterX = (Math.sin(idx * 17.3 + sim.simTime) * 0.28);
+        const jitterZ = (Math.cos(idx * 23.1 + sim.simTime) * 0.28);
         this.sprayPos[p3] = sp.x + jitterX;
         this.sprayPos[p3 + 1] = sp.y;
         this.sprayPos[p3 + 2] = sp.z + jitterZ;
@@ -2365,14 +2365,14 @@ export class InstancedMountainRenderer {
         const kind = sp.surfaceKind ?? 'chalk';
         const vyScale = kind === 'powder' ? 1.25 : kind === 'ice' ? 0.62 : kind === 'slush' ? 0.74 : 1.0;
         const lifeScale = kind === 'powder' ? 1.35 : kind === 'ice' ? 0.52 : kind === 'slush' ? 0.78 : 1.0;
-        const sizeScale = kind === 'powder' ? 1.34 : kind === 'ice' ? 0.58 : kind === 'slush' ? 0.88 : 1.0;
+        const sizeScale = kind === 'powder' ? 1.26 : kind === 'ice' ? 0.58 : kind === 'slush' ? 0.86 : 1.0;
 
-        this.sprayVel[p3] = sp.vx + jitterX * 1.65;
-        this.sprayVel[p3 + 1] = (sp.vy + 0.55 + Math.abs(jitterX) * 0.9) * vyScale;
-        this.sprayVel[p3 + 2] = sp.vz + jitterZ * 1.65;
+        this.sprayVel[p3] = sp.vx + jitterX * 1.45;
+        this.sprayVel[p3 + 1] = (sp.vy + 0.42 + Math.abs(jitterX) * 0.75) * vyScale;
+        this.sprayVel[p3 + 2] = sp.vz + jitterZ * 1.45;
 
-        this.sprayLife[idx] = clamp((0.46 + sp.intensity * 0.52) * lifeScale, 0.22, 1.55);
-        this.spraySize[idx] = (0.65 + sp.intensity * 0.45) * sizeScale;
+        this.sprayLife[idx] = clamp((0.44 + sp.intensity * 0.48) * lifeScale, 0.22, 1.45);
+        this.spraySize[idx] = (0.56 + sp.intensity * 0.38) * sizeScale;
 
         if (isNight) {
           this.sprayCol[p3] = 0.72;
@@ -2424,8 +2424,8 @@ export class InstancedMountainRenderer {
       this.sprayPos[p3 + 1] += this.sprayVel[p3 + 1] * dt;
       this.sprayPos[p3 + 2] += this.sprayVel[p3 + 2] * dt;
 
-      this.spraySize[i] = Math.min(2.6, this.spraySize[i] + dt * 1.65);
-      this.sprayAlpha[i] = clamp(this.sprayLife[i] / 0.82, 0, 1) * 0.48;
+      this.spraySize[i] = Math.min(2.05, this.spraySize[i] + dt * 1.45);
+      this.sprayAlpha[i] = clamp(this.sprayLife[i] / 0.82, 0, 1) * 0.44;
     }
     this.hasActiveSpray = anyAlive;
 

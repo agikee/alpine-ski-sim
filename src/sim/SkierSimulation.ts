@@ -4659,6 +4659,8 @@ export class SkierSimulation {
       const sprayCap = isPlayer ? 440 : 360;
       if (sprayRate > sprayThreshold && this.sprayQueue.length < sprayCap) {
         const side = agent.carveLean >= 0 ? 1 : -1;
+        const fwdX = Math.sin(agent.yaw);
+        const fwdZ = Math.cos(agent.yaw);
         const rx = Math.cos(agent.yaw) * side;
         const rz = -Math.sin(agent.yaw) * side;
         const surfaceKind: SpraySurfaceKind =
@@ -4669,26 +4671,30 @@ export class SkierSimulation {
               : snow.slush > 0.28
                 ? 'slush'
                 : 'chalk';
-        const intensity = clamp(sprayRate * (isPlayer ? 0.82 : 0.65), 0.24, 1.35);
+        const intensity = clamp(sprayRate * (isPlayer ? 0.78 : 0.65), 0.24, 1.25);
+        // Spawn behind the ski tails & offset toward the outside carving edge so the roostertail
+        // fans cleanly off the skis instead of blotting out the rider's torso in follow cam.
+        const edgeX = agent.x - fwdX * 0.62 + rx * 0.44;
+        const edgeZ = agent.z - fwdZ * 0.62 + rz * 0.44;
         this.emitSpray(
-          agent.x,
-          agent.y + 0.14,
-          agent.z,
-          agent.vx * 0.22 + rx * (1.4 + sprayRate * 1.6),
-          1.2 + sprayRate * 1.45,
-          agent.vz * 0.22 + rz * (1.4 + sprayRate * 1.6),
+          edgeX,
+          agent.y + 0.10,
+          edgeZ,
+          agent.vx * 0.16 + rx * (1.85 + sprayRate * 1.75) - fwdX * 0.85,
+          0.92 + sprayRate * 1.05,
+          agent.vz * 0.16 + rz * (1.85 + sprayRate * 1.75) - fwdZ * 0.85,
           intensity,
           surfaceKind,
         );
         if (isPlayer && sprayRate > 0.55) {
           this.emitSpray(
-            agent.x - rx * 0.28,
-            agent.y + 0.22,
-            agent.z - rz * 0.28,
-            agent.vx * 0.14 + rx * (2.1 + sprayRate * 1.8),
-            1.65 + sprayRate * 1.55,
-            agent.vz * 0.14 + rz * (2.1 + sprayRate * 1.8),
-            clamp(intensity * 1.05, 0.3, 1.35),
+            agent.x - fwdX * 0.96 + rx * 0.72,
+            agent.y + 0.14,
+            agent.z - fwdZ * 0.96 + rz * 0.72,
+            agent.vx * 0.08 + rx * (2.45 + sprayRate * 2.0) - fwdX * 1.35,
+            1.15 + sprayRate * 1.15,
+            agent.vz * 0.08 + rz * (2.45 + sprayRate * 2.0) - fwdZ * 1.35,
+            clamp(intensity * 0.95, 0.28, 1.2),
             surfaceKind,
           );
         }

@@ -78,7 +78,7 @@ export function renderSnapshotCardCanvas(
   if (!ctx) return out;
 
   // 1. Background fill + aspect-cover draw of live 3D mountain frame
-  ctx.fillStyle = '#0b111d';
+  ctx.fillStyle = '#141624';
   ctx.fillRect(0, 0, width, height);
 
   const srcW = sourceCanvas.width || sourceCanvas.clientWidth || width;
@@ -100,19 +100,19 @@ export function renderSnapshotCardCanvas(
     ctx.drawImage(sourceCanvas, sx, sy, sw, sh, 0, 0, width, height);
   }
 
-  // 2. Subtle top vignette & rich bottom scrim for guaranteed contrast over bright snow
-  const topGrad = ctx.createLinearGradient(0, 0, 0, 140);
-  topGrad.addColorStop(0, 'rgba(6, 11, 22, 0.70)');
-  topGrad.addColorStop(1, 'rgba(6, 11, 22, 0.0)');
+  // 2. Subtle top vignette & Mountain Atlas bottom scrim for crisp legibility while showcasing the 3D peaks
+  const topGrad = ctx.createLinearGradient(0, 0, 0, 120);
+  topGrad.addColorStop(0, 'rgba(20, 22, 36, 0.56)');
+  topGrad.addColorStop(1, 'rgba(20, 22, 36, 0.0)');
   ctx.fillStyle = topGrad;
-  ctx.fillRect(0, 0, width, 140);
+  ctx.fillRect(0, 0, width, 120);
 
-  const botGrad = ctx.createLinearGradient(0, height - 270, 0, height);
-  botGrad.addColorStop(0, 'rgba(6, 11, 22, 0.0)');
-  botGrad.addColorStop(0.36, 'rgba(6, 11, 22, 0.78)');
-  botGrad.addColorStop(1, 'rgba(6, 11, 22, 0.96)');
+  const botGrad = ctx.createLinearGradient(0, height - 256, 0, height);
+  botGrad.addColorStop(0, 'rgba(20, 22, 36, 0.0)');
+  botGrad.addColorStop(0.38, 'rgba(20, 22, 36, 0.72)');
+  botGrad.addColorStop(1, 'rgba(20, 22, 36, 0.94)');
   ctx.fillStyle = botGrad;
-  ctx.fillRect(0, height - 270, width, 270);
+  ctx.fillRect(0, height - 256, width, 256);
 
   const { snap, units, riderProfile, activeTrailName } = input;
   const exp = input.experience ?? computeExperienceReport(snap, undefined, units, riderProfile);
@@ -126,39 +126,39 @@ export function renderSnapshotCardCanvas(
         ? 'LIVE · CUSTOM'
         : scenarioShort.toUpperCase();
 
-  const fontStack = "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif";
+  const fontStack = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif";
 
-  // 3. Top-left brand + time + source pill
-  ctx.font = `700 16px ${fontStack}`;
+  // 3. Top-left Mountain Atlas brand + time + source pill
+  ctx.font = `700 15px ${fontStack}`;
   const brandText = `Snow on the Slopes  ·  ${hourStr}  ·  ${srcLabel}`;
   const pillW = Math.min(width - 64, ctx.measureText(brandText).width + 36);
   drawRoundedRect(ctx, 32, 26, pillW, 38, 19);
-  ctx.fillStyle = 'rgba(7, 13, 25, 0.86)';
+  ctx.fillStyle = 'rgba(27, 29, 48, 0.92)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+  ctx.strokeStyle = 'rgba(215, 247, 106, 0.45)';
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  ctx.fillStyle = '#f8fafc';
+  ctx.fillStyle = '#f8f9fc';
   ctx.textBaseline = 'middle';
   ctx.fillText(brandText, 50, 45);
 
-  // 4. Bottom-right glowing Ride Score Card
+  // 4. Bottom-right Mountain Atlas Ride Score Card
   const scoreCardW = 248;
   const scoreCardH = 132;
   const scoreX = width - scoreCardW - 36;
   const scoreY = height - scoreCardH - 46;
   const scoreAccent =
-    exp.tier === 'good' ? '#34d399' : exp.tier === 'warn' ? '#fbbf24' : '#f87171';
+    exp.tier === 'good' ? '#d7f76a' : exp.tier === 'warn' ? '#fbbf24' : '#f87171';
   const scoreBg =
     exp.tier === 'good'
-      ? 'rgba(16, 185, 129, 0.22)'
+      ? 'rgba(215, 247, 106, 0.16)'
       : exp.tier === 'warn'
-        ? 'rgba(245, 158, 11, 0.22)'
-        : 'rgba(239, 68, 68, 0.22)';
+        ? 'rgba(251, 191, 36, 0.18)'
+        : 'rgba(248, 113, 113, 0.18)';
 
   drawRoundedRect(ctx, scoreX, scoreY, scoreCardW, scoreCardH, 16);
-  ctx.fillStyle = 'rgba(8, 15, 29, 0.92)';
+  ctx.fillStyle = 'rgba(27, 29, 48, 0.94)';
   ctx.fill();
   ctx.strokeStyle = scoreAccent;
   ctx.lineWidth = 2;
@@ -169,26 +169,26 @@ export function renderSnapshotCardCanvas(
   ctx.fillStyle = scoreBg;
   ctx.fill();
   ctx.fillStyle = scoreAccent;
-  ctx.font = `700 13px ${fontStack}`;
+  ctx.font = `700 12.5px ${fontStack}`;
   ctx.textAlign = 'center';
   ctx.fillText(`${PROFILE_LABELS[riderProfile].toUpperCase()} REPORT`, scoreX + scoreCardW * 0.5, scoreY + 27);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 42px ${fontStack}`;
   ctx.fillText(`${exp.overallScore.toFixed(1)}`, scoreX + scoreCardW * 0.5 - 24, scoreY + 74);
-  ctx.fillStyle = '#94a3b8';
+  ctx.fillStyle = '#9ea4c4';
   ctx.font = `600 20px ${fontStack}`;
   ctx.fillText('/10', scoreX + scoreCardW * 0.5 + 34, scoreY + 80);
 
   ctx.fillStyle = scoreAccent;
-  ctx.font = `700 16px ${fontStack}`;
+  ctx.font = `700 15.5px ${fontStack}`;
   ctx.fillText(exp.summaryLabel, scoreX + scoreCardW * 0.5, scoreY + 111);
   ctx.textAlign = 'left';
 
   // 5. Bottom-left Resort Name, Region/Run, Headline, and 3 Snow-Layer Chips
   const leftMaxW = scoreX - 64;
-  ctx.fillStyle = '#7dd3fc';
-  ctx.font = `700 16px ${fontStack}`;
+  ctx.fillStyle = '#d7f76a';
+  ctx.font = `700 15.5px ${fontStack}`;
   const subLine = activeTrailName
     ? `${snap.resort.region}  ·  ${activeTrailName}`
     : `${snap.resort.region}  ·  ${snap.resort.modeledPodLabel ?? snap.resort.shortName}`;
@@ -198,7 +198,7 @@ export function renderSnapshotCardCanvas(
   ctx.font = `800 38px ${fontStack}`;
   ctx.fillText(truncateText(ctx, snap.resort.name, leftMaxW), 36, height - 134);
 
-  ctx.fillStyle = '#dbe6f4';
+  ctx.fillStyle = '#dde1f2';
   ctx.font = `500 18px ${fontStack}`;
   ctx.fillText(truncateText(ctx, snap.verdict.headline, leftMaxW), 36, height - 96);
 
@@ -210,24 +210,24 @@ export function renderSnapshotCardCanvas(
   }));
   let chipX = 36;
   const chipY = height - 66;
-  ctx.font = `700 14px ${fontStack}`;
+  ctx.font = `700 13.5px ${fontStack}`;
   for (const b of bands) {
     const txt = `${b.label} ${b.temp} · ${b.surf}`;
     const cw = Math.min(270, ctx.measureText(txt).width + 24);
     if (chipX + cw > scoreX - 16) break;
     drawRoundedRect(ctx, chipX, chipY, cw, 30, 8);
-    ctx.fillStyle = 'rgba(15, 24, 42, 0.88)';
+    ctx.fillStyle = 'rgba(27, 29, 48, 0.90)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+    ctx.strokeStyle = 'rgba(92, 97, 134, 0.55)';
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = '#f1f5f9';
+    ctx.fillStyle = '#f2f4fb';
     ctx.fillText(truncateText(ctx, txt, cw - 18), chipX + 12, chipY + 15.5);
     chipX += cw + 10;
   }
 
   // 6. Clean Attribution Footer
-  ctx.fillStyle = 'rgba(182, 198, 220, 0.85)';
+  ctx.fillStyle = 'rgba(202, 207, 232, 0.88)';
   ctx.font = `500 12px ${fontStack}`;
   ctx.textAlign = 'right';
   ctx.fillText(

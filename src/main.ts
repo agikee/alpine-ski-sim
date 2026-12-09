@@ -1076,14 +1076,16 @@ export async function bootstrap(): Promise<void> {
     },
     onShareScenario: () => getShareUrl().href,
     onExportSnapshot: async () => {
-      if (renderEnabled) {
-        renderSceneFrame();
-      }
+      const { exportSnapshotCard } = await import('./render/SnapshotCardExporter.ts');
       const focus = cameraRig.getLookFocusXZ(sim);
       const activeIdx = selectedTrailIdx >= 0 ? selectedTrailIdx : focus.trailIdx;
       const activeTrailName =
         activeIdx >= 0 ? sim.sectorTerrain?.trailSummaries[activeIdx]?.name ?? null : null;
-      const { exportSnapshotCard } = await import('./render/SnapshotCardExporter.ts');
+      // Render synchronously after dynamic import so the non-preserved WebGL drawing buffer
+      // is populated on the exact same turn that exportSnapshotCard calls ctx.drawImage(canvas).
+      if (renderEnabled) {
+        renderSceneFrame();
+      }
       const res = await exportSnapshotCard(canvas, {
         snap: sim.conditions.snapshot,
         units: activeUnits,
