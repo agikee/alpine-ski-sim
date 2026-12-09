@@ -1271,6 +1271,14 @@ dialog.resort-picker-dialog {
 .ride-run-actions .hud-btn { white-space: normal; background: #ececf3; border-color: #cdcedc; color: var(--atlas-ink); }
 .ride-run-actions #btn-ride-retry { background: var(--atlas-blue); color: white; border-color: var(--atlas-blue); }
 
+@media (max-width: 420px) {
+  .ride-results { padding: 16px; }
+  #ride-lap-title { font-size: clamp(22px, 7vw, 28px); }
+  #ride-lap-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ride-lap-stats > div:nth-child(5):last-child { grid-column: span 2; }
+  #ride-lap-stats dd { font-size: 16px; }
+}
+
 @media (hover:hover) and (pointer:fine) {
   #btn-resort-picker:hover .brand-title { color: var(--atlas-blue); }
   .atlas-terrain:hover polyline { stroke: white; }

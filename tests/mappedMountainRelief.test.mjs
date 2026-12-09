@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { buildReliefPlinthGeometry, computeAlpineReliefColor } from '../src/render/MappedMountain.ts';
-import { buildSnowBirchAsset } from '../src/render/ProceduralDioramaAssets.ts';
+import {
+  buildLowPolyPineAsset,
+  buildSnowBirchAsset,
+  buildSubalpineFirAsset,
+} from '../src/render/ProceduralDioramaAssets.ts';
 
 describe('Winter-alpine mapped mountain relief & silver birch geometry', () => {
   it('grades mapped terrain relief from alpine pine valleys to snow-capped peaks with rocky cliffs', () => {
@@ -36,10 +40,27 @@ describe('Winter-alpine mapped mountain relief & silver birch geometry', () => {
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
     }
-    expect(minY).toBeLessThanOrEqual(0.05);
+    expect(minY).toBeLessThan(0);
     expect(maxY).toBeGreaterThan(5.4);
     birch.geometry.dispose();
     birch.material.dispose();
+
+    for (const builder of [buildLowPolyPineAsset, buildSubalpineFirAsset]) {
+      const tree = builder();
+      const tPos = tree.geometry.getAttribute('position');
+      let tMinY = Infinity;
+      let tMaxY = -Infinity;
+      for (let i = 0; i < tPos.count; i++) {
+        const y = tPos.getY(i);
+        expect(Number.isFinite(y)).toBe(true);
+        if (y < tMinY) tMinY = y;
+        if (y > tMaxY) tMaxY = y;
+      }
+      expect(tMinY).toBeLessThan(0);
+      expect(tMaxY).toBeGreaterThan(6.5);
+      tree.geometry.dispose();
+      tree.material.dispose();
+    }
   });
 
   it('builds a closed outward-facing slate-granite relief plinth around terrain perimeter edges', () => {

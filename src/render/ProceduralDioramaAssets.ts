@@ -140,19 +140,19 @@ export function buildLowPolyPineAsset(): {
 } {
   const parts: THREE.BufferGeometry[] = [];
 
-  // 1. Flared snow-drift collar + recessed tapered trunk
+  // 1. Grounded flared snow-drift collar (extends below y=0 on steep bowls) + tapered bark trunk
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(1.18, 0.50, 8), 0xd5e2f0, 0xf2f7fc, 0.0, 0.50, 0, 0.25, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(1.18, 0.62, 8), 0xd5e2f0, 0xf2f7fc, -0.16, 0.46, 0, 0.15, 0),
   );
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.25, 1.85, 6), 0x3f2718, 0, 0.98, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.25, 1.95, 6), 0x4b3120, 0, 0.93, 0));
 
-  // 2. Five staggered 8-sided bough cones with baked vertical AO + rime snow caps
+  // 2. Five staggered 8-sided bough cones with readable winter pine AO + 360° draped rime snow caps
   const tiers = [
-    { baseY: 1.25, radius: 1.88, height: 2.15, botHex: 0x0d261d, topHex: 0x22543d, snowY: 2.38, snowR: 1.26, snowH: 1.25 },
-    { baseY: 2.35, radius: 1.56, height: 1.98, botHex: 0x102e23, topHex: 0x275d44, snowY: 3.42, snowR: 1.04, snowH: 1.15 },
-    { baseY: 3.42, radius: 1.26, height: 1.82, botHex: 0x133629, topHex: 0x2d684c, snowY: 4.44, snowR: 0.86, snowH: 1.06 },
-    { baseY: 4.45, radius: 0.94, height: 1.66, botHex: 0x163d2e, topHex: 0x347455, snowY: 5.42, snowR: 0.68, snowH: 0.98 },
-    { baseY: 5.40, radius: 0.64, height: 1.50, botHex: 0x1a4735, topHex: 0x3c8160, snowY: 6.32, snowR: 0.50, snowH: 0.95 },
+    { baseY: 1.25, radius: 1.88, height: 2.15, botHex: 0x1b4534, topHex: 0x326e52 },
+    { baseY: 2.35, radius: 1.56, height: 1.98, botHex: 0x1e4c3a, topHex: 0x377658 },
+    { baseY: 3.42, radius: 1.26, height: 1.82, botHex: 0x21523f, topHex: 0x3c7f5f },
+    { baseY: 4.45, radius: 0.94, height: 1.66, botHex: 0x245944, topHex: 0x428866 },
+    { baseY: 5.40, radius: 0.64, height: 1.50, botHex: 0x28614a, topHex: 0x49926e },
   ];
 
   for (let i = 0; i < tiers.length; i++) {
@@ -175,18 +175,22 @@ export function buildLowPolyPineAsset(): {
       ),
     );
 
-    const cap = new THREE.ConeGeometry(t.snowR, t.snowH, 8);
+    // Snow mantle drapes symmetrically over the upper 56% of every bough whorl from all viewing angles
+    const snowH = t.height * 0.56;
+    const snowR = t.radius * 0.62;
+    const snowCenterY = t.baseY + t.height * 0.75;
+    const cap = new THREE.ConeGeometry(snowR, snowH, 8);
     parts.push(
       makeTransformedAoPart(
         cap,
-        0xd9e6f4,
-        0xf6fafe,
-        t.snowY - t.snowH * 0.45,
-        t.snowY + t.snowH * 0.55,
-        0.04 * (i % 2 === 0 ? 1 : -1),
-        t.snowY + 0.08,
-        0.06,
-        0.03,
+        0xdbe7f4,
+        0xf7fbff,
+        snowCenterY - snowH * 0.5,
+        snowCenterY + snowH * 0.5,
+        0.014 * (i % 2 === 0 ? 1 : -1),
+        snowCenterY,
+        0.014,
+        0.012,
         rotY,
         0,
       ),
@@ -287,9 +291,9 @@ export function buildSubalpineFirAsset(): {
 } {
   const parts: THREE.BufferGeometry[] = [];
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.45, 7), 0xd4e1ef, 0xf2f7fc, 0.0, 0.45, 0, 0.22, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.58, 7), 0xd4e1ef, 0xf2f7fc, -0.15, 0.43, 0, 0.14, 0),
   );
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.20, 2.1, 6), 0x3b2416, 0, 1.05, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.20, 2.2, 6), 0x492f1e, 0, 1.0, 0));
 
   for (let i = 0; i < 7; i++) {
     const frac = i / 6;
@@ -300,8 +304,8 @@ export function buildSubalpineFirAsset(): {
     parts.push(
       makeTransformedAoPart(
         new THREE.ConeGeometry(r, h, 7),
-        0x0b221a,
-        0x1d4d3a,
+        0x194031,
+        0x346f53,
         baseY,
         baseY + h,
         0,
@@ -312,17 +316,20 @@ export function buildSubalpineFirAsset(): {
         0,
       ),
     );
+    const capH = h * 0.58;
+    const capR = r * 0.64;
+    const capCenterY = baseY + h * 0.74;
     parts.push(
       makeTransformedAoPart(
-        new THREE.ConeGeometry(r * 0.72, h * 0.62, 7),
-        0xd9e7f5,
+        new THREE.ConeGeometry(capR, capH, 7),
+        0xdbe8f6,
         0xf8fbff,
-        baseY + h * 0.35,
-        baseY + h * 1.02,
-        0.03 * (i % 2 === 0 ? 1 : -1),
-        baseY + h * 0.7,
-        0.04,
-        0.02,
+        capCenterY - capH * 0.5,
+        capCenterY + capH * 0.5,
+        0.012 * (i % 2 === 0 ? 1 : -1),
+        capCenterY,
+        0.012,
+        0.01,
         rotY,
         0,
       ),
