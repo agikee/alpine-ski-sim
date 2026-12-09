@@ -632,21 +632,37 @@ export class ChairliftSystem {
     }
   }
 
-  private positionQueueSlot(agent: SkierAgent, lane: number, back: number, alpha: number): void {
+  private positionQueueSlot(
+    agent: SkierAgent,
+    lane: number,
+    back: number,
+    alpha: number,
+    yawOffset = 0,
+  ): void {
     const x = this.queueFrontX + (this.rightX * lane - this.dirX * back) * this.terminalScale;
     const z = this.queueFrontZ + (this.rightZ * lane - this.dirZ * back) * this.terminalScale;
     agent.x += (x - agent.x) * alpha;
     agent.z += (z - agent.z) * alpha;
     agent.y = this.getElevFn(agent.x, agent.z);
-    agent.yaw = this.baseYaw;
+    agent.yaw = this.baseYaw + yawOffset;
     agent.carveLean = 0;
     agent.wedgeAngle = 0;
   }
 
   private positionQueueRow(packet: number[], row: number, agents: SkierAgent[], alpha: number): void {
+    // Fold long lift lines into serpentine ski-corral switchback lanes so queues stay compact inside the base plaza.
+    const maxRowsPerLane = 14;
+    const laneIdx = Math.floor(row / maxRowsPerLane);
+    const inLane = row % maxRowsPerLane;
+    const reverse = laneIdx % 2 === 1;
+    const depthRow = reverse ? maxRowsPerLane - 1 - inLane : inLane;
+    const laneShift = -laneIdx * 5.2;
+    const yawOffset = reverse ? Math.PI : 0;
     for (let c = 0; c < packet.length; c++) {
       const agent = agents[packet[c]];
-      if (agent) this.positionQueueSlot(agent, c - (packet.length - 1) * 0.5 - 1.6, row * 1.45, alpha);
+      if (agent) {
+        this.positionQueueSlot(agent, c - (packet.length - 1) * 0.5 - 1.6 + laneShift, depthRow * 1.45, alpha, yawOffset);
+      }
     }
   }
 
@@ -660,10 +676,16 @@ export class ChairliftSystem {
         if (agent) agent.fatigue = Math.max(0, agent.fatigue - dt * 0.014);
       }
     }
+    const maxSinglesPerLane = 16;
     for (let row = 0; row < this.singlesQueue.length; row++) {
       const agent = agents[this.singlesQueue[row]];
       if (!agent) continue;
-      this.positionQueueSlot(agent, 2.85, row * 1.25, alpha);
+      const laneIdx = Math.floor(row / maxSinglesPerLane);
+      const inLane = row % maxSinglesPerLane;
+      const reverse = laneIdx % 2 === 1;
+      const depthRow = reverse ? maxSinglesPerLane - 1 - inLane : inLane;
+      const lane = 2.85 + laneIdx * 1.55;
+      this.positionQueueSlot(agent, lane, depthRow * 1.25, alpha, reverse ? Math.PI : 0);
       agent.fatigue = Math.max(0, agent.fatigue - dt * 0.014);
     }
   }
