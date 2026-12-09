@@ -32,6 +32,31 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
     expect(meanTopZ).toBeGreaterThan(0.18);
     expect(meanTopZ).toBeLessThan(0.36);
     expect(meanBotZ).toBeLessThan(-0.18);
+
+    // Powder baskets near tips must stay coaxially centered on the swept shaft (no outward lateral drift)
+    let rightBasketXSum = 0;
+    let rightBasketCount = 0;
+    let rightGripXSum = 0;
+    let rightGripCount = 0;
+    for (let i = 0; i < polePos.count; i++) {
+      const x = polePos.getX(i);
+      const y = polePos.getY(i);
+      if (x <= 0) continue;
+      if (y < 0.28) {
+        rightBasketXSum += x;
+        rightBasketCount++;
+      } else if (y > 0.85) {
+        rightGripXSum += x;
+        rightGripCount++;
+      }
+    }
+    expect(rightBasketCount).toBeGreaterThan(0);
+    expect(rightGripCount).toBeGreaterThan(0);
+    const meanRightBasketX = rightBasketXSum / rightBasketCount;
+    const meanRightGripX = rightGripXSum / rightGripCount;
+    // Shaft tilts slightly inward (-X) toward tip (rz=-0.04), so basket center must stay inward of grip (~0.296 vs ~0.325), never drifting outward (>0.32)
+    expect(meanRightBasketX).toBeLessThan(meanRightGripX - 0.01);
+    expect(meanRightBasketX).toBeGreaterThan(meanRightGripX - 0.05);
   });
 
   it('connects snowboarder arms cleanly from shoulders to mittens with finite vertices across all assets', () => {

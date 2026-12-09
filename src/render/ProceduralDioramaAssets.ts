@@ -387,13 +387,18 @@ function buildSingleLambertMesh(geometry: THREE.BufferGeometry): THREE.Mesh[] {
 function buildSkierMeshes() {
   // Torso (neutral light base so instanceColor jackets remain vivid & crisp)
   const torsoParts = [
-    // Shell jacket core (hips around y=0.88, shoulders y=1.34)
+    // Shell jacket core (hips around y=0.88, shoulders y=1.34) + insulated stand-up collar/neck gaiter
     makeTransformedPart(new THREE.CapsuleGeometry(0.18, 0.36, 4, 8), 0xffffff, 0, 1.12, -0.02, 0.14, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.088, 0.102, 0.12, 8), 0x334155, 0, 1.40, 0.02, 0.10, 0, 0),
     // Smooth rounded shoulder cap spanning cleanly into left (+X) and right (-X) arm sockets
     makeTransformedPart(new THREE.CapsuleGeometry(0.096, 0.30, 4, 8), 0xf8fafc, 0, 1.30, 0.035, 0.12, 0, Math.PI / 2),
-    // Sculpted tonal avalanche pack + light top-lid accent for depth in Chase cam
-    makeTransformedPart(new THREE.CapsuleGeometry(0.105, 0.15, 4, 8), 0x4b586b, 0, 1.14, -0.17, 0.14, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.045, 0.08), 0xe2e8f0, 0, 1.25, -0.185, 0.14, 0, 0),
+    // Sculpted alpine freeride avalanche pack + shoulder harness straps + top-lid pocket & reflective strip
+    makeTransformedPart(new THREE.CapsuleGeometry(0.105, 0.18, 4, 8), 0x334155, 0, 1.14, -0.165, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.17, 0.055, 0.09), 0xe2e8f0, 0, 1.27, -0.175, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.12, 0.028, 0.03), 0x94a3b8, 0, 1.10, -0.265, 0.14, 0, 0),
+    // Pack shoulder straps wrapping over shoulders so pack looks anchored to jacket in Chase cam
+    makeTransformedPart(new THREE.BoxGeometry(0.044, 0.16, 0.19), 0x1e293b, 0.105, 1.32, -0.03, 0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.044, 0.16, 0.19), 0x1e293b, -0.105, 1.32, -0.03, 0.12, 0, 0),
     // Left & Right upper/forearms angling cleanly from shoulders (x=±0.21, y=1.28) to mittens (x=±0.29, y=0.96, z=+0.26)
     makeTransformedPart(new THREE.CapsuleGeometry(0.064, 0.33, 3, 6), 0xf1f5f9, 0.242, 1.13, 0.125, -0.62, 0, 0.18),
     makeTransformedPart(new THREE.CapsuleGeometry(0.064, 0.33, 3, 6), 0xf1f5f9, -0.242, 1.13, 0.125, -0.62, 0, -0.18),
@@ -423,18 +428,29 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.055, 0.22), 0x1e293b, 0, 1.56, 0.02),
   ];
 
-  // Poles pair held right inside mittens (y=0.96, z=+0.28) and swept cleanly back behind the skier
-  // Note: rotateX(+0.62) tilts +Y top forward (+Z) into the mittens and -Y tip backward (-Z) behind the boots.
-  const poleParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, 0.31, 0.56, -0.02, 0.62, 0, -0.04),
-    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, -0.31, 0.56, -0.02, 0.62, 0, 0.04),
-    // Molded black pole grips seated in hands
-    makeTransformedPart(new THREE.CylinderGeometry(0.022, 0.020, 0.14, 6), 0x0f172a, 0.30, 0.94, 0.25, 0.62, 0, -0.04),
-    makeTransformedPart(new THREE.CylinderGeometry(0.022, 0.020, 0.14, 6), 0x0f172a, -0.30, 0.94, 0.25, 0.62, 0, 0.04),
-    // Powder baskets mounted flush on the swept-back shafts near the tips
-    makeTransformedPart(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 6), 0x0f172a, 0.33, 0.22, -0.26, 0.62, 0, -0.04),
-    makeTransformedPart(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 6), 0x0f172a, -0.33, 0.22, -0.26, 0.62, 0, 0.04),
-  ];
+  // Coaxial ski poles built in local vertical shaft space before rotating/translating so grips, powder baskets & tips are 100% centered on each shaft
+  // Note: rotateX(+0.62) tilts +Y top forward (+Z) into the mittens (x=±0.30, y=0.96, z=+0.27) and -Y tip backward (-Z) behind boots.
+  const makeCoaxialPole = (side: 1 | -1): THREE.BufferGeometry[] => {
+    const rx = 0.62;
+    const rz = side * -0.04;
+    const cx = side * 0.31;
+    const cy = 0.56;
+    const cz = -0.02;
+    const buildLocal = (geo: THREE.BufferGeometry, hex: number, localY: number): THREE.BufferGeometry => {
+      geo.translate(0, localY, 0);
+      return makeTransformedPart(geo, hex, cx, cy, cz, rx, 0, rz);
+    };
+    return [
+      // Tapered brushed-aluminum shaft
+      buildLocal(new THREE.CylinderGeometry(0.012, 0.009, 1.05, 6), 0xcbd5e1, 0),
+      // Ergonomic black rubber grip seated directly inside mittens (+0.45 along shaft)
+      buildLocal(new THREE.CylinderGeometry(0.023, 0.020, 0.15, 8), 0x0f172a, 0.45),
+      // Centered powder basket + steel collar + carbide tip near bottom of shaft (-0.42..-0.52)
+      buildLocal(new THREE.CylinderGeometry(0.046, 0.042, 0.018, 10), 0x0f172a, -0.42),
+      buildLocal(new THREE.CylinderGeometry(0.016, 0.012, 0.045, 6), 0x475569, -0.45),
+    ];
+  };
+  const poleParts = [...makeCoaxialPole(1), ...makeCoaxialPole(-1)];
 
   // Single Alpine Carving Ski (centered X=0, seamless curved upturned cobalt shovel tip at +Z, racing stripe & binding plate)
   const skiParts = [
