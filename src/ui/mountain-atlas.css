@@ -1705,10 +1705,11 @@ dialog.resort-picker-dialog {
 #resort-station-labels { position: absolute; inset: 0; pointer-events: none; display: none; }
 .whole-resort-camera #resort-station-labels { display: block; }
 #resort-station-labels span {
-  position: absolute; transform: translate(-50%, -110%); max-width: 140px;
-  background: #f8fcf8e6; border: 1px solid #53676466; border-radius: 4px;
-  padding: 2px 5px; color: #253b38; font-size: 11px; white-space: nowrap;
+  position: absolute; transform: translate(-50%, -110%); max-width: 152px;
+  background: rgba(249, 249, 245, 0.94); border: 1px solid #c6c8d8; border-radius: 6px;
+  padding: 3px 7px; color: var(--atlas-ink); font-size: 11px; font-weight: 650; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(16, 19, 37, 0.14);
 }
 .resort-terrain-key .hud-btn {
   justify-self: start; min-height: 32px; padding: 4px 10px; border-radius: 7px;

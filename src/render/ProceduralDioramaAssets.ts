@@ -433,8 +433,8 @@ function buildBoarderMeshes() {
   const torsoParts = [
     // Relaxed freeride shell aligned side-on (torso oriented toward -X toeside)
     makeTransformedPart(new THREE.CapsuleGeometry(0.185, 0.36, 4, 8), 0xffffff, 0, 1.12, 0.0, 0, 0, -0.10),
-    // Broad shoulder yoke spanning along +Z (lead shoulder) to -Z (back shoulder)
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.14, 0.44), 0xf8fafc, -0.02, 1.32, 0.0),
+    // Smooth rounded shoulder yoke spanning along +Z (lead shoulder) to -Z (back shoulder)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), 0xf8fafc, -0.02, 1.32, 0.0, Math.PI / 2, 0, 0),
     // Athletic relaxed lead arm from shoulder (z=+0.21, y=1.31) down to wrist (z=+0.37, y=1.00)
     makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, -0.06, 1.16, 0.29, -0.46, 0, -0.12),
     // Trailing balance arm from shoulder (z=-0.21, y=1.31) down to wrist (z=-0.37, y=1.00)

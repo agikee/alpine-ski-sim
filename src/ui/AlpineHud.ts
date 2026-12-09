@@ -399,7 +399,7 @@ function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
       case 'snake_leader': return 'Ride School Instructor';
       case 'snake_kid': return 'Ride School Student';
       case 'group_member': return 'Bonded Friend Group';
-      case 'patrol': return 'Mountain Ski Patrol';
+      case 'patrol': return 'Ski Patrol';
     }
   }
   switch (a) {
@@ -411,7 +411,7 @@ function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
     case 'snake_leader': return 'Ski School Instructor';
     case 'snake_kid': return 'Ski School Student';
     case 'group_member': return 'Bonded Friend Group';
-    case 'patrol': return 'Mountain Ski Patrol';
+    case 'patrol': return 'Ski Patrol';
   }
 }
 
