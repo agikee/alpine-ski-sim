@@ -7,6 +7,7 @@ import {
   getSlopeAngleDeg,
   getTrailInfo,
 } from './BowlTerrain.ts';
+import { LiftPath } from './LiftPath.ts';
 import type { ResortSectorTerrain } from './ResortSectorTerrain.ts';
 
 export interface TreeSpot {
@@ -35,22 +36,6 @@ export interface TreeCollisionResolution {
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
-}
-
-function pointToSegmentDistXZ(
-  px: number,
-  pz: number,
-  ax: number,
-  az: number,
-  bx: number,
-  bz: number,
-): number {
-  const dx = bx - ax;
-  const dz = bz - az;
-  const lenSq = dx * dx + dz * dz;
-  if (lenSq <= 1e-6) return Math.hypot(px - ax, pz - az);
-  const t = clamp(((px - ax) * dx + (pz - az) * dz) / lenSq, 0, 1);
-  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
 }
 
 /**
@@ -272,15 +257,28 @@ export function getSectorForestLayout(sector: ResortSectorTerrain | null): Secto
   const summitX = sector ? sector.spec.lift.summitX : LIFT_SUMMIT_X;
   const summitZ = sector ? sector.spec.lift.summitZ : LIFT_SUMMIT_Z;
 
-  const liftSegments: Array<{ ax: number; az: number; bx: number; bz: number }> = [
-    { ax: baseX, az: baseZ, bx: summitX, bz: summitZ },
-  ];
-  if (sector) {
-    for (let i = 1; i < sector.podLifts.length; i++) {
-      const pod = sector.podLifts[i];
-      liftSegments.push({ ax: pod.baseX, az: pod.baseZ, bx: pod.summitX, bz: pod.summitZ });
-    }
-  }
+  // Use true multi-segment LiftPath geometry (including bent mid-stations & return cables)
+  // so conifer canopies never clip chairs, towers, terminal aprons, or base lift corrals.
+  const liftPaths: LiftPath[] = sector
+    ? sector.podLifts.flatMap((pod) => (pod.returnPath ? [pod.path, pod.returnPath] : [pod.path]))
+    : [new LiftPath({ x: baseX, z: baseZ }, { x: summitX, z: summitZ })];
+  const terminalAprons: Array<{ x: number; z: number; radius: number }> = sector
+    ? sector.podLifts.flatMap((pod) => [
+        { x: pod.baseX, z: pod.baseZ, radius: 14.5 },
+        { x: pod.summitX, z: pod.summitZ, radius: 14.5 },
+      ])
+    : [
+        { x: baseX, z: baseZ, radius: 14.5 },
+        { x: summitX, z: summitZ, radius: 14.5 },
+      ];
+  const primaryDirLen = Math.max(1, Math.hypot(summitX - baseX, summitZ - baseZ));
+  const primaryDirX = (summitX - baseX) / primaryDirLen;
+  const primaryDirZ = (summitZ - baseZ) / primaryDirLen;
+  terminalAprons.push({
+    x: baseX - primaryDirX * 11.5,
+    z: baseZ - primaryDirZ * 11.5,
+    radius: 13.5,
+  });
 
   const baseSide = sector ? (baseX >= 0 ? -1 : 1) : -1;
   const baseCx = clamp(baseX + baseSide * 26, -175, 175);
@@ -306,11 +304,19 @@ export function getSectorForestLayout(sector: ResortSectorTerrain | null): Secto
     const slope = slopeFn(x, z);
 
     let clearOfLifts = true;
-    for (let li = 0; li < liftSegments.length; li++) {
-      const seg = liftSegments[li];
-      if (pointToSegmentDistXZ(x, z, seg.ax, seg.az, seg.bx, seg.bz) <= 9.5) {
+    for (let li = 0; li < liftPaths.length; li++) {
+      if (liftPaths[li].distanceTo(x, z) <= 11.5) {
         clearOfLifts = false;
         break;
+      }
+    }
+    if (clearOfLifts) {
+      for (let ti = 0; ti < terminalAprons.length; ti++) {
+        const tm = terminalAprons[ti];
+        if (Math.hypot(x - tm.x, z - tm.z) <= tm.radius) {
+          clearOfLifts = false;
+          break;
+        }
       }
     }
 
