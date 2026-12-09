@@ -132,7 +132,39 @@ function makeTransformedAoPart(
 }
 
 /**
- * 5-tier ambient-occluded subalpine spruce with snow-drift base skirt (~280 tris, zero alpha overdraw).
+ * Sculpted evergreen bough cone with natural radial bough scalloping and snow-laden outer branch droop
+ * so subalpine pines & spire firs read like living alpine conifers instead of rigid geometric cones.
+ */
+function makeOrganicBoughCone(
+  radius: number,
+  height: number,
+  radialSegments: number,
+  seed: number,
+  droopFrac = 0.12,
+): THREE.BufferGeometry {
+  const g = new THREE.ConeGeometry(radius, height, radialSegments, 1, false);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    // Modulate only the outer bottom bough skirt ring (preserve apex & base center)
+    if (y < 0 && r > radius * 0.25) {
+      const ang = Math.atan2(z, x);
+      const lobe = 0.13 * Math.cos(ang * 3 + seed) + 0.08 * Math.sin(ang * 5 - seed * 1.7);
+      const scale = 1 + lobe;
+      const droop = -height * droopFrac * Math.max(-0.35, lobe + 0.05);
+      pos.setXYZ(i, x * scale, y + droop, z * scale);
+    }
+  }
+  pos.needsUpdate = true;
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * 5-tier ambient-occluded subalpine spruce with scalloped drooping boughs & snow-drift base skirt (zero alpha overdraw).
  */
 export function buildLowPolyPineAsset(): {
   geometry: THREE.BufferGeometry;
@@ -142,29 +174,30 @@ export function buildLowPolyPineAsset(): {
 
   // 1. Grounded flared snow-drift collar (extends below y=0 on steep bowls) + tapered bark trunk
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(1.18, 0.62, 8), 0xd5e2f0, 0xf2f7fc, -0.16, 0.46, 0, 0.15, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(1.22, 0.64, 9), 0xd5e2f0, 0xf2f7fc, -0.18, 0.46, 0, 0.14, 0),
   );
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.25, 1.95, 6), 0x4b3120, 0, 0.93, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 2.05, 7), 0x4b3120, 0, 0.96, 0));
 
-  // 2. Five staggered 8-sided bough cones with readable winter pine AO + 360° draped rime snow caps
+  // 2. Five staggered organically scalloped evergreen bough whorls with winter pine AO + snow-draped mantles
   const tiers = [
-    { baseY: 1.25, radius: 1.88, height: 2.15, botHex: 0x1b4534, topHex: 0x326e52 },
-    { baseY: 2.35, radius: 1.56, height: 1.98, botHex: 0x1e4c3a, topHex: 0x377658 },
-    { baseY: 3.42, radius: 1.26, height: 1.82, botHex: 0x21523f, topHex: 0x3c7f5f },
-    { baseY: 4.45, radius: 0.94, height: 1.66, botHex: 0x245944, topHex: 0x428866 },
-    { baseY: 5.40, radius: 0.64, height: 1.50, botHex: 0x28614a, topHex: 0x49926e },
+    { baseY: 1.25, radius: 1.94, height: 2.18, botHex: 0x183d2e, topHex: 0x306a4e },
+    { baseY: 2.34, radius: 1.60, height: 2.00, botHex: 0x1b4534, topHex: 0x357355 },
+    { baseY: 3.40, radius: 1.28, height: 1.84, botHex: 0x1e4c3a, topHex: 0x3a7c5c },
+    { baseY: 4.44, radius: 0.96, height: 1.68, botHex: 0x225440, topHex: 0x408563 },
+    { baseY: 5.40, radius: 0.65, height: 1.54, botHex: 0x265d47, topHex: 0x48906b },
   ];
 
   for (let i = 0; i < tiers.length; i++) {
     const t = tiers[i];
-    const rotY = i * 0.72;
-    const cone = new THREE.ConeGeometry(t.radius, t.height, 8);
+    const rotY = i * 0.78;
+    const seed = i * 1.93 + 0.4;
+    const cone = makeOrganicBoughCone(t.radius, t.height, 10, seed, 0.11);
     parts.push(
       makeTransformedAoPart(
         cone,
         t.botHex,
         t.topHex,
-        t.baseY,
+        t.baseY - 0.15,
         t.baseY + t.height,
         0,
         t.baseY + t.height * 0.5,
@@ -175,19 +208,19 @@ export function buildLowPolyPineAsset(): {
       ),
     );
 
-    // Snow mantle drapes symmetrically over the upper 56% of every bough whorl from all viewing angles
-    const snowH = t.height * 0.56;
-    const snowR = t.radius * 0.62;
+    // Scalloped snow mantle drapes naturally over the upper 58% of every evergreen bough whorl
+    const snowH = t.height * 0.58;
+    const snowR = t.radius * 0.66;
     const snowCenterY = t.baseY + t.height * 0.75;
-    const cap = new THREE.ConeGeometry(snowR, snowH, 8);
+    const cap = makeOrganicBoughCone(snowR, snowH, 10, seed + 0.15, 0.09);
     parts.push(
       makeTransformedAoPart(
         cap,
-        0xdbe7f4,
-        0xf7fbff,
+        0xd4e2f2,
+        0xf8fbff,
         snowCenterY - snowH * 0.5,
         snowCenterY + snowH * 0.5,
-        0.014 * (i % 2 === 0 ? 1 : -1),
+        0.015 * (i % 2 === 0 ? 1 : -1),
         snowCenterY,
         0.014,
         0.012,
@@ -283,7 +316,7 @@ export function buildSnowBirchAsset(): {
 }
 
 /**
- * Narrow high-altitude Subalpine Spire Fir (7 dense wind-sculpted needle whorls + rime crust).
+ * Narrow high-altitude Subalpine Spire Fir (7 scalloped wind-sculpted needle whorls + rime snow pillows).
  */
 export function buildSubalpineFirAsset(): {
   geometry: THREE.BufferGeometry;
@@ -291,22 +324,23 @@ export function buildSubalpineFirAsset(): {
 } {
   const parts: THREE.BufferGeometry[] = [];
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.58, 7), 0xd4e1ef, 0xf2f7fc, -0.15, 0.43, 0, 0.14, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(0.96, 0.60, 8), 0xd4e1ef, 0xf2f7fc, -0.16, 0.44, 0, 0.14, 0),
   );
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.20, 2.2, 6), 0x492f1e, 0, 1.0, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.21, 2.25, 6), 0x492f1e, 0, 1.0, 0));
 
   for (let i = 0; i < 7; i++) {
     const frac = i / 6;
-    const baseY = 1.45 + frac * 5.1;
-    const h = 1.55 - frac * 0.42;
-    const r = 1.18 - frac * 0.86;
-    const rotY = i * 0.91;
+    const baseY = 1.42 + frac * 5.05;
+    const h = 1.62 - frac * 0.40;
+    const r = 1.24 - frac * 0.86;
+    const rotY = i * 0.97;
+    const seed = i * 2.17 + 1.1;
     parts.push(
       makeTransformedAoPart(
-        new THREE.ConeGeometry(r, h, 7),
-        0x194031,
-        0x346f53,
-        baseY,
+        makeOrganicBoughCone(r, h, 9, seed, 0.13),
+        0x173a2c,
+        0x326c50,
+        baseY - 0.12,
         baseY + h,
         0,
         baseY + h * 0.5,
@@ -316,17 +350,17 @@ export function buildSubalpineFirAsset(): {
         0,
       ),
     );
-    const capH = h * 0.58;
-    const capR = r * 0.64;
+    const capH = h * 0.60;
+    const capR = r * 0.68;
     const capCenterY = baseY + h * 0.74;
     parts.push(
       makeTransformedAoPart(
-        new THREE.ConeGeometry(capR, capH, 7),
-        0xdbe8f6,
-        0xf8fbff,
+        makeOrganicBoughCone(capR, capH, 9, seed + 0.18, 0.10),
+        0xd4e2f2,
+        0xf9fcff,
         capCenterY - capH * 0.5,
         capCenterY + capH * 0.5,
-        0.012 * (i % 2 === 0 ? 1 : -1),
+        0.014 * (i % 2 === 0 ? 1 : -1),
         capCenterY,
         0.012,
         0.01,
@@ -343,7 +377,7 @@ export function buildSubalpineFirAsset(): {
 }
 
 /**
- * Faceted craggy granite outcrop cluster with wind-drifted snow mantle on upper faces.
+ * Faceted craggy granite outcrop cluster with sculpted wind-drifted snow pillows crowning upper faces.
  */
 export function buildAlpineRockAsset(): {
   geometry: THREE.BufferGeometry;
@@ -353,24 +387,29 @@ export function buildAlpineRockAsset(): {
 
   // Wind-drifted snow apron collar anchoring the granite outcrop cleanly on steep slopes
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(2.05, 0.68, 9), 0xcbd9ea, 0xf2f7fc, -0.34, 0.34, 0.02, 0.0, 0.02),
+    makeTransformedAoPart(new THREE.ConeGeometry(2.12, 0.70, 10), 0xcbd9ea, 0xf2f7fc, -0.35, 0.35, 0.02, 0.0, 0.02),
   );
 
   const mainSlab = new THREE.DodecahedronGeometry(1.38, 0);
   mainSlab.scale(1.25, 0.94, 0.96);
-  parts.push(makeTransformedAoPart(mainSlab, 0x2c3544, 0x627082, -1.0, 1.1, 0, 0.34, 0, 0.14, 0.35, -0.10));
+  parts.push(makeTransformedAoPart(mainSlab, 0x2c3544, 0x627082, -1.0, 1.3, 0, 0.34, 0, 0.14, 0.35, -0.10));
 
   const shoulder = new THREE.IcosahedronGeometry(0.95, 0);
   shoulder.scale(1.12, 0.84, 0.90);
-  parts.push(makeTransformedAoPart(shoulder, 0x354050, 0x6f7e91, -0.75, 0.80, 0.85, 0.20, 0.36, -0.18, 0.9, 0.22));
+  parts.push(makeTransformedAoPart(shoulder, 0x354050, 0x6f7e91, -0.75, 0.85, 0.85, 0.20, 0.36, -0.18, 0.9, 0.22));
 
   const buttress = new THREE.DodecahedronGeometry(0.88, 0);
   buttress.scale(0.88, 1.12, 0.94);
-  parts.push(makeTransformedAoPart(buttress, 0x242c38, 0x556274, -0.85, 0.90, -0.78, 0.28, -0.32, 0.22, -0.65, 0.16));
+  parts.push(makeTransformedAoPart(buttress, 0x242c38, 0x556274, -0.85, 0.95, -0.78, 0.28, -0.32, 0.22, -0.65, 0.16));
 
-  const snowCap = new THREE.DodecahedronGeometry(0.98, 0);
-  snowCap.scale(1.04, 0.30, 0.80);
-  parts.push(makeTransformedAoPart(snowCap, 0xd8e6f4, 0xf6fafe, -0.25, 0.28, -0.05, 1.00, 0.04, 0.10, 0.35, -0.06));
+  // Wind-sculpted snow pillows seated flush into upper granite ledges (organic wind-drifted cap without hover)
+  const mainSnowCap = new THREE.IcosahedronGeometry(1.12, 1);
+  mainSnowCap.scale(1.14, 0.28, 0.86);
+  parts.push(makeTransformedAoPart(mainSnowCap, 0xcad9ec, 0xf7fbff, 0.92, 1.50, -0.02, 1.18, 0.03, 0.14, 0.35, -0.09));
+
+  const shoulderSnowCap = new THREE.IcosahedronGeometry(0.74, 1);
+  shoulderSnowCap.scale(1.04, 0.24, 0.82);
+  parts.push(makeTransformedAoPart(shoulderSnowCap, 0xcad9ec, 0xf6fafe, 0.54, 0.94, 0.84, 0.70, 0.35, -0.15, 0.9, 0.18));
 
   return {
     geometry: mergeParts(parts),
