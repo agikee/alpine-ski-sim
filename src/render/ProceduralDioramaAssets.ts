@@ -483,7 +483,8 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(STATION_DECK.width, 3.95, STATION_DECK.depth), 0x94a3b8, 0, -1.02, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, -3.2, 2.25, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, 3.2, 2.25, 0),
-    // Cantilevered lift-operator booth + blue smoked glass window band
+    // Cantilevered lift-operator booth + blue smoked glass window band + grounded hillside support pier
+    makeTransformedPart(new THREE.BoxGeometry(2.3, 3.6, 2.8), 0x64748b, 4.9, -1.25, 2.4),
     makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x334155, 4.9, 1.85, 2.4),
     makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x38bdf8, 4.9, 2.25, 2.4),
     // Paired edge markings make the raised platform ends visible beneath the roof.

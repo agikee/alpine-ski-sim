@@ -1529,15 +1529,26 @@ export class InstancedMountainRenderer {
           continue; // enclosed cabin riders sit inside heated primary Gondola cabins
         }
         this.vFwd.set(Math.sin(pose.yaw), 0, Math.cos(pose.yaw)).normalize();
-        this.vUp.set(0, 1, 0);
-        this.vLeft.crossVectors(this.vUp, this.vFwd).normalize();
+        // Match chair swing roll (a.carveLean = chair.roll around +vFwd) so seated riders stay locked to bench & footrest
+        const seatRoll = a.carveLean || 0;
+        const cosSeatR = Math.cos(seatRoll);
+        const sinSeatR = Math.sin(seatRoll);
+        // Unrolled chair left = (0,1,0) x vFwd = (vFwd.z, 0, -vFwd.x)
+        const baseLeftX = this.vFwd.z;
+        const baseLeftZ = -this.vFwd.x;
+        this.vUp.set(baseLeftX * sinSeatR, cosSeatR, baseLeftZ * sinSeatR).normalize();
+        this.vLeft.set(baseLeftX * cosSeatR, -sinSeatR, baseLeftZ * cosSeatR).normalize();
 
         if (isBoarder) {
           if (!isPovSelf) {
             // Rotate chest (-X_local) forward along chair travel (+vFwd) cleanly via +pi/2 yaw around vUp
             this.vTmpA.copy(this.vFwd).negate();
             this.mTmp.makeBasis(this.vTmpA, this.vUp, this.vLeft);
-            this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
+            this.mTmp.setPosition(
+              pose.x + this.vUp.x * -0.80,
+              pose.y + this.vUp.y * -0.80,
+              pose.z + this.vUp.z * -0.80,
+            );
             seatPart(this.boarderTorso, boardCount, this.mTmp);
 
             this.cTmp.setHex(a.jacketColor);
@@ -1545,24 +1556,35 @@ export class InstancedMountainRenderer {
 
             // Helmet faces chair forward (+vFwd) centered over boarder shoulders
             this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
-            this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
+            this.mTmp.setPosition(
+              pose.x + this.vUp.x * -0.80,
+              pose.y + this.vUp.y * -0.80,
+              pose.z + this.vUp.z * -0.80,
+            );
             seatPart(this.skierHelmetGoggles, helmetCount, this.mTmp);
 
             this.mTmp.makeBasis(this.vTmpA, this.vUp, this.vLeft);
             this.mTmp.scale(this.vScale.set(0.88, 0.72, 0.85));
-            this.mTmp.setPosition(pose.x, pose.y - 0.56, pose.z);
+            this.mTmp.setPosition(
+              pose.x + this.vUp.x * -0.56,
+              pose.y + this.vUp.y * -0.56,
+              pose.z + this.vUp.z * -0.56,
+            );
             seatPart(this.boarderLegsBoots, boardCount, this.mTmp);
 
-            // Snowboard suspended below strapped lead boot, pitched 0.38 rad downward below footrest
-            const tilt = 0.38;
-            const cosB = Math.cos(tilt);
-            const sinB = Math.sin(tilt);
-            this.vTmpA.copy(this.vFwd).negate();
-            this.vBankUp.copy(this.vUp).multiplyScalar(cosB).addScaledVector(this.vLeft, sinB);
-            this.vTmpB.copy(this.vLeft).multiplyScalar(cosB).addScaledVector(this.vUp, -sinB);
-            this.mSkiL.makeBasis(this.vTmpA, this.vBankUp, this.vTmpB);
-            const bootSide = a.stance === 'regular' ? 0.10 : -0.10;
-            this.mSkiL.setPosition(pose.x + this.vLeft.x * bootSide, pose.y - 0.45, pose.z + this.vLeft.z * bootSide);
+            // Snowboard hangs forward-downward along chair travel (+vFwd) under strapped lead boot so it never clips neighbors
+            const pitchDown = 0.42;
+            const cosP = Math.cos(pitchDown);
+            const sinP = Math.sin(pitchDown);
+            this.vTmpB.copy(this.vFwd).multiplyScalar(cosP).addScaledVector(this.vUp, -sinP);
+            this.vBankUp.copy(this.vUp).multiplyScalar(cosP).addScaledVector(this.vFwd, sinP);
+            this.mSkiL.makeBasis(this.vLeft, this.vBankUp, this.vTmpB);
+            const bootSide = a.stance === 'regular' ? 0.14 : -0.14;
+            this.mSkiL.setPosition(
+              pose.x + this.vLeft.x * bootSide + this.vUp.x * -0.56 + this.vFwd.x * 0.12,
+              pose.y + this.vLeft.y * bootSide + this.vUp.y * -0.56 + this.vFwd.y * 0.12,
+              pose.z + this.vLeft.z * bootSide + this.vUp.z * -0.56 + this.vFwd.z * 0.12,
+            );
             seatPart(this.snowboardDeck, boardDeckCount++, this.mSkiL);
 
             boardCount++;
@@ -1573,9 +1595,13 @@ export class InstancedMountainRenderer {
 
         if (!isPovSelf) {
           // Seated skier torso + helmet perched on SixPackChair bench + tucked horizontal skis
-          // Offset -0.80m downward because SkierTorso hips sit around y = 0.88m
+          // Offset -0.80m downward along seatUp because SkierTorso hips sit around y = 0.88m
           this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
-          this.mTmp.setPosition(pose.x, pose.y - 0.80, pose.z);
+          this.mTmp.setPosition(
+            pose.x + this.vUp.x * -0.80,
+            pose.y + this.vUp.y * -0.80,
+            pose.z + this.vUp.z * -0.80,
+          );
           seatPart(this.skierTorso, skiBodyCount, this.mTmp);
           if (a.archetype === 'patrol' && patrolCrossCount < 16) {
             seatPart(this.patrolCross, patrolCrossCount++, this.mTmp);
@@ -1588,19 +1614,37 @@ export class InstancedMountainRenderer {
 
           this.mTmp.makeBasis(this.vLeft, this.vUp, this.vFwd);
           this.mTmp.scale(this.vScale.set(0.88, 0.72, 0.85));
-          this.mTmp.setPosition(pose.x, pose.y - 0.56, pose.z);
+          this.mTmp.setPosition(
+            pose.x + this.vUp.x * -0.56,
+            pose.y + this.vUp.y * -0.56,
+            pose.z + this.vUp.z * -0.56,
+          );
           seatPart(this.skierPantsBoots, skiBodyCount, this.mTmp);
 
           this.cTmp.setHex(a.jacketColor);
           setGroupColor(this.skierTorso, skiBodyCount, this.cTmp);
 
-          // Skis horizontal below boots on footrest
-          this.mSkiL.makeBasis(this.vLeft, this.vUp, this.vFwd);
-          this.mSkiL.setPosition(pose.x + this.vLeft.x * 0.14, pose.y - 0.44, pose.z + this.vLeft.z * 0.14);
+          // Skis flush underneath boot soles (-0.56 along seatUp) resting cleanly on the footrest bar
+          const tipUp = 0.08;
+          const cosT = Math.cos(tipUp);
+          const sinT = Math.sin(tipUp);
+          this.vTmpB.copy(this.vFwd).multiplyScalar(cosT).addScaledVector(this.vUp, sinT);
+          this.vBankUp.copy(this.vUp).multiplyScalar(cosT).addScaledVector(this.vFwd, -sinT);
+
+          this.mSkiL.makeBasis(this.vLeft, this.vBankUp, this.vTmpB);
+          this.mSkiL.setPosition(
+            pose.x + this.vLeft.x * 0.14 + this.vUp.x * -0.56,
+            pose.y + this.vLeft.y * 0.14 + this.vUp.y * -0.56,
+            pose.z + this.vLeft.z * 0.14 + this.vUp.z * -0.56,
+          );
           seatPart(this.skiBlade, skiBladeCount++, this.mSkiL);
 
-          this.mSkiR.makeBasis(this.vLeft, this.vUp, this.vFwd);
-          this.mSkiR.setPosition(pose.x - this.vLeft.x * 0.14, pose.y - 0.44, pose.z - this.vLeft.z * 0.14);
+          this.mSkiR.makeBasis(this.vLeft, this.vBankUp, this.vTmpB);
+          this.mSkiR.setPosition(
+            pose.x - this.vLeft.x * 0.14 + this.vUp.x * -0.56,
+            pose.y - this.vLeft.y * 0.14 + this.vUp.y * -0.56,
+            pose.z - this.vLeft.z * 0.14 + this.vUp.z * -0.56,
+          );
           seatPart(this.skiBlade, skiBladeCount++, this.mSkiR);
 
           skiBodyCount++;

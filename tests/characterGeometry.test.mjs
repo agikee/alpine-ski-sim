@@ -59,4 +59,21 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
     expect(avgTrailY).toBeGreaterThan(0.95);
     expect(avgTrailY).toBeLessThan(1.24);
   });
+
+  it('grounds the cantilevered lift terminal operator booth with a deep hillside support pier', () => {
+    const kit = buildProceduralDioramaKit();
+    const termMesh = kit.liftTerminal.children.find(c => c.isMesh && c.name !== 'LiftBullwheel');
+    expect(termMesh).toBeTruthy();
+    const pos = termMesh.geometry.getAttribute('position');
+    let boothMinY = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      if (x > 3.6 && z > 0.8 && z < 4.0) {
+        if (y < boothMinY) boothMinY = y;
+      }
+    }
+    expect(boothMinY).toBeLessThanOrEqual(-2.5);
+  });
 });
