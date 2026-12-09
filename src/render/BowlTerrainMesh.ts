@@ -581,17 +581,14 @@ export class BowlTerrainMesh {
           vec3 contourInk = mix(vec3(0.38, 0.50, 0.64), vec3(0.16, 0.22, 0.30), rockMask);
           terrainAlbedo = mix(terrainAlbedo, contourInk, clamp(minorLine + majorLine, 0.0, 0.45));
 
-          // 6. Crisp Dashed 0°C / 32°F Freezing-Level Contour Band (slope-compensated width, hidden up close in Natural view)
+          // 6. Crisp Dashed 0°C / 32°F Freezing-Level Contour Band (reserved for map overlays where the legend shows it)
           float freezeValid = smoothstep(uLocalBaseY + 1.5, uLocalBaseY + 5.0, uFreezingY) * smoothstep(uLocalSummitY - 2.0, uLocalSummitY - 8.0, uFreezingY);
           float freezeSlopeSin = max(0.24, sqrt(max(0.0, 1.0 - slopeCos * slopeCos)));
           float freezeDist = abs(vAlpineWorldPos.y - uFreezingY) / freezeSlopeSin;
           float freezeDash = step(0.36, fract((vAlpineWorldPos.x + vAlpineWorldPos.z) * 0.085));
-          float freezeCloseFade = smoothstep(38.0, 105.0, camDist) * 0.82;
           float freezeLine = smoothstep(3.1, 0.55, freezeDist) * freezeValid * freezeDash * clamp(vAlpinePisteMask + 0.35, 0.0, 1.0);
 
-          if (uOverlayMode < 0.5) {
-            terrainAlbedo = mix(terrainAlbedo, vec3(0.10, 0.82, 0.98), freezeLine * freezeCloseFade);
-          } else if (uOverlayMode > 0.5 && uOverlayMode < 1.5 && vAlpinePisteMask > 0.05) {
+          if (uOverlayMode > 0.5 && uOverlayMode < 1.5 && vAlpinePisteMask > 0.05) {
             // 1 = Stigmergy Ice/Mogul Heatmap
             float iceH = clamp(iceVal * 1.45, 0.0, 1.0);
             float mogH = clamp(max(0.0, mogulH) * 2.2, 0.0, 1.0);
@@ -765,14 +762,16 @@ export class BowlTerrainMesh {
           '#include <emissivemap_fragment>',
           /* glsl */ `
           #include <emissivemap_fragment>
-          // Keep 0°C freezing line readable even inside deep ridge shadows
-          float fValidE = smoothstep(uLocalBaseY + 1.5, uLocalBaseY + 5.0, uFreezingY) * smoothstep(uLocalSummitY - 2.0, uLocalSummitY - 8.0, uFreezingY);
-          float fDistE = abs(vAlpineWorldPos.y - uFreezingY);
-          float fDashE = step(0.36, fract((vAlpineWorldPos.x + vAlpineWorldPos.z) * 0.085));
-          float camDistE = length(vViewPosition);
-          float fCloseE = mix(0.24, 0.85, smoothstep(55.0, 150.0, camDistE));
-          float fGlowE = smoothstep(1.55, 0.25, fDistE) * fValidE * fDashE * clamp(vAlpinePisteMask + 0.35, 0.0, 1.0) * fCloseE;
-          totalEmissiveRadiance += vec3(0.05, 0.24, 0.32) * fGlowE * (1.0 - uNightFactor * 0.45);
+          // Keep 0°C freezing line readable in deep ridge shadows only when a freezing-line overlay is active
+          if (uOverlayMode > 2.5) {
+            float fValidE = smoothstep(uLocalBaseY + 1.5, uLocalBaseY + 5.0, uFreezingY) * smoothstep(uLocalSummitY - 2.0, uLocalSummitY - 8.0, uFreezingY);
+            float fDistE = abs(vAlpineWorldPos.y - uFreezingY);
+            float fDashE = step(0.36, fract((vAlpineWorldPos.x + vAlpineWorldPos.z) * 0.085));
+            float camDistE = length(vViewPosition);
+            float fCloseE = mix(0.24, 0.85, smoothstep(55.0, 150.0, camDistE));
+            float fGlowE = smoothstep(1.55, 0.25, fDistE) * fValidE * fDashE * clamp(vAlpinePisteMask + 0.35, 0.0, 1.0) * fCloseE;
+            totalEmissiveRadiance += vec3(0.05, 0.24, 0.32) * fGlowE * (1.0 - uNightFactor * 0.45);
+          }
 
           // Sunlit crystal sparkle glare disabled for cleaner, glare-free slope readability
           `,

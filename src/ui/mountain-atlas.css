@@ -3545,6 +3545,20 @@ body.is-placing-obstacle canvas {
   background: #333658;
   border-color: #656994;
 }
+#trail-report .report-context [data-change] {
+  color: var(--atlas-lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+#trail-report .report-context [data-change]:hover {
+  color: #ecffa6;
+}
+#trail-report .report-context [data-change]:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 #trail-report form > button[type="submit"] {
   min-height: 36px;
   padding: 6px 16px;
