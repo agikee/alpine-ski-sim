@@ -2002,12 +2002,17 @@ dialog.resort-picker-dialog {
   width: 100%;
   min-width: 0;
   min-height: 36px;
-  padding: 5px 8px;
+  padding: 5px 24px 5px 8px;
   border: 1px solid #c9cbd6;
   border-radius: 7px;
-  background: #ffffff;
+  appearance: none;
+  -webkit-appearance: none;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23161826' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 8px center / 10px 6px no-repeat;
   color: var(--atlas-ink);
   font: 620 var(--atlas-fs-meta)/1.2 var(--atlas-font);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 160ms var(--atlas-ease), background-color 160ms var(--atlas-ease);
 }

@@ -507,8 +507,8 @@ function buildSkierMeshes() {
   const patrolCrossParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.062, 0.19, 0.028), 0xffffff, 0, 1.15, 0.186),
     makeTransformedPart(new THREE.BoxGeometry(0.19, 0.062, 0.028), 0xffffff, 0, 1.15, 0.186),
-    makeTransformedPart(new THREE.BoxGeometry(0.052, 0.165, 0.028), 0xffffff, 0, 1.14, -0.282, 0.14, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.165, 0.052, 0.028), 0xffffff, 0, 1.14, -0.282, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.052, 0.165, 0.028), 0xffffff, 0, 1.14, -0.288, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.165, 0.052, 0.028), 0xffffff, 0, 1.14, -0.288, 0.14, 0, 0),
   ];
 
   return {

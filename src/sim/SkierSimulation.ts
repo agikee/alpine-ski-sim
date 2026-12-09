@@ -5127,7 +5127,7 @@ export class SkierSimulation {
         shortState = 'Exposed ground';
       } else if (c.avgIce >= 0.28 || surf === 'Blue Ice') {
         tier = 'low';
-        shortState = 'Icy surface';
+        shortState = surf === 'Moguls' || mogCm >= 18 ? 'Icy bumps' : 'Icy surface';
       } else if (c.avgSlush >= 0.35 || surf === 'Heavy Slush' || mogCm >= 38) {
         tier = 'low';
         shortState = mogCm >= 38 ? 'Deep bumps' : 'Heavy Slush';
