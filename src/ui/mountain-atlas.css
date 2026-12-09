@@ -20,6 +20,26 @@
   --atlas-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 #hud-root, #alpine-canvas { left: var(--atlas-rail); width: calc(100% - var(--atlas-rail)); }
+#hud-root .trail-pins-layer,
+#hud-root .zone-pins-layer {
+  position: absolute;
+  inset: 0;
+}
+#hud-root .zone-pin,
+#hud-root .trail-pin {
+  background: rgba(25, 26, 43, 0.92);
+  border-color: #3c3f5e;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+#hud-root .trail-pin.is-selected {
+  border-color: var(--atlas-blue);
+  box-shadow: 0 0 0 2px rgba(68, 63, 229, 0.35), 0 6px 16px rgba(10, 12, 24, 0.45);
+}
+#hud-root .trail-pin:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+}
 #hud-root, #hud-root :is(button, select, input, textarea) { font-family: var(--atlas-font); }
 .hud-icon { width: 18px; height: 18px; flex: none; }
 .atlas-mast { display: flex; align-items: center; gap: 9px; font: 800 21px/1.08 var(--atlas-font); letter-spacing: -.045em; }

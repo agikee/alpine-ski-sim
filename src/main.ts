@@ -1551,7 +1551,8 @@ export async function bootstrap(): Promise<void> {
     const showPins = camModeNow !== 'whole_resort' && hud.arePinsVisible() && !isRiderCam && !hud.isZenMode();
     const vw = viewportWidth;
     const vh = viewportHeight;
-    const rightPinPad = hud.isDrawerOpen() && vw >= 900 ? 404 : vw < 640 ? 64 : 108;
+    const leftPinPad = vw < 640 ? Math.min(108, Math.max(88, Math.round(vw * 0.28))) : 108;
+    const rightPinPad = hud.isDrawerOpen() && vw >= 900 ? 404 : vw < 640 ? Math.min(110, Math.max(96, Math.round(vw * 0.28))) : 108;
     const mapAvoid = hud.getTrailMapAvoidRect();
     let occZoneCount = 0;
     for (const zc of sim.conditions.snapshot.zones) {
@@ -1563,7 +1564,7 @@ export async function bootstrap(): Promise<void> {
       const inFront = pinProj.z >= -1 && pinProj.z <= 1;
       const sx = (pinProj.x * 0.5 + 0.5) * vw;
       const sy = (-pinProj.y * 0.5 + 0.5) * vh;
-      let clampedX = Math.min(Math.max(sx, 108), Math.max(115, vw - rightPinPad));
+      let clampedX = Math.min(Math.max(sx, leftPinPad), Math.max(leftPinPad + 6, vw - rightPinPad));
       let clampedY = Math.min(Math.max(sy, 92), Math.max(110, vh - 135));
       if (clampedX < mapAvoid.right + 110 && clampedY < mapAvoid.bottom + 84) {
         clampedX = Math.max(clampedX, Math.min(vw - rightPinPad, mapAvoid.right + 114));

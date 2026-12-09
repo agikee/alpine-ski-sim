@@ -4880,7 +4880,7 @@ export class AlpineHud {
           <button type="button" class="trail-pin hud-interactive${c.trailIdx === this.selectedTrailIdx ? ' is-selected' : ''}" data-pin-trail-idx="${c.trailIdx}" style="display:none" title="Frame ${escapeMapLabel(c.name)} (${Math.round(c.slopeDeg)}°)">
             <span class="trail-pin-rating"></span>
             <span class="trail-diff-badge ${c.difficulty}">${TRAIL_DIFF_SYM[c.difficulty]}</span>
-            <span class="trail-pin-name">${escapeMapLabel(c.name)}</span>
+            <span class="trail-pin-name">${escapeMapLabel(formatDisplayTrailName(c.name))}</span>
             <span class="trail-pin-slope">${Math.round(c.slopeDeg)}°</span>
           </button>`,
       )
