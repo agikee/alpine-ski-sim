@@ -11,6 +11,7 @@ import {
 import type { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
+import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { terrainRelief } from './terrainRelief.ts';
 import { addDirectoryRegions, addDirectoryRows, linkedAreas, memberAreas, hasMappedSlope, passDestinations, searchText, showPointWeather } from './PassDirectory.ts';
 import type { TrailReportForm } from './TrailReportForm.ts';
@@ -2813,9 +2814,10 @@ export class AlpineHud {
         button.className = 'plan-preview';
         button.dataset.planTrail = String(leg.trail.trailIdx);
         button.dataset.planHour = String(leg.start);
-        button.setAttribute('aria-label', `Preview ${leg.trail.name} at ${formatHourLabel(leg.start)}`);
+        button.setAttribute('aria-label', `Preview ${formatDisplayTrailName(leg.trail.name)} at ${formatHourLabel(leg.start)}`);
         const name = document.createElement('strong');
-        name.textContent = leg.trail.name;
+        name.textContent = formatDisplayTrailName(leg.trail.name);
+        name.title = leg.trail.name;
         const detail = document.createElement('span');
         const skiTime = leg.timing ? ` · ~${Math.round(leg.timing.ridingMinutes)} min skiing` : '';
         detail.textContent = `${leg.trail.difficulty} · ${leg.surface}${skiTime}`;
@@ -3645,6 +3647,12 @@ export class AlpineHud {
       button.classList.toggle('active', id === mode);
       button.setAttribute('aria-pressed', String(id === mode));
     });
+    const inspFollowBtn = this.root.querySelector<HTMLButtonElement>('#btn-insp-follow');
+    if (inspFollowBtn) {
+      const following = mode === 'follow';
+      inspFollowBtn.classList.toggle('active', following);
+      inspFollowBtn.setAttribute('aria-pressed', String(following));
+    }
   }
 
   public setEquipmentMode(mode: EquipmentMode): void {
@@ -4118,7 +4126,7 @@ export class AlpineHud {
     this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
     this.root.querySelector('#atlas-relief')!.innerHTML = terrainRelief(sector);
     const sectorNameEl = this.root.querySelector<HTMLElement>('#atlas-sector-name')!;
-    sectorNameEl.textContent = sector.spec.podName;
+    sectorNameEl.textContent = formatDisplaySectorName(sector.spec.podName);
     sectorNameEl.title = sector.spec.podName;
     const lifts = 1 + (sector.spec.secondaryLifts?.length ?? 0);
     this.root.querySelector('#atlas-sector-size')!.textContent =
@@ -4150,7 +4158,7 @@ export class AlpineHud {
           <div class="trail-chip-row">
             <button type="button" class="hud-btn trail-chip-btn" data-trail-idx="${t.trailIdx}" title="${escapeMapLabel(t.name)} · ${t.avgSlopeDeg}° avg (${t.maxSlopeDeg}° max)">
               <span class="trail-diff-badge ${t.difficulty}">${TRAIL_DIFF_SYM[t.difficulty]}</span>
-              <span class="trail-chip-copy"><span class="trail-chip-name">${escapeMapLabel(t.name)}</span><span class="trail-chip-rating">Awaiting conditions</span></span>
+              <span class="trail-chip-copy"><span class="trail-chip-name">${escapeMapLabel(formatDisplayTrailName(t.name))}</span><span class="trail-chip-rating">Awaiting conditions</span></span>
               <span class="trail-chip-slope">${t.avgSlopeDeg}°</span>
             </button>
             <button type="button" class="hud-btn trail-chip-dropin" data-dropin-trail="${t.trailIdx}" title="Drop in and ski/ride ${escapeMapLabel(t.name)}">⛷</button>
@@ -4495,7 +4503,7 @@ export class AlpineHud {
     this.railSlopeSelectEl.replaceChildren(new Option('All slopes (overview)', '-1'));
     this.slopeCardSelectEl.replaceChildren();
     for (const t of trails) {
-      const label = `${TRAIL_DIFF_SYM[t.difficulty]} ${t.name} · ${t.avgSlopeDeg}°`;
+      const label = `${TRAIL_DIFF_SYM[t.difficulty]} ${formatDisplayTrailName(t.name)} · ${t.avgSlopeDeg}°`;
       this.railSlopeSelectEl.add(new Option(label, String(t.trailIdx)));
       this.slopeCardSelectEl.add(new Option(label, String(t.trailIdx)));
     }
@@ -4551,7 +4559,7 @@ export class AlpineHud {
     const isGroomed = live?.isGroomed ?? !this.ungroomedTrails.has(idx);
     this.slopeCardDiffEl.textContent = TRAIL_DIFF_SYM[summary.difficulty];
     this.slopeCardDiffEl.className = `slope-card-diff diff-${summary.difficulty}`;
-    this.slopeCardNameEl.textContent = summary.name;
+    this.slopeCardNameEl.textContent = formatDisplayTrailName(summary.name);
     this.slopeCardNameEl.title = summary.name;
     this.slopeCardSubEl.textContent = `${diffWord} · ${isGroomed ? 'Groomed' : 'Natural'}`;
 
@@ -5348,13 +5356,15 @@ export class AlpineHud {
   public updateInspector(agent: SkierAgent | null): void {
     if (!this.inspectorOpen || !agent) return;
     this.inspSwatch.style.backgroundColor = `#${agent.jacketColor.toString(16).padStart(6, '0')}`;
-    const equipBadge =
+    const equipBadge = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
+    const fullEquip =
       agent.equipment === 'snowboard'
         ? agent.stance === 'regular'
           ? 'Board (Regular)'
           : 'Board (Goofy)'
         : 'Ski';
     this.inspName.textContent = `${formatArchetype(agent.archetype, agent.equipment)} #${agent.id + 1} · ${equipBadge}`;
+    this.inspName.title = `${formatArchetype(agent.archetype, agent.equipment)} #${agent.id + 1} · ${fullEquip}`;
     if (agent.airborne) {
       this.inspState.textContent = 'Airborne';
       this.inspState.className = 'state-badge warn';
@@ -5388,8 +5398,9 @@ export class AlpineHud {
   }
 
   public setRideTrail(name = ''): void {
-    if (this.rideEntryTrailEl.textContent === name) return;
-    this.rideEntryTrailEl.textContent = name;
+    const clean = formatDisplayTrailName(name);
+    if (this.rideEntryTrailEl.textContent === clean) return;
+    this.rideEntryTrailEl.textContent = clean;
     this.syncRideEntry();
   }
 
@@ -5410,7 +5421,8 @@ export class AlpineHud {
     this.rideSelfBtn.classList.toggle('active', active);
     this.rideSelfBtn.setAttribute('aria-pressed', String(active));
     this.syncRideEntry();
-    this.rideActiveTrailEl.textContent = trailName;
+    this.rideActiveTrailEl.textContent = formatDisplayTrailName(trailName);
+    this.rideActiveTrailEl.title = trailName;
     if (active) {
       this.closeOtherPanels();
       this.setHourlyOpen(false);

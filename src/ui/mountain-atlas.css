@@ -2429,6 +2429,12 @@ dialog.resort-picker-dialog {
 #skier-inspector .insp-actions .hud-btn:hover {
   background: #303352;
 }
+#skier-inspector .insp-actions #btn-insp-follow.active,
+#skier-inspector .insp-actions #btn-insp-follow[aria-pressed='true'] {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
 #skier-inspector .insp-actions #btn-insp-ride.ride-takeover-btn {
   background: var(--atlas-lime);
   border-color: var(--atlas-lime);

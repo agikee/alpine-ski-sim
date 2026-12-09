@@ -195,7 +195,9 @@ export class AlpineCameraRig {
 
     const fx = Math.sin(pose.yaw);
     const fz = Math.cos(pose.yaw);
-    const camBack = 8.2 * (sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0);
+    const spectating = !sim.isPlayerRiding();
+    const camScale = sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0;
+    const camBack = (spectating ? 10.2 : 8.8) * camScale;
     let desiredCamX = pose.x - fx * camBack;
     const desiredCamZ = pose.z - fz * camBack;
     // Keep Follow Cam safely out of treeline & central island trunks!
@@ -207,13 +209,18 @@ export class AlpineCameraRig {
       treeLiftY = pull * 2.4;
     }
     const groundAtCam = sim.getElevationAt(desiredCamX, desiredCamZ);
-    const desiredCamY = Math.max(pose.y + 3.6 + treeLiftY, groundAtCam + 2.5);
+    const desiredCamY = Math.max(pose.y + (spectating ? 4.1 : 3.7) + treeLiftY, groundAtCam + 2.5);
     outPos.set(desiredCamX, desiredCamY, desiredCamZ);
 
-    const lookX = pose.x + fx * 13.5;
-    const lookZ = pose.z + fz * 13.5;
+    const lookAhead = spectating ? 11.5 : 13.0;
+    const lookX = pose.x + fx * lookAhead;
+    const lookZ = pose.z + fz * lookAhead;
     const lookGroundY = sim.getElevationAt(lookX, lookZ);
-    const lookY = Math.min(pose.y + 1.05, lookGroundY + 1.6);
+    // Keep the full rider & skis comfortably above the bottom forecast dock when spectating
+    // and keep ski tips fully inside the lower frame while actively riding.
+    const lookY = spectating
+      ? Math.min(pose.y + 0.1, lookGroundY + 0.85)
+      : Math.min(pose.y + 0.55, lookGroundY + 1.15);
     outLook.set(lookX, lookY, lookZ);
   }
 
