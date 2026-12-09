@@ -117,6 +117,15 @@ const RIDER_PROFILE_TABS: ReadonlyArray<{ id: RiderProfile; label: string; title
   { id: 'mogul_expert', label: 'Moguls', title: 'Moguls & Steep: rewards 20–35 cm bumps, steep pitch & vertical flow' },
 ];
 
+function formatCharacterTag(tag: string | undefined, fallback: string, units: UnitSystem): string {
+  const raw = tag ?? fallback;
+  if (units !== 'imperial') return raw;
+  return raw.replace(/\b(\d[\d,]*)\s*m\b/g, (_match, numStr: string) => {
+    const meters = Number(numStr.replace(/,/g, ''));
+    return Number.isFinite(meters) ? formatElev(meters, 'imperial') : _match;
+  });
+}
+
 function buildPersonaButtonsHtml(active: RiderProfile = 'frontside_carver'): string {
   return RIDER_PROFILE_TABS.map(
     (p) =>
@@ -814,7 +823,7 @@ export class AlpineHud {
               <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
               <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
             </div>
-            <div class="picker-card-sub" data-resort-meta="${r.id}">${r.characterTag ?? r.region}</div>
+            <div class="picker-card-sub" data-resort-meta="${r.id}">${formatCharacterTag(r.characterTag, r.region, this.units)}</div>
             <div class="picker-card-pod">${r.modeledPodLabel ?? r.region}</div>
             <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
             <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
@@ -5258,7 +5267,7 @@ export class AlpineHud {
         srcEl.textContent = srcTag;
         srcEl.className = `card-source-pill${r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : ''}`;
       }
-      if (metaEl) metaEl.textContent = `${r.resort.characterTag ?? r.resort.region} · ${r.standoutTag}`;
+      if (metaEl) metaEl.textContent = `${formatCharacterTag(r.resort.characterTag, r.resort.region, u)} · ${r.standoutTag}`;
       if (statsEl) {
         const freshPart =
           r.freshCm >= 1

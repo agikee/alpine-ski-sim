@@ -1029,18 +1029,54 @@ function buildTexturedSlowFaces(): THREE.Mesh {
     buildTexturedSlowFaces(),
   ];
 
-  // Articulated Tower Fan Snowmaking Gun (snow-drift collar, orange impact pad, twin water risers & stainless nozzle ring)
+  // Articulated Tower Fan Snowmaking Gun (TechnoAlpin TF10-style: snow-drift collar, hydrant pedestal, strapped orange impact pad, twin water risers, U-yoke tilt cradle, impeller hub & twin stainless nucleator rings, weatherproof control cabinet & anemometer mast)
   const snowGunParts = [
-    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.42, 8), 0xcfddec, 0xf2f7fc, -0.21, 0.21, 0, 0.04, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.82, 0.95, 0.82), 0x475569, 0, -0.12, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.24, 0.28, 1.05, 8), 0xf97316, 0, 0.86, 0.02),
-    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 8), 0x334155, 0, 1.85, 0.04, 0.05, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 6), 0x94a3b8, -0.18, 1.95, 0.04, 0.05, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 12), 0xf59e0b, 0, 3.72, 0.22, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.18, 12), 0xe2e8f0, 0, 3.92, 0.72, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.40, 0.40, 0.08, 12), 0x1e293b, 0, 3.98, 0.81, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 10), 0x1e293b, 0, 3.48, -0.32, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.28, 0.28), 0x1e293b, 0, 3.55, -0.08),
+    // Grounded snow-drift collar + chamfered concrete/steel hydrant pedestal + base flange plate
+    makeTransformedAoPart(new THREE.ConeGeometry(0.98, 0.44, 10), 0xcfddec, 0xf2f7fc, -0.22, 0.22, 0, 0.04, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.86, 0.92, 0.86), 0x475569, 0, -0.10, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.68, 0.10, 0.68), 0x334155, 0, 0.39, 0),
+    // Base hydrant valve body (alpine blue), brass shutoff wheel & pressurized supply hose riser
+    makeTransformedPart(new THREE.CylinderGeometry(0.08, 0.09, 0.56, 8), 0x2563eb, -0.34, 0.56, 0.14),
+    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 8), 0xd97706, -0.34, 0.86, 0.14),
+    makeTransformedPart(new THREE.CylinderGeometry(0.042, 0.042, 0.44, 6), 0x0f172a, -0.26, 0.72, 0.09, 0, 0, -0.45),
+    // High-visibility orange padded impact sleeve + twin charcoal retention cinch straps
+    makeTransformedPart(new THREE.CylinderGeometry(0.25, 0.29, 1.12, 10), 0xf97316, 0, 0.96, 0.02),
+    makeTransformedPart(new THREE.CylinderGeometry(0.265, 0.275, 0.07, 10), 0x1e293b, 0, 1.32, 0.02),
+    makeTransformedPart(new THREE.CylinderGeometry(0.28, 0.29, 0.07, 10), 0x1e293b, 0, 0.66, 0.02),
+    // Heavy steel tubular tower column + twin stainless water/air riser pipes + collar clamps
+    makeTransformedPart(new THREE.CylinderGeometry(0.125, 0.165, 3.32, 10), 0x334155, 0, 1.88, 0.04, 0.04, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.036, 0.036, 2.86, 6), 0xcbd5e1, -0.19, 2.02, 0.04, 0.04, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.026, 0.026, 2.74, 6), 0x94a3b8, 0.17, 2.02, 0.04, 0.04, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.44, 0.07, 0.12), 0x1e293b, 0, 2.48, 0.06),
+    makeTransformedPart(new THREE.BoxGeometry(0.44, 0.07, 0.12), 0x1e293b, 0, 1.82, 0.04),
+    // Side-mounted weatherproof electrical control cabinet (light gray + dark fascia + green run LED + top weather sensor mast)
+    makeTransformedPart(new THREE.BoxGeometry(0.32, 0.56, 0.28), 0xe2e8f0, 0.30, 1.98, -0.02),
+    makeTransformedPart(new THREE.BoxGeometry(0.04, 0.36, 0.22), 0x1e293b, 0.45, 2.00, -0.02),
+    makeTransformedPart(new THREE.BoxGeometry(0.04, 0.07, 0.07), 0x22c55e, 0.46, 2.12, 0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.014, 0.016, 0.92, 6), 0xcbd5e1, 0.34, 2.70, -0.04),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.03, 0.03), 0x334155, 0.34, 3.12, -0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 6), 0xf8fafc, 0.22, 3.15, -0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.04, 0.05, 6), 0xf8fafc, 0.46, 3.15, -0.04),
+    // Articulated U-shaped steel tilt yoke cradle + chrome elevation hydraulic piston
+    makeTransformedPart(new THREE.BoxGeometry(0.96, 0.14, 0.26), 0x1e293b, 0, 3.44, 0.09),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 0.54, 0.22), 0x1e293b, -0.45, 3.72, 0.16),
+    makeTransformedPart(new THREE.BoxGeometry(0.11, 0.54, 0.22), 0x1e293b, 0.45, 3.72, 0.16),
+    makeTransformedPart(new THREE.CylinderGeometry(0.045, 0.045, 0.62, 6), 0xe2e8f0, 0, 3.40, -0.14, -0.48, 0, 0),
+    // Signature TechnoAlpin golden-yellow tapered turbine barrel + charcoal rear intake bell & grille
+    makeTransformedPart(new THREE.CylinderGeometry(0.48, 0.37, 1.32, 14), 0xf59e0b, 0, 3.84, 0.24, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.36, 0.31, 0.22, 12), 0x1e293b, 0, 3.56, -0.36, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.26, 0.26, 0.06, 10), 0x475569, 0, 3.51, -0.46, Math.PI * 0.37, 0, 0),
+    // Front twin stainless nucleator nozzle rings + recessed dark turbine bore + aerodynamic center hub & 4 fan blades
+    makeTransformedPart(new THREE.CylinderGeometry(0.54, 0.52, 0.16, 14), 0xe2e8f0, 0, 4.07, 0.78, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.45, 0.45, 0.09, 14), 0x0f172a, 0, 4.11, 0.86, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 12), 0xcbd5e1, 0, 4.13, 0.90, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.31, 0.31, 0.06, 12), 0x1e293b, 0, 4.14, 0.91, Math.PI * 0.37, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 0.14, 10), 0xe2e8f0, 0, 4.12, 0.87, Math.PI * 0.37, 0, 0),
+    // 4 subtle metallic turbine fan blades radiating from central spinner
+    makeTransformedPart(new THREE.BoxGeometry(0.62, 0.04, 0.09), 0x94a3b8, 0, 4.12, 0.88, Math.PI * 0.37, 0, 0.25),
+    makeTransformedPart(new THREE.BoxGeometry(0.09, 0.04, 0.62), 0x94a3b8, 0, 4.12, 0.88, Math.PI * 0.37, 0, -0.25),
+    // Top amber warning strobe dome on barrel crown
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.07, 0.10, 8), 0xfef08a, 0, 4.30, 0.12),
   ];
 
   // Junction Timber Trail Signpost (snow-drift collar + 3 pointed directional trail arrow blades with white emblems)
