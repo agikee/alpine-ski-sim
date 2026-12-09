@@ -3752,7 +3752,12 @@ body.is-placing-obstacle canvas {
   animation: atlas-spin 0.75s linear infinite;
 }
 
-/* Ride banner exit clarity & Mountain Atlas mobile touch controls */
+/* Ride banner telemetry divider, exit clarity & Mountain Atlas mobile touch controls */
+.ride-self-banner .ride-keys-hint {
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  padding-left: 10px;
+  margin-left: 2px;
+}
 .ride-self-banner #btn-ride-exit {
   background: #36202a;
   border-color: #7c3b4a;

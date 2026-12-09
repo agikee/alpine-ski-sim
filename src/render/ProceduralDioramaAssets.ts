@@ -919,22 +919,37 @@ function buildTexturedSlowFaces(): THREE.Mesh {
     buildTexturedSlowFaces(),
   ];
 
-  // Articulated Tower Fan Snowmaking Gun (pedestal grounded below y=0; mast seated squarely inside base)
+  // Articulated Tower Fan Snowmaking Gun (snow-drift collar, orange impact pad, twin water risers & stainless nozzle ring)
   const snowGunParts = [
+    makeTransformedAoPart(new THREE.ConeGeometry(0.92, 0.42, 8), 0xcfddec, 0xf2f7fc, -0.21, 0.21, 0, 0.04, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.82, 0.95, 0.82), 0x475569, 0, -0.12, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 6), 0x334155, 0, 1.85, 0.04, 0.05, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 10), 0xf59e0b, 0, 3.72, 0.22, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.16, 10), 0xe2e8f0, 0, 3.92, 0.72, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.24, 0.28, 1.05, 8), 0xf97316, 0, 0.86, 0.02),
+    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 8), 0x334155, 0, 1.85, 0.04, 0.05, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.035, 3.1, 6), 0x94a3b8, -0.18, 1.95, 0.04, 0.05, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 12), 0xf59e0b, 0, 3.72, 0.22, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.18, 12), 0xe2e8f0, 0, 3.92, 0.72, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.40, 0.40, 0.08, 12), 0x1e293b, 0, 3.98, 0.81, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 10), 0x1e293b, 0, 3.48, -0.32, Math.PI * 0.38, 0, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.28, 0.28, 0.28), 0x1e293b, 0, 3.55, -0.08),
   ];
 
-  // Junction Timber Trail Signpost (grounded below y=0; 3 colored directional trail arrow blades)
+  // Junction Timber Trail Signpost (snow-drift collar + 3 pointed directional trail arrow blades with white emblems)
   const signpostParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.95, 6), 0x78350f, 0, 1.42, 0),
-    makeTransformedPart(new THREE.ConeGeometry(0.32, 0.32, 6), 0xf8fafc, 0, 3.48, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.45, 0.28, 0.10), 0x22c55e, 0.55, 2.85, 0, 0, 0.22, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.55, 0.28, 0.10), 0x38bdf8, -0.52, 2.42, 0, 0, -0.18, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.38, 0.28, 0.10), 0x1e293b, 0.45, 1.98, 0, 0, -0.30, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(0.46, 0.34, 8), 0xcfddec, 0xf2f7fc, -0.17, 0.17, 0, 0.04, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.95, 8), 0x78350f, 0, 1.42, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.32, 0.32, 8), 0xf8fafc, 0, 3.48, 0),
+    // Green easy blade pointing +X
+    makeTransformedPart(new THREE.BoxGeometry(1.32, 0.28, 0.10), 0x22c55e, 0.50, 2.85, 0, 0, 0.22, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x22c55e, 1.24, 2.85, -0.17, 0, 0.22, -Math.PI * 0.5),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.12), 0xf8fafc, 0.28, 2.85, 0.05, 0, 0.22, 0),
+    // Blue intermediate blade pointing -X
+    makeTransformedPart(new THREE.BoxGeometry(1.40, 0.28, 0.10), 0x38bdf8, -0.48, 2.42, 0, 0, -0.18, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x38bdf8, -1.26, 2.42, -0.14, 0, -0.18, Math.PI * 0.5),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.12), 0xf8fafc, -0.26, 2.42, 0.05, 0, -0.18, 0),
+    // Black advanced blade pointing +X
+    makeTransformedPart(new THREE.BoxGeometry(1.26, 0.28, 0.10), 0x1e293b, 0.42, 1.98, 0, 0, -0.30, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x1e293b, 1.12, 1.98, 0.22, 0, -0.30, -Math.PI * 0.5),
+    makeTransformedPart(new THREE.BoxGeometry(0.13, 0.13, 0.12), 0xf8fafc, 0.22, 1.98, -0.06, 0, -0.30, Math.PI * 0.25),
   ];
 
   // Base Plaza A-Frame Timber Ski Rack loaded with parked skis & boards (grounded below y=0)

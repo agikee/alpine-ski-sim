@@ -1947,6 +1947,7 @@ export class AlpineHud {
     this.watchSnowcatBtns.push(...Array.from(root.querySelectorAll<HTMLButtonElement>('[data-watch-snowcat]')));
     for (const btn of this.watchSnowcatBtns) {
       btn.addEventListener('click', () => {
+        this.setDrawerOpen(false);
         this.cb.onDispatchWatchableSnowcat?.();
       });
     }
@@ -3313,7 +3314,7 @@ export class AlpineHud {
     this.simpleMogulValueEl.className = `mogul-tier-pill ${info.tier}`;
     const peakSuffix =
       peakCm > personaCm + 4 ? ` · Expert chutes up to ${formatDepth(peakCm, this.units)}` : '';
-    this.simpleMogulValueEl.title = `${info.detail}${peakSuffix} — click ? in top bar for full mogul guide`;
+    this.simpleMogulValueEl.title = `${info.detail}${peakSuffix} — open Settings → Units & scoring guide for the full mogul scale`;
     const liveBadge = this.guideBodyEl.querySelector<HTMLElement>('#guide-now-mogul');
     if (liveBadge) {
       liveBadge.textContent = `Now: ${sizeText} · ${info.hudBadge}`;
