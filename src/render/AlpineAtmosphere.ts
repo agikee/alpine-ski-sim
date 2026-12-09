@@ -283,10 +283,12 @@ export class AlpineAtmosphere {
             col = mix(col, cloudCol, cloudDensity * horizonSoft * mix(0.52, 0.94, overcast) * (1.0 - uNightFactor));
           }
 
-          float haloExp = mix(12.0, 3.5, overcast);
-          float mieHalo = pow(sunDot, haloExp) * mix(0.38, 0.14, overcast) * mix(1.0, 0.16, uNightFactor);
-          float sunDisc = smoothstep(0.9974, 0.9995, sunDot) * (1.0 - overcast * 0.94) * mix(2.4, 0.4, uNightFactor);
-          col += uSunColor * (mieHalo + sunDisc);
+          float haloExp = mix(24.0, 5.0, overcast);
+          float wideGlow = pow(sunDot, mix(6.5, 2.8, overcast)) * mix(0.16, 0.08, overcast) * mix(1.0, 0.12, uNightFactor);
+          float mieHalo = pow(sunDot, haloExp) * mix(0.46, 0.10, overcast) * mix(1.0, 0.16, uNightFactor);
+          float sunVis = smoothstep(0.76, 0.18, overcast);
+          float sunDisc = smoothstep(0.99925, 0.99982, sunDot) * sunVis * mix(2.2, 0.45, uNightFactor);
+          col += uSunColor * (wideGlow + mieHalo + sunDisc);
 
           if (uNightFactor > 0.15 && h > 0.04) {
             float st = starHash(floor(dir * 320.0));
@@ -318,8 +320,8 @@ export class AlpineAtmosphere {
     this.yoteiVolcanoMesh.visible = false;
     scene.add(this.yoteiVolcanoMesh);
 
-    // 7. Dynamic Falling Snow & Ridge Spindrift Volume (lightweight 650 particles)
-    const flakeCount = 650;
+    // 7. Dynamic Falling Snow & Ridge Spindrift Volume (lightweight 1100 particles)
+    const flakeCount = 1100;
     this.weatherPos = new Float32Array(flakeCount * 3);
     this.weatherSeeds = new Float32Array(flakeCount);
     for (let i = 0; i < flakeCount; i++) {
@@ -338,10 +340,10 @@ export class AlpineAtmosphere {
       for (let ix = 0; ix < flakeRes; ix++) {
         const dx = (ix + 0.5) / (flakeRes * 0.5) - 1;
         const r = Math.hypot(dx, dz);
-        const a = r >= 1 ? 0 : Math.pow(1 - r, 1.8) * 0.95;
+        const a = r >= 1 ? 0 : Math.pow(1 - r, 1.55) * 0.96;
         const o = (iz * flakeRes + ix) * 4;
-        flakeData[o] = 246;
-        flakeData[o + 1] = 250;
+        flakeData[o] = 248;
+        flakeData[o + 1] = 251;
         flakeData[o + 2] = 255;
         flakeData[o + 3] = Math.round(a * 255);
       }
@@ -353,11 +355,11 @@ export class AlpineAtmosphere {
 
     const weatherMat = new THREE.PointsMaterial({
       map: flakeTex,
-      color: 0xf4f8ff,
-      size: 0.46,
+      color: 0xf6faff,
+      size: 0.92,
       transparent: true,
       alphaTest: 0.02,
-      opacity: 0.78,
+      opacity: 0.82,
       depthWrite: false,
     });
     this.weatherPoints = new THREE.Points(weatherGeo, weatherMat);
@@ -868,8 +870,8 @@ export class AlpineAtmosphere {
     this.fillLight.intensity = 0.36 + cloud * 0.42;
 
     this.cTmpC.setHex(0xebd4bf).lerp(this.cTmpB.setHex(0xdbeaf8), elWarmth);
+    this.cTmpC.lerp(this.cTmpB.setHex(0xc0cad8), cloud * 0.88);
     this.skyUniforms.uHorizonColor.value.copy(this.cTmpC);
-    this.cTmpC.lerp(this.cTmpB.setHex(0xbac6d6), cloud * 0.85);
     this.fog.color.copy(this.cTmpC);
     const visFogBoost =
       pt.visibilityKm !== undefined && pt.visibilityKm < 6
@@ -879,7 +881,10 @@ export class AlpineAtmosphere {
       0.00022 + cloud * 0.00032 + Math.min(0.00055, pt.snowfallCmHr * 0.00016) + visFogBoost * 0.65;
 
     this.renderer.toneMappingExposure = 1.0 - cloud * 0.05;
-    this.skyUniforms.uZenithColor.value.setHex(0x14408a).lerp(this.cTmpB.setHex(0x163d7a), 1 - elWarmth);
+    this.skyUniforms.uZenithColor.value
+      .setHex(0x14408a)
+      .lerp(this.cTmpB.setHex(0x163d7a), 1 - elWarmth)
+      .lerp(this.cTmpB.setHex(0x6c7c92), cloud * 0.85);
     this.skyUniforms.uGroundColor.value.setHex(0x6b82a3);
     this.skyUniforms.uSunColor.value.copy(this.cTmpA);
     this.skyUniforms.uSunDir.value.copy(this.sunDirection);
@@ -1013,7 +1018,8 @@ export class AlpineAtmosphere {
 
     this.weatherPoints.visible = true;
     const mat = this.weatherPoints.material as THREE.PointsMaterial;
-    mat.opacity = clamp(0.28 + activeIntensity * 0.44, 0.25, 0.85);
+    mat.opacity = clamp(0.36 + activeIntensity * 0.42, 0.34, 0.88);
+    mat.size = clamp(0.76 + activeIntensity * 0.34, 0.76, 1.24);
 
     const posAttr = this.weatherPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
     const arr = posAttr.array as Float32Array;
@@ -1028,7 +1034,7 @@ export class AlpineAtmosphere {
     const windDriftZ = -Math.cos(this.activeWindRelRad) * effWindMs * 0.62;
     const activeCount = Math.min(
       this.weatherSeeds.length,
-      Math.round((180 + activeIntensity * 450) * this.particleDensityScale),
+      Math.round((280 + activeIntensity * 680) * this.particleDensityScale),
     );
     this.weatherPoints.geometry.setDrawRange(0, activeCount);
 
