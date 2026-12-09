@@ -1809,7 +1809,12 @@ export class InstancedMountainRenderer {
           }
 
           if (a.archetype === 'patrol' && patrolCrossCount < 16) {
+            // Boarders have no rear avalanche pack; fit front (+0.186) & rear (-0.282) crosses flush to torso (±0.19)
             this.mSkiR.makeRotationY(-Math.PI / 2);
+            this.mTmp.multiply(this.mSkiR);
+            this.mSkiR.makeTranslation(0, 0, 0.038);
+            this.mTmp.multiply(this.mSkiR);
+            this.mSkiR.makeScale(1, 1, 0.82);
             this.mTmp.multiply(this.mSkiR);
             setGroupMatrix(this.patrolCross, patrolCrossCount++, this.mTmp);
           }
