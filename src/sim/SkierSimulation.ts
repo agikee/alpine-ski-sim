@@ -27,7 +27,7 @@ import { MountainConditionsEngine, type MountainConditionsSnapshot } from './Mou
 import type { LiveResortWeatherPayload } from './liveResortFeed.ts';
 import { profileTrailPreference } from './dayPlan.ts';
 import { isPodLiftOnHold, type ResortSectorTerrain, type TrailGuidanceSample } from './ResortSectorTerrain.ts';
-import { computeDownhillDropInProgress } from './dropInPlacement.ts';
+import { computeDownhillDropInProgress, computeDropInLaunchYaw } from './dropInPlacement.ts';
 import { SnowField, type SnowSample } from './SnowField.ts';
 import type {
   EquipmentMode,
@@ -1154,17 +1154,17 @@ export class SkierSimulation {
       const baseDropProg = this.sectorTerrain.spec.courseRide ? 0 : hasPreferred
         ? clamp(Math.max(0.06, trail.coreStartP / runShare + 0.04), 0.05, 0.78) * runShare
         : 0.08 * runShare;
-      const dropProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, baseDropProg);
-      let pt = this.sectorTerrain.samplePointAtProgress(tIdx, dropProg);
+      let launchProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, baseDropProg);
+      let pt = this.sectorTerrain.samplePointAtProgress(tIdx, launchProg);
       if (!this.sectorTerrain.spec.courseRide && !hasPreferred && pt.z > this.lift.baseZ - 85) {
         tIdx = this.sectorTerrain.primaryGroomTrailIdx;
-        const fallbackProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, 0.08);
-        pt = this.sectorTerrain.samplePointAtProgress(tIdx, fallbackProg);
+        launchProg = computeDownhillDropInProgress(this.sectorTerrain, tIdx, 0.08);
+        pt = this.sectorTerrain.samplePointAtProgress(tIdx, launchProg);
       }
       agent.assignedTrailIdx = tIdx;
       agent.x = pt.x;
       agent.z = pt.z;
-      agent.yaw = Math.atan2(pt.tangentX, pt.tangentZ);
+      agent.yaw = computeDropInLaunchYaw(this.sectorTerrain, tIdx, launchProg);
       agent.lastTrailSeg = undefined;
     } else {
       agent.x = getEastTrailCenterX(-235);
