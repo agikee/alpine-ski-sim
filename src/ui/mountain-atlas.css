@@ -2084,8 +2084,12 @@ dialog.resort-picker-dialog {
 }
 .slope-card-note {
   margin: 0;
-  font-size: var(--atlas-fs-meta);
-  line-height: 1.38;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #f2f3f8;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
   color: #3d4154;
 }
 .slope-card-actions {
@@ -3544,6 +3548,21 @@ body.is-placing-obstacle canvas {
 #trail-report .report-account [data-google-retry]:hover {
   background: #333658;
   border-color: #656994;
+}
+#view-settings .settings-cameras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#view-settings .settings-cameras .hud-btn {
+  width: 100%;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  #view-settings .settings-cameras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 #view-settings .hud-disclosure-body.settings-actions {
   display: grid;

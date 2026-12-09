@@ -4182,8 +4182,9 @@ export class AlpineHud {
     sectorNameEl.textContent = formatDisplaySectorName(sector.spec.podName);
     sectorNameEl.title = sector.spec.podName;
     const lifts = 1 + (sector.spec.secondaryLifts?.length ?? 0);
+    const runCount = sector.trailSummaries.length;
     this.root.querySelector('#atlas-sector-size')!.textContent =
-      sector.spec.courseRide ?? `${sector.trailSummaries.length} modeled runs · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
+      sector.spec.courseRide ?? `${runCount} modeled ${runCount === 1 ? 'run' : 'runs'} · ${lifts} ${lifts === 1 ? 'lift' : 'lifts'}`;
     if (sector.spec.resortId === PILOT_RESORT) this.refreshForecastTrust();
     this.activeTrailSummaries = sector.trailSummaries;
     this.trailRatings = [];
