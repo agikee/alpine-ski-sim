@@ -958,17 +958,30 @@ function buildTexturedSlowFaces(): THREE.Mesh {
     makeTransformedPart(new THREE.BoxGeometry(0.13, 0.13, 0.12), 0xf8fafc, 0.22, 1.98, -0.06, 0, -0.30, Math.PI * 0.25),
   ];
 
-  // Base Plaza A-Frame Timber Ski Rack loaded with parked skis & boards (grounded below y=0)
+  // Base Plaza A-Frame Timber Ski Rack loaded with parked skis, bindings, poles & snowboards (grounded below y=0)
   const rackParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 5), 0x78350f, -1.35, 0.52, 0, 0, 0, -0.12),
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 5), 0x78350f, 1.35, 0.52, 0, 0, 0, 0.12),
-    makeTransformedPart(new THREE.BoxGeometry(2.9, 0.10, 0.12), 0x92400e, 0, 1.25, 0),
+    makeTransformedAoPart(new THREE.BoxGeometry(3.2, 0.16, 0.72), 0xcfddec, 0xf2f7fc, -0.08, 0.08, 0, 0.04, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.12, 0.92), 0x6b3d1a, -1.35, 0.06, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.12, 0.92), 0x6b3d1a, 1.35, 0.06, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 6), 0x78350f, -1.35, 0.52, 0, 0, 0, -0.12),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 6), 0x78350f, 1.35, 0.52, 0, 0, 0, 0.12),
+    makeTransformedPart(new THREE.BoxGeometry(2.9, 0.10, 0.14), 0x92400e, 0, 1.25, 0),
+    // Red racing skis + black bindings
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.95, 0.78, 0.10, 0.12, 0, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.78, 0.78, 0.10, 0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.16, 0.09), 0x0f172a, -0.86, 0.74, 0.12, 0.12, 0, 0),
+    // Sky-blue all-mountain skis + bindings
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.62, 0.05), 0x38bdf8, -0.25, 0.81, -0.10, -0.12, 0, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.62, 0.05), 0x38bdf8, -0.08, 0.81, -0.10, -0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.16, 0.09), 0x0f172a, -0.16, 0.76, -0.12, -0.12, 0, 0),
+    // Orange freeride snowboard + dual bindings
     makeTransformedPart(new THREE.BoxGeometry(0.28, 1.42, 0.05), 0xf97316, 0.55, 0.71, 0.10, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.12, 0.09), 0x1e293b, 0.55, 0.94, 0.14, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.12, 0.09), 0x1e293b, 0.55, 0.48, 0.08, 0.14, 0, 0),
+    // Alpine-green skis + leaning aluminum poles
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.58, 0.05), 0x22c55e, 1.02, 0.79, -0.10, -0.11, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.015, 0.015, 1.25, 5), 0xcbd5e1, -1.16, 0.62, 0.14, 0.14, 0, 0.08),
+    makeTransformedPart(new THREE.CylinderGeometry(0.015, 0.015, 1.25, 5), 0xcbd5e1, 1.18, 0.62, -0.14, -0.14, 0, -0.08),
   ];
 
   // 6. Flagship Crimson PistenBully 600 Snowcat Groomer (facing +Z with wide grouser tracks, 12-way winged plow & AlpinFlex tiller)

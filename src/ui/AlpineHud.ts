@@ -5674,12 +5674,13 @@ export class AlpineHud {
   private renderElevationSnowStrip(snap: MountainConditionsSnapshot): void {
     const prof = computeElevationSnowProfile(snap);
     const u = this.units;
+    const frzUnit = u === 'imperial' ? '32°F' : '0°C';
     const frzLabel =
       prof.freezingLevelM <= prof.baseElevM
-        ? '0°C Below Base'
+        ? `${frzUnit} Below Base`
         : prof.freezingLevelM >= prof.summitElevM
-          ? '0°C Above Peak'
-          : `0°C ${formatElev(prof.freezingLevelM, u)}`;
+          ? `${frzUnit} Above Peak`
+          : `${frzUnit} ${formatElev(prof.freezingLevelM, u)}`;
     const pct = Math.round(prof.freezingLevelFrac01 * 100);
     const bandsHtml = prof.bands
       .map(
@@ -5692,7 +5693,7 @@ export class AlpineHud {
       .join('');
     const html = `
       <div class="snow-band-grid">${bandsHtml}</div>
-      <div class="freeze-rail-row" title="Live 0°C Freezing Level (${formatElev(prof.freezingLevelM, u)}) relative to Base (${formatElev(prof.baseElevM, u)}) and Summit (${formatElev(prof.summitElevM, u)})">
+      <div class="freeze-rail-row" title="Live ${frzUnit} Freezing Level (${formatElev(prof.freezingLevelM, u)}) relative to Base (${formatElev(prof.baseElevM, u)}) and Summit (${formatElev(prof.summitElevM, u)})">
         <span class="freeze-rail-lbl">Base</span>
         <div class="freeze-rail-track">
           <div class="freeze-rail-warm" style="width:${pct}%"></div>
