@@ -308,6 +308,7 @@ input[type='range'].alpine-slider:focus-visible {
   border: 1px solid transparent;
   color: #c8cada;
   border-radius: 7px;
+  transition: none;
 }
 .render-off-card .persona-seg-row .hud-btn.active {
   background: var(--atlas-blue);
@@ -1574,12 +1575,18 @@ dialog.resort-picker-dialog {
 .trail-map-card[data-scope="resort"] #btn-trail-all { display: none; }
 .trail-map-card[data-scope="resort"] { width: min(390px, calc(100vw - 24px)); overflow-y: auto; padding-bottom: 14px; }
 .trail-map-card[data-scope="resort"].is-expanded { width: min(620px, calc(100vw - 24px)); }
+.trail-map-svg :is(.map-landmark-vista text, .map-landmark-ridge text, .map-landmark-gate text, .map-elev-lbl) {
+  paint-order: stroke;
+  stroke: #0b1526;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
 .network-scopes { display: flex; gap: 3px; background: #25273e; border: 1px solid #3c3f5e; padding: 3px; border-radius: 9px; margin: 8px 0; }
 .network-scopes button, .network-zoom button, .network-detail button, .network-return, .network-more, .network-summary button {
   font: 600 var(--atlas-fs-meta)/1.25 var(--atlas-font); border: 1px solid #4d5175; border-radius: 6px; background: #25273e; color: #f2f4fb; cursor: pointer; padding: 6px 10px;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
-.network-scopes button { flex: 1; border-color: transparent; background: transparent; color: #d5d8eb; }
+.network-scopes button { flex: 1; border-color: transparent; background: transparent; color: #d5d8eb; transition: none; }
 .network-scopes [aria-pressed="true"] { background: var(--atlas-blue); color: #ffffff; }
 #resort-network-map { display: grid; gap: 7px; min-width: 0; color: #eff1fb; font: 500 var(--atlas-fs-meta)/1.4 var(--atlas-font); }
 .network-summary { font-weight: 700; }
@@ -1726,7 +1733,7 @@ dialog.resort-picker-dialog {
 .forecast-metrics button {
   padding: 5px 11px; min-height: 32px; font: 600 13px/1.25 var(--atlas-font);
   color: #d5d8eb; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
-  transition: background-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+  transition: none;
 }
 .forecast-metrics button:hover:not([aria-pressed="true"]) {
   background: rgba(255, 255, 255, 0.06); color: #ffffff;
