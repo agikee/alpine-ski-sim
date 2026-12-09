@@ -1134,25 +1134,39 @@ export class InstancedMountainRenderer {
       commitGroup(gunGroup, gunSpots.length);
     }
 
-    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza (kept off trail centerlines)
+    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza (kept strictly outside pistes & player drop-ins)
     const signSpots: Array<{ x: number; z: number; yaw: number }> = [];
+    const dropInPts: Array<{ x: number; z: number }> = [];
+    if (sector) {
+      for (let tIdx = 0; tIdx < sector.compiledTrails.length; tIdx++) {
+        const ct = sector.compiledTrails[tIdx];
+        const runShare = ct.spec.mappedReturn ? ct.coreEndP : 1;
+        const dropProg = sector.spec.courseRide ? 0 : Math.min(0.78, Math.max(0.06, ct.coreStartP / runShare + 0.04)) * runShare;
+        const pt = sector.samplePointAtProgress(tIdx, dropProg);
+        dropInPts.push({ x: pt.x, z: pt.z });
+      }
+    }
     const pushSignIfEdge = (x: number, z: number, yaw: number): void => {
-      if ((trailFn(x, z).outsidePisteDist ?? 0) >= -2.5) signSpots.push({ x, z, yaw });
+      if ((trailFn(x, z).outsidePisteDist ?? 0) < 2.2) return;
+      for (let i = 0; i < dropInPts.length; i++) {
+        if (Math.hypot(x - dropInPts[i].x, z - dropInPts[i].z) < 18) return;
+      }
+      signSpots.push({ x, z, yaw });
     };
     if (sector) {
       for (const jn of sector.junctions.slice(0, 10)) {
         const side = jn.worldX >= 0 ? -1 : 1;
-        // Step outward from junction center to place the signpost cleanly at the snow margin.
-        let sx = jn.worldX + side * 6.5;
+        // Step outward from junction center to place the signpost cleanly off-piste at the snow margin.
+        let sx = jn.worldX + side * 8.5;
         const sz = jn.worldZ - 3.5;
-        for (let step = 0; step < 5 && (trailFn(sx, sz).outsidePisteDist ?? 0) < -2.0; step++) {
-          sx += side * 4.5;
+        for (let step = 0; step < 6 && (trailFn(sx, sz).outsidePisteDist ?? 0) < 2.5; step++) {
+          sx += side * 5.0;
         }
         pushSignIfEdge(sx, sz, Math.atan2(-side * 0.3, 1.0));
       }
     }
-    pushSignIfEdge(summitX - 7.5, summitZ + 7.5, 0.25);
-    pushSignIfEdge(summitX + 7.5, summitZ + 7.5, -0.25);
+    pushSignIfEdge(summitX - 9.5, summitZ + 7.5, 0.25);
+    pushSignIfEdge(summitX + 9.5, summitZ + 7.5, -0.25);
     if (signSpots.length > 0) {
       const signGroup = buildInstancedGroup(this.sectorPropsGroup, kit.trailSignpost, signSpots.length, true, true);
       for (let i = 0; i < signSpots.length; i++) {

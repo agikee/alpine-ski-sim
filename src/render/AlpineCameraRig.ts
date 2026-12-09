@@ -4,6 +4,7 @@ import { getBaseElevation } from '../sim/BowlTerrain.ts';
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import type { InterpolatedAgentPose, SkierSimulation } from '../sim/SkierSimulation.ts';
 import type { CameraMode, SkierAgent } from '../sim/types.ts';
+import { computeSafeOverviewPose, ensureClearSightlineY } from './cameraFraming.ts';
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
@@ -259,12 +260,8 @@ export class AlpineCameraRig {
       .normalize();
   }
 
-  private computeOverviewPose(sim?: SkierSimulation): { camX: number; camY: number; camZ: number; targetY: number } {
-    const sector = sim?.sectorTerrain;
-    const targetY = sector ? sector.localBaseY + (sector.localSummitY - sector.localBaseY) * 0.36 : 54;
-    const camY = targetY + 68;
-    const camX = sector && sector.spec.lift.baseX < -20 ? 86 : -86;
-    return { camX, camY, camZ: 232, targetY };
+  private computeOverviewPose(sim?: SkierSimulation) {
+    return computeSafeOverviewPose(sim?.sectorTerrain);
   }
 
   public frameResort(bounds: THREE.Box3, fromBase?: THREE.Vector2): void {
@@ -286,7 +283,7 @@ export class AlpineCameraRig {
     this.tweenActive = false;
     const pose = this.computeOverviewPose(sim);
     this.camera.position.set(pose.camX, pose.camY, pose.camZ);
-    this.controls.target.set(8, pose.targetY, -8);
+    this.controls.target.set(pose.targetX, pose.targetY, pose.targetZ);
     this.controls.update();
   }
 
@@ -296,7 +293,7 @@ export class AlpineCameraRig {
     this.controls.enabled = true;
     const pose = this.computeOverviewPose(sim);
     this.tweenCamGoal.set(pose.camX, pose.camY, pose.camZ);
-    this.tweenTargetGoal.set(8, pose.targetY, -8);
+    this.tweenTargetGoal.set(pose.targetX, pose.targetY, pose.targetZ);
     this.tweenActive = true;
   }
 
@@ -330,7 +327,17 @@ export class AlpineCameraRig {
 
     const camX = clamp(mid.x + dx * 118 + perpX * 44, -192, 192);
     const camZ = clamp(mid.z + dz * 118 + perpZ * 44, -220, 290);
-    const camY = Math.max(midY + 58, sector.getElevation(camX, camZ) + 36);
+    const camY = ensureClearSightlineY(
+      (x, z) => sector.getElevation(x, z),
+      camX,
+      camZ,
+      mid.x,
+      midY + 3,
+      mid.z,
+      midY + 58,
+      36,
+      14,
+    );
 
     this.tweenCamGoal.set(camX, camY, camZ);
     this.tweenTargetGoal.set(mid.x, midY + 3, mid.z);
@@ -374,7 +381,17 @@ export class AlpineCameraRig {
       : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
     const camX = clamp(tx + dirX * dist, wb.minX + 6, wb.maxX - 6);
     const camZ = clamp(tz + dirZ * dist, wb.minZ + 6, wb.maxZ - 6);
-    const camY = Math.max(groundY + dist * 0.52, sim.getElevationAt(camX, camZ) + 28);
+    const camY = ensureClearSightlineY(
+      (x, z) => sim.getElevationAt(x, z),
+      camX,
+      camZ,
+      tx,
+      groundY + 3,
+      tz,
+      groundY + dist * 0.52,
+      28,
+      12,
+    );
 
     this.tweenCamGoal.set(camX, camY, camZ);
     this.tweenTargetGoal.set(tx, groundY + 3, tz);
