@@ -44,6 +44,7 @@ export class AlpineCameraRig {
   private readonly povNScratch = { x: 0, y: 1, z: 0 };
   private lastPovAgentId = -1;
   private lastPovRumbleAmp = 0;
+  private wasPlayerLapFinished = false;
   private readonly baseFov: number;
 
   constructor(
@@ -174,8 +175,14 @@ export class AlpineCameraRig {
       const sideX = -upZ;
       const sideZ = upX;
       const sideSign = (pose.x - sim.lift.baseX) * sideX + (pose.z - sim.lift.baseZ) * sideZ >= 0 ? 1 : -1;
-      const finishCamX = pose.x + upX * 16.5 + sideX * sideSign * 12.0;
-      const finishCamZ = pose.z + upZ * 16.5 + sideZ * sideSign * 12.0;
+      let finishCamX = pose.x + upX * 20.0 + sideX * sideSign * 14.5;
+      let finishCamZ = pose.z + upZ * 20.0 + sideZ * sideSign * 14.5;
+      // Guarantee camera sits clear of the base lift terminal footprint
+      const distBase = Math.hypot(finishCamX - sim.lift.baseX, finishCamZ - sim.lift.baseZ);
+      if (distBase < 16.0) {
+        finishCamX = sim.lift.baseX + upX * 22.0 + sideX * sideSign * 16.0;
+        finishCamZ = sim.lift.baseZ + upZ * 22.0 + sideZ * sideSign * 16.0;
+      }
       const finishCamY = ensureClearSightlineY(
         (x, z) => sim.getElevationAt(x, z),
         finishCamX,
@@ -183,9 +190,9 @@ export class AlpineCameraRig {
         pose.x,
         pose.y + 1.4,
         pose.z,
-        Math.max(pose.y + 8.8, sim.getElevationAt(finishCamX, finishCamZ) + 6.4),
-        6.4,
-        3.0,
+        Math.max(pose.y + 10.5, sim.getElevationAt(finishCamX, finishCamZ) + 7.5),
+        7.5,
+        3.5,
       );
       outPos.set(finishCamX, finishCamY, finishCamZ);
       outLook.set(pose.x, pose.y + 1.4, pose.z);
@@ -662,9 +669,11 @@ export class AlpineCameraRig {
           ? sim.getInterpolatedAgentPoseInto(agentIdx, interpAlpha, this.poseScratch)
           : target;
 
+      const justFinished = sim.isPlayerLapFinished() && !this.wasPlayerLapFinished;
+      this.wasPlayerLapFinished = sim.isPlayerLapFinished();
       this.computeFollowGoals(sim, pose, this.followGoalPos, this.followGoalLook);
-      // Snap cleanly on large teleports (e.g. "↻ Top" redrop or switching trails) instead of flying through terrain.
-      if (this.followPos.distanceToSquared(this.followGoalPos) > 900) {
+      // Snap cleanly on large teleports or lap-finish handoff so the camera never flies through the lift station.
+      if (justFinished || this.followPos.distanceToSquared(this.followGoalPos) > 900) {
         this.followPos.copy(this.followGoalPos);
         this.followLook.copy(this.followGoalLook);
       } else {
@@ -688,16 +697,25 @@ export class AlpineCameraRig {
       const target = this.resolveFollowSkier(sim);
       if (!target) return;
       if (sim.isPlayerLapFinished()) {
-        // Pull cleanly out to the sunlit base-plaza finish angle instead of staying stuck inside the base lift corral.
+        // Snap cleanly out to the sunlit base-plaza finish angle instead of passing through the base lift terminal.
+        const justFinished = !this.wasPlayerLapFinished;
+        this.wasPlayerLapFinished = true;
         this.computeFollowGoals(sim, target, this.followGoalPos, this.followGoalLook);
-        this.followPos.lerp(this.followGoalPos, smooth);
-        this.followLook.lerp(this.followGoalLook, smooth * 1.4);
-        this.camera.up.lerp(this.povWorldUp, smooth * 1.5).normalize();
+        if (justFinished) {
+          this.followPos.copy(this.followGoalPos);
+          this.followLook.copy(this.followGoalLook);
+          this.camera.up.copy(this.povWorldUp);
+        } else {
+          this.followPos.lerp(this.followGoalPos, smooth);
+          this.followLook.lerp(this.followGoalLook, smooth * 1.4);
+          this.camera.up.lerp(this.povWorldUp, smooth * 1.5).normalize();
+        }
         this.camera.position.copy(this.followPos);
         this.camera.lookAt(this.followLook);
         this.updateDynamicFov(this.baseFov, dt);
         return;
       }
+      this.wasPlayerLapFinished = false;
       this.computePovGoals(sim, target, interpAlpha);
       const switchedAgent = target.id !== this.lastPovAgentId;
       this.lastPovAgentId = target.id;

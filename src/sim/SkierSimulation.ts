@@ -4650,11 +4650,14 @@ export class SkierSimulation {
       // Emit backlit powder spray plumes proportional to carve lean, skid & dryness (cold Japow billows more than heavy cement)
       const dryJapowSprayBoost = 1.22 - clamp((freshDensityPct - 7.0) / 14.0, 0, 1) * 0.42;
       const sprayWeatherMod = (1.0 + snow.powder * 0.48) * dryJapowSprayBoost * Math.max(0.12, 1.0 - snow.slush * 0.85);
+      const playerBrakeBoost = isPlayer && this.playerInput.brake && agent.speed > 3.5 ? 0.42 : 0;
       const sprayRate =
-        (Math.abs(agent.carveLean) * 0.7 + slipIntensity * 1.25) *
+        (Math.abs(agent.carveLean) * 0.7 + slipIntensity * 1.25 + playerBrakeBoost) *
         clamp(agent.speed / 12, 0.2, 1.4) *
         sprayWeatherMod;
-      if (sprayRate > 0.55 && this.sprayQueue.length < 360) {
+      const sprayThreshold = isPlayer ? 0.26 : 0.55;
+      const sprayCap = isPlayer ? 440 : 360;
+      if (sprayRate > sprayThreshold && this.sprayQueue.length < sprayCap) {
         const side = agent.carveLean >= 0 ? 1 : -1;
         const rx = Math.cos(agent.yaw) * side;
         const rz = -Math.sin(agent.yaw) * side;
@@ -4666,6 +4669,7 @@ export class SkierSimulation {
               : snow.slush > 0.28
                 ? 'slush'
                 : 'chalk';
+        const intensity = clamp(sprayRate * (isPlayer ? 0.82 : 0.65), 0.24, 1.35);
         this.emitSpray(
           agent.x,
           agent.y + 0.14,
@@ -4673,9 +4677,21 @@ export class SkierSimulation {
           agent.vx * 0.22 + rx * (1.4 + sprayRate * 1.6),
           1.2 + sprayRate * 1.45,
           agent.vz * 0.22 + rz * (1.4 + sprayRate * 1.6),
-          clamp(sprayRate * 0.65, 0.2, 1.3),
+          intensity,
           surfaceKind,
         );
+        if (isPlayer && sprayRate > 0.55) {
+          this.emitSpray(
+            agent.x - rx * 0.28,
+            agent.y + 0.22,
+            agent.z - rz * 0.28,
+            agent.vx * 0.14 + rx * (2.1 + sprayRate * 1.8),
+            1.65 + sprayRate * 1.55,
+            agent.vz * 0.14 + rz * (2.1 + sprayRate * 1.8),
+            clamp(intensity * 1.05, 0.3, 1.35),
+            surfaceKind,
+          );
+        }
       }
     }
   }
