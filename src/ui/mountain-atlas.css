@@ -1765,10 +1765,35 @@ dialog.resort-picker-dialog {
 .resort-terrain-key[hidden], .report-only .resort-terrain-key, .is-riding .resort-terrain-key,
 .whole-resort-camera :is(.zone-pins-layer, .trail-pins-layer, .quality-lens-legend) { display: none; }
 @media (max-width: 959px), (max-height: 599px) {
-  #hud-root.whole-resort-camera .atlas-top-controls { top: 72px; right: 9px; }
+  #hud-root.whole-resort-camera .atlas-top-controls { top: 68px; right: 9px; }
   #hud-root.whole-resort-camera .resort-terrain-key {
-    top: 120px; left: 10px; right: 10px; max-width: none;
+    top: 112px; left: 10px; right: 10px; max-width: none;
+    padding: 7px 10px; gap: 4px; font-size: 11.5px;
   }
+  #hud-root.whole-resort-camera .resort-terrain-key-head {
+    flex-wrap: nowrap; gap: 6px;
+  }
+  #hud-root.whole-resort-camera .resort-terrain-key .hud-btn {
+    min-height: 28px; padding: 3px 9px; font-size: 11.5px;
+  }
+}
+@media (max-width: 959px) and (max-height: 680px) {
+  #hud-root.whole-resort-camera #resort-area-outline { display: none; }
+  #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+    padding: 6px 10px; gap: 3px;
+  }
+  #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #lbl-solar {
+    font-size: 24px;
+  }
+  #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, .forecast-meta-line, .forecast-details-row, .rider-position-key, .speed-caption) {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .atlas-top-controls { gap: 5px; }
+  .atlas-unit-toggle button { padding: 0 7px; font-size: 11.5px; }
+  .atlas-viewpoint { padding: 2px 7px; gap: 4px; font-size: 12px; }
+  .atlas-viewpoint select { max-width: none; padding-right: 2px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   #hud-root.whole-resort-camera .atlas-top-controls { top: 53px; right: 9px; }
