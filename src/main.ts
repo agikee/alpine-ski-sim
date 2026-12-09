@@ -906,6 +906,7 @@ export async function bootstrap(): Promise<void> {
     onSelectSkierCategory: (category) => {
       const agent = sim.findNextSkierByCategory(category, sim.selectedSkierId);
       if (agent) {
+        hud.setDrawerOpen(false);
         selectSkier(agent.id, true);
         hud.setActiveCamera('follow');
         cameraRig.setMode('follow', sim);

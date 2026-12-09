@@ -413,12 +413,12 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.092, 0.044, 0.28), 0x475569, 0, 0.046, -0.04),
   ];
 
-  // Signature Ski Patrol crisp white chest & backpack medical cross emblem
+  // Signature Ski Patrol crisp white chest & avalanche-pack medical cross emblem
   const patrolCrossParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.062, 0.19, 0.028), 0xffffff, 0, 1.15, 0.186),
     makeTransformedPart(new THREE.BoxGeometry(0.19, 0.062, 0.028), 0xffffff, 0, 1.15, 0.186),
-    makeTransformedPart(new THREE.BoxGeometry(0.072, 0.21, 0.028), 0xffffff, 0, 1.17, -0.226, 0.14, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.21, 0.072, 0.028), 0xffffff, 0, 1.17, -0.226, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.052, 0.165, 0.028), 0xffffff, 0, 1.14, -0.282, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.165, 0.052, 0.028), 0xffffff, 0, 1.14, -0.282, 0.14, 0, 0),
   ];
 
   return {
@@ -441,13 +441,13 @@ function buildBoarderMeshes() {
     makeTransformedPart(new THREE.CapsuleGeometry(0.185, 0.36, 4, 8), 0xffffff, 0, 1.12, 0.0, 0, 0, -0.10),
     // Smooth rounded shoulder yoke spanning along +Z (lead shoulder) to -Z (back shoulder)
     makeTransformedPart(new THREE.CapsuleGeometry(0.09, 0.26, 4, 8), 0xf8fafc, -0.02, 1.32, 0.0, Math.PI / 2, 0, 0),
-    // Athletic relaxed lead arm from shoulder (z=+0.21, y=1.31) down to wrist (z=+0.37, y=1.00)
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, -0.06, 1.16, 0.29, -0.46, 0, -0.12),
-    // Trailing balance arm from shoulder (z=-0.21, y=1.31) down to wrist (z=-0.37, y=1.00)
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, 0.02, 1.16, -0.29, 0.46, 0, 0.08),
+    // Athletic relaxed lead balance arm from shoulder (z=+0.21, y=1.31) out over nose (z=+0.42, y=1.02)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.062, 0.36, 3, 6), 0xf1f5f9, -0.05, 1.17, 0.315, -0.58, 0, -0.14),
+    // Trailing balance arm from shoulder (z=-0.21, y=1.31) out over tail (z=-0.42, y=1.02)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.062, 0.36, 3, 6), 0xf1f5f9, 0.03, 1.17, -0.315, 0.58, 0, 0.10),
     // Dark snow mittens seated flush on the wrists
-    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, -0.09, 1.00, 0.37),
-    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, 0.04, 1.00, -0.37),
+    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, -0.09, 1.02, 0.42),
+    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, 0.06, 1.02, -0.42),
   ];
 
   const legsParts = [

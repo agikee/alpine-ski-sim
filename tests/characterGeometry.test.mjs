@@ -157,5 +157,19 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
       if (y >= 0.72 && y <= 0.89 && absX <= 0.18) hipCenterHits++;
     }
     expect(hipCenterHits).toBeGreaterThanOrEqual(8);
+
+    // Ski Patrol rear white medical cross must sit cleanly proud of the rear avalanche pack
+    let torsoMinZ = Infinity;
+    for (let i = 0; i < torsoPos.count; i++) {
+      const z = torsoPos.getZ(i);
+      if (z < torsoMinZ) torsoMinZ = z;
+    }
+    const crossPos = kit.patrolCross[0].geometry.getAttribute('position');
+    let crossMinZ = Infinity;
+    for (let i = 0; i < crossPos.count; i++) {
+      const z = crossPos.getZ(i);
+      if (z < crossMinZ) crossMinZ = z;
+    }
+    expect(crossMinZ).toBeLessThan(torsoMinZ);
   });
 });
