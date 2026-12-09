@@ -5626,7 +5626,8 @@ export class AlpineHud {
       ['Snow surface', summary.dominantSurface],
     ];
     if (summary.airTimeSec >= 0.15) stats.push(['Air time', `${summary.airTimeSec.toFixed(1)} s`]);
-    this.rideLapTitleEl.textContent = summary.trailName;
+    this.rideLapTitleEl.textContent = formatDisplayTrailName(summary.trailName);
+    this.rideLapTitleEl.title = summary.trailName;
     this.rideLapStatsEl.replaceChildren(...stats.map(([label, value]) => {
       const cell = document.createElement('div');
       const term = document.createElement('dt');

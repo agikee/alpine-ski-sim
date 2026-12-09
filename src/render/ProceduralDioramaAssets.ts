@@ -434,21 +434,24 @@ function buildBoarderMeshes() {
     makeTransformedPart(new THREE.CapsuleGeometry(0.185, 0.36, 4, 8), 0xffffff, 0, 1.12, 0.0, 0, 0, -0.10),
     // Broad shoulder yoke spanning along +Z (lead shoulder) to -Z (back shoulder)
     makeTransformedPart(new THREE.BoxGeometry(0.24, 0.14, 0.44), 0xf8fafc, -0.02, 1.32, 0.0),
-    // Lead arm reaching down & forward from shoulder (z=+0.20, y=1.32) to wrist (z=+0.48, y=1.01)
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, -0.06, 1.17, 0.34, -0.72, 0, -0.10),
-    // Trailing arm reaching down & back from shoulder (z=-0.20, y=1.32) to wrist (z=-0.48, y=1.01)
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, 0.02, 1.17, -0.34, 0.72, 0, 0.10),
+    // Athletic relaxed lead arm from shoulder (z=+0.21, y=1.31) down to wrist (z=+0.37, y=1.00)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, -0.06, 1.16, 0.29, -0.46, 0, -0.12),
+    // Trailing balance arm from shoulder (z=-0.21, y=1.31) down to wrist (z=-0.37, y=1.00)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.34, 3, 6), 0xf1f5f9, 0.02, 1.16, -0.29, 0.46, 0, 0.08),
     // Dark snow mittens seated flush on the wrists
-    makeTransformedPart(new THREE.SphereGeometry(0.068, 6, 5), 0x94a3b8, -0.08, 1.01, 0.48),
-    makeTransformedPart(new THREE.SphereGeometry(0.068, 6, 5), 0x94a3b8, 0.04, 1.01, -0.48),
+    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, -0.09, 1.00, 0.37),
+    makeTransformedPart(new THREE.SphereGeometry(0.066, 6, 5), 0x94a3b8, 0.04, 1.00, -0.37),
   ];
 
   const legsParts = [
-    // Wide sideways freeride stance over z = +0.26 (lead) and z = -0.26 (rear)
-    makeTransformedPart(new THREE.CapsuleGeometry(0.086, 0.34, 3, 6), 0x1e293b, -0.02, 0.64, 0.19, 0.18, 0, 0),
-    makeTransformedPart(new THREE.CapsuleGeometry(0.086, 0.34, 3, 6), 0x1e293b, 0.02, 0.64, -0.19, -0.18, 0, 0),
-    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, -0.04, 0.34, 0.25, 0.06, 0, 0),
-    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, 0.04, 0.34, -0.25, -0.06, 0, 0),
+    // Solid snowboard-pants hip/pelvis seat connecting torso cleanly into both thighs
+    makeTransformedPart(new THREE.BoxGeometry(0.26, 0.18, 0.34), 0x1e293b, 0.0, 0.80, 0.0),
+    // Athletic A-frame freeride thighs angling outward from hips (z=±0.12) to knees (z=±0.24)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.088, 0.34, 3, 6), 0x1e293b, -0.02, 0.65, 0.175, -0.34, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.088, 0.34, 3, 6), 0x1e293b, 0.02, 0.65, -0.175, 0.34, 0, 0),
+    // Shins dropping cleanly from knees (z=±0.24) straight into angled bindings (z=±0.27)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, -0.03, 0.33, 0.255, -0.08, 0, 0),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.30, 3, 6), 0x1e293b, 0.03, 0.33, -0.255, 0.08, 0, 0),
     // Boots mounted orthogonally across board width (toes pointing toward -X)
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, 0.27, 0, 0.22, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, -0.27, 0, -0.18, 0),

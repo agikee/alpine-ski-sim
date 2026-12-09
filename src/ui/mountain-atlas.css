@@ -2481,13 +2481,26 @@ body.is-placing-obstacle canvas {
   border-color: var(--atlas-lime);
   color: #161826;
 }
+.ride-self-banner .chip-btn:focus-visible,
+#slope-tool-banner .chip-btn:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+}
 @media (max-width: 959px) {
-  .slope-tool-banner {
-    top: 66px;
-    max-width: calc(100vw - 20px);
+  #slope-tool-banner.slope-tool-banner {
+    top: 64px;
+    left: 10px;
+    right: 10px;
+    transform: none;
+    width: auto;
+    max-width: none;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
     border-radius: 12px;
+    padding: 8px 10px;
+  }
+  body.is-placing-obstacle :is(.selected-slope-card, .atlas-top-controls) {
+    display: none;
   }
 }
 #skier-inspector .insp-actions #btn-insp-ride.ride-takeover-btn {

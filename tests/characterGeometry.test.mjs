@@ -76,4 +76,31 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
     }
     expect(boothMinY).toBeLessThanOrEqual(-2.5);
   });
+
+  it('angles snowboarder thighs outward in an athletic A-frame from hips to boots (never bow-legged)', () => {
+    const kit = buildProceduralDioramaKit();
+    const legsPos = kit.boarderLegsBoots[0].geometry.getAttribute('position');
+    let hipAbsZSum = 0;
+    let hipCount = 0;
+    let kneeAbsZSum = 0;
+    let kneeCount = 0;
+    for (let i = 0; i < legsPos.count; i++) {
+      const y = legsPos.getY(i);
+      const absZ = Math.abs(legsPos.getZ(i));
+      expect(Number.isFinite(y)).toBe(true);
+      if (y > 0.72 && y < 0.86) {
+        hipAbsZSum += absZ;
+        hipCount++;
+      } else if (y > 0.38 && y < 0.54) {
+        kneeAbsZSum += absZ;
+        kneeCount++;
+      }
+    }
+    expect(hipCount).toBeGreaterThan(0);
+    expect(kneeCount).toBeGreaterThan(0);
+    const meanHipZ = hipAbsZSum / hipCount;
+    const meanKneeZ = kneeAbsZSum / kneeCount;
+    // Knees sit wider along the board than the hip/pelvis join
+    expect(meanKneeZ).toBeGreaterThan(meanHipZ + 0.05);
+  });
 });
