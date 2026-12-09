@@ -88,3 +88,39 @@ export function computeSafeOverviewPose(sector?: ResortSectorTerrain | null): Ca
 
   return { camX, camY, camZ, targetX, targetY, targetZ };
 }
+
+/**
+ * Computes a clear, elevated steep-pitch ("Crest CCTV") camera pose inside sector bounds
+ * so the camera is never below the pitch or occluded by an intervening ridge.
+ */
+export function computeSafeCrestPose(sector?: ResortSectorTerrain | null): CameraOverviewPose {
+  if (!sector) {
+    return { camX: 54, camY: 112, camZ: 64, targetX: -2, targetY: 64, targetZ: -12 };
+  }
+
+  const sp = sector.steepPitchFocus;
+  const wb = sector.worldBounds;
+  const targetX = sp ? sp.x : -2;
+  const targetZ = sp ? sp.z : -12;
+  const targetY = sector.getElevation(targetX, targetZ) + 2;
+
+  const sideSign = targetX >= 0 ? -1 : 1;
+  const camX = clamp(targetX + sideSign * 56, wb.minX + 14, wb.maxX - 14);
+  const camZ = clamp(targetZ + 76, wb.minZ + 14, wb.maxZ - 14);
+  const camGround = sector.getElevation(camX, camZ);
+  const baseCamY = Math.max(targetY + 32, camGround + 42);
+
+  const camY = ensureClearSightlineY(
+    (x, z) => sector.getElevation(x, z),
+    camX,
+    camZ,
+    targetX,
+    targetY,
+    targetZ,
+    baseCamY,
+    30,
+    12,
+  );
+
+  return { camX, camY, camZ, targetX, targetY, targetZ };
+}

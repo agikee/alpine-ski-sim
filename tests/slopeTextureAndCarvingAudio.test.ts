@@ -201,7 +201,7 @@ describe('Multi-Scale Tactile Slope Texture & Context-Aware Carving Audio', () =
     sim.snowField.ice.fill(0.0);
     rider.state = 'skiing';
     rider.airborne = false;
-    rider.equipment = 'skis';
+    rider.equipment = 'ski';
     let skiDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.2);
     for (let i = 0; i < 4; i++) {
       skiDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.05);
@@ -209,7 +209,7 @@ describe('Multi-Scale Tactile Slope Texture & Context-Aware Carving Audio', () =
     rider.equipment = 'snowboard';
     const boardDiag = audioBoard.computeCarveAcoustics(sim, 'follow', { x: 0, y: rider.y + 4, z: 28 }, camRight, 0.05);
     expect(boardDiag.carveFreqHz).toBeLessThan(skiDiag.carveFreqHz);
-    rider.equipment = 'skis';
+    rider.equipment = 'ski';
 
     // 5. Airborne & Chairlift riding -> strictly silent edge audio (while snowcatGain stays populated)
     rider.airborne = true;

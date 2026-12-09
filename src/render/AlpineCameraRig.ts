@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { getBaseElevation } from '../sim/BowlTerrain.ts';
 import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import type { InterpolatedAgentPose, SkierSimulation } from '../sim/SkierSimulation.ts';
 import type { CameraMode, SkierAgent } from '../sim/types.ts';
-import { computeSafeOverviewPose, ensureClearSightlineY } from './cameraFraming.ts';
+import { computeSafeCrestPose, computeSafeOverviewPose, ensureClearSightlineY } from './cameraFraming.ts';
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
@@ -126,14 +125,9 @@ export class AlpineCameraRig {
     if (mode === 'drone') {
       this.resetDroneView(sim);
     } else if (mode === 'crest_cctv') {
-      const sp = sim?.sectorTerrain?.steepPitchFocus;
-      const tx = sp ? sp.x : -2;
-      const tz = sp ? sp.z : -12;
-      const cx = tx + 56;
-      const cz = tz + 76;
-      const cy = (sim ? sim.getElevationAt(cx, cz) : getBaseElevation(52, 62)) + 48;
-      this.camera.position.set(cx, cy, cz);
-      this.controls.target.set(tx, (sim ? sim.getElevationAt(tx, tz) : getBaseElevation(-2, -12)) + 2, tz);
+      const pose = computeSafeCrestPose(sim?.sectorTerrain);
+      this.camera.position.set(pose.camX, pose.camY, pose.camZ);
+      this.controls.target.set(pose.targetX, pose.targetY, pose.targetZ);
       this.controls.update();
     } else if (mode === 'follow' && sim) {
       const target = this.resolveFollowSkier(sim);
@@ -592,10 +586,10 @@ export class AlpineCameraRig {
           this.controls.target.z = clamp(this.controls.target.z + stepZ, wb.minZ + 12, wb.maxZ - 12);
           const nextTargetY = sim.getElevationAt(this.controls.target.x, this.controls.target.z);
           const dElev = nextTargetY - prevTargetY;
-          this.controls.target.y += dElev * 0.65;
+          this.controls.target.y = Math.max(nextTargetY + 1.5, this.controls.target.y + dElev * 0.95);
           this.camera.position.x = clamp(this.camera.position.x + stepX, wb.minX - 40, wb.maxX + 40);
           this.camera.position.z = clamp(this.camera.position.z + stepZ, wb.minZ - 40, wb.maxZ + 40);
-          this.camera.position.y += dElev * 0.65;
+          this.camera.position.y += dElev * 0.95;
         }
         if (zoomDelta !== 0 && camDist > 1) {
           const curOffset = this.camera.position.clone().sub(this.controls.target);
