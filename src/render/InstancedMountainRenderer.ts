@@ -1223,16 +1223,16 @@ export class InstancedMountainRenderer {
       commitGroup(signGroup, signSpots.length);
     }
 
-    // 3. Base Plaza Ski Racks aligned along the front apron of the Base Day Lodge (kept off ski trails)
+    // 3. Base Plaza Ski Racks aligned cleanly on the snow apron in front of the Base Day Lodge sun deck (deck ends at +9.1 m)
     const rackSpots: Array<{ x: number; z: number; yaw: number }> = [];
     const fwdX = Math.sin(baseChaletYaw);
     const fwdZ = Math.cos(baseChaletYaw);
     const rightX = Math.cos(baseChaletYaw);
     const rightZ = -Math.sin(baseChaletYaw);
     for (let i = 0; i < 5; i++) {
-      const along = (i - 2) * 3.4;
-      const rx = baseCx + fwdX * 8.6 + rightX * along;
-      const rz = baseCz + fwdZ * 8.6 + rightZ * along;
+      const along = (i - 2) * 3.5;
+      const rx = baseCx + fwdX * 11.4 + rightX * along;
+      const rz = baseCz + fwdZ * 11.4 + rightZ * along;
       if ((trailFn(rx, rz).outsidePisteDist ?? 0) < 1.5) continue;
       rackSpots.push({ x: rx, z: rz, yaw: baseChaletYaw });
     }

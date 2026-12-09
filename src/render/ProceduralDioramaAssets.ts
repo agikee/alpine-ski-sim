@@ -1079,23 +1079,63 @@ function buildTexturedSlowFaces(): THREE.Mesh {
     makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.07, 0.10, 8), 0xfef08a, 0, 4.30, 0.12),
   ];
 
-  // Junction Timber Trail Signpost (snow-drift collar + 3 pointed directional trail arrow blades with white emblems)
+  // Junction Timber Trail Signpost (heavy square cedar post, sloped shingled finial cap, snow-drift collar & 3 mathematically aligned directional trail blades with snow ledges and double-sided difficulty emblems)
+  const makeTrailBlade = (
+    dir: 1 | -1,
+    y: number,
+    yaw: number,
+    length: number,
+    color: number,
+    emblem: 'circle' | 'square' | 'diamond',
+  ): THREE.BufferGeometry[] => {
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const rotPt = (lx: number, lz: number): [number, number] => [lx * c + lz * s, -lx * s + lz * c];
+    const centerDist = dir * (length * 0.5 + 0.04);
+    const tipDist = dir * (length + 0.16);
+    const embDist = dir * 0.34;
+    const [bx, bz] = rotPt(centerDist, 0);
+    const [tx, tz] = rotPt(tipDist, 0);
+    const [exF, ezF] = rotPt(embDist, 0.056);
+    const [exB, ezB] = rotPt(embDist, -0.056);
+    const embGeo = (): THREE.BufferGeometry => {
+      if (emblem === 'circle') {
+        const g = new THREE.CylinderGeometry(0.085, 0.085, 0.025, 10);
+        g.rotateX(Math.PI * 0.5);
+        return g;
+      }
+      const g = new THREE.BoxGeometry(0.145, 0.145, 0.025);
+      if (emblem === 'diamond') g.rotateZ(Math.PI * 0.25);
+      return g;
+    };
+    const tipGeo = new THREE.ConeGeometry(0.19, 0.28, 4);
+    tipGeo.rotateY(Math.PI * 0.25);
+    tipGeo.rotateZ(dir === 1 ? -Math.PI * 0.5 : Math.PI * 0.5);
+    tipGeo.scale(1, 0.78, 0.38);
+    return [
+      // Painted directional timber blade + thin frosted snow cap strip along top edge
+      makeTransformedPart(new THREE.BoxGeometry(length, 0.30, 0.095), color, bx, y, bz, 0, yaw, 0),
+      makeTransformedPart(new THREE.BoxGeometry(length * 0.94, 0.045, 0.105), 0xf1f5f9, bx, y + 0.165, bz, 0, yaw, 0),
+      // Cleanly mitered pointed arrow tip locked flush onto the blade end
+      makeTransformedPart(tipGeo, color, tx, y, tz, 0, yaw, 0),
+      // Crisp white trail difficulty emblem on both front & back faces (zero Z-fighting)
+      makeTransformedPart(embGeo(), 0xf8fafc, exF, y, ezF, 0, yaw, 0),
+      makeTransformedPart(embGeo(), 0xf8fafc, exB, y, ezB, 0, yaw, 0),
+    ];
+  };
+
   const signpostParts = [
-    makeTransformedAoPart(new THREE.ConeGeometry(0.46, 0.34, 8), 0xcfddec, 0xf2f7fc, -0.17, 0.17, 0, 0.04, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.95, 8), 0x78350f, 0, 1.42, 0),
-    makeTransformedPart(new THREE.ConeGeometry(0.32, 0.32, 8), 0xf8fafc, 0, 3.48, 0),
-    // Green easy blade pointing +X
-    makeTransformedPart(new THREE.BoxGeometry(1.32, 0.28, 0.10), 0x22c55e, 0.50, 2.85, 0, 0, 0.22, 0),
-    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x22c55e, 1.24, 2.85, -0.17, 0, 0.22, -Math.PI * 0.5),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.12), 0xf8fafc, 0.28, 2.85, 0.05, 0, 0.22, 0),
-    // Blue intermediate blade pointing -X
-    makeTransformedPart(new THREE.BoxGeometry(1.40, 0.28, 0.10), 0x38bdf8, -0.48, 2.42, 0, 0, -0.18, 0),
-    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x38bdf8, -1.26, 2.42, -0.14, 0, -0.18, Math.PI * 0.5),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.12), 0xf8fafc, -0.26, 2.42, 0.05, 0, -0.18, 0),
-    // Black advanced blade pointing +X
-    makeTransformedPart(new THREE.BoxGeometry(1.26, 0.28, 0.10), 0x1e293b, 0.42, 1.98, 0, 0, -0.30, 0),
-    makeTransformedPart(new THREE.ConeGeometry(0.18, 0.32, 4), 0x1e293b, 1.12, 1.98, 0.22, 0, -0.30, -Math.PI * 0.5),
-    makeTransformedPart(new THREE.BoxGeometry(0.13, 0.13, 0.12), 0xf8fafc, 0.22, 1.98, -0.06, 0, -0.30, Math.PI * 0.25),
+    // Grounded snow-drift collar + heavy chamfered cedar square timber post + dark base collar
+    makeTransformedAoPart(new THREE.ConeGeometry(0.54, 0.38, 10), 0xcfddec, 0xf2f7fc, -0.19, 0.19, 0, 0.04, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 3.85, 0.24), 0x78350f, 0, 1.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.30, 0.28, 0.30), 0x451a03, 0, 0.28, 0),
+    // Sloped alpine mini-gable wooden finial cap + clean snow blanket (replaces cartoon cone)
+    makeTransformedPart(new THREE.ConeGeometry(0.32, 0.24, 4), 0x451a03, 0, 3.48, 0, 0, Math.PI * 0.25, 0),
+    makeTransformedPart(new THREE.ConeGeometry(0.30, 0.20, 4), 0xf8fafc, 0, 3.56, 0, 0, Math.PI * 0.25, 0),
+    // Green easy circle blade (+X), Blue intermediate square blade (-X), Black advanced diamond blade (+X angled)
+    ...makeTrailBlade(1, 2.94, 0.24, 1.24, 0x16a34a, 'circle'),
+    ...makeTrailBlade(-1, 2.48, -0.22, 1.32, 0x2563eb, 'square'),
+    ...makeTrailBlade(1, 2.02, -0.32, 1.18, 0x1e293b, 'diamond'),
   ];
 
   // Base Plaza A-Frame Timber Ski Rack loaded with parked skis, bindings, poles & snowboards (grounded below y=0)
