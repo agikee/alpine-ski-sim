@@ -283,11 +283,11 @@ export class AlpineAtmosphere {
             col = mix(col, cloudCol, cloudDensity * horizonSoft * mix(0.52, 0.94, overcast) * (1.0 - uNightFactor));
           }
 
-          float haloExp = mix(24.0, 5.0, overcast);
-          float wideGlow = pow(sunDot, mix(6.5, 2.8, overcast)) * mix(0.16, 0.08, overcast) * mix(1.0, 0.12, uNightFactor);
-          float mieHalo = pow(sunDot, haloExp) * mix(0.46, 0.10, overcast) * mix(1.0, 0.16, uNightFactor);
+          float haloExp = mix(42.0, 6.0, overcast);
+          float wideGlow = pow(sunDot, mix(7.5, 2.8, overcast)) * mix(0.15, 0.08, overcast) * mix(1.0, 0.12, uNightFactor);
+          float mieHalo = pow(sunDot, haloExp) * mix(0.42, 0.10, overcast) * mix(1.0, 0.16, uNightFactor);
           float sunVis = smoothstep(0.76, 0.18, overcast);
-          float sunDisc = smoothstep(0.99925, 0.99982, sunDot) * sunVis * mix(2.2, 0.45, uNightFactor);
+          float sunDisc = smoothstep(0.99974, 0.99993, sunDot) * sunVis * mix(2.4, 0.45, uNightFactor);
           col += uSunColor * (wideGlow + mieHalo + sunDisc);
 
           if (uNightFactor > 0.15 && h > 0.04) {

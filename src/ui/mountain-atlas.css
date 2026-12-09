@@ -479,6 +479,64 @@ input[type='range'].alpine-slider:focus-visible {
   color: #ffffff;
   border-color: var(--atlas-blue);
 }
+/* Harmonize What-if Lab toggles, segmented controls, and grooming pills to Mountain Atlas */
+.toggle-switch input {
+  background: #25273e;
+  border-color: #464a6c;
+  transition: none;
+}
+.toggle-switch input::after {
+  background: #d5d8eb;
+  transition: none;
+}
+.toggle-switch input:checked {
+  background: var(--atlas-blue);
+  border-color: #7c78ff;
+}
+.toggle-switch input:checked::after {
+  background: #ffffff;
+}
+.toggle-switch input:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+}
+#lab-drawer :is(.seg-grid-3, .tool-row) .hud-btn {
+  transition: none;
+}
+#lab-drawer :is(.seg-grid-3, .tool-row) .hud-btn.active,
+#lab-drawer :is(.seg-grid-3, .tool-row) .hud-btn.active:hover {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+#lab-drawer .efficiency-badge.on {
+  background: rgba(215, 247, 106, 0.14);
+  border: 1px solid rgba(215, 247, 106, 0.35);
+  color: var(--atlas-lime);
+}
+#lab-drawer .mogul-tier-pill.smooth {
+  background: #25273e;
+  border: 1px solid #3c3f5e;
+  color: #d5d8eb;
+}
+#lab-drawer .regroom-btn {
+  background: #25273e;
+  border-color: #4d5175;
+  color: #eef0fa;
+}
+#lab-drawer .regroom-btn:hover {
+  background: #2e314e;
+  border-color: #6b709c;
+}
+#lab-drawer .snowcat-btn {
+  background: rgba(215, 247, 106, 0.14);
+  border-color: rgba(215, 247, 106, 0.45);
+  color: var(--atlas-lime);
+}
+#lab-drawer .snowcat-btn:hover {
+  background: rgba(215, 247, 106, 0.24);
+  border-color: var(--atlas-lime);
+}
 #mode-panel-simple .card-zone-kicker {
   font-size: var(--atlas-fs-meta);
   font-weight: 600;
