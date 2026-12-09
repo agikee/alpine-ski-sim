@@ -281,22 +281,23 @@ export class AlpineAtmosphere {
             col = mix(uHorizonColor, uGroundColor, clamp(-h * 3.5, 0.0, 1.0));
           }
 
-          // Procedural wispy high-altitude cirrus & layered alpine cloud deck
+          // Procedural wispy high-altitude cirrus & layered alpine stratus deck (3-octave FBM)
           if (h > 0.005) {
-            vec2 cloudUv = dir.xz / max(0.14, h + 0.16);
-            float n1 = skyNoise(cloudUv * vec2(1.35, 2.2) + vec2(1.7, -0.9));
-            float n2 = skyNoise(cloudUv * 4.4 - vec2(0.8, 2.1));
-            float cloudShape = clamp(n1 * 0.68 + n2 * 0.32, 0.0, 1.0);
-            float coverThresh = mix(0.76, 0.16, smoothstep(0.06, 0.90, overcast));
-            float cloudDensity = smoothstep(coverThresh - 0.14, coverThresh + 0.20, cloudShape) * smoothstep(0.01, 0.22, h);
-            float cloudOpacity = smoothstep(0.03, 0.32, overcast) * mix(0.34, 0.94, overcast);
-            float silverRim = pow(sunDot, 6.0) * 0.26 * (1.0 - overcast * 0.45);
-            vec3 cloudLit = mix(vec3(0.98, 0.99, 1.0), uSunColor * 0.95 + vec3(0.22), silverRim);
-            vec3 clearCloudBase = vec3(0.82, 0.88, 0.95);
-            vec3 stormCloudBase = mix(vec3(0.64, 0.70, 0.80), vec3(0.50, 0.57, 0.68), smoothstep(0.0, 0.72, h));
+            vec2 cloudUv = dir.xz / max(0.16, h + 0.18);
+            float n1 = skyNoise(cloudUv * vec2(1.25, 2.05) + vec2(1.7, -0.9));
+            float n2 = skyNoise(cloudUv * vec2(3.6, 4.8) - vec2(0.8, 2.1));
+            float n3 = skyNoise(cloudUv * vec2(8.8, 11.2) + vec2(3.1, -1.4));
+            float cloudShape = clamp(n1 * 0.54 + n2 * 0.30 + n3 * 0.16, 0.0, 1.0);
+            float coverThresh = mix(0.74, 0.22, smoothstep(0.06, 0.92, overcast));
+            float cloudDensity = smoothstep(coverThresh - 0.16, coverThresh + 0.22, cloudShape) * smoothstep(0.01, 0.20, h);
+            float cloudOpacity = smoothstep(0.03, 0.32, overcast) * mix(0.32, 0.86, overcast);
+            float silverRim = pow(sunDot, 6.0) * 0.24 * (1.0 - overcast * 0.45);
+            vec3 cloudLit = mix(vec3(0.96, 0.98, 1.0), uSunColor * 0.95 + vec3(0.22), silverRim);
+            vec3 clearCloudBase = vec3(0.84, 0.89, 0.96);
+            vec3 stormCloudBase = mix(vec3(0.75, 0.80, 0.87), vec3(0.67, 0.73, 0.81), smoothstep(0.0, 0.72, h));
             vec3 cloudBase = mix(clearCloudBase, stormCloudBase, smoothstep(0.22, 0.85, overcast));
-            vec3 cloudCol = mix(cloudBase, cloudLit, clamp(0.55 + n1 * 0.38 - overcast * 0.32, 0.16, 0.98));
-            float horizonSoft = mix(0.26, 0.92, smoothstep(0.02, 0.26, h));
+            vec3 cloudCol = mix(cloudBase, cloudLit, clamp(0.46 + (n1 * 0.6 + n3 * 0.4) * 0.42 - overcast * 0.18, 0.28, 0.98));
+            float horizonSoft = mix(0.24, 0.88, smoothstep(0.02, 0.26, h));
             col = mix(col, cloudCol, cloudDensity * horizonSoft * cloudOpacity * (1.0 - uNightFactor));
           }
 

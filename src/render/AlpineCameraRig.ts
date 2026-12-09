@@ -412,7 +412,10 @@ export class AlpineCameraRig {
     const curDx = this.camera.position.x - this.controls.target.x;
     const curDz = this.camera.position.z - this.controls.target.z;
     const curHoriz = Math.hypot(curDx, curDz);
-    const dist = clamp(distance ?? (curHoriz > 12 ? curHoriz : 115), 62, 165);
+    const dist =
+      distance !== undefined
+        ? clamp(distance, 28, 165)
+        : clamp(curHoriz > 12 ? curHoriz : 115, 62, 165);
     const dirX = curHoriz > 8 ? curDx / curHoriz : -0.4;
     const dirZ = curHoriz > 8 ? curDz / curHoriz : 0.916;
 

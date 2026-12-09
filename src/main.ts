@@ -937,7 +937,7 @@ export async function bootstrap(): Promise<void> {
       hud.setDrawerOpen(false);
       if (!sim.isPlayerRiding()) {
         hud.setActiveCamera('drone');
-        cameraRig.flyToWorldPoint(sim, sim.snowcat.x, sim.snowcat.z, 62, false);
+        cameraRig.flyToWorldPoint(sim, sim.snowcat.x, sim.snowcat.z, 32, false);
       }
       hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
     },

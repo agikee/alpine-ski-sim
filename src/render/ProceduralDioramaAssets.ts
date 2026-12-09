@@ -563,8 +563,9 @@ function buildStructures() {
 
   // 2. Lift Tower Pylon (sheave beam right at y=12.75 matching getLiftCordHeightAtT)
   const pylonParts = [
-    // Concrete pier extends below y=0 so lift towers stay grounded on steep pitches.
-    makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.18, 3.85, 8), 0x94a3b8, 0, -0.68, 0),
+    // Flared snow-drift collar + deep concrete pier keep lift towers anchored on steep pitches.
+    makeTransformedAoPart(new THREE.ConeGeometry(1.72, 0.95, 8), 0xcfddec, 0xf2f7fc, -0.45, 0.50, 0, 0.02, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.18, 4.4, 8), 0x8a99ad, 0, -0.95, 0),
     // Bright orange impact tower pad around base
     makeTransformedPart(new THREE.CylinderGeometry(0.64, 0.72, 2.1, 8), 0xf97316, 0, 1.95, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.56, 10.6, 8), 0x475569, 0, 7.4, 0),
