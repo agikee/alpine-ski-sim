@@ -250,6 +250,7 @@ const HUD_ICON_PATHS = {
   plan: '<path d="M4 17c-2 0-2-4 1-4h6c3 0 3-4 0-4H8"/><circle cx="5" cy="17" r="1.5"/><path d="M8 10V3l6 2-6 2"/>',
   map: '<path d="m2 5 5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12m6-10v12"/>',
   snow: '<path d="M10 2v16M3 6l14 8M3 14l14-8M8 4l2 2 2-2m-4 12 2-2 2 2M3 9l3-1V5m8 10v-3l3-1M3 11l3 1v3m8-10v3l3 1"/>',
+  report: '<path d="M13 3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M11 3l5 5m-5-5v5h5M7 11h5m-5 3h3"/>',
   settings: '<path d="M3 6h6m4 0h4M3 14h2m4 0h8"/><circle cx="11" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>',
   ski: '<circle cx="12.5" cy="3.5" r="1.5"/><path d="m6 9 4-4 2 4 4 1m-6-3-3 4 4 2-2 3M4 8l2 8m-4-2 13 4q2 .5 3-1"/>',
   flag: '<path d="m4 17 2-14c4-2 7 3 12 0l-1 8c-4 3-8-2-12 0"/><path d="m8.5 4-.5 4m5-3-.6 4M6 7c4-1 7 3 11 0"/>',
@@ -763,6 +764,8 @@ export class AlpineHud {
   private reportFormPromise?: Promise<TrailReportForm | undefined>;
   private pendingReportTarget?: { resort: Parameters<TrailReportForm['setResort']>[0]; sector: ResortSectorTerrain };
   private readonly planButton: HTMLButtonElement;
+  private readonly reportButton: HTMLButtonElement;
+  private dayPlanReportFocus = false;
   private readonly planLevel: HTMLSelectElement;
   private readonly planProfile: HTMLSelectElement;
   private planLastHour?: MountainConditionsSnapshot['hourly'][number];
@@ -866,6 +869,7 @@ export class AlpineHud {
         </div>
 
         <button type="button" class="atlas-terrain" id="atlas-terrain" aria-label="Open the modeled sector on the trail map" aria-controls="trail-map-card">
+          <span class="atlas-terrain-cue" aria-hidden="true">Trail map ↗</span>
           <svg viewBox="0 0 250 124" aria-hidden="true" focusable="false"><g id="atlas-relief"></g></svg>
           <span class="atlas-sector"><strong id="atlas-sector-name"></strong><span id="atlas-sector-size"></span></span>
         </button>
@@ -889,7 +893,7 @@ export class AlpineHud {
           <button type="button" class="hud-btn" id="btn-day-plan" aria-expanded="false" aria-controls="day-plan">${hudIcon('plan')}<span>Day plan</span></button>
           <button type="button" class="hud-btn" id="btn-trail-collapse" aria-expanded="false" aria-controls="trail-map-card">${hudIcon('map')}<span>Trail map</span></button>
           <button type="button" class="hud-btn" id="btn-drawer" aria-expanded="false" aria-controls="lab-drawer">${hudIcon('snow')}<span>Conditions</span></button>
-          <button type="button" class="hud-btn" id="btn-report-snow" hidden>${hudIcon('snow')}<span>Report snow</span></button>
+          <button type="button" class="hud-btn" id="btn-report-snow" aria-expanded="false" aria-controls="day-plan" hidden>${hudIcon('report')}<span>Report snow</span></button>
           <button type="button" class="hud-btn" id="btn-settings" aria-expanded="false" aria-controls="view-settings">${hudIcon('settings')}<span>Settings</span></button>
         </nav>
         <div class="atlas-key-slot" id="atlas-key-slot"></div>
@@ -946,17 +950,22 @@ export class AlpineHud {
       </aside>
       <div id="resort-station-labels" aria-hidden="true"></div>
       <div class="resort-terrain-key hud-interactive" hidden>
-        <span>Whole resort · <b>━</b> Run <b>┄</b> Lift</span>
-        <button type="button" class="hud-btn" id="resort-north">Face north</button>
+        <div class="resort-terrain-key-head">
+          <span>Whole resort · <b>━</b> Run <b>┄</b> Lift</span>
+          <button type="button" class="hud-btn resort-terrain-back" id="btn-whole-resort-back">← Back to lift view</button>
+        </div>
         <span id="resort-area-outline" hidden>▱ Outlined area is the current simulation</span>
         <span id="resort-terrain-detail" role="status">Select a mapped line to explore.</span>
-        <button type="button" class="hud-btn" id="resort-terrain-ride" hidden>Open lift area</button>
+        <div class="resort-terrain-key-actions">
+          <button type="button" class="hud-btn" id="resort-north">Face north</button>
+          <button type="button" class="hud-btn resort-terrain-primary" id="resort-terrain-ride" hidden>Open lift area</button>
+        </div>
       </div>
 
       <aside class="view-settings day-plan glass-panel hud-interactive" id="day-plan" aria-labelledby="day-plan-title" hidden>
         <header class="hud-panel-heading"><h2 id="day-plan-title">Day plan</h2><button type="button" class="hud-btn" id="btn-close-plan" aria-label="Close day plan">✕</button></header>
         <div id="network-plan" hidden><p>Day plans and trail reports are available in the resort’s original lift area.</p><button type="button" class="network-return">Open planning area</button></div>
-        <div class="plan-default"><div class="plan-location"><h3 id="plan-resort"></h3><p id="plan-source"></p><p id="plan-depth-source"></p><button type="button" class="hud-btn" id="plan-point-forecast" hidden>Resort weather forecast</button></div>
+        <div class="plan-default"><button type="button" class="hud-btn plan-back-btn" id="btn-plan-back" hidden>← View Day plan</button><div class="plan-location"><h3 id="plan-resort"></h3><p id="plan-source"></p><p id="plan-depth-source"></p><button type="button" class="hud-btn" id="plan-point-forecast" hidden>Resort weather forecast</button></div>
         <div class="plan-filters">
           <label>Riding style<select id="plan-profile">${RIDER_PROFILE_TABS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}</select></label>
           <label>Hardest run<select id="plan-level">${TRAIL_LEVELS.map(level => `<option value="${level}"${level === 'intermediate' ? ' selected' : ''}>${level[0].toUpperCase() + level.slice(1)}</option>`).join('')}</select></label>
@@ -1048,9 +1057,9 @@ export class AlpineHud {
         <span class="ride-keys-hint"><b>A/D</b> Carve · <b>W</b> Tuck · <b>S</b> Brake · <b>Space</b> Ollie</span>
         <button type="button" class="hud-btn chip-btn" id="btn-ride-ollie" title="Pop an ollie [Space]">▲ Ollie</button>
         <button type="button" class="hud-btn chip-btn" id="btn-ride-redrop" title="Restart this run from the top">↻ Top</button>
-        <button type="button" class="hud-btn chip-btn" id="btn-ride-equip" title="Switch Ski / Snowboard [E]"><span class="ride-btn-label">Ski</span><span class="ride-kbd"> [E]</span></button>
-        <button type="button" class="hud-btn chip-btn" id="btn-ride-cam" title="Toggle Follow [4] / 1st-Person POV [5]"><span class="ride-btn-label">POV</span><span class="ride-kbd"> [5]</span></button>
-        <button type="button" class="hud-btn chip-btn" id="btn-ride-exit" title="Return to AI Simulation [Esc]">Exit</button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-equip" title="Switch between skis and snowboard [E]"><span class="ride-btn-label">Skis</span><span class="ride-kbd"> [E]</span></button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-cam" title="Switch camera view: 3rd person [4] / 1st person [5]"><span class="ride-btn-label">1st person</span><span class="ride-kbd"> [5]</span></button>
+        <button type="button" class="hud-btn chip-btn" id="btn-ride-exit" title="Exit run and return to mountain overview [Esc]">Exit run</button>
       </div>
 
       <div class="mobile-ride-controls hidden" id="mobile-ride-controls" aria-label="Touch ski controls">
@@ -1061,7 +1070,7 @@ export class AlpineHud {
         <div class="mobile-ride-pad mobile-ride-right">
           <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="brake" aria-label="Brake">Brake</button>
           <button type="button" class="hud-btn mobile-touch-btn" data-touch-ctrl="tuck" aria-label="Tuck faster">Tuck</button>
-          <button type="button" class="hud-btn mobile-touch-btn is-ollie" data-touch-ctrl="jump" aria-label="Ollie jump">▲</button>
+          <button type="button" class="hud-btn mobile-touch-btn is-ollie" data-touch-ctrl="jump" aria-label="Ollie jump">Jump</button>
         </div>
       </div>
 
@@ -1080,7 +1089,7 @@ export class AlpineHud {
         </div>
       </section>
 
-      <dialog class="resort-picker-dialog glass-panel hud-interactive" id="resort-picker-popover" role="dialog" aria-modal="true" aria-labelledby="resort-picker-title">
+      <dialog class="resort-picker-dialog glass-panel hud-interactive" id="resort-picker-popover" role="dialog" aria-modal="true" aria-label="Choose a resort">
         <header class="picker-head">
           <div>
             <h2 class="picker-head-title" id="resort-picker-title" tabindex="-1">Choose a resort</h2>
@@ -1605,12 +1614,18 @@ export class AlpineHud {
         if (this.reportPanelEl?.open) void this.ensureReportForm();
       });
     }
+    this.reportButton = root.querySelector('#btn-report-snow')!;
     const openReport = (trail?: string) => {
-      this.setDayPlanOpen(true);
+      if (!trail && !this.planPanel.hidden && this.dayPlanReportFocus) {
+        this.setDayPlanOpen(false);
+        return;
+      }
+      this.setDayPlanOpen(true, true);
       void this.ensureReportForm().then(form => form?.open(trail));
     };
-    root.querySelector<HTMLButtonElement>('#btn-report-snow')!.onclick = () => openReport();
+    this.reportButton.onclick = () => openReport();
     root.querySelector<HTMLButtonElement>('#btn-report-trail')!.onclick = () => openReport(this.activeTrailSummaries[this.trailActiveIdx]?.id);
+    root.querySelector<HTMLButtonElement>('#btn-plan-back')!.onclick = () => this.setDayPlanOpen(true, false);
     this.selectedSlopeCardEl = root.querySelector('#selected-slope-card')!;
     this.slopeCardDiffEl = root.querySelector('#slope-card-diff')!;
     this.slopeCardNameEl = root.querySelector('#slope-card-name')!;
@@ -1686,7 +1701,13 @@ export class AlpineHud {
     this.planButton = root.querySelector('#btn-day-plan')!;
     this.planLevel = root.querySelector('#plan-level')!;
     this.planProfile = root.querySelector('#plan-profile')!;
-    this.planButton.addEventListener('click', () => this.setDayPlanOpen(this.planPanel.hidden));
+    this.planButton.addEventListener('click', () => {
+      if (!this.planPanel.hidden && this.dayPlanReportFocus) {
+        this.setDayPlanOpen(true, false);
+        return;
+      }
+      this.setDayPlanOpen(this.planPanel.hidden, false);
+    });
     root.querySelector('#plan-point-forecast')!.addEventListener('click', () => {
       const id = this.lastSnap?.resort.id;
       if (!id) return;
@@ -2268,6 +2289,7 @@ export class AlpineHud {
       if (this.root.classList.contains('report-only')) this.cb.onRenderToggle(true);
       chooseCamera('whole_resort');
     });
+    root.querySelector('#btn-whole-resort-back')!.addEventListener('click', () => chooseCamera('drone'));
     this.viewpoint.addEventListener('change', () => chooseCamera(this.viewpoint.value as CameraMode));
     root.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((btn) => {
       const m = btn.dataset.cam as CameraMode;
@@ -2641,16 +2663,32 @@ export class AlpineHud {
     if (except !== 'guide') this.setGuideOpen(false);
   }
 
-  public setDayPlanOpen(open: boolean): void {
+  public setDayPlanOpen(open: boolean, reportFocus = false): void {
+    const focusReport = open && reportFocus;
     if (open) this.closeOtherPanels('plan');
+    const wasReportFocus = this.dayPlanReportFocus;
+    this.dayPlanReportFocus = focusReport;
     const restoreFocus = !open && this.planPanel.contains(document.activeElement);
     this.planPanel.hidden = !open;
-    this.planButton.setAttribute('aria-expanded', String(open));
-    this.planButton.classList.toggle('active', open);
+    this.planPanel.classList.toggle('is-report-focus', focusReport);
+    const titleEl = this.planPanel.querySelector<HTMLElement>('#day-plan-title');
+    if (titleEl) titleEl.textContent = focusReport ? 'Report snow' : 'Day plan';
+    const closeBtn = this.planPanel.querySelector<HTMLButtonElement>('#btn-close-plan');
+    if (closeBtn) closeBtn.setAttribute('aria-label', focusReport ? 'Close report snow' : 'Close day plan');
+    const backBtn = this.planPanel.querySelector<HTMLButtonElement>('#btn-plan-back');
+    if (backBtn) backBtn.hidden = !focusReport;
+    const planActive = open && !focusReport;
+    this.planButton.setAttribute('aria-expanded', String(planActive));
+    this.planButton.classList.toggle('active', planActive);
+    this.reportButton.setAttribute('aria-expanded', String(focusReport));
+    this.reportButton.classList.toggle('active', focusReport);
     if (open) {
       this.renderDayPlan();
-      this.planPanel.querySelector<HTMLElement>('#btn-close-plan')?.focus({ preventScroll: true });
-    } else if (restoreFocus) this.planButton.focus({ preventScroll: true });
+      this.planPanel.scrollTop = 0;
+      closeBtn?.focus({ preventScroll: true });
+    } else if (restoreFocus) {
+      (wasReportFocus && !this.reportButton.hidden ? this.reportButton : this.planButton).focus({ preventScroll: true });
+    }
   }
 
   private renderDayPlan(): void {
@@ -3044,6 +3082,8 @@ export class AlpineHud {
     this.pickerMode = mode;
     this.pickerBrowse.hidden = mode !== 'browse';
     this.pickerCompare.hidden = mode !== 'compare';
+    const pickerTitle = this.pickerPopoverEl.querySelector<HTMLElement>('#resort-picker-title');
+    if (pickerTitle) pickerTitle.textContent = mode === 'compare' ? 'Compare conditions' : 'Choose a resort';
     this.pickerViewButton.textContent = mode === 'browse' ? 'Compare conditions' : 'Browse resorts';
     this.pickerViewButton.setAttribute('aria-controls', mode === 'browse' ? 'picker-compare' : 'picker-browse');
     this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
@@ -3735,7 +3775,7 @@ export class AlpineHud {
     if (this.reportPanelEl && ['#trail-report', '#report-signin-failed', '#report-signin-cancelled'].includes(returnHash)
         && this.activeSector?.spec.resortId === snap.resort.id) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-      this.setDayPlanOpen(true);
+      this.setDayPlanOpen(true, true);
       void this.ensureReportForm().then(form => form?.resume(returnHash));
     }
     this.renderDayPlan();
@@ -5029,6 +5069,7 @@ export class AlpineHud {
 
   private showComparisonStatus(message: string | null, retryRegionId?: RegionId): void {
     this.pickerCompareStatus.hidden = message === null;
+    this.pickerCompareStatus.classList.toggle('is-loading', message !== null && !retryRegionId);
     this.pickerCompareStatus.replaceChildren();
     if (message !== null) {
       this.pickerCompareStatus.append(message);
@@ -5378,10 +5419,10 @@ export class AlpineHud {
     this.rideLeanThumbEl.style.left = `${leanPct.toFixed(1)}%`;
     this.rideLeanThumbEl.classList.toggle('is-air', Boolean(agent.airborne));
     const equipLabel = this.rideEquipBtn.querySelector('.ride-btn-label');
-    if (equipLabel) equipLabel.textContent = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
+    if (equipLabel) equipLabel.textContent = agent.equipment === 'snowboard' ? 'Board' : 'Skis';
     const camLabel = this.rideCamBtn.querySelector('.ride-btn-label');
     const camKbd = this.rideCamBtn.querySelector('.ride-kbd');
-    if (camLabel) camLabel.textContent = camMode === 'ski_pov' ? 'Follow' : 'POV';
+    if (camLabel) camLabel.textContent = camMode === 'ski_pov' ? '3rd person' : '1st person';
     if (camKbd) camKbd.textContent = camMode === 'ski_pov' ? ' [4]' : ' [5]';
   }
 

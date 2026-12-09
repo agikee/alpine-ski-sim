@@ -19,6 +19,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Keep all stylesheets in their natural entry chunk so CSS import order
+          // (`./style.css` followed by `./ui/mountain-atlas.css`) is never inverted.
+          if (/\.css(?:$|\?)/.test(id)) return undefined;
           if (id.includes('vite/preload-helper')) return 'vite-preload';
           if (id.includes('node_modules/three')) return 'three-vendor';
           if (id.includes('src/sim/resorts/bakedSectors')) return 'resort-sectors-all';

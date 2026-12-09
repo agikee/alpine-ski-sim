@@ -69,8 +69,22 @@
   text-align: left;
   font: inherit;
   cursor: pointer;
+  transition: background-color 160ms var(--atlas-ease), transform 120ms var(--atlas-ease);
 }
-.atlas-terrain::after { content: '↗' / ''; position: absolute; top: 6px; right: 10px; font-size: 16px; color: #ececff; }
+.atlas-terrain-cue {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(20, 22, 54, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  color: #f2f4ff;
+  letter-spacing: 0.01em;
+}
 .atlas-terrain svg { display: block; width: 100%; height: 102px; }
 .atlas-terrain polygon { fill: #423ce2; }
 .atlas-terrain polyline { fill: none; stroke: #dbe3ff; stroke-width: .76px; stroke-linecap: round; stroke-linejoin: round; }
@@ -981,6 +995,10 @@ dialog.resort-picker-dialog {
   }
   .is-riding .hud-topbar > :not(#btn-ride-self), .is-riding .forecast-dock { display: none; }
   .is-riding #btn-ride-self { margin: 0; }
+  @media (pointer: fine) {
+    /* Desktop fine-pointer uses #btn-ride-exit in the top ride pill; avoid duplicate Exit buttons. */
+    .is-riding .hud-topbar { display: none; }
+  }
   .render-off-backdrop { padding-block-start: 16px; }
   .hud-topbar {
     position: fixed; inset: 0 auto 0 0; width: var(--atlas-rail); height: auto;
@@ -1362,15 +1380,32 @@ dialog.resort-picker-dialog {
 #hud-root:not([data-layer="snow_quality"]) .map-surface-key { display: none; }
 
 .resort-terrain-key {
-  position: absolute; top: 62px; right: 16px; z-index: 10;
-  display: grid; gap: 5px; max-width: min(260px, 64vw); padding: 9px 12px;
-  background: var(--atlas-paper); border: 1px solid var(--atlas-line); border-radius: 8px;
-  color: var(--atlas-ink); font-size: 12px; line-height: 1.35;
+  position: absolute; top: 66px; right: 16px; z-index: 10;
+  display: grid; gap: 7px; max-width: min(300px, calc(100vw - 32px)); padding: 11px 13px;
+  background: var(--atlas-paper); border: 1px solid var(--atlas-line); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(18, 22, 38, 0.16);
+  color: var(--atlas-ink); font-size: 12px; line-height: 1.38;
+}
+.resort-terrain-key-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+}
+.resort-terrain-key-head > span { font-weight: 650; color: var(--atlas-ink); }
+.resort-terrain-key-actions {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }
 .resort-terrain-key[hidden], .report-only .resort-terrain-key, .is-riding .resort-terrain-key,
 .whole-resort-camera :is(.zone-pins-layer, .trail-pins-layer, .quality-lens-legend) { display: none; }
-@media (max-width: 700px) {
-  .resort-terrain-key { top: 116px; right: 9px; }
+@media (max-width: 959px), (max-height: 599px) {
+  #hud-root.whole-resort-camera .atlas-top-controls { top: 72px; right: 9px; }
+  #hud-root.whole-resort-camera .resort-terrain-key {
+    top: 120px; left: 10px; right: 10px; max-width: none;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #hud-root.whole-resort-camera .atlas-top-controls { top: 53px; right: 9px; }
+  #hud-root.whole-resort-camera .resort-terrain-key {
+    top: 98px; left: auto; right: 9px; max-width: min(300px, calc(100vw - 18px));
+  }
 }
 #resort-station-labels { position: absolute; inset: 0; pointer-events: none; display: none; }
 .whole-resort-camera #resort-station-labels { display: block; }
@@ -1381,8 +1416,19 @@ dialog.resort-picker-dialog {
   overflow: hidden; text-overflow: ellipsis;
 }
 .resort-terrain-key .hud-btn {
-  justify-self: start; min-height: 28px; padding: 3px 8px;
-  border: 1px solid #90a29a; color: #223c33; background: #edf3ee;
+  justify-self: start; min-height: 32px; padding: 4px 10px; border-radius: 7px;
+  border: 1px solid #c5c7d4; color: var(--atlas-ink); background: #ffffff;
+  font-size: 12px; font-weight: 650;
+  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.resort-terrain-key .resort-terrain-back,
+.resort-terrain-key .resort-terrain-primary {
+  background: var(--atlas-blue); border-color: var(--atlas-blue); color: #ffffff;
+}
+@media (hover: hover) {
+  .resort-terrain-key .hud-btn:hover { background: #efeff8; border-color: #9da1bd; }
+  .resort-terrain-key .resort-terrain-back:hover,
+  .resort-terrain-key .resort-terrain-primary:hover { background: #342fbd; border-color: #342fbd; color: #ffffff; }
 }
 
 /* Left-rail compact slope switcher (desktop rail only) */
@@ -2942,8 +2988,191 @@ dialog.resort-picker-dialog {
   }
 }
 
+/* Report snow focused drawer mode */
+#day-plan.is-report-focus .plan-default > :is(.plan-location, .plan-filters, .plan-course, #plan-why, #plan-legs, .forecast-pilot) {
+  display: none;
+}
+#day-plan .plan-back-btn {
+  justify-self: start;
+  min-height: 30px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--atlas-lime);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 160ms var(--atlas-ease);
+}
+#day-plan.is-report-focus #trail-report {
+  border-top: 0;
+  padding-top: 2px;
+}
+#day-plan.is-report-focus #trail-report > summary {
+  display: none;
+}
+@media (hover: hover) {
+  #day-plan .plan-back-btn:hover { color: #ecffa6; }
+}
+#day-plan .plan-back-btn:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Compare conditions loading spinner */
+@keyframes atlas-spin {
+  to { transform: rotate(360deg); }
+}
+#picker-compare .picker-compare-status.is-loading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--atlas-line);
+  color: var(--atlas-ink);
+  font-weight: 600;
+}
+#picker-compare .picker-compare-status.is-loading::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #d4d6e8;
+  border-top-color: var(--atlas-blue);
+  animation: atlas-spin 0.75s linear infinite;
+}
+
+/* Ride banner exit clarity & Mountain Atlas mobile touch controls */
+.ride-self-banner #btn-ride-exit {
+  background: #36202a;
+  border-color: #7c3b4a;
+  color: #ffe0e6;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .ride-self-banner #btn-ride-exit:hover {
+    background: #4d2838;
+    border-color: #a64f63;
+    color: #ffffff;
+  }
+}
+.mobile-ride-controls {
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  gap: 12px;
+}
+.mobile-ride-pad {
+  gap: 8px;
+}
+.mobile-ride-right {
+  gap: 6px;
+}
+.mobile-touch-btn {
+  min-width: 54px;
+  height: 50px;
+  padding: 0 13px;
+  border-radius: 13px;
+  font-family: var(--atlas-font);
+  font-size: 13px;
+  font-weight: 700;
+  color: #f3f5fc;
+  background: rgba(25, 26, 43, 0.9);
+  border: 1px solid #4d5175;
+  box-shadow: 0 8px 20px rgba(8, 10, 22, 0.45);
+  transition: transform 110ms var(--atlas-ease), background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease);
+}
+.mobile-touch-btn.is-ollie {
+  background: var(--atlas-lime);
+  border-color: #c7ec4f;
+  color: #161826;
+}
+.mobile-touch-btn.is-pressed,
+.mobile-touch-btn:active {
+  transform: scale(0.94);
+  background: var(--atlas-blue);
+  border-color: #7c78ff;
+  color: #ffffff;
+}
+.mobile-touch-btn.is-ollie.is-pressed,
+.mobile-touch-btn.is-ollie:active {
+  background: #c7ec4f;
+  border-color: #e6ff8a;
+  color: #161826;
+}
+@media (max-width: 420px) {
+  .mobile-ride-controls {
+    left: 10px;
+    right: 10px;
+    gap: 8px;
+  }
+  .mobile-ride-pad {
+    gap: 6px;
+  }
+  .mobile-touch-btn {
+    min-width: 48px;
+    height: 48px;
+    padding: 0 11px;
+    font-size: 12.5px;
+    border-radius: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .mobile-touch-btn {
+    min-width: 44px;
+    height: 46px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+
+/* Tactile press feedback across primary & secondary interactive controls */
+:is(
+  #btn-ride-self,
+  .atlas-terrain,
+  .mountain-nav .hud-btn,
+  .slope-card-actions .hud-btn,
+  .resort-terrain-key .hud-btn,
+  .ride-self-banner .chip-btn,
+  #btn-whole-resort-3d,
+  .network-scopes button,
+  #picker-compare .persona-seg-row .hud-btn,
+  #trail-report .report-account [data-google-button],
+  #trail-report form > button[type="submit"]
+):active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  #picker-compare .picker-compare-status.is-loading::before {
+    animation: none;
+  }
+  :is(
+    #btn-ride-self,
+    .atlas-terrain,
+    .mountain-nav .hud-btn,
+    .slope-card-actions .hud-btn,
+    .resort-terrain-key .hud-btn,
+    .ride-self-banner .chip-btn,
+    #btn-whole-resort-3d,
+    .network-scopes button,
+    #picker-compare .persona-seg-row .hud-btn,
+    #trail-report .report-account [data-google-button],
+    #trail-report form > button[type="submit"],
+    .mobile-touch-btn
+  ):active:not(:disabled) {
+    transform: none;
+  }
   #btn-close-picker,
+  #day-plan .plan-back-btn,
+  .atlas-terrain,
+  .resort-terrain-key .hud-btn,
+  .mobile-touch-btn,
   #plan-point-forecast,
   .network-footer a,
   .network-detail a,
