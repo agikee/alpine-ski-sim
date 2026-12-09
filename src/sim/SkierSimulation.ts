@@ -1005,6 +1005,10 @@ export class SkierSimulation {
     return this.playerAgentId >= 0 && this.playerAgentId < this.agents.length;
   }
 
+  public isPlayerLapFinished(): boolean {
+    return this.isPlayerRiding() && this.playerLapFinished;
+  }
+
   public getPlayerInput(): Readonly<PlayerControlInput> {
     return this.playerInput;
   }

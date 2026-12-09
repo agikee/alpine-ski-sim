@@ -20,6 +20,96 @@ function smoothstep(e0: number, e1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+export interface FloodlightPlacement {
+  x: number;
+  z: number;
+  aimX: number;
+  aimZ: number;
+  castPointLight: boolean;
+}
+
+export const NIGHT_FLOODLIGHT_INTENSITY = 1900;
+
+export function computeRidgeAnchorBounds(sector: ResortSectorTerrain): {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  minY: number;
+  maxY: number;
+} {
+  const sb = sector.snowBounds;
+  const liftBaseY = sector.getElevation(sector.spec.lift.baseX, sector.spec.lift.baseZ);
+  const liftSummitY = sector.getElevation(sector.spec.lift.summitX, sector.spec.lift.summitZ);
+  const lowY = Math.min(liftBaseY, liftSummitY);
+  const highY = Math.max(liftBaseY, liftSummitY, sector.localSummitY);
+  return {
+    minX: sb.minX + 14,
+    maxX: sb.maxX - 14,
+    minZ: sb.minZ + 8,
+    maxZ: sb.minZ + (sb.maxZ - sb.minZ) * 0.40,
+    minY: lowY + (highY - lowY) * 0.68,
+    maxY: highY,
+  };
+}
+
+export function computeSectorFloodlightPlacements(sector: ResortSectorTerrain): FloodlightPlacement[] {
+  const placements: FloodlightPlacement[] = [];
+  const isNiseko = sector.spec.resortId === 'niseko-jp';
+  const trailIndices = isNiseko
+    ? [
+        sector.primaryGroomTrailIdx,
+        ...sector.compiledTrails
+          .map((ct, idx) => ({ ct, idx }))
+          .filter((x) => x.idx !== sector.primaryGroomTrailIdx && (x.ct.spec.difficulty === 'easy' || x.ct.spec.difficulty === 'intermediate'))
+          .slice(0, 2)
+          .map((x) => x.idx),
+      ]
+    : [sector.primaryGroomTrailIdx];
+  const sb = sector.snowBounds;
+  let pointLightsUsed = 0;
+  for (const tIdx of trailIndices) {
+    const ct = sector.compiledTrails[tIdx];
+    if (!ct) continue;
+    const pSpan = Math.max(0.12, ct.coreEndP - ct.coreStartP);
+    const polesOnRun = isNiseko ? (tIdx === sector.primaryGroomTrailIdx ? 6 : 4) : 8;
+    for (let i = 0; i < polesOnRun; i++) {
+      const prog = ct.coreStartP + (0.08 + (i / Math.max(1, polesOnRun - 1)) * 0.84) * pSpan;
+      const pt = sector.samplePointAtProgress(tIdx, prog);
+      const preferredSide = i % 2 === 0 ? -1 : 1;
+      let chosenX: number | null = null;
+      let chosenZ: number | null = null;
+      // Keep night floodlight poles strictly off-piste (never inside adjacent merged ski runs).
+      const candidateOffsets = [4.0, 6.5, 9.5, 13.0];
+      outer: for (const extra of candidateOffsets) {
+        for (const side of [preferredSide, -preferredSide]) {
+          const offset = (ct.spec.halfWidth + extra) * side;
+          const cx = pt.x + pt.rightX * offset;
+          const cz = pt.z + pt.rightZ * offset;
+          if (cx < sb.minX + 6 || cx > sb.maxX - 6 || cz < sb.minZ + 6 || cz > sb.maxZ - 6) continue;
+          const info = sector.getTrailInfo(cx, cz);
+          if ((info.outsidePisteDist ?? 0) >= 1.2) {
+            chosenX = cx;
+            chosenZ = cz;
+            break outer;
+          }
+        }
+      }
+      if (chosenX === null || chosenZ === null) continue;
+      const castPointLight = pointLightsUsed < 8 && (!isNiseko || i % 2 === 0 || tIdx === sector.primaryGroomTrailIdx);
+      if (castPointLight) pointLightsUsed++;
+      placements.push({
+        x: chosenX,
+        z: chosenZ,
+        aimX: pt.x,
+        aimZ: pt.z + pt.tangentZ * 10,
+        castPointLight,
+      });
+    }
+  }
+  return placements;
+}
+
 export class AlpineAtmosphere {
   public readonly sunLight: THREE.DirectionalLight;
   public readonly hemiLight: THREE.HemisphereLight;
@@ -574,16 +664,8 @@ export class AlpineAtmosphere {
     this.floodGroup.clear();
     this.distantMountains.visible = !sector;
     if (sector) {
-      const sb = sector.snowBounds;
       this.ridgeElevFn = sector.getElevation;
-      this.ridgeAnchorBounds = {
-        minX: sb.minX + 14,
-        maxX: sb.maxX - 14,
-        minZ: sb.minZ + 8,
-        maxZ: sb.minZ + (sb.maxZ - sb.minZ) * 0.40,
-        minY: sector.localBaseY + (sector.localSummitY - sector.localBaseY) * 0.68,
-        maxY: sector.localSummitY,
-      };
+      this.ridgeAnchorBounds = computeRidgeAnchorBounds(sector);
     } else {
       this.ridgeElevFn = getBaseElevation;
       this.ridgeAnchorBounds = { minX: -185, maxX: 185, minZ: -295, maxZ: -115, minY: 96, maxY: 162 };
@@ -593,7 +675,7 @@ export class AlpineAtmosphere {
     const isNight = this.mode === 'night';
     this.floodGroup.visible = isNight;
     for (const fl of this.floodlights) {
-      fl.light.intensity = isNight ? 1150 : 0;
+      fl.light.intensity = isNight ? NIGHT_FLOODLIGHT_INTENSITY : 0;
     }
   }
 
@@ -609,53 +691,18 @@ export class AlpineAtmosphere {
     });
     const coneGeo = new THREE.ConeGeometry(8.5, 13.5, 24, 1, true);
 
-    const placements: Array<{ x: number; z: number; aimX: number; aimZ: number; castPointLight: boolean }> = [];
-    if (sector) {
-      const isNiseko = sector.spec.resortId === 'niseko-jp';
-      const trailIndices = isNiseko
-        ? [
-            sector.primaryGroomTrailIdx,
-            ...sector.compiledTrails
-              .map((ct, idx) => ({ ct, idx }))
-              .filter((x) => x.idx !== sector.primaryGroomTrailIdx && (x.ct.spec.difficulty === 'easy' || x.ct.spec.difficulty === 'intermediate'))
-              .slice(0, 2)
-              .map((x) => x.idx),
-          ]
-        : [sector.primaryGroomTrailIdx];
-      let pointLightsUsed = 0;
-      for (const tIdx of trailIndices) {
-        const ct = sector.compiledTrails[tIdx];
-        if (!ct) continue;
-        const pSpan = Math.max(0.12, ct.coreEndP - ct.coreStartP);
-        const polesOnRun = isNiseko ? (tIdx === sector.primaryGroomTrailIdx ? 6 : 4) : 8;
-        for (let i = 0; i < polesOnRun; i++) {
-          const prog = ct.coreStartP + (0.08 + (i / Math.max(1, polesOnRun - 1)) * 0.84) * pSpan;
-          const pt = sector.samplePointAtProgress(tIdx, prog);
-          const side = i % 2 === 0 ? -1 : 1;
-          const offset = (ct.spec.halfWidth + 4) * side;
-          const castPointLight = pointLightsUsed < 8 && (!isNiseko || i % 2 === 0 || tIdx === sector.primaryGroomTrailIdx);
-          if (castPointLight) pointLightsUsed++;
-          placements.push({
-            x: pt.x + pt.rightX * offset,
-            z: pt.z + pt.rightZ * offset,
-            aimX: pt.x,
-            aimZ: pt.z + pt.tangentZ * 10,
-            castPointLight,
-          });
-        }
-      }
-    } else {
-      placements.push(
-        { x: getWestTrailCenterX(-185) - 34, z: -185, aimX: getWestTrailCenterX(-185), aimZ: -175, castPointLight: true },
-        { x: getEastTrailCenterX(-165) + 35, z: -165, aimX: getEastTrailCenterX(-165), aimZ: -155, castPointLight: true },
-        { x: -55, z: -72, aimX: 0, aimZ: -55, castPointLight: true },
-        { x: 54, z: -18, aimX: 0, aimZ: -4, castPointLight: true },
-        { x: -54, z: 36, aimX: 0, aimZ: 48, castPointLight: true },
-        { x: 56, z: 96, aimX: 0, aimZ: 105, castPointLight: true },
-        { x: -58, z: 165, aimX: 0, aimZ: 172, castPointLight: true },
-        { x: 52, z: 235, aimX: 66, aimZ: 250, castPointLight: true },
-      );
-    }
+    const placements: FloodlightPlacement[] = sector
+      ? computeSectorFloodlightPlacements(sector)
+      : [
+          { x: getWestTrailCenterX(-185) - 34, z: -185, aimX: getWestTrailCenterX(-185), aimZ: -175, castPointLight: true },
+          { x: getEastTrailCenterX(-165) + 35, z: -165, aimX: getEastTrailCenterX(-165), aimZ: -155, castPointLight: true },
+          { x: -55, z: -72, aimX: 0, aimZ: -55, castPointLight: true },
+          { x: 54, z: -18, aimX: 0, aimZ: -4, castPointLight: true },
+          { x: -54, z: 36, aimX: 0, aimZ: 48, castPointLight: true },
+          { x: 56, z: 96, aimX: 0, aimZ: 105, castPointLight: true },
+          { x: -58, z: 165, aimX: 0, aimZ: 172, castPointLight: true },
+          { x: 52, z: 235, aimX: 66, aimZ: 250, castPointLight: true },
+        ];
 
     const elevFn = sector ? sector.getElevation : getBaseElevation;
     for (const p of placements) {
@@ -761,7 +808,7 @@ export class AlpineAtmosphere {
       this.distMountainUniforms.uAerialHazeColor.value.setHex(0x13264a);
       this.distMountainUniforms.uNightFactor.value = 1.0;
       this.floodGroup.visible = true;
-      for (const fl of this.floodlights) fl.light.intensity = 1900;
+      for (const fl of this.floodlights) fl.light.intensity = NIGHT_FLOODLIGHT_INTENSITY;
     }
 
     this.skyUniforms.uSunDir.value.copy(this.sunDirection);

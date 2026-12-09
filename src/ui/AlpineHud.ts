@@ -747,6 +747,8 @@ export class AlpineHud {
   private readonly pinHomeBtn: HTMLButtonElement;
   private readonly topbarSnapBtn: HTMLButtonElement;
   private readonly qualityLensLegendEl: HTMLElement;
+  private readonly qualityLensRestoreEl: HTMLElement;
+  private readonly qualityLayerStatusEl: HTMLElement;
   private readonly simpleTrendPillEl: HTMLElement;
   private homeResortId: string | undefined;
   private readonly inspRideBtn: HTMLButtonElement;
@@ -1568,6 +1570,10 @@ export class AlpineHud {
           </div>
           <ul>${surfaceKeyMarkup}</ul>
         </section>
+        <div class="quality-lens-restore" id="quality-lens-restore" hidden>
+          <span class="quality-layer-status" id="quality-layer-status">Natural terrain view</span>
+          <button type="button" id="btn-quality-legend-on" title="Restore the predicted snow surface layer">Show snow surface</button>
+        </div>
       </section>
 
       <section class="inspector-card glass-panel hud-interactive" id="skier-inspector" hidden>
@@ -1791,6 +1797,8 @@ export class AlpineHud {
     this.pinHomeBtn = root.querySelector('#btn-pin-home')!;
     this.topbarSnapBtn = root.querySelector('#btn-topbar-snap')!;
     this.qualityLensLegendEl = root.querySelector('#quality-lens-legend')!;
+    this.qualityLensRestoreEl = root.querySelector('#quality-lens-restore')!;
+    this.qualityLayerStatusEl = root.querySelector('#quality-layer-status')!;
     this.simpleTrendPillEl = root.querySelector('#simple-trend-pill')!;
     this.rideStatsEl = root.querySelector('#ride-self-stats')!;
     this.rideLeanThumbEl = root.querySelector('#ride-lean-thumb')!;
@@ -1814,7 +1822,10 @@ export class AlpineHud {
     this.forecastDockEl = root.querySelector('#forecast-dock')!;
     const keySlot = root.querySelector<HTMLElement>('#atlas-key-slot')!;
     const wideAtlas = window.matchMedia('(min-width: 960px) and (min-height: 600px)');
-    const placeSnowKey = () => (wideAtlas.matches ? keySlot : this.forecastDockEl).append(this.qualityLensLegendEl);
+    const placeSnowKey = () => {
+      const host = wideAtlas.matches ? keySlot : this.forecastDockEl;
+      host.append(this.qualityLensLegendEl, this.qualityLensRestoreEl);
+    };
     placeSnowKey();
     wideAtlas.addEventListener('change', placeSnowKey);
     root.querySelector('#atlas-terrain')!.addEventListener('click', () => { this.setMapScope('sector'); this.setTrailMapCollapsed(false); });
@@ -2343,6 +2354,11 @@ export class AlpineHud {
     root.querySelector('#btn-quality-legend-off')!.addEventListener('click', () => {
       this.setActiveOverlay('realism');
       this.cb.onOverlayChange('realism');
+      this.timeSlider.focus({ preventScroll: true });
+    });
+    root.querySelector('#btn-quality-legend-on')!.addEventListener('click', () => {
+      this.setActiveOverlay('snow_quality');
+      this.cb.onOverlayChange('snow_quality');
       this.timeSlider.focus({ preventScroll: true });
     });
 
@@ -3515,6 +3531,16 @@ export class AlpineHud {
     });
     this.root.querySelector<HTMLElement>('#settings-map-key')!.hidden = mode !== 'sun_aspect';
     this.qualityLensLegendEl.hidden = mode !== 'snow_quality' || !this.renderEnabled;
+    const layerLabel =
+      mode === 'realism'
+        ? 'Natural view'
+        : mode === 'sun_aspect'
+          ? 'Sun & melt layer'
+          : mode === 'ttc'
+            ? 'Crowding layer'
+            : 'Mogul wear layer';
+    this.qualityLayerStatusEl.textContent = layerLabel;
+    this.qualityLensRestoreEl.hidden = mode === 'snow_quality' || !this.renderEnabled;
   }
 
   private forecastDescription(snap: MountainConditionsSnapshot): string {

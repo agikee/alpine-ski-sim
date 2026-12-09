@@ -162,6 +162,34 @@ export class AlpineCameraRig {
     outPos: THREE.Vector3,
     outLook: THREE.Vector3,
   ): void {
+    if (sim.isPlayerLapFinished()) {
+      // Pull cleanly up and off-axis from the base lift terminal roof so Run Complete frames the rider & mountain.
+      const liftDx = sim.lift.summitX - sim.lift.baseX;
+      const liftDz = sim.lift.summitZ - sim.lift.baseZ;
+      const liftLen = Math.hypot(liftDx, liftDz) || 1;
+      const upX = liftDx / liftLen;
+      const upZ = liftDz / liftLen;
+      const sideX = -upZ;
+      const sideZ = upX;
+      const sideSign = (pose.x - sim.lift.baseX) * sideX + (pose.z - sim.lift.baseZ) * sideZ >= 0 ? 1 : -1;
+      const finishCamX = pose.x + upX * 16.5 + sideX * sideSign * 12.0;
+      const finishCamZ = pose.z + upZ * 16.5 + sideZ * sideSign * 12.0;
+      const finishCamY = ensureClearSightlineY(
+        (x, z) => sim.getElevationAt(x, z),
+        finishCamX,
+        finishCamZ,
+        pose.x,
+        pose.y + 1.4,
+        pose.z,
+        Math.max(pose.y + 8.8, sim.getElevationAt(finishCamX, finishCamZ) + 6.4),
+        6.4,
+        3.0,
+      );
+      outPos.set(finishCamX, finishCamY, finishCamZ);
+      outLook.set(pose.x, pose.y + 1.4, pose.z);
+      return;
+    }
+
     const fx = Math.sin(pose.yaw);
     const fz = Math.cos(pose.yaw);
     const camBack = 8.2 * (sim.sectorTerrain ? Math.max(0.65, sim.sectorTerrain.spec.worldUnitsPerMeter) : 1.0);
