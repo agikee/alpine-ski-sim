@@ -1462,7 +1462,7 @@ export class SkierSimulation {
       else if (avgPowder >= 0.38) reasonTag = 'Powder Stash';
       else if (maxMogM >= 0.16 && !lockedSmooth) reasonTag = 'Deep Moguls';
       else if (avgSlush >= 0.35) reasonTag = 'Soft Slush';
-      else if (avgCorn >= 0.35 && avgSun >= 0.28) reasonTag = 'Sunlit Corn';
+      else if (avgCorn >= 0.35) reasonTag = avgSun >= 0.28 ? 'Sunlit Corn' : 'Soft Corn';
       else if (avgCorduroy >= 0.65 && avgSun >= 0.32) reasonTag = 'Sunny Groomer';
       else if (avgCorduroy >= 0.55) reasonTag = 'Crisp Corduroy';
       else if (avgPowder >= 0.18) reasonTag = 'Fresh Refill';

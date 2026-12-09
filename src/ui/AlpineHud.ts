@@ -3338,7 +3338,7 @@ export class AlpineHud {
           { band: 1, tier: 'comfy', range: '5–9 in', label: 'Comfy · Easy', desc: 'Ankle-high soft rollers — comfortable, forgiving' },
           { band: 2, tier: 'medium', range: '10–15 in', label: 'Moderate · Int', desc: 'Knee-high bumps — active effort & line choice' },
           { band: 3, tier: 'deep', range: '16–21 in', label: 'Hard · Expert', desc: 'Deep moguls — tiring, technical lines for experts' },
-          { band: 4, tier: 'deep', range: '22+ in', label: 'Very Hard · Expert', desc: 'Thigh-deep troughs (e.g. 26 in / 65 cm) — punishing' },
+          { band: 4, tier: 'deep', range: '22+ in', label: 'Very Hard · Expert', desc: 'Thigh-deep 24–28 in troughs — steep, punishing bumps' },
         ]
       : [
           { band: 0, tier: 'smooth', range: '< 12 cm', label: 'Smooth · Easy', desc: 'Flat corduroy — effortless cruising for everyone' },
@@ -3429,7 +3429,7 @@ export class AlpineHud {
           <span class="guide-live-pill ${mogulNow.tier}" id="guide-now-mogul">Now: ${mogulSizeNow} · ${mogulNow.hudBadge}</span>
         </div>
         ${mogulRowsHtml}
-        <div class="guide-tip">Soft spring corn or powder absorbs easier than frozen morning bumps. Switch <strong>Slope Grooming</strong> to <strong>All Groomed [G]</strong> to flatten all slopes.</div>
+        <div class="guide-tip">Soft spring corn or powder absorbs easier than frozen morning bumps. Press <strong>[G]</strong> or click <strong>Groom runs</strong> in <strong>Conditions → What-if Lab</strong> to flatten all slopes.</div>
       </div>
 
       <div class="guide-two-col">
@@ -4689,8 +4689,10 @@ export class AlpineHud {
       || (!!shortStateNorm && (shortStateNorm.includes(reasonNorm) || reasonNorm.includes(shortStateNorm)))
       || reasonNorm.split(' ').some(w => knownWords.has(w))
     );
+    const reasonContradictsSurface =
+      reasonNorm.includes('corduroy') && !!surfaceNorm && !surfaceNorm.includes('corduroy');
     const reasonContradictsLow = rating?.tier === 'low';
-    const reasonNote = live?.reasonTag && !reasonRepeatsKnown && !reasonContradictsLow ? live.reasonTag : undefined;
+    const reasonNote = live?.reasonTag && !reasonRepeatsKnown && !reasonContradictsLow && !reasonContradictsSurface ? live.reasonTag : undefined;
     const noteText = courseNote ?? reasonNote ?? '';
     this.slopeCardNoteEl.hidden = !noteText;
     if (noteText) this.slopeCardNoteEl.textContent = noteText;
