@@ -351,21 +351,26 @@ export function buildAlpineRockAsset(): {
 } {
   const parts: THREE.BufferGeometry[] = [];
 
-  const mainSlab = new THREE.DodecahedronGeometry(1.35, 0);
-  mainSlab.scale(1.25, 0.82, 0.95);
-  parts.push(makeTransformedPart(mainSlab, 0x3b4452, 0, 0.48, 0, 0.14, 0.35, -0.10));
+  // Wind-drifted snow apron collar anchoring the granite outcrop cleanly on steep slopes
+  parts.push(
+    makeTransformedAoPart(new THREE.ConeGeometry(2.05, 0.68, 9), 0xcbd9ea, 0xf2f7fc, -0.34, 0.34, 0.02, 0.0, 0.02),
+  );
 
-  const shoulder = new THREE.IcosahedronGeometry(0.92, 0);
-  shoulder.scale(1.1, 0.72, 0.88);
-  parts.push(makeTransformedPart(shoulder, 0x4b5563, 0.85, 0.32, 0.36, -0.18, 0.9, 0.22));
+  const mainSlab = new THREE.DodecahedronGeometry(1.38, 0);
+  mainSlab.scale(1.25, 0.94, 0.96);
+  parts.push(makeTransformedAoPart(mainSlab, 0x2c3544, 0x627082, -1.0, 1.1, 0, 0.34, 0, 0.14, 0.35, -0.10));
 
-  const buttress = new THREE.DodecahedronGeometry(0.84, 0);
-  buttress.scale(0.85, 1.05, 0.92);
-  parts.push(makeTransformedPart(buttress, 0x2c3440, -0.78, 0.42, -0.32, 0.22, -0.65, 0.16));
+  const shoulder = new THREE.IcosahedronGeometry(0.95, 0);
+  shoulder.scale(1.12, 0.84, 0.90);
+  parts.push(makeTransformedAoPart(shoulder, 0x354050, 0x6f7e91, -0.75, 0.80, 0.85, 0.20, 0.36, -0.18, 0.9, 0.22));
 
-  const snowCap = new THREE.DodecahedronGeometry(0.95, 0);
-  snowCap.scale(1.02, 0.28, 0.78);
-  parts.push(makeTransformedPart(snowCap, 0xeaf2fa, -0.05, 1.02, 0.04, 0.10, 0.35, -0.06));
+  const buttress = new THREE.DodecahedronGeometry(0.88, 0);
+  buttress.scale(0.88, 1.12, 0.94);
+  parts.push(makeTransformedAoPart(buttress, 0x242c38, 0x556274, -0.85, 0.90, -0.78, 0.28, -0.32, 0.22, -0.65, 0.16));
+
+  const snowCap = new THREE.DodecahedronGeometry(0.98, 0);
+  snowCap.scale(1.04, 0.30, 0.80);
+  parts.push(makeTransformedAoPart(snowCap, 0xd8e6f4, 0xf6fafe, -0.25, 0.28, -0.05, 1.00, 0.04, 0.10, 0.35, -0.06));
 
   return {
     geometry: mergeParts(parts),
@@ -494,18 +499,26 @@ function buildBoarderMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.15, 0.12), 0x0f172a, -0.03, 0.11, -0.27, 0, -0.18, 0),
   ];
 
-  // Unmistakable wide twin-tip freeride snowboard with rounded upturned nose/tail, racing stripe & dual highbacks
+  // Sleek twin-tip freeride snowboard: brushed steel edge rails, seamless flush-matched upturned nose/tail,
+  // alpine-sky center racing stripe & low-profile duck-stance bindings with brushed aluminum discs.
   const deckParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.032, 1.24), 0x1e293b, 0, 0.024, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.085, 0.035, 1.18), 0x38bdf8, 0, 0.025, 0),
-    // Smooth rounded upturned twin-tip nose (+Z) and tail (-Z)
-    makeTransformedPart(new THREE.CylinderGeometry(0.142, 0.142, 0.028, 12), 0xf97316, 0, 0.056, 0.66, -0.34, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.142, 0.142, 0.028, 12), 0xf97316, 0, 0.056, -0.66, 0.34, 0, 0),
-    // Binding discs & heelside highbacks at +X edge
-    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, 0.27),
-    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.04, 0.16), 0xf59e0b, 0, 0.045, -0.27),
-    makeTransformedPart(new THREE.BoxGeometry(0.035, 0.17, 0.14), 0x0f172a, 0.10, 0.12, 0.27),
-    makeTransformedPart(new THREE.BoxGeometry(0.035, 0.17, 0.14), 0x0f172a, 0.10, 0.12, -0.27),
+    makeTransformedPart(new THREE.BoxGeometry(0.284, 0.014, 1.22), 0xcbd5e1, 0, 0.016, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.276, 0.030, 1.24), 0x1e293b, 0, 0.024, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.088, 0.033, 1.22), 0x38bdf8, 0, 0.025, 0),
+    // Seamless flush-matched upturned twin-tip nose (+Z) and tail (-Z) (diameter 0.276 matches deck width exactly)
+    makeTransformedPart(new THREE.CylinderGeometry(0.138, 0.138, 0.026, 14), 0x1e293b, 0, 0.046, 0.615, -0.26, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.138, 0.138, 0.026, 14), 0x1e293b, 0, 0.046, -0.615, 0.26, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.106, 0.106, 0.029, 14), 0xf97316, 0, 0.050, 0.635, -0.26, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.106, 0.106, 0.029, 14), 0xf97316, 0, 0.050, -0.635, 0.26, 0, 0),
+    // Low-profile duck-stance freeride bindings aligned to boot angles (+13 deg / -10 deg)
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.022, 0.13), 0x111827, 0, 0.042, 0.27, 0, 0.22, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.22, 0.022, 0.13), 0x111827, 0, 0.042, -0.27, 0, -0.18, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.046, 0.046, 0.026, 10), 0x94a3b8, 0, 0.045, 0.27),
+    makeTransformedPart(new THREE.CylinderGeometry(0.046, 0.046, 0.026, 10), 0x94a3b8, 0, 0.045, -0.27),
+    makeTransformedPart(new THREE.BoxGeometry(0.19, 0.022, 0.036), 0xf59e0b, -0.01, 0.056, 0.27, 0, 0.22, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.19, 0.022, 0.036), 0xf59e0b, -0.01, 0.056, -0.27, 0, -0.18, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.032, 0.16, 0.125), 0x0f172a, 0.095, 0.115, 0.27, 0, 0.22, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.032, 0.16, 0.125), 0x0f172a, 0.095, 0.115, -0.27, 0, -0.18, 0),
   ];
 
   return {
