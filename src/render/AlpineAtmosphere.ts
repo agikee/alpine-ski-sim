@@ -300,11 +300,13 @@ export class AlpineAtmosphere {
             col = mix(col, cloudCol, cloudDensity * horizonSoft * cloudOpacity * (1.0 - uNightFactor));
           }
 
-          float haloExp = mix(42.0, 6.0, overcast);
-          float wideGlow = pow(sunDot, mix(7.5, 2.8, overcast)) * mix(0.15, 0.08, overcast) * mix(1.0, 0.12, uNightFactor);
-          float mieHalo = pow(sunDot, haloExp) * mix(0.42, 0.10, overcast) * mix(1.0, 0.16, uNightFactor);
+          float haloExp = mix(mix(42.0, 6.0, overcast), 145.0, uNightFactor);
+          float wideGlow = pow(sunDot, mix(7.5, 2.8, overcast)) * mix(0.15, 0.08, overcast) * mix(1.0, 0.09, uNightFactor);
+          float mieHalo = pow(sunDot, haloExp) * mix(0.42, 0.10, overcast) * mix(1.0, 0.24, uNightFactor);
           float sunVis = smoothstep(0.76, 0.18, overcast);
-          float sunDisc = smoothstep(0.99974, 0.99993, sunDot) * sunVis * mix(2.4, 0.45, uNightFactor);
+          float discInner = mix(0.99974, 0.99968, uNightFactor);
+          float discOuter = mix(0.99993, 0.99982, uNightFactor);
+          float sunDisc = smoothstep(discInner, discOuter, sunDot) * sunVis * mix(2.4, 1.38, uNightFactor);
           col += uSunColor * (wideGlow + mieHalo + sunDisc);
 
           if (uNightFactor > 0.15 && h > 0.03) {
@@ -846,7 +848,7 @@ export class AlpineAtmosphere {
       this.skyUniforms.uZenithColor.value.setHex(0x050b1c);
       this.skyUniforms.uHorizonColor.value.setHex(0x162d57);
       this.skyUniforms.uGroundColor.value.setHex(0x091326);
-      this.skyUniforms.uSunColor.value.setHex(0x8eb4f0);
+      this.skyUniforms.uSunColor.value.setHex(0xe2ecff);
       this.skyUniforms.uNightFactor.value = 1.0;
       this.distMountainUniforms.uAerialHazeColor.value.setHex(0x13264a);
       this.distMountainUniforms.uNightFactor.value = 1.0;

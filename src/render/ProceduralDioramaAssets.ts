@@ -200,58 +200,81 @@ export function buildLowPolyPineAsset(): {
 }
 
 /**
- * Pale Hokkaido Shirakaba / subalpine winter silver birch with snow-drift base mound,
- * dark bark rings, organic multi-forked limbs & soft frosted winter twig/snow crowns.
+ * Pale Hokkaido Shirakaba / subalpine winter silver birch with grounded snow-drift base,
+ * dark bark rings, visible multi-forked silver limbs & airy faceted rime-frosted twig clusters.
  */
 export function buildSnowBirchAsset(): {
   geometry: THREE.BufferGeometry;
   material: THREE.MeshStandardMaterial;
 } {
   const parts: THREE.BufferGeometry[] = [];
-  // Rooted snow-drift base mound
+  // Rooted snow-drift base mound (sunk slightly below y=0 so birches stay grounded on steep bowls)
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(1.05, 0.46, 9), 0xcfddec, 0xf2f7fc, 0.0, 0.46, 0, 0.23, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(0.95, 0.56, 8), 0xcfddec, 0xf4f8fd, -0.14, 0.42, 0, 0.14, 0),
   );
-  // Tapered pale silver-white birch trunk with natural bark bands
-  parts.push(makeTransformedAoPart(new THREE.CylinderGeometry(0.085, 0.22, 4.1, 7), 0xcbd5e1, 0xedf3f9, 0.1, 4.2, 0, 2.05, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.185, 0.195, 0.14, 7), 0x263244, 0, 0.95, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.15, 0.16, 0.12, 7), 0x263244, 0, 1.95, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.13, 0.10, 7), 0x2d3a4e, 0, 2.85, 0));
+  // Tapered pale silver-white birch trunk with natural charcoal bark lenticel bands
+  parts.push(
+    makeTransformedAoPart(new THREE.CylinderGeometry(0.075, 0.21, 4.35, 7), 0xd4dde8, 0xf2f6fb, 0.0, 4.35, 0, 2.05, 0),
+  );
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.18, 0.19, 0.14, 7), 0x263244, 0, 0.92, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.148, 0.158, 0.12, 7), 0x263244, 0, 1.88, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.118, 0.128, 0.10, 7), 0x2d3a4e, 0, 2.78, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.095, 0.104, 0.08, 7), 0x334155, 0, 3.55, 0));
 
-  // Graceful 4-limb forked birch branch structure (mid-trunk to crown)
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.085, 2.2, 6), 0xe2e8f0, 0.48, 3.65, 0.22, 0.18, 0, -0.46));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.085, 2.1, 6), 0xe2e8f0, -0.44, 3.55, -0.20, -0.18, 0, 0.44));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.07, 1.9, 6), 0xe2e8f0, -0.16, 4.15, 0.44, 0.44, 0, 0.16));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.07, 1.8, 6), 0xe2e8f0, 0.18, 4.25, -0.42, -0.42, 0, -0.18));
+  // Graceful multi-forked silver-birch primary limbs & upper crown forks (kept visible through airy frost clusters)
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.036, 0.08, 2.25, 6), 0xe6edf5, 0.54, 3.68, 0.24, 0.20, 0, -0.50));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.036, 0.08, 2.15, 6), 0xe6edf5, -0.50, 3.58, -0.22, -0.20, 0, 0.48));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.068, 2.0, 6), 0xeaf0f7, -0.20, 4.18, 0.48, 0.46, 0, 0.18));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.068, 1.9, 6), 0xeaf0f7, 0.22, 4.26, -0.46, -0.44, 0, -0.20));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.025, 0.052, 1.45, 6), 0xedf3f9, 0.26, 4.82, 0.18, 0.16, 0, -0.32));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.025, 0.052, 1.40, 6), 0xedf3f9, -0.24, 4.86, -0.16, -0.16, 0, 0.30));
 
-  // Soft multi-layered frosted winter canopy clusters (smooth rounded pillows, low-to-high taper)
-  const addCanopyCloud = (
+  // Airy faceted rime-frosted birch twig clusters (crisp low-poly frost tufts perched near branch tips)
+  const addFrostCluster = (
     radius: number,
     scaleY: number,
     x: number,
     y: number,
     z: number,
+    rotY: number,
     lowHex: number,
     highHex: number,
   ) => {
-    const g = new THREE.IcosahedronGeometry(radius, 1);
-    g.scale(1.0, scaleY, 1.0);
-    parts.push(makeTransformedAoPart(g, lowHex, highHex, y - radius * scaleY, y + radius * scaleY, x, y, z));
+    const g = new THREE.IcosahedronGeometry(radius, 0);
+    g.scale(1.0, scaleY, 0.94);
+    parts.push(
+      makeTransformedAoPart(
+        g,
+        lowHex,
+        highHex,
+        y - radius * scaleY,
+        y + radius * scaleY,
+        x,
+        y,
+        z,
+        0,
+        rotY,
+        0,
+      ),
+    );
   };
 
-  // Lower-mid frosted twig skirts (breaks up the "lollipop" silhouette)
-  addCanopyCloud(1.05, 0.60, 0.65, 3.65, 0.28, 0x9aa8b8, 0xe8f1fa);
-  addCanopyCloud(0.98, 0.58, -0.60, 3.50, -0.26, 0x9aa8b8, 0xe8f1fa);
-  addCanopyCloud(0.92, 0.58, -0.22, 4.05, 0.56, 0xa2b0bf, 0xedf4fb);
-  addCanopyCloud(0.88, 0.58, 0.25, 4.15, -0.52, 0xa2b0bf, 0xedf4fb);
-  // Upper snow-flocked birch crown
-  addCanopyCloud(1.02, 0.62, 0.32, 4.75, 0.16, 0xb8c7d8, 0xf6fafe);
-  addCanopyCloud(0.95, 0.62, -0.34, 4.65, -0.14, 0xb8c7d8, 0xf6fafe);
-  addCanopyCloud(0.80, 0.66, 0.0, 5.40, 0.02, 0xcad8e7, 0xffffff);
+  // Lower-mid limb tip frost tufts (spaced cleanly apart so white birch forks breathe between them)
+  addFrostCluster(0.68, 0.72, 0.88, 3.92, 0.38, 0.3, 0xb2c2d4, 0xf0f6fc);
+  addFrostCluster(0.64, 0.70, -0.84, 3.78, -0.34, 1.1, 0xb2c2d4, 0xf0f6fc);
+  addFrostCluster(0.62, 0.72, -0.32, 4.38, 0.76, 2.0, 0xbac9da, 0xf3f8fd);
+  addFrostCluster(0.58, 0.72, 0.34, 4.46, -0.72, 2.8, 0xbac9da, 0xf3f8fd);
+  // Mid-upper snow-flocked secondary tufts
+  addFrostCluster(0.56, 0.76, 0.56, 4.88, -0.16, 0.7, 0xc3d1e1, 0xf6fafe);
+  addFrostCluster(0.54, 0.76, -0.52, 4.78, 0.24, 1.9, 0xc3d1e1, 0xf6fafe);
+  // Crown crest frost clusters (maintains >5.5m natural winter birch height)
+  addFrostCluster(0.58, 0.80, 0.22, 5.26, 0.16, 0.4, 0xcad7e6, 0xf9fcff);
+  addFrostCluster(0.54, 0.80, -0.22, 5.20, -0.14, 1.5, 0xcad7e6, 0xf9fcff);
+  addFrostCluster(0.48, 0.86, 0.0, 5.62, 0.02, 2.4, 0xd4e0ee, 0xffffff);
 
   return {
     geometry: mergeParts(parts),
-    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.0 }),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0.0 }),
   };
 }
 
