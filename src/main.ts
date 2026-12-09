@@ -496,7 +496,7 @@ export async function bootstrap(): Promise<void> {
     labelMountain = landscape;
     labelWidth = width;
     labelHeight = height;
-    const used: {x: number; y: number}[] = [];
+    const used: {x: number; y: number; halfW: number}[] = [];
     for (const [i, station] of landscape.labels.entries()) {
       let el = labelElements[i];
       if (!el) {
@@ -507,12 +507,21 @@ export async function bootstrap(): Promise<void> {
       if (el.textContent !== station.name) el.textContent = station.name;
       labelPoint.copy(station.point).project(camera);
       const x = (labelPoint.x + 1) * width / 2, y = (1 - labelPoint.y) * height / 2;
-      el.hidden = labelPoint.z > 1 || labelPoint.z < -1 || x < 65 || x > width - 65 || y < 75 || y > height - 100 ||
-        used.some(p => Math.abs(p.x - x) < 120 && Math.abs(p.y - y) < 26);
-      if (!el.hidden) {
+      const halfW = Math.min(82, Math.max(46, Math.round(station.name.length * 3.8 + 14)));
+      const inBounds = labelPoint.z <= 1 && labelPoint.z >= -1 && x >= halfW + 8 && x <= width - halfW - 8 && y >= 75 && y <= height - 100;
+      const collides = (cy: number) => used.some(p => Math.abs(p.x - x) < p.halfW + halfW + 10 && Math.abs(p.y - cy) < 30);
+      let placedY = y;
+      let fits = inBounds;
+      if (fits && collides(placedY)) {
+        if (y - 30 >= 75 && !collides(y - 30)) placedY = y - 30;
+        else if (y + 30 <= height - 100 && !collides(y + 30)) placedY = y + 30;
+        else fits = false;
+      }
+      el.hidden = !fits;
+      if (fits) {
         el.style.left = x + 'px';
-        el.style.top = y + 'px';
-        used.push({ x, y });
+        el.style.top = placedY + 'px';
+        used.push({ x, y: placedY, halfW });
       }
     }
     for (let i = landscape.labels.length; i < labelElements.length; i++) labelElements[i].hidden = true;
@@ -528,7 +537,8 @@ export async function bootstrap(): Promise<void> {
       message ?? (landscape ? 'Select a run or lift to see its name.' : 'Loading mapped terrain…');
     const outline = hudRoot.querySelector<HTMLElement>('#resort-area-outline')!;
     outline.hidden = !landscape;
-    outline.textContent = landscape?.context.visible ? '▱ Outlined area is the current simulation' :
+    outline.classList.toggle('is-outlined', Boolean(landscape?.context.visible));
+    outline.textContent = landscape?.context.visible ? 'Outlined area is the current simulation' :
       'The original lift area could not be aligned. Select a mapped lift or run to ride its terrain.';
     const review = pickedLine && landscape && nm && nm.networkSector.courseSelection(landscape.network, landscape.terrain, pickedLine);
     landscape?.selectCourse(review?.playable ? pickedLine?.id : undefined);

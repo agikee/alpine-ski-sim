@@ -1748,6 +1748,17 @@ dialog.resort-picker-dialog {
 }
 .resort-terrain-key .rt-key-run { border-top: 2.5px solid #2262d6; }
 .resort-terrain-key .rt-key-lift { border-top: 2.5px dashed #c81e2b; }
+#resort-area-outline.is-outlined::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin: 0 6px 2px 0;
+  vertical-align: middle;
+  border: 2px solid var(--atlas-blue);
+  border-radius: 2px;
+  background: rgba(68, 63, 229, 0.14);
+}
 .resort-terrain-key-actions {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
 }

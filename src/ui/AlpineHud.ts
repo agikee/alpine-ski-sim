@@ -960,7 +960,7 @@ export class AlpineHud {
           <span>Whole resort · <b class="rt-key-run">━</b> Run <b class="rt-key-lift">┄</b> Lift</span>
           <button type="button" class="hud-btn resort-terrain-back" id="btn-whole-resort-back">← Back to lift view</button>
         </div>
-        <span id="resort-area-outline" hidden>▱ Outlined area is the current simulation</span>
+        <span id="resort-area-outline" hidden>Outlined area is the current simulation</span>
         <span id="resort-terrain-detail" role="status">Select a mapped line to explore.</span>
         <div class="resort-terrain-key-actions">
           <button type="button" class="hud-btn" id="resort-north">Face north</button>
