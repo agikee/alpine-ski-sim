@@ -1438,6 +1438,7 @@ export async function bootstrap(): Promise<void> {
     renderer.setSize(width, height, false);
     postPipeline.setPixelRatio(dpr);
     postPipeline.resize(width, height);
+    if (renderEnabled && urlSyncReady) renderSceneFrame();
   };
   new ResizeObserver(resizeViewport).observe(hudRoot);
   window.addEventListener('resize', resizeViewport);
