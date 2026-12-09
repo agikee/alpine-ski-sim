@@ -391,26 +391,26 @@ function buildSectorContourPaths(
 function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
   if (equip === 'snowboard') {
     switch (a) {
-      case 'beginner': return 'Falling-Leaf Beginner';
-      case 'carver': return 'Freeride Carver';
+      case 'beginner': return 'Falling-Leaf';
+      case 'carver': return 'Freeride';
       case 'mogulist': return 'Bump Slasher';
-      case 'freestyler': return 'Freestyle / Park';
-      case 'tucker': return 'Bomber Rider';
-      case 'snake_leader': return 'Ride School Instructor';
-      case 'snake_kid': return 'Ride School Student';
-      case 'group_member': return 'Bonded Friend Group';
+      case 'freestyler': return 'Park Rider';
+      case 'tucker': return 'Bomber';
+      case 'snake_leader': return 'Ride Coach';
+      case 'snake_kid': return 'Ride Student';
+      case 'group_member': return 'Friend Group';
       case 'patrol': return 'Ski Patrol';
     }
   }
   switch (a) {
-    case 'beginner': return 'Snowplow Beginner';
-    case 'carver': return 'Parallel Carver';
+    case 'beginner': return 'Snowplow';
+    case 'carver': return 'Carver';
     case 'mogulist': return 'Bump Zipper';
-    case 'freestyler': return 'All-Mountain Freestyle';
+    case 'freestyler': return 'Park Skier';
     case 'tucker': return 'Speed Tucker';
-    case 'snake_leader': return 'Ski School Instructor';
-    case 'snake_kid': return 'Ski School Student';
-    case 'group_member': return 'Bonded Friend Group';
+    case 'snake_leader': return 'Ski Coach';
+    case 'snake_kid': return 'Ski Student';
+    case 'group_member': return 'Friend Group';
     case 'patrol': return 'Ski Patrol';
   }
 }

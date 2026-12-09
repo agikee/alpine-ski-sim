@@ -424,15 +424,15 @@ export class InstancedMountainRenderer {
             float razorW = 0.032 * scaleB;
             float edgeGroove = 1.0 - smoothstep(razorW * 0.30, razorW, abs(xLat - edgeX));
             float edgeLip = (1.0 - smoothstep(0.0, 0.042 * scaleB, abs(abs(xLat - edgeX) - razorW * 1.18))) * 0.55;
-            float smearGroove = 1.0 - smoothstep(swathW * 0.62, swathW, abs(xLat));
-            float chatterMod = 0.88 + 0.12 * sin(xLat * 30.0 / max(0.5, scaleB));
+            float smearGroove = (1.0 - smoothstep(swathW * 0.24, swathW, abs(xLat))) * 0.72;
+            float chatterMod = 0.80 + 0.20 * sin(xLat * 24.0 / max(0.5, scaleB));
             chatterTex = mix(1.0, chatterMod, carveMix);
-            grooveMask = clamp(mix(edgeGroove, smearGroove * clamp(0.65 + skid * 0.45, 0.0, 1.05), carveMix), 0.0, 1.0);
+            grooveMask = clamp(mix(edgeGroove, smearGroove * clamp(0.58 + skid * 0.40, 0.0, 0.92), carveMix), 0.0, 1.0);
 
             float downSign = absSin > 0.18 ? (sinAtt >= 0.0 ? -1.0 : 1.0) : (lean >= 0.0 ? -1.0 : 1.0);
-            float bermW = 0.115 * scaleB;
-            float slideBerm = (1.0 - smoothstep(0.0, bermW, abs(xLat - downSign * swathW * 0.93))) * (0.62 + 0.58 * min(1.2, skid)) * carveMix;
-            bermMask = clamp(max(edgeLip * (1.0 - carveMix * 0.65), slideBerm), 0.0, 1.25);
+            float bermW = 0.16 * scaleB;
+            float slideBerm = (1.0 - smoothstep(0.0, bermW, abs(xLat - downSign * swathW * 0.88))) * (0.42 + 0.36 * min(1.2, skid)) * carveMix;
+            bermMask = clamp(max(edgeLip * (1.0 - carveMix * 0.65), slideBerm), 0.0, 1.05);
           }
           return -grooveMask * depthScale + bermMask * lipScale;
         }
