@@ -4,6 +4,52 @@ import type { ResortSectorTerrain } from '../sim/ResortSectorTerrain.ts';
 import { registerLandscape, nearestMappedLine } from '../sim/resorts/landscape.ts';
 import { type NetworkCourse, type NetworkTerrain, type ResortNetwork } from '../sim/resorts/resortNetwork.ts';
 
+export function computeAlpineReliefColor(elevNorm: number, slopeY: number): [number, number, number] {
+  const t = Math.max(0, Math.min(1, elevNorm));
+  // Lower valley winter pine-slate -> mid-mountain frosted snow -> bright alpine summit snow
+  let r: number;
+  let g: number;
+  let b: number;
+  if (t < 0.35) {
+    const u = t / 0.35;
+    r = 0.49 + (0.69 - 0.49) * u;
+    g = 0.60 + (0.77 - 0.60) * u;
+    b = 0.59 + (0.83 - 0.59) * u;
+  } else if (t < 0.72) {
+    const u = (t - 0.35) / 0.37;
+    r = 0.69 + (0.85 - 0.69) * u;
+    g = 0.77 + (0.90 - 0.77) * u;
+    b = 0.83 + (0.94 - 0.83) * u;
+  } else {
+    const u = (t - 0.72) / 0.28;
+    r = 0.85 + (0.94 - 0.85) * u;
+    g = 0.90 + (0.96 - 0.90) * u;
+    b = 0.94 + (0.99 - 0.94) * u;
+  }
+  // Steep alpine cliff faces expose cool granite slate through the snowpack
+  const rockMask = Math.max(0, Math.min(1, (0.82 - slopeY) / 0.28)) * 0.55;
+  r = r * (1 - rockMask) + 0.47 * rockMask;
+  g = g * (1 - rockMask) + 0.53 * rockMask;
+  b = b * (1 - rockMask) + 0.60 * rockMask;
+  return [r, g, b];
+}
+
+function runStrokeColor(grade: string): string {
+  switch (grade) {
+    case 'novice':
+    case 'easy':
+      return '#1d8a4e';
+    case 'intermediate':
+      return '#2262d6';
+    case 'advanced':
+    case 'expert':
+    case 'freeride':
+      return '#1c2434';
+    default:
+      return '#527396';
+  }
+}
+
 // One draped texture keeps every source vertex and multipart outline without
 // building a separate mesh, or adding a draw call, for every run or chair.
 function trailTexture(network: ResortNetwork, west: number, north: number, width: number, depth: number, course?: NetworkCourse) {
@@ -13,7 +59,8 @@ function trailTexture(network: ResortNetwork, west: number, north: number, width
   canvas.height = Math.ceil(depth * pxPerM);
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / depth, -west * canvas.width / width, -north * canvas.height / depth);
-  ctx.fillStyle = '#67887d';
+  // Neutral white canvas lets the winter-alpine vertex-color relief shine through cleanly.
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(west, north, width, depth);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -28,14 +75,22 @@ function trailTexture(network: ResortNetwork, west: number, north: number, width
         if (f.area) ctx.closePath();
       }
       if (f.area) {
-        ctx.fillStyle = '#d4e1de';
+        ctx.fillStyle = 'rgba(235, 246, 255, 0.55)';
         ctx.fill('evenodd');
+      } else if (f.kind === 'lift') {
+        ctx.strokeStyle = '#243247';
+        ctx.lineWidth = Math.max(4, 1.9 / pxPerM);
+        ctx.setLineDash([ctx.lineWidth * 3, ctx.lineWidth * 1.6]);
+        ctx.stroke();
       } else {
-        const lift = f.kind === 'lift';
-        ctx.strokeStyle = lift ? '#263448' : '#f6fbfa';
-        // Cartographic strokes distinguish lines from surveyed piste polygons.
-        ctx.lineWidth = Math.max(lift ? 4 : 10, (lift ? 1.8 : 3.5) / pxPerM);
-        ctx.setLineDash(lift ? [ctx.lineWidth * 3, ctx.lineWidth * 1.6] : []);
+        ctx.setLineDash([]);
+        // Soft pale snow casing then difficulty-coded centerline so runs read cleanly on snow & forest.
+        const coreW = Math.max(11, 4.0 / pxPerM);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.90)';
+        ctx.lineWidth = coreW * 1.6;
+        ctx.stroke();
+        ctx.strokeStyle = runStrokeColor(f.grade);
+        ctx.lineWidth = coreW;
         ctx.stroke();
       }
     }
@@ -94,16 +149,34 @@ export class MappedMountain {
     this.textureBounds = [west, north, width, depth];
     const geo = new THREE.PlaneGeometry(width, depth, cols, rows);
     const positions = geo.getAttribute('position');
+    let minH = Infinity;
+    let maxH = -Infinity;
     for (let j = 0; j <= rows; j++) {
       for (let i = 0; i <= cols; i++) {
         const x = west + i * step, z = north + j * step;
-        positions.setXYZ(j * (cols + 1) + i, x, terrain.height(x, z), z);
+        const h = terrain.height(x, z);
+        if (h < minH) minH = h;
+        if (h > maxH) maxH = h;
+        positions.setXYZ(j * (cols + 1) + i, x, h, z);
       }
     }
     geo.computeVertexNormals();
     geo.computeBoundingBox();
+    const normals = geo.getAttribute('normal');
+    const vCount = positions.count;
+    const colors = new Float32Array(vCount * 3);
+    const spanH = Math.max(1, maxH - minH);
+    for (let k = 0; k < vCount; k++) {
+      const elevNorm = (positions.getY(k) - minH) / spanH;
+      const slopeY = normals.getY(k);
+      const [r, g, b] = computeAlpineReliefColor(elevNorm, slopeY);
+      colors[k * 3] = r;
+      colors[k * 3 + 1] = g;
+      colors[k * 3 + 2] = b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
     const map = trailTexture(network, west, north, width, depth);
-    this.material = new THREE.MeshLambertMaterial({ map });
+    this.material = new THREE.MeshLambertMaterial({ map, vertexColors: true });
     this.mesh = new THREE.Mesh(geo, this.material);
     this.mesh.name = 'Whole resort terrain';
     const scale = 480 / Math.max(width, depth);
@@ -112,9 +185,9 @@ export class MappedMountain {
     this.mesh.position.copy(centre).multiplyScalar(-scale);
     this.scene.add(this.mesh);
     this.bounds = new THREE.Box3().setFromObject(this.mesh);
-    this.scene.background = new THREE.Color(0xdbe6e9);
-    this.scene.add(new THREE.HemisphereLight(0xeef5ff, 0x789992, 1.65));
-    const sun = new THREE.DirectionalLight(0xfff6e1, 2.1);
+    this.scene.background = new THREE.Color(0xdbe8f2);
+    this.scene.add(new THREE.HemisphereLight(0xf2f7ff, 0x8da4b8, 1.55));
+    const sun = new THREE.DirectionalLight(0xfff8eb, 1.85);
     sun.position.set(-3, 3, -2);
     this.scene.add(sun);
 

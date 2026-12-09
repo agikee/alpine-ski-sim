@@ -200,32 +200,58 @@ export function buildLowPolyPineAsset(): {
 }
 
 /**
- * Pale Hokkaido Shirakaba silver birch with snow-drift base mound, dark bark rings, forked limbs & frosted pillows.
+ * Pale Hokkaido Shirakaba / subalpine winter silver birch with snow-drift base mound,
+ * dark bark rings, organic multi-forked limbs & soft frosted winter twig/snow crowns.
  */
 export function buildSnowBirchAsset(): {
   geometry: THREE.BufferGeometry;
   material: THREE.MeshStandardMaterial;
 } {
   const parts: THREE.BufferGeometry[] = [];
+  // Rooted snow-drift base mound
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(0.95, 0.42, 8), 0xd5e2f0, 0xf2f7fc, 0.0, 0.42, 0, 0.21, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(1.05, 0.46, 9), 0xcfddec, 0xf2f7fc, 0.0, 0.46, 0, 0.23, 0),
   );
-  // White birch lower/upper trunk & subtle bark rings
-  parts.push(makeTransformedAoPart(new THREE.CylinderGeometry(0.11, 0.21, 3.6, 6), 0xcbd5e1, 0xe8eff7, 0.1, 3.7, 0, 1.8, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.175, 0.185, 0.16, 6), 0x1e293b, 0, 1.05, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.145, 0.155, 0.14, 6), 0x1e293b, 0, 2.15, 0));
-  // Forked upper white birch branches
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.095, 2.3, 5), 0xe2e8f0, 0.42, 4.1, 0.16, 0.12, 0, -0.38));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.095, 2.2, 5), 0xe2e8f0, -0.38, 4.0, -0.18, -0.14, 0, 0.34));
-  // Frosted winter canopy pillows (shaded mauve-slate undersides -> snow crown)
-  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.96, 0), 0x7c8ca1, 0xdbe6f2, 4.2, 6.1, 0.56, 5.15, 0.24));
-  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.86, 0), 0xdce7f4, 0xf8fbff, 4.6, 6.2, 0.54, 5.38, 0.24));
-  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.90, 0), 0x7c8ca1, 0xdbe6f2, 4.0, 5.9, -0.48, 4.95, -0.22));
-  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.80, 0), 0xe2ecf7, 0xf8fbff, 4.4, 5.9, -0.46, 5.16, -0.22));
-  parts.push(makeTransformedAoPart(new THREE.DodecahedronGeometry(0.76, 0), 0xcbd8e6, 0xf8fbff, 5.1, 6.6, 0.02, 5.86, 0.02));
+  // Tapered pale silver-white birch trunk with natural bark bands
+  parts.push(makeTransformedAoPart(new THREE.CylinderGeometry(0.085, 0.22, 4.1, 7), 0xcbd5e1, 0xedf3f9, 0.1, 4.2, 0, 2.05, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.185, 0.195, 0.14, 7), 0x263244, 0, 0.95, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.15, 0.16, 0.12, 7), 0x263244, 0, 1.95, 0));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.13, 0.10, 7), 0x2d3a4e, 0, 2.85, 0));
+
+  // Graceful 4-limb forked birch branch structure (mid-trunk to crown)
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.085, 2.2, 6), 0xe2e8f0, 0.48, 3.65, 0.22, 0.18, 0, -0.46));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.04, 0.085, 2.1, 6), 0xe2e8f0, -0.44, 3.55, -0.20, -0.18, 0, 0.44));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.07, 1.9, 6), 0xe2e8f0, -0.16, 4.15, 0.44, 0.44, 0, 0.16));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.035, 0.07, 1.8, 6), 0xe2e8f0, 0.18, 4.25, -0.42, -0.42, 0, -0.18));
+
+  // Soft multi-layered frosted winter canopy clusters (smooth rounded pillows, low-to-high taper)
+  const addCanopyCloud = (
+    radius: number,
+    scaleY: number,
+    x: number,
+    y: number,
+    z: number,
+    lowHex: number,
+    highHex: number,
+  ) => {
+    const g = new THREE.IcosahedronGeometry(radius, 1);
+    g.scale(1.0, scaleY, 1.0);
+    parts.push(makeTransformedAoPart(g, lowHex, highHex, y - radius * scaleY, y + radius * scaleY, x, y, z));
+  };
+
+  // Lower-mid frosted twig skirts (breaks up the "lollipop" silhouette)
+  addCanopyCloud(1.05, 0.60, 0.65, 3.65, 0.28, 0x9aa8b8, 0xe8f1fa);
+  addCanopyCloud(0.98, 0.58, -0.60, 3.50, -0.26, 0x9aa8b8, 0xe8f1fa);
+  addCanopyCloud(0.92, 0.58, -0.22, 4.05, 0.56, 0xa2b0bf, 0xedf4fb);
+  addCanopyCloud(0.88, 0.58, 0.25, 4.15, -0.52, 0xa2b0bf, 0xedf4fb);
+  // Upper snow-flocked birch crown
+  addCanopyCloud(1.02, 0.62, 0.32, 4.75, 0.16, 0xb8c7d8, 0xf6fafe);
+  addCanopyCloud(0.95, 0.62, -0.34, 4.65, -0.14, 0xb8c7d8, 0xf6fafe);
+  addCanopyCloud(0.80, 0.66, 0.0, 5.40, 0.02, 0xcad8e7, 0xffffff);
+
   return {
     geometry: mergeParts(parts),
-    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0.0 }),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.0 }),
   };
 }
 
