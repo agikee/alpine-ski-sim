@@ -40,6 +40,7 @@ function shaderColor(srgb: string): string {
 
 export class BowlTerrainMesh {
   public readonly mesh: THREE.Mesh;
+  private readonly seamSkirt: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   public readonly snowTexture: THREE.DataTexture;
   public readonly ttcTexture: THREE.DataTexture;
   public readonly weatherTexture: THREE.DataTexture;
@@ -778,6 +779,22 @@ export class BowlTerrainMesh {
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.receiveShadow = true;
     this.mesh.castShadow = false;
+    const skirtVerts = 2 * (this.gridSegX + this.gridSegZ) * 6;
+    const skirtGeo = new THREE.BufferGeometry();
+    skirtGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(skirtVerts * 3), 3));
+    skirtGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(skirtVerts * 3), 3));
+    const skirtMat = new THREE.MeshStandardMaterial({
+      color: 0xe6eff8,
+      roughness: 0.96,
+      metalness: 0.0,
+      envMapIntensity: 0.0,
+      side: THREE.DoubleSide,
+    });
+    this.seamSkirt = new THREE.Mesh(skirtGeo, skirtMat);
+    this.seamSkirt.name = 'Sector perimeter seam skirt';
+    this.seamSkirt.receiveShadow = true;
+    this.seamSkirt.castShadow = false;
+    this.mesh.add(this.seamSkirt);
     this.setTerrainProvider(terrain);
   }
 
@@ -914,9 +931,57 @@ export class BowlTerrainMesh {
     geo.computeBoundingBox();
     geo.computeBoundingSphere();
 
+    this.updateSeamSkirt(pos, strideX);
+
     this.uniforms.uLocalBaseY.value = terrain.localBaseY;
     this.uniforms.uLocalSummitY.value = terrain.localSummitY;
     this.rebuildFlowMap(terrain);
+  }
+
+  /** Seals perimeter elevation deltas against surrounding mapped terrain so no sky cracks show at sector edges. */
+  private updateSeamSkirt(pos: THREE.BufferAttribute, strideX: number): void {
+    const sPos = this.seamSkirt.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const sNorm = this.seamSkirt.geometry.getAttribute('normal') as THREE.BufferAttribute;
+    const pArr = sPos.array as Float32Array;
+    const nArr = sNorm.array as Float32Array;
+    const drop = 45.0;
+    let cursor = 0;
+
+    const pushSeg = (idxA: number, idxB: number, outX: number, outZ: number) => {
+      const ax = pos.getX(idxA), ay = pos.getY(idxA), az = pos.getZ(idxA);
+      const bx = pos.getX(idxB), by = pos.getY(idxB), bz = pos.getZ(idxB);
+      // Upward-tilted snow normals keep any visible lip seamlessly shaded like surrounding mountain snow
+      const nx = outX * 0.45, ny = 0.89, nz = outZ * 0.45;
+      const verts: [number, number, number][] = [
+        [ax, ay, az], [ax, ay - drop, az], [bx, by, bz],
+        [bx, by, bz], [ax, ay - drop, az], [bx, by - drop, bz],
+      ];
+      for (let v = 0; v < 6; v++) {
+        pArr[cursor] = verts[v][0];
+        pArr[cursor + 1] = verts[v][1];
+        pArr[cursor + 2] = verts[v][2];
+        nArr[cursor] = nx;
+        nArr[cursor + 1] = ny;
+        nArr[cursor + 2] = nz;
+        cursor += 3;
+      }
+    };
+
+    const segX = this.gridSegX;
+    const segZ = this.gridSegZ;
+    // South edge (+Z)
+    for (let ix = 0; ix < segX; ix++) pushSeg(segZ * strideX + ix, segZ * strideX + ix + 1, 0, 1);
+    // East edge (+X)
+    for (let iz = segZ; iz > 0; iz--) pushSeg(iz * strideX + segX, (iz - 1) * strideX + segX, 1, 0);
+    // North edge (-Z)
+    for (let ix = segX; ix > 0; ix--) pushSeg(ix, ix - 1, 0, -1);
+    // West edge (-X)
+    for (let iz = 0; iz < segZ; iz++) pushSeg(iz * strideX, (iz + 1) * strideX, -1, 0);
+
+    sPos.needsUpdate = true;
+    sNorm.needsUpdate = true;
+    this.seamSkirt.geometry.computeBoundingBox();
+    this.seamSkirt.geometry.computeBoundingSphere();
   }
 
   /** Precomputes a 64x64 trail-tangent & terrain-concavity RGBA lookup for directional corduroy and couloir snow. */

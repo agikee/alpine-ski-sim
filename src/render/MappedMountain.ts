@@ -317,10 +317,22 @@ export class MappedMountain {
     outer.map = this.contextMap;
     outer.onBeforeCompile = shader => {
       shader.uniforms.sectorBounds = { value: this.registrationBounds };
-      shader.vertexShader = 'varying vec2 sectorXZ;\n' + shader.vertexShader.replace('#include <project_vertex>',
-        '#include <project_vertex>\nsectorXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
-      shader.fragmentShader = 'uniform vec4 sectorBounds; varying vec2 sectorXZ;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>',
-        '#include <clipping_planes_fragment>\nif (all(greaterThanEqual(sectorXZ, sectorBounds.xy)) && all(lessThanEqual(sectorXZ, sectorBounds.zw))) discard;');
+      shader.vertexShader = 'uniform vec4 sectorBounds;\nvarying vec2 sectorXZ;\n' + shader.vertexShader.replace('#include <project_vertex>', `
+        vec4 ctxWorld = modelMatrix * vec4(transformed, 1.0);
+        sectorXZ = ctxWorld.xz;
+        vec2 ctxIn = min(sectorXZ - sectorBounds.xy, sectorBounds.zw - sectorXZ);
+        float ctxDepth = min(ctxIn.x, ctxIn.y);
+        if (ctxDepth > 0.0) {
+          ctxWorld.y -= smoothstep(0.0, 26.0, ctxDepth) * 42.0;
+        }
+        vec4 mvPosition = viewMatrix * ctxWorld;
+        gl_Position = projectionMatrix * mvPosition;
+      `);
+      shader.fragmentShader = 'uniform vec4 sectorBounds; varying vec2 sectorXZ;\n' + shader.fragmentShader.replace('#include <clipping_planes_fragment>', `
+        #include <clipping_planes_fragment>
+        vec2 fIn = min(sectorXZ - sectorBounds.xy, sectorBounds.zw - sectorXZ);
+        if (min(fIn.x, fIn.y) > 16.0) discard;
+      `);
     };
     this.material.onBeforeCompile = shader => {
       shader.uniforms.activeSectorBounds = { value: this.registrationBounds };
