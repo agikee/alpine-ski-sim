@@ -1472,6 +1472,9 @@ export class InstancedMountainRenderer {
       commitGroup(this.rfidArmGroup, this.rfidGateBases.length);
     }
 
+    // Hide the floating 3D trail corridor ribbon in close-up Ride/Follow/POV cameras for pure natural snow immersion
+    this.trailHighlightGroup.visible = overview && !sim.isPlayerRiding() && povAgentId < 0;
+
     // 2. Update All Riders (Grounded Skiers & Snowboarders + Seated Chair Riders + Contact Shadows)
     let skiBladeCount = 0;
     let skiBodyCount = 0;

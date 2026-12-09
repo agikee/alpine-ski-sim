@@ -506,7 +506,7 @@ export class BowlTerrainMesh {
           float cornMask = smoothstep(0.06, 0.14, wWet) * (1.0 - smoothstep(0.27, 0.36, wWet));
           float slushMask = smoothstep(0.28, 0.64, wWet);
           float crustMask = clamp(wCrust * (1.0 - slushMask), 0.0, 1.0);
-          float glareIceMask = clamp(iceVal * 1.15, 0.0, 1.0);
+          float glareIceMask = smoothstep(0.08, 0.78, iceVal * 1.15 + (grainMicro - 0.5) * 0.12);
 
           // Dry Cold Powder: high-albedo crystalline snow white, preserving cool blue-shadowed ski trenches
           baseSnow = mix(baseSnow, vec3(0.985, 0.992, 1.0), powMask * 0.72 * vAlpinePisteMask);
@@ -581,12 +581,13 @@ export class BowlTerrainMesh {
           vec3 contourInk = mix(vec3(0.38, 0.50, 0.64), vec3(0.16, 0.22, 0.30), rockMask);
           terrainAlbedo = mix(terrainAlbedo, contourInk, clamp(minorLine + majorLine, 0.0, 0.45));
 
-          // 6. Crisp Dashed 0°C / 32°F Freezing-Level Contour Band
+          // 6. Crisp Dashed 0°C / 32°F Freezing-Level Contour Band (slope-compensated width, hidden up close in Natural view)
           float freezeValid = smoothstep(uLocalBaseY + 1.5, uLocalBaseY + 5.0, uFreezingY) * smoothstep(uLocalSummitY - 2.0, uLocalSummitY - 8.0, uFreezingY);
-          float freezeDist = abs(vAlpineWorldPos.y - uFreezingY);
+          float freezeSlopeSin = max(0.24, sqrt(max(0.0, 1.0 - slopeCos * slopeCos)));
+          float freezeDist = abs(vAlpineWorldPos.y - uFreezingY) / freezeSlopeSin;
           float freezeDash = step(0.36, fract((vAlpineWorldPos.x + vAlpineWorldPos.z) * 0.085));
-          float freezeCloseFade = mix(0.24, 0.85, smoothstep(55.0, 150.0, camDist));
-          float freezeLine = smoothstep(1.65, 0.28, freezeDist) * freezeValid * freezeDash * clamp(vAlpinePisteMask + 0.35, 0.0, 1.0);
+          float freezeCloseFade = smoothstep(38.0, 105.0, camDist) * 0.82;
+          float freezeLine = smoothstep(3.1, 0.55, freezeDist) * freezeValid * freezeDash * clamp(vAlpinePisteMask + 0.35, 0.0, 1.0);
 
           if (uOverlayMode < 0.5) {
             terrainAlbedo = mix(terrainAlbedo, vec3(0.10, 0.82, 0.98), freezeLine * freezeCloseFade);
@@ -610,7 +611,7 @@ export class BowlTerrainMesh {
             vec3 aspectHeat = mix(shadeCol, sunCol, smoothstep(0.08, 0.62, wSun));
             aspectHeat = mix(aspectHeat, vec3(0.94, 0.32, 0.18), slushMask * 0.48);
             terrainAlbedo = mix(terrainAlbedo, aspectHeat, mix(0.50, 0.80, vAlpinePisteMask));
-            terrainAlbedo = mix(terrainAlbedo, vec3(0.14, 0.92, 1.0), smoothstep(1.8, 0.25, freezeDist) * freezeValid * 0.92);
+            terrainAlbedo = mix(terrainAlbedo, vec3(0.14, 0.92, 1.0), smoothstep(3.4, 0.55, freezeDist) * freezeValid * 0.92);
           } else if (uOverlayMode > 3.5 && inBounds > 0.5) {
             vec3 qualityCol = ${shaderColor(SNOW_SURFACES.mixed.color)};
             qualityCol = mix(qualityCol, ${shaderColor(SNOW_SURFACES.groomed.color)}, clamp(corduroyVal * 1.15, 0.0, 1.0));
