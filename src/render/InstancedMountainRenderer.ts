@@ -1765,9 +1765,12 @@ export class InstancedMountainRenderer {
           const hipWorldY = pose.y + this.vBankUp.y * hipY;
           const hipWorldZ = pose.z + this.vBankUp.z * hipY;
 
-          const torsoBankAngle = isCleanEuroCarve
-            ? clamp(boardTheta * 1.04, -1.14, 1.14)
-            : clamp(boardTheta * 0.72, -0.78, 0.78);
+          const torsoBankAngle =
+            a.state === 'fallen'
+              ? boardTheta
+              : isCleanEuroCarve
+                ? clamp(boardTheta * 1.04, -1.14, 1.14)
+                : clamp(boardTheta * 0.72, -0.78, 0.78);
           const cosTT = Math.cos(torsoBankAngle);
           const sinTT = Math.sin(torsoBankAngle);
           this.vTorsoUp.copy(this.vUp).multiplyScalar(cosTT).addScaledVector(this.vLeft, sinTT);
@@ -1915,7 +1918,7 @@ export class InstancedMountainRenderer {
         // 2. Upper Body Hip Angulation + Downhill Counter-Rotation (pinned cleanly at hipY)
         const noAngulation = isPlayerTuck || a.archetype === 'beginner' || a.archetype === 'tucker';
         let counterYaw = 0;
-        if (a.airborne) {
+        if (a.airborne || a.state === 'fallen') {
           this.vTorsoLeft.copy(this.vBankLeft);
           this.vTorsoUp.copy(this.vBankUp);
           this.vTorsoFwd.copy(this.vFwd);

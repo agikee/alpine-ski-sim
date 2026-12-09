@@ -259,17 +259,32 @@ export class SnowField {
         this.cellMaxCrest[idx] = maxC;
         this.cellTrailIdx[idx] = tIdx;
 
-        // Domain-warped organic fall-line ski moguls (avoids rigid artificial grid lines)
-        const warpX = x + 2.1 * Math.sin(z * 0.075 + x * 0.045) + 0.9 * Math.cos(z * 0.16);
-        const warpZ = z + 1.8 * Math.cos(x * 0.085 - z * 0.05) + 0.8 * Math.sin(x * 0.18);
-        const skiWave = Math.sin(warpX * 1.18 + warpZ * 0.28) * Math.cos(warpZ * 0.94 - warpX * 0.24);
+        // Nyquist-safe domain-warped organic fall-line ski moguls (always >= 5 texels/wavelength to avoid checkerboard moiré)
+        const cellStep = Math.max(this.spanX, this.spanZ) / (SNOW_GRID_SIZE - 1);
+        const kBase = Math.min(0.46, 1.24 / Math.max(1.8, cellStep));
+        const warpX =
+          x +
+          (3.4 / Math.max(0.25, kBase)) * 0.42 * Math.sin(z * kBase * 0.24 + x * kBase * 0.17) +
+          (1.8 / Math.max(0.25, kBase)) * 0.35 * Math.cos(z * kBase * 0.43 - x * kBase * 0.31);
+        const warpZ =
+          z +
+          (3.1 / Math.max(0.25, kBase)) * 0.42 * Math.cos(x * kBase * 0.26 - z * kBase * 0.19) +
+          (1.6 / Math.max(0.25, kBase)) * 0.35 * Math.sin(x * kBase * 0.41 + z * kBase * 0.29);
+        const waveA = Math.sin(warpX * kBase + warpZ * kBase * 0.26) * Math.cos(warpZ * kBase * 0.88 - warpX * kBase * 0.22);
+        // Second rotated non-orthogonal wave breaks Cartesian grid alignment into natural staggered zipper-lines
+        const uRot = warpX * 0.53 + warpZ * 0.85;
+        const vRot = -warpX * 0.85 + warpZ * 0.53;
+        const waveB = Math.sin(uRot * kBase * 0.78 + 1.3) * Math.cos(vRot * kBase * 0.72 - 0.7);
+        const skiWave = clamp(waveA * 0.76 + waveB * 0.46, -1, 1);
         const skiShaped =
           skiWave >= 0 ? Math.pow(skiWave, 0.85) : -Math.pow(-skiWave, 0.90) * 0.65;
-        const clusterMod = 0.78 + 0.22 * Math.sin(x * 0.09 - z * 0.06);
-        this.skiMogulLut[idx] = slopeGate * clusterMod * (skiShaped + 0.16 * Math.sin(warpX * 1.9 + warpZ * 1.25));
+        const clusterMod = 0.74 + 0.26 * Math.sin(x * kBase * 0.22 - z * kBase * 0.16);
+        this.skiMogulLut[idx] = slopeGate * clusterMod * skiShaped;
 
         // Wider organic transverse snowboard wave berms with lower relief
-        const boardWave = Math.sin(warpZ * 0.78 + Math.sin(warpX * 0.34) * 1.35) * (0.65 + 0.35 * Math.cos(warpX * 0.58));
+        const boardWave =
+          Math.sin(warpZ * kBase * 0.68 + Math.sin(warpX * kBase * 0.34) * 1.25) *
+          (0.65 + 0.35 * Math.cos(warpX * kBase * 0.52));
         this.boardWaveLut[idx] = slopeGate * boardWave * 0.60;
       }
     }
@@ -465,15 +480,13 @@ export class SnowField {
           this.ice[idx] = 0.0;
           this.groove[idx] = 0.0;
         } else {
-          // 'afternoon_ice': central steep pitch has organic moguls + scraped glare ice corridors
+          // 'afternoon_ice': central steep pitch has organic Nyquist-safe moguls + scraped glare ice corridors
           const wear = w * steepFactor * (0.35 + 0.65 * centerFactor);
-          const mogulWave =
-            Math.sin(x * 0.48 + z * 0.22) * Math.cos(z * 0.36 - x * 0.19) * 0.28 +
-            0.08 * Math.sin(x * 0.9 + z * 0.7);
+          const mogulWave = this.skiMogulLut[idx] * 0.36;
           this.corduroy[idx] = clamp(w * (0.35 - wear * 0.35), 0, 1);
           this.mogul[idx] = clamp(wear * mogulWave, MOGUL_MIN_M, 0.58);
           this.ice[idx] = clamp(wear * (0.58 - 0.35 * Math.max(0, mogulWave)), 0, 0.92);
-          this.groove[idx] = clamp(wear * 0.35 * Math.sin(x * 1.4 + z * 0.3), -1, 1);
+          this.groove[idx] = clamp(wear * 0.35 * Math.sin(x * 0.42 + z * 0.18), -1, 1);
         }
         this.packCell(idx);
       }

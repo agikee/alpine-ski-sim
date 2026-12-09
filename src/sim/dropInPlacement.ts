@@ -1,14 +1,17 @@
 import type { ResortSectorTerrain } from './ResortSectorTerrain.ts';
+import { SECONDARY_TERMINAL_SCALE } from './SlopeContacts.ts';
 
 function clamp(v: number, lo: number, hi: number): number {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
-const DROPIN_TERMINAL_CLEARANCE = 13.5;
+const PRIMARY_TERMINAL_CLEARANCE = 7.5;
 
 function isClearOfLiftTerminals(sector: ResortSectorTerrain, x: number, z: number): boolean {
-  const minSq = DROPIN_TERMINAL_CLEARANCE * DROPIN_TERMINAL_CLEARANCE;
-  for (const pod of sector.podLifts) {
+  for (let i = 0; i < sector.podLifts.length; i++) {
+    const pod = sector.podLifts[i];
+    const r = PRIMARY_TERMINAL_CLEARANCE * (i === 0 ? 1 : SECONDARY_TERMINAL_SCALE);
+    const minSq = r * r;
     const dbx = x - pod.baseX;
     const dbz = z - pod.baseZ;
     if (dbx * dbx + dbz * dbz < minSq) return false;
