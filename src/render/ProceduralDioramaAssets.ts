@@ -205,7 +205,7 @@ export function buildLowPolyPineAsset(): {
 
 /**
  * Pale Hokkaido Shirakaba / subalpine winter silver birch with grounded snow-drift base,
- * dark bark rings, visible multi-forked silver limbs & airy faceted rime-frosted twig clusters.
+ * asymmetric birch-bark lenticel patches, forked silver limbs & soft rime-frosted twig canopy clouds.
  */
 export function buildSnowBirchAsset(): {
   geometry: THREE.BufferGeometry;
@@ -214,26 +214,26 @@ export function buildSnowBirchAsset(): {
   const parts: THREE.BufferGeometry[] = [];
   // Rooted snow-drift base mound (sunk slightly below y=0 so birches stay grounded on steep bowls)
   parts.push(
-    makeTransformedAoPart(new THREE.ConeGeometry(0.95, 0.56, 8), 0xcfddec, 0xf4f8fd, -0.14, 0.42, 0, 0.14, 0),
+    makeTransformedAoPart(new THREE.ConeGeometry(0.98, 0.56, 8), 0xcfddec, 0xf4f8fd, -0.14, 0.42, 0, 0.14, 0),
   );
-  // Tapered pale silver-white birch trunk with natural charcoal bark lenticel bands
+  // Tapered warm silver-white birch trunk with natural asymmetric charcoal bark knots (not zebra rings)
   parts.push(
-    makeTransformedAoPart(new THREE.CylinderGeometry(0.075, 0.21, 4.35, 7), 0xd4dde8, 0xf2f6fb, 0.0, 4.35, 0, 2.05, 0),
+    makeTransformedAoPart(new THREE.CylinderGeometry(0.068, 0.20, 4.45, 7), 0xd8dfe8, 0xf5f7fa, 0.0, 4.45, 0, 2.08, 0),
   );
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.18, 0.19, 0.14, 7), 0x263244, 0, 0.92, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.148, 0.158, 0.12, 7), 0x263244, 0, 1.88, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.118, 0.128, 0.10, 7), 0x2d3a4e, 0, 2.78, 0));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.095, 0.104, 0.08, 7), 0x334155, 0, 3.55, 0));
+  parts.push(makeTransformedPart(new THREE.BoxGeometry(0.11, 0.14, 0.07), 0x2c3543, 0.13, 0.88, 0.06, 0, 0.4, 0));
+  parts.push(makeTransformedPart(new THREE.BoxGeometry(0.10, 0.11, 0.06), 0x2c3543, -0.11, 1.72, -0.05, 0, -0.5, 0));
+  parts.push(makeTransformedPart(new THREE.BoxGeometry(0.09, 0.10, 0.06), 0x364152, 0.07, 2.58, -0.07, 0, 0.9, 0));
+  parts.push(makeTransformedPart(new THREE.BoxGeometry(0.08, 0.08, 0.05), 0x3e4a5c, -0.06, 3.32, 0.06, 0, -0.3, 0));
 
-  // Graceful multi-forked silver-birch primary limbs & upper crown forks (kept visible through airy frost clusters)
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.036, 0.08, 2.25, 6), 0xe6edf5, 0.54, 3.68, 0.24, 0.20, 0, -0.50));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.036, 0.08, 2.15, 6), 0xe6edf5, -0.50, 3.58, -0.22, -0.20, 0, 0.48));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.068, 2.0, 6), 0xeaf0f7, -0.20, 4.18, 0.48, 0.46, 0, 0.18));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.068, 1.9, 6), 0xeaf0f7, 0.22, 4.26, -0.46, -0.44, 0, -0.20));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.025, 0.052, 1.45, 6), 0xedf3f9, 0.26, 4.82, 0.18, 0.16, 0, -0.32));
-  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.025, 0.052, 1.40, 6), 0xedf3f9, -0.24, 4.86, -0.16, -0.16, 0, 0.30));
+  // Graceful multi-forked silver-birch primary limbs & finer upper crown twigs
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.028, 0.072, 2.30, 6), 0xe8eef5, 0.52, 3.72, 0.22, 0.18, 0, -0.46));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.028, 0.070, 2.20, 6), 0xe8eef5, -0.48, 3.62, -0.20, -0.18, 0, 0.44));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.024, 0.060, 2.05, 6), 0xecf1f7, -0.18, 4.22, 0.46, 0.42, 0, 0.16));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.024, 0.060, 1.95, 6), 0xecf1f7, 0.20, 4.30, -0.44, -0.40, 0, -0.18));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.018, 0.045, 1.50, 5), 0xd8dfe8, 0.24, 4.86, 0.16, 0.15, 0, -0.28));
+  parts.push(makeTransformedPart(new THREE.CylinderGeometry(0.018, 0.045, 1.45, 5), 0xd8dfe8, -0.22, 4.90, -0.15, -0.15, 0, 0.26));
 
-  // Airy faceted rime-frosted birch twig clusters (crisp low-poly frost tufts perched near branch tips)
+  // Soft winter-birch rime-frosted crown tufts (detail=1 avoids sharp rock-like polyhedra; subtle warm-taupe twig shadow into crisp snow crest)
   const addFrostCluster = (
     radius: number,
     scaleY: number,
@@ -244,8 +244,8 @@ export function buildSnowBirchAsset(): {
     lowHex: number,
     highHex: number,
   ) => {
-    const g = new THREE.IcosahedronGeometry(radius, 0);
-    g.scale(1.0, scaleY, 0.94);
+    const g = new THREE.IcosahedronGeometry(radius, 1);
+    g.scale(1.06, scaleY, 0.96);
     parts.push(
       makeTransformedAoPart(
         g,
@@ -263,22 +263,22 @@ export function buildSnowBirchAsset(): {
     );
   };
 
-  // Lower-mid limb tip frost tufts (spaced cleanly apart so white birch forks breathe between them)
-  addFrostCluster(0.68, 0.72, 0.88, 3.92, 0.38, 0.3, 0xb2c2d4, 0xf0f6fc);
-  addFrostCluster(0.64, 0.70, -0.84, 3.78, -0.34, 1.1, 0xb2c2d4, 0xf0f6fc);
-  addFrostCluster(0.62, 0.72, -0.32, 4.38, 0.76, 2.0, 0xbac9da, 0xf3f8fd);
-  addFrostCluster(0.58, 0.72, 0.34, 4.46, -0.72, 2.8, 0xbac9da, 0xf3f8fd);
-  // Mid-upper snow-flocked secondary tufts
-  addFrostCluster(0.56, 0.76, 0.56, 4.88, -0.16, 0.7, 0xc3d1e1, 0xf6fafe);
-  addFrostCluster(0.54, 0.76, -0.52, 4.78, 0.24, 1.9, 0xc3d1e1, 0xf6fafe);
-  // Crown crest frost clusters (maintains >5.5m natural winter birch height)
-  addFrostCluster(0.58, 0.80, 0.22, 5.26, 0.16, 0.4, 0xcad7e6, 0xf9fcff);
-  addFrostCluster(0.54, 0.80, -0.22, 5.20, -0.14, 1.5, 0xcad7e6, 0xf9fcff);
-  addFrostCluster(0.48, 0.86, 0.0, 5.62, 0.02, 2.4, 0xd4e0ee, 0xffffff);
+  // Lower-mid limb tip frost clouds (organic airy spacing so pale birch forks read cleanly)
+  addFrostCluster(0.72, 0.68, 0.84, 3.96, 0.34, 0.3, 0xbec7d4, 0xf4f8fc);
+  addFrostCluster(0.68, 0.66, -0.80, 3.82, -0.32, 1.1, 0xbec7d4, 0xf4f8fc);
+  addFrostCluster(0.66, 0.68, -0.30, 4.42, 0.72, 2.0, 0xc5cedb, 0xf6fafe);
+  addFrostCluster(0.62, 0.68, 0.32, 4.48, -0.68, 2.8, 0xc5cedb, 0xf6fafe);
+  // Mid-upper snow-flocked secondary canopy
+  addFrostCluster(0.60, 0.72, 0.50, 4.92, -0.14, 0.7, 0xcdd5e2, 0xf8fbff);
+  addFrostCluster(0.58, 0.72, -0.48, 4.84, 0.22, 1.9, 0xcdd5e2, 0xf8fbff);
+  // Crown crest frost puffs (maintains >5.5m natural winter birch height)
+  addFrostCluster(0.62, 0.74, 0.18, 5.30, 0.14, 0.4, 0xd4dce8, 0xfafdff);
+  addFrostCluster(0.58, 0.74, -0.18, 5.24, -0.12, 1.5, 0xd4dce8, 0xfafdff);
+  addFrostCluster(0.50, 0.78, 0.0, 5.66, 0.02, 2.4, 0xdce4ef, 0xffffff);
 
   return {
     geometry: mergeParts(parts),
-    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.84, metalness: 0.0 }),
+    material: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.0 }),
   };
 }
 

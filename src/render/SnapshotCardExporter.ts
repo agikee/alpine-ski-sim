@@ -5,6 +5,7 @@ import {
   formatTemp,
   type MountainConditionsSnapshot,
 } from '../sim/MountainConditionsEngine.ts';
+import { forecastSource } from '../sim/forecastTrust.ts';
 import type { ExperienceReport, RiderProfile, UnitSystem } from '../sim/types.ts';
 
 export interface SnapshotCardInput {
@@ -121,7 +122,7 @@ export function renderSnapshotCardCanvas(
   const scenarioShort = snap.resort.scenarios?.[snap.scenarioId]?.shortLabel ?? snap.scenarioId;
   const srcLabel =
     snap.dataSource === 'live_api'
-      ? 'LIVE WEATHER'
+      ? forecastSource(snap).toUpperCase()
       : snap.dataSource === 'live_modified'
         ? 'LIVE · CUSTOM'
         : scenarioShort.toUpperCase();
@@ -177,12 +178,21 @@ export function renderSnapshotCardCanvas(
   ctx.textAlign = 'center';
   ctx.fillText(`${PROFILE_LABELS[riderProfile].toUpperCase()} REPORT`, scoreX + scoreCardW * 0.5, scoreY + 27);
 
+  const scoreStr = exp.overallScore.toFixed(1);
+  const denomStr = ' /10';
+  ctx.font = `800 42px ${fontStack}`;
+  const scoreW = ctx.measureText(scoreStr).width;
+  ctx.font = `600 20px ${fontStack}`;
+  const denomW = ctx.measureText(denomStr).width;
+  const startScoreX = scoreX + (scoreCardW - (scoreW + denomW)) * 0.5;
+  ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
   ctx.font = `800 42px ${fontStack}`;
-  ctx.fillText(`${exp.overallScore.toFixed(1)}`, scoreX + scoreCardW * 0.5 - 24, scoreY + 74);
+  ctx.fillText(scoreStr, startScoreX, scoreY + 74);
   ctx.fillStyle = '#9ea4c4';
   ctx.font = `600 20px ${fontStack}`;
-  ctx.fillText('/10', scoreX + scoreCardW * 0.5 + 34, scoreY + 80);
+  ctx.fillText(denomStr, startScoreX + scoreW, scoreY + 80);
+  ctx.textAlign = 'center';
 
   ctx.fillStyle = scoreAccent;
   ctx.font = `700 15.5px ${fontStack}`;
@@ -214,10 +224,12 @@ export function renderSnapshotCardCanvas(
   }));
   let chipX = 36;
   const chipY = height - 66;
+  const chipGap = 10;
+  const maxChipW = Math.min(270, Math.floor((scoreX - 52 - chipGap * Math.max(0, bands.length - 1)) / Math.max(1, bands.length)));
   ctx.font = `700 13.5px ${fontStack}`;
   for (const b of bands) {
     const txt = `${b.label} ${b.temp} · ${b.surf}`;
-    const cw = Math.min(270, ctx.measureText(txt).width + 24);
+    const cw = Math.min(maxChipW, ctx.measureText(txt).width + 24);
     if (chipX + cw > scoreX - 16) break;
     drawRoundedRect(ctx, chipX, chipY, cw, 30, 8);
     ctx.fillStyle = 'rgba(27, 29, 48, 0.90)';
@@ -226,8 +238,8 @@ export function renderSnapshotCardCanvas(
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.fillStyle = '#f2f4fb';
-    ctx.fillText(truncateText(ctx, txt, cw - 18), chipX + 12, chipY + 15.5);
-    chipX += cw + 10;
+    ctx.fillText(truncateText(ctx, txt, cw - 20), chipX + 12, chipY + 15.5);
+    chipX += cw + chipGap;
   }
 
   // 6. Clean Attribution Footer
