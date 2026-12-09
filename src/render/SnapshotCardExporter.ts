@@ -128,9 +128,13 @@ export function renderSnapshotCardCanvas(
 
   const fontStack = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif";
 
-  // 3. Top-left Mountain Atlas brand + time + source pill
+  // 3. Top-left Mountain Atlas brand + date + time + source pill
   ctx.font = `700 15px ${fontStack}`;
-  const brandText = `Snow on the Slopes  ·  ${hourStr}  ·  ${srcLabel}`;
+  const forecastDate =
+    snap.weatherObservation?.forecastDate ?? snap.weatherObservation?.localTimeIso?.slice(0, 10);
+  const brandText = forecastDate
+    ? `Snow on the Slopes  ·  ${forecastDate}  ·  ${hourStr}  ·  ${srcLabel}`
+    : `Snow on the Slopes  ·  ${hourStr}  ·  ${srcLabel}`;
   const pillW = Math.min(width - 64, ctx.measureText(brandText).width + 36);
   drawRoundedRect(ctx, 32, 26, pillW, 38, 19);
   ctx.fillStyle = 'rgba(27, 29, 48, 0.92)';

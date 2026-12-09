@@ -712,18 +712,191 @@ function buildStructures() {
     ...buildSingleLambertMesh(mergeParts(markerShaftParts)),
     ...buildSingleLambertMesh(mergeParts(markerBadgeParts)),
   ];
-  const netParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, -2.0, 0.52, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, 0.0, 0.52, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, 2.0, 0.52, 0),
-    makeTransformedPart(new THREE.BoxGeometry(4.1, 0.95, 0.08), 0xf97316, 0, 0.88, 0),
+function createSafetyNetTexture(): THREE.DataTexture {
+  const w = 64;
+  const h = 32;
+  const data = new Uint8Array(w * h * 4);
+  const period = 10;
+  for (let y = 0; y < h; y++) {
+    const isBand = y < 3 || y >= h - 3;
+    for (let x = 0; x < w; x++) {
+      const d1 = (x + y) % period;
+      const d2 = ((x - y) % period + period) % period;
+      const isStrand = isBand || d1 <= 1 || d2 <= 1;
+      const idx = (y * w + x) * 4;
+      if (isStrand) {
+        // High-vis alpine blaze-orange B-netting with subtle shade on top/bottom binding bands
+        data[idx] = isBand ? 245 : 255;
+        data[idx + 1] = isBand ? 78 : 96;
+        data[idx + 2] = isBand ? 22 : 28;
+        data[idx + 3] = 255;
+      } else {
+        data[idx] = 255;
+        data[idx + 1] = 96;
+        data[idx + 2] = 28;
+        data[idx + 3] = 0;
+      }
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.repeat.set(3, 1);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createSlowBannerTexture(): THREE.DataTexture {
+  const w = 128;
+  const h = 64;
+  const data = new Uint8Array(w * h * 4);
+  const setPx = (x: number, y: number, r: number, g: number, b: number) => {
+    if (x < 0 || x >= w || y < 0 || y >= h) return;
+    // Flip Y so y=0 is visual top of banner when DataTexture.flipY is false
+    const row = h - 1 - y;
+    const idx = (row * w + x) * 4;
+    data[idx] = r;
+    data[idx + 1] = g;
+    data[idx + 2] = b;
+    data[idx + 3] = 255;
+  };
+  // Fluorescent ski-patrol yellow background (#fde047) with bold black safety frame
+  for (let y = 0; y < h; y++) {
+    const border = y < 5 || y >= h - 5;
+    for (let x = 0; x < w; x++) {
+      const isFrame = border || x < 5 || x >= w - 5;
+      if (isFrame) {
+        setPx(x, y, 18, 22, 34);
+      } else {
+        setPx(x, y, 252, 214, 44);
+      }
+    }
+  }
+  // Crisp 5x7 block glyphs for "SLOW" scaled 4x5 pixels per cell -> centered cleanly
+  const glyphs: string[][] = [
+    ['01110', '10001', '10000', '01110', '00001', '10001', '01110'], // S
+    ['10000', '10000', '10000', '10000', '10000', '10000', '11111'], // L
+    ['01110', '10001', '10001', '10001', '10001', '10001', '01110'], // O
+    ['10001', '10001', '10001', '10101', '10101', '11011', '10001'], // W
   ];
+  const cellW = 4;
+  const cellH = 5;
+  const letterGap = 6;
+  const totalW = glyphs.length * 5 * cellW + (glyphs.length - 1) * letterGap;
+  const startX = Math.floor((w - totalW) * 0.5);
+  const startY = Math.floor((h - 7 * cellH) * 0.5);
+  for (let gi = 0; gi < glyphs.length; gi++) {
+    const ox = startX + gi * (5 * cellW + letterGap);
+    const rows = glyphs[gi];
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < 5; c++) {
+        if (rows[r][c] !== '1') continue;
+        for (let dy = 0; dy < cellH; dy++) {
+          for (let dx = 0; dx < cellW; dx++) {
+            setPx(ox + c * cellW + dx, startY + r * cellH + dy, 15, 20, 32);
+          }
+        }
+      }
+    }
+  }
+  const tex = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function buildTexturedSlowFaces(): THREE.Mesh {
+  const front = new THREE.PlaneGeometry(1.74, 0.80);
+  front.translate(0, 1.66, 0.056);
+  const back = new THREE.PlaneGeometry(1.74, 0.80);
+  back.rotateY(Math.PI);
+  back.translate(0, 1.66, -0.056);
+
+  const gF = front.toNonIndexed();
+  const gB = back.toNonIndexed();
+  const posA = gF.attributes.position.array as Float32Array;
+  const posB = gB.attributes.position.array as Float32Array;
+  const normA = gF.attributes.normal.array as Float32Array;
+  const normB = gB.attributes.normal.array as Float32Array;
+  const uvA = gF.attributes.uv.array as Float32Array;
+  const uvB = gB.attributes.uv.array as Float32Array;
+
+  const pos = new Float32Array(posA.length + posB.length);
+  pos.set(posA, 0);
+  pos.set(posB, posA.length);
+  const norm = new Float32Array(normA.length + normB.length);
+  norm.set(normA, 0);
+  norm.set(normB, normA.length);
+  const uv = new Float32Array(uvA.length + uvB.length);
+  uv.set(uvA, 0);
+  uv.set(uvB, uvA.length);
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  merged.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+  merged.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  front.dispose();
+  back.dispose();
+  gF.dispose();
+  gB.dispose();
+
+  return new THREE.Mesh(
+    merged,
+    new THREE.MeshLambertMaterial({ map: createSlowBannerTexture(), color: 0xffffff }),
+  );
+}
+
+  const netParts = [
+    // Grounded high-vis fiberglass flex poles with orange warning caps and snow-drift collars
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.06, 2.25, 6), 0xf8fafc, -2.0, 0.56, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.06, 2.25, 6), 0xf8fafc, 0.0, 0.56, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.06, 2.25, 6), 0xf8fafc, 2.0, 0.56, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.068, 0.068, 0.22, 6), 0xff5a1f, -2.0, 1.62, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.068, 0.068, 0.22, 6), 0xff5a1f, 0.0, 1.62, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.068, 0.068, 0.22, 6), 0xff5a1f, 2.0, 1.62, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 0.16, 6), 0xe6eff8, -2.0, 0.04, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 0.16, 6), 0xe6eff8, 0.0, 0.04, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 0.16, 6), 0xe6eff8, 2.0, 0.04, 0),
+    // Top & bottom tension cables anchoring the alpine B-net webbing
+    makeTransformedPart(new THREE.BoxGeometry(4.08, 0.055, 0.055), 0x1e293b, 0, 1.44, 0),
+    makeTransformedPart(new THREE.BoxGeometry(4.08, 0.055, 0.055), 0x1e293b, 0, 0.36, 0),
+  ];
+  const netWebbingGeo = new THREE.PlaneGeometry(4.04, 1.06);
+  netWebbingGeo.translate(0, 0.90, 0);
+  const safetyNet = [
+    ...buildSingleLambertMesh(mergeParts(netParts)),
+    new THREE.Mesh(
+      netWebbingGeo,
+      new THREE.MeshLambertMaterial({
+        map: createSafetyNetTexture(),
+        color: 0xffffff,
+        alphaTest: 0.45,
+        side: THREE.DoubleSide,
+      }),
+    ),
+  ];
+
   const slowParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.75, 6), 0x475569, -0.75, 0.82, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.75, 6), 0x475569, 0.75, 0.82, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.75, 0.82, 0.10), 0xf59e0b, 0, 1.65, 0),
-    // Bold dark warning frame stripe so SLOW banners read crisply from uphill
-    makeTransformedPart(new THREE.BoxGeometry(1.42, 0.22, 0.12), 0x0f172a, 0, 1.65, 0),
+    // Grounded charcoal poles with high-vis orange upper sleeves & snow-drift base collars
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.062, 2.85, 6), 0x334155, -0.82, 0.85, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.055, 0.062, 2.85, 6), 0x334155, 0.82, 0.85, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.066, 0.066, 0.26, 6), 0xf97316, -0.82, 2.18, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.066, 0.066, 0.26, 6), 0xf97316, 0.82, 2.18, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 0.16, 6), 0xe6eff8, -0.82, 0.04, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.14, 0.26, 0.16, 6), 0xe6eff8, 0.82, 0.04, 0),
+    // Solid backing slab so edges and top/bottom silhouette stay substantial from side angles
+    makeTransformedPart(new THREE.BoxGeometry(1.78, 0.84, 0.10), 0x1e293b, 0, 1.66, 0),
+  ];
+  const slowSign = [
+    ...buildSingleLambertMesh(mergeParts(slowParts)),
+    buildTexturedSlowFaces(),
   ];
 
   // Articulated Tower Fan Snowmaking Gun (pedestal grounded below y=0; mast seated squarely inside base)
@@ -806,8 +979,8 @@ function buildStructures() {
     rfidGate: buildSingleLambertMesh(mergeParts(rfidParts)),
     rfidArm: buildSingleLambertMesh(mergeParts(rfidArmParts)),
     pisteMarker,
-    safetyNet: buildSingleLambertMesh(mergeParts(netParts)),
-    slowSign: buildSingleLambertMesh(mergeParts(slowParts)),
+    safetyNet,
+    slowSign,
     snowGun: buildSingleLambertMesh(mergeParts(snowGunParts)),
     trailSignpost: buildSingleLambertMesh(mergeParts(signpostParts)),
     skiRack: buildSingleLambertMesh(mergeParts(rackParts)),
