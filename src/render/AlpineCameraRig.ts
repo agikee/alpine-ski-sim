@@ -18,6 +18,7 @@ export class AlpineCameraRig {
   private readonly followGoalLook = new THREE.Vector3();
   private liftPovChairIdx = 4;
   private tweenActive = false;
+  private snowcatTrackActive = false;
   private readonly tweenCamGoal = new THREE.Vector3();
   private readonly tweenTargetGoal = new THREE.Vector3();
   private readonly pressedKeys = new Set<string>();
@@ -61,6 +62,7 @@ export class AlpineCameraRig {
     this.controls.maxDistance = 490;
     this.controls.addEventListener('start', () => {
       this.tweenActive = false;
+      this.snowcatTrackActive = false;
     });
 
     const isNavKey = (code: string): boolean =>
@@ -114,6 +116,7 @@ export class AlpineCameraRig {
 
   public setMode(mode: CameraMode, sim?: SkierSimulation): void {
     this.tweenActive = false;
+    this.snowcatTrackActive = false;
     this.mode = mode;
     this.controls.enabled = mode === 'drone' || mode === 'crest_cctv' || mode === 'whole_resort';
     this.controls.maxDistance = 490;
@@ -354,6 +357,7 @@ export class AlpineCameraRig {
 
   public resetDroneView(sim?: SkierSimulation): void {
     this.tweenActive = false;
+    this.snowcatTrackActive = false;
     const pose = this.computeOverviewPose(sim);
     this.camera.position.set(pose.camX, pose.camY, pose.camZ);
     this.controls.target.set(pose.targetX, pose.targetY, pose.targetZ);
@@ -364,6 +368,7 @@ export class AlpineCameraRig {
   public smoothResetDroneView(sim?: SkierSimulation): void {
     this.mode = 'drone';
     this.controls.enabled = true;
+    this.snowcatTrackActive = false;
     const pose = this.computeOverviewPose(sim);
     this.tweenCamGoal.set(pose.camX, pose.camY, pose.camZ);
     this.tweenTargetGoal.set(pose.targetX, pose.targetY, pose.targetZ);
@@ -375,6 +380,7 @@ export class AlpineCameraRig {
     if (trailIdx < 0 || trailIdx >= sector.compiledTrails.length) return;
     this.mode = 'drone';
     this.controls.enabled = true;
+    this.snowcatTrackActive = false;
 
     const ct = sector.compiledTrails[trailIdx];
     const pSpan = Math.max(0.12, ct.coreEndP - ct.coreStartP);
@@ -435,6 +441,7 @@ export class AlpineCameraRig {
   ): void {
     this.mode = 'drone';
     this.controls.enabled = true;
+    this.snowcatTrackActive = false;
     const sb = sim.sectorTerrain
       ? sim.sectorTerrain.snowBounds
       : { minX: -170, maxX: 170, minZ: -280, maxZ: 270 };
@@ -479,6 +486,51 @@ export class AlpineCameraRig {
       this.controls.update();
     } else {
       this.tweenActive = true;
+    }
+  }
+
+  private computeSnowcatGoals(sim: SkierSimulation): void {
+    const cat = sim.snowcat;
+    const fwdX = Math.sin(cat.yaw);
+    const fwdZ = Math.cos(cat.yaw);
+    const rightX = Math.cos(cat.yaw);
+    const rightZ = -Math.sin(cat.yaw);
+    // Offset target slightly downhill/below center so the PistenBully sits comfortably above the bottom forecast dock
+    const tx = cat.x + fwdX * 5.0;
+    const tz = cat.z + fwdZ * 5.0;
+    const groundY = sim.getElevationAt(cat.x, cat.z);
+    const wb = sim.sectorTerrain
+      ? sim.sectorTerrain.worldBounds
+      : { minX: -205, maxX: 205, minZ: -315, maxZ: 315 };
+    const camX = clamp(cat.x + fwdX * 22 + rightX * 13, wb.minX + 6, wb.maxX - 6);
+    const camZ = clamp(cat.z + fwdZ * 22 + rightZ * 13, wb.minZ + 6, wb.maxZ - 6);
+    const camY = ensureClearSightlineY(
+      (x, z) => sim.getElevationAt(x, z),
+      camX,
+      camZ,
+      tx,
+      groundY + 0.5,
+      tz,
+      groundY + 11.0,
+      16,
+      8,
+    );
+    this.tweenCamGoal.set(camX, camY, camZ);
+    this.tweenTargetGoal.set(tx, groundY + 0.5, tz);
+  }
+
+  /** Smoothly track the live 3D snowcat from a hero 3/4 front-quarter angle; yields immediately on user orbit/pan. */
+  public trackSnowcat(sim: SkierSimulation, immediate = false): void {
+    this.mode = 'drone';
+    this.controls.enabled = true;
+    this.tweenActive = false;
+    this.snowcatTrackActive = sim.snowcat.active;
+    if (!sim.snowcat.active) return;
+    this.computeSnowcatGoals(sim);
+    if (immediate) {
+      this.camera.position.copy(this.tweenCamGoal);
+      this.controls.target.copy(this.tweenTargetGoal);
+      this.controls.update();
     }
   }
 
@@ -600,6 +652,7 @@ export class AlpineCameraRig {
     if (this.mode === 'drone' || this.mode === 'crest_cctv') {
       if (this.pressedKeys.size > 0 && !sim.isPlayerRiding()) {
         this.tweenActive = false;
+        this.snowcatTrackActive = false;
         let moveFwd = 0;
         let moveRight = 0;
         let zoomDelta = 0;
@@ -641,6 +694,15 @@ export class AlpineCameraRig {
           const nextDist = clamp(camDist * (1 + zoomDelta * dt * 1.15), this.controls.minDistance, this.controls.maxDistance);
           curOffset.setLength(nextDist);
           this.camera.position.copy(this.controls.target).add(curOffset);
+        }
+      } else if (this.snowcatTrackActive) {
+        if (!sim.snowcat.active) {
+          this.snowcatTrackActive = false;
+        } else {
+          this.computeSnowcatGoals(sim);
+          const alpha = 1 - Math.exp(-dt * 4.6);
+          this.camera.position.lerp(this.tweenCamGoal, alpha);
+          this.controls.target.lerp(this.tweenTargetGoal, alpha);
         }
       } else if (this.tweenActive) {
         const alpha = 1 - Math.exp(-dt * 6.8);

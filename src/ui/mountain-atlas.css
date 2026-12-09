@@ -3624,14 +3624,14 @@ body.is-placing-obstacle canvas {
     padding: 4px 6px;
     font-size: 12px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 4px 8px;
     padding: 6px 10px 5px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(
     .quality-lens-legend,
     .quality-lens-restore,
     #forecast-provenance,
@@ -3645,18 +3645,18 @@ body.is-placing-obstacle canvas {
   ) {
     display: none;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-header {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-header {
     grid-column: 1;
     grid-row: 1;
     display: flex;
     align-items: center;
     padding: 0;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
     font-size: 19px;
     line-height: 1;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-row {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-row {
     grid-column: 2;
     grid-row: 1;
     justify-content: flex-end;
@@ -3664,36 +3664,36 @@ body.is-placing-obstacle canvas {
     padding: 0;
     margin: 0;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions {
     width: auto;
     justify-content: flex-end;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #btn-toggle-chart {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #btn-toggle-chart {
     min-height: 28px;
     padding: 3px 9px;
     font-size: 12px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-controls {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-controls {
     grid-column: 1 / -1;
     grid-row: 2;
     align-items: center;
     gap: 7px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback {
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback .play-day-btn {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback .play-day-btn {
     min-height: 30px;
     padding: 3px 8px;
     font-size: 12px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-speed {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-speed {
     min-height: 30px;
     padding: 2px 6px;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline .hour-tick {
+  #hud-root:has(#skier-inspector:not([hidden]), #slope-tool-banner:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline .hour-tick {
     min-height: 24px;
     gap: 2px;
   }
