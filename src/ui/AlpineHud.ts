@@ -1477,7 +1477,7 @@ export class AlpineHud {
                   <button class="hud-btn reset-mini-btn" id="btn-reset-physics" title="Reset physics factors to 1× defaults">Reset</button>
                 </div>
                 <div class="phys-live-strip" id="phys-live-strip">
-                  <span><strong id="phys-v-speed">0</strong> km/h</span>
+                  <span><strong id="phys-v-speed">0</strong> <span id="phys-v-speed-unit">km/h</span></span>
                   <span>Ice <strong id="phys-v-ice">0%</strong></span>
                   <span>Near <strong id="phys-v-nearmiss">0</strong>/m</span>
                   <span>Falls <strong id="phys-v-wipeout">0</strong></span>
@@ -5377,6 +5377,8 @@ export class AlpineHud {
     }
     const speedOut = this.units === 'imperial' ? Math.round(t.avgSpeedKmh * 0.621371) : Math.round(t.avgSpeedKmh);
     this.physValSpeed.textContent = String(speedOut);
+    const speedUnitEl = this.physValSpeed.parentElement?.querySelector('#phys-v-speed-unit');
+    if (speedUnitEl) speedUnitEl.textContent = this.units === 'imperial' ? 'mph' : 'km/h';
     this.physValIce.textContent = `${Math.round(t.scrapedIcePct)}%`;
     this.physValNearMiss.textContent = String(t.nearMissPerMin);
     this.physValWipeout.textContent = String(t.wipeoutCount);
@@ -5441,8 +5443,8 @@ export class AlpineHud {
     const runs = agent.runsCompleted ?? 1;
     const vertOut =
       this.units === 'imperial'
-        ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084)}ft vert`
-        : `${Math.round(agent.verticalMeters ?? 0)}m vert`;
+        ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084).toLocaleString()} ft vert`
+        : `${Math.round(agent.verticalMeters ?? 0).toLocaleString()} m vert`;
     const topKmh = agent.peakSpeedKmh ?? kmh;
     const topOut =
       this.units === 'imperial'
