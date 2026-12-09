@@ -354,10 +354,10 @@ function buildSkierMeshes() {
   const torsoParts = [
     // Shell jacket core (hips around y=0.88, shoulders y=1.34)
     makeTransformedPart(new THREE.CapsuleGeometry(0.18, 0.36, 4, 8), 0xffffff, 0, 1.12, -0.02, 0.14, 0, 0),
-    // Broad shoulder cap
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.14, 0.22), 0xf8fafc, 0, 1.32, 0.02, 0.12, 0, 0),
+    // Smooth rounded shoulder cap spanning left (+X) to right (-X) shoulder sockets
+    makeTransformedPart(new THREE.CapsuleGeometry(0.088, 0.26, 4, 8), 0xf8fafc, 0, 1.32, 0.02, 0.12, 0, Math.PI / 2),
     // Compact avalanche pack shading slightly darker than jacket
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.30, 0.11), 0xb8c4d4, 0, 1.16, -0.17, 0.14, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.28, 0.11), 0xb8c4d4, 0, 1.15, -0.17, 0.14, 0, 0),
     // Left & Right upper/forearms angling cleanly from shoulders (x=±0.22, y=1.28) to mittens (x=±0.29, y=0.96, z=+0.26)
     makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, 0.255, 1.12, 0.13, -0.62, 0, 0.18),
     makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, -0.255, 1.12, 0.13, -0.62, 0, -0.18),

@@ -134,6 +134,7 @@
   border: 1px solid #c3c5d3;
   border-radius: 10px;
   background: var(--dir-surface);
+  text-overflow: ellipsis;
   color: var(--dir-ink);
   padding: 11px 16px 11px 44px;
   font: 500 16px/1.35 var(--dir-font);
@@ -142,6 +143,7 @@
 
 #directory-shell input[type='search']::placeholder {
   color: var(--dir-muted);
+  text-overflow: ellipsis;
 }
 
 #directory-shell input[type='search']:focus {

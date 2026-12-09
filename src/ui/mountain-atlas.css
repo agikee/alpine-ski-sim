@@ -302,6 +302,25 @@ input[type='range'].alpine-slider:focus-visible {
 .render-off-sub {
   color: #c8cada;
 }
+.hero-region-list:empty {
+  display: none;
+}
+.render-off-content:has(#hero-region-list:empty) #hero-winner-reason {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.render-off-content:has(#hero-region-list:empty) #hero-winner-reason::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(215, 247, 106, 0.28);
+  border-top-color: var(--atlas-lime);
+  animation: atlas-spin 720ms linear infinite;
+  flex-shrink: 0;
+}
 .hero-resort-row {
   background: #22243a;
   border: 1px solid #363954;
