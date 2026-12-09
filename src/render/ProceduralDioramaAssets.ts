@@ -702,17 +702,20 @@ function buildStructures() {
     new THREE.Mesh(gondolaWinGeo, gondolaWindowMat),
   ];
 
-  // 4. Multi-Gable Timber & Stone Alpine Day Lodge with Sun Deck, Railings & Chimney
+  // 4. Multi-Gable Timber & Stone Alpine Day Lodge with Snow-Apron Collar, Sun Deck, Timber Facade & Chimney
   const chalet = new THREE.Group();
   const chaletWindowMats: THREE.MeshLambertMaterial[] = [];
   const chaletStructParts = [
-    // Deep granite foundation skirt (extends below y=0 to stay anchored on alpine slopes) + stone chimney & flue cap
+    // Deep granite foundation skirt + wind-drifted snow-apron collar anchoring the lodge organically into snow slopes
     makeTransformedPart(new THREE.BoxGeometry(15.6, 6.0, 11.8), 0x64748b, 0, -1.45, 0),
+    makeTransformedAoPart(new THREE.BoxGeometry(17.2, 0.52, 13.4), 0xcfddec, 0xf2f7fc, -0.26, 0.26, 0, 0.08, 0),
+    // Stone chimney + weathered granite cornice band + snow cap & stainless flue cowl
     makeTransformedPart(new THREE.BoxGeometry(1.5, 10.6, 1.5), 0x475569, -4.6, 5.3, -2.6),
+    makeTransformedPart(new THREE.BoxGeometry(1.66, 0.22, 1.66), 0x64748b, -4.6, 9.85, -2.6),
     makeTransformedPart(new THREE.BoxGeometry(1.78, 0.28, 1.78), 0xf8fafc, -4.6, 10.68, -2.6),
     makeTransformedPart(new THREE.CylinderGeometry(0.28, 0.32, 0.55, 8), 0x334155, -4.6, 11.05, -2.6),
     makeTransformedPart(new THREE.ConeGeometry(0.46, 0.24, 8), 0x94a3b8, -4.6, 11.42, -2.6),
-    // Wrap-around warm larch-timber sun deck + railing + deep hillside pilings
+    // Wrap-around warm larch-timber sun deck + railing + cedar picnic tables + deep hillside pilings
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0xa8551e, 0, 1.60, 6.8),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -7.6, -1.4, 8.75),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -2.6, -1.4, 8.75),
@@ -724,8 +727,22 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 0.0, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 3.9, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 7.8, 2.08, 9.0),
-    // Main warm cedar great-room + panoramic window timber mullions + side dining wing
+    // Twin cedar deck picnic tables with snow dusting
+    ...[-4.2, 1.8].flatMap(tx => [
+      makeTransformedPart(new THREE.BoxGeometry(2.1, 0.12, 0.95), 0x7c2d12, tx, 2.42, 6.9),
+      makeTransformedPart(new THREE.BoxGeometry(1.9, 0.08, 0.82), 0xf1f5f9, tx, 2.50, 6.9),
+      makeTransformedPart(new THREE.BoxGeometry(2.1, 0.10, 0.34), 0x9a3412, tx, 2.12, 7.65),
+      makeTransformedPart(new THREE.BoxGeometry(2.1, 0.10, 0.34), 0x9a3412, tx, 2.12, 6.15),
+    ]),
+    // Main warm cedar great-room + corner timber posts + horizontal eave cornice + panoramic window mullions + side dining wing
     makeTransformedPart(new THREE.BoxGeometry(14.0, 4.4, 9.8), 0xc2651a, 0, 3.75, -0.2),
+    // Heavy dark-timber corner posts & mid-wall log belt breaking up side/rear facades
+    makeTransformedPart(new THREE.BoxGeometry(0.46, 4.5, 0.46), 0x451a03, -6.92, 3.75, -5.02),
+    makeTransformedPart(new THREE.BoxGeometry(0.46, 4.5, 0.46), 0x451a03, 6.92, 3.75, -5.02),
+    makeTransformedPart(new THREE.BoxGeometry(0.46, 4.5, 0.46), 0x451a03, -6.92, 3.75, 4.62),
+    makeTransformedPart(new THREE.BoxGeometry(0.46, 4.5, 0.46), 0x451a03, 6.92, 3.75, 4.62),
+    makeTransformedPart(new THREE.BoxGeometry(14.32, 0.24, 10.12), 0x451a03, 0, 5.75, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(14.26, 0.18, 10.06), 0x6b3210, 0, 1.85, -0.2),
     makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 4.80, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 2.30, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(10.8, 0.14, 10.20), 0x451a03, 0, 3.55, -0.15),
@@ -734,7 +751,14 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.20, 2.65, 10.22), 0x451a03, 0.0, 3.55, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(0.20, 2.65, 10.22), 0x451a03, 2.65, 3.55, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(0.22, 2.65, 10.22), 0x451a03, 5.3, 3.55, -0.15),
+    // Side-wall & dining-wing framed timber mullions
+    makeTransformedPart(new THREE.BoxGeometry(14.28, 0.20, 5.4), 0x451a03, 0, 4.55, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(14.28, 0.20, 5.4), 0x451a03, 0, 2.65, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(14.28, 1.95, 0.18), 0x451a03, 0, 3.60, -0.2),
     makeTransformedPart(new THREE.BoxGeometry(6.8, 3.4, 6.4), 0x9a3412, 6.2, 3.25, 1.6),
+    makeTransformedPart(new THREE.BoxGeometry(4.4, 0.18, 6.68), 0x451a03, 6.2, 4.18, 1.6),
+    makeTransformedPart(new THREE.BoxGeometry(4.4, 0.18, 6.68), 0x451a03, 6.2, 2.45, 1.6),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 1.75, 6.68), 0x451a03, 6.2, 3.32, 1.6),
     // Steep main gable slate roof + thick frosted snow blanket + wing roof
     makeTransformedPart(new THREE.ConeGeometry(11.6, 4.0, 4), 0x334155, 0, 7.85, -0.2, 0, Math.PI * 0.25, 0),
     makeTransformedPart(new THREE.ConeGeometry(11.4, 3.8, 4), 0xf8fafc, 0, 8.12, -0.2, 0, Math.PI * 0.25, 0),
@@ -752,9 +776,12 @@ function buildStructures() {
     emissiveIntensity: 0.35,
   });
   chaletWindowMats.push(windowMat);
-  const winGeo = new THREE.BoxGeometry(10.6, 2.4, 10.05);
-  const winMesh = new THREE.Mesh(winGeo, windowMat);
-  winMesh.position.set(0, 3.55, -0.15);
+  const winParts = [
+    makeTransformedPart(new THREE.BoxGeometry(10.6, 2.4, 10.05), 0xffffff, 0, 3.55, -0.15),
+    makeTransformedPart(new THREE.BoxGeometry(14.12, 1.80, 5.10), 0xffffff, 0, 3.60, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(4.10, 1.62, 6.52), 0xffffff, 6.2, 3.32, 1.6),
+  ];
+  const winMesh = new THREE.Mesh(mergeParts(winParts), windowMat);
   chalet.add(winMesh);
 
   // 5. Axess/Skidata RFID Gate, Difficulty-Tintable Piste Marker Pole, Safety B-Net, SLOW Sign, Snowmaking Tower, Timber Signpost, Ski Rack

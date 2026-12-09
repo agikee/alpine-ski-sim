@@ -100,15 +100,37 @@ export function computeSafeCrestPose(sector?: ResortSectorTerrain | null): Camer
 
   const sp = sector.steepPitchFocus;
   const wb = sector.worldBounds;
-  const targetX = sp ? sp.x : -2;
-  const targetZ = sp ? sp.z : -12;
-  const targetY = sector.getElevation(targetX, targetZ) + 2;
+  const focusX = sp ? sp.x : -2;
+  const focusZ = sp ? sp.z : -12;
 
-  const sideSign = targetX >= 0 ? -1 : 1;
-  const camX = clamp(targetX + sideSign * 56, wb.minX + 14, wb.maxX - 14);
-  const camZ = clamp(targetZ + 76, wb.minZ + 14, wb.maxZ - 14);
+  // Align camera along the steep trail's actual downhill tangent so Camera: Steep slope
+  // looks heroically up the steepest carving pitch rather than across an empty flank.
+  let downX = 0;
+  let downZ = 1;
+  const trailIdx = sector.findNearestTrail(focusX, focusZ, 90);
+  if (trailIdx >= 0) {
+    const g = sector.sampleTrailGuidance(trailIdx, focusX, focusZ, 16);
+    const len = Math.hypot(g.tangentX, g.tangentZ);
+    if (len > 1e-4) {
+      downX = g.tangentX / len;
+      downZ = g.tangentZ / len;
+    }
+  }
+  const sideX = -downZ;
+  const sideZ = downX;
+  // Pick the flank closer to sector center so the camera stays inside the bowl and shows neighbouring runs
+  const dotCenter = sideX * (0 - focusX) + sideZ * (0 - focusZ);
+  const sideSign = dotCenter >= 0 ? 1 : -1;
+
+  // Aim slightly uphill along the steep pitch so the crest & incoming skiers fill the center frame
+  const targetX = clamp(focusX - downX * 14, wb.minX + 18, wb.maxX - 18);
+  const targetZ = clamp(focusZ - downZ * 14, wb.minZ + 18, wb.maxZ - 18);
+  const targetY = sector.getElevation(targetX, targetZ) + 2.5;
+
+  const camX = clamp(focusX + downX * 72 + sideX * sideSign * 34, wb.minX + 14, wb.maxX - 14);
+  const camZ = clamp(focusZ + downZ * 72 + sideZ * sideSign * 34, wb.minZ + 14, wb.maxZ - 14);
   const camGround = sector.getElevation(camX, camZ);
-  const baseCamY = Math.max(targetY + 32, camGround + 42);
+  const baseCamY = Math.max(targetY + 27, camGround + 31);
 
   const camY = ensureClearSightlineY(
     (x, z) => sector.getElevation(x, z),
