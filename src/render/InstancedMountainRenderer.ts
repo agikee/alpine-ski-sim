@@ -21,6 +21,7 @@ import { MAX_SKIERS, SkierSimulation, type InterpolatedAgentPose } from '../sim/
 import type { PlacedObstacle, SkierAgent } from '../sim/types.ts';
 import { buildProceduralDioramaKit } from './ProceduralDioramaAssets.ts';
 import { findSafeChaletPlacement } from './chaletPlacement.ts';
+import { computeDownhillDropInProgress } from '../sim/dropInPlacement.ts';
 
 interface InstancedPartGroup {
   meshes: THREE.InstancedMesh[];
@@ -818,8 +819,24 @@ export class InstancedMountainRenderer {
       slopeFn,
       trailFn,
     );
-    this.populatePisteMarkers(kit.pisteMarker, sector, elevFn, trailFn);
-    this.populateResortFurniture(kit, sector, baseX, baseZ, summitX, summitZ, baseCx, baseCz, baseChaletYaw, elevFn, trailFn);
+    this.populatePisteMarkers(kit.pisteMarker, sector, elevFn, trailFn, chaletTerminals, baseCx, baseCz, sumCx, sumCz);
+    this.populateResortFurniture(
+      kit,
+      sector,
+      baseX,
+      baseZ,
+      summitX,
+      summitZ,
+      baseCx,
+      baseCz,
+      sumCx,
+      sumCz,
+      baseChaletYaw,
+      chaletLifts,
+      chaletTerminals,
+      elevFn,
+      trailFn,
+    );
   }
 
   private buildLiftHaulCables(
@@ -1014,14 +1031,23 @@ export class InstancedMountainRenderer {
     sector: ResortSectorTerrain | null,
     elevFn: (x: number, z: number) => number,
     trailFn: (x: number, z: number) => { outsidePisteDist?: number },
+    terminals: ReadonlyArray<{ x: number; z: number }>,
+    baseCx: number,
+    baseCz: number,
+    sumCx: number,
+    sumCz: number,
   ): void {
     const markerSpots: Array<{ x: number; z: number; yaw: number; hex: number }> = [];
     const diffHex = (diff: string): number =>
       diff === 'easy' ? 0x22c55e : diff === 'intermediate' ? 0x38bdf8 : diff === 'advanced' ? 0xf97316 : 0xef4444;
     const tryAddMarker = (x: number, z: number, yaw: number, hex: number): void => {
       if (markerSpots.length >= 440) return;
-      // Keep boundary poles strictly on outer piste edges, never inside merged or shared runs.
+      // Keep boundary poles strictly on outer piste edges, never inside merged runs, terminals, or chalets.
       if ((trailFn(x, z).outsidePisteDist ?? 0) < -2.2) return;
+      if (Math.hypot(x - baseCx, z - baseCz) < 12.5 || Math.hypot(x - sumCx, z - sumCz) < 12.5) return;
+      for (let i = 0; i < terminals.length; i++) {
+        if (Math.hypot(x - terminals[i].x, z - terminals[i].z) < 10.5) return;
+      }
       for (let i = 0; i < markerSpots.length; i++) {
         const dx = markerSpots[i].x - x;
         const dz = markerSpots[i].z - z;
@@ -1089,10 +1115,25 @@ export class InstancedMountainRenderer {
     summitZ: number,
     baseCx: number,
     baseCz: number,
+    sumCx: number,
+    sumCz: number,
     baseChaletYaw: number,
+    lifts: ReadonlyArray<LiftPath>,
+    terminals: ReadonlyArray<{ x: number; z: number }>,
     elevFn: (x: number, z: number) => number,
     trailFn: (x: number, z: number) => { outsidePisteDist?: number },
   ): void {
+    const clearOfStructures = (x: number, z: number, minTermDist: number, minLiftDist: number): boolean => {
+      if (Math.hypot(x - baseCx, z - baseCz) < 13.5 || Math.hypot(x - sumCx, z - sumCz) < 13.5) return false;
+      for (let i = 0; i < terminals.length; i++) {
+        if (Math.hypot(x - terminals[i].x, z - terminals[i].z) < minTermDist) return false;
+      }
+      for (let i = 0; i < lifts.length; i++) {
+        if (lifts[i].distanceTo(x, z) < minLiftDist) return false;
+      }
+      return true;
+    };
+
     // 1. Snowmaking Tower Fan Guns along primary/easy/intermediate groomer margins
     const gunSpots: Array<{ x: number; z: number; yaw: number }> = [];
     if (sector) {
@@ -1108,8 +1149,9 @@ export class InstancedMountainRenderer {
           const side = gunSpots.length % 2 === 0 ? 1 : -1;
           const gx = pt.x + pt.rightX * hw * side;
           const gz = pt.z + pt.rightZ * hw * side;
-          // Never drop a snow gun inside an adjacent merged ski run.
+          // Never drop a snow gun inside an adjacent merged ski run, lift terminal, lift line, or chalet.
           if ((trailFn(gx, gz).outsidePisteDist ?? 0) < -1.0) continue;
+          if (!clearOfStructures(gx, gz, 12.5, 8.0)) continue;
           const yaw = Math.atan2(-pt.rightX * side + pt.tangentX * 0.45, -pt.rightZ * side + pt.tangentZ * 0.45);
           gunSpots.push({ x: gx, z: gz, yaw });
         }
@@ -1120,6 +1162,7 @@ export class InstancedMountainRenderer {
         const cx = z < -90 ? getEastTrailCenterX(z) : 0;
         const tr = getTrailInfo(cx, z);
         const gx = tr.nearestCenterX + tr.corridorHalfWidth * 0.92 * side;
+        if (!clearOfStructures(gx, z, 12.5, 8.0)) continue;
         gunSpots.push({ x: gx, z, yaw: Math.atan2(-side, 0.45) });
       }
     }
@@ -1134,20 +1177,22 @@ export class InstancedMountainRenderer {
       commitGroup(gunGroup, gunSpots.length);
     }
 
-    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza (kept strictly outside pistes & player drop-ins)
+    // 2. Trail Junction Timber Signposts at mid-mountain forks + summit unload plaza (kept strictly outside pistes, structures & player drop-ins)
     const signSpots: Array<{ x: number; z: number; yaw: number }> = [];
     const dropInPts: Array<{ x: number; z: number }> = [];
     if (sector) {
       for (let tIdx = 0; tIdx < sector.compiledTrails.length; tIdx++) {
         const ct = sector.compiledTrails[tIdx];
         const runShare = ct.spec.mappedReturn ? ct.coreEndP : 1;
-        const dropProg = sector.spec.courseRide ? 0 : Math.min(0.78, Math.max(0.06, ct.coreStartP / runShare + 0.04)) * runShare;
+        const baseDropProg = sector.spec.courseRide ? 0 : Math.min(0.78, Math.max(0.06, ct.coreStartP / runShare + 0.04)) * runShare;
+        const dropProg = computeDownhillDropInProgress(sector, tIdx, baseDropProg);
         const pt = sector.samplePointAtProgress(tIdx, dropProg);
         dropInPts.push({ x: pt.x, z: pt.z });
       }
     }
     const pushSignIfEdge = (x: number, z: number, yaw: number): void => {
       if ((trailFn(x, z).outsidePisteDist ?? 0) < 2.2) return;
+      if (!clearOfStructures(x, z, 11.5, 7.5)) return;
       for (let i = 0; i < dropInPts.length; i++) {
         if (Math.hypot(x - dropInPts[i].x, z - dropInPts[i].z) < 18) return;
       }
