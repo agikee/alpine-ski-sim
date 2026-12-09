@@ -2188,7 +2188,8 @@ export class InstancedMountainRenderer {
       wMat.emissiveIntensity = isNight ? 3.2 : 0.32;
     }
     if (this.gondolaWindowMat) {
-      this.gondolaWindowMat.emissiveIntensity = isNight ? 1.8 : 0.24;
+      this.gondolaWindowMat.color.setHex(isNight ? 0xffdfa8 : 0x6ea4d8);
+      this.gondolaWindowMat.emissiveIntensity = isNight ? 1.85 : 0.12;
     }
 
     if (dirtyTracks) {

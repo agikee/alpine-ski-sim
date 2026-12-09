@@ -609,27 +609,28 @@ function buildStructures() {
   // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (Doppelmayr CWA Omega silhouette, y=0 grip -> y=-2.86 floor)
   const gondolaParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.48, 6), 0x334155, 0, -0.74, 0),
-    // Roof hanger yoke + white cabin crown
-    makeTransformedPart(new THREE.BoxGeometry(0.85, 0.10, 0.16), 0x334155, 0, -1.40, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.48, 6), 0x94a3b8, 0, -0.74, 0),
+    // Galvanized roof hanger yoke + white cabin crown
+    makeTransformedPart(new THREE.BoxGeometry(0.85, 0.10, 0.16), 0x64748b, 0, -1.40, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.15, 0.24, 2.55), 0xf8fafc, 0, -1.52, 0),
     // 4 vertical dark structural corner window pillars framing the panoramic glass
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, -0.99, -2.02, -1.20),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, 0.99, -2.02, -1.20),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, -0.99, -2.02, 1.20),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, 0.99, -2.02, 1.20),
-    // Crimson lower body + twin exterior ski-quiver racks on sides + dark bumper skirt
-    makeTransformedPart(new THREE.BoxGeometry(2.18, 0.55, 2.58), 0xb91c1c, 0, -2.55, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x334155, -1.14, -2.52, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x334155, 1.14, -2.52, 0),
-    makeTransformedPart(new THREE.BoxGeometry(2.05, 0.14, 2.45), 0x1e293b, 0, -2.86, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, -0.99, -2.02, -1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, 0.99, -2.02, -1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, -0.99, -2.02, 1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x263248, 0.99, -2.02, 1.20),
+    // Brushed-silver beltline trim + vibrant alpine-crimson lower body + exterior ski-quiver racks + slate bumper
+    makeTransformedPart(new THREE.BoxGeometry(2.22, 0.07, 2.62), 0xe2e8f0, 0, -2.28, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.18, 0.50, 2.58), 0xdc2626, 0, -2.56, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x475569, -1.14, -2.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x475569, 1.14, -2.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(2.05, 0.14, 2.45), 0x334155, 0, -2.86, 0),
   ];
   const gondolaWinGeo = new THREE.BoxGeometry(1.94, 0.84, 2.38);
   gondolaWinGeo.translate(0, -2.02, 0);
   const gondolaWindowMat = new THREE.MeshLambertMaterial({
-    color: 0xbfe3ff,
+    color: 0x6ea4d8,
     emissive: 0xffc778,
-    emissiveIntensity: 0.28,
+    emissiveIntensity: 0.12,
   });
   const gondolaCabin = [
     ...buildSingleLambertMesh(mergeParts(gondolaParts)),
@@ -644,20 +645,20 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(15.6, 6.0, 11.8), 0x64748b, 0, -1.45, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.5, 10.6, 1.5), 0x475569, -4.6, 5.3, -2.6),
     makeTransformedPart(new THREE.BoxGeometry(1.72, 0.28, 1.72), 0xf8fafc, -4.6, 10.68, -2.6),
-    // Wrap-around timber sun deck + railing + deep hillside pilings
-    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0x92400e, 0, 1.60, 6.8),
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, -7.6, -1.4, 8.75),
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, -2.6, -1.4, 8.75),
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, 2.6, -1.4, 8.75),
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x5c3415, 7.6, -1.4, 8.75),
-    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.12, 0.14), 0x78350f, 0, 2.52, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -7.8, 2.08, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, -3.9, 2.08, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 0.0, 2.08, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 3.9, 2.08, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x78350f, 7.8, 2.08, 9.0),
-    // Main timber great-room + panoramic window timber mullions + side dining wing
-    makeTransformedPart(new THREE.BoxGeometry(14.0, 4.4, 9.8), 0xb45309, 0, 3.75, -0.2),
+    // Wrap-around warm larch-timber sun deck + railing + deep hillside pilings
+    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0xa8551e, 0, 1.60, 6.8),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -7.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -2.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, 2.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, 7.6, -1.4, 8.75),
+    makeTransformedPart(new THREE.BoxGeometry(16.6, 0.12, 0.14), 0x8f4616, 0, 2.52, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -7.8, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -3.9, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 0.0, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 3.9, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 7.8, 2.08, 9.0),
+    // Main warm cedar great-room + panoramic window timber mullions + side dining wing
+    makeTransformedPart(new THREE.BoxGeometry(14.0, 4.4, 9.8), 0xc2651a, 0, 3.75, -0.2),
     makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 4.80, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(11.0, 0.22, 10.22), 0x451a03, 0, 2.30, -0.15),
     makeTransformedPart(new THREE.BoxGeometry(10.8, 0.14, 10.20), 0x451a03, 0, 3.55, -0.15),
