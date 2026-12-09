@@ -5558,14 +5558,18 @@ export class AlpineHud {
     this.topbarEl.classList.toggle('zen-hidden', enabled);
     this.topbarEl.inert = enabled;
     this.trailMapCardEl.classList.toggle('zen-hidden', enabled);
+    this.trailMapCardEl.inert = enabled;
     this.drawerEl.classList.toggle('zen-hidden', enabled);
+    this.drawerEl.inert = enabled;
     if (enabled) this.setDayPlanOpen(false);
     this.forecastDockEl.classList.toggle('zen-hidden', enabled);
+    this.forecastDockEl.inert = enabled;
     this.exitZenBtn.classList.toggle('hidden', !enabled);
     if (enabled) {
       this.closeOtherPanels();
       this.zonePinsLayer.style.display = 'none';
       this.trailPinsLayer.style.display = 'none';
+      this.exitZenBtn.focus({ preventScroll: true });
     } else {
       const vis = this.renderEnabled && this.pinsVisible ? 'block' : 'none';
       this.zonePinsLayer.style.display = vis;

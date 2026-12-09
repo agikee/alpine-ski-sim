@@ -2776,9 +2776,13 @@ body.is-placing-obstacle canvas {
   outline: 2px solid var(--atlas-blue);
   outline-offset: 2px;
 }
-:is(#forecast-dock, .view-settings, .lab-drawer, .trail-map-card, #skier-inspector, #scale-guide-popover) :is(.hud-btn, summary, select, button):focus-visible {
+:is(#forecast-dock, .view-settings, .lab-drawer, .trail-map-card, #skier-inspector, #scale-guide-popover) :is(.hud-btn, summary, select, button):focus-visible,
+#btn-exit-zen:focus-visible {
   outline: 2px solid var(--atlas-lime);
   outline-offset: 2px;
+}
+.zen-hidden {
+  visibility: hidden !important;
 }
 
 /* Restore predicted snow surface bar when Natural / alternate layer is active inside forecast dock */

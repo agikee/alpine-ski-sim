@@ -627,42 +627,70 @@ function buildStructures() {
     // Flared snow-drift collar + deep concrete pier keep lift towers anchored on steep pitches.
     makeTransformedAoPart(new THREE.ConeGeometry(1.72, 0.95, 8), 0xcfddec, 0xf2f7fc, -0.45, 0.50, 0, 0.02, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.68, 1.18, 4.4, 8), 0x8a99ad, 0, -0.95, 0),
-    // Bright orange impact tower pad around base
+    // Bright orange impact tower pad around base + bolted steel flange ring
     makeTransformedPart(new THREE.CylinderGeometry(0.64, 0.72, 2.1, 8), 0xf97316, 0, 1.95, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.76, 0.78, 0.16, 8), 0x475569, 0, 0.85, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.56, 10.6, 8), 0x475569, 0, 7.4, 0),
-    // Maintenance service ladder on uphill face
-    makeTransformedPart(new THREE.BoxGeometry(0.42, 11.4, 0.12), 0x94a3b8, 0, 6.8, 0.46),
+    // Tower number plaque facing oncoming skiers
+    makeTransformedPart(new THREE.BoxGeometry(0.66, 0.52, 0.08), 0xf8fafc, 0, 6.2, -0.46),
+    makeTransformedPart(new THREE.BoxGeometry(0.56, 0.08, 0.09), 0x1e293b, 0, 6.38, -0.47),
+    // Maintenance service ladder + safety hoop rungs on uphill face
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 11.4, 0.10), 0x94a3b8, 0, 6.8, 0.46),
+    ...[4.2, 6.4, 8.6, 10.8].map(hy =>
+      makeTransformedPart(new THREE.BoxGeometry(0.56, 0.08, 0.42), 0x64748b, 0, hy, 0.62),
+    ),
     // Cross-arm beam + diagonal steel knee braces (\/ from mast x=±0.24 up to cross-arm x=±2.06)
     makeTransformedPart(new THREE.BoxGeometry(6.9, 0.46, 0.52), 0x334155, 0, 12.75, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, -1.15, 11.65, 0, 0, 0, 0.78),
     makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, 1.15, 11.65, 0, 0, 0, -0.78),
-    // Yellow catwalk bar + 6-wheel sheave train rocker beams
-    makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, -2.9, 12.75, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, 2.9, 12.75, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, -0.85, 0, 0, Math.PI * 0.5),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, 0.0, 0, 0, Math.PI * 0.5),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, -2.9, 12.92, 0.85, 0, 0, Math.PI * 0.5),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, -0.85, 0, 0, Math.PI * 0.5),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, 0.0, 0, 0, Math.PI * 0.5),
-    makeTransformedPart(new THREE.CylinderGeometry(0.22, 0.22, 0.14, 8), 0x0f172a, 2.9, 12.92, 0.85, 0, 0, Math.PI * 0.5),
+    // Galvanized maintenance catwalk deck + twin safety handrails across the cross-arm
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.08, 0.68), 0x94a3b8, 0, 13.02, 0.34),
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.06, 0.06), 0xcbd5e1, 0, 13.86, 0.64),
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.05, 0.05), 0x94a3b8, 0, 13.46, 0.64),
+    ...[-2.7, -0.9, 0.9, 2.7].map(rx =>
+      makeTransformedPart(new THREE.BoxGeometry(0.06, 0.88, 0.06), 0x94a3b8, rx, 13.44, 0.64),
+    ),
+    // Doppelmayr yellow rocker beams + 8-wheel rubber-lined sheave train with silver wheel hubs
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.30, 3.05), 0xf59e0b, -2.9, 12.72, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.30, 3.05), 0xf59e0b, 2.9, 12.72, 0),
+    ...[-1.14, -0.38, 0.38, 1.14].flatMap(sz => [
+      makeTransformedPart(new THREE.CylinderGeometry(0.23, 0.23, 0.14, 10), 0x0f172a, -2.9, 12.92, sz, 0, 0, Math.PI * 0.5),
+      makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 8), 0x94a3b8, -2.9, 12.92, sz, 0, 0, Math.PI * 0.5),
+      makeTransformedPart(new THREE.CylinderGeometry(0.23, 0.23, 0.14, 10), 0x0f172a, 2.9, 12.92, sz, 0, 0, Math.PI * 0.5),
+      makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 8), 0x94a3b8, 2.9, 12.92, sz, 0, 0, Math.PI * 0.5),
+    ]),
   ];
 
   // 3. Six-Pack Detachable Chair (y=0 = cable grip, y=-2.32 = bench seat matching ChairliftSystem)
-  // Galvanized steel hanger + alpine-slate rear shell + safety-amber trim strip keep chairs crisp from behind/below.
+  // Articulated detachable grip jaw + galvanized hanger + alpine-slate shell, side armrests & stainless footrest prongs.
   const chairParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
+    // Machined silver-steel spring clamp jaw + high-vis yellow Doppelmayr detachable grip shroud
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.14, 0.54), 0x94a3b8, 0, 0.02, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.20, 0.34), 0xf59e0b, 0, -0.02, 0),
     makeTransformedPart(new THREE.CylinderGeometry(0.062, 0.062, 2.32, 6), 0x94a3b8, 0, -1.16, -0.20),
+    // Angled hanger yoke connecting mast cleanly into backrest chassis
+    makeTransformedPart(new THREE.BoxGeometry(0.46, 0.12, 0.28), 0x64748b, 0, -1.86, -0.22),
     // Brushed aluminum under-seat frame + seat bench
     makeTransformedPart(new THREE.BoxGeometry(3.28, 0.14, 0.54), 0x475569, 0, -2.32, 0.0),
     // Alpine-slate backrest shell + high-vis amber rear trim stripe
-    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.48, 0.12), 0x3b5278, 0, -2.02, -0.24),
-    makeTransformedPart(new THREE.BoxGeometry(2.96, 0.10, 0.04), 0xf59e0b, 0, -2.02, -0.31),
-    // Padded dark-slate seat cushions + silver-steel safety bar & footrests
-    makeTransformedPart(new THREE.BoxGeometry(3.16, 0.06, 0.44), 0x263248, 0, -2.23, 0.02),
+    makeTransformedPart(new THREE.BoxGeometry(3.28, 0.50, 0.12), 0x3b5278, 0, -2.01, -0.24),
+    makeTransformedPart(new THREE.BoxGeometry(2.96, 0.10, 0.04), 0xf59e0b, 0, -2.01, -0.31),
+    // Side safety armrests framing both ends of the 6-pack bench
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.34, 0.48), 0x475569, -1.62, -2.14, 0.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.08, 0.34, 0.48), 0x475569, 1.62, -2.14, 0.0),
+    // Padded dark-slate seat cushions + subtle seat dividers
+    makeTransformedPart(new THREE.BoxGeometry(3.16, 0.06, 0.44), 0x1e293b, 0, -2.23, 0.02),
+    ...[-1.04, 0.0, 1.04].map(dx =>
+      makeTransformedPart(new THREE.BoxGeometry(0.04, 0.08, 0.42), 0x475569, dx, -2.20, 0.02),
+    ),
+    // Silver-steel safety restraint bar + vertical hangers + footrest bar with boot prongs
     makeTransformedPart(new THREE.BoxGeometry(3.22, 0.055, 0.055), 0xcbd5e1, 0, -1.78, 0.28),
     makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x94a3b8, -1.05, -2.31, 0.26),
     makeTransformedPart(new THREE.CylinderGeometry(0.032, 0.032, 1.06, 5), 0x94a3b8, 1.05, -2.31, 0.26),
     makeTransformedPart(new THREE.BoxGeometry(3.15, 0.065, 0.09), 0xcbd5e1, 0, -2.84, 0.25),
+    ...[-1.30, -0.52, 0.52, 1.30].map(fx =>
+      makeTransformedPart(new THREE.BoxGeometry(0.06, 0.05, 0.22), 0x94a3b8, fx, -2.84, 0.18),
+    ),
     // Galvanized headrest/canopy frame bar
     makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x64748b, 0, -1.68, -0.10, -0.25, 0, 0),
   ];
