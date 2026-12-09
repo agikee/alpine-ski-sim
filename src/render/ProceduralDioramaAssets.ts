@@ -539,20 +539,37 @@ function buildStructures() {
     makeTransformedAoPart(new THREE.BoxGeometry(STATION_DECK.width + 1.1, 0.42, STATION_DECK.depth + 1.1), 0xcfddec, 0xf2f7fc, -0.21, 0.21, 0, 0.04, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, -3.2, 2.25, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.15, 3.85, 1.5), 0x334155, 3.2, 2.25, 0),
-    // Galvanized support column collars & bracing
+    // Galvanized support column collars, base plates & diagonal steel truss bracing
     makeTransformedPart(new THREE.BoxGeometry(1.32, 0.34, 1.66), 0x64748b, -3.2, 1.12, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.32, 0.34, 1.66), 0x64748b, 3.2, 1.12, 0),
-    // Cantilevered lift-operator booth + panoramic sapphire glass mullions + sloped snow roof + hillside pier
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.18, 2.35), 0x475569, -3.2, 3.65, 1.1, 0.55, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.18, 2.35), 0x475569, 3.2, 3.65, 1.1, 0.55, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.18, 2.35), 0x475569, -3.2, 3.65, -1.1, -0.55, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.18, 2.35), 0x475569, 3.2, 3.65, -1.1, -0.55, 0, 0),
+    // Rubberized loading conveyor carpet + crisp white lane guides along boarding deck
+    makeTransformedPart(new THREE.BoxGeometry(2.85, 0.04, 7.6), 0x1e293b, 0, 0.978, 0.8),
+    makeTransformedPart(new THREE.BoxGeometry(0.10, 0.05, 7.5), 0xe2e8f0, -1.36, 0.982, 0.8),
+    makeTransformedPart(new THREE.BoxGeometry(0.10, 0.05, 7.5), 0xe2e8f0, 1.36, 0.982, 0.8),
+    // Cantilevered lift-operator booth + smoked panoramic glass mullions + warm desk sill + sloped snow roof + hillside pier
     makeTransformedPart(new THREE.BoxGeometry(2.3, 3.6, 2.8), 0x64748b, 4.9, -1.25, 2.4),
-    makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x334155, 4.9, 1.85, 2.4),
-    makeTransformedPart(new THREE.BoxGeometry(2.72, 1.05, 2.95), 0x60a5fa, 4.9, 2.25, 2.4),
-    // Dark anodized booth corner mullions & sloped snow-capped booth overhang
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 3.58, 2.25, 0.96),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 6.22, 2.25, 0.96),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 3.58, 2.25, 3.84),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x1e293b, 6.22, 2.25, 3.84),
+    makeTransformedPart(new THREE.BoxGeometry(2.6, 2.8, 3.2), 0x263248, 4.9, 1.85, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(2.70, 1.04, 2.94), 0x1e3a5f, 4.9, 2.25, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(2.72, 0.16, 2.96), 0x3b82f6, 4.9, 2.66, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(2.68, 0.12, 2.90), 0xf59e0b, 4.9, 1.66, 2.4),
+    // Dark anodized booth corner mullions, side entry door & sloped snow-capped booth overhang
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x0f172a, 3.58, 2.25, 0.96),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x0f172a, 6.22, 2.25, 0.96),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x0f172a, 3.58, 2.25, 3.84),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 1.12, 0.14), 0x0f172a, 6.22, 2.25, 3.84),
+    makeTransformedPart(new THREE.BoxGeometry(0.12, 1.85, 0.96), 0x1e293b, 6.19, 1.48, 2.4),
+    makeTransformedPart(new THREE.BoxGeometry(0.06, 0.24, 0.08), 0xcbd5e1, 6.27, 1.44, 2.04),
     makeTransformedPart(new THREE.BoxGeometry(2.96, 0.20, 3.52), 0x1e293b, 4.9, 3.30, 2.4, 0, 0, -0.06),
     makeTransformedPart(new THREE.BoxGeometry(2.86, 0.16, 3.42), 0xf4f8fc, 4.9, 3.46, 2.4, 0, 0, -0.06),
+    // Overhead loading-bay gantry sign strip & dual guide-wheel return sheaves
+    makeTransformedPart(new THREE.BoxGeometry(6.8, 0.42, 0.16), 0x0f172a, 0, 3.96, 5.95),
+    makeTransformedPart(new THREE.BoxGeometry(6.4, 0.14, 0.18), 0x38bdf8, 0, 3.96, 5.96),
+    makeTransformedPart(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 10), 0x64748b, -2.65, 3.52, -4.6, 0, 0, Math.PI * 0.5),
+    makeTransformedPart(new THREE.CylinderGeometry(0.42, 0.42, 0.22, 10), 0x64748b, 2.65, 3.52, -4.6, 0, 0, Math.PI * 0.5),
     // Paired edge markings make the raised platform ends visible beneath the roof.
     ...[-1, 1].flatMap(end => [
       makeTransformedPart(new THREE.BoxGeometry(8.6, 0.08, 0.52), 0x253044, 0, 0.98, end * 5.24),
@@ -581,6 +598,17 @@ function buildStructures() {
   termMesh.castShadow = true;
   termMesh.receiveShadow = true;
   termGroup.add(termMesh);
+
+  // Subtle recessed warm-white LED strips illuminating the loading bay underside at dawn/dusk
+  const bayLightParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.05, 8.6), 0xfef3c7, -2.55, 3.88, 0.4),
+    makeTransformedPart(new THREE.BoxGeometry(0.18, 0.05, 8.6), 0xfef3c7, 2.55, 3.88, 0.4),
+  ];
+  const bayLightsMesh = new THREE.Mesh(
+    mergeParts(bayLightParts),
+    new THREE.MeshLambertMaterial({ color: 0xfef3c7, emissive: 0xfde68a, emissiveIntensity: 0.65 }),
+  );
+  termGroup.add(bayLightsMesh);
 
   // Separate spinning bullwheel + radial spokes child mesh animated live with lift haul speed
   const bullwheelParts = [

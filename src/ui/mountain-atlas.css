@@ -1474,7 +1474,7 @@ dialog.resort-picker-dialog {
     width: auto;
     overflow: auto;
   }
-  #hud-root:has(#skier-inspector:not([hidden])) :is(.selected-slope-card, .atlas-top-controls) {
+  #hud-root:has(#skier-inspector:not([hidden]), #ride-results:not([hidden])) :is(.selected-slope-card, .atlas-top-controls) {
     display: none;
   }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover, .inspector-card {
@@ -2772,7 +2772,7 @@ body.is-placing-obstacle canvas {
 }
 
 /* Harmonize keyboard focus outlines to Mountain Atlas cobalt (paper) & lime (obsidian) */
-:is(.hud-topbar, .selected-slope-card, .resort-picker-dialog, .ride-lap-dialog) :is(.hud-btn, summary, select, button):focus-visible {
+:is(.hud-topbar, .selected-slope-card, .resort-picker-dialog, .ride-results) :is(.hud-btn, summary, select, button):focus-visible {
   outline: 2px solid var(--atlas-blue);
   outline-offset: 2px;
 }

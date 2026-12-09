@@ -724,6 +724,7 @@ export class AlpineHud {
   private readonly inspFatigueBar: HTMLElement;
   private readonly inspSessionEl: HTMLElement;
   private lastInspectedAgent: SkierAgent | null = null;
+  private lastPlayerLapSummary: PlayerLapSummary | null = null;
   private readonly inspAudioBtn: HTMLButtonElement;
   private readonly rideSelfBtn: HTMLButtonElement;
   private readonly rideEntryLabelEl: HTMLElement;
@@ -2656,6 +2657,9 @@ export class AlpineHud {
     this.syncSimpleMogulReadout();
     if (this.inspectorOpen && this.lastInspectedAgent) {
       this.updateInspector(this.lastInspectedAgent);
+    }
+    if (!this.rideResultsEl.hidden && this.lastPlayerLapSummary) {
+      this.renderPlayerLapStats(this.lastPlayerLapSummary);
     }
     if (this.activeSector) {
       this.renderTrailMapSvg();
@@ -5655,13 +5659,17 @@ export class AlpineHud {
     });
   }
 
-  public showPlayerLapSummary(summary: PlayerLapSummary): void {
+  private renderPlayerLapStats(summary: PlayerLapSummary): void {
     const u = this.units;
     const vertical = u === 'imperial'
       ? `${Math.round(summary.verticalM * 3.28084).toLocaleString()} ft`
       : `${Math.round(summary.verticalM).toLocaleString()} m`;
+    const totalSec = Math.max(0, Math.round(summary.durationSec));
+    const runTime = totalSec >= 60
+      ? `${Math.floor(totalSec / 60)}m ${String(totalSec % 60).padStart(2, '0')}s`
+      : `${totalSec} s`;
     const stats = [
-      ['Run time', `${Math.round(summary.durationSec)} s`],
+      ['Run time', runTime],
       ['Vertical', vertical],
       ['Top speed', this.formatSimSpeed(summary.peakSpeedKmh)],
       ['Peak carve', `${summary.peakCarveG.toFixed(1)} G`],
@@ -5679,6 +5687,11 @@ export class AlpineHud {
       cell.append(term, detail);
       return cell;
     }));
+  }
+
+  public showPlayerLapSummary(summary: PlayerLapSummary): void {
+    this.lastPlayerLapSummary = summary;
+    this.renderPlayerLapStats(summary);
     this.closeOtherPanels();
     this.rideBannerEl.classList.add('hidden');
     this.mobileRideControlsEl.classList.add('hidden');
