@@ -30,18 +30,19 @@ interface InstancedPartGroup {
 const MAX_OVERVIEW_RIDERS = 28;
 
 function createOverviewRiderMarkers(): THREE.Points {
-  // A light center and dark rim stay readable on all six snow surface colors.
+  // Refined alpine-ivory pin with crisp Mountain Atlas cobalt-slate rim readable across all six snow surface colors.
   const size = 32;
   const pixels = new Uint8Array(size * size * 4);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const radius = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
-      const center = radius < 0.53;
+      const center = radius < 0.58;
       const index = (y * size + x) * 4;
-      pixels[index] = center ? 255 : 18;
-      pixels[index + 1] = center ? 252 : 40;
-      pixels[index + 2] = center ? 237 : 53;
-      pixels[index + 3] = Math.round(255 * Math.max(0, Math.min(1, (1 - radius) * 8)));
+      pixels[index] = center ? 255 : 24;
+      pixels[index + 1] = center ? 253 : 30;
+      pixels[index + 2] = center ? 244 : 52;
+      const edgeAlpha = Math.max(0, Math.min(1, (1 - radius) * 5.5));
+      pixels[index + 3] = Math.round(255 * edgeAlpha * (center ? 0.96 : 0.88));
     }
   }
   const map = new THREE.DataTexture(pixels, size, size);
@@ -53,7 +54,7 @@ function createOverviewRiderMarkers(): THREE.Points {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(MAX_OVERVIEW_RIDERS * 3, 3).setUsage(THREE.DynamicDrawUsage));
   geometry.setDrawRange(0, 0);
   const points = new THREE.Points(geometry, new THREE.PointsMaterial({
-    map, size: 9, sizeAttenuation: false, transparent: true, depthWrite: false, toneMapped: false, fog: false,
+    map, size: 7.5, sizeAttenuation: false, transparent: true, depthWrite: false, toneMapped: false, fog: false,
   }));
   points.name = 'Overview rider positions';
   points.frustumCulled = false;

@@ -354,6 +354,22 @@ input[type='range'].alpine-slider:focus-visible {
   flex-wrap: wrap;
   gap: 3px 6px;
 }
+.hero-row-sub {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.35;
+  text-align: left;
+}
+@media (max-width: 540px) {
+  .hero-resort-row .card-factor-bars {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .hero-resort-row .card-factor-grid {
+    flex: 1 0 100%;
+  }
+}
 .hero-resort-row.is-winner {
   border-color: rgba(215, 247, 106, 0.45);
 }
@@ -1532,8 +1548,54 @@ dialog.resort-picker-dialog {
   .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
     font-size: 24px;
   }
-  .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, #forecast-provenance, .speed-caption) {
+  .report-only .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, #forecast-provenance, .speed-caption, .forecast-clock label, .forecast-details-row) {
     display: none;
+  }
+  .render-off-backdrop {
+    padding-top: calc(66px + env(safe-area-inset-top));
+    padding-bottom: calc(var(--forecast-height, 102px) + var(--forecast-bottom) + 6px);
+  }
+  .render-off-card {
+    padding: 8px 10px;
+    gap: 5px;
+  }
+  .render-off-content {
+    gap: 5px;
+  }
+  .render-off-pill {
+    display: none;
+  }
+  .render-off-card .comparison-location {
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .render-off-card .comparison-location select {
+    min-height: 28px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+  }
+  .render-off-card .persona-seg-row .hud-btn {
+    min-height: 26px;
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+  .render-off-title {
+    font-size: 13.5px;
+    line-height: 1.22;
+  }
+  .render-off-sub {
+    font-size: 11px;
+    line-height: 1.28;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .render-off-card .hero-resume-btn,
+  .render-off-card .hero-resume-btn.active {
+    min-height: 34px;
+    padding: 5px 12px;
+    font-size: 12px;
   }
   /* Compact expanded Hourly Forecast dock on short phones so the full SVG curve & 08:00-16:00 axis sit cleanly above the fold */
   .forecast-dock:has(#forecast-graph-wrap:not([hidden])) {
