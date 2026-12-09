@@ -2801,8 +2801,10 @@ export class AlpineHud {
       : '';
     const statusParts = [primaryLiftStatus, verifiedHours].filter(Boolean);
     const showBetaUnverified = IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && snap.weatherObservation && !statusParts.length;
-    find('#plan-source').textContent = [sector.spec.podName, sourceLine, ...statusParts,
+    const displayPodName = formatDisplaySectorName(sector.spec.podName);
+    find('#plan-source').textContent = [displayPodName, sourceLine, ...statusParts,
       ...(showBetaUnverified ? ['Lift status unverified'] : [])].join(' · ');
+    find('#plan-source').title = sector.spec.podName;
     if (hasMappedSlope(snap.resort.id)) find('#plan-source').append(sector.spec.returnToLift
       ? (statusParts.length ? ' · Rider-tested lift return' : ' · Rider-tested lift return · Lift status unverified')
       : ' · Mapped descent · Lift return unverified');
@@ -4739,7 +4741,7 @@ export class AlpineHud {
       this.trailGroomBtn.hidden = true;
       this.trailDropInBtn.hidden = true;
       this.trailFocusKEl.textContent = 'Viewing';
-      this.trailFocusTitleEl.textContent = this.activeSector?.spec.podName ?? 'Sector Overview';
+      this.trailFocusTitleEl.textContent = this.activeSector ? formatDisplaySectorName(this.activeSector.spec.podName) : 'Sector Overview';
       this.trailFocusTitleEl.className = 'trail-focus-title';
       this.trailFocusMetaEl.textContent = 'Click a run on the map or 3D slope to inspect';
       return;

@@ -811,18 +811,30 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(1.78, 0.28, 1.78), 0xf8fafc, -4.6, 10.68, -2.6),
     makeTransformedPart(new THREE.CylinderGeometry(0.28, 0.32, 0.55, 8), 0x334155, -4.6, 11.05, -2.6),
     makeTransformedPart(new THREE.ConeGeometry(0.46, 0.24, 8), 0x94a3b8, -4.6, 11.42, -2.6),
-    // Wrap-around warm larch-timber sun deck + railing + cedar picnic tables + deep hillside pilings
+    // Wrap-around warm larch-timber sun deck + front & side railings + cedar picnic tables + deep hillside pilings & knee braces
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0xa8551e, 0, 1.60, 6.8),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -7.6, -1.4, 8.75),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -2.6, -1.4, 8.75),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, 2.6, -1.4, 8.75),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, 7.6, -1.4, 8.75),
+    // Angled structural timber knee braces tying deck pilings into main deck girder
+    ...[-7.6, -2.6, 2.6, 7.6].map((px) =>
+      makeTransformedPart(new THREE.BoxGeometry(0.20, 1.35, 0.22), 0x5c3314, px, 1.02, 8.28, -0.68, 0, 0),
+    ),
+    // Front & wrap-around left/right end deck railings + corner & mid balusters (enclosing deck safely from 360°)
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.12, 0.14), 0x8f4616, 0, 2.52, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -7.8, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(16.4, 0.08, 0.10), 0x7c3a12, 0, 2.06, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.12, 4.46), 0x8f4616, -8.22, 2.52, 6.82),
+    makeTransformedPart(new THREE.BoxGeometry(0.10, 0.08, 4.40), 0x7c3a12, -8.22, 2.06, 6.82),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.12, 4.46), 0x8f4616, 8.22, 2.52, 6.82),
+    makeTransformedPart(new THREE.BoxGeometry(0.10, 0.08, 4.40), 0x7c3a12, 8.22, 2.06, 6.82),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -8.22, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -8.22, 2.08, 6.82),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 8.22, 2.08, 9.0),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 8.22, 2.08, 6.82),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, -3.9, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 0.0, 2.08, 9.0),
     makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 3.9, 2.08, 9.0),
-    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x8f4616, 7.8, 2.08, 9.0),
     // Twin cedar deck picnic tables with snow dusting
     ...[-4.2, 1.8].flatMap(tx => [
       makeTransformedPart(new THREE.BoxGeometry(2.1, 0.12, 0.95), 0x7c2d12, tx, 2.42, 6.9),
