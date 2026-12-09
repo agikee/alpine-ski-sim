@@ -878,6 +878,7 @@ export class AlpineHud {
           <svg viewBox="0 0 250 124" aria-hidden="true" focusable="false"><g id="atlas-relief"></g></svg>
           <span class="atlas-sector"><strong id="atlas-sector-name"></strong><span id="atlas-sector-size"></span></span>
         </button>
+        <button type="button" class="atlas-return-primary network-return" id="btn-sidebar-return-primary" hidden>← Back to main lift area</button>
         <div class="atlas-slope-picker" id="atlas-slope-picker" role="group" aria-label="Choose a slope">
           <div class="atlas-slope-picker-head">
             <label for="atlas-slope-select">Slope</label>
@@ -4158,7 +4159,9 @@ export class AlpineHud {
     this.pendingNetworkArea = sector.spec;
     this.networkMap?.setResort(sector.spec.resortId, officialUrl);
     this.networkMap?.setArea(sector.spec);
-    this.root.querySelector<HTMLElement>('#network-return')!.hidden = !isExploredArea(sector.spec);
+    const exploring = isExploredArea(sector.spec);
+    this.root.querySelector<HTMLElement>('#network-return')!.hidden = !exploring;
+    this.root.querySelector<HTMLElement>('#btn-sidebar-return-primary')!.hidden = !exploring;
     this.root.querySelector('#atlas-relief')!.innerHTML = terrainRelief(sector);
     const sectorNameEl = this.root.querySelector<HTMLElement>('#atlas-sector-name')!;
     sectorNameEl.textContent = formatDisplaySectorName(sector.spec.podName);

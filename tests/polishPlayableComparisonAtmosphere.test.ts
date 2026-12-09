@@ -163,6 +163,49 @@ describe('Milestones 1–4: Glide Realism, Upgraded Playable Mode, Comparison Di
     expect(sim.getLastPlayerLapSummary()?.trailName).toBe(trail.name);
   });
 
+  it('completes a player lap at trail end and at wind-held secondary lift bases', async () => {
+    const resort = getResortProfile('ikon-isch-s');
+    const sector = await loadResortSectorTerrain(resort.id);
+    const sim = new SkierSimulation();
+    sim.setResortWithSector(resort, sector);
+    const trail = sector.trailSummaries.find((run) => run.name === 'Zeiniswaldabfahrt')!;
+    const player = sim.startPlayerRide(undefined, trail.trailIdx)!;
+    const seq0 = sim.playerLapSeq;
+
+    // 1. Secondary lift on wind hold still completes player lap once rider leaves start zone and returns
+    const mid = sector.samplePointAtProgress(trail.trailIdx, 0.75);
+    player.x = mid.x;
+    player.z = mid.z;
+    sim.step(1 / 60);
+    sim.secondaryLifts.forEach((l) => { l.onWindHold = true; });
+    const secLift = sim.secondaryLifts[0]!;
+    player.x = secLift.baseX;
+    player.z = secLift.baseZ;
+    player.airborne = false;
+    sim.step(1 / 60);
+    expect(sim.playerLapSeq).toBe(seq0 + 1);
+
+    // 2. Reaching the bottom end of a regular Heavenly trail after descending completes the lap cleanly
+    const hvSector = getResortSectorTerrain(HEAVENLY_TAHOE_PROFILE.id);
+    sim.setResortWithSector(HEAVENLY_TAHOE_PROFILE, hvSector);
+    const p2 = sim.startPlayerRide(undefined, 0)!;
+    const seq1 = sim.playerLapSeq;
+    const ct = hvSector.compiledTrails[0]!;
+    // Descend midway first so vertical drop >= 12 m, then arrive at the trail end point
+    const midway = hvSector.samplePointAtProgress(0, 0.55);
+    p2.x = midway.x;
+    p2.z = midway.z;
+    p2.y = sim.getElevationAt(p2.x, p2.z);
+    sim.step(1 / 60);
+    const endPt = ct.spec.points[ct.spec.points.length - 1]!;
+    p2.x = endPt.x;
+    p2.z = endPt.z;
+    p2.y = sim.getElevationAt(p2.x, p2.z);
+    p2.airborne = false;
+    sim.step(1 / 60);
+    expect(sim.playerLapSeq).toBe(seq1 + 1);
+  });
+
   it('2b. Couples tactile carving audio to player G-load/braking and drives eye-level ski_pov helmet-cam rumble', () => {
     const sim = new SkierSimulation();
     const sector = getResortSectorTerrain(HEAVENLY_TAHOE_PROFILE.id);

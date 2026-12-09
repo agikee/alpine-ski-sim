@@ -3168,7 +3168,7 @@ export class SkierSimulation {
       const followingLap = !isPlayer && this.followsReturnRun(agent.assignedTrailIdx);
       for (let li = 0; !followingLap && li < this.secondaryLifts.length; li++) {
         const sLift = this.secondaryLifts[li];
-        if (sLift.onWindHold) continue;
+        if (!isPlayer && sLift.onWindHold) continue;
         const dSec = Math.min(
           Math.hypot(agent.x - sLift.baseX, agent.z - sLift.baseZ),
           Math.hypot(agent.x - sLift.queueFrontX, agent.z - sLift.queueFrontZ),
@@ -3201,6 +3201,23 @@ export class SkierSimulation {
         agent.slipIntensity = 0;
         this.lift.enqueueAgent(agent, this.agents, this.simTime);
         return;
+      }
+      if (isPlayer && !agent.airborne && trail) {
+        const trailEnd = trail.spec.points[trail.spec.points.length - 1];
+        const endRadius = Math.max(trail.spec.halfWidth * 1.35, arrivalRadius);
+        if (trailEnd && Math.hypot(agent.x - trailEnd.x, agent.z - trailEnd.z) <= endRadius) {
+          const gEnd = this.sectorTerrain.sampleTrailGuidanceInto(
+            agent.assignedTrailIdx ?? 0,
+            agent.x,
+            agent.z,
+            0,
+            this.scratchGuidance,
+          );
+          if (gEnd.progress01 >= 0.92 && (1 - gEnd.progress01) * trail.totalLen <= Math.max(14 * capScale, trail.spec.halfWidth)) {
+            this.completePlayerLap(agent);
+            return;
+          }
+        }
       }
     } else {
       if (agent.z >= 246) {
@@ -5112,7 +5129,7 @@ export class SkierSimulation {
         shortState = 'Icy surface';
       } else if (c.avgSlush >= 0.35 || surf === 'Heavy Slush' || mogCm >= 38) {
         tier = 'low';
-        shortState = mogCm >= 38 ? `Deep ${mogCm}cm Bumps` : 'Heavy Slush';
+        shortState = mogCm >= 38 ? `Deep ${mogCm} cm Bumps` : 'Heavy Slush';
       } else if (
         modWindHold || c.minDepthCm < 30 ||
         surf === 'Sun Crust' ||
@@ -5121,7 +5138,7 @@ export class SkierSimulation {
         (snap.isRainingAtBase && (sector.trailSummaries[i]?.difficulty === 'easy'))
       ) {
         tier = 'warn';
-        shortState = modWindHold ? 'Gusty Wind' : c.minDepthCm < 30 ? 'Thin cover' : mogCm >= 20 ? `${mogCm}cm Bumps` : surf;
+        shortState = modWindHold ? 'Gusty Wind' : c.minDepthCm < 30 ? 'Thin cover' : mogCm >= 20 ? `${mogCm} cm Bumps` : surf;
       } else {
         tier = 'good';
         shortState = surf === 'Fresh Powder' ? 'Prime Powder' : surf === 'Corduroy' ? 'Prime Corduroy' : surf;

@@ -117,6 +117,24 @@
   overflow: hidden;
 }
 .atlas-sector > span { color: #e0e2ff; font-size: var(--atlas-fs-meta); }
+.hud-topbar .atlas-return-primary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #c9c7f2;
+  background: #ecebff;
+  color: #2b269c;
+  font: 650 var(--atlas-fs-meta)/1.25 var(--atlas-font);
+  text-align: left;
+  cursor: pointer;
+  transition: none;
+}
+.hud-topbar .atlas-return-primary[hidden] { display: none; }
+.hud-topbar .atlas-return-primary:hover { background: #e0defe; border-color: #b2aef0; }
+.hud-topbar .atlas-return-primary:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; }
 .mountain-nav .hud-btn {
   display: flex; align-items: center; gap: 10px; background: transparent; color: var(--atlas-ink); text-align: left;
   transition: transform 120ms var(--atlas-ease);
@@ -1366,7 +1384,7 @@ dialog.resort-picker-dialog {
 /* Compact screens keep the location above the mountain and navigation under the timeline. */
 @media (max-width:959px), (max-height:599px) {
   #hud-root { --forecast-bottom: calc(61px + env(safe-area-inset-bottom)); }
-  .atlas-mast, .atlas-terrain, .atlas-slope-picker, .atlas-key-slot { display: none; }
+  .atlas-mast, .atlas-terrain, .hud-topbar .atlas-return-primary, .atlas-slope-picker, .atlas-key-slot { display: none; }
   .hud-topbar {
     position: absolute; inset: 0 0 auto; height: 63px; z-index: 30;
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
