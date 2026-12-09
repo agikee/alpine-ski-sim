@@ -3553,8 +3553,8 @@ export class AlpineHud {
         : mode === 'sun_aspect'
           ? 'Sun & melt layer'
           : mode === 'ttc'
-            ? 'Crowding layer'
-            : 'Mogul wear layer';
+            ? 'Collision risk layer'
+            : 'Snow wear layer';
     this.qualityLayerStatusEl.textContent = layerLabel;
     this.qualityLensRestoreEl.hidden = mode === 'snow_quality' || !this.renderEnabled;
   }

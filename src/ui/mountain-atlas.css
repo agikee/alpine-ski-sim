@@ -635,6 +635,9 @@ input[type='range'].alpine-slider:focus-visible {
 }
 
 /* Settings drawer (#view-settings): clear resting button surfaces & plain tabular FPS */
+.view-settings .hud-btn {
+  transition: none;
+}
 .view-settings :is(.settings-cameras, .settings-actions) .hud-btn {
   background: #25273e;
   border: 1px solid #3c3f5e;
@@ -642,7 +645,6 @@ input[type='range'].alpine-slider:focus-visible {
   min-height: 36px;
   padding: 6px 11px;
   font-size: var(--atlas-fs-meta);
-  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
 .view-settings .seg-grid-3,
 .view-settings .perf-seg {
@@ -700,7 +702,7 @@ input[type='range'].alpine-slider:focus-visible {
   border: 1px solid #434663;
   color: #f2f4fb;
   border-radius: 8px;
-  transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+  transition: none;
 }
 
 /* The results and region index share one scrollable, keyboard-accessible Mountain Atlas dialog. */

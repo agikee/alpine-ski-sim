@@ -1843,7 +1843,7 @@ export class InstancedMountainRenderer {
         if (scaleBody !== 1.0) {
           this.mSkiL.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
         }
-        const boardTipNudge = isPovSelf ? 0.96 : 0;
+        const boardTipNudge = isPovSelf ? 0.96 * scaleBody : 0;
         const boardEdgeLift = (a.airborne ? 0 : Math.abs(sinBT) * 0.11 + (isPovSelf ? 0.04 : 0)) * scaleBody;
         this.mSkiL.setPosition(
           pose.x + this.vFwd.x * boardTipNudge + this.vUp.x * boardEdgeLift,
@@ -2044,7 +2044,7 @@ export class InstancedMountainRenderer {
         this.mSkiR.scale(this.vScale.set(scaleBody, scaleBody, scaleBody));
       }
 
-      const tipNudge = isPovSelf ? 0.62 : 0;
+      const tipNudge = isPovSelf ? 1.05 * scaleBody : 0;
       const skiEdgeLift = (a.airborne ? 0 : Math.abs(sinT) * 0.055 + (isPovSelf ? 0.035 : 0)) * scaleBody;
       this.mSkiL.setPosition(
         pose.x + this.vLeft.x * skiOffset + this.vFwd.x * tipNudge + this.vUp.x * skiEdgeLift,
