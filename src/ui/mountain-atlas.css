@@ -1219,11 +1219,11 @@ dialog.resort-picker-dialog {
     gap: 6px 8px;
     padding: 12px 4px;
   }
-  #picker-resort-list .card-factor-bars {
+  :is(#picker-resort-list, #hero-region-list) .card-factor-bars {
     flex-wrap: wrap;
     gap: 6px;
   }
-  #picker-resort-list .card-factor-grid {
+  :is(#picker-resort-list, #hero-region-list) .card-factor-grid {
     flex: 1 0 100%;
   }
   #picker-resort-list .picker-card-right {
@@ -3544,6 +3544,11 @@ body.is-placing-obstacle canvas {
 #trail-report .report-account [data-google-retry]:hover {
   background: #333658;
   border-color: #656994;
+}
+#view-settings .hud-disclosure-body.settings-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
 }
 #trail-report .report-context [data-change] {
   color: var(--atlas-lime);

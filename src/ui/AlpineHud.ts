@@ -844,7 +844,7 @@ export class AlpineHud {
       <div class="render-off-backdrop hidden" id="render-off-backdrop">
         <div class="render-off-card glass-panel">
           <div class="render-off-content">
-            <div class="render-off-pill">● 3D PAUSED (ZERO-GPU) · MORNING SKI ADVISOR</div>
+            <div class="render-off-pill">● Report-only mode · 3D paused</div>
             <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
             <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
             <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
@@ -1080,7 +1080,7 @@ export class AlpineHud {
         </div>
       </div>
 
-      <button type="button" class="hud-btn zen-exit-pill glass-panel hud-interactive hidden" id="btn-exit-zen" title="Restore HUD panels [H]">Show HUD [H]</button>
+      <button type="button" class="hud-btn zen-exit-pill glass-panel hud-interactive hidden" id="btn-exit-zen" title="Show controls [H]">Show controls [H]</button>
 
       <div class="slope-tool-banner glass-panel hud-interactive" id="slope-tool-banner" role="status" aria-live="polite" hidden>
         <span class="slope-tool-dot" aria-hidden="true"></span>
