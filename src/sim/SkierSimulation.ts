@@ -5129,7 +5129,7 @@ export class SkierSimulation {
         shortState = 'Icy surface';
       } else if (c.avgSlush >= 0.35 || surf === 'Heavy Slush' || mogCm >= 38) {
         tier = 'low';
-        shortState = mogCm >= 38 ? `Deep ${mogCm} cm Bumps` : 'Heavy Slush';
+        shortState = mogCm >= 38 ? 'Deep bumps' : 'Heavy Slush';
       } else if (
         modWindHold || c.minDepthCm < 30 ||
         surf === 'Sun Crust' ||
@@ -5138,7 +5138,7 @@ export class SkierSimulation {
         (snap.isRainingAtBase && (sector.trailSummaries[i]?.difficulty === 'easy'))
       ) {
         tier = 'warn';
-        shortState = modWindHold ? 'Gusty Wind' : c.minDepthCm < 30 ? 'Thin cover' : mogCm >= 20 ? `${mogCm} cm Bumps` : surf;
+        shortState = modWindHold ? 'Gusty Wind' : c.minDepthCm < 30 ? 'Thin cover' : mogCm >= 20 ? 'Bumps' : surf;
       } else {
         tier = 'good';
         shortState = surf === 'Fresh Powder' ? 'Prime Powder' : surf === 'Corduroy' ? 'Prime Corduroy' : surf;

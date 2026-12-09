@@ -4629,7 +4629,11 @@ export class AlpineHud {
         : RIDE_CONDITION[rating.tier];
     }
     if (live) {
-      const bumpTxt = live.mogulCm >= 6 ? ` · ${formatDepth(live.mogulCm, this.units)} bumps` : '';
+      const shortNamesBumps = shortStateNorm.includes('bump');
+      const bumpTxt =
+        live.mogulCm >= 6
+          ? ` · ${formatDepth(live.mogulCm, this.units)}${shortNamesBumps ? '' : ' bumps'}`
+          : '';
       this.slopeCardSurfaceEl.textContent = `${live.surfaceLabel}${bumpTxt}`;
     } else {
       this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
