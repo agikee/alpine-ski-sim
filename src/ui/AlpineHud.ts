@@ -4206,6 +4206,15 @@ export class AlpineHud {
     this.ungroomedTrails.clear();
 
     const shortLift = sector.spec.lift.name.replace(/\s*Chairlift$/i, '');
+    const isGondolaLift = sector.spec.lift.type === 'gondola' || sector.spec.lift.type === 'cable_car';
+    const liftCamLabel = isGondolaLift ? 'Gondola' : 'Chairlift';
+    const liftCamBtn = this.camButtons.get('lift_pov');
+    if (liftCamBtn) {
+      liftCamBtn.textContent = liftCamLabel;
+      liftCamBtn.title = `${liftCamLabel} Ride [2]`;
+    }
+    const liftOpt = this.viewpoint.querySelector<HTMLOptionElement>('option[value="lift_pov"]');
+    if (liftOpt) liftOpt.textContent = liftCamLabel;
     this.trailMapLiftEl.textContent = this.mapScope === 'sector' ? shortLift : getResortProfile(sector.spec.resortId).name;
     this.trailRunsCountEl.textContent = String(sector.trailSummaries.length);
     this.trailAllBtn.hidden = true;

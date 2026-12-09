@@ -674,7 +674,21 @@ input[type='range'].alpine-slider:focus-visible {
 }
 #mode-panel-simple .cond-s {
   font-size: 12px;
+  line-height: 1.32;
   color: #b4b9d0;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.lab-source-row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+#lbl-live-meta {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 .elev-snow-band-lbl {
   text-transform: none;
