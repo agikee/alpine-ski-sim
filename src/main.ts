@@ -1556,7 +1556,7 @@ export async function bootstrap(): Promise<void> {
     const showPins = camModeNow !== 'whole_resort' && hud.arePinsVisible() && !isRiderCam && !hud.isZenMode();
     const vw = viewportWidth;
     const vh = viewportHeight;
-    const leftPinPad = vw < 640 ? Math.min(108, Math.max(88, Math.round(vw * 0.28))) : 108;
+    const leftPinPad = vw < 640 ? Math.min(112, Math.max(88, Math.round(vw * 0.28))) : 128;
     const rightPinPad = hud.isDrawerOpen() && vw >= 900 ? 404 : vw < 640 ? Math.min(110, Math.max(96, Math.round(vw * 0.28))) : 108;
     const mapAvoid = hud.getTrailMapAvoidRect();
     let occZoneCount = 0;

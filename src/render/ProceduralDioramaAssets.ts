@@ -661,10 +661,12 @@ function buildStructures() {
   const chalet = new THREE.Group();
   const chaletWindowMats: THREE.MeshLambertMaterial[] = [];
   const chaletStructParts = [
-    // Deep granite foundation skirt (extends below y=0 to stay anchored on alpine slopes) + chimney stack
+    // Deep granite foundation skirt (extends below y=0 to stay anchored on alpine slopes) + stone chimney & flue cap
     makeTransformedPart(new THREE.BoxGeometry(15.6, 6.0, 11.8), 0x64748b, 0, -1.45, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.5, 10.6, 1.5), 0x475569, -4.6, 5.3, -2.6),
-    makeTransformedPart(new THREE.BoxGeometry(1.72, 0.28, 1.72), 0xf8fafc, -4.6, 10.68, -2.6),
+    makeTransformedPart(new THREE.BoxGeometry(1.78, 0.28, 1.78), 0xf8fafc, -4.6, 10.68, -2.6),
+    makeTransformedPart(new THREE.CylinderGeometry(0.28, 0.32, 0.55, 8), 0x334155, -4.6, 11.05, -2.6),
+    makeTransformedPart(new THREE.ConeGeometry(0.46, 0.24, 8), 0x94a3b8, -4.6, 11.42, -2.6),
     // Wrap-around warm larch-timber sun deck + railing + deep hillside pilings
     makeTransformedPart(new THREE.BoxGeometry(16.6, 0.38, 4.6), 0xa8551e, 0, 1.60, 6.8),
     makeTransformedPart(new THREE.BoxGeometry(0.42, 6.0, 0.42), 0x6b3d1a, -7.6, -1.4, 8.75),
@@ -965,27 +967,52 @@ function buildTexturedSlowFaces(): THREE.Mesh {
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.58, 0.05), 0x22c55e, 1.02, 0.79, -0.10, -0.11, 0, 0),
   ];
 
-  // 6. Crimson Snowcat Groomer (PistenBully silhouette facing +Z with twin wide tracks, front plow & rear AlpinFlex tiller bar)
+  // 6. Flagship Crimson PistenBully 600 Snowcat Groomer (facing +Z with wide grouser tracks, 12-way winged plow & AlpinFlex tiller)
   const snowcat = new THREE.Group();
   const catParts = [
-    // Twin wide serrated snow tracks + central chassis tub
-    makeTransformedPart(new THREE.BoxGeometry(1.05, 0.92, 5.4), 0x111827, -1.22, 0.48, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.05, 0.92, 5.4), 0x111827, 1.22, 0.48, 0),
-    makeTransformedPart(new THREE.BoxGeometry(1.65, 0.62, 4.7), 0x1f2937, 0, 0.72, -0.1),
-    // Crimson alpine cab + panoramic dark tinted windshield + rear engine deck
-    makeTransformedPart(new THREE.BoxGeometry(2.35, 1.48, 2.65), 0xdc2626, 0, 1.56, 0.55),
-    makeTransformedPart(new THREE.BoxGeometry(2.18, 0.78, 1.25), 0x38bdf8, 0, 1.78, 1.32),
-    makeTransformedPart(new THREE.BoxGeometry(2.2, 0.68, 2.05), 0x991b1b, 0, 1.28, -1.55),
-    // Twin warm LED cab headlight pods
-    makeTransformedPart(new THREE.BoxGeometry(0.38, 0.20, 0.14), 0xfef3c7, -0.78, 1.34, 1.92),
-    makeTransformedPart(new THREE.BoxGeometry(0.38, 0.20, 0.14), 0xfef3c7, 0.78, 1.34, 1.92),
-    // Curved front 12-way plow blade + hydraulic push arms
-    makeTransformedPart(new THREE.BoxGeometry(4.7, 0.78, 0.34), 0x475569, 0, 0.54, 3.15, -0.16, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.15), 0x334155, -0.95, 0.48, 2.55),
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.15), 0x334155, 0.95, 0.48, 2.55),
-    // Rear wide AlpinFlex corduroy tiller comb + white snow finisher flap
-    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.36, 0.92), 0xf8fafc, 0, 0.28, -3.18),
-    makeTransformedPart(new THREE.BoxGeometry(5.5, 0.18, 0.22), 0xdc2626, 0, 0.48, -2.92),
+    // Twin wide serrated snow tracks with crimson drive sprockets, bogie road wheels & cross-grouser highlight cleats
+    makeTransformedPart(new THREE.BoxGeometry(1.08, 0.90, 5.45), 0x111827, -1.24, 0.47, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.08, 0.90, 5.45), 0x111827, 1.24, 0.47, 0),
+    ...[-1.95, -0.65, 0.65, 1.95].flatMap(wz => [
+      makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 10), wz === -1.95 ? 0xdc2626 : 0x334155, -1.78, 0.44, wz, 0, 0, Math.PI * 0.5),
+      makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.32, 0.16, 10), wz === -1.95 ? 0xdc2626 : 0x334155, 1.78, 0.44, wz, 0, 0, Math.PI * 0.5),
+      makeTransformedPart(new THREE.BoxGeometry(1.12, 0.06, 0.12), 0x475569, -1.24, 0.94, wz),
+      makeTransformedPart(new THREE.BoxGeometry(1.12, 0.06, 0.12), 0x475569, 1.24, 0.94, wz),
+    ]),
+    makeTransformedPart(new THREE.BoxGeometry(1.68, 0.64, 4.75), 0x1f2937, 0, 0.72, -0.1),
+    // Crimson alpine cab + wrap-around sapphire glass + corner pillars + side mirrors + roof rack
+    makeTransformedPart(new THREE.BoxGeometry(2.38, 1.48, 2.68), 0xdc2626, 0, 1.56, 0.55),
+    makeTransformedPart(new THREE.BoxGeometry(2.44, 0.80, 1.38), 0x60a5fa, 0, 1.78, 1.22),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.86, 0.14), 0x1e293b, -1.16, 1.78, 1.84),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.86, 0.14), 0x1e293b, 1.16, 1.78, 1.84),
+    makeTransformedPart(new THREE.BoxGeometry(0.12, 0.42, 0.10), 0x0f172a, -1.42, 1.86, 1.55),
+    makeTransformedPart(new THREE.BoxGeometry(0.12, 0.42, 0.10), 0x0f172a, 1.42, 1.86, 1.55),
+    makeTransformedPart(new THREE.BoxGeometry(2.26, 0.10, 2.52), 0x1e293b, 0, 2.34, 0.55),
+    // Sloped rear engine deck + twin upright chrome exhaust stacks
+    makeTransformedPart(new THREE.BoxGeometry(2.24, 0.72, 2.10), 0x991b1b, 0, 1.28, -1.55),
+    makeTransformedPart(new THREE.BoxGeometry(1.88, 0.12, 1.65), 0x334155, 0, 1.68, -1.55),
+    makeTransformedPart(new THREE.CylinderGeometry(0.08, 0.09, 1.35, 8), 0xcbd5e1, -0.82, 2.15, -0.92),
+    makeTransformedPart(new THREE.CylinderGeometry(0.08, 0.09, 1.35, 8), 0xcbd5e1, 0.82, 2.15, -0.92),
+    // Twin warm LED cab headlight pods + roof flood bar
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.22, 0.14), 0xfef3c7, -0.80, 1.34, 1.92),
+    makeTransformedPart(new THREE.BoxGeometry(0.42, 0.22, 0.14), 0xfef3c7, 0.80, 1.34, 1.92),
+    makeTransformedPart(new THREE.BoxGeometry(1.36, 0.14, 0.14), 0xfef9c3, 0, 2.38, 1.84),
+    // Articulated 12-way alpine plow blade + angled side wings + yellow safety tips + chrome hydraulic arms
+    makeTransformedPart(new THREE.BoxGeometry(3.85, 0.84, 0.34), 0x334155, 0, 0.56, 3.16, -0.18, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(3.85, 0.20, 0.12), 0x94a3b8, 0, 1.02, 3.04, -0.12, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.18, 0.80, 0.28), 0x475569, -2.35, 0.55, 3.36, -0.16, 0.34, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.18, 0.80, 0.28), 0x475569, 2.35, 0.55, 3.36, -0.16, -0.34, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.78, 0.30), 0xfacc15, -2.86, 0.55, 3.55, -0.16, 0.34, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.20, 0.78, 0.30), 0xfacc15, 2.86, 0.55, 3.55, -0.16, -0.34, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.20), 0x334155, -0.95, 0.48, 2.55),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.20), 0x334155, 0.95, 0.48, 2.55),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.10, 6), 0xe2e8f0, -0.62, 0.82, 2.58, 1.25, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.10, 6), 0xe2e8f0, 0.62, 0.82, 2.58, 1.25, 0, 0),
+    // Rear wide AlpinFlex corduroy tiller hood + ribbed white finisher comb + red/white end wings
+    makeTransformedPart(new THREE.BoxGeometry(5.8, 0.34, 0.98), 0xf8fafc, 0, 0.26, -3.22),
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.26, 0.44), 0xdc2626, 0, 0.52, -2.92),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.52, 0.88), 0xef4444, -2.88, 0.42, -3.18),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.52, 0.88), 0xef4444, 2.88, 0.42, -3.18),
     makeTransformedPart(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), 0xf59e0b, 0, 2.40, 0.95),
   ];
   const catMesh = new THREE.Mesh(mergeParts(catParts), new THREE.MeshLambertMaterial({ vertexColors: true }));
