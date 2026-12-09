@@ -190,8 +190,10 @@ export class InstancedMountainRenderer {
   private readonly sprayPos = new Float32Array(MAX_SPRAY_PARTICLES * 3);
   private readonly sprayVel = new Float32Array(MAX_SPRAY_PARTICLES * 3);
   private readonly sprayLife = new Float32Array(MAX_SPRAY_PARTICLES);
+  private readonly sprayMaxLife = new Float32Array(MAX_SPRAY_PARTICLES);
   private readonly sprayAlpha = new Float32Array(MAX_SPRAY_PARTICLES);
   private readonly spraySize = new Float32Array(MAX_SPRAY_PARTICLES);
+  private readonly spraySeed = new Float32Array(MAX_SPRAY_PARTICLES);
   private readonly sprayCol = new Float32Array(MAX_SPRAY_PARTICLES * 3);
   private sprayCursor = 0;
   private hasActiveSpray = false;
@@ -276,11 +278,15 @@ export class InstancedMountainRenderer {
     this.distantRiders.name = 'Distant riders';
     scene.add(this.overviewRiders, this.distantRiders);
     // 1. Initialize Fine Volumetric Backlit Powder Spray Particle System
+    for (let i = 0; i < MAX_SPRAY_PARTICLES; i++) {
+      this.spraySeed[i] = (i * 0.61803398875) % 1.0;
+    }
     const sprayGeo = new THREE.BufferGeometry();
     sprayGeo.setAttribute('position', new THREE.BufferAttribute(this.sprayPos, 3));
     sprayGeo.setAttribute('color', new THREE.BufferAttribute(this.sprayCol, 3));
     sprayGeo.setAttribute('aAlpha', new THREE.BufferAttribute(this.sprayAlpha, 1));
     sprayGeo.setAttribute('aSize', new THREE.BufferAttribute(this.spraySize, 1));
+    sprayGeo.setAttribute('aSeed', new THREE.BufferAttribute(this.spraySeed, 1));
     const sprayMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -288,31 +294,48 @@ export class InstancedMountainRenderer {
       vertexShader: /* glsl */ `
         attribute float aAlpha;
         attribute float aSize;
+        attribute float aSeed;
         varying vec3 vColor;
         varying float vAlpha;
+        varying float vSeed;
         void main() {
           vColor = color;
           vAlpha = aAlpha;
+          vSeed = aSeed;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          float worldSize = max(0.55, aSize);
-          gl_PointSize = clamp((worldSize * 340.0) / max(1.0, -mv.z), 2.0, 38.0);
+          float worldSize = max(0.72, aSize);
+          gl_PointSize = clamp((worldSize * 560.0) / max(1.0, -mv.z), 3.0, 96.0);
           gl_Position = projectionMatrix * mv;
         }
       `,
       fragmentShader: /* glsl */ `
         varying vec3 vColor;
         varying float vAlpha;
+        varying float vSeed;
         void main() {
           vec2 uv = gl_PointCoord - 0.5;
           float r = length(uv);
-          if (r > 0.5) discard;
-          float ang = atan(uv.y, uv.x);
-          float lobe = 0.88 + 0.12 * sin(ang * 3.0 + vAlpha * 14.0) * cos(r * 10.0);
-          float d2 = dot(uv, uv) / (lobe * lobe);
-          float core = exp(-d2 * 13.5);
-          float edgeRim = smoothstep(0.46, 0.16, r) * 0.22;
-          vec3 litCol = mix(vColor, vec3(1.0, 0.99, 0.97), core * 0.35);
-          gl_FragColor = vec4(litCol, clamp((core + edgeRim) * vAlpha, 0.0, 0.72));
+          if (r > 0.5 || vAlpha <= 0.002) discard;
+          // Rotate each powder puff uniquely so overlapping spray plumes form organic billowing clouds (never polka dots)
+          float theta = vSeed * 6.2831853;
+          float ct = cos(theta);
+          float st = sin(theta);
+          vec2 p = mat2(ct, -st, st, ct) * uv;
+          float p0 = exp(-dot(p, p) * 10.5);
+          vec2 d1 = p - vec2(0.15, 0.07);
+          vec2 d2 = p - vec2(-0.14, 0.09);
+          vec2 d3 = p - vec2(0.02, -0.14);
+          float wisps = 0.62 * exp(-dot(d1, d1) * 18.0)
+                      + 0.58 * exp(-dot(d2, d2) * 19.0)
+                      + 0.55 * exp(-dot(d3, d3) * 17.5);
+          float edgeFade = smoothstep(0.50, 0.14, r);
+          float cloud = clamp((p0 * 0.68 + wisps * 0.65) * edgeFade, 0.0, 1.0);
+          if (cloud <= 0.01) discard;
+          // Subtle 3D volumetric shading: sunlit upper plume crest vs cool alpine shadow underside
+          float sunSide = clamp(0.55 - uv.y * 0.85, 0.0, 1.0);
+          vec3 shadowTint = vColor * vec3(0.88, 0.92, 0.98);
+          vec3 litCol = mix(shadowTint, vec3(1.0, 0.995, 0.985), sunSide * 0.62 + cloud * 0.22);
+          gl_FragColor = vec4(litCol, clamp(cloud * vAlpha, 0.0, 0.52));
         }
       `,
     });
@@ -2454,28 +2477,30 @@ export class InstancedMountainRenderer {
     // Consume new spray impulses queued by skiers
     while (sim.sprayQueue.length > 0) {
       const sp = sim.sprayQueue.pop()!;
-      const burst = sp.intensity > 0.9 ? 3 : 2;
+      const burst = sp.intensity > 0.85 ? 4 : 3;
       for (let b = 0; b < burst; b++) {
         const idx = this.sprayCursor;
         this.sprayCursor = (this.sprayCursor + 1) % MAX_SPRAY_PARTICLES;
         const p3 = idx * 3;
-        const jitterX = (Math.sin(idx * 17.3 + sim.simTime) * 0.28);
-        const jitterZ = (Math.cos(idx * 23.1 + sim.simTime) * 0.28);
+        const jitterX = (Math.sin(idx * 17.3 + sim.simTime * 3.1) * 0.22);
+        const jitterZ = (Math.cos(idx * 23.1 + sim.simTime * 2.7) * 0.22);
         this.sprayPos[p3] = sp.x + jitterX;
-        this.sprayPos[p3 + 1] = sp.y;
+        this.sprayPos[p3 + 1] = sp.y + 0.08;
         this.sprayPos[p3 + 2] = sp.z + jitterZ;
 
         const kind = sp.surfaceKind ?? 'chalk';
-        const vyScale = kind === 'powder' ? 1.25 : kind === 'ice' ? 0.62 : kind === 'slush' ? 0.74 : 1.0;
-        const lifeScale = kind === 'powder' ? 1.35 : kind === 'ice' ? 0.52 : kind === 'slush' ? 0.78 : 1.0;
-        const sizeScale = kind === 'powder' ? 1.26 : kind === 'ice' ? 0.58 : kind === 'slush' ? 0.86 : 1.0;
+        const vyScale = kind === 'powder' ? 1.28 : kind === 'ice' ? 0.60 : kind === 'slush' ? 0.72 : 1.0;
+        const lifeScale = kind === 'powder' ? 1.38 : kind === 'ice' ? 0.52 : kind === 'slush' ? 0.78 : 1.0;
+        const sizeScale = kind === 'powder' ? 1.32 : kind === 'ice' ? 0.58 : kind === 'slush' ? 0.86 : 1.0;
 
-        this.sprayVel[p3] = sp.vx + jitterX * 1.45;
-        this.sprayVel[p3 + 1] = (sp.vy + 0.42 + Math.abs(jitterX) * 0.75) * vyScale;
-        this.sprayVel[p3 + 2] = sp.vz + jitterZ * 1.45;
+        this.sprayVel[p3] = sp.vx + jitterX * 1.55;
+        this.sprayVel[p3 + 1] = (sp.vy + 0.48 + Math.abs(jitterX) * 0.82) * vyScale;
+        this.sprayVel[p3 + 2] = sp.vz + jitterZ * 1.55;
 
-        this.sprayLife[idx] = clamp((0.44 + sp.intensity * 0.48) * lifeScale, 0.22, 1.45);
-        this.spraySize[idx] = (0.56 + sp.intensity * 0.38) * sizeScale;
+        const maxL = clamp((0.46 + sp.intensity * 0.50) * lifeScale, 0.24, 1.50);
+        this.sprayLife[idx] = maxL;
+        this.sprayMaxLife[idx] = maxL;
+        this.spraySize[idx] = (0.76 + sp.intensity * 0.42) * sizeScale;
 
         if (isNight) {
           this.sprayCol[p3] = 0.72;
@@ -2527,8 +2552,10 @@ export class InstancedMountainRenderer {
       this.sprayPos[p3 + 1] += this.sprayVel[p3 + 1] * dt;
       this.sprayPos[p3 + 2] += this.sprayVel[p3 + 2] * dt;
 
-      this.spraySize[i] = Math.min(2.05, this.spraySize[i] + dt * 1.45);
-      this.sprayAlpha[i] = clamp(this.sprayLife[i] / 0.82, 0, 1) * 0.44;
+      this.spraySize[i] = Math.min(2.85, this.spraySize[i] + dt * 2.15);
+      const lifeFrac = clamp(this.sprayLife[i] / Math.max(0.2, this.sprayMaxLife[i]), 0, 1);
+      const fadeIn = clamp((1 - lifeFrac) * 6.5, 0.25, 1.0);
+      this.sprayAlpha[i] = lifeFrac * lifeFrac * fadeIn * 0.38;
     }
     this.hasActiveSpray = anyAlive;
 
