@@ -922,7 +922,21 @@ export async function bootstrap(): Promise<void> {
       enterRideSelfMode(trailIdx);
     },
     onDispatchWatchableSnowcat: () => {
-      sim.dispatchWatchableSnowcat(selectedTrailIdx >= 0 ? selectedTrailIdx : undefined);
+      const targetTrail =
+        selectedTrailIdx >= 0
+          ? selectedTrailIdx
+          : (sim.sectorTerrain?.primaryGroomTrailIdx ?? -1);
+      sim.dispatchWatchableSnowcat(targetTrail >= 0 ? targetTrail : undefined);
+      if (playback === 'paused') setPlayback('ride');
+      hud.setDrawerOpen(false);
+      if (!sim.isPlayerRiding()) {
+        hud.setActiveCamera('drone');
+        if (sim.sectorTerrain && targetTrail >= 0) {
+          cameraRig.focusOnTrail(sim.sectorTerrain, targetTrail, false);
+        } else {
+          cameraRig.flyToWorldPoint(sim, sim.snowcat.x, sim.snowcat.z, 130, false);
+        }
+      }
       hud.updateTelemetry(sim.getTelemetry(), fpsSmoothed, sim.lift.singlesLineOpen);
     },
     onMapNavigate: (worldX, worldZ, immediate) => {

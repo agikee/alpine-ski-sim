@@ -477,9 +477,9 @@ export class BowlTerrainMesh {
 
           // Anisotropic skied-chalk micro-scuff gated strictly by real rider-stamped groove intensity
           vec2 localTanC = normalize(length(flowData.rg * 2.0 - 1.0) > 0.05 ? flowData.rg * 2.0 - 1.0 : vec2(0.0, 1.0));
-          float realWearMask = clamp(abs(grooveVal) * 2.3, 0.0, 1.0) * clamp((1.0 - corduroyVal * 0.72) * groomedMask, 0.0, 1.0);
-          float carveTracksC = sampleTrackedCarves(vAlpineWorldPos.xz, localTanC) * realWearMask * (1.0 - smoothstep(0.16, 0.65, fwCord));
-          groomedSnow = mix(groomedSnow, vec3(0.825, 0.89, 0.962), carveTracksC * 0.30);
+          float realWearMask = clamp(abs(grooveVal) * 2.5, 0.0, 1.0) * clamp((1.0 - corduroyVal * 0.58) * groomedMask, 0.0, 1.0);
+          float carveTracksC = sampleTrackedCarves(vAlpineWorldPos.xz, localTanC) * realWearMask * (1.0 - smoothstep(0.18, 0.68, fwCord));
+          groomedSnow = mix(groomedSnow, vec3(0.795, 0.87, 0.955), carveTracksC * 0.42);
 
           vec3 baseSnow = mix(offPisteSnow, groomedSnow, groomedMask);
 
@@ -508,8 +508,10 @@ export class BowlTerrainMesh {
           float crustMask = clamp(wCrust * (1.0 - slushMask), 0.0, 1.0);
           float glareIceMask = clamp(iceVal * 1.15, 0.0, 1.0);
 
-          // Dry Cold Powder: high-albedo crystalline snow white
+          // Dry Cold Powder: high-albedo crystalline snow white, preserving cool blue-shadowed ski trenches
           baseSnow = mix(baseSnow, vec3(0.985, 0.992, 1.0), powMask * 0.72 * vAlpinePisteMask);
+          float powderTrench = clamp(carveTracksC * 0.65 + abs(grooveVal) * 0.32, 0.0, 1.0) * powMask * vAlpinePisteMask;
+          baseSnow = mix(baseSnow, vec3(0.77, 0.86, 0.965), powderTrench * 0.46);
           // Hero Spring Corn: natural sun-warmed granular ivory
           baseSnow = mix(baseSnow, vec3(0.955, 0.944, 0.916), cornMask * 0.56);
           // Refrozen Sun Crust: cool wind-glazed pale slate
