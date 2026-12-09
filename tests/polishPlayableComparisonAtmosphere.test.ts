@@ -102,6 +102,15 @@ describe('Milestones 1–4: Glide Realism, Upgraded Playable Mode, Comparison Di
     expect(landed).toBe(true);
     expect(player!.airTimeSec ?? 0).toBeGreaterThan(0.05);
 
+    // Quick tap (keydown + keyup before next physics tick) still launches via Ollie input buffer
+    for (let i = 0; i < 45; i++) sim.step(1 / 60); // clear 0.65s cooldown
+    player!.speed = 12.0;
+    sim.setPlayerInput({ jump: true });
+    sim.setPlayerInput({ jump: false });
+    sim.step(1 / 60);
+    expect(player!.airborne).toBe(true);
+    for (let i = 0; i < 150 && player!.airborne; i++) sim.step(1 / 60);
+
     // Cross into the base corral and stop at the finish.
     const seqBefore = sim.playerLapSeq;
     player!.x = sim.lift.baseX;

@@ -1022,6 +1022,7 @@ export async function bootstrap(): Promise<void> {
       if (!sim.isPlayerRiding()) return;
       sim.togglePlayerEquipment();
       hud.updateRideSelfBanner(sim.agents[sim.playerAgentId] ?? null, cameraRig.getMode());
+      canvas.focus({ preventScroll: true });
     },
     onRestartPlayerRun: () => {
       const pAgent = sim.retryPlayerRun();
@@ -1060,6 +1061,7 @@ export async function bootstrap(): Promise<void> {
     onTriggerPlayerOllie: () => {
       if (!sim.isPlayerRiding()) return;
       sim.setPlayerInput({ jump: true });
+      canvas.focus({ preventScroll: true });
       setTimeout(() => {
         if (!heldPlayKeys.has('Space')) {
           sim.setPlayerInput({ jump: false });
@@ -1235,15 +1237,23 @@ export async function bootstrap(): Promise<void> {
 
   // Keyboard shortcuts: 1-5 Camera views, P Ride Yourself, A/D/W/S/Space Playable carve/tuck/brake, E Swap ski/board, [/] Speed, G Groom, M Mute, R Render, Esc Exit/Clear
   window.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey ||
-      (e.key !== 'Escape' && e.target instanceof Element &&
-        e.target.closest('input, textarea, select, button, a, [contenteditable], [role=button], [role=dialog]'))) {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) {
       return;
     }
-    if (sim.isPlayerRiding() && isPlayControlKey(e.code)) {
+    const inTextOrDialog =
+      e.target instanceof Element &&
+      Boolean(e.target.closest('input, textarea, select, [contenteditable], [role=dialog]'));
+    if (sim.isPlayerRiding() && isPlayControlKey(e.code) && !inTextOrDialog) {
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       heldPlayKeys.add(e.code);
       syncPlayerControlInput();
+      return;
+    }
+    if (
+      e.key !== 'Escape' &&
+      e.target instanceof Element &&
+      e.target.closest('input, textarea, select, button, a, [contenteditable], [role=button], [role=dialog]')
+    ) {
       return;
     }
     if (e.key === 'p' || e.key === 'P') {

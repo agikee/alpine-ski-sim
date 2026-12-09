@@ -24,13 +24,23 @@ describe('Night floodlights and spindrift ridge bounds across all resorts', () =
       if (placements.length < 3) {
         poleViolations.push(`${resort.id}: only ${placements.length} floodlight poles placed`);
       }
+      const liftLen = Math.hypot(spec.lift.summitX - spec.lift.baseX, spec.lift.summitZ - spec.lift.baseZ);
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
       for (let i = 0; i < placements.length; i++) {
         const p = placements[i];
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.z < minZ) minZ = p.z;
+        if (p.z > maxZ) maxZ = p.z;
         const info = sector.getTrailInfo(p.x, p.z);
         const dist = info.outsidePisteDist ?? 0;
         if (dist < 1.0) {
           poleViolations.push(`${resort.id} pole[${i}] inside piste (outsidePisteDist=${dist.toFixed(2)})`);
         }
+      }
+      const litSpan = placements.length ? Math.hypot(maxX - minX, maxZ - minZ) : 0;
+      if (litSpan < liftLen * 0.45) {
+        poleViolations.push(`${resort.id}: floodlight span ${litSpan.toFixed(1)} < 45% of lift length ${liftLen.toFixed(1)}`);
       }
 
       const ridge = computeRidgeAnchorBounds(sector);

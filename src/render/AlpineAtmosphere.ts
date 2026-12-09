@@ -56,23 +56,35 @@ export function computeRidgeAnchorBounds(sector: ResortSectorTerrain): {
 export function computeSectorFloodlightPlacements(sector: ResortSectorTerrain): FloodlightPlacement[] {
   const placements: FloodlightPlacement[] = [];
   const isNiseko = sector.spec.resortId === 'niseko-jp';
+  const rankedTrails = sector.compiledTrails
+    .map((ct, idx) => ({
+      ct,
+      idx,
+      span: ct.totalLen * Math.max(0.12, ct.coreEndP - ct.coreStartP),
+      isEasyOrInt: ct.spec.difficulty === 'easy' || ct.spec.difficulty === 'intermediate',
+    }))
+    .sort((a, b) => {
+      const aScore = a.span * (a.isEasyOrInt ? 1.25 : 0.78);
+      const bScore = b.span * (b.isEasyOrInt ? 1.25 : 0.78);
+      return bScore - aScore;
+    });
+  const primaryNightIdx = rankedTrails[0]?.idx ?? sector.primaryGroomTrailIdx;
   const trailIndices = isNiseko
     ? [
-        sector.primaryGroomTrailIdx,
-        ...sector.compiledTrails
-          .map((ct, idx) => ({ ct, idx }))
-          .filter((x) => x.idx !== sector.primaryGroomTrailIdx && (x.ct.spec.difficulty === 'easy' || x.ct.spec.difficulty === 'intermediate'))
+        primaryNightIdx,
+        ...rankedTrails
+          .filter((x) => x.idx !== primaryNightIdx && x.isEasyOrInt)
           .slice(0, 2)
           .map((x) => x.idx),
       ]
-    : [sector.primaryGroomTrailIdx];
+    : [primaryNightIdx];
   const sb = sector.snowBounds;
   let pointLightsUsed = 0;
   for (const tIdx of trailIndices) {
     const ct = sector.compiledTrails[tIdx];
     if (!ct) continue;
     const pSpan = Math.max(0.12, ct.coreEndP - ct.coreStartP);
-    const polesOnRun = isNiseko ? (tIdx === sector.primaryGroomTrailIdx ? 6 : 4) : 8;
+    const polesOnRun = isNiseko ? (tIdx === primaryNightIdx ? 6 : 4) : 8;
     for (let i = 0; i < polesOnRun; i++) {
       const prog = ct.coreStartP + (0.08 + (i / Math.max(1, polesOnRun - 1)) * 0.84) * pSpan;
       const pt = sector.samplePointAtProgress(tIdx, prog);
@@ -96,7 +108,9 @@ export function computeSectorFloodlightPlacements(sector: ResortSectorTerrain): 
         }
       }
       if (chosenX === null || chosenZ === null) continue;
-      const castPointLight = pointLightsUsed < 8 && (!isNiseko || i % 2 === 0 || tIdx === sector.primaryGroomTrailIdx);
+      const tooClose = placements.some((existing) => Math.hypot(existing.x - chosenX!, existing.z - chosenZ!) < 18);
+      if (tooClose) continue;
+      const castPointLight = pointLightsUsed < 8 && (!isNiseko || i % 2 === 0 || tIdx === primaryNightIdx);
       if (castPointLight) pointLightsUsed++;
       placements.push({
         x: chosenX,
@@ -292,10 +306,25 @@ export class AlpineAtmosphere {
           float sunDisc = smoothstep(0.99974, 0.99993, sunDot) * sunVis * mix(2.4, 0.45, uNightFactor);
           col += uSunColor * (wideGlow + mieHalo + sunDisc);
 
-          if (uNightFactor > 0.15 && h > 0.04) {
-            float st = starHash(floor(dir * 320.0));
-            if (st > 0.995) {
-              col += vec3(0.86, 0.92, 1.0) * smoothstep(0.995, 1.0, st) * uNightFactor * 1.4 * (1.0 - uCloudCover * 0.85);
+          if (uNightFactor > 0.15 && h > 0.03) {
+            vec3 starGrid = dir * 180.0;
+            vec3 cell = floor(starGrid);
+            vec3 local = fract(starGrid) - 0.5;
+            float st = starHash(cell);
+            if (st > 0.962) {
+              vec3 jitter = vec3(
+                starHash(cell + vec3(13.1, 0.0, 0.0)) - 0.5,
+                starHash(cell + vec3(0.0, 29.7, 0.0)) - 0.5,
+                starHash(cell + vec3(0.0, 0.0, 47.3)) - 0.5
+              ) * 0.52;
+              float dist = length(local - jitter);
+              float mag = smoothstep(0.962, 1.0, st);
+              float radius = mix(0.14, 0.24, mag);
+              float pinpoint = smoothstep(radius, 0.0, dist);
+              float core = smoothstep(radius * 0.50, 0.0, dist);
+              vec3 starTint = mix(vec3(0.76, 0.86, 1.0), vec3(1.0, 0.94, 0.84), starHash(cell + vec3(7.3, 19.1, 3.7)));
+              float clearSky = (1.0 - uCloudCover * 0.88) * smoothstep(0.03, 0.12, h);
+              col += starTint * (pinpoint * 0.65 + core * 1.35) * (0.45 + mag * 0.95) * uNightFactor * clearSky;
             }
           }
 

@@ -232,6 +232,7 @@ export class SkierSimulation {
   private playerSteerSmoothed = 0;
   private playerJumpCooldown = 0;
   private playerJumpWasDown = false;
+  private playerJumpBufferSec = 0;
   private playerLapStartTime = 0;
   private playerLapStartTrailIdx?: number;
   private playerLapFinished = false;
@@ -1026,6 +1027,9 @@ export class SkierSimulation {
       this.playerInput.brake = patch.brake;
     }
     if (patch.jump !== undefined) {
+      if (patch.jump && !this.playerInput.jump) {
+        this.playerJumpBufferSec = 0.18;
+      }
       this.playerInput.jump = patch.jump;
     }
   }
@@ -1243,6 +1247,7 @@ export class SkierSimulation {
     this.playerSteerSmoothed = 0;
     this.playerJumpCooldown = 0;
     this.playerJumpWasDown = false;
+    this.playerJumpBufferSec = 0;
     this.playerInput = { steer: 0, tuck: false, brake: false, jump: false };
   }
 
@@ -4512,6 +4517,7 @@ export class SkierSimulation {
 
     if (isPlayer) {
       if (this.playerJumpCooldown > 0) this.playerJumpCooldown = Math.max(0, this.playerJumpCooldown - dt);
+      if (this.playerJumpBufferSec > 0) this.playerJumpBufferSec = Math.max(0, this.playerJumpBufferSec - dt);
     }
 
     if (agent.airborne) {
@@ -4548,14 +4554,19 @@ export class SkierSimulation {
       let launched = false;
       let lipKick = 0;
       const jumpPressed = isPlayer && Boolean(this.playerInput.jump);
+      const jumpBuffered = isPlayer && this.playerJumpBufferSec > 0;
       const wantOllie =
-        jumpPressed && !this.playerJumpWasDown && this.playerJumpCooldown <= 0 && agent.state === 'skiing' && agent.speed > 4.2;
+        ((jumpPressed && !this.playerJumpWasDown) || jumpBuffered) &&
+        this.playerJumpCooldown <= 0 &&
+        agent.state === 'skiing' &&
+        agent.speed > 3.5;
       if (wantOllie) {
         const slopeAheadDeg = this.getSlopeDegAt(agent.x + fx * (4.0 * worldScale), agent.z + fz * (4.0 * worldScale));
         const rollerBonus = slopeAheadDeg > slopeDeg + 2.0 || snow.mogulHeight > 0.07 ? 1.05 : 0;
         launched = true;
         lipKick = clamp(2.9 + agent.speed * 0.13 + rollerBonus, 3.1, 5.8);
         this.playerJumpCooldown = 0.65;
+        this.playerJumpBufferSec = 0;
         if (this.sprayQueue.length < 360) {
           this.emitSpray(agent.x, surfY + 0.12, agent.z, -agent.vx * 0.18, 1.8, -agent.vz * 0.18, 0.72);
         }
