@@ -529,10 +529,10 @@ function buildStructures() {
     makeTransformedPart(new THREE.CylinderGeometry(0.32, 0.56, 10.6, 8), 0x475569, 0, 7.4, 0),
     // Maintenance service ladder on uphill face
     makeTransformedPart(new THREE.BoxGeometry(0.42, 11.4, 0.12), 0x94a3b8, 0, 6.8, 0.46),
-    // Cross-arm beam + diagonal steel knee braces
+    // Cross-arm beam + diagonal steel knee braces (\/ from mast x=±0.24 up to cross-arm x=±2.06)
     makeTransformedPart(new THREE.BoxGeometry(6.9, 0.46, 0.52), 0x334155, 0, 12.75, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, -1.65, 11.75, 0, 0, 0, -0.78),
-    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, 1.65, 11.75, 0, 0, 0, 0.78),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, -1.15, 11.65, 0, 0, 0, 0.78),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 2.6, 0.24), 0x475569, 1.15, 11.65, 0, 0, 0, -0.78),
     // Yellow catwalk bar + 6-wheel sheave train rocker beams
     makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, -2.9, 12.75, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.45, 0.34, 2.5), 0xf59e0b, 2.9, 12.75, 0),
@@ -559,12 +559,22 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(3.32, 0.08, 0.42), 0x334155, 0, -1.68, -0.10, -0.25, 0, 0),
   ];
 
-  // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (y=0 grip -> y=-2.45 cabin floor)
+  // 3b. Enclosed 8-Passenger Detachable Gondola Cabin (Doppelmayr CWA Omega silhouette, y=0 grip -> y=-2.86 floor)
   const gondolaParts = [
     makeTransformedPart(new THREE.BoxGeometry(0.20, 0.18, 0.36), 0xf59e0b, 0, 0.0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.45, 6), 0x334155, 0, -0.72, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.06, 1.48, 6), 0x334155, 0, -0.74, 0),
+    // Roof hanger yoke + white cabin crown
+    makeTransformedPart(new THREE.BoxGeometry(0.85, 0.10, 0.16), 0x334155, 0, -1.40, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.15, 0.24, 2.55), 0xf8fafc, 0, -1.52, 0),
+    // 4 vertical dark structural corner window pillars framing the panoramic glass
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, -0.99, -2.02, -1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, 0.99, -2.02, -1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, -0.99, -2.02, 1.20),
+    makeTransformedPart(new THREE.BoxGeometry(0.14, 0.92, 0.14), 0x1e293b, 0.99, -2.02, 1.20),
+    // Crimson lower body + twin exterior ski-quiver racks on sides + dark bumper skirt
     makeTransformedPart(new THREE.BoxGeometry(2.18, 0.55, 2.58), 0xb91c1c, 0, -2.55, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x334155, -1.14, -2.52, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.16, 0.52, 0.72), 0x334155, 1.14, -2.52, 0),
     makeTransformedPart(new THREE.BoxGeometry(2.05, 0.14, 2.45), 0x1e293b, 0, -2.86, 0),
   ];
   const gondolaWinGeo = new THREE.BoxGeometry(1.94, 0.84, 2.38);
@@ -655,39 +665,41 @@ function buildStructures() {
     ...buildSingleLambertMesh(mergeParts(markerBadgeParts)),
   ];
   const netParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, -2.0, 0.8, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, 0.0, 0.8, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 1.6, 5), 0xf8fafc, 2.0, 0.8, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, -2.0, 0.52, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, 0.0, 0.52, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.15, 5), 0xf8fafc, 2.0, 0.52, 0),
     makeTransformedPart(new THREE.BoxGeometry(4.1, 0.95, 0.08), 0xf97316, 0, 0.88, 0),
   ];
   const slowParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), 0x475569, -0.75, 1.1, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), 0x475569, 0.75, 1.1, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.75, 6), 0x475569, -0.75, 0.82, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.05, 0.05, 2.75, 6), 0x475569, 0.75, 0.82, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.75, 0.82, 0.10), 0xf59e0b, 0, 1.65, 0),
+    // Bold dark warning frame stripe so SLOW banners read crisply from uphill
+    makeTransformedPart(new THREE.BoxGeometry(1.42, 0.22, 0.12), 0x0f172a, 0, 1.65, 0),
   ];
 
-  // Articulated Tower Fan Snowmaking Gun
+  // Articulated Tower Fan Snowmaking Gun (pedestal grounded below y=0; mast seated squarely inside base)
   const snowGunParts = [
-    makeTransformedPart(new THREE.BoxGeometry(0.75, 0.35, 0.75), 0x475569, 0, 0.18, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 6), 0x334155, 0, 1.9, -0.35, 0.18, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 10), 0xf59e0b, 0, 3.72, 0.12, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.16, 10), 0xe2e8f0, 0, 3.92, 0.62, Math.PI * 0.38, 0, 0),
-    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.28, 0.28), 0x1e293b, 0, 3.55, -0.2),
+    makeTransformedPart(new THREE.BoxGeometry(0.82, 0.95, 0.82), 0x475569, 0, -0.12, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.12, 0.16, 3.6, 6), 0x334155, 0, 1.85, 0.04, 0.05, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.46, 0.36, 1.25, 10), 0xf59e0b, 0, 3.72, 0.22, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.49, 0.49, 0.16, 10), 0xe2e8f0, 0, 3.92, 0.72, Math.PI * 0.38, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.28, 0.28, 0.28), 0x1e293b, 0, 3.55, -0.08),
   ];
 
-  // Junction Timber Trail Signpost (3 colored directional trail arrow blades)
+  // Junction Timber Trail Signpost (grounded below y=0; 3 colored directional trail arrow blades)
   const signpostParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.4, 6), 0x78350f, 0, 1.7, 0),
+    makeTransformedPart(new THREE.CylinderGeometry(0.11, 0.13, 3.95, 6), 0x78350f, 0, 1.42, 0),
     makeTransformedPart(new THREE.ConeGeometry(0.32, 0.32, 6), 0xf8fafc, 0, 3.48, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.45, 0.28, 0.10), 0x22c55e, 0.55, 2.85, 0, 0, 0.22, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.55, 0.28, 0.10), 0x38bdf8, -0.52, 2.42, 0, 0, -0.18, 0),
     makeTransformedPart(new THREE.BoxGeometry(1.38, 0.28, 0.10), 0x1e293b, 0.45, 1.98, 0, 0, -0.30, 0),
   ];
 
-  // Base Plaza A-Frame Timber Ski Rack loaded with parked skis & boards
+  // Base Plaza A-Frame Timber Ski Rack loaded with parked skis & boards (grounded below y=0)
   const rackParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.45, 5), 0x78350f, -1.35, 0.72, 0, 0, 0, 0.15),
-    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.45, 5), 0x78350f, 1.35, 0.72, 0, 0, 0, -0.15),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 5), 0x78350f, -1.35, 0.52, 0, 0, 0, -0.12),
+    makeTransformedPart(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 5), 0x78350f, 1.35, 0.52, 0, 0, 0, 0.12),
     makeTransformedPart(new THREE.BoxGeometry(2.9, 0.10, 0.12), 0x92400e, 0, 1.25, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.95, 0.78, 0.10, 0.12, 0, 0),
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.55, 0.05), 0xd93829, -0.78, 0.78, 0.10, 0.12, 0, 0),

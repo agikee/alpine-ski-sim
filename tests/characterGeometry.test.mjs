@@ -103,4 +103,34 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
     // Knees sit wider along the board than the hip/pelvis join
     expect(meanKneeZ).toBeGreaterThan(meanHipZ + 0.05);
   });
+
+  it('braces lift pylon cross-arms inward toward the mast (\\/ orientation) and seats snowgun masts inside grounded bases', () => {
+    const kit = buildProceduralDioramaKit();
+    // Pylon knee braces (|z| = 0.12): top corners sit wider (|x| ~ 2.15) than bottom corners near mast (|x| ~ 0.35)
+    const pyPos = kit.liftPylon[0].geometry.getAttribute('position');
+    let lowMaxX = 0;
+    let highMaxX = 0;
+    for (let i = 0; i < pyPos.count; i++) {
+      if (Math.abs(pyPos.getZ(i)) > 0.18) continue;
+      const x = Math.abs(pyPos.getX(i));
+      const y = pyPos.getY(i);
+      if (y > 10.4 && y < 11.1 && x > lowMaxX) lowMaxX = x;
+      if (y > 12.3 && y < 12.75 && x > highMaxX) highMaxX = x;
+    }
+    expect(lowMaxX).toBeLessThan(0.8);
+    expect(highMaxX).toBeGreaterThan(1.8);
+
+    // Snowgun pedestal grounds below y=0 and mast stays squarely within base Z footprint [-0.41, 0.41]
+    const gunPos = kit.snowGun[0].geometry.getAttribute('position');
+    let gunMinY = Infinity;
+    let mastBaseMaxAbsZ = 0;
+    for (let i = 0; i < gunPos.count; i++) {
+      const y = gunPos.getY(i);
+      const absZ = Math.abs(gunPos.getZ(i));
+      if (y < gunMinY) gunMinY = y;
+      if (y > 0.05 && y < 0.8 && absZ > mastBaseMaxAbsZ) mastBaseMaxAbsZ = absZ;
+    }
+    expect(gunMinY).toBeLessThanOrEqual(-0.4);
+    expect(mastBaseMaxAbsZ).toBeLessThanOrEqual(0.42);
+  });
 });
