@@ -386,12 +386,17 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.26, 0.055, 0.22), 0x1e293b, 0, 1.56, 0.02),
   ];
 
-  // Poles pair swept cleanly back from hands
+  // Poles pair held right inside mittens (y=0.96, z=+0.28) and swept cleanly back behind the skier
+  // Note: rotateX(+0.62) tilts +Y top forward (+Z) into the mittens and -Y tip backward (-Z) behind the boots.
   const poleParts = [
-    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, 0.33, 0.56, -0.05, -0.62, 0, 0.05),
-    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, -0.33, 0.56, -0.05, -0.62, 0, -0.05),
-    makeTransformedPart(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 6), 0x0f172a, 0.35, 0.21, -0.30, -0.62, 0, 0.05),
-    makeTransformedPart(new THREE.CylinderGeometry(0.045, 0.045, 0.02, 6), 0x0f172a, -0.35, 0.21, -0.30, -0.62, 0, -0.05),
+    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, 0.31, 0.56, -0.02, 0.62, 0, -0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.012, 0.010, 1.05, 5), 0x94a3b8, -0.31, 0.56, -0.02, 0.62, 0, 0.04),
+    // Molded black pole grips seated in hands
+    makeTransformedPart(new THREE.CylinderGeometry(0.022, 0.020, 0.14, 6), 0x0f172a, 0.30, 0.94, 0.25, 0.62, 0, -0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.022, 0.020, 0.14, 6), 0x0f172a, -0.30, 0.94, 0.25, 0.62, 0, 0.04),
+    // Powder baskets mounted flush on the swept-back shafts near the tips
+    makeTransformedPart(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 6), 0x0f172a, 0.33, 0.22, -0.26, 0.62, 0, -0.04),
+    makeTransformedPart(new THREE.CylinderGeometry(0.048, 0.048, 0.02, 6), 0x0f172a, -0.33, 0.22, -0.26, 0.62, 0, 0.04),
   ];
 
   // Single SkiBlade (centered X=0, stretched along +Z/-Z, cobalt tip flare at +Z)
@@ -688,15 +693,27 @@ function buildStructures() {
     makeTransformedPart(new THREE.BoxGeometry(0.11, 1.58, 0.05), 0x22c55e, 1.02, 0.79, -0.10, -0.11, 0, 0),
   ];
 
-  // 6. Crimson Snowcat Groomer (facing +Z with wide front plow & rear AlpinFlex tiller bar)
+  // 6. Crimson Snowcat Groomer (PistenBully silhouette facing +Z with twin wide tracks, front plow & rear AlpinFlex tiller bar)
   const snowcat = new THREE.Group();
   const catParts = [
-    makeTransformedPart(new THREE.BoxGeometry(3.1, 0.95, 5.2), 0x111827, 0, 0.50, 0),
-    makeTransformedPart(new THREE.BoxGeometry(2.3, 1.45, 2.6), 0xdc2626, 0, 1.55, 0.55),
-    makeTransformedPart(new THREE.BoxGeometry(2.15, 0.78, 1.2), 0x38bdf8, 0, 1.78, 1.32),
-    makeTransformedPart(new THREE.BoxGeometry(2.2, 0.65, 2.0), 0x991b1b, 0, 1.28, -1.55),
-    makeTransformedPart(new THREE.BoxGeometry(4.6, 0.75, 0.35), 0x475569, 0, 0.52, 3.15),
-    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.38, 0.95), 0xf8fafc, 0, 0.28, -3.15),
+    // Twin wide serrated snow tracks + central chassis tub
+    makeTransformedPart(new THREE.BoxGeometry(1.05, 0.92, 5.4), 0x111827, -1.22, 0.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.05, 0.92, 5.4), 0x111827, 1.22, 0.48, 0),
+    makeTransformedPart(new THREE.BoxGeometry(1.65, 0.62, 4.7), 0x1f2937, 0, 0.72, -0.1),
+    // Crimson alpine cab + panoramic dark tinted windshield + rear engine deck
+    makeTransformedPart(new THREE.BoxGeometry(2.35, 1.48, 2.65), 0xdc2626, 0, 1.56, 0.55),
+    makeTransformedPart(new THREE.BoxGeometry(2.18, 0.78, 1.25), 0x38bdf8, 0, 1.78, 1.32),
+    makeTransformedPart(new THREE.BoxGeometry(2.2, 0.68, 2.05), 0x991b1b, 0, 1.28, -1.55),
+    // Twin warm LED cab headlight pods
+    makeTransformedPart(new THREE.BoxGeometry(0.38, 0.20, 0.14), 0xfef3c7, -0.78, 1.34, 1.92),
+    makeTransformedPart(new THREE.BoxGeometry(0.38, 0.20, 0.14), 0xfef3c7, 0.78, 1.34, 1.92),
+    // Curved front 12-way plow blade + hydraulic push arms
+    makeTransformedPart(new THREE.BoxGeometry(4.7, 0.78, 0.34), 0x475569, 0, 0.54, 3.15, -0.16, 0, 0),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.15), 0x334155, -0.95, 0.48, 2.55),
+    makeTransformedPart(new THREE.BoxGeometry(0.24, 0.24, 1.15), 0x334155, 0.95, 0.48, 2.55),
+    // Rear wide AlpinFlex corduroy tiller comb + white snow finisher flap
+    makeTransformedPart(new THREE.BoxGeometry(5.6, 0.36, 0.92), 0xf8fafc, 0, 0.28, -3.18),
+    makeTransformedPart(new THREE.BoxGeometry(5.5, 0.18, 0.22), 0xdc2626, 0, 0.48, -2.92),
     makeTransformedPart(new THREE.CylinderGeometry(0.16, 0.16, 0.25, 8), 0xf59e0b, 0, 2.40, 0.95),
   ];
   const catMesh = new THREE.Mesh(mergeParts(catParts), new THREE.MeshLambertMaterial({ vertexColors: true }));
