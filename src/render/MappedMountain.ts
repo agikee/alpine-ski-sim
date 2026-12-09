@@ -52,7 +52,15 @@ function runStrokeColor(grade: string): string {
 
 // One draped texture keeps every source vertex and multipart outline without
 // building a separate mesh, or adding a draw call, for every run or chair.
-function trailTexture(network: ResortNetwork, west: number, north: number, width: number, depth: number, course?: NetworkCourse) {
+function trailTexture(
+  network: ResortNetwork,
+  west: number,
+  north: number,
+  width: number,
+  depth: number,
+  course?: NetworkCourse,
+  backdropOnly = false,
+) {
   const canvas = document.createElement('canvas');
   const pxPerM = Math.min(1, 2048 / Math.max(width, depth));
   canvas.width = Math.ceil(width * pxPerM);
@@ -75,12 +83,22 @@ function trailTexture(network: ResortNetwork, west: number, north: number, width
         if (f.area) ctx.closePath();
       }
       if (f.area) {
-        ctx.fillStyle = 'rgba(235, 246, 255, 0.55)';
+        ctx.fillStyle = backdropOnly ? 'rgba(242, 248, 255, 0.36)' : 'rgba(235, 246, 255, 0.55)';
         ctx.fill('evenodd');
       } else if (f.kind === 'lift') {
-        ctx.strokeStyle = '#243247';
-        ctx.lineWidth = Math.max(4, 1.9 / pxPerM);
+        ctx.strokeStyle = backdropOnly ? 'rgba(56, 74, 98, 0.34)' : '#243247';
+        ctx.lineWidth = Math.max(backdropOnly ? 3 : 4, (backdropOnly ? 1.4 : 1.9) / pxPerM);
         ctx.setLineDash([ctx.lineWidth * 3, ctx.lineWidth * 1.6]);
+        ctx.stroke();
+      } else if (backdropOnly) {
+        // Subtle natural snow-cut ski glades on surrounding mountains behind the active 3D lift sector.
+        ctx.setLineDash([]);
+        const gladeW = Math.max(10, 3.4 / pxPerM);
+        ctx.strokeStyle = 'rgba(176, 198, 218, 0.24)';
+        ctx.lineWidth = gladeW * 1.35;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(245, 250, 255, 0.62)';
+        ctx.lineWidth = gladeW;
         ctx.stroke();
       } else {
         ctx.setLineDash([]);
@@ -134,6 +152,8 @@ export class MappedMountain {
 
   private readonly ray = new THREE.Raycaster();
   private readonly material: THREE.MeshLambertMaterial;
+  private readonly baseMap: THREE.CanvasTexture;
+  private readonly contextMap: THREE.CanvasTexture;
   private readonly textureBounds: [number, number, number, number];
   private selectedCourse?: NetworkCourse;
 
@@ -175,8 +195,9 @@ export class MappedMountain {
       colors[k * 3 + 2] = b;
     }
     geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const map = trailTexture(network, west, north, width, depth);
-    this.material = new THREE.MeshLambertMaterial({ map, vertexColors: true });
+    this.baseMap = trailTexture(network, west, north, width, depth);
+    this.contextMap = trailTexture(network, west, north, width, depth, undefined, true);
+    this.material = new THREE.MeshLambertMaterial({ map: this.baseMap, vertexColors: true });
     this.mesh = new THREE.Mesh(geo, this.material);
     this.mesh.name = 'Whole resort terrain';
     const scale = 480 / Math.max(width, depth);
@@ -192,6 +213,7 @@ export class MappedMountain {
     this.scene.add(sun);
 
     const outer = this.material.clone();
+    outer.map = this.contextMap;
     outer.onBeforeCompile = shader => {
       shader.uniforms.sectorBounds = { value: this.registrationBounds };
       shader.vertexShader = 'varying vec2 sectorXZ;\n' + shader.vertexShader.replace('#include <project_vertex>',
@@ -243,9 +265,8 @@ export class MappedMountain {
   selectCourse(id?: string) {
     const course = this.network.courses?.find(c => c.runId === id);
     if (course === this.selectedCourse) return;
-    const original = this.context.material.map;
-    if (this.material.map !== original) this.material.map?.dispose();
-    this.material.map = course ? trailTexture(this.network, ...this.textureBounds, course) : original;
+    if (this.material.map !== this.baseMap) this.material.map?.dispose();
+    this.material.map = course ? trailTexture(this.network, ...this.textureBounds, course) : this.baseMap;
     this.selectedCourse = course;
   }
 
@@ -280,7 +301,8 @@ export class MappedMountain {
     this.context.removeFromParent();
     this.selectCourse();
     this.mesh.geometry.dispose();
-    this.material.map?.dispose();
+    this.baseMap.dispose();
+    this.contextMap.dispose();
     this.material.dispose();
     this.context.material.dispose();
     this.scene.clear();
