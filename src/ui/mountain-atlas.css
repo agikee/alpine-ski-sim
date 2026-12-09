@@ -130,6 +130,7 @@
   color: white;
   background: var(--atlas-ink);
   border: 1px solid var(--atlas-ink);
+  transition: none;
 }
 #btn-ride-self.active { color: var(--atlas-ink); background: var(--atlas-lime); border-color: #a2ba57; box-shadow: none; }
 #btn-ride-self.active #ride-entry-trail:empty { display: none; }

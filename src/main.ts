@@ -9,6 +9,7 @@ import type { MappedMountain } from './render/MappedMountain.ts';
 import { AlpineAtmosphere } from './render/AlpineAtmosphere.ts';
 import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
 import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
+import { DEFAULT_TERRAIN_LAYER } from './render/terrainLayers.ts';
 import { InstancedMountainRenderer } from './render/InstancedMountainRenderer.ts';
 import { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
 import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
@@ -22,7 +23,7 @@ import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
-import type { ClickTool, GroomingMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
+import type { ClickTool, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
@@ -168,6 +169,7 @@ export async function bootstrap(): Promise<void> {
   let activeMaxDpr = 1.6;
   let frameCounter = 0;
   let isNight = false;
+  let planningOverlayMode: OverlayMode = DEFAULT_TERRAIN_LAYER;
   type PlaybackMode = 'paused' | 'day' | 'ride';
   let playback: PlaybackMode = 'paused';
   let elapsedPlaySeconds = 0;
@@ -675,6 +677,7 @@ export async function bootstrap(): Promise<void> {
   const exitRideSelfMode = (resetCam = true): void => {
     heldPlayKeys.clear();
     sim.stopPlayerRide();
+    terrain.setOverlayMode(planningOverlayMode);
     if (playback === 'ride') setPlayback('paused');
     hud.setRideSelfActive(false);
     if (resetCam && (cameraRig.getMode() === 'follow' || cameraRig.getMode() === 'ski_pov')) {
@@ -693,6 +696,7 @@ export async function bootstrap(): Promise<void> {
     if (!renderEnabled) setRenderActive(true);
     const pAgent = sim.startPlayerRide(sim.selectedSkierId, trailIdx);
     if (!pAgent) return;
+    terrain.setOverlayMode('realism');
     setPlayback('ride');
     lastReportedPlayerLapSeq = sim.playerLapSeq;
     heldPlayKeys.clear();
@@ -836,7 +840,8 @@ export async function bootstrap(): Promise<void> {
       syncUrlToHistory();
     },
     onOverlayChange: (mode) => {
-      terrain.setOverlayMode(mode);
+      planningOverlayMode = mode;
+      terrain.setOverlayMode(sim.isPlayerRiding() ? 'realism' : mode);
     },
     onPinsToggle: () => {
       // Handled via AlpineHud internal visibility flag + per-frame projection loop
@@ -1045,6 +1050,7 @@ export async function bootstrap(): Promise<void> {
       if (sim.selectedSkierId < 0) return;
       const pAgent = sim.takeOverSkierInPlace(sim.selectedSkierId);
       if (!pAgent) return;
+      terrain.setOverlayMode('realism');
       setPlayback('ride');
       lastReportedPlayerLapSeq = sim.playerLapSeq;
       heldPlayKeys.clear();
