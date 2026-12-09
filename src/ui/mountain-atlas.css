@@ -3564,10 +3564,18 @@ body.is-placing-obstacle canvas {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+#view-settings .settings-actions,
 #view-settings .hud-disclosure-body.settings-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+#view-settings .settings-actions .hud-btn {
+  width: 100%;
+  padding-inline: 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
 }
 #trail-report .report-context [data-change] {
   color: var(--atlas-lime);

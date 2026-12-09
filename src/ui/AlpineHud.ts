@@ -995,7 +995,7 @@ export class AlpineHud {
           <div class="settings-cameras" role="group" aria-label="Camera views">
             <button class="hud-btn active" aria-pressed="true" data-cam="drone" title="Playable lift area [1]">Lift area</button>
             <button class="hud-btn" aria-pressed="false" data-cam="whole_resort">Whole resort</button>
-            <button class="hud-btn" aria-pressed="false" data-cam="lift_pov" title="Chairlift Ride [2]">Lift</button>
+            <button class="hud-btn" aria-pressed="false" data-cam="lift_pov" title="Chairlift Ride [2]">Chairlift</button>
             <button class="hud-btn" aria-pressed="false" data-cam="crest_cctv" title="Steep Pitch View [3]">Steep slope</button>
             <button class="hud-btn" aria-pressed="false" data-cam="follow" title="Follow Selected Rider [4]">Follow</button>
             <button class="hud-btn" aria-pressed="false" data-cam="ski_pov" title="1st-Person Helmet POV [5]">First person</button>
