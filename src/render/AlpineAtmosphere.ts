@@ -256,16 +256,15 @@ export class AlpineAtmosphere {
         void main() {
           vec3 dir = normalize(vWorldDir);
           float h = dir.y;
+          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0001);
+          float overcast = clamp(uCloudCover, 0.0, 1.0) * (1.0 - uNightFactor);
           vec3 col;
           if (h >= 0.0) {
-            float skyCurve = pow(max(0.0001, clamp(h, 0.0, 1.0)), 0.45);
+            float skyCurve = pow(max(0.0001, clamp(h, 0.0, 1.0)), mix(0.36, 0.48, overcast));
             col = mix(uHorizonColor, uZenithColor, skyCurve);
           } else {
             col = mix(uHorizonColor, uGroundColor, clamp(-h * 3.5, 0.0, 1.0));
           }
-
-          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0001);
-          float overcast = clamp(uCloudCover, 0.0, 1.0) * (1.0 - uNightFactor);
 
           // Procedural wispy high-altitude cirrus & layered alpine cloud deck
           if (h > 0.005) {
@@ -273,14 +272,17 @@ export class AlpineAtmosphere {
             float n1 = skyNoise(cloudUv * vec2(1.35, 2.2) + vec2(1.7, -0.9));
             float n2 = skyNoise(cloudUv * 4.4 - vec2(0.8, 2.1));
             float cloudShape = clamp(n1 * 0.68 + n2 * 0.32, 0.0, 1.0);
-            float coverThresh = mix(0.66, 0.16, smoothstep(0.08, 0.92, overcast));
-            float cloudDensity = smoothstep(coverThresh - 0.18, coverThresh + 0.22, cloudShape) * smoothstep(0.01, 0.22, h);
-            float silverRim = pow(sunDot, 6.0) * 0.24 * (1.0 - overcast * 0.45);
-            vec3 cloudLit = mix(vec3(0.95, 0.965, 0.99), uSunColor * 0.95 + vec3(0.20), silverRim);
-            vec3 cloudBase = mix(vec3(0.68, 0.74, 0.83), vec3(0.55, 0.62, 0.72), smoothstep(0.0, 0.72, h));
-            vec3 cloudCol = mix(cloudBase, cloudLit, clamp(0.45 + n1 * 0.40 - overcast * 0.25, 0.15, 0.96));
-            float horizonSoft = mix(0.28, 0.92, smoothstep(0.02, 0.26, h));
-            col = mix(col, cloudCol, cloudDensity * horizonSoft * mix(0.52, 0.94, overcast) * (1.0 - uNightFactor));
+            float coverThresh = mix(0.76, 0.16, smoothstep(0.06, 0.90, overcast));
+            float cloudDensity = smoothstep(coverThresh - 0.14, coverThresh + 0.20, cloudShape) * smoothstep(0.01, 0.22, h);
+            float cloudOpacity = smoothstep(0.03, 0.32, overcast) * mix(0.34, 0.94, overcast);
+            float silverRim = pow(sunDot, 6.0) * 0.26 * (1.0 - overcast * 0.45);
+            vec3 cloudLit = mix(vec3(0.98, 0.99, 1.0), uSunColor * 0.95 + vec3(0.22), silverRim);
+            vec3 clearCloudBase = vec3(0.82, 0.88, 0.95);
+            vec3 stormCloudBase = mix(vec3(0.64, 0.70, 0.80), vec3(0.50, 0.57, 0.68), smoothstep(0.0, 0.72, h));
+            vec3 cloudBase = mix(clearCloudBase, stormCloudBase, smoothstep(0.22, 0.85, overcast));
+            vec3 cloudCol = mix(cloudBase, cloudLit, clamp(0.55 + n1 * 0.38 - overcast * 0.32, 0.16, 0.98));
+            float horizonSoft = mix(0.26, 0.92, smoothstep(0.02, 0.26, h));
+            col = mix(col, cloudCol, cloudDensity * horizonSoft * cloudOpacity * (1.0 - uNightFactor));
           }
 
           float haloExp = mix(42.0, 6.0, overcast);
@@ -853,7 +855,7 @@ export class AlpineAtmosphere {
     this.sunDirection.set(sd.x, sd.y, sd.z).normalize();
     this.sunLight.position.copy(this.sunDirection).multiplyScalar(this.shadowSunDist).add(this.vTargetOffset);
 
-    const elWarmth = clamp((pt.sunElevationDeg - 8) / 28, 0, 1);
+    const elWarmth = clamp((pt.sunElevationDeg - 6) / 18, 0, 1);
     const alpenglow = snap.selectedHour >= 14.5 ? clamp((snap.selectedHour - 14.5) / 1.5, 0, 1) * (1 - clamp(pt.cloudCover, 0, 1) * 0.75) : 0;
     this.cTmpA.setHex(0xffb878).lerp(this.cTmpB.setHex(0xfff5e8), elWarmth * (1 - alpenglow * 0.65));
     this.sunLight.color.copy(this.cTmpA);
@@ -869,7 +871,7 @@ export class AlpineAtmosphere {
     this.fillLight.color.setHex(0x95bee8);
     this.fillLight.intensity = 0.36 + cloud * 0.42;
 
-    this.cTmpC.setHex(0xebd4bf).lerp(this.cTmpB.setHex(0xdbeaf8), elWarmth);
+    this.cTmpC.setHex(0xecd4be).lerp(this.cTmpB.setHex(0xcfe4fa), elWarmth);
     this.cTmpC.lerp(this.cTmpB.setHex(0xc0cad8), cloud * 0.88);
     this.skyUniforms.uHorizonColor.value.copy(this.cTmpC);
     this.fog.color.copy(this.cTmpC);
@@ -882,7 +884,7 @@ export class AlpineAtmosphere {
 
     this.renderer.toneMappingExposure = 1.0 - cloud * 0.05;
     this.skyUniforms.uZenithColor.value
-      .setHex(0x14408a)
+      .setHex(0x124ca6)
       .lerp(this.cTmpB.setHex(0x163d7a), 1 - elWarmth)
       .lerp(this.cTmpB.setHex(0x6c7c92), cloud * 0.85);
     this.skyUniforms.uGroundColor.value.setHex(0x6b82a3);

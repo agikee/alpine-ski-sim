@@ -358,16 +358,17 @@ function buildSkierMeshes() {
     makeTransformedPart(new THREE.BoxGeometry(0.42, 0.14, 0.22), 0xf8fafc, 0, 1.32, 0.02, 0.12, 0, 0),
     // Compact avalanche pack shading slightly darker than jacket
     makeTransformedPart(new THREE.BoxGeometry(0.24, 0.30, 0.11), 0xb8c4d4, 0, 1.16, -0.17, 0.14, 0, 0),
-    // Left & Right upper/forearms held naturally ahead
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.30, 3, 6), 0xf1f5f9, 0.26, 1.12, 0.12, -0.62, 0, -0.12),
-    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.30, 3, 6), 0xf1f5f9, -0.26, 1.12, 0.12, -0.62, 0, 0.12),
-    // Mittens
-    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, 0.30, 0.96, 0.28),
-    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, -0.30, 0.96, 0.28),
+    // Left & Right upper/forearms angling cleanly from shoulders (x=±0.22, y=1.28) to mittens (x=±0.29, y=0.96, z=+0.26)
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, 0.255, 1.12, 0.13, -0.62, 0, 0.18),
+    makeTransformedPart(new THREE.CapsuleGeometry(0.06, 0.32, 3, 6), 0xf1f5f9, -0.255, 1.12, 0.13, -0.62, 0, -0.18),
+    // Mittens seated flush on wrists & pole grips
+    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, 0.30, 0.96, 0.27),
+    makeTransformedPart(new THREE.SphereGeometry(0.065, 6, 5), 0x94a3b8, -0.30, 0.96, 0.27),
   ];
 
-  // Pants & alpine boots (grounded around x = ±0.14)
+  // Pants & alpine boots (grounded around x = ±0.14 with solid hip block eliminating waist gap)
   const pantsParts = [
+    makeTransformedPart(new THREE.BoxGeometry(0.36, 0.18, 0.24), 0x1e293b, 0, 0.80, -0.04),
     makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, 0.14, 0.64, -0.02, -0.18, 0, 0),
     makeTransformedPart(new THREE.CapsuleGeometry(0.082, 0.32, 3, 6), 0x1e293b, -0.14, 0.64, -0.02, -0.18, 0, 0),
     makeTransformedPart(new THREE.CapsuleGeometry(0.075, 0.30, 3, 6), 0x1e293b, 0.14, 0.34, 0.04, 0.16, 0, 0),

@@ -133,4 +133,29 @@ describe('Procedural skier, snowboarder, and snowcat geometry integrity', () => 
     expect(gunMinY).toBeLessThanOrEqual(-0.4);
     expect(mastBaseMaxAbsZ).toBeLessThanOrEqual(0.42);
   });
+
+  it('angles skier arms outward from shoulders to mittens and closes the hip-to-torso gap', () => {
+    const kit = buildProceduralDioramaKit();
+    const torsoPos = kit.skierTorso[0].geometry.getAttribute('position');
+    let shoulderMaxAbsX = 0;
+    let wristMaxAbsX = 0;
+    for (let i = 0; i < torsoPos.count; i++) {
+      const absX = Math.abs(torsoPos.getX(i));
+      const y = torsoPos.getY(i);
+      const z = torsoPos.getZ(i);
+      if (z < 0.02) continue;
+      if (y > 1.24 && y < 1.38 && absX > shoulderMaxAbsX) shoulderMaxAbsX = absX;
+      if (y > 0.90 && y < 1.04 && absX > wristMaxAbsX) wristMaxAbsX = absX;
+    }
+    expect(wristMaxAbsX).toBeGreaterThan(shoulderMaxAbsX + 0.03);
+
+    const legsPos = kit.skierPantsBoots[0].geometry.getAttribute('position');
+    let hipCenterHits = 0;
+    for (let i = 0; i < legsPos.count; i++) {
+      const absX = Math.abs(legsPos.getX(i));
+      const y = legsPos.getY(i);
+      if (y >= 0.72 && y <= 0.89 && absX <= 0.18) hipCenterHits++;
+    }
+    expect(hipCenterHits).toBeGreaterThanOrEqual(8);
+  });
 });
