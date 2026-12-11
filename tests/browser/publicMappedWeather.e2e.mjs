@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { parseOpenMeteoResortPayload } from '../../src/sim/liveResortFeed.ts';
+import { publicForecastMaxAge } from '../../src/sim/publicForecastCadence.ts';
 import { getResortProfile } from '../../src/sim/resorts/resortRegistry.ts';
 
 test('a mapped resort labels a first-load outage and an expired edition, then recovers', async ({ page }) => {
@@ -15,7 +16,8 @@ test('a mapped resort labels a first-load outage and an expired edition, then re
     publication: { revision: 'a'.repeat(24), trails: [], hourly: [] } };
   expect(feed.completeForecast).toBe(true);
   let available = false;
-  await page.clock.setFixedTime(new Date(issued+45*60000));
+  const staleMs = publicForecastMaxAge(id, 0);
+  await page.clock.setFixedTime(new Date(issued + staleMs));
   await page.route('**/forecasts/'+id+'/latest.json', route => available
     ? route.fulfill({ json: feed }) : route.fulfill({ status: 503, body: '' }));
   await page.goto('/?resort='+id+'&wx=live');
@@ -24,7 +26,7 @@ test('a mapped resort labels a first-load outage and an expired edition, then re
   available = true;
   await page.goto('/?resort='+id+'&wx=live');
   await expect(provenance).toContainText('Stale weather');
-  feed.fetchedAtMs = issued+45*60000;
+  feed.fetchedAtMs = issued + staleMs;
   await page.goto('/?resort='+id+'&wx=live');
   await expect(provenance).toContainText('Weather forecast');
 });
