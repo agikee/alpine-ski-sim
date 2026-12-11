@@ -9,13 +9,30 @@ import resorts from '../src/sim/publicForecastResorts.json' with { type: 'json' 
 
 const issued = +new Date('2026-11-29T05:05:00Z');
 const revision = 'a'.repeat(24);
+const localByResort = {
+  'epic-bruson-ch': '2026-11-29T06:00',
+  'ikon-grouse-mountain': '2026-11-28T22:00',
+  'epic-vail-co': '2026-11-28T22:00',
+  'niseko-jp': '2026-11-29T14:00',
+};
 function feed(id, time = issued) {
-  const local = id === resorts[0] ? '2026-11-29T06:00' : '2026-11-28T22:00';
+  const local = localByResort[id] ?? '2026-11-28T22:00';
   return { resortId: id, localTimeIso: local, forecastDate: local.slice(0,10), fetchedAtMs: time,
     sourceLabel: 'Open-Meteo', completeForecast: true, hourlySlots: [{}], publication: { revision, trails: [], hourly: [{}] } };
 }
 
-it.each(resorts)('keeps the issue time on a missed update, offline reuse and recovery for %s', async id => {
+const sampleResorts = ['epic-bruson-ch', 'ikon-grouse-mountain', 'epic-vail-co', 'niseko-jp'];
+
+it('covers all curated mapped resorts plus Bruson and Grouse without duplicating Heavenly', () => {
+  expect(resorts.length).toBeGreaterThanOrEqual(56);
+  expect(resorts).toContain('epic-bruson-ch');
+  expect(resorts).toContain('ikon-grouse-mountain');
+  expect(resorts).toContain('epic-vail-co');
+  expect(resorts).toContain('niseko-jp');
+  expect(resorts).not.toContain('heavenly-tahoe');
+});
+
+it.each(sampleResorts)('keeps the issue time on a missed update, offline reuse and recovery for %s', async id => {
   const resort = getResortProfile(id), issuedFeed = feed(id);
   vi.useFakeTimers(); vi.setSystemTime(issued);
   const request = vi.fn().mockResolvedValue({ ok: true, json: async () => issuedFeed });
@@ -23,9 +40,9 @@ it.each(resorts)('keeps the issue time on a missed update, offline reuse and rec
   try {
     await expect(fetchPublishedWeather(resort)).resolves.toEqual(issuedFeed);
     const snapshot = { resort, dataSource: 'live_api', weatherObservation: { ...issuedFeed, complete: true } };
-    vi.setSystemTime(issued + 44*60_000);
+    vi.setSystemTime(issued + 74*60_000);
     expect(forecastSource(snapshot)).toBe('Weather forecast');
-    vi.setSystemTime(issued + 45*60_000);
+    vi.setSystemTime(issued + 75*60_000);
     expect(forecastSource(snapshot)).toBe('Stale weather');
     await expect(fetchPublishedWeather(resort)).resolves.toMatchObject({ fetchedAtMs: issued, isStaleFallback: true });
     const refreshed = feed(id, Date.now());

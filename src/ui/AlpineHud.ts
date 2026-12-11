@@ -1,6 +1,6 @@
 import type { LiftPath } from '../sim/LiftPath.ts';
 import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
-import { IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
+import { hasPublishedForecastRoute, IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
 import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
 import {
   bindAspectRoseInteraction,
@@ -3594,7 +3594,7 @@ export class AlpineHud {
     const obs = snap.weatherObservation;
     if (!obs) return this.liveStatusOverride === 'Live forecast unavailable · showing preset'
       ? this.liveStatusOverride : `${source} · simulated day`;
-    if (IS_HEAVENLY_BETA && liveWeatherAvailable(snap.resort.id) && obs.fetchedAtMs) {
+    if (IS_HEAVENLY_BETA && hasPublishedForecastRoute(snap.resort.id) && obs.fetchedAtMs) {
       const published = new Date(obs.fetchedAtMs).toLocaleString(undefined, {
         timeZone: resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', new Date(obs.fetchedAtMs)), month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
       });

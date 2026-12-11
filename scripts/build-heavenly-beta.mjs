@@ -2,7 +2,6 @@ import { buildPublicMaps } from './build-public-maps.mjs';
 import { writeVercelFunction } from './vercel-function.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import mappedResorts from '../src/sim/publicForecastResorts.json' with { type: 'json' };
 
 const stage = process.argv[2];
 if (!stage) throw new Error('Provide a fresh Vercel staging directory.');
@@ -27,8 +26,8 @@ await writeFile(join(output, 'config.json'), JSON.stringify({
   version: 3,
   routes: [
     { src: '^/$', dest: '/index.html' },
-    { src: '^/forecasts/(' + mappedResorts.join('|') + ')/(latest|[a-f0-9]{24})\\.json$', dest: '/api/mapped-weather?resort=$1&edition=$2' },
     { src: '^/forecasts/heavenly-tahoe/(latest|[a-f0-9]{24})\\.json$', dest: '/api/heavenly-weather?edition=$1' },
+    { src: '^/forecasts/([a-z0-9-]+)/(latest|[a-f0-9]{24})\\.json$', dest: '/api/mapped-weather?resort=$1&edition=$2' },
     ...['/api/report-auth', '/api/auth/google/start', '/api/auth/google/callback', '/api/trail-reports']
       .map(path => ({ src: '^' + path + '$', dest: backend.origin + path })),
     { handle: 'filesystem' },

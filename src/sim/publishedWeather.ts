@@ -1,6 +1,7 @@
-import { isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
+import { fetchLiveResortWeather, isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
 import type { ResortProfile } from './types.ts';
 import { publicForecastMaxAge } from './publicForecastCadence.ts';
+import { hasPublishedForecastRoute } from '../deployment.ts';
 
 interface PendingPublishedRequest {
   job: Promise<LiveResortWeatherPayload>;
@@ -45,6 +46,9 @@ function combinedTimeoutSignal(controller: AbortController, timeoutMs: number): 
 
 export async function fetchPublishedWeather(resort: ResortProfile, force = false): Promise<LiveResortWeatherPayload> {
   const id = resort.id;
+  if (!hasPublishedForecastRoute(id)) {
+    return fetchLiveResortWeather(resort, force);
+  }
   const saved = cached(id);
   const previous = saved && saved.fetchedAtMs <= Date.now() ? saved : undefined;
   const age = previous ? Date.now() - previous.fetchedAtMs : Infinity;

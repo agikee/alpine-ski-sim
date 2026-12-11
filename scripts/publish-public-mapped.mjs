@@ -39,18 +39,30 @@ async function main() {
   try {
     cache = await openConfiguredFeedbackStore(process.env, { initialize: false });
     if (typeof cache.query !== 'function') throw Error('The Mac public forecast publisher requires its configured Neon connection');
-    const results = await Promise.allSettled(resorts.map(async id => {
-      // Use the ordinary publisher, including its shared request budget and single-flight cache.
-      const response = await fetch(`http://127.0.0.1:${port}/forecasts/${id}/latest.json`, {
-        redirect: 'error', signal: AbortSignal.timeout(60_000),
-      });
-      if (!response.ok) throw Error(`Local forecast HTTP ${response.status}`);
-      const bytes = Buffer.from(await response.arrayBuffer());
-      const result = await publishPublicMappedEdition({ resort: id, bytes, store, cache });
-      console.log(JSON.stringify({ resort: id, ...result }));
-      const age = Date.now() - result.fetchedAtMs;
-      if (age < 0 || age >= publicForecastMaxAge(id, 0)) throw Error('Latest issue is outside the public freshness window');
-    }));
+    const results = new Array(resorts.length);
+    let next = 0;
+    const workers = Array.from({ length: Math.min(4, resorts.length) }, async () => {
+      while (next < resorts.length) {
+        const index = next++;
+        const id = resorts[index];
+        try {
+          // Use the ordinary publisher, including its shared request budget and single-flight cache.
+          const response = await fetch(`http://127.0.0.1:${port}/forecasts/${id}/latest.json`, {
+            redirect: 'error', signal: AbortSignal.timeout(60_000),
+          });
+          if (!response.ok) throw Error(`Local forecast HTTP ${response.status}`);
+          const bytes = Buffer.from(await response.arrayBuffer());
+          const result = await publishPublicMappedEdition({ resort: id, bytes, store, cache });
+          console.log(JSON.stringify({ resort: id, ...result }));
+          const age = Date.now() - result.fetchedAtMs;
+          if (age < 0 || age >= publicForecastMaxAge(id, 0)) throw Error('Latest issue is outside the public freshness window');
+          results[index] = { status: 'fulfilled', value: result };
+        } catch (reason) {
+          results[index] = { status: 'rejected', reason };
+        }
+      }
+    });
+    await Promise.all(workers);
     for (const [i, result] of results.entries()) {
       if (result.status === 'rejected') {
         console.error(resorts[i], result.reason.message);
