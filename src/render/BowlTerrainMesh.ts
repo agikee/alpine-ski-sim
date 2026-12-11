@@ -514,36 +514,61 @@ export class BowlTerrainMesh {
           baseSnow = mix(baseSnow, vec3(0.77, 0.86, 0.965), powderTrench * 0.46);
           // Hero Spring Corn: natural sun-warmed granular ivory
           baseSnow = mix(baseSnow, vec3(0.955, 0.944, 0.916), cornMask * 0.56);
-          // Refrozen Sun Crust: cool wind-glazed pale slate
-          baseSnow = mix(baseSnow, vec3(0.875, 0.912, 0.962), crustMask * 0.52);
-          // Warm Wet Slush: denser damp lower-albedo spring snow
-          baseSnow = mix(baseSnow, vec3(0.815, 0.825, 0.835), slushMask * 0.62);
-          // Scraped Glare Ice: translucent glacial ice blue-grey
-          baseSnow = mix(baseSnow, vec3(0.65, 0.785, 0.915), glareIceMask * 0.68);
+          // Refrozen Sun Crust: cool wind-glazed dull steel-slate
+          baseSnow = mix(baseSnow, vec3(0.755, 0.818, 0.892), crustMask * 0.68);
+          // Warm Wet Slush: darker waterlogged damp snow with muddy/rutted traffic streaks
+          vec3 slushCol = mix(vec3(0.685, 0.705, 0.725), vec3(0.555, 0.545, 0.530), clamp(carveTracksC * 0.75 + abs(grooveVal) * 0.45, 0.0, 1.0));
+          baseSnow = mix(baseSnow, slushCol, slushMask * 0.80);
+          // Scraped Glare Ice: cold translucent steel-blue boilerplate with visible skate/carve streaks
+          vec3 iceCol = mix(vec3(0.50, 0.69, 0.865), vec3(0.39, 0.58, 0.77), clamp(carveTracksC * 0.65 + grainMicro * 0.35, 0.0, 1.0));
+          baseSnow = mix(baseSnow, iceCol, glareIceMask * 0.84);
 
-          // Thin-base spring/drought patchy wear showing through lower scraped troughs (< 35 cm)
-          float thinCoverWear = smoothstep(35.0, 5.0, uBaseDepthCm) * (1.0 - smoothstep(0.0, 0.45, elevNorm)) * clamp(iceVal + troughFactor * 0.75, 0.0, 1.0);
-          baseSnow = mix(baseSnow, vec3(0.45, 0.39, 0.34), thinCoverWear * 0.62);
+          // Thin-snowpack & early-season bare-ground / scree / dry-grass exposure (< 55 cm base)
+          // Note: GLSL smoothstep requires edge0 < edge1 strictly on all WebGL/Metal/ANGLE drivers.
+          float thinSeverity = 1.0 - smoothstep(4.0, 55.0, uBaseDepthCm);
+          float thinCrit = 1.0 - smoothstep(2.0, 26.0, uBaseDepthCm);
+          float thinElevFactor = 1.0 - smoothstep(0.05, 0.88, elevNorm) * 0.52;
+          float thinPatchCoarse = topoNoise(vAlpineWorldPos.xz * 0.048 + vec2(3.1, -1.7));
+          float thinPatchMed = topoNoise(vAlpineWorldPos.xz * 0.16 + vec2(-2.4, 5.2));
+          float thinPatchFine = topoNoise(vAlpineWorldPos.xz * 0.58 + vec2(7.3, 1.9));
+          float thinField = thinPatchCoarse * 0.50 + thinPatchMed * 0.34 + thinPatchFine * 0.16;
+          vec3 dryGrassCol = vec3(0.48, 0.41, 0.27);
+          vec3 alpineDirtCol = vec3(0.35, 0.28, 0.22);
+          vec3 darkScreeCol = vec3(0.27, 0.28, 0.31);
+          vec3 exposedEarthCol = mix(alpineDirtCol, dryGrassCol, smoothstep(0.35, 0.72, thinPatchMed) * (1.0 - elevNorm * 0.65));
+          exposedEarthCol = mix(exposedEarthCol, darkScreeCol, smoothstep(0.56, 0.84, thinPatchFine) * (0.45 + 0.55 * elevNorm));
+          // Off-piste hillsides expose earth, dry grass & scree strongly when snowpack is thin
+          float offPisteThinSignal = thinSeverity * (0.58 + 0.36 * thinElevFactor + 0.22 * ridgeExposure + 0.18 * wSun);
+          float offThresh = clamp(0.76 - offPisteThinSignal * 0.54, 0.12, 0.76);
+          float thinOffPisteMask = smoothstep(offThresh, offThresh + 0.16, thinField) * (1.0 - vAlpinePisteMask) * (1.0 - smoothstep(38.0, 58.0, uBaseDepthCm));
+          // On-piste runs hold a snowmaking ribbon longer, but expose brown scrapes, edges & rock sharks below ~42 cm
+          float pisteEdgeFactor = 1.0 - smoothstep(0.35, 0.88, vAlpinePisteMask);
+          float pisteWearSignal = clamp(iceVal * 0.90 + troughFactor * 0.80 + pisteEdgeFactor * 0.60 + thinCrit * 0.50, 0.0, 1.25);
+          float pisteThresh = clamp(0.84 - thinSeverity * (0.34 + 0.30 * pisteWearSignal), 0.20, 0.84);
+          float thinPisteMask = smoothstep(pisteThresh, pisteThresh + 0.14, thinField) * vAlpinePisteMask * (1.0 - smoothstep(26.0, 46.0, uBaseDepthCm));
+          float thinCoverMask = clamp(max(thinOffPisteMask, thinPisteMask), 0.0, 1.0);
+          baseSnow = mix(baseSnow, exposedEarthCol, thinCoverMask * 0.92);
 
           vec3 terrainAlbedo = mix(baseSnow, slateCol, rockMask);
 
-          // Matte high-readability snow roughness (no blinding sunlight mirror reflections on slope)
+          // Snow roughness: slicker specular glint on boilerplate ice & crust, matte on fresh powder & exposed earth
           float cordRough = mix(0.94, 0.90, clamp(corduroyVal, 0.0, 1.0));
           float stateRough = mix(cordRough, 0.96, powMask * vAlpinePisteMask);
           stateRough = mix(stateRough, 0.90, cornMask);
-          stateRough = mix(stateRough, 0.88, crustMask);
-          stateRough = mix(stateRough, 0.88, slushMask);
-          stateRough = mix(stateRough, 0.86, glareIceMask);
-          stateRough = mix(stateRough, 0.88, mogulTroughMask * 0.75);
+          stateRough = mix(stateRough, 0.74, crustMask);
+          stateRough = mix(stateRough, 0.78, slushMask);
+          stateRough = mix(stateRough, 0.58, glareIceMask);
+          stateRough = mix(stateRough, 0.86, mogulTroughMask * 0.75);
           stateRough = mix(stateRough, 0.96, smoothstep(0.03, 0.25, mogulH) * mogulReliefOpt * 0.45);
+          stateRough = mix(stateRough, 0.95, thinCoverMask);
           float alpineRoughness = mix(stateRough, 0.92, rockMask);
-          float alpineSnowMask = (1.0 - rockMask) * inBounds;
-          float alpinePowderMask = powMask * vAlpinePisteMask * (1.0 - rockMask);
+          float alpineSnowMask = (1.0 - rockMask) * (1.0 - thinCoverMask * 0.85) * inBounds;
+          float alpinePowderMask = powMask * vAlpinePisteMask * (1.0 - rockMask) * (1.0 - thinCoverMask);
           float zenithOcc = mix(0.84, 1.0, smoothstep(0.35, 0.92, slopeCos));
           float troughAO = 1.0 - clamp((smoothstep(-0.01, -0.34, mogulH) * 0.36 + abs(grooveVal) * 0.12 + carveTracksC * 0.10 + edgeBank * 0.14) * mogulReliefOpt, 0.0, 0.44);
-          float rockAO = 1.0 - rockMask * (1.0 - slateGrain) * 0.24;
+          float rockAO = 1.0 - max(rockMask, thinCoverMask * 0.65) * (1.0 - slateGrain) * 0.24;
           float alpineAO = zenithOcc * troughAO * rockAO;
-          alpineRoughness = clamp(alpineRoughness + (grainMicro - 0.5) * 0.025, 0.84, 0.98);
+          alpineRoughness = clamp(alpineRoughness + (grainMicro - 0.5) * 0.025, 0.55, 0.98);
 
           // 4. Sunlit-Warm vs. Ridge-Shade-Cool Sky Scattering + Wind-Drifting Cloud Shadows
           vec2 cloudUvA = vAlpineWorldPos.xz * 0.0038 - windDirW * (uSimTime * 0.016);
@@ -624,8 +649,11 @@ export class BowlTerrainMesh {
             mark = mix(mark, smoothstep(0.48, 0.72, grainMicro) * 2.0 - 1.0, clamp(wPow, 0.0, 1.0));
             mark = mix(mark, sin(across * 0.75 + sin(dot(snowPos, localTanC) * 0.62)), slushMask);
             mark = mix(mark, cos((snowPos.x + snowPos.y) * 0.95), hardRisk);
-            qualityCol *= 1.0 + 0.24 * mark * (1.0 - smoothstep(0.75, 2.8, fwCord));
-            terrainAlbedo = mix(terrainAlbedo, qualityCol, 0.82 * clamp(vAlpinePisteMask + 0.18, 0.0, 1.0));
+            qualityCol *= 1.0 + mix(0.24, 0.32, max(hardRisk, slushMask)) * mark * (1.0 - smoothstep(0.75, 2.8, fwCord));
+            float lensAlpha = 0.82 * clamp(vAlpinePisteMask + 0.18, 0.0, 1.0) * (1.0 - thinOffPisteMask * 0.88);
+            terrainAlbedo = mix(terrainAlbedo, qualityCol, lensAlpha);
+            // Let thin-cover bare earth/rock patches punch visibly through the surface lens on pistes too
+            terrainAlbedo = mix(terrainAlbedo, mix(exposedEarthCol, vec3(0.46, 0.31, 0.20), 0.35), thinPisteMask * 0.88);
             terrainAlbedo = mix(terrainAlbedo, ${shaderColor(FREEZING_LINE_COLOR)}, freezeLine * 0.90);
           }
 
@@ -636,7 +664,7 @@ export class BowlTerrainMesh {
             vec2 uv = (xy - uAtlasExtent.xy) / uAtlasExtent.zw;
             if (all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)))) {
               float line = texture2D(uMappedReference, vec2(uv.x, 1.0 - uv.y)).r;
-              float ink = smoothstep(0.42, 0.75, line) * (1.0 - vAlpinePisteMask);
+              float ink = smoothstep(0.42, 0.75, line) * (1.0 - vAlpinePisteMask) * (1.0 - thinOffPisteMask * 0.94) * (1.0 - rockMask);
               terrainAlbedo = mix(terrainAlbedo, vec3(0.90, 0.95, 0.94), ink);
             }
           }

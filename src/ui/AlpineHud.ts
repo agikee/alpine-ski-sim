@@ -670,6 +670,7 @@ export class AlpineHud {
   private readonly slopeCardSubEl: HTMLElement;
   private readonly slopeCardCondEl: HTMLElement;
   private readonly slopeCardSurfaceEl: HTMLElement;
+  private readonly slopeCardHazardEl: HTMLElement;
   private readonly slopeCardLenEl: HTMLElement;
   private readonly slopeCardVertEl: HTMLElement;
   private readonly slopeCardPitchEl: HTMLElement;
@@ -761,6 +762,7 @@ export class AlpineHud {
   private readonly pinHomeBtn: HTMLButtonElement;
   private readonly topbarSnapBtn: HTMLButtonElement;
   private readonly qualityLensLegendEl: HTMLElement;
+  private readonly legendThinCoverEl: HTMLElement;
   private readonly qualityLensRestoreEl: HTMLElement;
   private readonly qualityLayerStatusEl: HTMLElement;
   private readonly simpleTrendPillEl: HTMLElement;
@@ -952,6 +954,7 @@ export class AlpineHud {
             <span class="slope-card-condition" id="slope-card-condition" hidden></span>
             <span class="slope-card-surface" id="slope-card-surface"></span>
           </div>
+          <p class="slope-card-hazard" id="slope-card-hazard" hidden></p>
           <dl class="slope-card-stats">
             <div class="slope-stat"><dt>Length</dt><dd id="slope-card-len">–</dd></div>
             <div class="slope-stat"><dt>Vertical</dt><dd id="slope-card-vert">–</dd></div>
@@ -1590,7 +1593,7 @@ export class AlpineHud {
             <span class="freezing-key"><i aria-hidden="true" style="color:${FREEZING_LINE_COLOR}"></i>Freezing level</span>
             <button type="button" id="btn-quality-legend-off" title="Switch to the natural terrain layer">Natural view</button>
           </div>
-          <ul>${surfaceKeyMarkup}</ul>
+          <ul>${surfaceKeyMarkup}<li class="legend-thin-cover" id="legend-thin-cover" hidden><i aria-hidden="true" style="background:#7a563b"></i>Thin / bare</li></ul>
         </section>
         <div class="quality-lens-restore" id="quality-lens-restore" hidden>
           <span class="quality-layer-status" id="quality-layer-status">Natural terrain view</span>
@@ -1660,6 +1663,7 @@ export class AlpineHud {
     this.slopeCardSubEl = root.querySelector('#slope-card-sub')!;
     this.slopeCardCondEl = root.querySelector('#slope-card-condition')!;
     this.slopeCardSurfaceEl = root.querySelector('#slope-card-surface')!;
+    this.slopeCardHazardEl = root.querySelector('#slope-card-hazard')!;
     this.slopeCardLenEl = root.querySelector('#slope-card-len')!;
     this.slopeCardVertEl = root.querySelector('#slope-card-vert')!;
     this.slopeCardPitchEl = root.querySelector('#slope-card-pitch')!;
@@ -1819,6 +1823,7 @@ export class AlpineHud {
     this.pinHomeBtn = root.querySelector('#btn-pin-home')!;
     this.topbarSnapBtn = root.querySelector('#btn-topbar-snap')!;
     this.qualityLensLegendEl = root.querySelector('#quality-lens-legend')!;
+    this.legendThinCoverEl = root.querySelector('#legend-thin-cover')!;
     this.qualityLensRestoreEl = root.querySelector('#quality-lens-restore')!;
     this.qualityLayerStatusEl = root.querySelector('#quality-layer-status')!;
     this.simpleTrendPillEl = root.querySelector('#simple-trend-pill')!;
@@ -3997,6 +4002,7 @@ export class AlpineHud {
       : `Freezing level ${frzShort}`;
     this.condSnowLabel.textContent = snap.upperPisteSampleCount ? 'Base / upper-run snowpack' : 'Base snowpack';
     this.condSnowMain.textContent = snap.upperPisteSampleCount ? `${baseDepthStr} / ${summitDepthStr}` : baseDepthStr;
+    this.legendThinCoverEl.hidden = snap.baseDepthCm >= 45;
     const freshSnow = useLive && observation?.openingSnowfallIncomplete ? 'Overnight snowfall incomplete' : `New snow ${freshStr}`;
     this.condSnowSub.textContent = `${freshSnow} · ${precipNow}`;
     this.condWindMain.textContent = `${formatWind(pt.summitWindKmh, u)}${dirLabel}`;
@@ -4667,6 +4673,50 @@ export class AlpineHud {
       this.slopeCardSurfaceEl.textContent = `${live.surfaceLabel}${bumpTxt}`;
     } else {
       this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
+    }
+
+    const baseDepthCm = this.lastSnap?.baseDepthCm;
+    const isVeryThin = typeof baseDepthCm === 'number' && baseDepthCm < 15;
+    const isThin = typeof baseDepthCm === 'number' && baseDepthCm < 35;
+    const isIcy = /ice|icy|crust|firm|boiler/i.test(live?.surfaceLabel ?? '');
+    const isSlushy = /slush|wet|rain/i.test(live?.surfaceLabel ?? '');
+    const isPoor = rating?.tier === 'low';
+    let hazardText = '';
+    let hazardSeverity: 'critical' | 'warn' | '' = '';
+    if (isVeryThin) {
+      const depthStr = formatDepth(baseDepthCm, this.units);
+      hazardText = isIcy
+        ? `Very thin snow (${depthStr} base) · icy & bare patches`
+        : isSlushy
+          ? `Very thin snow (${depthStr} base) · wet bare spots`
+          : `Very thin snow (${depthStr} base) · bare patches & rocks`;
+      hazardSeverity = 'critical';
+    } else if (isThin) {
+      const depthStr = formatDepth(baseDepthCm, this.units);
+      hazardText = isIcy
+        ? `Thin cover (${depthStr} base) · hard icy spots`
+        : isSlushy
+          ? `Thin cover (${depthStr} base) · patchy slush`
+          : `Thin cover (${depthStr} base) · early-season patches`;
+      hazardSeverity = isPoor ? 'critical' : 'warn';
+    } else if (isIcy && (isPoor || rating?.tier === 'warn')) {
+      hazardText = 'Icy / scraped snow · hard edges';
+      hazardSeverity = isPoor ? 'critical' : 'warn';
+    } else if (isSlushy && (isPoor || rating?.tier === 'warn')) {
+      hazardText = 'Heavy wet slush · slow & grabby';
+      hazardSeverity = isPoor ? 'critical' : 'warn';
+    } else if (isPoor) {
+      hazardText = 'Poor snow surface · rough conditions';
+      hazardSeverity = 'critical';
+    }
+    this.slopeCardHazardEl.hidden = !hazardText;
+    this.slopeCardHazardEl.textContent = hazardText;
+    if (hazardSeverity) {
+      this.slopeCardHazardEl.dataset.severity = hazardSeverity;
+      this.selectedSlopeCardEl.dataset.snowHazard = hazardSeverity;
+    } else {
+      delete this.slopeCardHazardEl.dataset.severity;
+      delete this.selectedSlopeCardEl.dataset.snowHazard;
     }
 
     const lenStr =
