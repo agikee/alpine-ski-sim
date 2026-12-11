@@ -2778,6 +2778,9 @@ export class SkierSimulation {
               z += (turn.z - z) * travel / distance;
             }
           } else if (progress >= 1 && !crossedStation) {
+            if (this.agents.length > 16 && this.recoverDeadEndCrowdAgent(agent, sector, index, x, z, true)) {
+              continue;
+            }
             agent.state = 'route_complete';
             agent.speed = agent.vx = agent.vz = 0;
             continue;
@@ -3664,6 +3667,10 @@ export class SkierSimulation {
     }
     if (sectorGuidance && !approach && !liningUp && !isPlayer && !this.sectorTerrain?.spec.mappedTransfer &&
         !this.isIsolatedCourseRide() && sectorGuidance.progress01 >= 0.999) {
+      if (this.sectorTerrain && this.agents.length > 16 &&
+          this.recoverDeadEndCrowdAgent(agent, this.sectorTerrain, agent.assignedTrailIdx ?? 0, agent.x, agent.z, false)) {
+        return;
+      }
       agent.state = 'route_complete';
       agent.speed = agent.vx = agent.vz = 0;
       return;
@@ -4878,6 +4885,114 @@ export class SkierSimulation {
         const g = this.sectorTerrain.sampleTrailGuidanceInto(agent.assignedTrailIdx ?? 0, agent.x, agent.z, 0, this.scratchGuidance, agent.lastTrailSeg);
         agent.lastTrailProgM = (g.progress01 * tr.totalLen) / Math.max(0.25, scale);
       }
+    }
+    return true;
+  }
+
+  /**
+   * Prevent ambient crowd skiers from freezing permanently in `route_complete` when a
+   * mapped trail polyline cuts off short of the continuing piste or sector base.
+   * First attempts a natural downhill handoff to an adjacent lower piste (within 45 world units);
+   * if none exists (truly unreturned one-way sector), recycles the crowd agent cleanly to a
+   * runnable trail drop-in so no motionless blob ever accumulates.
+   * Strictly skipped for isolated course rides, transfers, player rides, and small validator replays.
+   */
+  private recoverDeadEndCrowdAgent(
+    agent: SkierAgent,
+    sector: ResortSectorTerrain,
+    currentTrailIdx: number,
+    x: number,
+    z: number,
+    isSeek: boolean,
+  ): boolean {
+    const trails = sector.compiledTrails;
+    if (!trails.length) return false;
+    const curY = sector.getElevation(x, z);
+    const routes = sector.routesToOpenLifts(this.crowdOpenLiftMask());
+    const maxGapWorld = 45;
+
+    let best: { trailIdx: number; progress01: number; x: number; z: number; dist: number; reachesLift: boolean } | undefined;
+    for (let i = 0; i < trails.length; i++) {
+      if (i === currentTrailIdx) continue;
+      const t = trails[i];
+      const pts = t.spec.points;
+      if (pts.length < 2 || t.totalLen <= 1) continue;
+      for (let pi = 0; pi < pts.length; pi++) {
+        const prog = t.cumDist[pi] / t.totalLen;
+        if (prog >= 0.85) continue;
+        const p = pts[pi];
+        const dist = Math.hypot(p.x - x, p.z - z);
+        if (dist > maxGapWorld) continue;
+        const ptY = sector.getElevation(p.x, p.z);
+        if (ptY > curY + 6) continue;
+        const reachesLift = Number.isFinite(remainingTrailChanges(routes, i, prog));
+        if (
+          !best ||
+          (reachesLift && !best.reachesLift) ||
+          (reachesLift === best.reachesLift && dist < best.dist)
+        ) {
+          best = { trailIdx: i, progress01: prog, x: p.x, z: p.z, dist, reachesLift };
+        }
+      }
+    }
+
+    if (best) {
+      agent.assignedTrailIdx = best.trailIdx;
+      agent.lastTrailSeg = undefined;
+      agent.lastJunctionId = 0;
+      agent.inBaseApproach = false;
+      agent.stationDetour = undefined;
+      agent.terminalContact = undefined;
+      agent.state = 'skiing';
+      if (isSeek) {
+        agent.x = best.x;
+        agent.z = best.z;
+        agent.y = sector.getElevation(best.x, best.z);
+        agent.pendingTrailEntry = undefined;
+      } else {
+        agent.pendingTrailEntry = best.progress01;
+        if (agent.speed < 4) agent.speed = Math.max(4.5, agent.targetSpeed * 0.45);
+      }
+      return true;
+    }
+
+    // No downhill continuation within ski-across distance (unreturned one-way sector):
+    // recycle cleanly onto an upper trail drop-in so ambient skiers stay circulating.
+    const liftReaching: number[] = [];
+    for (let i = 0; i < trails.length; i++) {
+      if (Number.isFinite(remainingTrailChanges(routes, i, 0.05))) liftReaching.push(i);
+    }
+    const pool = liftReaching.length > 0 ? liftReaching : trails.map((_, i) => i);
+    const nextTrailIdx = pool[(agent.id + Math.floor(this.simTime * 0.1)) % pool.length];
+    const startProg = isSeek
+      ? 0.05 + (((agent.id * 37 + Math.floor(this.simTime)) % 60) / 100)
+      : 0.03 + ((agent.id % 7) * 0.014);
+    const pt = sector.samplePointAtProgress(nextTrailIdx, startProg);
+    const lateral = clamp(agent.laneBias, -0.7, 0.7) * pt.halfWidth;
+    const rx = pt.x + pt.rightX * lateral;
+    const rz = pt.z + pt.rightZ * lateral;
+    const ry = sector.getElevation(rx, rz);
+    const spd = Math.max(4.5, agent.targetSpeed * 0.55);
+    agent.assignedTrailIdx = nextTrailIdx;
+    agent.x = rx;
+    agent.z = rz;
+    agent.y = ry;
+    agent.vx = pt.tangentX * spd;
+    agent.vz = pt.tangentZ * spd;
+    agent.vy = 0;
+    agent.speed = spd;
+    agent.yaw = Math.atan2(pt.tangentX, pt.tangentZ);
+    agent.state = 'skiing';
+    agent.stateTimer = 0;
+    agent.lastTrailSeg = undefined;
+    agent.lastJunctionId = 0;
+    agent.pendingTrailEntry = undefined;
+    agent.stationDetour = undefined;
+    agent.terminalContact = undefined;
+    agent.inBaseApproach = false;
+    for (let k = 0; k < agent.pathHistory.length; k += 2) {
+      agent.pathHistory[k] = rx;
+      agent.pathHistory[k + 1] = rz;
     }
     return true;
   }
