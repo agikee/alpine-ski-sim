@@ -1593,7 +1593,8 @@ export class AlpineHud {
             <span class="freezing-key"><i aria-hidden="true" style="color:${FREEZING_LINE_COLOR}"></i>Freezing level</span>
             <button type="button" id="btn-quality-legend-off" title="Switch to the natural terrain layer">Natural view</button>
           </div>
-          <ul>${surfaceKeyMarkup}<li class="legend-thin-cover" id="legend-thin-cover" hidden><i aria-hidden="true" style="background:#7a563b"></i>Thin / bare</li></ul>
+          <ul>${surfaceKeyMarkup}</ul>
+          <p class="legend-thin-cover" id="legend-thin-cover" hidden><i aria-hidden="true" style="background:#7a563b"></i>Thin snow / bare patches</p>
         </section>
         <div class="quality-lens-restore" id="quality-lens-restore" hidden>
           <span class="quality-layer-status" id="quality-layer-status">Natural terrain view</span>

@@ -2334,7 +2334,24 @@ dialog.resort-picker-dialog {
 .selected-slope-card[data-snow-hazard="critical"] {
   box-shadow: inset 0 3px 0 #dc2626, 0 12px 28px rgba(17, 20, 32, 0.30);
 }
-.quality-lens-legend li.legend-thin-cover[hidden] { display: none; }
+.quality-lens-legend p.legend-thin-cover {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7c4a24;
+}
+.quality-lens-legend p.legend-thin-cover i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px #16182340;
+  flex: none;
+}
+.quality-lens-legend p.legend-thin-cover[hidden] { display: none; }
 .slope-card-stats {
   margin: 0;
   display: grid;
