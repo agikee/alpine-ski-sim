@@ -119,6 +119,10 @@ const compare = (model, gps) => {
   const simulation = summarize(model), recording = summarize(gps);
   return { simulation, recording, medianDifferenceSec: error(simulation, recording) };
 };
+const sameLiftLaps = compare(laps, observed('successiveAscentsSec'));
+const queueSummary = summarize(waits);
+const rideSummary = summarize(rides);
+const descentSummary = summarize(descents);
 console.log(JSON.stringify({
   resort: resort.id, lift: lift.liftName, simulatedMinutes: Math.round((sim.simTime - started) / 60),
   riders: sim.agents.length, windSpeedScale: lift.windSpeedScale,
@@ -129,10 +133,18 @@ console.log(JSON.stringify({
   sectionSlowProgress: Object.fromEntries(sections.map((s, i) => [s.name, compare(
     simulatedSlow[i], records.flatMap(r => r.sectionSlowProgressSec?.[s.name] ?? []))])),
   // Successive ascents include descents on different routes, stops and queues.
-  sameLiftLaps: compare(laps, observed('successiveAscentsSec')),
+  sameLiftLaps,
+  fullLapBreakdown: {
+    simulatedChairSec: rideSummary.medianSec,
+    simulatedDescentSec: descentSummary.medianSec,
+    simulatedQueueSec: queueSummary.medianSec,
+    simulatedSumSec: (rideSummary.medianSec ?? 0) + (descentSummary.medianSec ?? 0) + (queueSummary.medianSec ?? 0),
+    recordedLapSec: sameLiftLaps.recording.medianSec,
+    medianGapSec: sameLiftLaps.medianDifferenceSec,
+  },
   independentTiming: independentTimingReport(independent, simulated, waits, sim.agents.length),
   routing: { switches, invalidSwitches, queueEntrances, bypassedApproaches, unlinkedFinishes },
-  simulationOnly: { queueToBoard: summarize(waits), boardToUnload: summarize(rides), unloadToSameQueue: summarize(descents),
+  simulationOnly: { queueToBoard: queueSummary, boardToUnload: rideSummary, unloadToSameQueue: descentSummary,
     flaggedCompletedLaps: summarize(flaggedLaps), flaggedCompletedDescents: summarize(flaggedDescents), returnedToOtherLift: interrupted,
     stillDescending: unfinished.length, flaggedStillDescending: unfinished.filter(r => r.stalled || sim.simTime - r.descent > 900).length },
 }, null, 2));

@@ -4408,6 +4408,7 @@ export class SkierSimulation {
     }
     let targetSlideAngle = 0;
 
+    const brakeGain = returnTargetSpeed < Infinity ? 3.4 : 1.75;
     if (agent.equipment === 'snowboard') {
       const heelSign = agent.stance === 'regular' ? 1 : -1;
       agent.wedgeAngle = 0;
@@ -4418,11 +4419,11 @@ export class SkierSimulation {
       } else if (agent.archetype === 'beginner' && (slopeDeg > 17 || agent.speed > effTargetSpeed * 1.04)) {
         // Steep-pitch beginner heelside falling-leaf check & speed wash
         const excess = Math.max(0, agent.speed - effTargetSpeed);
-        deliberateBrake = excess * (2.6 - snow.ice * 1.45) + (slopeDeg > 17 ? 0.65 : 0);
+        deliberateBrake = excess * (Math.max(2.6, brakeGain) - snow.ice * 1.45) + (slopeDeg > 17 ? 0.65 : 0);
         slipIntensity = Math.max(slipIntensity, clamp(0.42 + (slopeDeg / 26) * 0.54, 0, 1.18));
         targetSlideAngle = heelSign * (0.76 + clamp((slopeDeg - 15) / 22, 0, 0.22));
       } else if (agent.speed > effTargetSpeed) {
-        deliberateBrake = (agent.speed - effTargetSpeed) * (1.75 - snow.ice * 0.95);
+        deliberateBrake = (agent.speed - effTargetSpeed) * (brakeGain - snow.ice * 0.95);
         slipIntensity = Math.max(slipIntensity, clamp((agent.speed - effTargetSpeed) * 0.18, 0, 0.85));
         targetSlideAngle = heelSign * clamp((agent.speed - effTargetSpeed) * 0.09, 0, 0.42);
       }
@@ -4436,13 +4437,13 @@ export class SkierSimulation {
       } else if (agent.archetype === 'beginner') {
         agent.wedgeAngle = clamp(0.24 + (agent.speed / 9.0) * 0.22 + (slopeDeg / 30) * 0.16, 0.18, 0.48);
         if (agent.speed > effTargetSpeed) {
-          deliberateBrake = (agent.speed - effTargetSpeed) * (2.6 - snow.ice * 1.45);
+          deliberateBrake = (agent.speed - effTargetSpeed) * (Math.max(2.6, brakeGain) - snow.ice * 1.45);
           slipIntensity = Math.max(slipIntensity, clamp(0.32 + (slopeDeg / 28) * 0.52, 0, 1.1));
         }
       } else {
         agent.wedgeAngle = 0;
         if (agent.speed > effTargetSpeed) {
-          deliberateBrake = (agent.speed - effTargetSpeed) * (1.75 - snow.ice * 0.95);
+          deliberateBrake = (agent.speed - effTargetSpeed) * (brakeGain - snow.ice * 0.95);
           slipIntensity = Math.max(slipIntensity, clamp((agent.speed - effTargetSpeed) * 0.18, 0, 0.85));
         }
       }
