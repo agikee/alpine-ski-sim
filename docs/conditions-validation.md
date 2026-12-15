@@ -627,3 +627,21 @@ Read-only Neon + `coverage.sqlite` scoring at UTC day close confirmed **`43 / 43
 - **Japan JMA (`4` resorts, `44` stored targets — `4` `daily_min_c`, `8` `daily_max_c`, `28` `pop_6h`, `4` `weather_code`):** Awaiting first completed JST day (`2026-12-09` settles after `2026-12-09T15:00Z`).
 - **Morning depth anchoring & field-trial status:** The 12 newly wired depth resorts had already frozen their `2026-12-08` morning editions as `weather` before `69f2efb` deployed at `15:42Z`; their first live `station`-basis morning freezes occur on `2026-12-09` (`11:00–16:00Z`). Live RCR check confirmed Nakiska `BRONZE CHAIR: CLOSED` (stays unfeatured); Neon `reports` count remains `0`. Multi-day prospective shadow evidence continues accumulating while Open-Meteo remains the default weather feed.
 
+#### December 9–15, 2026 7-day station anchoring & regional weather shadow scorecard
+
+Read-only audit of `coverage.sqlite` and Neon (`2026-12-15T17:20Z`) confirmed steady-state station reliability and delivered the first full 7-day multi-region weather shadow comparison across all **`43 / 43`** station-backed resorts:
+
+- **Morning depth anchoring (`2026-12-09`–`2026-12-15`, `38` depth-anchored resorts):**
+  - **All 12 newly wired depth stations achieved `84 / 84` (`7/7` days each)** `station`-basis morning freezes (`ikon-asn-ajax`, `ikon-asn-hil`, `ikon-asn-btm`, `ikon-asn-sm`, `epic-fernie-alpine-resort-bc`, `ikon-svmr`, `ikon-bbm-ss`, `ikon-bbm-bm`, `epic-stowe-vt`, `ikon-str`, `epic-mount-snow-vt`, `ikon-loo`).
+  - **Overall:** `37 / 38` depth-anchored resorts anchored (`36` at `7/7`, `ikon-snq` at `5/7` due to intermittent upstream `899:WA:SNTL`, and `june-ca` `CDEC MHP` still silent upstream).
+  - **24h station poll health:** `43 / 43` resorts `poll-complete` (`86/86` polls, `0` errors).
+- **7-day US NOAA/NWS weather shadow (`35` resorts, `2,133` paired hours):**
+  - Raw NWS MAE `2.35 °C` (`+1.21 °C` bias) → elevation-adjusted NWS MAE **`1.64 °C`** (`-0.11 °C` bias) vs. paired Open-Meteo **`1.47 °C`** (`934` better / `1,180` worse / `19` tied).
+- **7-day Canada BC ECCC weather shadow (`4` resorts, `3` temp-scored, `178` paired hours):**
+  - Raw ECCC MAE `4.22 °C` (`+4.19 °C` bias) → elevation-adjusted ECCC MAE **`1.91 °C`** (`-1.11 °C` bias) vs. paired Open-Meteo **`1.77 °C`** (`82` better / `96` worse).
+- **7-day Japan JMA weather shadow (`4` resorts, `28` matched `daily_max_c` days, `21` paired):**
+  - Root-caused why `jma_weather_shadow` previously showed `0` matched days: Neon `station_observations` records `9` ski hours/day (`08:00–16:00 JST`), whereas `jma-weather-shadow.mjs` required `JMA_MIN_OBS_HOURS_PER_DAY = 18` for both `daily_min_c` and `daily_max_c`. Kept `>= 18` full-day hours for `daily_min_c` (since overnight lows fall outside ski hours) and added `JMA_MIN_DAYTIME_OBS_HOURS = 7` (`08:00–16:00 JST`) for `daily_max_c`.
+  - Overall `daily_max_c` (`28` matched resort-days): JMA raw MAE `1.22 °C` (`+0.49 °C` bias) → elevation-adjusted **`0.91 °C`** (`-0.02 °C` bias).
+  - Paired vs. Open-Meteo (`21` paired resort-days across Niseko, Rusutsu, Furano): JMA adjusted **`0.76 °C`** vs. Open-Meteo **`1.01 °C`** (`12` better / `9` worse) — Niseko **`0.39 °C`** vs. `1.14 °C` (`6/7`), Furano **`0.99 °C`** vs. `1.47 °C` (`5/7`), Rusutsu `0.91 °C` (raw `2.11 °C`) vs. **`0.41 °C`** (`1/7`); Zao Onsen `1.34 °C` over `7` unmatched days (`dailyMin` stays `0` matched days honestly).
+- **Default feed decision & field-trial status:** Open-Meteo remains the default public weather feed (outperforming both US NWS and BC ECCC over 7 full days; Japan JMA `daily_max_c` is daily-only and not a drop-in hourly replacement). Live `fetchResortOperations('epic-nakiska-ab')` returned `null` (unverified/stale — Bronze stays unfeatured); Neon `reports` count remains `0`.
+

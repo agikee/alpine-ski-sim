@@ -121,3 +121,60 @@ it('runs the learner on the Pacific deadline, retries a failed batch and keeps t
     vi.useRealTimers();
   }
 });
+
+it('scheduleFeedbackMaintenance chains publish-public-mapped after publish-forecasts completes', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-15T16:00:00Z'));
+  vi.resetModules();
+  vi.stubEnv('ALPINE_SCHEDULE', '1');
+  vi.stubEnv('ALPINE_R2_OFFLOAD', '1');
+  const spawned = [];
+  const workersByScript = new Map();
+  let mappedKills = 0;
+  vi.doMock('node:child_process', () => ({
+    spawn: (_node, args) => {
+      const script = String(args[0]).split('/').pop();
+      spawned.push(script);
+      const worker = new EventEmitter();
+      worker.kill = () => {
+        if (script === 'publish-public-mapped.mjs') mappedKills += 1;
+      };
+      workersByScript.set(script, worker);
+      if (script !== 'publish-forecasts.mjs' && script !== 'publish-public-mapped.mjs') {
+        Promise.resolve().then(() => worker.emit('close', 0));
+      }
+      return worker;
+    },
+  }));
+  let stop;
+  try {
+    const { scheduleFeedbackMaintenance } = await import('../server/forecast-schedule.mjs');
+    stop = scheduleFeedbackMaintenance();
+    // publish-forecasts starts immediately; publish-public-mapped must wait until it exits.
+    expect(spawned.filter(s => s === 'publish-forecasts.mjs')).toHaveLength(1);
+    expect(spawned.filter(s => s === 'publish-public-mapped.mjs')).toHaveLength(0);
+
+    // Once publish-forecasts finishes, publish-public-mapped launches immediately.
+    workersByScript.get('publish-forecasts.mjs').emit('close', 0);
+    expect(spawned.filter(s => s === 'publish-public-mapped.mjs')).toHaveLength(1);
+    workersByScript.get('publish-public-mapped.mjs').emit('close', 0);
+
+    // Next hourly tick runs publish-forecasts first, then publish-public-mapped after close.
+    await vi.advanceTimersByTimeAsync(60 * 60_000);
+    expect(spawned.filter(s => s === 'publish-forecasts.mjs')).toHaveLength(2);
+    expect(spawned.filter(s => s === 'publish-public-mapped.mjs')).toHaveLength(1);
+    workersByScript.get('publish-forecasts.mjs').emit('close', 0);
+    expect(spawned.filter(s => s === 'publish-public-mapped.mjs')).toHaveLength(2);
+
+    // Stopping kills an in-flight mapped publisher and prevents further chained launches.
+    stop();
+    expect(mappedKills).toBe(1);
+    workersByScript.get('publish-forecasts.mjs').emit('close', 0);
+    expect(spawned.filter(s => s === 'publish-public-mapped.mjs')).toHaveLength(2);
+  } finally {
+    stop?.();
+    vi.doUnmock('node:child_process');
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  }
+});

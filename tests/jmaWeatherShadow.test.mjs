@@ -275,4 +275,36 @@ describe('jmaWeatherShadowReport, dailyValidation, and dailyScorecard integratio
     const fixed = await fixedTrialComparison(feedback, report.trial, now.toISOString(), journal);
     expect(fixed.regionalWeatherShadow).toBeUndefined();
   });
+
+  it('scores daily_max_c with 9 ski-day observations (08-16 JST) while still requiring >=18 hours for daily_min_c', async () => {
+    const start = new Date('2026-12-01T00:00:00Z');
+    const { journal, feedback } = createTempStores(start);
+    const niseko = RESORT_REGISTRY['niseko-jp'];
+
+    const insertJma = journal.prepare('INSERT INTO jma_weather_shadow VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
+    const insertObs = feedback.prepare('INSERT INTO station_observations VALUES (?,?,?,?,?,?,?)');
+    const insertFc = feedback.prepare('INSERT INTO station_forecasts VALUES (?,?,?,?,?,?,?,?,?,?,?)');
+
+    const minTarget = Date.parse('2026-12-07T00:00:00+09:00');
+    const maxTarget = Date.parse('2026-12-07T09:00:00+09:00');
+    const issued = Date.parse('2026-12-06T17:00:00+09:00');
+    const received = Date.parse('2026-12-06T17:10:00+09:00');
+
+    insertJma.run(niseko.id, '16217', '016000', '16217', '2026-12-07', 'daily_min_c', minTarget, issued, received, 176, 176, -6.0, -6.0, null, null, null);
+    insertJma.run(niseko.id, '16217', '016000', '16217', '2026-12-07', 'daily_max_c', maxTarget, issued, received, 176, 176, -1.5, -1.5, null, null, null);
+
+    // Only ski hours 08:00-16:00 JST recorded (9 hours: >= 7 daytime, < 18 full-day).
+    const omIssued = '2026-12-06T22:00:00.000Z';
+    for (let h = 8; h <= 16; h++) {
+      const obsUtc = new Date(Date.parse('2026-12-07T00:00:00+09:00') + h * 3_600_000).toISOString();
+      insertObs.run(niseko.id, '16217', '2026-12-07', h, 'tempC', obsUtc, h === 13 ? -1.0 : -3.0);
+      insertFc.run(niseko.id, '16217', '2026-12-07', h, 'tempC', omIssued, 'v5', 'rev1', 176, h === 13 ? -2.0 : -4.0, h === 13 ? -1.8 : -4.0);
+    }
+
+    const report = await jmaWeatherShadowReport(journal, feedback, new Date('2026-12-08T05:00:00Z'), [niseko]);
+    expect(report.summary.dailyMax.matchedDays).toBe(1);
+    expect(report.summary.dailyMax.jmaAdjustedMae).toBeCloseTo(0.5, 5);
+    expect(report.summary.dailyMax.paired.openMeteoModelMae).toBeCloseTo(1.0, 5);
+    expect(report.summary.dailyMin.matchedDays).toBe(0);
+  });
 });

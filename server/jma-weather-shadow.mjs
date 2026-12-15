@@ -15,6 +15,7 @@ export const JMA_TIMEOUT_MS = 10_000;
 export const JMA_RETRY_DELAY_MS = 500;
 export const JMA_PACING_DELAY_MS = 150;
 export const JMA_MIN_OBS_HOURS_PER_DAY = 18;
+export const JMA_MIN_DAYTIME_OBS_HOURS = 7;
 export const JMA_MIN_OPEN_METEO_HOURS_PER_DAY = 7;
 
 const HOUR_MS = 3_600_000;
@@ -501,9 +502,18 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
         if (!Number.isFinite(row.temp_c)) continue;
         const k = `${row.resort}|${row.station}|${row.target_date}`;
         const obsList = obsByDay.get(k);
-        if (!obsList || obsList.length < JMA_MIN_OBS_HOURS_PER_DAY) continue;
-        const obsValues = obsList.map(o => o.value);
+        if (!obsList?.length) continue;
         const isMin = row.metric === 'daily_min_c';
+        // Daily min requires >= 18 full-day hours (overnight lows fall outside ski hours);
+        // daily max is JMA's daytime high and scores when >= 7 daytime ski hours (08:00-16:00 JST) are recorded.
+        const eligibleObs = isMin
+          ? (obsList.length >= JMA_MIN_OBS_HOURS_PER_DAY ? obsList : null)
+          : (() => {
+            const daytime = obsList.filter(o => o.hour >= 8 && o.hour <= 16);
+            return daytime.length >= JMA_MIN_DAYTIME_OBS_HOURS ? obsList : null;
+          })();
+        if (!eligibleObs) continue;
+        const obsValues = eligibleObs.map(o => o.value);
         const observed = isMin ? Math.min(...obsValues) : Math.max(...obsValues);
 
         const fcList = fcByDay.get(k);
@@ -565,7 +575,8 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
     settledTempTargets: settledTempRows.length,
     upcomingTempTargets: upcomingTempRows.length,
     minObsHoursPerDay: JMA_MIN_OBS_HOURS_PER_DAY,
-    openMeteoPairingNote: 'Open-Meteo station_forecasts cover ski hours 08:00-16:00 JST; dailyMax pairs daytime highs while dailyMin compares full-day observed min.',
+    minDaytimeObsHours: JMA_MIN_DAYTIME_OBS_HOURS,
+    openMeteoPairingNote: 'Open-Meteo station_forecasts and JMA station_observations cover ski hours 08:00-16:00 JST; dailyMax scores when >=7 daytime hours exist while dailyMin requires >=18 full-day hours.',
     coverage: {
       dailyMinTargets: relevantRows.filter(r => r.metric === 'daily_min_c').length,
       dailyMaxTargets: relevantRows.filter(r => r.metric === 'daily_max_c').length,

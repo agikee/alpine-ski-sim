@@ -223,3 +223,21 @@ Ikon locations are destination map points from its official directory. Epic rows
 On the local service, opening a mapped resort requests its own base and summit forecast. Visitors share one published edition for 20 minutes. Concurrent requests for the same resort use one computation. Up to three new resort forecasts can run at once. The Mac records a separate ceiling of 240 on-demand attempts per UTC day and preserves at least 15% of the latest reported provider window before admitting another attempt. The provider’s retry deadline also applies. During an outage the app can show the last edition with its original issue time, or display a weather preset if no edition is available.
 
 The 55 scheduled resorts keep their existing publication cadence. Mapped forecasts use the same snow engine, edition format, archive and future-hour feedback matching. A group’s point forecast is separate from the alpine forecast for the member a skier selects. Live lift status requires an operator feed. The public Heavenly beta has its own release scope.
+
+### December 9–15, 2026 live rollout, quota & scheduler audit
+
+Following the December 11 live rollout across all mapped resorts (`1876d1c`), a read-only audit on **December 15, 2026 (`17:15Z`)** inspected Neon `public_mapped_forecasts`, the Mac scheduler, and 7 days of UTC Open-Meteo usage:
+
+- **Neon `public_mapped_forecasts` footprint:** `56` resorts (`56 × 48 = 2,688` hourly slots), **`25 MB`** total database size (`17.54 MB` compressed payload, `< 5%` of the 512 MB Neon Free tier).
+- **Root-caused 49/56 staleness race (`server/forecast-schedule.mjs`):** `publish-forecasts.mjs` and `publish-public-mapped.mjs` previously launched simultaneously on parallel 60-minute `setInterval` timers, causing `publish-public-mapped.mjs` to mirror the prior hour's `latest.json` for resorts #1–49 before `publish-forecasts.mjs` finished its 15–20 s write pass (leaving them up to ~120 min old vs. the 75-minute `Stale weather` threshold). Fixed by chaining `publish-public-mapped.mjs` to launch immediately after `publish-forecasts.mjs` exits (`createChainedRunner` in `server/forecast-schedule.mjs`), eliminating the race permanently.
+- **Open-Meteo daily usage (`2026-12-09`–`2026-12-15` UTC):** Steady-state usage stabilized at **`2,240–2,374` locations/day** once `current` calls dropped to `0` on Dec 12+:
+
+| UTC date | Requests | Locations | Rate limits | Notes |
+| --- | ---: | ---: | ---: | --- |
+| `2026-12-09` | 546 | 2,556 | 3 | Pre-cleanup `current` calls still active |
+| `2026-12-10` | 507 | 2,470 | 0 | Healthy |
+| `2026-12-11` | 512 | 2,540 | 0 | Live rollout day (`1876d1c`) |
+| `2026-12-12` | 455 | 2,358 | 0 | `current` calls dropped to `0` |
+| `2026-12-13` | 459 | 2,374 | 0 | Steady state |
+| `2026-12-14` | 427 | 2,240 | 1 | Single transient RL at `22:55Z` |
+| `2026-12-15` (partial, `17:15Z`) | 285 | 1,396 | 0 | On track for `~2,250` locs/day |
