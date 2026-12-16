@@ -211,6 +211,12 @@
             }
           ]
         }
+      },
+      {
+        "name": "Bronze Chair · Sundance",
+        "liftId": "8f70d49bff054eee42d76cdefa65080f28b1578a",
+        "runId": "4419d89db369221996523550bb25cd70508ea4d0",
+        "returnToLift": true
       }
     ],
     "defaultArea": "Gold Chair · Little Hunter to Amphitheater"

@@ -240,4 +240,5 @@ Following the December 11 live rollout across all mapped resorts (`1876d1c`), a 
 | `2026-12-12` | 455 | 2,358 | 0 | `current` calls dropped to `0` |
 | `2026-12-13` | 459 | 2,374 | 0 | Steady state |
 | `2026-12-14` | 427 | 2,240 | 1 | Single transient RL at `22:55Z` |
-| `2026-12-15` (partial, `17:15Z`) | 285 | 1,396 | 0 | On track for `~2,250` locs/day |
+| `2026-12-15` (full 24h) | 461 | 2,378 | 0 | Full 24h post-chained-publish close (`24` dir + `437` hrly) |
+| `2026-12-16` (partial, `19:19Z`) | 331 | 1,608 | 0 | `52/52` active-hours Neon feeds `47m` old (`0` stale); `4` JP on intentional 4h `afterHours` cache (`167m` at `04:19 JST`) |

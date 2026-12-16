@@ -38,6 +38,23 @@
           }
         ],
         "issues": []
+      },
+      {
+        "name": "Bronze Chair · Sundance",
+        "liftId": "8f70d49bff054eee42d76cdefa65080f28b1578a",
+        "runId": "4419d89db369221996523550bb25cd70508ea4d0",
+        "declared": true,
+        "gaps": [
+          {
+            "horizontal": 7.615773105863909,
+            "vertical": 1.1025390625
+          },
+          {
+            "horizontal": 14.422205101855958,
+            "vertical": 0.7734375
+          }
+        ],
+        "issues": []
       }
     ]
   },
