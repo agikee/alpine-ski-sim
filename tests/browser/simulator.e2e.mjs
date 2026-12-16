@@ -429,7 +429,7 @@ for (const [id, region, expected] of [
   ['ikon-sug', 'Vermont', ['Sunshine Quad · Riemergasse', 'Village Quad · Easy Rider', 'Inverness Quad · Inverness']],
   ["ikon-trb", "Quebec", ["Lowell Thomas Express · Rope Tow to Rigodon"]],
   ["epic-wildcat-nh", "New Hampshire", ["Bobcat Triple · Lower Catapult", "Tomcat Triple · Upper Polecat to Stray Cat"]],
-  ["epic-nakiska-ab", "Alberta", ["Gold Chair · Little Hunter to Amphitheater", "Silver Chair · Ralley Alley to Lower North Axe"]],
+  ["epic-nakiska-ab", "Alberta", ["Gold Chair · Little Hunter to Amphitheater", "Silver Chair · Ralley Alley to Lower North Axe", "Bronze Chair · Sundance"]],
   ["epic-stowe-vt", "Vermont", ["Sensation Quad · Upper Sterling to Lower Sterling", "Meadows Quad · Upper Meadows to Meadows", "Sunny Spruce Quad · Freddie's Chute to West Slope", "Adventure Triple · Inspiration", "Lookout Double · Upper Lord to Lower Lookout"]],
   ["epic-crested-butte-co", "Colorado", ["Red Lady Express Lift · Peanut to Lower Twister", "Gold Link LIft · North Pass", "Painter Boy Lift · Splain's Gulch", "East River Express Lift · Resurrection to Lower Treasury", "West Wall Lift · Lower Championship", "Peachtree Lift · High Tide", "Teocalli Lift · Bubba's Shortcut to Upper Conundrum", "Paradise Express Lift · Upper Ruby Chief to Lower Ruby Chief"]],
   ["ikon-szm", "North Idaho", ["Lakeview Triple · The Face", "Sunny Side · Abracadabra", "Stella · Timber Cruiser to Cedar Park"]],
