@@ -69,10 +69,31 @@ export function parseStationData(station, raw) {
     }
   } else if (station.provider === 'CDEC') {
     const durCode = station.durCode ?? 'H';
+    const sweCmByHour = new Map();
+    const depthFaultHours = [];
+    for (const row of raw) {
+      if (row.stationId !== station.id || row.durCode !== durCode || !Number.isFinite(row.value)) continue;
+      const at = stationHourMs(row.obsDate, -8);
+      if (!Number.isFinite(at)) continue;
+      if (row.SENSOR_NUM === 3 && row.units === 'INCHES' && !row.dataFlag?.trim() && row.value >= 0) {
+        sweCmByHour.set(at, row.value * 2.54);
+      } else if (row.SENSOR_NUM === 18 && row.units === 'INCHES' && row.value <= -10 && row.value > -9000) {
+        // CDEC ultrasonic depth faults (e.g. MHP emitting -184 in / flag 'N') exclude -9999 missing sentinels.
+        depthFaultHours.push(at);
+      }
+    }
     for (const row of raw) {
       if (row.stationId !== station.id || row.durCode !== durCode || !Number.isFinite(row.value) || row.dataFlag?.trim()) continue;
       const at = stationHourMs(row.obsDate, -8);
-      if (row.SENSOR_NUM === 18 && row.units === 'INCHES') add(at, 'depthCm', row.value * 2.54);
+      if (row.SENSOR_NUM === 18 && row.units === 'INCHES') {
+        const depthCm = row.value * 2.54;
+        const sweCm = sweCmByHour.get(at);
+        // Reject physically impossible ultrasonic depth shallower than concurrent snow-pillow SWE (>= 1 in),
+        // or spurious near-zero spikes (<= 2 in) adjacent to severe negative ultrasonic sensor faults (+/- 6 h).
+        if (Number.isFinite(sweCm) && sweCm >= 2.54 && depthCm < sweCm) continue;
+        if (depthCm <= 5.08 && depthFaultHours.some(ft => Math.abs(ft - at) <= 6 * 3_600_000)) continue;
+        add(at, 'depthCm', depthCm);
+      }
       if (row.SENSOR_NUM === 4 && row.units === 'DEG F') add(at, 'tempC', (row.value - 32) * 5 / 9);
     }
   } else if (station.provider === 'BC Snow Survey') {
@@ -110,7 +131,7 @@ export function regionalSnowStationUrl(station, start, end) {
     return 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query;
   }
   if (station.provider === 'CDEC') {
-    const query = new URLSearchParams({ Stations: station.id, SensorNums: '4,18', dur_code: station.durCode ?? 'H', Start: start, End: end });
+    const query = new URLSearchParams({ Stations: station.id, SensorNums: '3,4,18', dur_code: station.durCode ?? 'H', Start: start, End: end });
     return 'https://cdec.water.ca.gov/dynamicapp/req/JSONDataServlet?' + query;
   }
   if (station.provider === 'BC Snow Survey') return 'https://www.env.gov.bc.ca/wsd/data_searches/snow/asws/data/SnowAll/' + station.id + '.csv';

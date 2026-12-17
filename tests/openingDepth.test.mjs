@@ -536,3 +536,50 @@ it('handles Eastern SCAN UTC-5 timestamps, CDEC event (:00) filtering, and BC de
     expect(reading).toMatchObject({ triplet: 'YLP', snowDepthCm: 4 * 2.54, observedAt: '2026-12-08T14:00:00.000Z' });
   }
 });
+
+it('rejects CDEC ultrasonic depth faults contradicting snow-pillow SWE or adjacent negative transducer faults while keeping valid 0 cm readings', () => {
+  const june = RESORT_LIST.find(r => r.id === 'june-ca');
+  const mhpStation = validationStation(june);
+  expect(new URL(regionalSnowStationUrl(mhpStation, '2026-12-15', '2026-12-17')).searchParams.get('SensorNums')).toBe('3,4,18');
+
+  // Reproduces Dec 16 MHP fault: Sensor 3 SWE = 6.24 in (15.85 cm), Sensor 18 emits -184 in (flag N) and midday 0/1 in (blank flag).
+  const faultyMhp = [
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 3, units: 'INCHES', value: 6.24, obsDate: '2026-12-16 10:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 3, units: 'INCHES', value: 6.24, obsDate: '2026-12-16 11:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 4, units: 'DEG F', value: 30, obsDate: '2026-12-16 10:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: -184, obsDate: '2026-12-16 9:00', dataFlag: 'N' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 0, obsDate: '2026-12-16 10:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 1, obsDate: '2026-12-16 11:00', dataFlag: ' ' },
+  ];
+  const parsedFaulty = parseStationData(mhpStation, faultyMhp);
+  expect(parsedFaulty.filter(s => s.metric === 'depthCm')).toEqual([]);
+  expect(parsedFaulty.filter(s => s.metric === 'tempC')).toEqual([
+    { at: Date.parse('2026-12-16T18:00:00.000Z'), metric: 'tempC', value: (30 - 32) * 5 / 9 },
+  ]);
+
+  // Adjacent negative fault guard also works without SWE present (e.g. ultrasonic-only station).
+  const faultWithoutSwe = [
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: -183, obsDate: '2026-12-16 9:00', dataFlag: 'N' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 1, obsDate: '2026-12-16 11:00', dataFlag: ' ' },
+  ];
+  expect(parseStationData(mhpStation, faultWithoutSwe)).toEqual([]);
+
+  // Genuine bare-ground 0 cm reading (SWE = 0, no negative ultrasonic fault, -9999 missing sentinel ignored) is preserved.
+  const bareGround = [
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 3, units: 'INCHES', value: 0, obsDate: '2026-11-01 10:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: -9999, obsDate: '2026-11-01 9:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 0, obsDate: '2026-11-01 10:00', dataFlag: ' ' },
+  ];
+  expect(parseStationData(mhpStation, bareGround)).toEqual([
+    { at: Date.parse('2026-11-01T18:00:00.000Z'), metric: 'depthCm', value: 0 },
+  ]);
+
+  // Genuine deep snowpack reading (depth 18 in = 45.72 cm >= SWE 6.24 in = 15.85 cm) is preserved.
+  const healthySnowpack = [
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 3, units: 'INCHES', value: 6.24, obsDate: '2026-12-04 10:00', dataFlag: ' ' },
+    { stationId: 'MHP', durCode: 'H', SENSOR_NUM: 18, units: 'INCHES', value: 18, obsDate: '2026-12-04 10:00', dataFlag: ' ' },
+  ];
+  expect(parseStationData(mhpStation, healthySnowpack)).toEqual([
+    { at: Date.parse('2026-12-04T18:00:00.000Z'), metric: 'depthCm', value: 18 * 2.54 },
+  ]);
+});
