@@ -1,7 +1,7 @@
 import type { MountainConditionsSnapshot } from './MountainConditionsEngine.ts';
 import type { TrailSnowForecast } from './types.ts';
 import { LIVE_CACHE_TTL_MS } from './liveResortFeed.ts';
-import { publicForecastMaxAge } from './publicForecastCadence.ts';
+import { publicForecastMaxAge, publicForecastMaxHourLag } from './publicForecastCadence.ts';
 import { resortClock, resortTimeZone } from './trailReports.ts';
 
 export const FORECAST_ENGINE_VERSION = 'dated-solar-surface-v5-opening-depth';
@@ -57,8 +57,10 @@ export function forecastSource(snap: MountainConditionsSnapshot, now = new Date(
   const local = resortClock(snap.resort.regionId, now);
   const sourceTime = observation?.localTimeIso ?? '';
   const providerHour = /^\d{4}-\d\d-\d\dT\d\d:/.test(sourceTime) ? Number(sourceTime.slice(11, 13)) : NaN;
+  const maxAge = publicForecastMaxAge(snap.resort.id, LIVE_CACHE_TTL_MS, snap.resort.regionId, local.hour);
+  const maxHourLag = publicForecastMaxHourLag(snap.resort.id, snap.resort.regionId, local.hour);
   if (!observation || sourceTime.slice(0, 10) !== local.date ||
-      !Number.isFinite(providerHour) || providerHour > local.hour || local.hour - providerHour > 1 || observation.cached || age < 0 || age >= publicForecastMaxAge(snap.resort.id, LIVE_CACHE_TTL_MS) ||
+      !Number.isFinite(providerHour) || providerHour > local.hour || local.hour - providerHour > maxHourLag || observation.cached || age < 0 || age >= maxAge ||
       observation.forecastDate !== local.date) return 'Stale weather';
   return observation.complete ? 'Weather forecast' : 'Incomplete weather';
 }

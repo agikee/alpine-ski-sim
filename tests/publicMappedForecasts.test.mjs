@@ -2,21 +2,27 @@ import { expect, it, vi } from 'vitest';
 import { memoryForecastStore, mirrorCurrentEdition } from '../server/forecast-archive.mjs';
 import { readArchivedEdition } from '../server/forecast-edition.mjs';
 import { mappedWeatherHandler } from '../server/public-mapped-forecasts.mjs';
-import { fetchPublishedWeather } from '../src/sim/publishedWeather.ts';
+import { fetchPublishedWeather, clearPublishedWeatherCache } from '../src/sim/publishedWeather.ts';
 import { forecastSource } from '../src/sim/forecastTrust.ts';
+import { publicForecastMaxAge, publicForecastMaxHourLag } from '../src/sim/publicForecastCadence.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import resorts from '../src/sim/publicForecastResorts.json' with { type: 'json' };
 
-const issued = +new Date('2026-11-29T05:05:00Z');
+const issuedByResort = {
+  'epic-bruson-ch': +new Date('2026-11-29T05:05:00Z'),        // 06:05 CET (ski hours)
+  'ikon-grouse-mountain': +new Date('2026-11-29T05:05:00Z'),  // 22:05 PST (on-demand mapped, never afterHours)
+  'epic-vail-co': +new Date('2026-11-29T17:05:00Z'),          // 10:05 MST (ski hours)
+  'niseko-jp': +new Date('2026-11-29T05:05:00Z'),             // 14:05 JST (ski hours)
+};
 const revision = 'a'.repeat(24);
 const localByResort = {
   'epic-bruson-ch': '2026-11-29T06:00',
   'ikon-grouse-mountain': '2026-11-28T22:00',
-  'epic-vail-co': '2026-11-28T22:00',
+  'epic-vail-co': '2026-11-29T10:00',
   'niseko-jp': '2026-11-29T14:00',
 };
-function feed(id, time = issued) {
-  const local = localByResort[id] ?? '2026-11-28T22:00';
+function feed(id, time = issuedByResort[id] ?? issuedByResort['epic-bruson-ch'], localOverride) {
+  const local = localOverride ?? localByResort[id] ?? '2026-11-28T22:00';
   return { resortId: id, localTimeIso: local, forecastDate: local.slice(0,10), fetchedAtMs: time,
     sourceLabel: 'Open-Meteo', completeForecast: true, hourlySlots: [{}], publication: { revision, trails: [], hourly: [{}] } };
 }
@@ -33,7 +39,8 @@ it('covers all curated mapped resorts plus Bruson and Grouse without duplicating
 });
 
 it.each(sampleResorts)('keeps the issue time on a missed update, offline reuse and recovery for %s', async id => {
-  const resort = getResortProfile(id), issuedFeed = feed(id);
+  const resort = getResortProfile(id), issued = issuedByResort[id], issuedFeed = feed(id, issued);
+  clearPublishedWeatherCache(true);
   vi.useFakeTimers(); vi.setSystemTime(issued);
   const request = vi.fn().mockResolvedValue({ ok: true, json: async () => issuedFeed });
   vi.stubGlobal('fetch', request);
@@ -54,7 +61,48 @@ it.each(sampleResorts)('keeps the issue time on a missed update, offline reuse a
     request.mockResolvedValueOnce({ ok: true, json: async () => refreshed });
     await expect(fetchPublishedWeather(resort)).resolves.toEqual(refreshed);
     expect(forecastSource({ ...snapshot, weatherObservation: { ...snapshot.weatherObservation, localTimeIso: '2026-11-27T06:00' } })).toBe('Stale weather');
-  } finally { vi.unstubAllGlobals(); vi.useRealTimers(); }
+  } finally { vi.unstubAllGlobals(); vi.useRealTimers(); clearPublishedWeatherCache(true); }
+});
+
+it('honors the 4-hour overnight afterHours cadence for scheduled resorts while keeping ski hours, pilot, and on-demand mapped resorts strict', async () => {
+  const niseko = getResortProfile('niseko-jp');
+  const vail = getResortProfile('epic-vail-co');
+  const grouse = getResortProfile('ikon-grouse-mountain');
+  const heavenly = getResortProfile('heavenly-tahoe');
+
+  // Cadence helper matrix
+  expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 23)).toBe(255 * 60_000);
+  expect(publicForecastMaxHourLag(niseko.id, niseko.regionId, 23)).toBe(4);
+  expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 4)).toBe(255 * 60_000);
+  expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 5)).toBe(75 * 60_000);
+  expect(publicForecastMaxHourLag(niseko.id, niseko.regionId, 5)).toBe(1);
+  expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 17)).toBe(75 * 60_000);
+  expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 18)).toBe(255 * 60_000);
+  expect(publicForecastMaxAge(grouse.id, 0, grouse.regionId, 22)).toBe(75 * 60_000);
+  expect(publicForecastMaxHourLag(grouse.id, grouse.regionId, 22)).toBe(1);
+  expect(publicForecastMaxAge(heavenly.id, 20 * 60_000, heavenly.regionId, 22)).toBe(20 * 60_000);
+
+  // Live overnight behavior on scheduled resort (Vail 19:05 MST -> 23:19 MST same date)
+  const nightIssued = +new Date('2026-11-29T02:05:00Z'); // 19:05 MST on 2026-11-28
+  const nightFeed = feed(vail.id, nightIssued, '2026-11-28T19:00');
+  clearPublishedWeatherCache(true);
+  vi.useFakeTimers();
+  vi.setSystemTime(nightIssued + 180 * 60_000); // 22:05 MST (3h old, same 4h bucket)
+  const request = vi.fn().mockResolvedValue({ ok: true, json: async () => nightFeed });
+  vi.stubGlobal('fetch', request);
+  try {
+    await expect(fetchPublishedWeather(vail, true)).resolves.toEqual(nightFeed);
+    const snap = { resort: vail, dataSource: 'live_api', weatherObservation: { ...nightFeed, complete: true } };
+    expect(forecastSource(snap)).toBe('Weather forecast');
+    vi.setSystemTime(nightIssued + 254 * 60_000); // 23:19 MST (4h14m old, lag 4h)
+    expect(forecastSource(snap)).toBe('Weather forecast');
+    vi.setSystemTime(nightIssued + 255 * 60_000); // 23:20 MST (4h15m old -> stale)
+    expect(forecastSource(snap)).toBe('Stale weather');
+    await expect(fetchPublishedWeather(vail, true)).resolves.toMatchObject({ fetchedAtMs: nightIssued, isStaleFallback: true });
+    // After local midnight rollover (00:05 MST on 2026-11-29), prior date edition must be stale
+    vi.setSystemTime(+new Date('2026-11-29T07:05:00Z'));
+    expect(forecastSource(snap)).toBe('Stale weather');
+  } finally { vi.unstubAllGlobals(); vi.useRealTimers(); clearPublishedWeatherCache(true); }
 });
 
 it('verifies the exact immutable bytes before moving the shared pointer; retries never rewind it', async () => {

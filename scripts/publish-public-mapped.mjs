@@ -1,6 +1,8 @@
 import { pathToFileURL } from 'node:url';
 import resorts from '../src/sim/publicForecastResorts.json' with { type: 'json' };
 import { publicForecastMaxAge } from '../src/sim/publicForecastCadence.ts';
+import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
+import { resortClock } from '../src/sim/trailReports.ts';
 import { openR2ArchiveStore } from '../server/r2-forecast-store.mjs';
 import { editionFrom } from '../server/forecast-edition.mjs';
 import { mirrorCurrentEdition } from '../server/forecast-archive.mjs';
@@ -54,8 +56,12 @@ async function main() {
           const bytes = Buffer.from(await response.arrayBuffer());
           const result = await publishPublicMappedEdition({ resort: id, bytes, store, cache });
           console.log(JSON.stringify({ resort: id, ...result }));
+          const profile = getResortProfile(id);
+          const localHour = resortClock(profile.regionId).hour;
           const age = Date.now() - result.fetchedAtMs;
-          if (age < 0 || age >= publicForecastMaxAge(id, 0)) throw Error('Latest issue is outside the public freshness window');
+          if (age < 0 || age >= publicForecastMaxAge(id, 0, profile.regionId, localHour)) {
+            throw Error('Latest issue is outside the public freshness window');
+          }
           results[index] = { status: 'fulfilled', value: result };
         } catch (reason) {
           results[index] = { status: 'rejected', reason };

@@ -790,10 +790,15 @@ input[type='range'].alpine-slider:focus-visible {
 .ride-self-banner {
   font-size: var(--atlas-fs-meta);
   padding: 6px 12px;
+  max-width: calc(100vw - 24px);
 }
 .ride-self-banner .ride-pill-live {
   color: var(--atlas-lime);
   letter-spacing: 0;
+  min-width: 0;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ride-self-banner .chip-btn {
   min-height: 30px;
@@ -2582,11 +2587,15 @@ dialog.resort-picker-dialog {
     white-space: nowrap;
   }
   .ride-self-banner .ride-pill-live {
-    flex: 0 0 auto;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 31%;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: var(--atlas-fs-meta);
   }
   .ride-self-banner .ride-telemetry {
-    flex: 1 1 auto;
+    flex: 1 1 46%;
     min-width: 0;
     text-align: right;
     overflow: hidden;
@@ -2620,6 +2629,12 @@ dialog.resort-picker-dialog {
   .ride-self-banner .ride-lean-bar {
     display: none;
   }
+  .ride-self-banner .ride-pill-live {
+    max-width: 35%;
+  }
+  .ride-self-banner .ride-telemetry {
+    flex: 1 1 56%;
+  }
   .ride-self-banner .chip-btn {
     min-height: 34px;
   }
@@ -2641,6 +2656,9 @@ dialog.resort-picker-dialog {
 }
 
 @media (min-width: 960px) and (max-width: 1279px) {
+  .ride-self-banner .ride-keys-hint {
+    display: none;
+  }
   #hud-root:has(.trail-map-card.is-expanded:not([hidden])) .selected-slope-card {
     display: none;
   }
@@ -2678,7 +2696,12 @@ dialog.resort-picker-dialog {
     padding: 4px 8px;
     gap: 6px;
   }
+  .ride-self-banner .ride-pill-live {
+    flex: 0 1 auto;
+    max-width: 210px;
+  }
   .ride-self-banner .ride-telemetry {
+    flex: 1 1 auto;
     text-align: left;
   }
   .ride-self-banner .chip-btn {

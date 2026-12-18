@@ -49,6 +49,10 @@ Splitting non-startup features behind dynamic `import()` (`heavenly-tahoe.ts`, `
 | **Non-Three cold mountain startup total** | **1,218.88 / 379.32 kB** | **1,082.1 / 309.9 kB** | **−136.8 kB raw / −69.4 kB gz (−18.3% gz)** |
 | Lazy on-demand chunks (`heavenly-tahoe`, `ResortNetworkMap`, `networkSector`, `resortNetwork`, `AlpineAudio`, `MappedMountain`, `TrailReportForm`, `SnapshotCardExporter`, `ResortPhysicsBenchmark`) | *(in main)* | **150.3 / 77.2 kB** | Deferred until feature/resort opened |
 
+### December 18, 2026 client catalog metadata trim (`scripts/client-catalog-trim.mjs`)
+
+Browser builds (`pnpm build` / `pnpm build:beta`) previously bundled server-only and importer-only JSON keys inside `dist/assets/resort-catalog-*.js` (`config/mapped-resorts.json` `areas[*].areaIds` 40-char SHA-1 hash arrays + `snapshot`, `imported-resorts.json` non-UI `operations` polling configs, server-only `station` fields, and `catalog.mapId`/`geoNamesId`). Stripping those dead client fields via a build-only Vite plugin (`scripts/client-catalog-trim.mjs`, verified 100% semantically identical across all 287 resorts in `tests/clientCatalogTrim.test.mjs` while keeping on-disk JSON files and server/Vitest inputs byte-for-byte unchanged) cuts `resort-catalog-*.js` from **`317.9 KB` raw (`76.9 KB` gz) → `279.9 KB` raw (`61.1 KB` gz)** (**−38.0 KB raw / −15.8 KB gz, −20.5% gz**).
+
 ## Mountain graphics and playback
 
 Both views use six shared surface categories. On the map, patterns indicate modeled snow, shields indicate difficulty, and text identifies operating status. The three camera scenes cover morning light, afternoon shade and low visibility with red-green color vision deficiency emulation. The panoramic and close views use the same simulation coordinates. On a phone, the six-item key fits above the single-row navigation bar. The station platform has a contrasting deck edge. [Surface palette](../src/render/terrainLayers.ts) · [Camera and clock checks](../tests/browser/mountainGraphics.e2e.mjs)

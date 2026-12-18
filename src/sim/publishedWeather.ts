@@ -1,6 +1,7 @@
 import { fetchLiveResortWeather, isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
 import type { ResortProfile } from './types.ts';
 import { publicForecastMaxAge } from './publicForecastCadence.ts';
+import { resortClock } from './trailReports.ts';
 import { hasPublishedForecastRoute } from '../deployment.ts';
 
 interface PendingPublishedRequest {
@@ -71,7 +72,10 @@ export async function fetchPublishedWeather(resort: ResortProfile, force = false
       if (feed.fetchedAtMs > Date.now() || (previous && previous.fetchedAtMs > feed.fetchedAtMs)) throw new Error('Invalid forecast issue time');
       recent.set(id, feed);
       try { localStorage.setItem(storageKey(id), JSON.stringify(feed)); } catch { /* Quota or private browsing. */ }
-      return Date.now() - feed.fetchedAtMs >= publicForecastMaxAge(id, LIVE_CACHE_TTL_MS) ? { ...feed, isStaleFallback: true } : feed;
+      const localHour = resortClock(resort.regionId).hour;
+      return Date.now() - feed.fetchedAtMs >= publicForecastMaxAge(id, LIVE_CACHE_TTL_MS, resort.regionId, localHour)
+        ? { ...feed, isStaleFallback: true }
+        : feed;
     } catch (error) {
       if (previous) {
         const fallback = { ...previous, isStaleFallback: true };

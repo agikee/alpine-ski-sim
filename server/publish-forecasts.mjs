@@ -10,6 +10,7 @@ import { cachedOpeningDepthReading, fetchRegionalDepthReading, fetchSnotelBatchR
 import { captureDepthShadow } from './station-depth-shadow.mjs';
 import { recordMorningEdition } from './morning-depth.mjs';
 import { FORECAST_ENGINE_VERSION, isOpeningGrooming, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
+import { isAfterHoursLocalHour } from '../src/sim/publicForecastCadence.ts';
 import { activeCalibration } from '../src/sim/surfaceCalibration.ts';
 import { pointForecast, buildPointForecastUrl } from '../src/sim/resorts/pointWeather.mjs';
 export { pointForecast } from '../src/sim/resorts/pointWeather.mjs';
@@ -141,7 +142,7 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
       try {
         const { hour } = resortClock(group[0].regionId);
         const result = await weather.alpine(group[0].id, buildOpenMeteoBatchUrl(group), group.length * 2, {
-          pilot: group[0].id === PILOT_RESORT, afterHours: hour < 5 || hour >= 18,
+          pilot: group[0].id === PILOT_RESORT, afterHours: isAfterHoursLocalHour(hour),
           alreadyPublished: received => groupHasEditions(root, group, received),
         });
         if (!result) continue;

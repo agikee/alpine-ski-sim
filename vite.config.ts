@@ -1,8 +1,9 @@
+import { clientCatalogTrim } from './scripts/client-catalog-trim.mjs';
 import { landingDirectory } from './scripts/landing-directory.mjs';
 import { defineConfig } from 'vitest/config';
 import { runnerTimeout } from './tests/runnerTimeout.ts';
 export default defineConfig({
-  plugins: [landingDirectory()],
+  plugins: [clientCatalogTrim(), landingDirectory()],
   server: {
     port: 5189,
     strictPort: true,
