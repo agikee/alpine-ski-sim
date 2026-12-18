@@ -242,4 +242,5 @@ Following the December 11 live rollout across all mapped resorts (`1876d1c`), a 
 | `2026-12-14` | 427 | 2,240 | 1 | Single transient RL at `22:55Z` |
 | `2026-12-15` (full 24h) | 461 | 2,378 | 0 | Full 24h post-chained-publish close (`24` dir + `437` hrly) |
 | `2026-12-16` (full 24h) | 459 | 2,374 | 0 | Full 24h steady state (`24` dir + `435` hrly, `0` RL) |
-| `2026-12-17` (partial, `15:41Z`) | 243 | 1,218 | 0 | `52/52` active-hours Neon feeds `68–69m` old (`0` stale); `4` JP on 4h `afterHours` cache (`186m` at `00:41 JST`) |
+| `2026-12-17` (full 24h) | 456 | 2,388 | 1 | `17` current (`80` from Mac restart) + `24` dir + `415` hrly; 1 transient RL at `23:45Z` |
+| `2026-12-18` (partial, `08:11Z`) | 101 | 414 | 0 | Active-hours Europe/Japan feeds `26m` old (`0` stale); overnight US West on 4h `afterHours` cache (`206m`) |

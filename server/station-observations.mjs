@@ -6,6 +6,11 @@ import imported from '../src/sim/resorts/generated/imported-resorts.json' with {
 import { queryFeedback, writeFeedbackBatches } from './feedback-store.mjs';
 
 export const SNOTEL_BATCH_SIZE = 5;
+export const SNOTEL_PACING_DELAY_MS = 200;
+export const AWDB_HEADERS = Object.freeze({
+  'User-Agent': 'snow-on-the-slopes/1.0 (https://snow-on-the-slopes.vercel.app)',
+  Accept: 'application/json',
+});
 const SNOTEL_SERVER_TIMEOUT_MS = 15_000;
 const SNOTEL_RETRY_BASE_MS = 400;
 
@@ -155,10 +160,15 @@ async function fetchAwdbJson(
   for (let attempt = 0; attempt <= retries; attempt++) {
     if (attempt > 0 && retryDelayMs > 0) await waitMs(retryDelayMs * (2 ** (attempt - 1)));
     try {
-      const response = await request(url, { signal: AbortSignal.timeout(timeoutMs) });
+      const response = await request(url, { headers: AWDB_HEADERS, signal: AbortSignal.timeout(timeoutMs) });
       if (response.ok) return await response.json();
       lastError = new Error('HTTP ' + response.status);
-      if (response.status < 500 && response.status !== 429) throw lastError;
+      // Retry transient server/rate-limit errors plus USDA AWDB WAF/gateway 403/404 hiccups (at most once).
+      const retryableGateway = response.status === 403 || response.status === 404;
+      const retryable = response.status >= 500 || response.status === 429 || response.status === 408 ||
+        (retryableGateway && attempt === 0);
+      if (!retryable) break;
+      if (retryableGateway && attempt < retries && retryDelayMs > 0) await waitMs(retryDelayMs);
     } catch (error) {
       lastError = error;
     }
@@ -180,6 +190,60 @@ function snotelBatchUrl(triplets, elements, start, end) {
   return 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/data?' + query;
 }
 
+async function fetchAwdbTripletChunks(
+  uniqueTriplets,
+  elements,
+  beginDate,
+  endDate,
+  request,
+  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS, pacingDelayMs } = {},
+) {
+  const paceMs = pacingDelayMs ?? (retryDelayMs > 0 ? SNOTEL_PACING_DELAY_MS : 0);
+  const payloadByTriplet = new Map();
+  const errorByTriplet = new Map();
+  const combined = [];
+  for (let i = 0; i < uniqueTriplets.length; i += SNOTEL_BATCH_SIZE) {
+    if (i > 0 && paceMs > 0) await waitMs(paceMs);
+    const chunk = uniqueTriplets.slice(i, i + SNOTEL_BATCH_SIZE);
+    try {
+      const raw = await fetchAwdbJson(
+        snotelBatchUrl(chunk, elements, beginDate, endDate),
+        request,
+        { timeoutMs, retries, retryDelayMs },
+      );
+      const rows = Array.isArray(raw) ? raw : [];
+      combined.push(...rows);
+      for (const triplet of chunk) payloadByTriplet.set(triplet, rows);
+    } catch (batchError) {
+      if (chunk.length === 1) {
+        errorByTriplet.set(chunk[0], batchError);
+        continue;
+      }
+      // Back off before single-triplet fallback so transient WAF/gateway hiccups can clear.
+      if (retryDelayMs > 0 && /HTTP (403|404|429|5\d\d)/.test(batchError?.message ?? '')) {
+        await waitMs(retryDelayMs * 2);
+      }
+      for (let j = 0; j < chunk.length; j++) {
+        if (j > 0 && paceMs > 0) await waitMs(paceMs);
+        const triplet = chunk[j];
+        try {
+          const single = await fetchAwdbJson(
+            snotelBatchUrl([triplet], elements, beginDate, endDate),
+            request,
+            { timeoutMs, retries: 1, retryDelayMs },
+          );
+          const rows = Array.isArray(single) ? single : [];
+          combined.push(...rows);
+          payloadByTriplet.set(triplet, rows);
+        } catch (error) {
+          errorByTriplet.set(triplet, error);
+        }
+      }
+    }
+  }
+  return { combined, payloadByTriplet, errorByTriplet };
+}
+
 // Fetch opening SNOTEL depth/SWE readings for a batch of resorts in one deduplicated AWDB call
 // per chunk instead of fanning out concurrent 3.2s browser-timeout requests.
 export async function fetchSnotelBatchReadings(
@@ -187,7 +251,7 @@ export async function fetchSnotelBatchReadings(
   blocksByResortId,
   request = fetch,
   nowMs = Date.now(),
-  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS } = {},
+  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS, pacingDelayMs } = {},
 ) {
   const entries = [];
   for (const resort of resorts) {
@@ -213,32 +277,14 @@ export async function fetchSnotelBatchReadings(
   const beginDate = shiftDateIso(minDate, -2);
   const endDate = shiftDateIso(maxDate, 1);
 
-  const combined = [];
-  for (let i = 0; i < uniqueTriplets.length; i += SNOTEL_BATCH_SIZE) {
-    const chunk = uniqueTriplets.slice(i, i + SNOTEL_BATCH_SIZE);
-    try {
-      const json = await fetchAwdbJson(
-        snotelBatchUrl(chunk, 'SNWD,WTEQ', beginDate, endDate),
-        request,
-        { timeoutMs, retries, retryDelayMs },
-      );
-      if (Array.isArray(json)) combined.push(...json);
-    } catch {
-      // Fall back to individual triplets in this chunk only if the batch request failed.
-      for (const triplet of chunk) {
-        try {
-          const single = await fetchAwdbJson(
-            snotelBatchUrl([triplet], 'SNWD,WTEQ', beginDate, endDate),
-            request,
-            { timeoutMs, retries: 1, retryDelayMs },
-          );
-          if (Array.isArray(single)) combined.push(...single);
-        } catch {
-          // Leave missing; caller may fall back to a fresh journal receipt.
-        }
-      }
-    }
-  }
+  const { combined } = await fetchAwdbTripletChunks(
+    uniqueTriplets,
+    'SNWD,WTEQ',
+    beginDate,
+    endDate,
+    request,
+    { timeoutMs, retries, retryDelayMs, pacingDelayMs },
+  );
   for (const { resort, cutoff } of entries) {
     const parsed = parseSnotelPayload(resort, combined, cutoff);
     if (parsed) readings.set(resort.id, parsed);
@@ -403,7 +449,7 @@ export async function collectStationObservations(
   request = fetch,
   onPoll,
   onSamples,
-  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS } = {},
+  { timeoutMs = SNOTEL_SERVER_TIMEOUT_MS, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS, pacingDelayMs } = {},
 ) {
   const snotelEntries = [];
   const otherEntries = [];
@@ -420,8 +466,8 @@ export async function collectStationObservations(
   const start = day(-2);
   const end = day(1);
 
-  // Batch unique SNOTEL triplets sequentially in small chunks (5 triplets/call) with backoff
-  // so USDA AWDB does not 504 under a parallel burst or oversized multi-station query.
+  // Batch unique SNOTEL triplets sequentially in small chunks (5 triplets/call) with polite pacing
+  // and backoff so USDA AWDB does not 403/404/504 under a parallel burst or oversized query.
   const snotelByTriplet = new Map();
   for (const entry of snotelEntries) {
     const list = snotelByTriplet.get(entry.station.id) ?? [];
@@ -429,32 +475,14 @@ export async function collectStationObservations(
     snotelByTriplet.set(entry.station.id, list);
   }
   const uniqueTriplets = [...snotelByTriplet.keys()];
-  const payloadByTriplet = new Map();
-  const errorByTriplet = new Map();
-  for (let i = 0; i < uniqueTriplets.length; i += SNOTEL_BATCH_SIZE) {
-    const chunk = uniqueTriplets.slice(i, i + SNOTEL_BATCH_SIZE);
-    try {
-      const raw = await fetchAwdbJson(
-        snotelBatchUrl(chunk, 'SNWD,TOBS', start, end),
-        request,
-        { timeoutMs, retries, retryDelayMs },
-      );
-      for (const triplet of chunk) payloadByTriplet.set(triplet, Array.isArray(raw) ? raw : []);
-    } catch {
-      for (const triplet of chunk) {
-        try {
-          const raw = await fetchAwdbJson(
-            snotelBatchUrl([triplet], 'SNWD,TOBS', start, end),
-            request,
-            { timeoutMs, retries: 1, retryDelayMs },
-          );
-          payloadByTriplet.set(triplet, Array.isArray(raw) ? raw : []);
-        } catch (error) {
-          errorByTriplet.set(triplet, error);
-        }
-      }
-    }
-  }
+  const { payloadByTriplet, errorByTriplet } = await fetchAwdbTripletChunks(
+    uniqueTriplets,
+    'SNWD,TOBS',
+    start,
+    end,
+    request,
+    { timeoutMs, retries, retryDelayMs, pacingDelayMs },
+  );
   for (const { resort, station } of snotelEntries) {
     const fetchErr = errorByTriplet.get(station.id);
     if (fetchErr) {

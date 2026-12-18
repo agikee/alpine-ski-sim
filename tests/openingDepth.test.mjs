@@ -583,3 +583,50 @@ it('rejects CDEC ultrasonic depth faults contradicting snow-pillow SWE or adjace
     { at: Date.parse('2026-12-04T18:00:00.000Z'), metric: 'depthCm', value: 18 * 2.54 },
   ]);
 });
+
+it('sends polite AWDB headers, retries transient 403/404 gateway hiccups, and does not retry permanent 400 errors', async () => {
+  const heavenly = RESORT_LIST.find(r => r.id === 'heavenly-tahoe');
+  const block = { utc_offset_seconds: -8 * 3600, current: { time: '2026-12-17T07:00' }, hourly: { time: ['2026-12-17T07:00'] } };
+  const blocks = new Map([[heavenly.id, block]]);
+  const seenHeaders = [];
+  let calls = 0;
+  const flakyGateway = async (_url, init) => {
+    calls += 1;
+    seenHeaders.push(init?.headers);
+    if (calls === 1) return new Response('Forbidden', { status: 403 });
+    return Response.json([{
+      stationTriplet: heavenly.snotelTriplet,
+      data: [{
+        stationElement: { elementCode: 'SNWD', ordinal: 1, durationName: 'HOURLY', storedUnitCode: 'in' },
+        values: [{ date: '2026-12-17 06:00', value: 16, qcFlag: 'V' }],
+      }],
+    }]);
+  };
+  const recovered = await fetchSnotelBatchReadings(
+    [heavenly],
+    blocks,
+    flakyGateway,
+    Date.parse('2026-12-17T15:00:00Z'),
+    { retries: 1, retryDelayMs: 0, pacingDelayMs: 0 },
+  );
+  expect(calls).toBe(2);
+  expect(seenHeaders[0]?.['User-Agent']).toContain('snow-on-the-slopes');
+  expect(seenHeaders[0]?.Accept).toBe('application/json');
+  expect(recovered.get(heavenly.id)).toMatchObject({ snowDepthCm: 16 * 2.54 });
+
+  // Permanent HTTP 400 fails immediately without retrying or redundantly re-fetching a 1-triplet chunk.
+  let badCalls = 0;
+  const badRequest = async () => {
+    badCalls += 1;
+    return new Response('Bad Request', { status: 400 });
+  };
+  const failed = await fetchSnotelBatchReadings(
+    [heavenly],
+    blocks,
+    badRequest,
+    Date.parse('2026-12-17T15:00:00Z'),
+    { retries: 2, retryDelayMs: 0, pacingDelayMs: 0 },
+  );
+  expect(failed.size).toBe(0);
+  expect(badCalls).toBe(1);
+});
