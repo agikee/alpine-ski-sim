@@ -535,13 +535,9 @@ export class SkierSimulation {
     preserveLiveWear = false,
   ): MountainConditionsSnapshot {
     this.isNightMode = isNight;
-    const snap = this.applyWeatherSnapshot(this.conditions.solveAtHour(hour), preserveLiveWear);
-    if (!preserveLiveWear && !this.customSnowField && !this.slopesGroomed && hour > this.conditions.groomedBaselineHour + 0.35) {
-      this.evolveDiurnalGridToHour(hour);
-      this.snowField.recomputeStats();
-      this.refreshTrailConditionScores();
-    }
-    return snap;
+    // MountainConditionsEngine.solveAtHour already evolves the snowpack from 08:00 to hour
+    // and syncs corduroy, moguls, ice, wetness, powder, crust, and depth into snowField.
+    return this.applyWeatherSnapshot(this.conditions.solveAtHour(hour), preserveLiveWear);
   }
 
   private syncCrowdHistorySettings(isNight: boolean): void {
@@ -625,29 +621,6 @@ export class SkierSimulation {
       this.resetPhysicsAccumulator();
     }
     return this.setTimeOfDay(target, isNight);
-  }
-
-  private evolveDiurnalGridToHour(targetHour: number): void {
-    const startH = Math.max(8.0, this.conditions.groomedBaselineHour);
-    const endH = clamp(targetHour, startH, 16.0);
-    if (endH <= startH + 0.05) return;
-    let h = startH;
-    while (h < endH - 1e-4) {
-      const nextH = Math.min(endH, h + 1.0);
-      const dtH = nextH - h;
-      const midPt = this.conditions.snapshot.hourly.find((p) => Math.abs(p.hour - Math.round(nextH)) < 0.6)
-        ?? this.conditions.snapshot.currentPoint;
-      this.snowField.evolveDiurnalStep(dtH, {
-        baseTempC: midPt.baseTempC,
-        summitTempC: midPt.summitTempC,
-        snowfallCmHr: midPt.snowfallCmHr,
-        rainMmHr: midPt.rainMmHr ?? 0,
-        cloudCover: midPt.cloudCover,
-        crowdFactor: this.conditions.crowdFactor,
-        equipmentMode: this.equipmentMode,
-      });
-      h = nextH;
-    }
   }
 
   public setScenario(id: ScenarioId, resetBase = false): MountainConditionsSnapshot {
@@ -4605,7 +4578,7 @@ export class SkierSimulation {
         const isFree = agent.archetype === 'freestyler';
         const mogulLipLaunch =
           snow.mogulHeight > (isFree ? 0.08 : 0.16) &&
-          mogulSlopeAlong < (isFree ? -0.10 : -0.18) &&
+          mogulSlopeAlong < (isFree ? -0.08 : -0.16) &&
           agent.speed > (isFree ? 10.8 : 13.0) &&
           slopeDeg > (isFree ? 13 : 16) &&
           agent.archetype !== 'beginner' &&

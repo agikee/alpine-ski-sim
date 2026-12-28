@@ -133,7 +133,7 @@ describe('Resort operating hours, night-skiing polling, and day-plan eligibility
     expect(bestNight).toBeLessThan(16);
   });
 
-  it('applies fresh cross-hour closures at currentHour without projecting closures onto future hours', async () => {
+  it('applies fresh cross-hour closures across remaining ski hours without projecting pre-opening closures', async () => {
     const resort = getResortProfile('rusutsu-jp');
     const sector = await loadResortSectorTerrain('rusutsu-jp');
     const observedAt = '2026-12-06T00:50:00.000Z'; // 09:50 JST (ops.hour = 9)
@@ -150,24 +150,33 @@ describe('Resort operating hours, night-skiing polling, and day-plan eligibility
       trails: { [closedTrail.id]: 'closed' },
     };
 
+    // Point-in-time status badges stay bounded to ops.hour / currentHour.
     expect(operationAppliesToHour(ops, '2026-12-06', 9, 10)).toBe(true);
     expect(operationAppliesToHour(ops, '2026-12-06', 10, 10)).toBe(true);
     expect(operationAppliesToHour(ops, '2026-12-06', 14, 10)).toBe(false);
     expect(operationAt(ops, '2026-12-06', 10, closedTrail.id, 10)).toBe('closed');
     expect(operationAt(ops, '2026-12-06', 14, closedTrail.id, 10)).toBe('unknown');
 
-    // Confirmed closed trail is excluded from the 10:00 window when currentHour = 10.
+    // Confirmed mid-day trail closure stays excluded across the rest of today's day plan (10:00–16:00).
     const plan = buildDayPlan(snap, sector, 'frontside_carver', 'expert', 10, ops, timing, 10);
-    const legAt10 = plan.find(l => l.start <= 10 && l.end > 10);
-    expect(legAt10?.trail?.id).not.toBe(closedTrail.id);
+    expect(plan.every(l => l.trail?.id !== closedTrail.id)).toBe(true);
 
-    // Confirmed closed primary lift via operations.lifts[name] pauses 10:00 and blocks recommendedTripHour.
+    // Confirmed mid-day closed primary lift pauses the remaining day (10:00–16:00) and blocks recommendedTripHour.
     const liftClosedOps = {
       ...ops, lift: 'unknown', lifts: { [sector.podLifts[0].name]: 'closed' },
     };
     const closedPlan = buildDayPlan(snap, sector, 'frontside_carver', 'expert', 10, liftClosedOps, timing, 10);
-    expect(closedPlan[0]).toMatchObject({ start: 10, end: 11, pause: 'closed' });
+    expect(closedPlan[0]).toMatchObject({ start: 10, end: 16, pause: 'closed' });
     expect(recommendedTripHour(snap, sector, 'frontside_carver', 'expert', liftClosedOps, now)).toBeNull();
+
+    // Pre-opening closure snapshot (08:00 before 09:00 opening) must NOT block afternoon skiing.
+    const preOpenOps = {
+      ...liftClosedOps, hour: 8, hours: { open: 9, close: 16 },
+      trails: { [closedTrail.id]: 'closed' },
+    };
+    const preOpenPlan = buildDayPlan(snap, sector, 'frontside_carver', 'expert', 8, preOpenOps, timing, 8);
+    expect(preOpenPlan[0]).toMatchObject({ start: 8, end: 9, pause: 'closed' });
+    expect(preOpenPlan.some(l => l.start >= 9 && l.trail)).toBe(true);
 
     // Stale (> 60 min) observation is rejected by recommendedTripHour.
     const staleNow = new Date('2026-12-06T02:00:00.000Z'); // 70 min after 09:50 JST

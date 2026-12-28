@@ -1671,6 +1671,21 @@ export class MountainConditionsEngine {
     return this.solveAtHour(this.selectedHour);
   }
 
+  private hasOperatorSnowmakingCover(): boolean {
+    const live = this.dataSource === 'live_api' ? this.liveFeed : null;
+    if (!live || this.resort.snotelTriplet || this.resort.depthStation) return false;
+    if (live.openingSnowpack?.source?.kind === 'station') return false;
+    const forecastDate = live.forecastDate ?? live.localTimeIso.slice(0, 10);
+    const ops = live.operations;
+    if (!ops || ops.date !== forecastDate) return false;
+    const openReported = ops.lift === 'open' ||
+      Object.values(ops.trails ?? {}).includes('open') ||
+      Object.values(ops.atlas?.trails ?? {}).includes('open');
+    if (!openReported) return false;
+    const openingBaseCm = live.openingSnowpack?.baseDepthCm ?? live.settledBaseCm ?? 0;
+    return openingBaseCm < 30;
+  }
+
   private getWeatherObservation(): WeatherObservation | undefined {
     if (!this.liveFeed) return this.editedWeatherObservation;
     const { openingSnowpack, snotel, depthTrendAvailable } = this.liveFeed;
@@ -1681,8 +1696,10 @@ export class MountainConditionsEngine {
       : openingSnowpack && !snotel && depthTrendAvailable
         ? { kind: 'weather' as const, forecastTimeLocal: this.liveFeed.completeForecast ? this.liveFeed.localTimeIso : undefined }
         : undefined);
+    const snowmakingCoverInferred = this.hasOperatorSnowmakingCover();
     return {
       openingDepth,
+      ...(snowmakingCoverInferred && { snowmakingCoverInferred: true as const }),
       ...(this.liveFeed.openingSnowfallIncomplete && { openingSnowfallIncomplete:true as const }),
       localTimeIso: this.liveFeed.localTimeIso.slice(0, 16),
       cached: Boolean(this.liveFeed.isStaleFallback),
@@ -1704,7 +1721,10 @@ export class MountainConditionsEngine {
         groomStr += `${k}:${v ? 1 : 0},`;
       }
     }
-    return `${this.resort.id}|${this.resort.baseElevationM}|${this.resort.summitElevationM}|${this.resort.downhillCompassBearingDeg}|${this.season}|${this.scenarioId}|${this.equipmentMode}|${this.dataSource}|${this.crowdFactor}|${this.slopesGroomed ? 1 : 0}|${this.groomingMode}|${this.groomedBaselineHour}|${groomStr}|${o.settledBaseCm}|${o.overnightFreshCm}|${o.basePeakTempC}|${o.relativeHumidityPct ?? 55}|${o.cloudCover}|${o.visibilityKm ?? -1}|${o.snowfallCmHr}|${o.rainMmHr ?? 0}|${o.summitWindKmh}|${o.windGustKmh ?? -1}|${o.windDirectionDeg ?? 235}`;
+    const snowmakingKey = this.hasOperatorSnowmakingCover()
+      ? `|sm1:${JSON.stringify(this.liveFeed?.operations?.trails ?? {})}`
+      : '';
+    return `${this.resort.id}|${this.resort.baseElevationM}|${this.resort.summitElevationM}|${this.resort.downhillCompassBearingDeg}|${this.season}|${this.scenarioId}|${this.equipmentMode}|${this.dataSource}|${this.crowdFactor}|${this.slopesGroomed ? 1 : 0}|${this.groomingMode}|${this.groomedBaselineHour}|${groomStr}${snowmakingKey}|${o.settledBaseCm}|${o.overnightFreshCm}|${o.basePeakTempC}|${o.relativeHumidityPct ?? 55}|${o.cloudCover}|${o.visibilityKm ?? -1}|${o.snowfallCmHr}|${o.rainMmHr ?? 0}|${o.summitWindKmh}|${o.windGustKmh ?? -1}|${o.windDirectionDeg ?? 235}`;
   }
 
   private ensureRoseBuckets(): RoseBucketMap {
@@ -1797,7 +1817,9 @@ export class MountainConditionsEngine {
     // Blend changes only. The early station reading remains the snowpack anchor.
     const trendWeight = live?.snotel && opening && live.depthTrendAvailable ? 0.5 : 0;
     const initPow = clamp((opening?.freshSnowCm ?? this.overrides.overnightFreshCm) / 32, 0, 1);
-    const openingBaseCm = opening?.baseDepthCm ?? (this.overrides.settledBaseCm + this.overrides.overnightFreshCm);
+    const operatorSnowmaking = this.hasOperatorSnowmakingCover();
+    const rawOpeningBaseCm = opening?.baseDepthCm ?? (this.overrides.settledBaseCm + this.overrides.overnightFreshCm);
+    const openingBaseCm = operatorSnowmaking ? Math.max(30, rawOpeningBaseCm) : rawOpeningBaseCm;
     let baseDepthCm = openingBaseCm;
     const elevSpanM = Math.max(100, this.resort.summitElevationM - this.resort.baseElevationM);
     const liveBaseCm = opening?.baseDepthCm ?? live?.settledBaseCm ?? 0;
@@ -1874,8 +1896,12 @@ export class MountainConditionsEngine {
     } else {
       const plazaGroomed = this.isTrailGroomed(-1);
       const trailGroomedLut = new Uint8Array(nTrails);
+      const trailClosedLut = new Uint8Array(nTrails);
+      const opTrails = operatorSnowmaking ? live?.operations?.trails : undefined;
       for (let t = 0; t < nTrails; t++) {
         trailGroomedLut[t] = this.isTrailGroomed(t) ? 1 : 0;
+        const trailId = this.terrain.compiledTrails?.[t]?.spec.id;
+        trailClosedLut[t] = trailId && opTrails?.[trailId] === 'closed' ? 1 : 0;
       }
 
       for (let i = 0; i < total; i++) {
@@ -1886,9 +1912,11 @@ export class MountainConditionsEngine {
         const tIdx = this.cellTrailIdx[i];
         const groomed = onPiste && (tIdx >= 0 && tIdx < nTrails ? trailGroomedLut[tIdx] === 1 : plazaGroomed);
         const steepWear = cellSteepWear[i];
-        const cellDepth = live
+        const rawCellDepth = live
           ? Math.max(0, initBase + initSpan * elevFrac)
           : Math.max(0, settledBase * (1 + elevFrac * 0.35) + overnightFresh * (1 + elevFrac * 0.22));
+        const hasSnowmakingRibbon = operatorSnowmaking && onPiste && !(tIdx >= 0 && tIdx < nTrails && trailClosedLut[tIdx] === 1);
+        const cellDepth = hasSnowmakingRibbon ? Math.max(30, rawCellDepth) : rawCellDepth;
         const tMorning = hw0BaseT + elevFrac * hw0SpanT;
         const initCrustVal = live ? (history ? history.base.crust + elevFrac * (history.summit.crust - history.base.crust) : 0) : spec.initialCrust;
         const openingWetness = history ? history.base.wetness + elevFrac * (history.summit.wetness - history.base.wetness) : 0;

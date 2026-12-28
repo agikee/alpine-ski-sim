@@ -45,6 +45,7 @@ export interface WeatherOverrides {
 
 export interface WeatherObservation {
   openingSnowfallIncomplete?: true;
+  snowmakingCoverInferred?: true;
   openingDepth?: { kind: 'station'; name: string; observedAt: string } |
     { kind: 'weather'; forecastTimeLocal?: string } | { kind: 'fallback' };
   fetchedAtMs?: number;

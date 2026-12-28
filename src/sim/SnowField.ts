@@ -352,6 +352,7 @@ export class SnowField {
     this.weatherDepth = depth128 ?? null;
     this.weatherSun = sun128 ?? null;
     this.weatherAirTemperature = airTemperature ?? null;
+    if (!preserveLiveWear) this.cellResidualMoisture.fill(0);
 
     const n = SNOW_GRID_SIZE;
     const scale = (wSize - 1) / (n - 1);

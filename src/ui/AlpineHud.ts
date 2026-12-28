@@ -2817,7 +2817,8 @@ export class AlpineHud {
     const source = forecastSource(snap);
     find('#plan-context').textContent = source === 'Weather forecast'
       ? 'Experimental lap windows · resort time' : 'Simulation preview · resort time';
-    const assumptions = planTiming(sector, queue);
+    const maximum = this.planLevel.value as TrailDifficulty;
+    const assumptions = planTiming(sector, queue, maximum);
     const planLift = sector.podLifts[assumptions.liftIdx ?? 0];
     if (assumptions.liftTimeSource) {
       const minutes = Math.round(assumptions.liftSec / 30) / 2;
@@ -2827,7 +2828,9 @@ export class AlpineHud {
       if (source) find('#plan-context').append(` · ${source}`);
       find('#plan-context').append(` · ${duration} on the lift at normal speed, plus the queue and descent.`);
     }
-    find('#plan-lift').textContent = `Lap ${planLift.name}`;
+    find('#plan-lift').textContent = assumptions.liftReturnVerified === false
+      ? `Runs near ${planLift.name}`
+      : `Lap ${planLift.name}`;
     const statusLink = find('#plan-official-status');
     const statusUrl = resortStatusPage(snap.resort.id);
     if (statusUrl) statusLink.setAttribute('href', statusUrl);
@@ -2836,7 +2839,6 @@ export class AlpineHud {
     const map = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-map')!;
     map.hidden = !snap.resort.officialTrailMapUrl;
     if (snap.resort.officialTrailMapUrl) map.href = snap.resort.officialTrailMapUrl;
-    const maximum = this.planLevel.value as TrailDifficulty;
     const legs = buildDayPlan(snap, sector, this.riderProfile, maximum, start, operations, assumptions, liveHour);
     find('#plan-why').hidden = !legs.length;
     find('#plan-strategy').textContent = legs.length ? explainDayPlan(legs, this.riderProfile, maximum) : '';
@@ -2881,7 +2883,7 @@ export class AlpineHud {
         const message = document.createElement('span');
         message.className = 'plan-pause';
         message.textContent = leg.pause === 'closed' ? 'Resort status or published lift hours rule out these laps.' : leg.pause === 'lift' ? 'Wait for the lift · modeled hold' : leg.pause === 'difficulty'
-          ? 'No runs in this sector within your difficulty limit.'
+          ? (leg.reason ? 'No lift-connected runs within your difficulty limit.' : 'No runs in this sector within your difficulty limit.')
           : leg.pause === 'access' ? 'A lift connection is needed for the runs within your difficulty limit.'
           : leg.pause === 'cover' ? 'No continuous snow cover forecast on these runs.' : 'Trail forecast unavailable.';
         row.append(message);
@@ -4677,14 +4679,18 @@ export class AlpineHud {
     }
 
     const baseDepthCm = this.lastSnap?.baseDepthCm;
-    const isVeryThin = typeof baseDepthCm === 'number' && baseDepthCm < 15;
-    const isThin = typeof baseDepthCm === 'number' && baseDepthCm < 35;
+    const snowmakingInferred = Boolean(this.lastSnap?.weatherObservation?.snowmakingCoverInferred);
+    const isVeryThin = !snowmakingInferred && typeof baseDepthCm === 'number' && baseDepthCm < 15;
+    const isThin = !snowmakingInferred && typeof baseDepthCm === 'number' && baseDepthCm < 35;
     const isIcy = /ice|icy|crust|firm|boiler/i.test(live?.surfaceLabel ?? '');
     const isSlushy = /slush|wet|rain/i.test(live?.surfaceLabel ?? '');
     const isPoor = rating?.tier === 'low';
     let hazardText = '';
     let hazardSeverity: 'critical' | 'warn' | '' = '';
-    if (isVeryThin) {
+    if (snowmakingInferred && !isIcy && !isSlushy && !isPoor) {
+      hazardText = 'Snowmaking cover on open runs · natural off-piste cover is thin';
+      hazardSeverity = 'warn';
+    } else if (isVeryThin) {
       const depthStr = formatDepth(baseDepthCm, this.units);
       hazardText = isIcy
         ? `Very thin snow (${depthStr} base) · icy & bare patches`

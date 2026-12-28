@@ -5,9 +5,11 @@ import type { PerceivedSurface, RiderProfile, TrailDifficulty, TrailSnowForecast
 import { fallbackPassengerRideSec } from './ChairliftSystem.ts';
 import type { LiftTiming } from './liftTiming.ts';
 
-import { currentOperations, forecastSource, goodSnowHour, operationAppliesToHour, operationAt, type OperationsObservation } from './forecastTrust.ts';
+import { closureAppliesToHour, currentOperations, forecastSource, goodSnowHour, operationAt, type OperationsObservation } from './forecastTrust.ts';
+import { remainingTrailChanges } from './trailRouting.ts';
 
 const REPEAT_COST = 0.6;
+const MIN_PLAN_DEPTH_CM = 15;
 
 export const TRAIL_LEVELS: TrailDifficulty[] = ['easy', 'intermediate', 'advanced', 'expert'];
 
@@ -43,6 +45,7 @@ export interface PlanTiming {
   typicalQueueSec?: number;
   liftIdx?: number;
   trailIds?: readonly number[];
+  liftReturnVerified?: boolean;
 }
 
 interface LapEstimate {
@@ -53,19 +56,64 @@ interface LapEstimate {
   ridingMinutes: number;
 }
 
-export function planTiming(sector: ResortSectorTerrain, queueSeconds?: number): PlanTiming {
+function liftConnectedLoopTrails(sector: ResortSectorTerrain, liftIdx: number): number[] {
+  if (liftIdx === 0 && !sector.spec.networkElevation) {
+    return sector.liftExits[0].map(entry => entry.trailIdx);
+  }
+  const n = sector.compiledTrails.length;
+  const exits = sector.liftExits[liftIdx] ?? [];
+  const entries = sector.liftEntries[liftIdx] ?? [];
+  if (!exits.length || !entries.length) return [];
+  // Trace directed downhill reachability from this lift's summit exits across trail junctions,
+  // then keep trails that can still return to this lift's base entries.
+  const bestStart = new Float64Array(n).fill(Infinity);
+  const queue: number[] = [];
+  for (const exit of exits) {
+    if (exit.progress01 < bestStart[exit.trailIdx]) {
+      bestStart[exit.trailIdx] = exit.progress01;
+      queue.push(exit.trailIdx);
+    }
+  }
+  while (queue.length) {
+    const u = queue.pop()!;
+    for (const junction of sector.junctions) {
+      const branch = junction.branches.find(item => item.trailIdx === u);
+      if (!branch || branch.progress01 < bestStart[u] - 1e-5) continue;
+      for (const exit of junction.exits) {
+        if (exit.fromTrailIdx === u && exit.progress01 < bestStart[exit.trailIdx] - 1e-5) {
+          bestStart[exit.trailIdx] = exit.progress01;
+          queue.push(exit.trailIdx);
+        }
+      }
+    }
+  }
+  const levels = sector.routesToOpenLifts(1 << liftIdx);
+  const connected: number[] = [];
+  for (let t = 0; t < n; t++) {
+    if (Number.isFinite(bestStart[t]) && Number.isFinite(remainingTrailChanges(levels, t, bestStart[t]))) {
+      connected.push(t);
+    }
+  }
+  return connected;
+}
+
+export function planTiming(sector: ResortSectorTerrain, queueSeconds?: number, maximum?: TrailDifficulty): PlanTiming {
   const { worldUnitsPerMeter: scale } = sector.spec;
-  const loops = sector.podLifts.map((_, index) => sector.liftExits[index].filter(({ trailIdx }) =>
-    (index === 0 && !sector.spec.networkElevation) || sector.liftEntries[index].some(entry => entry.trailIdx === trailIdx))
-    .map(entry => entry.trailIdx));
-  const index = loops.findIndex(trails => trails.length > 0);
+  const loops = sector.podLifts.map((_, index) => liftConnectedLoopTrails(sector, index));
+  const maxRank = maximum !== undefined ? TRAIL_LEVELS.indexOf(maximum) : -1;
+  let index = maxRank >= 0
+    ? loops.findIndex(trails => trails.some(t => TRAIL_LEVELS.indexOf(sector.trailSummaries[t].difficulty) <= maxRank))
+    : -1;
+  if (index < 0) index = loops.findIndex(trails => trails.length > 0);
+  const liftReturnVerified = index >= 0;
   const lift = sector.podLifts[index < 0 ? 0 : index];
   return {
     liftSec: lift.timing?.nominalRideSec ?? fallbackPassengerRideSec(scale),
     liftTimeSource: lift.timing?.source,
-    typicalQueueSec: index === 0 && queueSeconds !== undefined && Number.isFinite(queueSeconds) && queueSeconds >= 0 ? queueSeconds : undefined,
+    typicalQueueSec: (index === 0 || !liftReturnVerified) && queueSeconds !== undefined && Number.isFinite(queueSeconds) && queueSeconds >= 0 ? queueSeconds : undefined,
     liftIdx: lift.index,
-    trailIds: loops[index] ?? [],
+    trailIds: liftReturnVerified ? loops[index] : sector.trailSummaries.map(trail => trail.trailIdx),
+    liftReturnVerified,
   };
 }
 
@@ -187,6 +235,7 @@ export function buildDayPlan(
   const start = Math.max(8, startHour);
   const fits = sector.trailSummaries.filter((trail) => TRAIL_LEVELS.indexOf(trail.difficulty) <= TRAIL_LEVELS.indexOf(maximum));
   const trails = timing?.trailIds ? fits.filter(trail => timing.trailIds!.includes(trail.trailIdx)) : fits;
+  const connectedHarderOnly = fits.length > 0 && !trails.length && Boolean(timing?.trailIds?.length);
   const lift = sector.podLifts[timing?.liftIdx ?? 0];
   type Window = { start: number; end: number; pause?: DayPlanLeg['pause']; trails: TrailSummary[]; options: Candidate[] };
   const windows: Window[] = [];
@@ -210,18 +259,21 @@ export function buildDayPlan(
     const slotStart = Math.max(start, hour);
     const slotEnd = hour + 1;
     const point = snap.hourly.find((entry) => entry.hour === hour);
-    const covered = trails.filter((trail) => (point?.trailSnow?.[trail.trailIdx]?.minDepthCm ?? 0) > 0);
-    const openTrails = covered.filter(trail => operationAt(operations, forecastDate, hour, trail.id, currentHour) !== 'closed');
+    const covered = trails.filter((trail) =>
+      (point?.trailSnow?.[trail.trailIdx]?.minDepthCm ?? 0) >= MIN_PLAN_DEPTH_CM ||
+      operationAt(operations, forecastDate, hour, trail.id, currentHour) === 'open');
+    const closedApplies = closureAppliesToHour(operations, forecastDate, hour, currentHour);
+    const openTrails = covered.filter(trail => !(closedApplies && operations?.trails[trail.id] === 'closed'));
     const liftStatus = lift
       ? (lift.index === 0 ? (operations?.lift && operations.lift !== 'unknown' ? operations.lift : operations?.lifts?.[lift.name])
         : operations?.lifts?.[lift.name])
       : undefined;
-    const liftClosed = operationAppliesToHour(operations, forecastDate, hour, currentHour) && liftStatus === 'closed';
+    const liftClosed = closedApplies && liftStatus === 'closed';
     let pause: DayPlanLeg['pause'];
     if (!point || !lift || !point.trailSnow?.length) pause = 'forecast';
     else if (liftClosed) pause = 'closed';
     else if (isPodLiftOnHold(lift, point, Boolean(point.patrolDelayActive))) pause = 'lift';
-    else if (!fits.length) pause = 'difficulty';
+    else if (!fits.length || connectedHarderOnly) pause = 'difficulty';
     else if (!trails.length) pause = 'access';
     else if (!covered.length) pause = 'cover';
     else if (!openTrails.length) pause = 'closed';
@@ -272,6 +324,11 @@ export function buildDayPlan(
   }
   const best = paths.reduce((a, b) => a.score >= b.score ? a : b);
   for (const [index, leg] of best.legs.entries()) {
+    if (leg.pause === 'difficulty' && connectedHarderOnly && timing?.trailIds?.length && lift) {
+      const easiestRank = Math.min(...timing.trailIds.map(idx => TRAIL_LEVELS.indexOf(sector.trailSummaries[idx].difficulty)));
+      const easiest = TRAIL_LEVELS[easiestRank] ?? 'advanced';
+      leg.reason = `Connected runs on ${lift.name} are rated ${easiest} or harder — raise Hardest run to plan laps.`;
+    }
     if (leg.pause === 'lift') {
       const heldHours = snap.hourly.filter((hour) => hour.hour >= Math.floor(leg.start) && hour.hour < leg.end);
       const wind = heldHours.some((hour) => isPodLiftOnHold(lift, hour, false));
@@ -323,8 +380,8 @@ export function recommendedTripHour(
   const primaryName = sector.podLifts[0]?.name;
   const primaryClosed = operations?.lift === 'closed' || (primaryName !== undefined && operations?.lifts?.[primaryName] === 'closed');
   if (forecastSource(snap, now) !== 'Weather forecast' || !operations?.hours || primaryClosed) return null;
-  const timing = planTiming(sector);
-  if (timing.liftIdx !== 0) return null;
+  const timing = planTiming(sector, undefined, maximum);
+  if (timing.liftIdx !== 0 || timing.liftReturnVerified === false) return null;
   const nowHour = resortClock(snap.resort.regionId, now).hour;
   const start = Math.max(8, nowHour);
   const legs = buildDayPlan(snap, sector, profile, maximum, start, operations, timing, nowHour);

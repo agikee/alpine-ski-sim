@@ -22,6 +22,9 @@ export function openingDepthDescription(snap: MountainConditionsSnapshot): strin
       return `Opening depth uses ${input.name} · ${local} resort time. Trail surfaces are modeled.`;
     }
   }
+  if (observation?.snowmakingCoverInferred) {
+    return 'Natural weather depth is low, but resort status confirms open runs · on-piste cover reflects snowmaking (exact base unmeasured).';
+  }
   if (input?.kind === 'weather') return input.forecastTimeLocal
     ? `Opening depth uses weather alone · ${input.forecastTimeLocal.slice(0, 16).replace('T', ' ')} resort time.`
     : 'Opening depth uses weather alone. Forecast time unavailable.';
@@ -75,6 +78,23 @@ export function operationAppliesToHour(
   ops: OperationsObservation | undefined, date: string | undefined, hour: number, currentHour?: number,
 ): boolean {
   return Boolean(ops && ops.date === date && (ops.hour === hour || (currentHour !== undefined && hour === currentHour)));
+}
+
+/**
+ * Same-day closures observed once lifts are open (or with open terrain reported) persist
+ * for later hours of the same day so the planner does not recommend a closed run an hour later.
+ * Pre-opening snapshots before published lift opening hours do not project onto the ski day.
+ */
+export function closureAppliesToHour(
+  ops: OperationsObservation | undefined, date: string | undefined, hour: number, currentHour?: number,
+): boolean {
+  if (!ops || ops.date !== date) return false;
+  if (operationAppliesToHour(ops, date, hour, currentHour)) return true;
+  const activeHour = currentHour ?? ops.hour;
+  if (hour < activeHour) return false;
+  const hasOpenSignal = ops.lift === 'open' || Object.values(ops.trails ?? {}).includes('open');
+  if (ops.hours && activeHour < ops.hours.open && !hasOpenSignal) return false;
+  return true;
 }
 
 export function operationAt(
