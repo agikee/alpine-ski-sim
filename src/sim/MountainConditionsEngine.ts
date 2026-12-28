@@ -1052,16 +1052,28 @@ function stepSubstepKernel(
       // D. Crowd traffic erosion, thin-base wear & slope/plasticity/discipline-coupled mogul growth
       if (piste > 0.12) {
         const traffic = packedStatic[so + 2] * crowdTrafficScalar;
-        const thinBaseBoost = depth < 45 ? 1.0 + ((45 - depth) / 45) * 0.85 : 1.0;
+        const thinBaseFactor = depth < 45 ? (45 - depth) / 45 : 0;
+        const thinBaseBoost = 1.0 + thinBaseFactor * 0.85;
 
         cord = Math.max(0, cord - traffic * 0.28 * cordWearMult);
         pow = Math.max(0, pow - traffic * 0.19);
 
         const powBuffer = Math.max(0.18, 1.0 - pow * 1.25);
+        // Pure skier traffic on deep, cold, dry snow scrapes corduroy into firm Packed Chalk,
+        // NOT glacial Blue Ice. Exceeding the Blue Ice threshold (>0.32) requires melt-freeze crust,
+        // thin cover scraping down to a frozen sub-base, or prior refreeze ice.
+        const crustIceWeight = tAir <= -6.0 ? 0.35 : 0.72;
+        const warmPolishFactor = tAir > -3.0 && tAir < 0.5 ? ((tAir + 3.0) / 3.5) * 0.08 : 0;
+        const trafficIceCeiling = Math.min(
+          0.94,
+          0.24 + crust * crustIceWeight + thinBaseFactor * 0.58 + warmPolishFactor,
+        );
         const scrapeRate =
           traffic * (0.095 + crust * 0.18) * (1 - wet * 0.72) * powBuffer * iceEquipMult * thinBaseBoost;
-        const iceNext = ice + scrapeRate;
-        ice = iceNext >= 0.94 ? 0.94 : iceNext <= 0 ? 0 : iceNext;
+        if (ice < trafficIceCeiling) {
+          const iceNext = ice + scrapeRate;
+          ice = iceNext >= trafficIceCeiling ? trafficIceCeiling : iceNext <= 0 ? 0 : iceNext;
+        }
 
         const plastRaw = 0.85 + wet * 1.05 + irr * (tAir > -4 ? 0.20 : 0.05) + pow * 0.35 - crust * 0.45 - ice * 0.30;
         const plasticity = plastRaw <= 0.28 ? 0.28 : plastRaw >= 1.75 ? 1.75 : plastRaw;
@@ -2815,6 +2827,7 @@ export class MountainConditionsEngine {
     const westSample = this.terrain.zoneAnchors?.westSample ?? { x: -54, z: -155 };
     const eastSun = this.sampleWeatherAtWorld(eastSample.x, eastSample.z);
     const westSun = this.sampleWeatherAtWorld(westSample.x, westSample.z);
+    const isPresetMode = this.dataSource === 'preset';
     let bestZone = this.resort.eastTrailName;
     if (cur.baseTempC > 2.5 && eastSun.wetness > westSun.wetness + 0.08) {
       bestZone = `${this.resort.westTrailName} (cooler)`;
@@ -2822,7 +2835,7 @@ export class MountainConditionsEngine {
       bestZone = `${this.resort.eastTrailName} (corn)`;
     } else if (cur.summitWindKmh >= 60) {
       bestZone = `Mid Trees & ${this.resort.westTrailName}`;
-    } else if (this.scenarioId === 'cold_powder' || cur.snowfallCmHr >= 1.2) {
+    } else if ((isPresetMode && this.scenarioId === 'cold_powder') || cur.snowfallCmHr >= 1.2) {
       bestZone = 'Upper Bowl & Edges';
     }
 
@@ -2838,10 +2851,10 @@ export class MountainConditionsEngine {
     } else if (cur.cloudCover >= 0.80) {
       ratingLabel = 'FLAT LIGHT';
       headline = 'Thick cloud deck washes out bump contrast on open runs.';
-    } else if (this.scenarioId === 'cold_powder' || avgPow > 0.34) {
+    } else if ((isPresetMode && this.scenarioId === 'cold_powder') || avgPow > 0.34) {
       ratingLabel = 'POWDER DAY';
       headline = 'Cold dry powder stashes holding from summit to mid-bowl.';
-    } else if (this.scenarioId === 'freeze_thaw_ice' || avgIce > 0.26) {
+    } else if ((isPresetMode && this.scenarioId === 'freeze_thaw_ice') || avgIce > 0.26) {
       ratingLabel = 'FIRM / ICE';
       headline = 'Refrozen hardpack & scraped glare along central pitch choke.';
     } else if (this.overrides.basePeakTempC >= 3.0) {

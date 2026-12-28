@@ -43,6 +43,8 @@ export const feedbackSchema = `
 `;
 
 export function openFeedbackStore(path = process.env.ALPINE_FEEDBACK_DB || defaultFeedbackFile) {
+  if (typeof path !== 'string' || !path.trim()) throw new Error('Invalid SQLite feedback database path.');
+  if (path.includes('://')) throw new Error('SQLite feedback path cannot be a connection URL.');
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(path);
   db.exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL;');

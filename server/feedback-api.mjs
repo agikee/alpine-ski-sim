@@ -7,7 +7,7 @@ import { googleReportAuth, isReportAuthPath } from './report-auth.mjs';
 
 export const reportPath = '/api/trail-reports';
 
-function reporterVoteId(subject, report) {
+export function reporterVoteId(subject, report) {
   const slot = [subject, report?.resortId, report?.trail, report?.date, report?.hour];
   const hex = createHash('sha256').update(JSON.stringify(slot)).digest('hex').slice(0, 32);
   return hex.replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');

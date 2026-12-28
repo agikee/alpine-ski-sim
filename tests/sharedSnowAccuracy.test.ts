@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { computeSolarPosition } from '../src/sim/MountainConditionsEngine.ts';
+import { computeSolarPosition, MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
+import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
 import { REGION_TIME_ZONES } from '../src/sim/trailReports.ts';
 import { datedSolarTerms } from '../src/sim/datedSolarTerms.ts';
-import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { getResortProfile, RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
+import { loadResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { classifySurface } from '../src/sim/surfaceCalibration.ts';
 import { SnowField } from '../src/sim/SnowField.ts';
 
@@ -46,5 +48,63 @@ describe('shared dated snow physics', () => {
     field.applyWeatherSnapshot(grid(0), grid(0), grid(0.60), grid(0.18), grid(0), grid(0),
       4, grid(150), 'both', undefined, false, grid(5));
     expect(field.sampleSnow(0, 0).surfaceLabel).toBe('Spring Corn');
+  });
+
+  it('caps traffic scraping below Blue Ice on deep cold dry days while preserving thin-cover ice and preventing preset headline leaks', async () => {
+    const buildBlock = (tempC: number, depthM: number) => {
+      const times = ['2026-12-19', '2026-12-20'].flatMap((d) =>
+        Array.from({ length: 24 }, (_, h) => `${d}T${String(h).padStart(2, '0')}:00`),
+      );
+      return {
+        current: {
+          time: '2026-12-20T08:00', temperature_2m: tempC, relative_humidity_2m: 45,
+          snow_depth: depthM, cloud_cover: 15, wind_speed_10m: 8, wind_direction_10m: 270, wind_gusts_10m: 12,
+        },
+        hourly: {
+          time: times,
+          temperature_2m: times.map(() => tempC),
+          wet_bulb_temperature_2m: times.map(() => tempC - 2),
+          relative_humidity_2m: times.map(() => 45),
+          rain: times.map(() => 0),
+          snowfall: times.map(() => 0),
+          snow_depth: times.map(() => depthM),
+          freezing_level_height: times.map(() => 400),
+          cloud_cover: times.map(() => 15),
+          visibility: times.map(() => 24000),
+          wind_speed_10m: times.map(() => 8),
+          wind_gusts_10m: times.map(() => 12),
+          wind_direction_10m: times.map(() => 270),
+          shortwave_radiation: times.map((_, i) => {
+            const h = i % 24;
+            return h >= 8 && h <= 16 ? 300 * Math.sin(((h - 7) / 10) * Math.PI) : 0;
+          }),
+        },
+      };
+    };
+
+    for (const id of ['epic-vail-co', 'ikon-wp', 'epic-park-city-ut']) {
+      const resort = getResortProfile(id);
+      const sector = await loadResortSectorTerrain(id);
+      const dryCold = parseOpenMeteoResortPayload(resort, [buildBlock(-12, 1.2), buildBlock(-16, 1.5)]);
+      const engine = new MountainConditionsEngine(sector.resortProfile(resort), sector, { feed: dryCold, hour: 15 });
+      const h15 = engine.snapshot.hourly.find((h) => h.hour === 15)!;
+      const trailSnow = h15.trailSnow ?? [];
+      expect(trailSnow.length, id).toBeGreaterThan(0);
+      expect(trailSnow.filter((t) => t.surface === 'Blue Ice'), id).toHaveLength(0);
+      expect(Math.max(...trailSnow.map((t) => t.ice)), id).toBeLessThan(0.32);
+
+      // Switching from cold_powder preset to dry live weather must not keep POWDER DAY headline
+      engine.setScenario('cold_powder');
+      const liveSnap = engine.setLiveFeed(dryCold, 12);
+      expect(liveSnap.verdict.ratingLabel, id).not.toBe('POWDER DAY');
+    }
+
+    // Thin-cover slopes (18 cm base) still scrape down to Blue Ice under afternoon traffic
+    const vail = getResortProfile('epic-vail-co');
+    const vailSector = await loadResortSectorTerrain('epic-vail-co');
+    const thinFeed = parseOpenMeteoResortPayload(vail, [buildBlock(-6, 0.18), buildBlock(-9, 0.22)]);
+    const thinEngine = new MountainConditionsEngine(vailSector.resortProfile(vail), vailSector, { feed: thinFeed, hour: 15 });
+    const thin15 = thinEngine.snapshot.hourly.find((h) => h.hour === 15)!;
+    expect((thin15.trailSnow ?? []).some((t) => t.surface === 'Blue Ice')).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ import { predictTrailSurface } from '../src/sim/surfaceCalibration.ts';
 import { loadBakedSectorSpec } from '../src/sim/resorts/sectorLoader.ts';
 
 const homeResort = 'heavenly-tahoe', heldOut = 'furano-jp';
-const original = { version: 1, validatedThrough: '', scales: { wetness: 1, powder: 1 } };
+const original = { version: 1, validatedThrough: '', scales: { wetness: 1, powder: 1, ice: 1 } };
 const features = hour => ({ temp: -2, wetness: hour === 8 ? 0 : 0.075, powder: 0, crust: 0, ice: 0, mogulM: 0, corduroy: 0.7 });
 
 it('takes reports through matching, fitting, private candidate review and explicit shared-model application', async () => {
@@ -66,8 +66,8 @@ it('takes reports through matching, fitting, private candidate review and explic
     expect(await post(first)).toBe(200);
     expect(await post({ ...first, surface: 'firm' })).toBe(409);
     const partial = JSON.parse((await run({})).report);
-    expect(partial).toMatchObject({ usableTrailHours: 30, status: 'waiting-for-evidence',
-      splits: { fit: { hours: 20, dates: 4 }, laterDates: { hours: 10, dates: 2 }, heldOutResort: { hours: 0 } } });
+    expect(partial).toMatchObject({ usableTrailHours: 30, status: 'candidate-ready', holdoutResort: null,
+      splits: { fit: { hours: 20, dates: 4 }, laterDates: { hours: 10, dates: 2 } } });
     await observations(heldOut, 5, 6);
     const missing = record(homeResort, 1, 13), tied = record(homeResort, 1, 14);
     expect(await post(missing)).toBe(201);
@@ -152,7 +152,7 @@ it('rejects a pooled accuracy gain when another resort loses firm conditions', (
     }
     if (day >= 5) {
       const date = '2025-03-0' + day;
-      rows.push({ resort: 'cypress-bc', date, surface: 'firm', inputs: { ...features(9), ice: 0.9 } },
+      rows.push({ resort: 'cypress-bc', date, surface: 'icy', inputs: { ...features(9), ice: 0.9 } },
         { resort: 'cypress-bc', date, surface: 'soft', inputs: features(9) });
     }
   }

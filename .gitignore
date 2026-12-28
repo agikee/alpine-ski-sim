@@ -53,6 +53,7 @@ secrets*.json
 *-postgres.url
 *-runtime.url
 *-invites.txt
+postgres*:/
 *.gpx
 *.fit
 *.dump

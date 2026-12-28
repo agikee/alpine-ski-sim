@@ -1,4 +1,3 @@
-import { IS_HEAVENLY_BETA } from '../deployment.ts';
 import { SURFACES } from '../sim/trailReports.ts';
 
 export const trailReportMarkup = `
@@ -18,7 +17,6 @@ export const trailReportMarkup = `
         <fieldset class="report-surfaces"><legend>What snow did you ski?</legend>
           ${Object.entries(SURFACES).map(([id, label]) => `<label><input type="radio" name="surface" value="${id}" required>${label}</label>`).join('')}
         </fieldset>
-        ${IS_HEAVENLY_BETA ? '<label>Field trial invite code<input name="invite" type="password" required minlength="16" maxlength="16" autocomplete="off" spellcheck="false"></label>' : ''}
       </fieldset>
       <div class="report-account">
         <span data-google-message aria-live="polite"></span>

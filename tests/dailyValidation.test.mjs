@@ -63,7 +63,7 @@ it('compares identical future station hours, keeps firsthand reports separate an
   }
   feedback.prepare('INSERT INTO forecasts VALUES (?,?,?,?,?,?)').run(ca.id,'trail',date,9,at,
     JSON.stringify({ surface: 'Blue Ice', baseline: 'soft', modelVersion: 'v1' }));
-  feedback.prepare('INSERT INTO reports VALUES (?,?,?,?,?,?)').run('one',ca.id,'trail',date,9,'firm');
+  feedback.prepare('INSERT INTO reports VALUES (?,?,?,?,?,?)').run('one',ca.id,'trail',date,9,'icy');
   feedback.prepare('INSERT INTO reports VALUES (?,?,?,?,?,?)').run('two',ca.id,'elsewhere',date,9,'soft');
   const report = await dailyValidation(db, feedback, new Date('2026-11-27T19:00Z'), [ca, jp]);
   expect(report.trial).toMatchObject({ firstDate: '2026-11-28', lastDate: '2026-12-04', settledDays: 0 });

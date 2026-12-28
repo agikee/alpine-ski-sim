@@ -26,7 +26,7 @@ const action = positionals[0];
 if (values.summary && action !== 'pipeline') throw new Error('Use --summary with the daily pipeline.');
 const holdoutResort = values['holdout-resort'];
 if (values.date !== undefined && action !== 'batch-report') throw new Error('Choose batch-report to read a dated assessment.');
-if (holdoutResort && !Object.hasOwn(SIMULATOR_REGISTRY, holdoutResort)) throw new Error('Unknown held-out resort');
+if (holdoutResort && holdoutResort !== 'auto' && !Object.hasOwn(SIMULATOR_REGISTRY, holdoutResort)) throw new Error('Unknown held-out resort');
 if (values.candidate && !['train', 'replay'].includes(action)) throw new Error('Choose train --apply or replay for a candidate.');
 if (values.apply && action !== 'train') throw new Error('Applying a calibration requires the train command.');
 let db, journal;

@@ -77,7 +77,7 @@ it('requires a verified Google account and counts retries from that account only
   } });
   const handler = feedbackMiddleware(() => db, auth);
   const server = createServer((req, res) => req.url === '/beta-report'
-    ? betaReportHandler(req, res, auth) : handler(req, res, () => res.end()));
+    ? betaReportHandler(req, res, auth, run => run(db)) : handler(req, res, () => res.end()));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const baseUrl = 'http://127.0.0.1:' + server.address().port;
   const url = baseUrl + '/api/trail-reports', authUrl = baseUrl + '/api/report-auth';
@@ -118,10 +118,17 @@ it('requires a verified Google account and counts retries from that account only
     expect(valid).toBeTruthy();
     expect(await (await visit('/api/report-auth', valid)).json()).toMatchObject({ authenticated: true, expiresAt: expect.any(Number) });
     expect((await send(report, valid, 'https://elsewhere.example')).status).toBe(403);
-    const inviteRequired = await fetch(baseUrl + '/beta-report', { method: 'POST',
-      headers: { 'Content-Type': 'application/json', Cookie: valid, Origin: env.ALPINE_APP_ORIGIN }, body: JSON.stringify(report) });
-    expect(inviteRequired.status).toBe(403);
-    expect((await inviteRequired.json()).error).toContain('invite code');
+    // Public beta endpoint now accepts verified Google-signed-in reports across all resorts without an invite code,
+    // keyed on the Google account rather than an invite code.
+    const brightonTrail = (await loadResortSectorTerrain('ikon-bri')).trailSummaries[0].id;
+    const publicNoInvite = await fetch(baseUrl + '/beta-report', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: valid, Origin: env.ALPINE_APP_ORIGIN },
+      body: JSON.stringify({ ...report, resortId: 'ikon-bri', trail: brightonTrail, surface: 'icy' }) });
+    expect(publicNoInvite.status).toBe(201);
+    const publicConflict = await fetch(baseUrl + '/beta-report', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Cookie: valid, Origin: env.ALPINE_APP_ORIGIN },
+      body: JSON.stringify({ ...report, resortId: 'ikon-bri', trail: brightonTrail, surface: 'firm' }) });
+    expect(publicConflict.status).toBe(409);
     expect((await send(report)).status).toBe(201);
     expect((await send({ ...report, id: randomUUID() })).status).toBe(200);
     expect((await send({ ...report, surface: 'firm' })).status).toBe(409);
@@ -131,7 +138,7 @@ it('requires a verified Google account and counts retries from that account only
     }
     expect((await send({ note: 'x'.repeat(4096) })).status).toBe(413);
     expect((await fetch(url)).status).toBe(405);
-    expect(await matchedReports(db)).toMatchObject({ received: 1, unmatched: 1, examples: [] });
+    expect(await matchedReports(db)).toMatchObject({ received: 2, unmatched: 2, examples: [] });
     expect((await send(report, await login({ sub: 'rider-2' }))).status).toBe(201);
     const logout = await fetch(authUrl, { method: 'POST', headers: { Cookie: valid, Origin: env.ALPINE_APP_ORIGIN } });
     expect(logout.status).toBe(200);
@@ -191,4 +198,23 @@ it('learns a shared correction only from older days, and requires improvement on
   expect(trainCalibration(examples, trained.model).eligible).toBe(false);
   const reversed = examples.map((row) => row.date < trained.firstHoldoutDate || row.hour === 8 ? row : { ...row, surface: 'firm' });
   expect(trainCalibration(reversed, active).eligible).toBe(false);
+
+  // Ice scale calibration + auto holdout without Furano
+  const iceExamples = [];
+  for (let day = 1; day <= 8; day++) {
+    for (let hour = 8; hour < 13; hour++) {
+      const groomed = hour === 8;
+      iceExamples.push({ resort: 'epic-vail-co', date: '2025-03-0' + day, hour,
+        surface: groomed ? 'groomed' : 'icy',
+        inputs: { temp: -4, wetness: 0, powder: 0, ice: groomed ? 0.1 : 0.30, crust: 0, corduroy: groomed ? 0.7 : 0.2, mogulM: 0 } });
+    }
+  }
+  const iceTrained = trainCalibration(iceExamples, { version: 1, validatedThrough: '', scales: { wetness: 1, powder: 1, ice: 1 } }, 'auto');
+  expect(iceTrained).toMatchObject({ eligible: true, holdoutResort: null, model: { version: 2, scales: { wetness: 1, powder: 1, ice: 1.2 } } });
+});
+
+it('rejects connection URLs in openFeedbackStore so a Postgres URL can never create a local directory', () => {
+  expect(() => openFeedbackStore('postgresql://user:secret@host.example/db')).toThrow(/connection URL/i);
+  expect(() => openFeedbackStore('postgres://user:secret@host.example/db')).toThrow(/connection URL/i);
+  expect(() => openFeedbackStore('')).toThrow(/Invalid SQLite/i);
 });

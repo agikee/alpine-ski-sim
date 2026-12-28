@@ -60,8 +60,9 @@ export async function matchedReports(db, dates) {
   return { examples, received, unmatched, disagreements, asIssuedByVersion, byResort };
 }
 
-export const feedbackHoldout = 'furano-jp';
+export const feedbackHoldout = 'auto';
 export const featureNames = ['temp', 'wetness', 'powder', 'crust', 'ice', 'mogulM', 'corduroy'];
+const isFirmOrIcy = surface => surface === 'firm' || surface === 'icy';
 
 export function replayable(row) {
   return Object.hasOwn(SURFACES, row.surface) && featureNames.every(name => Number.isFinite(row.inputs?.[name]));
@@ -76,9 +77,9 @@ function score(examples, predict) {
     const local = byResort[row.resort] ??= { correct: 0, total: 0, missedFirm: 0 };
     local.total++;
     total++;
-    if (row.surface === 'firm') firm++;
+    if (isFirmOrIcy(row.surface)) firm++;
     if (row.surface === prediction) { correct++; local.correct++; }
-    else if (row.surface === 'firm') { missedFirm++; local.missedFirm++; }
+    else if (isFirmOrIcy(row.surface) && !isFirmOrIcy(prediction)) { missedFirm++; local.missedFirm++; }
   }
   return { correct, total, accuracy: total ? correct / total : null, missedFirm, firm, byResort };
 }
@@ -112,8 +113,8 @@ function resortRegressions(split, { current, candidate }) {
   return failures;
 }
 
-export function trainCalibration(examples, active = activeCalibration, holdoutResort) {
-  const pool = examples.filter(row => row.resort !== holdoutResort);
+function splitByDate(examples, active, holdoutResort) {
+  const pool = holdoutResort ? examples.filter(row => row.resort !== holdoutResort) : examples;
   const dates = [...new Set(pool.map(row => row.date))].sort();
   const freshDates = dates.filter(day => day > active.validatedThrough);
   const holdoutDates = freshDates.slice(-Math.max(2, Math.ceil(dates.length * 0.25)));
@@ -121,6 +122,30 @@ export function trainCalibration(examples, active = activeCalibration, holdoutRe
   const train = cutoff ? pool.filter(row => row.date < cutoff) : pool;
   const test = cutoff ? pool.filter(row => row.date >= cutoff) : [];
   const unseen = cutoff && holdoutResort ? examples.filter(row => row.resort === holdoutResort && row.date >= cutoff) : [];
+  return { dates, cutoff, train, test, unseen };
+}
+
+function resolveHoldoutResort(examples, active, requestedHoldout) {
+  if (!requestedHoldout) return undefined;
+  if (requestedHoldout !== 'auto') return requestedHoldout;
+  const counts = new Map();
+  for (const row of examples) counts.set(row.resort, (counts.get(row.resort) ?? 0) + 1);
+  if (counts.size < 2) return undefined;
+  // Prefer holding out a secondary reporting resort with enough later-date evidence
+  // while keeping the primary reporting resort(s) in the fitting pool.
+  const candidates = [...counts.entries()].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]));
+  for (const [resort] of candidates) {
+    const { train, test, unseen } = splitByDate(examples, active, resort);
+    if (sample(train, 20, 4).ready && sample(test, 10, 2).ready && sample(unseen, 10, 2).ready) {
+      return resort;
+    }
+  }
+  return undefined;
+}
+
+export function trainCalibration(examples, active = activeCalibration, requestedHoldout) {
+  const holdoutResort = resolveHoldoutResort(examples, active, requestedHoldout);
+  const { dates, cutoff, train, test, unseen } = splitByDate(examples, active, holdoutResort);
   const splits = { fit: sample(train, 20, 4), laterDates: sample(test, 10, 2) };
   if (holdoutResort) splits.heldOutResort = sample(unseen, 10, 2);
   const report = { trainingWindows: train.length, holdoutWindows: test.length, firstHoldoutDate: cutoff ?? null,
@@ -128,21 +153,24 @@ export function trainCalibration(examples, active = activeCalibration, holdoutRe
   if (!splits.fit.ready || !splits.laterDates.ready) {
     return { ...report, status: 'waiting-for-evidence', eligible: false, reason: 'Waiting for fitting and later-date observations.' };
   }
-  let scales = active.scales;
-  const trainingBaseline = scoreScales(train, scales);
+  const baseScales = { wetness: active.scales.wetness, powder: active.scales.powder, ice: active.scales.ice ?? 1 };
+  let scales = baseScales;
+  const trainingBaseline = scoreScales(train, baseScales);
   let best = trainingBaseline;
   for (const wetness of [1, 0.8, 1.2]) {
     for (const powder of [1, 0.8, 1.2]) {
-      const candidate = { wetness, powder };
-      const fit = scoreScales(train, candidate);
-      if (fit.correct > best.correct && fit.missedFirm <= trainingBaseline.missedFirm) {
-        scales = candidate;
-        best = fit;
+      for (const ice of [1, 0.8, 1.2]) {
+        const candidate = { wetness, powder, ice };
+        const fit = scoreScales(train, candidate);
+        if (fit.correct > best.correct && fit.missedFirm <= trainingBaseline.missedFirm) {
+          scales = candidate;
+          best = fit;
+        }
       }
     }
   }
-  const later = compare(test, active.scales, scales);
-  const unseenResort = holdoutResort ? { resort: holdoutResort, ...compare(unseen, active.scales, scales) } : undefined;
+  const later = compare(test, baseScales, scales);
+  const unseenResort = holdoutResort ? { resort: holdoutResort, ...compare(unseen, baseScales, scales) } : undefined;
   const comparison = { ...report, ...later, unseenResort, scales };
   if (holdoutResort && !splits.heldOutResort.ready) {
     return { ...comparison, status: 'waiting-for-evidence', eligible: false, reason: 'Waiting for independent dates and surfaces at the held-out resort.' };

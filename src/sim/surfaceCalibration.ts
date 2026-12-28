@@ -26,11 +26,15 @@ export function classifySurface(tempC: number, wetness: number, powder: number, 
   return 'Packed Chalk';
 }
 
-export function predictTrailSurface(inputs: SurfaceInputs, calibration = activeCalibration.scales) {
+export function predictTrailSurface(
+  inputs: SurfaceInputs,
+  calibration: { wetness: number; powder: number; ice?: number } = activeCalibration.scales,
+) {
   const wetness = Math.max(0, Math.min(1, inputs.wetness * calibration.wetness));
   const powder = Math.max(0, Math.min(1, inputs.powder * calibration.powder));
-  const surface = classifySurface(inputs.temp, wetness, powder, inputs.crust, inputs.ice, inputs.mogulM, inputs.corduroy);
-  return { surface, wetness, powder };
+  const ice = Math.max(0, Math.min(1, inputs.ice * (calibration.ice ?? 1)));
+  const surface = classifySurface(inputs.temp, wetness, powder, inputs.crust, ice, inputs.mogulM, inputs.corduroy);
+  return { surface, wetness, powder, ice };
 }
 
 export function simpleSurface(temp: number, groomed: boolean, hour: number, freshSnowCm: number) {

@@ -99,7 +99,7 @@ function recommendationCounts() {
 }
 function scorePick(item, label, access) {
   item.good++;
-  const adverse = label === 'firm' || label === 'wet';
+  const adverse = label === 'icy' || label === 'firm' || label === 'wet';
   if (label) { item.surfaceChecked++; if (adverse) item.firmOrWet++; }
   if (access !== 'unknown') { item.operationsChecked++; if (access === 'closed') item.closed++; }
   if (access === 'closed' || (access === 'open' && label)) {

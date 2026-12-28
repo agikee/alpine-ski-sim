@@ -12,13 +12,13 @@ export function historicalReportTrail(resortId: string, trailId: string): string
 }
 
 export const SURFACES = {
-  firm: 'Firm or icy', groomed: 'Groomed corduroy', fresh: 'Fresh powder',
+  icy: 'Icy or boilerplate', firm: 'Firm or chalky', groomed: 'Groomed corduroy', fresh: 'Fresh powder',
   soft: 'Soft corn snow', wet: 'Wet or slushy', bumps: 'Bumps or moguls',
 };
 export type ReportedSurface = keyof typeof SURFACES;
 
 export const SURFACE_CATEGORY: Record<PerceivedSurface, ReportedSurface> = {
-  'Blue Ice': 'firm', 'Packed Chalk': 'firm', 'Sun Crust': 'firm', 'Corduroy': 'groomed',
+  'Blue Ice': 'icy', 'Packed Chalk': 'firm', 'Sun Crust': 'firm', 'Corduroy': 'groomed',
   'Fresh Powder': 'fresh', 'Spring Corn': 'soft', 'Heavy Slush': 'wet', 'Moguls': 'bumps',
 };
 

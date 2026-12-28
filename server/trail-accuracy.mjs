@@ -3,6 +3,8 @@ import { SURFACE_CATEGORY } from '../src/sim/trailReports.ts';
 import { archivedForecast, issuedBefore, matchedReports } from './train-feedback.mjs';
 import { queryFeedback } from './feedback-store.mjs';
 
+const isFirmOrIcy = surface => surface === 'firm' || surface === 'icy';
+
 function classify(rows, pick, coverage = () => true) {
   const included = rows.filter(coverage);
   let scored = 0, correct = 0, firm = 0, missedFirm = 0;
@@ -11,9 +13,9 @@ function classify(rows, pick, coverage = () => true) {
     if (!forecast) continue;
     scored++;
     if (forecast === row.surface) correct++;
-    if (row.surface === 'firm') {
+    if (isFirmOrIcy(row.surface)) {
       firm++;
-      if (forecast !== 'firm') missedFirm++;
+      if (!isFirmOrIcy(forecast)) missedFirm++;
     }
   }
   return { scored, correct, accuracy: scored ? correct / scored : null, firm, missedFirm,
@@ -43,7 +45,7 @@ export function firmToSoftWindows(rows) {
     group.sort((a, b) => a.hour - b.hour);
     for (let i = 1; i < group.length; i++) {
       const firm = group[i - 1], soft = group[i];
-      if (firm.surface !== 'firm' || soft.surface !== 'soft' || soft.hour - firm.hour > 3) continue;
+      if (!isFirmOrIcy(firm.surface) || soft.surface !== 'soft' || soft.hour - firm.hour > 3) continue;
       windows.push({ firm, soft });
       break;
     }

@@ -739,10 +739,10 @@ test('signs in to report firsthand snow and retries an unconfirmed delivery', as
   await report.getByRole('combobox', { name: 'Trail', exact: true }).selectOption({ index: 1 });
   await report.getByLabel('Date skied').fill('2025-01-01');
   await report.getByRole('combobox', { name: 'Hour at resort' }).selectOption('11');
-  await report.getByRole('radio', { name:'Firm or icy' }).check();
+  await report.getByRole('radio', { name:'Firm or chalky' }).check();
   await report.getByRole('button', { name: 'Send', exact:true }).click();
   await expect(report.getByRole('status')).toContainText('retry');
-  await expect(report.getByRole('radio', { name:'Firm or icy' })).toBeChecked();
+  await expect(report.getByRole('radio', { name:'Firm or chalky' })).toBeChecked();
   await report.getByRole('button', { name: 'Send', exact:true }).click();
   await expect(report.getByRole('status')).toContainText('Report received');
   expect(reports[1]).toEqual(reports[0]);

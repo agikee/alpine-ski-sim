@@ -4,7 +4,7 @@ import { LIVE_CACHE_TTL_MS } from './liveResortFeed.ts';
 import { publicForecastMaxAge, publicForecastMaxHourLag } from './publicForecastCadence.ts';
 import { resortClock, resortTimeZone } from './trailReports.ts';
 
-export const FORECAST_ENGINE_VERSION = 'dated-solar-surface-v5-opening-depth';
+export const FORECAST_ENGINE_VERSION = 'dated-solar-surface-v6-traffic-ice-cap';
 export const PILOT_RESORT = 'heavenly-tahoe';
 export const OPERATIONS_SOURCE = 'https://www.skiheavenly.com/the-mountain/mountain-conditions/terrain-and-lift-status.aspx';
 export const OPERATIONS_MAX_AGE_MS = 60 * 60_000;

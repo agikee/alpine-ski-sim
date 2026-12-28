@@ -20,8 +20,8 @@ it('scores a firsthand majority against its own earlier paired forecast without 
       rows: [8, 9, 10, 11].map(hour => ({ trail, hour, model: 'Spring Corn', candidate: 'Blue Ice', baseline: 'soft' })),
     }));
     const add = db.prepare('INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?)');
-    for (const [hour, surface] of [[8, 'firm'], [9, 'firm'], [9, 'soft'], [9, 'firm'],
-      [10, 'firm'], [10, 'soft'], [12, 'firm']]) {
+    for (const [hour, surface] of [[8, 'icy'], [9, 'icy'], [9, 'soft'], [9, 'icy'],
+      [10, 'icy'], [10, 'soft'], [12, 'icy']]) {
       add.run(randomUUID(), resort, trail, date, hour, surface);
     }
     const output = execFileSync(process.execPath, ['scripts/opening-energy-evidence.mjs', 'report', '--directory', directory], {

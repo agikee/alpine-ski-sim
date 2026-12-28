@@ -1,7 +1,8 @@
 import { configuredArchivedEdition } from './forecast-edition.mjs';
 import { openPostgresFeedbackStore } from './feedback-postgres.mjs';
+import { receiveReport, reporterVoteId } from './feedback-api.mjs';
 import { googleReportAuth } from './report-auth.mjs';
-import { readBetaForecast, receiveBetaReport, refreshHeavenlyBeta } from './heavenly-beta.mjs';
+import { readBetaForecast, refreshHeavenlyBeta } from './heavenly-beta.mjs';
 
 const noStore = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 function reply(res, status, body, headers = {}) {
@@ -34,13 +35,11 @@ export async function betaWeatherHandler(req, res) {
   }
 }
 
-export async function betaReportHandler(req, res, auth = googleReportAuth()) {
+export async function betaReportHandler(req, res, auth = googleReportAuth(), storeRunner = withBetaStore) {
   if (req.method !== 'POST') return reply(res, 405, { error: 'Submit reports with POST.' }, { Allow: 'POST' });
   if (req.headers['content-type']?.split(';')[0] !== 'application/json') return reply(res, 415, { error: 'Expected a JSON report.' });
   const identity = await auth.identity(req);
   if (identity.status !== 200) return reply(res, identity.status, { error: identity.error, code: identity.code });
-  const code = req.headers['x-heavenly-invite'];
-  if (typeof code !== 'string') return reply(res, 403, { error: 'Enter a valid Heavenly beta invite code.' });
   if (Number(req.headers['content-length']) > 2048) return reply(res, 413, { error: 'Report too large.' });
   let payload;
   try {
@@ -52,11 +51,11 @@ export async function betaReportHandler(req, res, auth = googleReportAuth()) {
     payload = JSON.parse(body);
   } catch { return reply(res, 400, { error: 'Invalid report.' }); }
   try {
-    const hashes = (process.env.ALPINE_BETA_INVITE_HASHES ?? '').split(',');
-    const { status, ...result } = await withBetaStore(db => receiveBetaReport(db, payload, code, hashes));
+    const id = reporterVoteId(identity.subject, payload);
+    const { status, ...result } = await storeRunner(db => receiveReport(db, { ...payload, id }));
     reply(res, status, result);
   } catch (error) {
-    console.error('Heavenly report storage unavailable', error.code ?? error.name);
+    console.error('Trail report storage unavailable', error.code ?? error.name);
     reply(res, 503, { error: 'Reports are temporarily unavailable. Please try again.' });
   }
 }

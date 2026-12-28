@@ -87,7 +87,7 @@ it('freezes one prospective set, uses only received pre-cutoff readings and scor
 });
 
 it('projects opening depth across the full resort elevation span for sub-range sectors and bare-base days', async () => {
-  expect(FORECAST_ENGINE_VERSION).toBe('dated-solar-surface-v5-opening-depth');
+  expect(FORECAST_ENGINE_VERSION).toBe('dated-solar-surface-v6-traffic-ice-cap');
   const fixture = JSON.parse(gunzipSync(await readFile(new URL('./fixtures/heavenlyConditionsValidation.json.gz', import.meta.url))));
   const day = fixture.days[0];
   const date = day.date;
