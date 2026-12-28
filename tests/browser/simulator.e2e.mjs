@@ -1054,13 +1054,19 @@ test('Day plan honors fractional and extended verified lift hours and excludes c
   await expect(page.locator('#plan-source')).toContainText('Primary lift reported open · Verified lift hours 09:15–15:30');
   await expect(page.locator('#plan-source')).not.toContainText('Lift status unverified');
   const legs = page.locator('#plan-legs li');
-  // 08:00–09:15 (before open) and 09:15–10:00 (sole loop trail Isola Grand confirmed closed at 09:20) merge into 08:00–10:00 closed.
-  await expect(legs.first()).toContainText('08:00–10:00');
+  // 08:00–09:15 is closed before verified lift opening; Isola Grand is confirmed closed at 09:20
+  // and stays excluded across 09:15–15:30 while lift-connected Isola Grand Bypass carries laps.
+  await expect(legs.first()).toContainText('08:00–09:15');
   await expect(legs.first()).toContainText('published lift hours');
-  await expect(legs.nth(1)).toContainText('10:00–12:00');
-  await expect(legs.nth(3)).toContainText('14:00–15:30');
+  await expect(legs.nth(1)).toContainText('09:15–10:00');
+  await expect(legs.nth(1)).toContainText('Isola Grand Bypass');
+  await expect(legs.nth(2)).toContainText('10:00–12:00');
+  await expect(legs.nth(4)).toContainText('14:00–15:30');
   await expect(legs.last()).toContainText('15:30–16:00');
   await expect(legs.last()).toContainText('published lift hours');
+  const plannedTrails = await page.locator('#plan-legs button.plan-preview strong').allTextContents();
+  expect(plannedTrails.length).toBeGreaterThanOrEqual(4);
+  expect(plannedTrails.every(name => name.trim() !== 'Isola Grand')).toBe(true);
 
   const niseko = RESORT_LIST.find(row => row.id === 'niseko-jp');
   const nisekoFeed = parseOpenMeteoResortPayload(niseko, [block, block]);

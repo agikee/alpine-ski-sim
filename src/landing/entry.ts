@@ -223,15 +223,56 @@ function details(resort: DirectoryResort, problem?: string) {
     list.append(...members.map(resortRow));
     body.append(element('h2', 'Choose a ski area'), list);
   }
-  if (import.meta.env.MODE !== 'heavenly-beta' && import.meta.env.MODE !== 'sites-demo') {
-    const output = element('div', 'Loading point forecast…');
+  if (import.meta.env.MODE !== 'sites-demo' && (import.meta.env.MODE !== 'heavenly-beta' || Boolean(problem))) {
+    const output = element('div', 'Loading live snow conditions…');
     output.setAttribute('role', 'status');
     body.append(output);
-    void import('../ui/pointForecastView.ts').then(({ renderPointForecast }) => {
+    const loadFallback = async () => {
       let imperial = false;
       try { imperial = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}').units === 'imperial'; } catch { /* Optional preference. */ }
-      return renderPointForecast(output, resort.id, imperial ? 'imperial' : 'metric');
-    }).catch(() => { output.textContent = 'Weather is currently unavailable for this location.'; });
+      if (import.meta.env.MODE === 'heavenly-beta' && resort.kind === 'mountain') {
+        const [{ getResortProfile }, { fetchPublishedRegion }, { liveWeatherAvailable }] = await Promise.all([
+          import('../sim/resorts/resortRegistry.ts'),
+          import('../sim/publishedWeather.ts'),
+          import('../deployment.ts'),
+        ]);
+        if (liveWeatherAvailable(resort.id)) {
+          const profile = getResortProfile(resort.id);
+          const feeds = await fetchPublishedRegion([profile]);
+          const feed = feeds[resort.id];
+          if (feed?.hourlySlots?.length) {
+            const slots = feed.hourlySlots.filter(s => s.hour >= 8 && s.hour <= 16);
+            const table = element('table');
+            table.className = 'webgl-fallback-table';
+            const fmtT = (c: number) => imperial ? `${Math.round(c * 9 / 5 + 32)}°F` : `${Math.round(c)}°C`;
+            const fmtW = (k: number) => imperial ? `${Math.round(k * 0.621371)} mph` : `${Math.round(k)} km/h`;
+            const fmtD = (cm: number) => imperial ? `${Math.round(cm / 2.54)} in` : `${Math.round(cm)} cm`;
+            const summary = element('p', `Live forecast (${feed.forecastDate}) · Base ${fmtD(feed.settledBaseCm)} · Summit ${fmtD(feed.summitSnowDepthCm)}`);
+            const head = element('thead');
+            const hr = element('tr');
+            for (const col of ['Hour', 'Base / Summit', 'Wind', 'Snowfall']) hr.append(element('th', col));
+            head.append(hr);
+            const tbody = element('tbody');
+            for (const s of slots) {
+              const tr = element('tr');
+              tr.append(
+                element('td', `${String(s.hour).padStart(2, '0')}:00`),
+                element('td', `${fmtT(s.baseTempC)} / ${fmtT(s.summitTempC)}`),
+                element('td', fmtW(s.summitWindKmh)),
+                element('td', s.snowfallCmHr > 0 ? `${fmtD(s.snowfallCmHr)}/h` : '—'),
+              );
+              tbody.append(tr);
+            }
+            table.append(head, tbody);
+            output.replaceChildren(summary, table);
+            return;
+          }
+        }
+      }
+      const { renderPointForecast } = await import('../ui/pointForecastView.ts');
+      await renderPointForecast(output, resort.id, imperial ? 'imperial' : 'metric');
+    };
+    void loadFallback().catch(() => { output.textContent = 'Weather is currently unavailable for this location.'; });
   }
 }
 function renderLoadingStage(selected?: DirectoryResort) {
