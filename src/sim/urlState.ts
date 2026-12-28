@@ -136,7 +136,7 @@ export function parseSimUrlState(search: string): SimUrlState {
 }
 
 export function buildSimUrlSearch(
-  state: Required<Omit<SimUrlState, 'weather' | 'area'>> & Pick<SimUrlState, 'weather' | 'area'>,
+  state: Required<Omit<SimUrlState, 'weather' | 'area' | 'hour'>> & Pick<SimUrlState, 'weather' | 'area' | 'hour'>,
   baseSearch = '',
 ): string {
   const cleanBase = baseSearch.startsWith('?') ? baseSearch.slice(1) : baseSearch;
@@ -149,8 +149,12 @@ export function buildSimUrlSearch(
   if (VALID_PROFILES.has(state.profile)) {
     params.set('profile', state.profile);
   }
-  const hour = Math.max(8, Math.min(16, state.hour));
-  params.set('hour', String(hour));
+  if (state.hour !== undefined && Number.isFinite(state.hour)) {
+    const hour = Math.max(8, Math.min(16, state.hour));
+    params.set('hour', String(hour));
+  } else {
+    params.delete('hour');
+  }
   if (VALID_WX.has(state.wx)) {
     params.set('wx', state.wx);
   }

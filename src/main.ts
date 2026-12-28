@@ -79,6 +79,54 @@ async function loadOpeningSector(resortId: string, area?: string) {
   return { sector: await loadResortSectorTerrain(resortId), selectedTrail: false, notice };
 }
 
+async function renderNoWebglConditionsFallback(
+  hudRoot: HTMLElement,
+  resortId: string,
+  area: string | undefined,
+  prefetchedRegion?: Promise<Record<string, LiveResortWeatherPayload>>,
+): Promise<void> {
+  const resort = getResortProfile(resortId);
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  hudRoot.innerHTML = `
+    <main class="webgl-fallback-view" role="main" style="max-width:720px;margin:24px auto;padding:20px;background:#161728;color:#eef0fa;border:1px solid #3c3f5e;border-radius:14px;font-family:system-ui,-apple-system,sans-serif;overflow:auto;max-height:calc(100dvh - 48px);">
+      <p style="margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#d4fc69;">Live snow conditions · 2D fallback</p>
+      <h1 style="margin:0 0 8px;font-size:24px;">${esc(resort.name)}</h1>
+      <p style="margin:0 0 14px;font-size:14px;color:#c7cbdf;">3D mountain view requires WebGL, which is unavailable in this browser. Loading live hourly snow conditions below.</p>
+      <div id="webgl-fallback-body" style="font-size:14px;line-height:1.5;">Loading live forecast…</div>
+      <p style="margin:16px 0 0;font-size:13px;"><a href="/" style="color:#d4fc69;text-decoration:underline;">← Browse all ski resorts</a></p>
+    </main>
+  `;
+  const body = hudRoot.querySelector<HTMLElement>('#webgl-fallback-body');
+  if (!body) return;
+  try {
+    const [{ sector }, feeds, { MountainConditionsEngine }, { openingDepthDescription, forecastSource }] = await Promise.all([
+      loadOpeningSector(resortId, area),
+      prefetchedRegion ?? (liveWeatherAvailable(resortId)
+        ? fetchPublishedRegion([resort])
+        : Promise.resolve({} as Record<string, LiveResortWeatherPayload>)),
+      import('./sim/MountainConditionsEngine.ts'),
+      import('./sim/forecastTrust.ts'),
+    ]);
+    const engine = new MountainConditionsEngine(resort, sector);
+    const feed = feeds[resortId];
+    const snap = feed ? engine.setLiveFeed(feed) : engine.snapshot;
+    const rows = snap.hourly.map(pt => {
+      const surfaces = [...new Set((pt.trailSnow ?? []).map(t => t.surface))].slice(0, 2).join(' / ') || 'Modeled snow';
+      return `<tr><td style="padding:4px 8px;">${String(pt.hour).padStart(2, '0')}:00</td><td style="padding:4px 8px;">${Math.round(pt.baseTempC)}°C / ${Math.round(pt.summitTempC)}°C</td><td style="padding:4px 8px;">${Math.round(pt.summitWindKmh)} km/h</td><td style="padding:4px 8px;">${esc(surfaces)}</td></tr>`;
+    }).join('');
+    body.innerHTML = `
+      <p style="margin:0 0 6px;"><strong>${esc(forecastSource(snap))}</strong> · Base ${Math.round(snap.baseDepthCm)} cm</p>
+      <p style="margin:0 0 12px;color:#c7cbdf;">${esc(openingDepthDescription(snap))}</p>
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead><tr style="text-align:left;border-bottom:1px solid #3c3f5e;"><th style="padding:4px 8px;">Hour</th><th style="padding:4px 8px;">Base / Summit</th><th style="padding:4px 8px;">Wind</th><th style="padding:4px 8px;">Expected Surface</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  } catch {
+    body.textContent = 'Live forecast could not be loaded right now. Please try reloading.';
+  }
+}
+
 export async function bootstrap(): Promise<void> {
   const canvas = document.getElementById('alpine-canvas') as HTMLCanvasElement;
   const hudRoot = document.getElementById('hud-root') as HTMLElement;
@@ -91,6 +139,13 @@ export async function bootstrap(): Promise<void> {
   let directoryEntry = !IS_SITES_DEMO && !IS_HEAVENLY_BETA && !urlInit.resort && requestedId && passDestinations.has(requestedId)
     ? requestedId : undefined;
   let followLiveClock = urlInit.hour === undefined;
+  const initialLiveEligible = !IS_SITES_DEMO && (!urlInit.wx || urlInit.wx === 'live') && !urlInit.weather && liveWeatherAvailable(initialResortId);
+  const initialResortProfile = getResortProfile(initialResortId);
+  const initialRegionId: RegionId = initialResortProfile.regionId ?? 'lake_tahoe';
+  // Start the live forecast fetch immediately in parallel with sector & 3D asset boot.
+  const prefetchedInitialRegion = initialLiveEligible
+    ? fetchPublishedRegion(getResortsByRegion(initialRegionId).filter(resort => liveWeatherAvailable(resort.id)))
+    : undefined;
   const setBootStatus = (msg: string): void => {
     if (bootStatusEl) bootStatusEl.textContent = msg;
   };
@@ -100,9 +155,17 @@ export async function bootstrap(): Promise<void> {
     window.setTimeout(() => bootSplash.remove(), 340);
   };
 
-  const renderer = new THREE.WebGLRenderer({
-    canvas, antialias: true, powerPreference: 'high-performance',
-  });
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas, antialias: true, powerPreference: 'high-performance',
+    });
+  } catch {
+    dismissBootSplash();
+    canvas.hidden = true;
+    await renderNoWebglConditionsFallback(hudRoot, initialResortId, urlInit.area, prefetchedInitialRegion);
+    return;
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
   let viewportWidth = hudRoot.clientWidth;
   let viewportHeight = hudRoot.clientHeight;
@@ -183,11 +246,17 @@ export async function bootstrap(): Promise<void> {
   let liveRequestSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
+  if (prefetchedInitialRegion) {
+    const tracked = prefetchedInitialRegion.finally(() => {
+      if (pendingRegionalFeeds.get(initialRegionId) === tracked) pendingRegionalFeeds.delete(initialRegionId);
+    });
+    pendingRegionalFeeds.set(initialRegionId, tracked);
+  }
   const liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
   let hud!: AlpineHud;
   let urlSyncReady = false;
 
-  const getShareUrl = (): URL => {
+  const getShareUrl = (includeClockHour = !followLiveClock): URL => {
     const url = new URL(window.location.href);
     const snap = sim.conditions.snapshot;
     url.search = buildSimUrlSearch(
@@ -195,7 +264,7 @@ export async function bootstrap(): Promise<void> {
         resort: sim.conditions.resort.id,
         area: sim.sectorTerrain && isExploredArea(sim.sectorTerrain.spec) ? sim.sectorTerrain.spec.podId.slice(8) : undefined,
         profile: hud.getRiderProfile(),
-        hour: sim.conditions.selectedHour,
+        hour: includeClockHour ? sim.conditions.selectedHour : undefined,
         wx: liveModeActive && liveWeatherAvailable(snap.resort.id) && !snap.weatherEdited ? 'live' : snap.scenarioId,
         crowd: Math.round(sim.conditions.crowdFactor * 280),
         mix: sim.skillMix,
@@ -212,7 +281,7 @@ export async function bootstrap(): Promise<void> {
 
   const syncUrlToHistory = (): void => {
     if (!urlSyncReady || directoryEntry) return;
-    const url = getShareUrl();
+    const url = getShareUrl(!followLiveClock);
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   };
 
@@ -1230,10 +1299,26 @@ export async function bootstrap(): Promise<void> {
     else if (sim.sectorTerrain) loadLandscape(sim.sectorTerrain);
   }
   urlSyncReady = true;
-  syncUrlToHistory();
+  if (liveModeActive && prefetchedInitialRegion) {
+    // If the parallel forecast fetch already arrived (or completes within 180 ms), apply it before
+    // lifting the boot splash so visitors see live conditions immediately without a preset flash.
+    const fastFeeds = await Promise.race([
+      prefetchedInitialRegion.catch(() => null),
+      new Promise<null>(resolve => window.setTimeout(() => resolve(null), 180)),
+    ]);
+    if (fastFeeds && fastFeeds[sim.conditions.resort.id]) {
+      updateLiveFeeds(fastFeeds);
+      applyCurrentLiveFeed(fastFeeds[sim.conditions.resort.id]);
+    } else {
+      syncUrlToHistory();
+      void applyLiveForActiveResort();
+    }
+  } else {
+    syncUrlToHistory();
+    if (liveModeActive) void applyLiveForActiveResort();
+  }
   dismissBootSplash();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
-  if (liveModeActive) void applyLiveForActiveResort();
   const checkLiveWeatherAge = (forceOnReconnect = false): void => {
     if (!document.hidden) hud.refreshForecastTrust();
     const feed = sim.conditions.liveFeed;

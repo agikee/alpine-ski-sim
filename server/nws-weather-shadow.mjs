@@ -350,12 +350,17 @@ export async function collectNwsWeatherShadow(
     resort, station, target_at, issued_at, received_at, grid_elevation_m, station_elevation_m,
     temp_c, adjusted_temp_c, snowfall_cm, precip_mm, precip_phase, wind_kmh
   ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  const insertIssue = journal.prepare(`INSERT OR IGNORE INTO nws_weather_shadow_issues (
+    resort, station, target_at, issued_at, received_at, grid_elevation_m, station_elevation_m,
+    temp_c, adjusted_temp_c, snowfall_cm, precip_mm, precip_phase, wind_kmh
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`);
   const updateGridElev = journal.prepare(
     'UPDATE nws_grid_cache SET grid_elevation_m=? WHERE resort=?',
   );
 
   let gridFetches = 0;
   let inserted = 0;
+  let insertedIssues = 0;
   let firstGridFetch = true;
 
   for (const [gridUrl, group] of byGridUrl.entries()) {
@@ -378,7 +383,7 @@ export async function collectNwsWeatherShadow(
           for (const slot of parsed.hours) {
             if (!(slot.targetAt > parsed.issuedAt && slot.targetAt > receivedMs)) continue;
             const adjustedTempC = lapseAdjustTempC(slot.tempC, gridElevationM, stationElevationM, lapse);
-            inserted += insert.run(
+            const args = [
               resort.id,
               station.id,
               slot.targetAt,
@@ -392,7 +397,9 @@ export async function collectNwsWeatherShadow(
               slot.precipMm,
               slot.precipPhase,
               slot.windKmh,
-            ).changes;
+            ];
+            inserted += insert.run(...args).changes;
+            insertedIssues += insertIssue.run(...args).changes;
           }
         }
         journal.exec('COMMIT');
@@ -417,6 +424,7 @@ export async function collectNwsWeatherShadow(
     gridFetches,
     deduplicatedResorts,
     inserted,
+    insertedIssues,
     errors,
     errorDetails,
   };
@@ -450,6 +458,8 @@ function summarizeTempMatches(matches) {
   }
   const adjustedMatches = matches.filter(row => Number.isFinite(row.nwsAdjusted));
   const pairedAdjusted = paired.filter(row => Number.isFinite(row.nwsAdjusted));
+  const pairedNwsLeads = paired.filter(row => Number.isFinite(row.nwsLeadHours));
+  const pairedOmLeads = paired.filter(row => Number.isFinite(row.openMeteoLeadHours));
   return {
     matchedTempHours: n,
     matchedDates: new Set(matches.map(row => row.date)).size,
@@ -464,6 +474,12 @@ function summarizeTempMatches(matches) {
     paired: {
       hours: paired.length,
       dates: new Set(paired.map(row => row.date)).size,
+      meanNwsLeadHours: pairedNwsLeads.length
+        ? pairedNwsLeads.reduce((sum, row) => sum + row.nwsLeadHours, 0) / pairedNwsLeads.length
+        : null,
+      meanOpenMeteoLeadHours: pairedOmLeads.length
+        ? pairedOmLeads.reduce((sum, row) => sum + row.openMeteoLeadHours, 0) / pairedOmLeads.length
+        : null,
       nwsRawMae: pMean(row => Math.abs(row.nwsRaw - row.observed)),
       nwsAdjustedMae: pairedAdjusted.length
         ? pairedAdjusted.reduce((sum, row) => sum + Math.abs(row.nwsAdjusted - row.observed), 0) / pairedAdjusted.length
@@ -562,6 +578,7 @@ export async function nwsWeatherShadowReport(journal, db, now = new Date(), reso
         const fc = fcLookup.get(k);
         const causalFc = fc && Date.parse(fc.issuedAt) < row.target_at &&
           Number.isFinite(fc.value) && Number.isFinite(fc.weatherValue) ? fc : null;
+        const omIssuedMs = causalFc ? Date.parse(causalFc.issuedAt) : NaN;
         const match = {
           resort: resort.id,
           station: station.id,
@@ -571,6 +588,8 @@ export async function nwsWeatherShadowReport(journal, db, now = new Date(), reso
           observed: obs.value,
           nwsRaw: row.temp_c,
           nwsAdjusted: Number.isFinite(row.adjusted_temp_c) ? row.adjusted_temp_c : null,
+          nwsLeadHours: (row.target_at - row.issued_at) / HOUR_MS,
+          openMeteoLeadHours: Number.isFinite(omIssuedMs) ? (row.target_at - omIssuedMs) / HOUR_MS : null,
           openMeteoModel: causalFc ? causalFc.value : null,
           openMeteoWeather: causalFc ? causalFc.weatherValue : null,
         };
@@ -602,6 +621,66 @@ export async function nwsWeatherShadowReport(journal, db, now = new Date(), reso
     };
   });
 
+  // Equal-lead comparison from multi-issue table: match each causal Open-Meteo issue to the
+  // closest causal NWS issue time (eliminating the ~47h vs ~5h lead-time bias of first-seen rows).
+  const equalLeadMatches = [];
+  const equalLeadWithin3h = [];
+  if (feedbackAvailable) {
+    let issueRows = [];
+    try {
+      issueRows = journal.prepare(`SELECT resort, station, target_at, issued_at, received_at,
+          temp_c, adjusted_temp_c
+        FROM nws_weather_shadow_issues
+        WHERE target_at >= ? AND target_at <= ? AND target_at > issued_at AND target_at > received_at`).all(fromMs, nowMs);
+    } catch {
+      issueRows = [];
+    }
+    const issuesByKey = new Map();
+    for (const row of issueRows) {
+      if (!targetMap.has(row.resort) || !Number.isFinite(row.temp_c)) continue;
+      const k = `${row.resort}|${row.station}|${row.target_at}`;
+      const list = issuesByKey.get(k) ?? [];
+      list.push(row);
+      issuesByKey.set(k, list);
+    }
+    for (const [k, list] of issuesByKey.entries()) {
+      const first = list[0];
+      const { resort } = targetMap.get(first.resort);
+      const local = resortClock(resort.regionId, new Date(first.target_at));
+      const obsKey = `${first.resort}|${first.station}|${local.date}|${local.hour}`;
+      const obs = obsLookup.get(obsKey);
+      const fc = fcLookup.get(obsKey);
+      if (!obs || !Number.isFinite(obs.value) || Date.parse(obs.observedAt) !== first.target_at) continue;
+      if (!fc || !Number.isFinite(fc.value) || !Number.isFinite(fc.weatherValue)) continue;
+      const omIssuedMs = Date.parse(fc.issuedAt);
+      if (!(omIssuedMs < first.target_at)) continue;
+      let best = null;
+      let bestDiff = Infinity;
+      for (const candidate of list) {
+        if (!(candidate.issued_at < first.target_at && candidate.received_at < first.target_at)) continue;
+        const diff = Math.abs(candidate.issued_at - omIssuedMs);
+        if (diff < bestDiff) { bestDiff = diff; best = candidate; }
+      }
+      if (!best) continue;
+      const match = {
+        resort: first.resort,
+        station: first.station,
+        date: local.date,
+        hour: local.hour,
+        targetAt: first.target_at,
+        observed: obs.value,
+        nwsRaw: best.temp_c,
+        nwsAdjusted: Number.isFinite(best.adjusted_temp_c) ? best.adjusted_temp_c : null,
+        nwsLeadHours: (first.target_at - best.issued_at) / HOUR_MS,
+        openMeteoLeadHours: (first.target_at - omIssuedMs) / HOUR_MS,
+        openMeteoModel: fc.value,
+        openMeteoWeather: fc.weatherValue,
+      };
+      equalLeadMatches.push(match);
+      if (bestDiff <= 3 * HOUR_MS) equalLeadWithin3h.push(match);
+    }
+  }
+
   const summary = {
     usStationResorts: targets.length,
     cachedGrids: targets.filter(t => cachedByResort.has(t.resort.id)).length,
@@ -616,6 +695,10 @@ export async function nwsWeatherShadowReport(journal, db, now = new Date(), reso
       windHours: relevantRows.filter(r => Number.isFinite(r.wind_kmh)).length,
     },
     ...summarizeTempMatches(allMatches),
+    equalLead: {
+      closestIssue: summarizeTempMatches(equalLeadMatches).paired,
+      within3hLead: summarizeTempMatches(equalLeadWithin3h).paired,
+    },
   };
 
   return {

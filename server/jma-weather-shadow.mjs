@@ -296,9 +296,15 @@ export async function collectJmaWeatherShadow(
     issued_at, received_at, forecast_station_elevation_m, station_elevation_m,
     temp_c, adjusted_temp_c, pop_pct, precip_phase, weather_code
   ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  const insertIssue = journal.prepare(`INSERT OR IGNORE INTO jma_weather_shadow_issues (
+    resort, station, office_code, forecast_area_code, target_date, metric, target_at,
+    issued_at, received_at, forecast_station_elevation_m, station_elevation_m,
+    temp_c, adjusted_temp_c, pop_pct, precip_phase, weather_code
+  ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 
   let officeFetches = 0;
   let inserted = 0;
+  let insertedIssues = 0;
   let errors = 0;
   const errorDetails = [];
   let firstFetch = true;
@@ -326,7 +332,7 @@ export async function collectJmaWeatherShadow(
             const adjustedTempC = entry.tempC !== null
               ? lapseAdjustTempC(entry.tempC, forecastElevM, stationElevM, lapse)
               : null;
-            inserted += insert.run(
+            const args = [
               resort.id,
               station.id,
               site.officeCode,
@@ -343,7 +349,9 @@ export async function collectJmaWeatherShadow(
               entry.popPct,
               entry.precipPhase,
               entry.weatherCode,
-            ).changes;
+            ];
+            inserted += insert.run(...args).changes;
+            insertedIssues += insertIssue.run(...args).changes;
           }
         }
         journal.exec('COMMIT');
@@ -365,6 +373,7 @@ export async function collectJmaWeatherShadow(
     officeFetches,
     deduplicatedResorts: Math.max(0, targets.length - byOffice.size),
     inserted,
+    insertedIssues,
     errors,
     errorDetails,
   };
@@ -388,6 +397,8 @@ function summarizeDailyMetric(matches) {
     else if (delta > 0.01) adjustedWorse++;
     else adjustedTied++;
   }
+  const pairedJmaLeads = paired.filter(row => Number.isFinite(row.jmaLeadHours));
+  const pairedOmLeads = paired.filter(row => Number.isFinite(row.openMeteoLeadHours));
   return {
     matchedDays: n,
     jmaRawMae: mean(row => Math.abs(row.jmaRaw - row.observed)),
@@ -400,6 +411,12 @@ function summarizeDailyMetric(matches) {
       : null,
     paired: {
       days: paired.length,
+      meanJmaLeadHours: pairedJmaLeads.length
+        ? pairedJmaLeads.reduce((sum, row) => sum + row.jmaLeadHours, 0) / pairedJmaLeads.length
+        : null,
+      meanOpenMeteoLeadHours: pairedOmLeads.length
+        ? pairedOmLeads.reduce((sum, row) => sum + row.openMeteoLeadHours, 0) / pairedOmLeads.length
+        : null,
       jmaRawMae: pMean(row => Math.abs(row.jmaRaw - row.observed)),
       jmaAdjustedMae: pairedAdjusted.length
         ? pairedAdjusted.reduce((sum, row) => sum + Math.abs(row.jmaAdjusted - row.observed), 0) / pairedAdjusted.length
@@ -525,6 +542,9 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
           ? (isMin ? Math.min(...fcList.map(f => f.weatherValue)) : Math.max(...fcList.map(f => f.weatherValue)))
           : null;
 
+        const omIssuedMs = hasPairedFc
+          ? Math.min(...fcList.map(f => Date.parse(f.issuedAt)).filter(Number.isFinite))
+          : NaN;
         const match = {
           resort: resort.id,
           station: station.id,
@@ -532,6 +552,8 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
           observed,
           jmaRaw: row.temp_c,
           jmaAdjusted: Number.isFinite(row.adjusted_temp_c) ? row.adjusted_temp_c : null,
+          jmaLeadHours: (row.target_at - row.issued_at) / HOUR_MS,
+          openMeteoLeadHours: Number.isFinite(omIssuedMs) ? (row.target_at - omIssuedMs) / HOUR_MS : null,
           openMeteoModel,
           openMeteoWeather,
         };
@@ -569,6 +591,66 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
     };
   });
 
+  const eqMinMatches = [];
+  const eqMaxMatches = [];
+  if (feedbackAvailable) {
+    let issueRows = [];
+    try {
+      issueRows = journal.prepare(`SELECT resort, station, target_date, metric, target_at, issued_at, received_at,
+          temp_c, adjusted_temp_c
+        FROM jma_weather_shadow_issues
+        WHERE target_date >= ? AND target_date < ? AND metric IN ('daily_min_c','daily_max_c')
+          AND target_at > issued_at AND target_at > received_at`).all(fromDate, todayJst);
+    } catch {
+      issueRows = [];
+    }
+    const issuesByKey = new Map();
+    for (const row of issueRows) {
+      if (!targetMap.has(row.resort) || !Number.isFinite(row.temp_c)) continue;
+      const k = `${row.resort}|${row.station}|${row.target_date}|${row.metric}`;
+      const list = issuesByKey.get(k) ?? [];
+      list.push(row);
+      issuesByKey.set(k, list);
+    }
+    for (const list of issuesByKey.values()) {
+      const first = list[0];
+      const dayKey = `${first.resort}|${first.station}|${first.target_date}`;
+      const obsList = obsByDay.get(dayKey);
+      const fcList = fcByDay.get(dayKey);
+      if (!obsList?.length || !fcList || fcList.length < JMA_MIN_OPEN_METEO_HOURS_PER_DAY) continue;
+      const isMin = first.metric === 'daily_min_c';
+      const eligibleObs = isMin
+        ? (obsList.length >= JMA_MIN_OBS_HOURS_PER_DAY ? obsList : null)
+        : (obsList.filter(o => o.hour >= 8 && o.hour <= 16).length >= JMA_MIN_DAYTIME_OBS_HOURS ? obsList : null);
+      if (!eligibleObs) continue;
+      const obsValues = eligibleObs.map(o => o.value);
+      const observed = isMin ? Math.min(...obsValues) : Math.max(...obsValues);
+      const omIssuedMs = Math.min(...fcList.map(f => Date.parse(f.issuedAt)).filter(Number.isFinite));
+      if (!Number.isFinite(omIssuedMs)) continue;
+      let best = null;
+      let bestDiff = Infinity;
+      for (const candidate of list) {
+        const diff = Math.abs(candidate.issued_at - omIssuedMs);
+        if (diff < bestDiff) { bestDiff = diff; best = candidate; }
+      }
+      if (!best) continue;
+      const match = {
+        resort: first.resort,
+        station: first.station,
+        date: first.target_date,
+        observed,
+        jmaRaw: best.temp_c,
+        jmaAdjusted: Number.isFinite(best.adjusted_temp_c) ? best.adjusted_temp_c : null,
+        jmaLeadHours: (best.target_at - best.issued_at) / HOUR_MS,
+        openMeteoLeadHours: (best.target_at - omIssuedMs) / HOUR_MS,
+        openMeteoModel: isMin ? Math.min(...fcList.map(f => f.value)) : Math.max(...fcList.map(f => f.value)),
+        openMeteoWeather: isMin ? Math.min(...fcList.map(f => f.weatherValue)) : Math.max(...fcList.map(f => f.weatherValue)),
+      };
+      if (isMin) eqMinMatches.push(match);
+      else eqMaxMatches.push(match);
+    }
+  }
+
   const summary = {
     jpStationResorts: targets.length,
     latestReceivedAt,
@@ -585,6 +667,10 @@ export async function jmaWeatherShadowReport(journal, db, now = new Date(), reso
     },
     dailyMin: summarizeDailyMetric(allMinMatches),
     dailyMax: summarizeDailyMetric(allMaxMatches),
+    equalLead: {
+      dailyMin: summarizeDailyMetric(eqMinMatches).paired,
+      dailyMax: summarizeDailyMetric(eqMaxMatches).paired,
+    },
   };
 
   return {
