@@ -121,3 +121,44 @@ it('counts upstream calls across restarts and retains provider-reported allowanc
   expect(result.dailyRequests).toMatchObject([{kind:'hourly',requests:1,locations:2,rate_limited:1}]);
   expect(result.providerWindows).toMatchObject([{seconds:86400,allowance:10000,remaining:0}]);
 });
+
+it('waits out short per-minute HTTP 429 resets and retries once, while failing fast on long daily resets', async () => {
+  let calls = 0;
+  const slept = [];
+  weather?.close();
+  weather = publicationWeather(root, {
+    now: () => now,
+    provider: 'public',
+    retryShortRateLimitMs: 90_000,
+    sleep: async ms => { slept.push(ms); now += ms; },
+    request: async () => {
+      calls++;
+      if (calls === 1) {
+        throw weatherResponseError(new Response(null, { status: 429, headers: { 'Retry-After': '14' } }), now);
+      }
+      return blocks(true);
+    },
+  });
+  const recovered = await weather.get(url);
+  expect(recovered).toHaveLength(2);
+  expect(calls).toBe(2);
+  expect(slept).toEqual([14_500]);
+
+  // A long daily reset (> 90s) must fail immediately without sleeping.
+  weather.close();
+  slept.length = 0;
+  calls = 0;
+  weather = publicationWeather(root, {
+    now: () => now,
+    provider: 'public',
+    retryShortRateLimitMs: 90_000,
+    sleep: async ms => { slept.push(ms); now += ms; },
+    request: async () => {
+      calls++;
+      throw weatherResponseError(new Response(null, { status: 429, headers: { 'Retry-After': '600' } }), now);
+    },
+  });
+  await expect(weather.get(url)).rejects.toThrow('HTTP 429');
+  expect(calls).toBe(1);
+  expect(slept).toEqual([]);
+});

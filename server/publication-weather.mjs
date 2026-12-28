@@ -16,6 +16,8 @@ function sameGrid(previous, current) {
 // The cache lives outside the public URL allowlist. Its slots belong to resort groups.
 // A changed query, location ordering, clock offset or UTC hour requires a full fetch.
 export function publicationWeather(root, { request = weatherJson, now = Date.now,
+  sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
+  retryShortRateLimitMs = 0,
   provider = process.env.OPEN_METEO_API_KEY ? 'customer' : 'public' } = {}) {
   const db = new DatabaseSync(join(root, '.weather-inputs.sqlite'));
   db.exec('CREATE TABLE IF NOT EXISTS inputs (slot TEXT PRIMARY KEY, query TEXT NOT NULL, received INTEGER NOT NULL, data TEXT NOT NULL);' +
@@ -24,9 +26,16 @@ export function publicationWeather(root, { request = weatherJson, now = Date.now
     'rate_limited INTEGER, PRIMARY KEY(date,provider,kind));' +
     'CREATE TABLE IF NOT EXISTS rate_windows (provider TEXT, seconds INTEGER, observed INTEGER, allowance REAL, remaining REAL, ' +
     'reset INTEGER, PRIMARY KEY(provider,seconds))');
-  async function get(url) {
+  async function get(url, allowShortRetry = true) {
     const limit = db.prepare('SELECT retry FROM quota WHERE provider=?').get(provider);
-    if (limit?.retry > now()) throw new WeatherRateLimit(limit.retry);
+    if (limit?.retry > now()) {
+      const waitMs = limit.retry - now();
+      if (allowShortRetry && retryShortRateLimitMs > 0 && waitMs <= retryShortRateLimitMs) {
+        await sleep(waitMs + 500);
+      } else {
+        throw new WeatherRateLimit(limit.retry);
+      }
+    }
     const query = new URL(url).searchParams;
     const kind = query.has('hourly') ? 'hourly' : query.has('daily') ? 'directory' : 'current';
     const locations = query.get('latitude')?.split(',').length ?? 1;
@@ -53,6 +62,11 @@ export function publicationWeather(root, { request = weatherJson, now = Date.now
           .run(date, provider, kind);
         db.prepare('INSERT INTO quota VALUES (?,?) ON CONFLICT(provider) DO UPDATE SET retry=max(retry,excluded.retry)')
           .run(provider, error.retryAtMs);
+        const waitMs = error.retryAtMs - now();
+        if (allowShortRetry && retryShortRateLimitMs > 0 && waitMs > 0 && waitMs <= retryShortRateLimitMs) {
+          await sleep(waitMs + 500);
+          return get(url, false);
+        }
       }
       throw error;
     }

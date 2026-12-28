@@ -10,7 +10,7 @@ import { cachedOpeningDepthReading, fetchRegionalDepthReading, fetchSnotelBatchR
 import { captureDepthShadow } from './station-depth-shadow.mjs';
 import { recordMorningEdition } from './morning-depth.mjs';
 import { FORECAST_ENGINE_VERSION, isOpeningGrooming, PILOT_RESORT } from '../src/sim/forecastTrust.ts';
-import { isAfterHoursLocalHour } from '../src/sim/publicForecastCadence.ts';
+import { isPublisherAfterHoursLocalHour } from '../src/sim/publicForecastCadence.ts';
 import { activeCalibration } from '../src/sim/surfaceCalibration.ts';
 import { pointForecast, buildPointForecastUrl } from '../src/sim/resorts/pointWeather.mjs';
 export { pointForecast } from '../src/sim/resorts/pointWeather.mjs';
@@ -28,7 +28,7 @@ import { failureLabel, publicationEvidence, recordOperationsStatus, recordPoll }
 
 const modeled = new Set(RESORT_LIST.map(r => r.id));
 const maxWeatherLocations = 20;
-export const DIRECTORY_WEATHER_REFRESH_HOURS = 12;
+export const DIRECTORY_WEATHER_REFRESH_HOURS = 24;
 
 function* batches(rows, size) {
   for (let start = 0; start < rows.length; start += size) yield rows.slice(start, start + size);
@@ -125,7 +125,7 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
   try {
     try { lock.exec('BEGIN IMMEDIATE'); }
     catch (error) { if (error.errcode === 5) return; throw error; }
-    weather = publicationWeather(root);
+    weather = publicationWeather(root, { retryShortRateLimitMs: 90_000 });
     const published = {};
     const errors = [];
     function observe(resort, outcome, at, details) {
@@ -138,54 +138,70 @@ export async function refreshPublications(root = forecastDirectory(), journal) {
     const regions = [...new Set(RESORT_LIST.map(r => r.regionId))];
     const groups = [[RESORT_LIST.find(r => r.id === PILOT_RESORT)], ...regions.flatMap(region =>
       [...batches(RESORT_LIST.filter(r => r.regionId === region && r.id !== PILOT_RESORT), maxWeatherLocations / 2)])];
+    const runGroup = async (group) => {
+      const { hour } = resortClock(group[0].regionId);
+      const result = await weather.alpine(group[0].id, buildOpenMeteoBatchUrl(group), group.length * 2, {
+        pilot: group[0].id === PILOT_RESORT, afterHours: isPublisherAfterHoursLocalHour(hour),
+        alreadyPublished: received => groupHasEditions(root, group, received),
+      });
+      if (!result) return;
+      const { raw, hourlyFetchedAtMs } = result;
+      const blocksByResortId = new Map(group.map((resort, i) => [resort.id, raw[i * 2]]));
+      const snotelBatch = await fetchSnotelBatchReadings(group, blocksByResortId);
+      const sharedRegionalDepths = new Map();
+      const results = await Promise.allSettled(group.map(async (resort, i) => {
+        const pair = raw.slice(i * 2, i * 2 + 2);
+        const [liveStation, operations] = await Promise.all([
+          resort.snotelTriplet
+            ? Promise.resolve(snotelBatch.get(resort.id) ?? null)
+            : fetchRegionalDepthReading(resort, pair[0], fetch, Date.now(), { cache: sharedRegionalDepths }),
+          fetchResortOperations(resort, new Date(), fetch, sharedBoards).catch(() => null),
+        ]);
+        const station = liveStation ?? cachedOpeningDepthReading(journal, resort, pair[0]);
+        const feed = parseOpenMeteoResortPayload(resort, pair, station);
+        feed.hourlyFetchedAtMs = hourlyFetchedAtMs;
+        if (operations && operations.date === feed.forecastDate) feed.operations = operations;
+        const edition = await publishResort(root, resort, feed);
+        published[resort.id] = edition;
+        const at = new Date();
+        const offset = pair[0].utc_offset_seconds;
+        const sourceMs = Number.isFinite(offset) && edition.localTimeIso === pair[0].current?.time
+          ? Date.parse(edition.localTimeIso + 'Z') - offset * 1000 : NaN;
+        const [outcome, details] = publicationEvidence(resort, edition, at, sourceMs);
+        observe(resort, outcome, at, details);
+        if (journal) {
+          try { recordOperationsStatus(journal, resort, operations, at); }
+          catch (error) { errors.push(resort.id + ' operations status audit: ' + error.message); }
+        }
+        if (journal && outcome === 'saved') {
+          try { recordMorningEdition(journal, resort, edition, at); }
+          catch (error) { errors.push(resort.id + ' morning depth audit: ' + error.message); }
+          try { await captureDepthShadow(journal, resort, edition, sourceMs, openingStationCutoff(pair[0], resort, feed.localTimeIso)); }
+          catch (error) { errors.push(resort.id + ' depth shadow: ' + error.message); }
+        }
+      }));
+      results.forEach((result, i) => {
+        if (result.status !== 'rejected') return;
+        observe(group[i], failureLabel('publication', result.reason), new Date());
+        errors.push(`${group[i].id}: ${result.reason.message}`);
+      });
+    };
+    const retryGroups = [];
     for (const group of groups) {
       try {
-        const { hour } = resortClock(group[0].regionId);
-        const result = await weather.alpine(group[0].id, buildOpenMeteoBatchUrl(group), group.length * 2, {
-          pilot: group[0].id === PILOT_RESORT, afterHours: isAfterHoursLocalHour(hour),
-          alreadyPublished: received => groupHasEditions(root, group, received),
-        });
-        if (!result) continue;
-        const { raw, hourlyFetchedAtMs } = result;
-        const blocksByResortId = new Map(group.map((resort, i) => [resort.id, raw[i * 2]]));
-        const snotelBatch = await fetchSnotelBatchReadings(group, blocksByResortId);
-        const sharedRegionalDepths = new Map();
-        const results = await Promise.allSettled(group.map(async (resort, i) => {
-          const pair = raw.slice(i * 2, i * 2 + 2);
-          const [liveStation, operations] = await Promise.all([
-            resort.snotelTriplet
-              ? Promise.resolve(snotelBatch.get(resort.id) ?? null)
-              : fetchRegionalDepthReading(resort, pair[0], fetch, Date.now(), { cache: sharedRegionalDepths }),
-            fetchResortOperations(resort, new Date(), fetch, sharedBoards).catch(() => null),
-          ]);
-          const station = liveStation ?? cachedOpeningDepthReading(journal, resort, pair[0]);
-          const feed = parseOpenMeteoResortPayload(resort, pair, station);
-          feed.hourlyFetchedAtMs = hourlyFetchedAtMs;
-          if (operations && operations.date === feed.forecastDate) feed.operations = operations;
-          const edition = await publishResort(root, resort, feed);
-          published[resort.id] = edition;
-          const at = new Date();
-          const offset = pair[0].utc_offset_seconds;
-          const sourceMs = Number.isFinite(offset) && edition.localTimeIso === pair[0].current?.time
-            ? Date.parse(edition.localTimeIso + 'Z') - offset * 1000 : NaN;
-          const [outcome, details] = publicationEvidence(resort, edition, at, sourceMs);
-          observe(resort, outcome, at, details);
-          if (journal) {
-            try { recordOperationsStatus(journal, resort, operations, at); }
-            catch (error) { errors.push(resort.id + ' operations status audit: ' + error.message); }
-          }
-          if (journal && outcome === 'saved') {
-            try { recordMorningEdition(journal, resort, edition, at); }
-            catch (error) { errors.push(resort.id + ' morning depth audit: ' + error.message); }
-            try { await captureDepthShadow(journal, resort, edition, sourceMs, openingStationCutoff(pair[0], resort, feed.localTimeIso)); }
-            catch (error) { errors.push(resort.id + ' depth shadow: ' + error.message); }
-          }
-        }));
-        results.forEach((result, i) => {
-          if (result.status !== 'rejected') return;
-          observe(group[i], failureLabel('publication', result.reason), new Date());
-          errors.push(`${group[i].id}: ${result.reason.message}`);
-        });
+        await runGroup(group);
+      } catch (error) {
+        if (error?.retryAtMs && error.retryAtMs - Date.now() > 90_000) {
+          for (const resort of group) observe(resort, failureLabel('weather', error), new Date());
+          errors.push(`${group[0].id} batch: ${error.message}`);
+        } else {
+          retryGroups.push(group);
+        }
+      }
+    }
+    for (const group of retryGroups) {
+      try {
+        await runGroup(group);
       } catch (error) {
         for (const resort of group) observe(resort, failureLabel('weather', error), new Date());
         errors.push(`${group[0].id} batch: ${error.message}`);

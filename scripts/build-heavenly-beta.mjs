@@ -25,6 +25,8 @@ await writeVercelFunction(output, 'api/mapped-weather', 'mappedWeatherHandler', 
 await writeFile(join(output, 'config.json'), JSON.stringify({
   version: 3,
   routes: [
+    { src: '^/assets/.*$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
+    { src: '^/(?:index\\.html)?$', headers: { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' }, continue: true },
     { src: '^/$', dest: '/index.html' },
     { src: '^/forecasts/heavenly-tahoe/(latest|[a-f0-9]{24})\\.json$', dest: '/api/heavenly-weather?edition=$1' },
     { src: '^/forecasts/([a-z0-9-]+)/(latest|[a-f0-9]{24})\\.json$', dest: '/api/mapped-weather?resort=$1&edition=$2' },

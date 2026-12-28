@@ -4,7 +4,7 @@ import { readArchivedEdition } from '../server/forecast-edition.mjs';
 import { mappedWeatherHandler } from '../server/public-mapped-forecasts.mjs';
 import { fetchPublishedWeather, clearPublishedWeatherCache } from '../src/sim/publishedWeather.ts';
 import { forecastSource } from '../src/sim/forecastTrust.ts';
-import { publicForecastMaxAge, publicForecastMaxHourLag } from '../src/sim/publicForecastCadence.ts';
+import { publicForecastMaxAge, publicForecastMaxHourLag, isAfterHoursLocalHour, isPublisherAfterHoursLocalHour } from '../src/sim/publicForecastCadence.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import resorts from '../src/sim/publicForecastResorts.json' with { type: 'json' };
 
@@ -74,6 +74,12 @@ it('honors the 4-hour overnight afterHours cadence for scheduled resorts while k
   expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 23)).toBe(255 * 60_000);
   expect(publicForecastMaxHourLag(niseko.id, niseko.regionId, 23)).toBe(4);
   expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 4)).toBe(255 * 60_000);
+  // Publisher switches to hourly pre-opening mode at 04:00 local so editions are already <60m old at 05:00.
+  expect(isAfterHoursLocalHour(4)).toBe(true);
+  expect(isPublisherAfterHoursLocalHour(3)).toBe(true);
+  expect(isPublisherAfterHoursLocalHour(4)).toBe(false);
+  expect(isPublisherAfterHoursLocalHour(17)).toBe(false);
+  expect(isPublisherAfterHoursLocalHour(18)).toBe(true);
   expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 5)).toBe(75 * 60_000);
   expect(publicForecastMaxHourLag(niseko.id, niseko.regionId, 5)).toBe(1);
   expect(publicForecastMaxAge(niseko.id, 0, niseko.regionId, 17)).toBe(75 * 60_000);

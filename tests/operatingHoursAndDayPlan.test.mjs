@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { openJournal, operationsStatusCoverage, recordOperationsStatus } from '../server/opening-journal.mjs';
-import { fetchResortOperations, inOperationsPollingWindow, operationsPollingWindow } from '../server/resort-operations.mjs';
+import { fetchResortOperations, inOperationsPollingWindow, isBlockedLiveOperationsProvider, operationsPollingWindow } from '../server/resort-operations.mjs';
 import { buildDayPlan, planTiming, recommendedTripHour } from '../src/sim/dayPlan.ts';
 import { operationAppliesToHour, operationAt } from '../src/sim/forecastTrust.ts';
 import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
@@ -86,6 +86,12 @@ describe('Resort operating hours, night-skiing polling, and day-plan eligibility
     // After day-only close (16:10 PST), Heavenly does not log a false unverified attempt.
     recordOperationsStatus(journal, heavenly, null, new Date('2026-12-07T00:10:00Z'));
     expect(operationsStatusCoverage(journal, heavenly, '2026-12-06')).toMatchObject({ state: 'awaiting-poll', attempts: 0 });
+    // Blocked live operator providers (Vail/Aspen) record 'blocked' during ski hours and skip futile live polling.
+    expect(isBlockedLiveOperationsProvider('vail')).toBe(true);
+    expect(isBlockedLiveOperationsProvider('aspen')).toBe(true);
+    expect(isBlockedLiveOperationsProvider('reportpal')).toBe(false);
+    recordOperationsStatus(journal, heavenly, null, new Date('2026-12-06T17:10:00Z'));
+    expect(operationsStatusCoverage(journal, heavenly, '2026-12-06')).toMatchObject({ state: 'blocked', attempts: 1 });
   });
 
   it('clips day-plan windows accurately to fractional verified lift hours and supports extended close > 16', async () => {

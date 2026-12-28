@@ -7,6 +7,11 @@ import imported from '../src/sim/resorts/generated/imported-resorts.json' with {
 
 export const DEFAULT_OPERATIONS_START_HOUR = 5;
 export const DEFAULT_OPERATIONS_END_HOUR = 16;
+// Vail blocks server-side HTTP with error/403 pages (0/352 resort-days observed) and Aspen's
+// public JSON omits timestamps (lastUpdated: null, 0/88 resort-days). Skip futile live polling
+// while keeping their parsers intact for tests and future licensed/permitted feeds.
+export const BLOCKED_LIVE_OPERATIONS_PROVIDERS = new Set(['vail', 'aspen']);
+export const isBlockedLiveOperationsProvider = (provider) => BLOCKED_LIVE_OPERATIONS_PROVIDERS.has(provider);
 
 export function operationsPollingWindow(config) {
   const endHour = Number.isSafeInteger(config?.pollUntilHour) && config.pollUntilHour > DEFAULT_OPERATIONS_END_HOUR && config.pollUntilHour <= 23
@@ -385,6 +390,9 @@ export async function fetchResortOperations(resort, now = new Date(), request = 
   const config = imported[resort.id]?.operations;
   const { hour } = resortClock(resort.regionId, now);
   if (!config || !inOperationsPollingWindow(config, hour)) return null;
+  if (request === fetch && isBlockedLiveOperationsProvider(config.provider) && process.env.ALPINE_POLL_BLOCKED_OPERATORS !== '1') {
+    return null;
+  }
   async function readBoard() {
     if (config.provider === 'yukiyama') {
       const areaIds = Array.isArray(config.areaIds) ? config.areaIds : [];
