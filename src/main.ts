@@ -199,6 +199,8 @@ export async function bootstrap(): Promise<void> {
   const liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
   let hud!: AlpineHud;
   let urlSyncReady = false;
+  let pausedDirtyFrames = 6;
+  const markSceneDirty = (): void => { pausedDirtyFrames = Math.max(pausedDirtyFrames, 4); };
 
   const getShareUrl = (includeClockHour = !followLiveClock): URL => {
     const url = new URL(window.location.href);
@@ -250,6 +252,7 @@ export async function bootstrap(): Promise<void> {
   };
 
   const syncAllConditionsToRender = (snap: MountainConditionsSnapshot): void => {
+    markSceneDirty();
     if (renderEnabled) {
       atmosphere.applyConditions(snap, isNight);
       renderer.shadowMap.needsUpdate = true;
@@ -846,7 +849,7 @@ export async function bootstrap(): Promise<void> {
         syncUrlToHistory();
       }
     },
-    onMogulsToggle: (visible) => terrain.setMogulsVisible(visible),
+    onMogulsToggle: (visible) => { terrain.setMogulsVisible(visible); markSceneDirty(); },
     onScenarioChange: (scenario, resetBase) => {
       liveModeActive = false;
       liveRequestSeq++;
@@ -868,6 +871,7 @@ export async function bootstrap(): Promise<void> {
     onOverlayChange: (mode) => {
       planningOverlayMode = mode;
       terrain.setOverlayMode(sim.isPlayerRiding() ? 'realism' : mode);
+      markSceneDirty();
     },
     onPinsToggle: () => {
       // Handled via AlpineHud internal visibility flag + per-frame projection loop
@@ -1289,7 +1293,10 @@ export async function bootstrap(): Promise<void> {
     const inTextOrDialog =
       e.target instanceof Element &&
       Boolean(e.target.closest('input, textarea, select, [contenteditable], [role=dialog]'));
-    if (sim.isPlayerRiding() && isPlayControlKey(e.code) && !inTextOrDialog) {
+    const onInteractiveButton =
+      e.target instanceof Element &&
+      Boolean(e.target.closest('button, a, [role=button]'));
+    if (sim.isPlayerRiding() && isPlayControlKey(e.code) && !inTextOrDialog && !(e.code === 'Space' && onInteractiveButton)) {
       if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
       heldPlayKeys.add(e.code);
       syncPlayerControlInput();
@@ -1519,6 +1526,17 @@ export async function bootstrap(): Promise<void> {
   (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, postPipeline, resortClockHour, get landscape() { return landscape; } };
 
   let hudTimer = 0;
+  let lastCamX = Number.NaN;
+  let lastCamY = Number.NaN;
+  let lastCamZ = Number.NaN;
+  let lastTgtX = Number.NaN;
+  let lastTgtY = Number.NaN;
+  let lastTgtZ = Number.NaN;
+  cameraRig.controls.addEventListener('change', markSceneDirty);
+  window.addEventListener('pointerdown', markSceneDirty, { passive: true });
+  window.addEventListener('wheel', markSceneDirty, { passive: true });
+  window.addEventListener('keydown', markSceneDirty, { passive: true });
+  window.addEventListener('resize', markSceneDirty, { passive: true });
   const occZoneX = new Float32Array(16);
   const occZoneY = new Float32Array(16);
   const occTrailX = new Float32Array(32);
@@ -1568,6 +1586,29 @@ export async function bootstrap(): Promise<void> {
     }
     const camModeNow = cameraRig.getMode();
     const viewingMountain = camModeNow === 'whole_resort' && !!landscape;
+    cameraRig.update(sim, rawDt, alpha);
+    const camMoved =
+      Math.abs(camera.position.x - lastCamX) > 1e-4 ||
+      Math.abs(camera.position.y - lastCamY) > 1e-4 ||
+      Math.abs(camera.position.z - lastCamZ) > 1e-4 ||
+      Math.abs(cameraRig.controls.target.x - lastTgtX) > 1e-4 ||
+      Math.abs(cameraRig.controls.target.y - lastTgtY) > 1e-4 ||
+      Math.abs(cameraRig.controls.target.z - lastTgtZ) > 1e-4;
+    if (playback === 'paused' && !camMoved && !cameraRig.isTransitioning()) {
+      const fallingSnow = !viewingMountain && sim.snowfallRate > 0.02;
+      if (pausedDirtyFrames > 0) {
+        pausedDirtyFrames--;
+      } else if (!fallingSnow || (frameCounter & 3) !== 0) {
+        return;
+      }
+    }
+    lastCamX = camera.position.x;
+    lastCamY = camera.position.y;
+    lastCamZ = camera.position.z;
+    lastTgtX = cameraRig.controls.target.x;
+    lastTgtY = cameraRig.controls.target.y;
+    lastTgtZ = cameraRig.controls.target.z;
+
     const isRiderCam = camModeNow === 'follow' || camModeNow === 'ski_pov';
     const povAgentId = camModeNow === 'ski_pov' ? cameraRig.getActiveFollowAgentId(sim) : -1;
     const showRing = hud.isInspectorVisible() && !isRiderCam;
@@ -1582,7 +1623,6 @@ export async function bootstrap(): Promise<void> {
       mountainRenderer.update(sim, seconds, isNight, showRing, alpha, povAgentId, overview, camera.position, detailDistance);
       atmosphere.updateWeatherParticles(playback === 'paused' ? rawDt * 0.55 : seconds, camera.position);
     }
-    cameraRig.update(sim, rawDt, alpha);
     const rx = camera.matrixWorld.elements[0];
     const rz = camera.matrixWorld.elements[2];
     const rLen = Math.hypot(rx, rz) || 1;

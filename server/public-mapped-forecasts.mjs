@@ -22,14 +22,27 @@ export async function cachePublicEdition(db, resort, edition, bytes) {
   }, { lock: 'public-forecast-' + resort });
 }
 
+let pooledReadDbPromise;
+let pooledReadDbUrl;
+
+async function getPooledReadDb() {
+  const url = process.env.ALPINE_BETA_DATABASE_URL;
+  if (!pooledReadDbPromise || pooledReadDbUrl !== url) {
+    pooledReadDbUrl = url;
+    pooledReadDbPromise = openPostgresFeedbackStore(url, { initialize: false }).catch((err) => {
+      pooledReadDbPromise = undefined;
+      throw err;
+    });
+  }
+  return pooledReadDbPromise;
+}
+
 export async function readPublicEdition(resort, edition) {
-  const db = await openPostgresFeedbackStore(process.env.ALPINE_BETA_DATABASE_URL, { initialize: false });
-  try {
-    const latest = edition === 'latest';
-    const { rows: [row] } = await db.query('SELECT revision,payload FROM public_mapped_forecasts WHERE resort=$1 ' +
-      (latest ? 'ORDER BY fetched_at DESC LIMIT 1' : 'AND revision=$2'), latest ? [resort] : [resort, edition]);
-    return row && { revision: row.revision, bytes: gunzipSync(row.payload) };
-  } finally { await db.close(); }
+  const db = await getPooledReadDb();
+  const latest = edition === 'latest';
+  const { rows: [row] } = await db.query('SELECT revision,payload FROM public_mapped_forecasts WHERE resort=$1 ' +
+    (latest ? 'ORDER BY fetched_at DESC LIMIT 1' : 'AND revision=$2'), latest ? [resort] : [resort, edition]);
+  return row && { revision: row.revision, bytes: gunzipSync(row.payload) };
 }
 
 export async function mappedWeatherHandler(req, res, read = readPublicEdition) {
@@ -37,6 +50,16 @@ export async function mappedWeatherHandler(req, res, read = readPublicEdition) {
   if (!['GET', 'HEAD'].includes(req.method)) return error(405, { Allow: 'GET, HEAD' });
   const url = new URL(req.url, 'https://forecast.invalid');
   const path = /^\/forecasts\/([a-z0-9-]+)\/(latest|[a-f0-9]{24})\.json$/.exec(url.pathname);
+  // Redirect unexpected query strings on canonical /forecasts/* paths so random params cannot bypass CDN caching.
+  if (path) {
+    for (const key of url.searchParams.keys()) {
+      if (key !== 'resort' && key !== 'edition') {
+        res.writeHead(308, { Location: url.pathname, 'Cache-Control': 'public, max-age=3600' });
+        res.end();
+        return;
+      }
+    }
+  }
   const resort = path?.[1] ?? url.searchParams.get('resort'), edition = path?.[2] ?? url.searchParams.get('edition');
   if (!resorts.includes(resort) || !/^(?:latest|[a-f0-9]{24})$/.test(edition ?? '')) return error(404);
   try {

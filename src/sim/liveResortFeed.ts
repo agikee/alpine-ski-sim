@@ -693,6 +693,13 @@ export function parseOpenMeteoResortPayload(
   };
 }
 
+// Promoted from 31-day prospective japan-jma-depth-v1 validation (521 h: 5.38 -> 1.20 cm MAE).
+const PROMOTED_JMA_DEPTH_STATIONS: Record<string, DepthStationSpec> = {
+  'niseko-jp': { provider: 'JMA', id: '16286', name: 'Kimobetsu', elevationM: 264 },
+  'furano-jp': { provider: 'JMA', id: '12691', name: 'Ikutora', elevationM: 350 },
+  'rusutsu-jp': { provider: 'JMA', id: '16281', name: 'Makkari', elevationM: 440 },
+};
+
 export function configuredDepthStation(resort: ResortProfile): DepthStationSpec | undefined {
   if (resort.snotelTriplet) {
     if (resort.snotelElevationM === undefined || !Number.isFinite(resort.snotelElevationM)) return undefined;
@@ -703,7 +710,7 @@ export function configuredDepthStation(resort: ResortProfile): DepthStationSpec 
       elevationM: resort.snotelElevationM,
     };
   }
-  return resort.depthStation;
+  return resort.depthStation ?? PROMOTED_JMA_DEPTH_STATIONS[resort.id];
 }
 
 function shiftDateIso(dateIso: string, daysDelta: number): string {

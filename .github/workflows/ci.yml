@@ -43,6 +43,21 @@ jobs:
         run: |
           pnpm build:beta "$RUNNER_TEMP/ski-site"
           pnpm build:report-backend "$RUNNER_TEMP/ski-reporting"
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const out = path.join(process.env.RUNNER_TEMP, "ski-site", ".vercel", "output");
+            const cfg = JSON.parse(fs.readFileSync(path.join(out, "config.json"), "utf8"));
+            const assetsDir = path.join(out, "static", "assets");
+            const files = fs.readdirSync(assetsDir);
+            const catalog = files.find(f => /^resort-catalog-.*\.js$/.test(f));
+            if (!catalog) throw new Error("Missing resort-catalog chunk in built bundle");
+            const catalogSrc = fs.readFileSync(path.join(assetsDir, catalog), "utf8");
+            if (catalogSrc.includes("areaIds")) throw new Error("Server-only areaIds leaked into prod bundle");
+            if (!cfg.routes.some(r => r.headers?.["Cache-Control"]?.includes("immutable"))) throw new Error("Missing immutable asset caching route");
+            if (!cfg.routes.some(r => r.headers?.["X-Frame-Options"] === "DENY")) throw new Error("Missing X-Frame-Options security header");
+            console.log("Prod bundle smoke OK:", { catalog, bytes: catalogSrc.length, routes: cfg.routes.length });
+          '
       - if: matrix.suite == 'unit'
         run: pnpm test
       - if: matrix.suite == 'unit'

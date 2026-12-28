@@ -42,7 +42,7 @@ describe('Canyon Express calibration', () => {
     for (const seconds of rides.values()) expect(Math.abs(seconds - 275 / 0.8)).toBeLessThan(0.11);
 
     sim.setResortWithSector(getResortProfile('mammoth-ca'), await loadResortSectorTerrain('mammoth-ca'));
-    expect(sim.lift.seatsPerChair).toBe(6);
+    expect(sim.lift.seatsPerChair).toBe(4);
     sim.lift.windSpeedScale = 1;
     expect(sim.lift.getChairIntervalSec()).toBeLessThanOrEqual(15);
     expect(liftTiming('mammoth-ca', 'Canyon Express')).toBeUndefined();

@@ -3152,13 +3152,14 @@ export class SkierSimulation {
         );
         const headingToLift = agent.inBaseApproach && agent.approachLiftIdx === sLift.liftIndex;
         if (canEnterQueue && !agent.airborne && dSec < arrivalRadius && (isPlayer || headingToLift || this.lift.onWindHold || (agent.id & 3) === 0)) {
+          const index = agent.assignedTrailIdx ?? 0;
+          const progress = this.sectorTerrain.sampleTrailGuidanceInto(index, agent.x, agent.z, 0, this.scratchGuidance, agent.lastTrailSeg).progress01;
           if (isPlayer) {
             if (this.playerStartLiftZones.has(li)) continue;
+            if (!this.sectorTerrain.canJoinLiftFromTrail(sLift.liftIndex, index, progress) && progress < 0.85) continue;
             this.completePlayerLap(agent);
             return;
           }
-          const index = agent.assignedTrailIdx ?? 0;
-          const progress = this.sectorTerrain.sampleTrailGuidanceInto(index, agent.x, agent.z, 0, this.scratchGuidance, agent.lastTrailSeg).progress01;
           if (!headingToLift && !this.sectorTerrain.canJoinLiftFromTrail(sLift.liftIndex, index, progress)) continue;
           agent.inBaseApproach = false;
           agent.slipIntensity = 0;
@@ -3171,13 +3172,18 @@ export class SkierSimulation {
       const canJoinPrimary = !this.lift.onWindHold && agent.inBaseApproach && agent.approachLiftIdx === 0;
       if (canEnterQueue && !agent.airborne && (nearCorral || atStation) && (isPlayer || canJoinPrimary)) {
         if (isPlayer) {
-          this.completePlayerLap(agent);
+          const index = agent.assignedTrailIdx ?? 0;
+          const progress = this.sectorTerrain.sampleTrailGuidanceInto(index, agent.x, agent.z, 0, this.scratchGuidance, agent.lastTrailSeg).progress01;
+          if (this.sectorTerrain.canJoinLiftFromTrail(0, index, progress) || progress >= 0.85) {
+            this.completePlayerLap(agent);
+            return;
+          }
+        } else {
+          agent.inBaseApproach = false;
+          agent.slipIntensity = 0;
+          this.lift.enqueueAgent(agent, this.agents, this.simTime);
           return;
         }
-        agent.inBaseApproach = false;
-        agent.slipIntensity = 0;
-        this.lift.enqueueAgent(agent, this.agents, this.simTime);
-        return;
       }
       if (isPlayer && !agent.airborne && trail) {
         const trailEnd = trail.spec.points[trail.spec.points.length - 1];
@@ -4462,21 +4468,29 @@ export class SkierSimulation {
         flatSkatePush = clamp(deficit * 0.72, 0, pushCap) * flatWeight * snowPushPenalty;
       }
     }
+    const playerStoppingOrUphill = isPlayer && (this.playerInput.brake || gravityAlongSki < -0.35);
+    if (isPlayer && this.playerInput.brake) {
+      deliberateBrake = Math.max(deliberateBrake, Math.max(0, gravityAlongSki) + (5.8 - snow.ice * 2.2));
+    }
+    const lowSpeedPush = playerStoppingOrUphill ? 0 : (agent.speed < 2.2 ? 1.8 : 0);
+    const effectiveFlatPush = playerStoppingOrUphill ? 0 : flatSkatePush;
     const netAccel = agent.airborne
       ? clamp(-aeroDrag * 0.55, -2.5, 0.2)
       : clamp(
           gravityAlongSki +
-            flatSkatePush -
+            effectiveFlatPush -
             aeroDrag -
             glideDrag -
             deliberateBrake -
             turnSkidDrag -
             mogulPitchAccel +
-            (agent.speed < 2.2 ? 1.8 : 0),
+            lowSpeedPush,
           -11.5,
           6.5,
         );
-    const minSpeedFloor = this.sectorTerrain && agent.inBaseApproach && returnTargetSpeed === Infinity ? 6.8 : 1.4;
+    const minSpeedFloor = playerStoppingOrUphill
+      ? 0
+      : (this.sectorTerrain && agent.inBaseApproach && returnTargetSpeed === Infinity ? 6.8 : 1.4);
     agent.speed = clamp(agent.speed + netAccel * dt, minSpeedFloor, 24.5);
     // Sidehill icy cross-slope leeway drift perpendicular to heading
     const rxSlope = fz;
@@ -5457,6 +5471,7 @@ export class SkierSimulation {
       primaryLiftSampleWaitSec: this.lift.measuredWaitSec,
       primaryLiftWaitRangeSec: this.lift.typicalWaitRangeSec,
       singlesEfficiencyDeltaPct: this.lift.singlesEfficiencyDeltaPct,
+      singlesDeltaMeasured: this.lift.singlesDeltaMeasured,
       snowcatActive: this.snowcat.active,
       trackedOutPct: Math.round(this.snowField.trackedOutPct),
       simStepMs: Number(this.smoothedStepMs.toFixed(2)),

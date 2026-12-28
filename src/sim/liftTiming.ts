@@ -37,12 +37,37 @@ export function acceptedLiftRideSec(seconds: number | undefined, cableMeters?: n
   return seconds;
 }
 
+export function inferLiftSeats(name: string, type?: string): number {
+  if (/\b(?:8[- ]?(?:pack|seater|person|chair)|eight)\b/i.test(name)) return 8;
+  if (/\b(?:6[- ]?(?:pack|seater|person|chair)|six)\b/i.test(name)) return 6;
+  if (/\b(?:quad|4[- ]?(?:pack|seater|person|chair))\b/i.test(name)) return 4;
+  if (/\b(?:triple|3[- ]?(?:seater|person|chair))\b/i.test(name)) return 3;
+  if (/\b(?:double|pair|2[- ]?(?:seater|person|chair))\b/i.test(name)) return 2;
+  if (/\bsingle\b/i.test(name)) return 1;
+  switch (type) {
+    case 'gondola': return 8;
+    case 'cable_car':
+    case 'funicular':
+    case 'railway': return 12;
+    case 'mixed_lift': return 6;
+    case 'chair_lift': return 4;
+    case 't-bar': return 2;
+    case 'j-bar':
+    case 'platter':
+    case 'drag_lift':
+    case 'rope_tow':
+    case 'magic_carpet': return 1;
+    default: return 6;
+  }
+}
+
 export function liftTiming(resortId: string, name: string, suppliedRideSec?: number, mapped?: {
   cableMeters: number;
   type: string;
   source?: LinkedLiftRideSource;
 }): LiftTiming | undefined {
   if (resortId === 'heavenly-tahoe' && name === 'Canyon Express') return canyonExpress;
+  const inferredSeats = mapped ? inferLiftSeats(name, mapped.type) : undefined;
   const accepted = acceptedLiftRideSec(suppliedRideSec, mapped?.cableMeters, mapped?.source);
   if (accepted !== undefined) return { nominalRideSec: accepted, source: mapped?.source ?? 'supplied' };
   if (!mapped || !Number.isFinite(mapped.cableMeters) || mapped.cableMeters <= 0) return undefined;
@@ -63,5 +88,5 @@ export function liftTiming(resortId: string, name: string, suppliedRideSec?: num
     seconds = slowerMeters / 2.6 + (cableMeters - slowerMeters) / 4.2 + 8;
   }
   const estimatedDispatchSec = type === 'chair_lift' ? 15 : type === 'gondola' || type === 'mixed_lift' ? 20 : undefined;
-  return { nominalRideSec: Math.max(10, Math.round(seconds)), source: 'estimated', estimatedDispatchSec };
+  return { nominalRideSec: Math.max(10, Math.round(seconds)), source: 'estimated', seats: inferredSeats, estimatedDispatchSec };
 }

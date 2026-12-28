@@ -83,7 +83,7 @@ export interface RegionSpec {
 }
 
 export interface DepthStationSpec {
-  provider: 'SNOTEL' | 'BC Snow Survey' | 'CDEC';
+  provider: 'SNOTEL' | 'BC Snow Survey' | 'CDEC' | 'JMA';
   id: string;
   name: string;
   elevationM: number;
@@ -552,6 +552,7 @@ export interface SimulationTelemetry {
   primaryLiftSampleWaitSec?: number;
   primaryLiftWaitRangeSec?: [number, number];
   singlesEfficiencyDeltaPct: number;
+  singlesDeltaMeasured?: boolean;
   snowcatActive: boolean;
   trackedOutPct?: number;
   simStepMs?: number;

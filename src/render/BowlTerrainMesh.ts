@@ -519,9 +519,9 @@ export class BowlTerrainMesh {
           // Warm Wet Slush: darker waterlogged damp snow with muddy/rutted traffic streaks
           vec3 slushCol = mix(vec3(0.685, 0.705, 0.725), vec3(0.555, 0.545, 0.530), clamp(carveTracksC * 0.75 + abs(grooveVal) * 0.45, 0.0, 1.0));
           baseSnow = mix(baseSnow, slushCol, slushMask * 0.80);
-          // Scraped Glare Ice: cold translucent steel-blue boilerplate with visible skate/carve streaks
-          vec3 iceCol = mix(vec3(0.50, 0.69, 0.865), vec3(0.39, 0.58, 0.77), clamp(carveTracksC * 0.65 + grainMicro * 0.35, 0.0, 1.0));
-          baseSnow = mix(baseSnow, iceCol, glareIceMask * 0.84);
+          // Scraped Glare Ice: darker translucent steel-blue boilerplate with glossy carve streaks
+          vec3 iceCol = mix(vec3(0.42, 0.62, 0.83), vec3(0.30, 0.50, 0.72), clamp(carveTracksC * 0.65 + grainMicro * 0.35, 0.0, 1.0));
+          baseSnow = mix(baseSnow, iceCol, glareIceMask * 0.90);
 
           // Thin-snowpack & early-season bare-ground / scree / dry-grass exposure (< 55 cm base)
           // Note: GLSL smoothstep requires edge0 < edge1 strictly on all WebGL/Metal/ANGLE drivers.
@@ -557,7 +557,7 @@ export class BowlTerrainMesh {
           stateRough = mix(stateRough, 0.90, cornMask);
           stateRough = mix(stateRough, 0.74, crustMask);
           stateRough = mix(stateRough, 0.78, slushMask);
-          stateRough = mix(stateRough, 0.58, glareIceMask);
+          stateRough = mix(stateRough, 0.34, glareIceMask);
           stateRough = mix(stateRough, 0.86, mogulTroughMask * 0.75);
           stateRough = mix(stateRough, 0.96, smoothstep(0.03, 0.25, mogulH) * mogulReliefOpt * 0.45);
           stateRough = mix(stateRough, 0.95, thinCoverMask);
@@ -568,7 +568,7 @@ export class BowlTerrainMesh {
           float troughAO = 1.0 - clamp((smoothstep(-0.01, -0.34, mogulH) * 0.36 + abs(grooveVal) * 0.12 + carveTracksC * 0.10 + edgeBank * 0.14) * mogulReliefOpt, 0.0, 0.44);
           float rockAO = 1.0 - max(rockMask, thinCoverMask * 0.65) * (1.0 - slateGrain) * 0.24;
           float alpineAO = zenithOcc * troughAO * rockAO;
-          alpineRoughness = clamp(alpineRoughness + (grainMicro - 0.5) * 0.025, 0.55, 0.98);
+          alpineRoughness = clamp(alpineRoughness + (grainMicro - 0.5) * 0.025, 0.32, 0.98);
 
           // 4. Sunlit-Warm vs. Ridge-Shade-Cool Sky Scattering + Wind-Drifting Cloud Shadows
           vec2 cloudUvA = vAlpineWorldPos.xz * 0.0038 - windDirW * (uSimTime * 0.016);

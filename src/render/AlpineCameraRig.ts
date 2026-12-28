@@ -110,6 +110,10 @@ export class AlpineCameraRig {
     this.controls.dispose();
   }
 
+  public isTransitioning(): boolean {
+    return this.tweenActive || this.snowcatTrackActive || this.pressedKeys.size > 0;
+  }
+
   public getMode(): CameraMode {
     return this.mode;
   }
@@ -705,14 +709,22 @@ export class AlpineCameraRig {
           this.controls.target.lerp(this.tweenTargetGoal, alpha);
         }
       } else if (this.tweenActive) {
-        const alpha = 1 - Math.exp(-dt * 6.8);
-        this.camera.position.lerp(this.tweenCamGoal, alpha);
-        this.controls.target.lerp(this.tweenTargetGoal, alpha);
-        if (
-          this.camera.position.distanceToSquared(this.tweenCamGoal) < 0.12 &&
-          this.controls.target.distanceToSquared(this.tweenTargetGoal) < 0.12
-        ) {
+        const reduceMotion = typeof window !== 'undefined' &&
+          Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+        if (reduceMotion) {
+          this.camera.position.copy(this.tweenCamGoal);
+          this.controls.target.copy(this.tweenTargetGoal);
           this.tweenActive = false;
+        } else {
+          const alpha = 1 - Math.exp(-dt * 6.8);
+          this.camera.position.lerp(this.tweenCamGoal, alpha);
+          this.controls.target.lerp(this.tweenTargetGoal, alpha);
+          if (
+            this.camera.position.distanceToSquared(this.tweenCamGoal) < 0.12 &&
+            this.controls.target.distanceToSquared(this.tweenTargetGoal) < 0.12
+          ) {
+            this.tweenActive = false;
+          }
         }
       }
       this.controls.update();

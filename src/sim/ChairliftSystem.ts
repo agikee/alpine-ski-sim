@@ -86,6 +86,7 @@ export class ChairliftSystem {
     return [sorted[Math.floor((sorted.length - 1) * 0.1)], sorted[Math.ceil((sorted.length - 1) * 0.9)]];
   }
   public singlesEfficiencyDeltaPct = 0;
+  public singlesDeltaMeasured = false;
 
   private readonly defaultChairCount: number;
   private timing?: LiftTiming;
@@ -720,9 +721,11 @@ export class ChairliftSystem {
       const avgOff = this.waitSamplesOff.reduce((a, b) => a + b, 0) / this.waitSamplesOff.length;
       if (avgOff > 0.1) {
         this.singlesEfficiencyDeltaPct = ((avgOff - avgOn) / avgOff) * 100;
+        this.singlesDeltaMeasured = true;
       }
     } else {
-      this.singlesEfficiencyDeltaPct = this.singlesLineOpen ? 28.5 : 0;
+      this.singlesEfficiencyDeltaPct = 0;
+      this.singlesDeltaMeasured = false;
     }
   }
 }

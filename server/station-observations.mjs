@@ -1,5 +1,5 @@
 import { stationHourMs } from '../src/sim/stationClock.ts';
-import { MAX_OPENING_STATION_AGE_MS, openingStationCutoff, parseSnotelPayload } from '../src/sim/liveResortFeed.ts';
+import { configuredDepthStation, MAX_OPENING_STATION_AGE_MS, openingStationCutoff, parseSnotelPayload } from '../src/sim/liveResortFeed.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import imported from '../src/sim/resorts/generated/imported-resorts.json' with { type: 'json' };
@@ -292,12 +292,20 @@ export async function fetchSnotelBatchReadings(
   return readings;
 }
 
+export function openingDepthStation(resort) {
+  const configured = configuredDepthStation(resort);
+  if (configured?.provider === 'JMA') return { ...configured, depth: true };
+  const station = validationStation(resort);
+  if (station) return station;
+  return configured ? { ...configured, depth: true } : undefined;
+}
+
 // Strictly causal fallback when live station fetches time out: read the latest depth observation
 // already received into the local journal before both nowMs and the resort's pre-opening cutoff,
 // within the same 12-hour freshness and elevation-span guards as live fetches.
 export function cachedOpeningDepthReading(journal, resort, block, nowMs = Date.now()) {
   if (!journal || !resort || !block) return null;
-  const station = validationStation(resort);
+  const station = openingDepthStation(resort);
   if (!station?.depth) return null;
   if (!(station.elevationM >= resort.baseElevationM && station.elevationM <= resort.summitElevationM)) return null;
   const times = block.hourly?.time;
@@ -356,7 +364,7 @@ function fetchRegionalPayload(
   return promise;
 }
 
-// Fetch a fresh pre-opening depth reading for configured non-SNOTEL gauges (BC Snow Survey, CDEC).
+// Fetch a fresh pre-opening depth reading for configured non-SNOTEL gauges (BC Snow Survey, CDEC, JMA).
 // Enforces the exact same pre-opening cutoff, elevation bounds, and 12h freshness guard as SNOTEL.
 export async function fetchRegionalDepthReading(
   resort,
@@ -365,7 +373,7 @@ export async function fetchRegionalDepthReading(
   nowMs = Date.now(),
   { cache, timeoutMs = 8000, retries = 1, retryDelayMs = SNOTEL_RETRY_BASE_MS } = {},
 ) {
-  const station = validationStation(resort);
+  const station = openingDepthStation(resort);
   if (!station?.depth || station.provider === 'SNOTEL') return null;
   if (!(station.elevationM >= resort.baseElevationM && station.elevationM <= resort.summitElevationM)) return null;
   const times = block?.hourly?.time;
@@ -373,6 +381,44 @@ export async function fetchRegionalDepthReading(
   if (!block || !time) return null;
   const cutoff = Math.min(nowMs, openingStationCutoff(block, resort, time));
   if (!Number.isFinite(cutoff)) return null;
+  if (station.provider === 'JMA') {
+    const blocks = [];
+    const seen = new Set();
+    for (let ago = 0; ago <= 12; ago += 3) {
+      const jst = new Date(cutoff + (9 - ago) * 3_600_000);
+      const h = jst.getUTCHours();
+      const b = jst.toISOString().slice(0, 10).replaceAll('-', '') + '_' + String(h - h % 3).padStart(2, '0');
+      if (!seen.has(b)) { seen.add(b); blocks.push(b); }
+    }
+    let latest = null;
+    for (const blk of blocks) {
+      const url = 'https://www.jma.go.jp/bosai/amedas/data/point/' + station.id + '/' + blk + '.json';
+      try {
+        const { skipped, raw } = await fetchRegionalPayload(url, 'JMA', request, {
+          cache, timeoutMs, retries, retryDelayMs,
+        });
+        if (skipped || !raw) continue;
+        const samples = parseStationData(station, raw)
+          .filter(s => s.metric === 'depthCm' && s.at <= cutoff && cutoff - s.at <= MAX_OPENING_STATION_AGE_MS)
+          .sort((a, b) => b.at - a.at);
+        if (samples[0] && (!latest || samples[0].at > latest.at)) {
+          latest = samples[0];
+          break;
+        }
+      } catch {
+        // Try earlier 3-hour JST block within the 12h freshness window.
+      }
+    }
+    if (!latest) return null;
+    const observedAt = new Date(latest.at).toISOString();
+    return {
+      triplet: station.id,
+      stationName: station.name,
+      snowDepthCm: latest.value,
+      observedDate: observedAt.slice(0, 10),
+      observedAt,
+    };
+  }
   const anchorDate = time.slice(0, 10);
   const url = regionalSnowStationUrl(station, shiftDateIso(anchorDate, -2), shiftDateIso(anchorDate, 1));
   if (!url) return null;

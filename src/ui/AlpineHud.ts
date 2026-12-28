@@ -1069,7 +1069,7 @@ export class AlpineHud {
         </section>
       </aside>
 
-      <div class="ride-self-banner glass-panel hud-interactive hidden" id="ride-self-banner" role="status" aria-live="polite">
+      <div class="ride-self-banner glass-panel hud-interactive hidden" id="ride-self-banner" role="region" aria-label="Live run telemetry">
         <span class="ride-pill-live" id="ride-active-trail"></span>
         <div class="ride-lean-bar" id="ride-lean-bar" title="Live edge carve angle"><span class="ride-lean-thumb" id="ride-lean-thumb"></span></div>
         <span class="ride-telemetry" id="ride-self-stats">0 km/h · 1.0G · Corduroy</span>
@@ -5494,8 +5494,12 @@ export class AlpineHud {
 
     this.singlesBadge.className = `efficiency-badge ${singlesOpen ? 'on' : 'off'}`;
     if (singlesOpen) {
-      const boost = Math.max(12, Math.round(t.singlesEfficiencyDeltaPct || 28));
-      this.singlesBadge.textContent = `Singles +${boost}%`;
+      if (t.singlesDeltaMeasured) {
+        const delta = Math.round(t.singlesEfficiencyDeltaPct);
+        this.singlesBadge.textContent = `Singles ${delta >= 0 ? '+' : ''}${delta}%`;
+      } else {
+        this.singlesBadge.textContent = 'Singles On';
+      }
     } else {
       this.singlesBadge.textContent = 'Groups Only';
     }
