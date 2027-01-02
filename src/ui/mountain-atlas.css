@@ -280,6 +280,24 @@
   color: #161826;
   font-weight: 700;
 }
+.sim-override-pill {
+  appearance: none;
+  border: 1px solid #6d774d;
+  background: #282d2d;
+  color: var(--atlas-lime);
+  font: 600 11px/1.1 var(--atlas-font);
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+.sim-override-pill[hidden] { display: none; }
+.sim-override-pill:active { transform: scale(0.97); }
+.sim-override-pill:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .sim-override-pill:hover { background: #363e34; border-color: var(--atlas-lime); }
+}
 .forecast-clock label, .forecast-weather dt, .forecast-dock #forecast-provenance { color: #c8cada; }
 .forecast-dock #forecast-provenance a {
   color: #aeb2cc;
@@ -1103,6 +1121,48 @@ dialog.resort-picker-dialog {
   color: #ffffff;
   font-weight: 700;
 }
+#picker-compare .compare-sim-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 10px;
+  background: #f2f2f8;
+  border: 1px solid #d5d7e2;
+}
+#picker-compare .compare-wx-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--atlas-dim);
+  font: 600 12px/1 var(--atlas-font);
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+#picker-compare .compare-wx-btn:active { transform: scale(0.97); }
+#picker-compare .compare-wx-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  #picker-compare .compare-wx-btn:not(.active):hover {
+    color: var(--atlas-ink);
+    background: #dfe1ee;
+  }
+}
+#picker-compare .compare-wx-btn.active {
+  background: var(--atlas-blue);
+  color: #ffffff;
+  font-weight: 700;
+}
+.picker-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#btn-share-compare[hidden] { display: none; }
 #resort-picker-popover .comparison-location {
   color: var(--atlas-ink);
   font-size: var(--atlas-fs-meta);
@@ -4733,7 +4793,9 @@ body.is-placing-obstacle canvas {
   .slope-card-close:active,
   .slope-card-actions .hud-btn:active,
   .day-switch-btn:active,
+  .sim-override-pill:active,
   #picker-compare .crowd-preset-btn:active,
+  #picker-compare .compare-wx-btn:active,
   .quick-sim-chip:active {
     transform: none;
   }

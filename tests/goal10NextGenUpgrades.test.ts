@@ -477,8 +477,9 @@ describe('Goal 10 Next-Generation Alpine Simulation Upgrades', () => {
       resort: 'palisades-tahoe',
       profile: 'powder_freeride',
       hour: 13.25,
+      day: 'tomorrow',
       wx: 'cold_powder',
-      crowd: 240,
+      crowd: 460,
       mix: 'expert_day',
     }, '?debug=1');
     expect(q).toContain('debug=1');
@@ -487,8 +488,9 @@ describe('Goal 10 Next-Generation Alpine Simulation Upgrades', () => {
       resort: 'palisades-tahoe',
       profile: 'powder_freeride',
       hour: 13.25,
+      day: 'tomorrow',
       wx: 'cold_powder',
-      crowd: 240,
+      crowd: 460,
       mix: 'expert_day',
     });
 
@@ -499,7 +501,7 @@ describe('Goal 10 Next-Generation Alpine Simulation Upgrades', () => {
     expect(bad.wx).toBeUndefined();
     expect(bad.mix).toBeUndefined();
     expect(bad.hour).toBe(16);
-    expect(bad.crowd).toBe(350);
+    expect(bad.crowd).toBe(500);
 
     // Regional benchmark includes 5-factor bars, 08:00-16:00 sparkline curves & bestWindow
     const rec = evaluateRegionalPhysicsRecommendation({

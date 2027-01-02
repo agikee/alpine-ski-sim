@@ -1,6 +1,6 @@
 import coverage from '../../config/mapped-resorts.json' with { type: 'json' };
 import { SIMULATOR_REGISTRY } from './resorts/resortRegistry.ts';
-import type { RiderProfile, ScenarioId, SkillMixPreset, WeatherEditContext, WeatherOverrides } from './types.ts';
+import type { ForecastDay, RiderProfile, ScenarioId, SkillMixPreset, WeatherEditContext, WeatherOverrides } from './types.ts';
 
 interface SharedWeather extends WeatherEditContext {
   inputs: Partial<WeatherOverrides>;
@@ -11,6 +11,7 @@ export interface SimUrlState {
   area?: string;
   profile?: RiderProfile;
   hour?: number;
+  day?: ForecastDay;
   wx?: ScenarioId | 'live';
   crowd?: number;
   mix?: SkillMixPreset;
@@ -104,6 +105,11 @@ export function parseSimUrlState(search: string): SimUrlState {
     }
   }
 
+  const day = params.get('day');
+  if (day === 'today' || day === 'tomorrow') {
+    out.day = day;
+  }
+
   const wx = params.get('wx') as (ScenarioId | 'live') | null;
   if (wx && VALID_WX.has(wx)) {
     out.wx = wx;
@@ -113,7 +119,7 @@ export function parseSimUrlState(search: string): SimUrlState {
   if (crowdRaw !== null && crowdRaw !== '') {
     const c = Number.parseInt(crowdRaw, 10);
     if (Number.isFinite(c)) {
-      out.crowd = Math.max(80, Math.min(350, c));
+      out.crowd = Math.max(80, Math.min(500, c));
     }
   }
 
@@ -136,7 +142,7 @@ export function parseSimUrlState(search: string): SimUrlState {
 }
 
 export function buildSimUrlSearch(
-  state: Required<Omit<SimUrlState, 'weather' | 'area' | 'hour'>> & Pick<SimUrlState, 'weather' | 'area' | 'hour'>,
+  state: Required<Omit<SimUrlState, 'weather' | 'area' | 'hour' | 'day'>> & Pick<SimUrlState, 'weather' | 'area' | 'hour' | 'day'>,
   baseSearch = '',
 ): string {
   const cleanBase = baseSearch.startsWith('?') ? baseSearch.slice(1) : baseSearch;
@@ -155,10 +161,12 @@ export function buildSimUrlSearch(
   } else {
     params.delete('hour');
   }
+  if (state.day === 'tomorrow') params.set('day', 'tomorrow');
+  else params.delete('day');
   if (VALID_WX.has(state.wx)) {
     params.set('wx', state.wx);
   }
-  params.set('crowd', String(Math.round(Math.max(80, Math.min(350, state.crowd)))));
+  params.set('crowd', String(Math.round(Math.max(80, Math.min(500, state.crowd)))));
   if (VALID_MIX.has(state.mix)) {
     params.set('mix', state.mix);
   }

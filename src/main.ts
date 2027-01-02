@@ -215,8 +215,8 @@ export async function bootstrap(): Promise<void> {
   let lastTime = performance.now();
   let animateFrame: FrameRequestCallback | null = null;
   let liveModeActive = !IS_SITES_DEMO;
-  let selectedForecastDay: ForecastDay = 'today';
-  let userChoseForecastDay = false;
+  let selectedForecastDay: ForecastDay = urlInit.day ?? 'today';
+  let userChoseForecastDay = urlInit.day !== undefined;
   let liveRequestSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
@@ -236,6 +236,7 @@ export async function bootstrap(): Promise<void> {
         area: sim.sectorTerrain && isExploredArea(sim.sectorTerrain.spec) ? sim.sectorTerrain.spec.podId.slice(8) : undefined,
         profile: hud.getRiderProfile(),
         hour: includeClockHour ? sim.conditions.selectedHour : undefined,
+        day: liveModeActive && selectedForecastDay === 'tomorrow' ? 'tomorrow' : undefined,
         wx: liveModeActive && liveWeatherAvailable(snap.resort.id) && !snap.weatherEdited ? 'live' : snap.scenarioId,
         crowd: Math.round(sim.conditions.crowdFactor * 280),
         mix: sim.skillMix,
@@ -1067,6 +1068,18 @@ export async function bootstrap(): Promise<void> {
       liveModeActive = true;
       void applyLiveForActiveResort(true);
     },
+    onResetToLive: () => {
+      const resortId = sim.conditions.resort.id;
+      if (!liveWeatherAvailable(resortId)) return;
+      liveModeActive = true;
+      const cached = baseLiveFeeds[resortId];
+      if (cached && !cached.isStaleFallback && Date.now() - cached.fetchedAtMs < LIVE_CACHE_TTL_MS) {
+        hud.setLiveStatusMessage(null, false);
+        applyCurrentLiveFeed(cached, sim.conditions.selectedHour);
+        return;
+      }
+      void applyLiveForActiveResort(false);
+    },
     onWeatherChange: (patch) => {
       liveRequestSeq++;
       hud.setLiveStatusMessage(null);
@@ -1334,6 +1347,13 @@ export async function bootstrap(): Promise<void> {
       saveUserPreferencesPatch({ homeResortId: resortId });
     },
     onShareScenario: () => getShareUrl().href,
+    onShareCompare: (regionId, winnerResortId) => {
+      const url = getShareUrl(!followLiveClock);
+      if (winnerResortId) url.searchParams.set('resort', winnerResortId);
+      url.searchParams.set('compare', regionId);
+      url.searchParams.delete('area');
+      return url.href;
+    },
     onExportSnapshot: async () => {
       const { exportSnapshotCard } = await import('./render/SnapshotCardExporter.ts');
       const focus = cameraRig.getLookFocusXZ(sim);

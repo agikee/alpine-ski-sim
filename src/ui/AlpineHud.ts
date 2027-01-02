@@ -210,6 +210,7 @@ export interface HudCallbacks {
   onMogulsToggle: (visible: boolean) => void;
   onScenarioChange: (scenario: ScenarioId, resetBase?: boolean) => void;
   onRefreshLive: () => void;
+  onResetToLive?: () => void;
   onWeatherChange: (patch: Partial<WeatherOverrides>) => void;
   onOverlayChange: (mode: OverlayMode) => void;
   onPinsToggle: (visible: boolean) => void;
@@ -251,6 +252,7 @@ export interface HudCallbacks {
   onTouchRideControl?: (control: 'left' | 'right' | 'tuck' | 'brake' | 'jump', pressed: boolean) => void;
   onExportSnapshot?: () => Promise<boolean> | boolean;
   onShareScenario?: () => string;
+  onShareCompare?: (regionId: RegionId, winnerResortId?: string) => string;
   onHomeResortChange?: (resortId: string | undefined) => void;
 }
 
@@ -470,6 +472,10 @@ export class AlpineHud {
   private readonly compareNavBtn: HTMLButtonElement;
   private readonly compareDaySwitchEl: HTMLElement;
   private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
+  private readonly compareWxButtons: NodeListOf<HTMLButtonElement>;
+  private readonly shareCompareBtn: HTMLButtonElement;
+  private readonly simResetLiveBtn: HTMLButtonElement;
+  private activeCompareWxPreset: 'live' | 'storm' | 'wind' | 'warm' | null = 'live';
   private readonly directoryRegion: HTMLSelectElement;
   private readonly passFilter: HTMLSelectElement;
   private browseRegion = 'all';
@@ -1202,6 +1208,13 @@ export class AlpineHud {
                 <button type="button" class="crowd-preset-btn" data-crowd-preset="460" aria-pressed="false">Busy</button>
               </div>
             </div>
+            <div class="compare-sim-row" role="group" aria-label="Simulate weather across region">
+              <span class="compare-crowd-label">Weather</span>
+              <button type="button" class="compare-wx-btn active" data-compare-wx="live" aria-pressed="true">Live</button>
+              <button type="button" class="compare-wx-btn" data-compare-wx="storm" aria-pressed="false">+25 cm storm</button>
+              <button type="button" class="compare-wx-btn" data-compare-wx="wind" aria-pressed="false">Windy</button>
+              <button type="button" class="compare-wx-btn" data-compare-wx="warm" aria-pressed="false">Warm</button>
+            </div>
           </div>
           <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
           <div id="picker-compare-content" class="picker-compare-content" hidden>
@@ -1247,7 +1260,10 @@ export class AlpineHud {
           </div>
         </div>
         <footer class="picker-footer">
-          <button type="button" class="hud-btn share-link-btn" id="btn-picker-view" aria-controls="picker-compare">Compare conditions</button>
+          <div class="picker-footer-actions">
+            <button type="button" class="hud-btn share-link-btn" id="btn-picker-view" aria-controls="picker-compare">Compare conditions</button>
+            <button type="button" class="hud-btn share-link-btn" id="btn-share-compare" hidden>Share pick</button>
+          </div>
           <details id="resort-options">
             <summary>Resort options</summary>
             <p id="picker-current-resort" class="picker-current-resort"></p>
@@ -1590,6 +1606,7 @@ export class AlpineHud {
                 <button type="button" class="day-switch-btn active" data-forecast-day="today" aria-pressed="true">Today</button>
                 <button type="button" class="day-switch-btn" data-forecast-day="tomorrow" aria-pressed="false">Tomorrow</button>
               </div>
+              <button type="button" class="sim-override-pill" id="btn-sim-reset-live" hidden title="Return from custom simulation to the live weather forecast">Simulated · Reset to live</button>
             </div>
             <time id="lbl-solar"></time><small id="playback-date"></small>
           </div>
@@ -1826,6 +1843,53 @@ export class AlpineHud {
     this.compareNavBtn = root.querySelector('#btn-compare-resorts')!;
     this.compareDaySwitchEl = root.querySelector('#compare-day-switch')!;
     this.crowdPresetButtons = root.querySelectorAll<HTMLButtonElement>('[data-crowd-preset]');
+    this.compareWxButtons = root.querySelectorAll<HTMLButtonElement>('[data-compare-wx]');
+    this.shareCompareBtn = root.querySelector('#btn-share-compare')!;
+    this.simResetLiveBtn = root.querySelector('#btn-sim-reset-live')!;
+    this.simResetLiveBtn.addEventListener('click', () => {
+      this.activeCompareWxPreset = 'live';
+      if (this.cb.onResetToLive) this.cb.onResetToLive();
+      else this.cb.onRefreshLive();
+    });
+    let shareCompareTimer: number | undefined;
+    this.shareCompareBtn.addEventListener('click', async () => {
+      const shareUrl = this.cb.onShareCompare?.(this.selectedRegionId, this.lastWinnerResortId || undefined) ?? window.location.href;
+      window.clearTimeout(shareCompareTimer);
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        this.shareCompareBtn.textContent = 'Link copied!';
+      } catch {
+        const manualUrl = this.pickerPopoverEl.querySelector<HTMLInputElement>('#manual-share-url')!;
+        const options = this.pickerPopoverEl.querySelector<HTMLDetailsElement>('#resort-options')!;
+        options.open = true;
+        manualUrl.value = shareUrl;
+        manualUrl.hidden = false;
+        manualUrl.focus();
+        manualUrl.select();
+        this.shareCompareBtn.textContent = 'Link ready';
+      }
+      shareCompareTimer = window.setTimeout(() => {
+        this.shareCompareBtn.textContent = 'Share pick';
+      }, 1800);
+    });
+    this.compareWxButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const wx = btn.dataset.compareWx as 'live' | 'storm' | 'wind' | 'warm' | undefined;
+        if (!wx) return;
+        this.activeCompareWxPreset = wx;
+        this.syncCompareWxButtons();
+        if (wx === 'live') {
+          if (this.cb.onResetToLive) this.cb.onResetToLive();
+          else this.cb.onRefreshLive();
+        } else if (wx === 'storm') {
+          this.cb.onWeatherChange({ overnightFreshCm: 25, snowfallCmHr: 2.5, cloudCover: 0.72, basePeakTempC: -3, rainMmHr: 0 });
+        } else if (wx === 'wind') {
+          this.cb.onWeatherChange({ summitWindKmh: 65, windGustKmh: 85, cloudCover: 0.65 });
+        } else if (wx === 'warm') {
+          this.cb.onWeatherChange({ basePeakTempC: 7, cloudCover: 0.25, snowfallCmHr: 0, rainMmHr: 0 });
+        }
+      });
+    });
     this.crowdPresetButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const count = Number.parseInt(btn.dataset.crowdPreset ?? '260', 10);
@@ -3272,6 +3336,7 @@ export class AlpineHud {
     this.pickerViewButton.textContent = mode === 'browse' ? 'Compare conditions' : 'Browse resorts';
     this.pickerViewButton.setAttribute('aria-controls', mode === 'browse' ? 'picker-compare' : 'picker-browse');
     this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
+    this.shareCompareBtn.hidden = mode !== 'compare';
     if (mode === 'compare') {
       const targetRegion = fromBrowse
         ? (this.browseComparisonRegion ?? this.selectedRegionId)
@@ -4000,6 +4065,14 @@ export class AlpineHud {
     }
   }
 
+  private syncCompareWxButtons(): void {
+    this.compareWxButtons.forEach((btn) => {
+      const active = btn.dataset.compareWx === this.activeCompareWxPreset;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
   public setForecastDayUi(day: ForecastDay, loading = false): void {
     this.forecastDaySwitchEl.classList.toggle('is-loading', loading);
     this.compareDaySwitchEl.classList.toggle('is-loading', loading);
@@ -4078,8 +4151,16 @@ export class AlpineHud {
 
     const hrStr = formatHourLabel(snap.selectedHour);
     const isTomorrow = snap.weatherObservation?.targetDay === 'tomorrow';
+    const isLiveClean = snap.dataSource === 'live_api' && !snap.weatherEdited;
     this.forecastDaySwitchEl.hidden = snap.dataSource !== 'live_api';
     this.compareDaySwitchEl.hidden = snap.dataSource !== 'live_api';
+    this.simResetLiveBtn.hidden = IS_SITES_DEMO || !liveWeatherAvailable(snap.resort.id) || isLiveClean;
+    if (isLiveClean) {
+      this.activeCompareWxPreset = 'live';
+    } else if (this.activeCompareWxPreset === 'live') {
+      this.activeCompareWxPreset = null;
+    }
+    this.syncCompareWxButtons();
     if (snap.dataSource === 'live_api') {
       this.setForecastDayUi(isTomorrow ? 'tomorrow' : 'today', false);
     }
@@ -6134,12 +6215,18 @@ export class AlpineHud {
     const mogBetter =
       this.riderProfile === 'mogul_expert' ? cmp.mogulCmDelta > 0 : cmp.mogulCmDelta < 0;
 
+    const waitChipHtml = cmp.liftWaitSecDelta === null || Math.abs(cmp.liftWaitSecDelta) < 4
+      ? ''
+      : Math.abs(cmp.liftWaitSecDelta) >= 45
+        ? `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? '−' : '+'}~${Math.max(1, Math.round(Math.abs(cmp.liftWaitSecDelta) / 60))} min Wait</span>`
+        : `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? 'Faster lifts' : 'Busier lifts'}</span>`;
+
     this.pickerH2hDeltasEl.innerHTML = `
       <span class="${chipCls(cmp.scoreDelta > 0, Math.abs(cmp.scoreDelta) < 0.05)}">${sgn(Number(cmp.scoreDelta.toFixed(1)))} Score</span>
       <span class="${chipCls(cmp.avgSpeedKmhDelta > 0, Math.abs(spdVal) < 1)}">${sgn(spdVal, spdUnit)} Glide</span>
       <span class="${chipCls(cmp.scrapedIcePctDelta < 0, Math.abs(cmp.scrapedIcePctDelta) < 2)}">${sgn(cmp.scrapedIcePctDelta, '%')} Ice</span>
       <span class="${chipCls(mogBetter, Math.abs(cmp.mogulCmDelta) < 2)}">${sgn(mogVal, mogUnit)} Bumps</span>
-      ${cmp.liftWaitSecDelta === null ? '' : `<span class="${chipCls(cmp.liftWaitSecDelta < 0, Math.abs(cmp.liftWaitSecDelta) < 2)}">${sgn(cmp.liftWaitSecDelta, 's')} Wait</span>`}
+      ${waitChipHtml}
       <span class="${chipCls(cmp.openLiftsA > cmp.openLiftsB, cmp.openLiftsA === cmp.openLiftsB)}">${cmp.openLiftsA}/${cmp.totalLiftsA} vs ${cmp.openLiftsB}/${cmp.totalLiftsB} Lifts</span>
     `;
     this.pickerH2hVerdictEl.textContent = cmp.verdictSummary;

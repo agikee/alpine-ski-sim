@@ -4094,7 +4094,8 @@ export function computeHeadToHeadComparison(
     reasons.push(`${formatDepth(Math.abs(dMog), units)} smoother runs`);
   }
   if (dWait !== null && dWait <= -4) {
-    reasons.push(`${Math.abs(dWait)}s shorter lift wait`);
+    const absWait = Math.abs(dWait);
+    reasons.push(absWait >= 45 ? `~${Math.max(1, Math.round(absWait / 60))} min shorter lift lines` : 'faster lift flow');
   }
   if (reasons.length === 0) {
     const freshDiff = win.freshCm - lose.freshCm;
