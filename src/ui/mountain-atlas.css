@@ -2707,6 +2707,26 @@ dialog.resort-picker-dialog {
   .atlas-key-slot .quality-lens-legend { padding-top: 8px; }
   .atlas-key-slot .quality-lens-legend ul { gap: 3px 5px; margin-top: 5px; }
 }
+@media (min-width: 960px) and (min-height: 600px) and (max-height: 740px) {
+  .hud-topbar { padding: 9px 14px 8px; gap: 5px; }
+  .atlas-mast { padding-bottom: 6px; }
+  .atlas-terrain svg { height: 52px; }
+  #btn-ride-self { min-height: 36px; padding: 5px 10px; }
+  .mountain-nav { padding-top: 5px; gap: 1px; }
+  .mountain-nav .hud-btn { min-height: 29px; }
+  .atlas-key-slot .quality-lens-legend { padding-top: 6px; }
+  .atlas-key-slot .quality-lens-legend ul { gap: 2px 5px; margin-top: 4px; }
+}
+@media (min-width: 960px) and (max-width: 1120px) and (min-height: 600px) {
+  :root { --atlas-rail: 224px; }
+  .forecast-dock { grid-template-columns: 1fr; padding: 9px 14px 7px; gap: 5px; }
+  .forecast-header, .forecast-header:has(#btn-jump-best-hour[hidden]) { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; }
+  .forecast-clock time { font-size: 26px; }
+  .forecast-weather { justify-self: end; gap: 18px; }
+  .forecast-controls { gap: 10px; }
+  .view-settings, .lab-drawer, .trail-map-card { width: min(344px, calc(100% - 32px)); }
+  .selected-slope-card { width: min(276px, calc(100vw - var(--atlas-rail) - 32px)); }
+}
 
 /* Compact screens keep the location above the mountain and navigation under the timeline. */
 @media (max-width:959px), (max-height:599px) {
@@ -3017,6 +3037,9 @@ dialog.resort-picker-dialog {
 .trail-map-card[data-scope="resort"] #btn-trail-all { display: none; }
 .trail-map-card[data-scope="resort"] { width: min(390px, calc(100vw - 24px)); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 14px; }
 .trail-map-card[data-scope="resort"].is-expanded { width: min(620px, calc(100vw - 24px)); }
+@media (min-width: 960px) and (max-width: 1120px) and (min-height: 600px) {
+  .trail-map-card[data-scope="resort"] { width: min(344px, calc(100% - 32px)); }
+}
 .trail-map-svg :is(.map-landmark-vista text, .map-landmark-ridge text, .map-landmark-gate text, .map-elev-lbl) {
   paint-order: stroke;
   stroke: #0b1526;
@@ -4103,6 +4126,21 @@ dialog.resort-picker-dialog {
   #hud-root:has(.day-plan:not([hidden]), .trail-map-card:not([hidden]), .lab-drawer:not([hidden]), .view-settings:not([hidden]), .scale-guide-popover:not([hidden]), #forecast-graph-wrap:not([hidden])) :is(.selected-slope-card, .atlas-top-controls),
   #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-top-controls {
     display: none;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 959px) and (min-height: 600px) {
+  .selected-slope-card {
+    left: 12px;
+    right: auto;
+    width: min(388px, calc(100vw - 320px));
+  }
+  .atlas-top-controls {
+    top: 71px;
+    right: 12px;
+  }
+  #hud-root:has(.selected-slope-card.is-mobile-expanded) .atlas-top-controls {
+    display: flex;
   }
 }
 
