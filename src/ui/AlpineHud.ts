@@ -2957,7 +2957,14 @@ export class AlpineHud {
     if (this.forecastChartOpen === open) return;
     this.forecastChartOpen = open;
     this.forecastGraphWrapEl.hidden = !open;
-    if (open && this.lastSnap) this.hourlyChart.render(this.lastSnap, this.units, computeConditionOutlook(this.lastSnap, this.riderProfile));
+    if (open && this.lastSnap) {
+      const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
+      this.hourlyChart.render(
+        this.lastSnap,
+        this.units,
+        computeConditionOutlook(this.lastSnap, this.riderProfile, exp.overallScore),
+      );
+    }
     this.chartToggleBtn.classList.toggle('active', open);
     this.chartToggleBtn.setAttribute('aria-expanded', String(open));
   }
@@ -3061,14 +3068,14 @@ export class AlpineHud {
       : ' · Mapped descent · Lift return unverified');
     const source = forecastSource(snap);
     find('#plan-context').textContent = source === 'Weather forecast'
-      ? 'Experimental lap windows · resort time' : 'Simulation preview · resort time';
+      ? 'Modeled lap windows · resort time' : 'Simulation preview · resort time';
     const maximum = this.planLevel.value as TrailDifficulty;
     const assumptions = planTiming(sector, queue, maximum);
     const planLift = sector.podLifts[assumptions.liftIdx ?? 0];
     if (assumptions.liftTimeSource) {
       const minutes = Math.round(assumptions.liftSec / 30) / 2;
       const duration = minutes > 0 ? `About ${minutes} min` : 'Under ½ min';
-      const source = { estimated: 'Map-based estimate', recorded: 'Recorded ride', published: 'Operator ride time',
+      const source = { estimated: 'Map-based estimate', recorded: 'Timed lift ride', published: 'Operator ride time',
         nominal: 'Nominal ride estimate', supplied: '' }[assumptions.liftTimeSource];
       if (source) find('#plan-context').append(` · ${source}`);
       find('#plan-context').append(` · ${duration} on the lift at normal speed, plus the queue and descent.`);
@@ -3116,8 +3123,13 @@ export class AlpineHud {
         name.textContent = formatDisplayTrailName(leg.trail.name);
         name.title = leg.trail.name;
         const detail = document.createElement('span');
-        const skiTime = leg.timing ? ` · ~${Math.round(leg.timing.ridingMinutes)} min skiing` : '';
-        detail.textContent = `${leg.trail.difficulty} · ${leg.surface}${skiTime}`;
+        detail.append(`${leg.trail.difficulty} · ${leg.surface}`);
+        if (leg.timing) {
+          const skiTimeEl = document.createElement('span');
+          skiTimeEl.className = 'plan-ski-time';
+          skiTimeEl.textContent = ` · ~${Math.round(leg.timing.ridingMinutes)} min skiing`;
+          detail.append(skiTimeEl);
+        }
         const arrow = document.createElement('span');
         arrow.className = 'plan-arrow';
         arrow.setAttribute('aria-hidden', 'true');
@@ -4401,7 +4413,7 @@ export class AlpineHud {
     // Sync the report and hourly forecast.
     const v = snap.verdict;
     this.syncExperienceUi(exp);
-    const outlook = computeConditionOutlook(snap, this.riderProfile);
+    const outlook = computeConditionOutlook(snap, this.riderProfile, exp.overallScore);
     this.simpleTrendPillEl.textContent = outlook.trendLabel;
     this.simpleTrendPillEl.className = `trend-outlook-pill ${outlook.trend}`;
     this.simpleHeadlineEl.textContent = `${v.headline}`;

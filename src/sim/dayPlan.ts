@@ -54,6 +54,7 @@ interface LapEstimate {
   descentSec: number;
   accessSec: number;
   ridingMinutes: number;
+  namedShare: number;
 }
 
 function liftConnectedLoopTrails(sector: ResortSectorTerrain, liftIdx: number): number[] {
@@ -122,10 +123,18 @@ function estimateLap(trail: TrailSummary, sector: ResortSectorTerrain, profile: 
   const speed = { family_beginner: 4.2, frontside_carver: 7, powder_freeride: 5.7, mogul_expert: 4.8 }[profile];
   const descentSec = Math.max(15, trail.lengthM / speed);
   const length = sector.compiledTrails[trail.trailIdx].totalLen / sector.spec.worldUnitsPerMeter;
-  const accessSec = Math.max(0, length - trail.lengthM) / 3.2;
-  const cycleSec = assumptions.liftSec + (assumptions.typicalQueueSec ?? 0) + descentSec + accessSec;
-  return { liftSec: assumptions.liftSec, queueSec: assumptions.typicalQueueSec, descentSec, accessSec,
-    ridingMinutes: windowMinutes * descentSec / cycleSec };
+  const connectorSpeed = Math.min(speed, 4.8);
+  const accessSec = Math.max(0, length - trail.lengthM) / connectorSpeed;
+  const skiSec = descentSec + accessSec;
+  const cycleSec = assumptions.liftSec + (assumptions.typicalQueueSec ?? 0) + skiSec;
+  return {
+    liftSec: assumptions.liftSec,
+    queueSec: assumptions.typicalQueueSec,
+    descentSec,
+    accessSec,
+    ridingMinutes: windowMinutes * skiSec / cycleSec,
+    namedShare: descentSec / cycleSec,
+  };
 }
 
 interface Candidate {
@@ -299,8 +308,8 @@ export function buildDayPlan(
         if (timing) {
           const minutes = (window.end - window.start) * 60;
           candidate.timing = estimateLap(trail, sector, profile, minutes, timing);
-          // Use the forecast fit across the window and how much of it is spent descending.
-          candidate.planScore = candidate.score + (candidate.timing.ridingMinutes / minutes) * 0.7 * snow.length;
+          // Use the forecast fit across the window and reward runs with higher named-run skiing share per lap.
+          candidate.planScore = candidate.score + candidate.timing.namedShare * 0.7 * snow.length;
         }
         window.options.push(candidate);
       }
@@ -352,7 +361,7 @@ export function buildDayPlan(
       const alternative = options.filter(option => option !== chosen)
         .sort((a, b) => (b.planScore ?? 0) - (a.planScore ?? 0))[0];
       if (alternative && (chosen.planScore ?? 0) > (alternative.planScore ?? 0) &&
-          chosen.score <= alternative.score && leg.timing.ridingMinutes > (alternative.timing?.ridingMinutes ?? 0)) {
+          chosen.score <= alternative.score && leg.timing.namedShare > (alternative.timing?.namedShare ?? 0)) {
         leg.reason = `This lap leaves more estimated time skiing than ${alternative.trail.name} in this window.`;
       }
       const later = best.legs.slice(index + 1).find(item => item.trail && item.start > leg.start &&

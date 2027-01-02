@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   MountainConditionsEngine,
   computeConditionOutlook,
+  computeExperienceReport,
 } from '../src/sim/MountainConditionsEngine.ts';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
@@ -109,4 +110,15 @@ it('keeps the modeled day identical across timeline positions and invalidates it
 
   engine.setOverrides({ basePeakTempC: 16 });
   expect(engine.solveAtHour(8).hourly).not.toEqual(opening.hourly);
+});
+
+it('anchors the hourly outlook curve to the multi-factor experience score at the selected hour', () => {
+  const resort = getResortProfile('heavenly-tahoe');
+  const engine = new MountainConditionsEngine(resort, getResortSectorTerrain(resort.id));
+  engine.setScenario('bluebird_corn');
+  const snap = engine.solveAtHour(9.0);
+  const exp = computeExperienceReport(snap, undefined, 'metric', 'frontside_carver');
+  const outlook = computeConditionOutlook(snap, 'frontside_carver', exp.overallScore);
+  const atNine = outlook.hourly.find((h) => h.hour === 9)!;
+  expect(Math.abs(atNine.score - exp.overallScore)).toBeLessThanOrEqual(0.11);
 });

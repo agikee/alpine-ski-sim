@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { buildDayPlan, explainDayPlan, TRAIL_LEVELS } from '../src/sim/dayPlan.ts';
+import { buildDayPlan, explainDayPlan, planTiming, TRAIL_LEVELS } from '../src/sim/dayPlan.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
@@ -91,4 +91,16 @@ it('explains the same forecast differently for powder and carving, and identifie
     ...point, trailSnow: point.trailSnow.map((snow, index) => ({ ...snow, minDepthCm: index === a.trailIdx ? 75 : 0 })),
   })) };
   expect(buildDayPlan(oneRun, sector, 'frontside_carver', 'intermediate', 14)[0].reason).toContain('only run');
+});
+
+it('counts full downhill lap length (including feeder/return connectors) toward estimated skiing minutes', () => {
+  const resort = RESORT_LIST.find((r) => r.id === 'heavenly-tahoe')!;
+  const sector = getResortSectorTerrain(resort.id);
+  const snapshot = new MountainConditionsEngine(resort, sector).setScenario('bluebird_corn');
+  const timing = planTiming(sector, 30, 'easy');
+  const plan = buildDayPlan(snapshot, sector, 'family_beginner', 'easy', 8, undefined, timing);
+  const maggies = plan.find((leg) => leg.trail?.name === "Maggie's");
+  expect(maggies?.timing).toBeDefined();
+  // Maggie's is a 1.8 km full lift-to-lift lap in a 2-hour block; downhill skiing share must be realistic (>40 min), not ~7 min.
+  expect(maggies!.timing!.ridingMinutes).toBeGreaterThan(40);
 });

@@ -629,7 +629,7 @@ export class ResortNetworkMap {
     }
     if (timing) {
       const labels: Record<LiftTiming['source'], string> = {
-        estimated: 'Map-based estimate', recorded: 'Recorded ride', published: 'Operator ride time',
+        estimated: 'Map-based estimate', recorded: 'Timed lift ride', published: 'Operator ride time',
         nominal: 'Nominal ride estimate', supplied: f.rideTimeSource === 'map' ? 'Mapped ride estimate' : 'Supplied ride time',
       };
       const seconds = timing.nominalRideSec;

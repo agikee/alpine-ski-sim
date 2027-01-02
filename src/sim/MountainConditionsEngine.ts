@@ -3892,12 +3892,13 @@ function classifyHourSurfaceTag(
 export function computeConditionOutlook(
   snap: MountainConditionsSnapshot,
   riderProfile?: RiderProfile,
+  anchoredScore?: number,
 ): ConditionOutlook {
   const pts = snap.hourly;
   const toTier = (sc: number): 'good' | 'warn' | 'low' =>
     sc >= 7.5 ? 'good' : sc >= 5.8 ? 'warn' : 'low';
 
-  const rawItems = pts.map((p) => {
+  const unanchored = pts.map((p) => {
     let mod = 0;
     const gust = p.windGustKmh ?? p.summitWindKmh * 1.28;
     if (riderProfile === 'family_beginner') {
@@ -3913,9 +3914,32 @@ export function computeConditionOutlook(
     if (p.summitWindKmh >= 75 || gust >= 90) sc = Math.min(4.4, sc);
     else if (p.summitWindKmh >= 55 || gust >= 65) sc = Math.min(6.6, sc);
     if (p.midTempC >= 3.5) sc = Math.min(sc, 5.8);
+    return { p, hour: Math.round(p.hour), raw: sc };
+  });
+
+  // Anchor the hourly outlook curve to the multi-factor headline score at snap.selectedHour
+  // so Hourly Forecast, Conditions, and Compare always report on the exact same 0..10 scale.
+  const targetScore =
+    anchoredScore !== undefined && Number.isFinite(anchoredScore)
+      ? anchoredScore
+      : computeExperienceReport(snap, undefined, 'metric', riderProfile).overallScore;
+  let anchorShift = 0;
+  if (unanchored.length > 0) {
+    const selH = clamp(snap.selectedHour, unanchored[0].hour, unanchored[unanchored.length - 1].hour);
+    const loIdx = clamp(Math.floor(selH - unanchored[0].hour), 0, unanchored.length - 1);
+    const hiIdx = clamp(loIdx + 1, 0, unanchored.length - 1);
+    const frac = clamp(selH - unanchored[loIdx].hour, 0, 1);
+    const rawAtSelected = unanchored[loIdx].raw + (unanchored[hiIdx].raw - unanchored[loIdx].raw) * frac;
+    anchorShift = targetScore - rawAtSelected;
+  }
+
+  const rawItems = unanchored.map(({ p, hour, raw }) => {
+    const gust = p.windGustKmh ?? p.summitWindKmh * 1.28;
+    let sc = clamp(raw + anchorShift, 1.0, 9.9);
+    if (p.summitWindKmh >= 75 || gust >= 90) sc = Math.min(4.4, sc);
     const score = Number(sc.toFixed(1));
     return {
-      hour: Math.round(p.hour),
+      hour,
       state: classifyHourSurfaceTag(p, snap),
       score,
       tier: toTier(score),
