@@ -338,18 +338,6 @@ body {
   color: var(--text-heading);
 }
 
-.perf-fps-pill {
-  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-  font-size: 9.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 6px;
-  border-radius: 999px;
-  color: var(--text-secondary);
-  background: rgba(30, 41, 59, 0.72);
-  border: 1px solid var(--border-hairline);
-}
-
 .perf-fps-pill.good {
   color: #6ee7b7;
   background: rgba(16, 185, 129, 0.16);
@@ -1067,11 +1055,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
   border-radius: 50%;
   background: #e2e8f0;
   transition: transform 180ms var(--ease-out);
-}
-
-.toggle-switch input:checked {
-  background: rgba(56, 189, 248, 0.55);
-  border-color: var(--accent-sky);
 }
 
 .toggle-switch input:checked::after {
@@ -2085,15 +2068,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
   text-align: left;
 }
 
-.hero-resort-row.is-winner {
-  border-color: rgba(16, 185, 129, 0.36);
-}
-
-.hero-resort-row.active {
-  background: rgba(56, 189, 248, 0.14);
-  border-color: var(--border-accent);
-}
-
 .hero-row-left {
   display: flex;
   align-items: center;
@@ -2357,10 +2331,6 @@ dialog.resort-picker-dialog {
   padding: 4px 7px;
   text-align: center;
   border-radius: 5px;
-}
-
-.resort-browse-home {
-  color: #fcd98b;
 }
 
 .resort-search-empty,
@@ -3964,11 +3934,6 @@ input[type='range'].forecast-scrubber::-webkit-slider-thumb {
   font-size: 11.5px;
 }
 
-.perf-fps-pill {
-  font-size: 11px;
-  padding: 2px 7px;
-}
-
 .perf-seg .hud-btn {
   font-size: 11px;
   padding: 3px 8px;
@@ -4488,12 +4453,6 @@ summary {
   user-select: none;
 }
 
-.mobile-touch-btn.is-ollie {
-  background: rgba(16, 185, 129, 0.32);
-  border-color: rgba(52, 211, 153, 0.72);
-  color: #ecfdf5;
-}
-
 .mobile-touch-btn.is-pressed,
 .mobile-touch-btn:active {
   transform: scale(0.94);
@@ -4837,11 +4796,6 @@ summary {
   font-weight: 500;
 }
 
-#btn-ride-self.active {
-  background: #19445f;
-  border-color: #65b4e4;
-}
-
 .view-settings {
   position: absolute;
   top: 68px;
@@ -4922,10 +4876,6 @@ summary {
   gap: 10px;
 }
 
-.lab-mode-switch .hud-btn {
-  min-height: 36px;
-}
-
 .mode-panel {
   overscroll-behavior: contain;
   gap: 8px;
@@ -4936,15 +4886,6 @@ summary {
   border: 1px solid var(--border-hairline);
   background: var(--bg-card);
   border-radius: 9px;
-}
-
-.lab-weather {
-  padding: 11px;
-}
-
-.lab-source-row {
-  align-items: flex-start;
-  gap: 8px;
 }
 
 .lab-source-row #btn-sync-live {
@@ -4985,10 +4926,6 @@ summary {
 
 .hud-disclosure[open] > summary {
   border-bottom: 1px solid var(--border-hairline);
-}
-
-.hud-disclosure-body {
-  padding: 9px 10px;
 }
 
 .hud-disclosure-body .tool-row {
@@ -5170,8 +5107,6 @@ summary {
   color: var(--text-muted);
   padding: 1px 4px;
 }
-
-.forecast-times .hud-btn[aria-current] { background: #384050; color: #fff4d6; }
 .forecast-times .hud-btn:is(:hover, :focus-visible) { border-color: var(--border-accent); }
 
 .quality-lens-legend { border-top: 1px solid var(--border-hairline); padding-top: 6px; }
@@ -5303,12 +5238,10 @@ summary {
 .plan-preview { position: relative; display: grid; gap: 3px; align-content: center; min-height: 48px; background: transparent; border: 0; color: inherit; text-align: start; padding: 7px 18px 7px 4px; cursor: pointer; font: inherit; }
 .plan-preview:hover { background: #ffffff0d; }
 .plan-preview strong { font-size: 14px; }
-.plan-preview span { font-size: 12px; color: #b0c0c9; }
 .plan-preview span::first-letter { text-transform: uppercase; }
 .plan-arrow { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
 .plan-pause, .plan-footer { font-size: 12px; line-height: 1.45; color: #bac6cd; }
 .plan-pause { padding-block: 14px; }
-.plan-footer a:any-link { color: #a6e9d2; }
 .plan-footer #plan-official-map { white-space: nowrap; }
 @media (max-width: 640px) {
   .mountain-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -5337,14 +5270,11 @@ summary {
 .plan-reason { grid-column: 1 / -1; margin: 0; padding: 0 0 9px; }
 #plan-legs li { row-gap: 0; }
 #plan-why:not([open]) ~ #plan-legs .plan-reason { display: none; }
-
-#trail-report { border-top: 1px solid #ffffff26; padding-top: 6px; }
 .report-account { display: grid; justify-items: start; gap: 6px; margin: 8px 0; }
 #trail-report [hidden] { display: none; }
 .report-fields, .report-fields label { display: grid; gap: 5px; min-width: 0; }
 .report-fields { border: 0; padding: 6px 0; margin: 0; gap: 10px; }
 .report-when { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.report-fields label { font-size: 12px; color: #bacbd4; }
 .report-fields :is(input, select) { box-sizing: border-box; width: 100%; min-width: 0; height: 38px; padding: 0 8px; border: 1px solid #53666e; border-radius: 6px; background: #21323b; color: #effaf7; font: inherit; color-scheme: dark; }
 .report-fields button { justify-self: start; min-height: 38px; }
 #trail-report [role=status]:empty { display: none; }

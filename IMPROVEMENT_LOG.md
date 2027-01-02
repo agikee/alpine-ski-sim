@@ -122,3 +122,11 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/ScaleGuideRenderer.ts`, `src/ui/AlpineHud.ts`, `src/ui/AlpineTelemetryWidgets.ts`, `vite.config.ts`, `tests/scaleGuideRenderer.test.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`scaleGuideRenderer`, `productionCssOrder`, `accessibilityHelpers` `7/7`), Playwright (`regionLanding.e2e.mjs` `5/5`). Live QA confirmed `loadedOnBoot: false`, `prefetchedOnHover: ['/src/ui/ScaleGuideRenderer.ts']`, `guideUnits: cm · °C · km/h -> in · °F · mph`, `0` console/page errors, `0` overflow; desktop & mobile guide screenshots inspected via `read_file`.
 - **Bundle note**: **`alpine-hud` dropped from `312.02 KB` (gzip `83.78 KB`) → `301.25 KB` (gzip `80.54 KB`, `-10.77 KB` / `-3.24 KB` gzip)**; `ScaleGuideRenderer` split cleanly into a `13 KB` lazy chunk; `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
+
+### Cycle 11 — Second-Pass CSS Deduplication (`Speed & Bundle Hygiene`)
+- **Timestamp**: `2027-01-02 04:07 PST`
+- **What changed & why**:
+  - Removed `17` top-level rules in `src/style.css` whose exact CSS property names were `100%` shadowed verbatim by identical top-level selectors in `src/ui/mountain-atlas.css` (`-1.38 KB` source CSS, zero whitespace churn, skipped shorthands and functional pseudos for guaranteed zero visual regression).
+- **Files**: `src/style.css`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), Playwright (`mountainGraphics` + `regionLanding` `11/11`), live desktop (`1280×800`) + mobile (`390×844`) QA across Settings, Day Plan, Conditions, Trail Map, and Compare (`0` errors, `0` overflow, 2 screenshots inspected).
+- **Bundle note**: `src/style.css` `107,465 → 106,050 bytes` (`-1.38 KB` source; total source CSS pruned across Cycles 7+11 = `-19.5 KB`); `dist/assets/main-*.css` `239,210 bytes` (`233.6 KB`).
