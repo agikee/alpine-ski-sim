@@ -1718,7 +1718,7 @@ test('Model accuracy shows live self-calibration status and links straight into 
   await page.locator('#btn-forecast-verification').click();
   await expect(page.locator('#scale-guide-popover')).toBeVisible();
   await expect(page.locator('#guide-live-model-status')).toBeVisible();
-  await expect(page.locator('#guide-live-model-status')).toContainText(/Model v\d+|Auto-calibrated v\d+/);
+  await expect(page.locator('#guide-live-model-status')).toContainText(/Model v\d+|Auto-calibrated v\d+|Auto-tuning · v\d+/);
   await page.locator('#btn-guide-report-snow').click();
   await expect(page.locator('#scale-guide-popover')).toBeHidden();
   await expect(page.locator('#day-plan')).toBeVisible();

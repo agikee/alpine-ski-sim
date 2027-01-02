@@ -2,6 +2,7 @@ import { isOpeningGrooming, type OperationsObservation } from './forecastTrust.t
 import { datedSolarTerms, type DatedSolarTerms } from './datedSolarTerms.ts';
 import { FORECAST_ENGINE_VERSION } from './forecastTrust.ts';
 import { activeCalibration, classifySurface, predictTrailSurface } from './surfaceCalibration.ts';
+import { getResortTempBiasOffset } from './stationBiasCalibration.ts';
 import {
   buildRoseBucketMap,
   computeVerticalMountainTelemetry,
@@ -1449,21 +1450,22 @@ export class MountainConditionsEngine {
       const trial = this.liveFeed.elevationWeather;
       const precip = trial ? this.liveFeed.hourlySlots[clamp(Math.ceil(hour) - 8, 0, 8)]?.elevationPrecip : undefined;
       const ridgeExp = this.resort.ridgeExposure ?? 1.0;
+      const tempBias = getResortTempBiasOffset(this.resort.id);
       return {
-        baseTempC: slot.baseTempC,
-        summitTempOverrideC: slot.summitTempC,
+        baseTempC: slot.baseTempC + tempBias,
+        summitTempOverrideC: slot.summitTempC + tempBias,
         relativeHumidityPct: slot.relativeHumidityPct,
         cloudCover: slot.cloudCover,
         visibilityKm: slot.visibilityKm,
         snowfallCmHr: precip ? Math.max(precip.baseSnow, precip.summitSnow) : slot.snowfallCmHr,
         rainMmHr: precip?.baseRain ?? slot.rainMmHr,
         precip,
-        wetBulbBaseC: trial ? slot.wetBulbBaseC : undefined,
-        wetBulbSummitC: trial ? slot.wetBulbSummitC : undefined,
+        wetBulbBaseC: trial ? slot.wetBulbBaseC + tempBias : undefined,
+        wetBulbSummitC: trial ? slot.wetBulbSummitC + tempBias : undefined,
         summitWindKmh: clamp(slot.summitWindKmh * ridgeExp, 0, 140),
         windGustKmh: clamp(slot.windGustKmh * ridgeExp, 0, 165),
         windDirectionDeg: slot.windDirectionDeg,
-        liveFreezingLevelM: slot.freezingLevelM,
+        liveFreezingLevelM: Number.isFinite(slot.freezingLevelM) ? slot.freezingLevelM + tempBias * 150 : slot.freezingLevelM,
         liveShortwaveWm2: trial && slot.shortwaveMissing ? undefined : slot.shortwaveWm2,
       };
     }
@@ -1746,7 +1748,10 @@ export class MountainConditionsEngine {
     const snowmakingKey = snowmakingBasis
       ? `|sm:${snowmakingBasis}:${JSON.stringify(this.liveFeed?.operations?.trails ?? {})}`
       : '';
-    return `${this.resort.id}|${this.resort.baseElevationM}|${this.resort.summitElevationM}|${this.resort.downhillCompassBearingDeg}|${this.season}|${this.scenarioId}|${this.equipmentMode}|${this.dataSource}|${this.crowdFactor}|${this.slopesGroomed ? 1 : 0}|${this.groomingMode}|${this.groomedBaselineHour}|${groomStr}${snowmakingKey}|${o.settledBaseCm}|${o.overnightFreshCm}|${o.basePeakTempC}|${o.relativeHumidityPct ?? 55}|${o.cloudCover}|${o.visibilityKm ?? -1}|${o.snowfallCmHr}|${o.rainMmHr ?? 0}|${o.summitWindKmh}|${o.windGustKmh ?? -1}|${o.windDirectionDeg ?? 235}`;
+    const tempBias = this.dataSource === 'live_api' ? getResortTempBiasOffset(this.resort.id) : 0;
+    const biasKey = tempBias !== 0 ? `|tb:${tempBias.toFixed(1)}` : '';
+    const calKey = activeCalibration.version > 1 ? `|cal:${activeCalibration.version}` : '';
+    return `${this.resort.id}|${this.resort.baseElevationM}|${this.resort.summitElevationM}|${this.resort.downhillCompassBearingDeg}|${this.season}|${this.scenarioId}|${this.equipmentMode}|${this.dataSource}|${this.crowdFactor}|${this.slopesGroomed ? 1 : 0}|${this.groomingMode}|${this.groomedBaselineHour}|${groomStr}${snowmakingKey}${biasKey}${calKey}|${o.settledBaseCm}|${o.overnightFreshCm}|${o.basePeakTempC}|${o.relativeHumidityPct ?? 55}|${o.cloudCover}|${o.visibilityKm ?? -1}|${o.snowfallCmHr}|${o.rainMmHr ?? 0}|${o.summitWindKmh}|${o.windGustKmh ?? -1}|${o.windDirectionDeg ?? 235}`;
   }
 
   private ensureRoseBuckets(): RoseBucketMap {

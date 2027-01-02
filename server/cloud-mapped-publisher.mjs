@@ -6,9 +6,11 @@ import {
   parseOpenMeteoResortPayload,
 } from '../src/sim/liveResortFeed.ts';
 import { applyRuntimeCalibration } from '../src/sim/surfaceCalibration.ts';
+import { applyRuntimeStationBiases } from '../src/sim/stationBiasCalibration.ts';
 import { resortClock } from '../src/sim/trailReports.ts';
 import { forecastCaptureBatches } from './capture-forecasts.mjs';
 import { readActiveCloudCalibration } from './cloud-calibration.mjs';
+import { readActiveStationBiasCalibration } from './station-bias-calibration.mjs';
 import { DEFAULT_CLOUD_BATCH_SIZE, inspectPublicMappedFleet, selectCloudRefreshBatch } from './fleet-health.mjs';
 import { insertFeedbackBatches } from './feedback-store.mjs';
 import { cachePublicEdition } from './public-mapped-forecasts.mjs';
@@ -48,8 +50,12 @@ export async function refreshCloudMappedBatch(
     captureValidation = true,
   } = {},
 ) {
-  const activeCal = await readActiveCloudCalibration(db);
+  const [activeCal, stationBias] = await Promise.all([
+    readActiveCloudCalibration(db),
+    readActiveStationBiasCalibration(db),
+  ]);
   applyRuntimeCalibration(activeCal);
+  if (stationBias) applyRuntimeStationBiases(stationBias);
 
   const statuses = await inspectPublicMappedFleet(db, now, resortIds);
   const selected = selectCloudRefreshBatch(statuses, batchSize);

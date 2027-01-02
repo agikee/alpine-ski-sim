@@ -1,6 +1,8 @@
 import { openPostgresFeedbackStore } from './feedback-postgres.mjs';
 import { runNightlyCloudCalibration } from './cloud-calibration.mjs';
 import { refreshCloudMappedBatch } from './cloud-mapped-publisher.mjs';
+import { runNightlyStationBiasCalibration } from './station-bias-calibration.mjs';
+import { collectStationObservations } from './station-observations.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' };
 
@@ -39,7 +41,35 @@ export async function mappedPublishHandler(_req, res, runner = withWriteDb) {
 
 export async function nightlyCalibrationHandler(_req, res, runner = withWriteDb) {
   try {
-    const result = await runner((db) => runNightlyCloudCalibration(db));
+    const result = await runner(async (db) => {
+      const now = new Date();
+      let stationIngest = { status: 'skipped' };
+      try {
+        // Refresh ground-truth mountain weather gauges in Neon so cloud learning stays autonomous even without a Mac.
+        const stored = await Promise.race([
+          collectStationObservations(db, now),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('station-ingest-timeout')), 22_000)),
+        ]);
+        stationIngest = { status: 'ok', ...stored };
+      } catch (err) {
+        stationIngest = { status: 'partial-or-skipped', reason: err?.message ?? 'unavailable' };
+      }
+
+      const [stationBias, trailSurface] = await Promise.allSettled([
+        runNightlyStationBiasCalibration(db, { now }),
+        runNightlyCloudCalibration(db, { now }),
+      ]);
+      return {
+        ranAt: now.toISOString(),
+        stationIngest,
+        stationBias: stationBias.status === 'fulfilled'
+          ? stationBias.value
+          : { error: stationBias.reason?.message ?? 'failed' },
+        trailSurface: trailSurface.status === 'fulfilled'
+          ? trailSurface.value
+          : { error: trailSurface.reason?.message ?? 'failed' },
+      };
+    });
     console.info('Nightly cloud calibration', result);
     replyJson(res, 200, result);
   } catch (error) {

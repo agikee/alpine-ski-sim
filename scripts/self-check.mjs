@@ -151,7 +151,7 @@ async function runProdProbes() {
   const auth = await fetchJson(`${DEFAULT_API_ORIGIN}/api/report-auth`);
   record('prod-report-auth', auth.ok && auth.json !== null, {
     httpStatus: auth.status,
-    configured: Boolean(auth.json?.configured),
+    enabled: Boolean(auth.json?.enabled),
   });
 
   return modelStatus.json;

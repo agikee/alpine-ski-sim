@@ -16,10 +16,22 @@ import {
   predictTrailSurface,
   resetRuntimeCalibrationForTest,
 } from '../src/sim/surfaceCalibration.ts';
+import {
+  applyRuntimeStationBiases,
+  getResortTempBiasOffset,
+  resetRuntimeStationBiasesForTest,
+} from '../src/sim/stationBiasCalibration.ts';
+import {
+  readActiveStationBiasCalibration,
+  readRollingStationScorecard,
+  runNightlyStationBiasCalibration,
+  trainStationBiasFromPairs,
+} from '../server/station-bias-calibration.mjs';
 import { loadBakedSectorSpec } from '../src/sim/resorts/sectorLoader.ts';
 
 afterEach(() => {
   resetRuntimeCalibrationForTest();
+  resetRuntimeStationBiasesForTest();
 });
 
 const baseInputs = (hour) => ({
@@ -256,6 +268,81 @@ describe('Self-healing cloud fleet prioritization and health endpoints', () => {
       const resPost = mockResponse();
       await healthHandler({ method: 'POST' }, resPost, async () => db);
       expect(resPost.status).toBe(405);
+    } finally {
+      db.close();
+    }
+  });
+});
+
+describe('Oscillation-free holdout-gated station bias self-calibration', () => {
+  it('accepts persistent resort bias that cuts unseen holdout MAE and rejects noisy zero-gain resorts', () => {
+    const rows = [];
+    for (let day = 1; day <= 12; day++) {
+      const date = `2026-12-${String(day).padStart(2, '0')}`;
+      for (let hour = 8; hour <= 15; hour++) {
+        // Resort A: persistent -2.0°C cold bias across fit and unseen holdout
+        rows.push({ resort: 'epic-kicking-horse-bc', date, hour, weatherValue: -10, obs: -8 });
+        // Resort B: bias flips sign on holdout (must be rejected!)
+        const obsB = day <= 9 ? -5 : -9;
+        rows.push({ resort: 'palisades-tahoe', date, hour, weatherValue: -7, obs: obsB });
+      }
+    }
+    const trained = trainStationBiasFromPairs(rows);
+    expect(trained.evaluatedResorts).toBe(2);
+    expect(trained.acceptedCount).toBe(1);
+    expect(trained.resorts['epic-kicking-horse-bc']).toMatchObject({
+      tempOffsetC: expect.any(Number),
+      rawHoldoutMaeC: 2,
+    });
+    expect(trained.resorts['epic-kicking-horse-bc'].tempOffsetC).toBeGreaterThan(1.2);
+    expect(trained.resorts['epic-kicking-horse-bc'].correctedHoldoutMaeC).toBeLessThan(0.8);
+    expect(trained.resorts['palisades-tahoe']).toBeUndefined();
+  });
+
+  it('persists validated station biases in DB, avoids duplicate versions, and enforces runtime bounds', async () => {
+    const db = openFeedbackStore(':memory:');
+    try {
+      for (let day = 1; day <= 12; day++) {
+        const date = `2026-12-${String(day).padStart(2, '0')}`;
+        const issuedAt = `${date}T06:00:00Z`;
+        const observedAt = `${date}T18:00:00Z`;
+        for (let hour = 8; hour <= 15; hour++) {
+          db.prepare('INSERT INTO station_forecasts VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            .run('furano-jp', 'jma-1', date, hour, 'tempC', issuedAt, 'm/1', 'rev', 800, -4, -4);
+          db.prepare('INSERT INTO station_observations VALUES (?,?,?,?,?,?,?)')
+            .run('furano-jp', 'jma-1', date, hour, 'tempC', observedAt, -6);
+        }
+      }
+      const first = await runNightlyStationBiasCalibration(db, { now: new Date('2026-12-13T09:00:00Z') });
+      expect(first.updated).toBe(true);
+      expect(first.version).toBe(1);
+      expect(first.acceptedCount).toBe(1);
+      expect(getResortTempBiasOffset('furano-jp')).toBeLessThan(-1);
+
+      // Re-running with identical data does not bump version
+      const second = await runNightlyStationBiasCalibration(db, { now: new Date('2026-12-13T10:00:00Z') });
+      expect(second.updated).toBe(false);
+      expect(second.version).toBe(1);
+
+      const stored = await readActiveStationBiasCalibration(db);
+      expect(stored.version).toBe(1);
+      expect(stored.resorts['furano-jp'].tempOffsetC).toBe(first.resorts['furano-jp'].tempOffsetC);
+
+      const scorecard = await readRollingStationScorecard(db, new Date('2026-12-13T10:00:00Z'));
+      expect(scorecard.tempC).toMatchObject({ pairs: 96, resorts: 1, modelMae: 2, weatherMae: 2 });
+
+      // Runtime bounds reject out-of-range offsets (> 2.5°C)
+      resetRuntimeStationBiasesForTest();
+      applyRuntimeStationBiases({
+        version: 2,
+        generatedAt: '2026-12-13T10:00:00Z',
+        resorts: {
+          'furano-jp': { tempOffsetC: -9.5, rawHoldoutMaeC: 2, correctedHoldoutMaeC: 1, holdoutGainC: 1, fitPairs: 50, holdoutPairs: 20 },
+          'epic-kicking-horse-bc': { tempOffsetC: 1.8, rawHoldoutMaeC: 4, correctedHoldoutMaeC: 2.2, holdoutGainC: 1.8, fitPairs: 50, holdoutPairs: 20 },
+        },
+      });
+      expect(getResortTempBiasOffset('furano-jp')).toBe(0);
+      expect(getResortTempBiasOffset('epic-kicking-horse-bc')).toBe(1.8);
     } finally {
       db.close();
     }

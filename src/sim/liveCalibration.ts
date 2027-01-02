@@ -1,5 +1,35 @@
 import { IS_SITES_DEMO } from '../deployment.ts';
 import { applyRuntimeCalibration, getActiveCalibration, type SurfaceCalibrationModel } from './surfaceCalibration.ts';
+import { applyRuntimeStationBiases, type StationBiasCalibrationState } from './stationBiasCalibration.ts';
+
+export interface LiveStationMetricSummary {
+  pairs: number;
+  resorts: number;
+  days: number;
+  modelMae: number | null;
+  modelBias: number | null;
+  weatherMae: number | null;
+}
+
+export interface LiveStationValidationSummary {
+  windowDays: number;
+  startDate: string;
+  endDate: string;
+  depthCm: LiveStationMetricSummary | null;
+  tempC: LiveStationMetricSummary | null;
+}
+
+export interface LiveStationBiasPayload extends StationBiasCalibrationState {
+  windowStart?: string;
+  windowEnd?: string;
+  summary?: {
+    evaluatedResorts: number;
+    acceptedCount: number;
+    totalHoldoutPairs: number;
+    overallHoldoutRawMaeC: number | null;
+    overallHoldoutCorrectedMaeC: number | null;
+  };
+}
 
 export interface LiveModelFleetSummary {
   totalResorts: number;
@@ -44,6 +74,8 @@ export interface LiveModelStatusPayload {
     reason: string;
   };
   fleet: LiveModelFleetSummary | null;
+  stationValidation?: LiveStationValidationSummary | null;
+  stationBiasCalibration?: LiveStationBiasPayload | null;
 }
 
 const STORAGE_KEY = 'alpine_model_status_v1';
@@ -82,6 +114,7 @@ export function getCachedModelStatus(): LiveModelStatusPayload | null {
       cachedStatus = stored;
       cachedAtMs = Date.now();
       applyRuntimeCalibration(stored.activeCalibration);
+      if (stored.stationBiasCalibration) applyRuntimeStationBiases(stored.stationBiasCalibration);
     }
   }
   return cachedStatus;
@@ -115,11 +148,14 @@ export async function fetchLiveModelStatus(force = false): Promise<LiveModelStat
         return cachedStatus;
       }
       const prevVersion = getActiveCalibration().version;
-      const upgraded = applyRuntimeCalibration(data.activeCalibration);
+      const surfaceUpgraded = applyRuntimeCalibration(data.activeCalibration);
+      const biasUpgraded = data.stationBiasCalibration
+        ? applyRuntimeStationBiases(data.stationBiasCalibration)
+        : false;
       cachedStatus = data;
       cachedAtMs = Date.now();
       writeStoredStatus(data);
-      const didUpgrade = upgraded && getActiveCalibration().version > prevVersion;
+      const didUpgrade = (surfaceUpgraded && getActiveCalibration().version > prevVersion) || biasUpgraded;
       for (const fn of listeners) {
         try {
           fn(data, didUpgrade);

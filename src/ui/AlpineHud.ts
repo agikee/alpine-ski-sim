@@ -3701,7 +3701,7 @@ export class AlpineHud {
         .join('');
 
     this.guideBodyEl.innerHTML = `
-      ${renderVerificationSection(getCachedModelStatus())}
+      ${renderVerificationSection(getCachedModelStatus(), this.lastSnap?.resort.id)}
       <div class="guide-section">
         <div class="guide-sec-head">
           <span>Mogul Bumps (Peak Crest Height)</span>

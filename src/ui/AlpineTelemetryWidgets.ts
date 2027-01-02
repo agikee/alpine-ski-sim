@@ -323,23 +323,31 @@ export function bindAspectRoseInteraction(container: HTMLElement, readoutEl: HTM
 /**
  * Widget E: Honest "How forecasts are verified" scorecard + live self-calibration status inside #scale-guide-popover.
  */
-export function renderVerificationSection(modelStatus?: LiveModelStatusPayload | null): string {
+export function renderVerificationSection(modelStatus?: LiveModelStatusPayload | null, activeResortId?: string): string {
   const active = modelStatus?.activeCalibration ?? { ...getActiveCalibration(), source: 'bundled' as const, candidateId: null, promotedAt: null };
   const learning = modelStatus?.learning;
   const fleet = modelStatus?.fleet;
+  const stationVal = modelStatus?.stationValidation;
+  const stationBias = modelStatus?.stationBiasCalibration;
 
   const isAutoCalibrated = active.source === 'cloud-promoted';
+  const biasCount = stationBias?.summary?.acceptedCount ?? Object.keys(stationBias?.resorts ?? {}).length;
+  const activeResortBias = activeResortId ? stationBias?.resorts?.[activeResortId] : undefined;
   const scalesChanged =
     Math.abs(active.scales.wetness - 1) > 0.005 ||
     Math.abs(active.scales.powder - 1) > 0.005 ||
     Math.abs((active.scales.ice ?? 1) - 1) > 0.005;
   const scalesLabel = scalesChanged
     ? `Wet ×${active.scales.wetness.toFixed(2)} · Pow ×${active.scales.powder.toFixed(2)} · Ice ×${(active.scales.ice ?? 1).toFixed(2)}`
-    : 'Baseline physics';
+    : biasCount > 0
+      ? `${biasCount} resorts temp-calibrated`
+      : 'Baseline physics';
 
   const statusBadgeText = isAutoCalibrated
     ? `Auto-calibrated v${active.version}`
-    : `Model v${active.version} · Learning`;
+    : biasCount > 0
+      ? `Auto-tuning · v${active.version}`
+      : `Model v${active.version} · Learning`;
 
   const fitHours = learning?.fit.hours ?? 0;
   const reqHours = Math.max(1, learning?.fit.requiredHours ?? 20);
@@ -349,13 +357,40 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
 
   const accuracyLine = learning?.asIssuedAccuracy
     ? `Verified trail accuracy: <strong>${Math.round(learning.asIssuedAccuracy.rate * 100)}%</strong> (${learning.asIssuedAccuracy.correct}/${learning.asIssuedAccuracy.total} matched trail-hours)`
-    : `Next auto-calibration: <strong>${fitHours}/${reqHours}</strong> matched trail-hours · <strong>${fitDates}/${reqDates}</strong> ski days${learning && learning.receivedReports > 0 ? ` · ${learning.receivedReports} reports received` : ''}`;
+    : `Trail surface calibration: <strong>${fitHours}/${reqHours}</strong> matched trail-hours · <strong>${fitDates}/${reqDates}</strong> ski days${learning && learning.receivedReports > 0 ? ` · ${learning.receivedReports} reports` : ''}`;
+
+  const activeResortBiasNote = activeResortBias
+    ? `<span>This resort: <strong>${activeResortBias.tempOffsetC > 0 ? '+' : ''}${activeResortBias.tempOffsetC.toFixed(1)}°C</strong> bias fix (−${activeResortBias.holdoutGainC.toFixed(2)}°C MAE)</span>`
+    : '';
 
   const fleetLine = fleet && fleet.totalResorts > 0
     ? `<div class="verify-fleet-meta">
         <span>Cloud forecasts: <strong>${fleet.freshCount}/${fleet.totalResorts}</strong> fresh</span>
         <span>Tomorrow ready: <strong>${fleet.tomorrowReadyCount}/${fleet.totalResorts}</strong></span>
         ${typeof fleet.heavenlyAgeMin === 'number' ? `<span>Heavenly: <strong>${fleet.heavenlyAgeMin}m ago</strong></span>` : ''}
+        ${activeResortBiasNote}
+      </div>`
+    : activeResortBiasNote
+      ? `<div class="verify-fleet-meta">${activeResortBiasNote}</div>`
+      : '';
+
+  const liveDepthRow = stationVal?.depthCm && stationVal.depthCm.pairs >= 50 && stationVal.depthCm.modelMae !== null
+    ? `<div class="verify-row" role="row">
+        <span role="cell"><strong>Live ${stationVal.windowDays}-day snow depth</strong><small>${stationVal.depthCm.pairs.toLocaleString()} station hours · ${stationVal.depthCm.resorts} resorts</small></span>
+        <span role="cell" class="verify-val is-accent">${stationVal.depthCm.modelMae.toFixed(2)} cm</span>
+        <span role="cell" class="verify-base">${stationVal.depthCm.weatherMae !== null ? `${stationVal.depthCm.weatherMae.toFixed(2)} cm raw weather` : 'raw weather'}<small>Auto-updated daily</small></span>
+      </div>`
+    : `<div class="verify-row" role="row">
+        <span role="cell"><strong>7-day prospective</strong><small>888 station hours · 15 resorts</small></span>
+        <span role="cell" class="verify-val is-accent">2.34 cm</span>
+        <span role="cell" class="verify-base">5.27 cm prior<small>15.98 cm raw weather</small></span>
+      </div>`;
+
+  const liveTempRow = stationVal?.tempC && stationVal.tempC.pairs >= 50 && stationVal.tempC.modelMae !== null
+    ? `<div class="verify-row" role="row">
+        <span role="cell"><strong>Live ${stationVal.windowDays}-day temperature</strong><small>${stationVal.tempC.pairs.toLocaleString()} station hours · ${stationVal.tempC.resorts} resorts</small></span>
+        <span role="cell" class="verify-val">${(stationBias?.summary?.overallHoldoutCorrectedMaeC ?? stationVal.tempC.modelMae).toFixed(2)}°C</span>
+        <span role="cell" class="verify-base">${(stationBias?.summary?.overallHoldoutRawMaeC ?? stationVal.tempC.weatherMae ?? stationVal.tempC.modelMae).toFixed(2)}°C raw weather<small>${biasCount > 0 ? `${biasCount} resorts holdout-tuned` : 'Monitoring bias'}</small></span>
       </div>`
     : '';
 
@@ -366,7 +401,7 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
       </div>
       <div class="verify-self-improve" id="guide-live-model-status">
         <div class="verify-status-row">
-          <span class="verify-cal-badge${isAutoCalibrated ? ' is-calibrated' : ''}">${escapeHtml(statusBadgeText)}</span>
+          <span class="verify-cal-badge${isAutoCalibrated || biasCount > 0 ? ' is-calibrated' : ''}">${escapeHtml(statusBadgeText)}</span>
           <span class="verify-scales-meta">${escapeHtml(scalesLabel)}</span>
         </div>
         <p class="verify-learning-copy">${accuracyLine}</p>
@@ -384,11 +419,8 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
           <span role="columnheader">Model MAE</span>
           <span role="columnheader">Baseline</span>
         </div>
-        <div class="verify-row" role="row">
-          <span role="cell"><strong>7-day prospective</strong><small>888 station hours · 15 resorts</small></span>
-          <span role="cell" class="verify-val is-accent">2.34 cm</span>
-          <span role="cell" class="verify-base">5.27 cm prior<small>15.98 cm raw weather</small></span>
-        </div>
+        ${liveDepthRow}
+        ${liveTempRow}
         <div class="verify-row" role="row">
           <span role="cell"><strong>Heavenly 5-winter</strong><small>SNOTEL 518 holdout</small></span>
           <span role="cell" class="verify-val">1.32 cm</span>
@@ -401,7 +433,7 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
         </div>
       </div>
       <p class="verify-honesty-note">
-        Station snow depth is verified against SNOTEL, BC Snow Survey, and CDEC mountain gauges. Trail-level surfaces self-calibrate nightly from verified skier reports once holdout accuracy improves with zero firm/icy regressions.
+        Station snow depth and temperature are verified continuously against SNOTEL, BC Snow Survey, CDEC, and JMA mountain gauges. Per-resort temperature bias and trail-level snow surfaces self-calibrate nightly under strict holdout checks.
       </p>
     </section>
   `;

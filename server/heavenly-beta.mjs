@@ -7,6 +7,7 @@ import { PILOT_RESORT } from '../src/sim/forecastTrust.ts';
 import { resortClock, SURFACES } from '../src/sim/trailReports.ts';
 import { forecastCaptureBatches } from './capture-forecasts.mjs';
 import { readActiveCloudCalibration } from './cloud-calibration.mjs';
+import { readActiveStationBiasCalibration } from './station-bias-calibration.mjs';
 import { receiveReport } from './feedback-api.mjs';
 import { insertFeedbackBatches, queryFeedback } from './feedback-store.mjs';
 import { buildResortPublication } from './publish-forecasts.mjs';
@@ -14,6 +15,7 @@ import { fetchResortOperations } from './resort-operations.mjs';
 import { issuedBefore } from './train-feedback.mjs';
 import { weatherJson } from './weather-provider.mjs';
 import { applyRuntimeCalibration } from '../src/sim/surfaceCalibration.ts';
+import { applyRuntimeStationBiases } from '../src/sim/stationBiasCalibration.ts';
 
 const resort = getResortProfile(PILOT_RESORT);
 export const betaSchema = `
@@ -59,8 +61,12 @@ export async function refreshHeavenlyBeta(db, loadWeather = heavenlyWeather, clo
     throw new Error('Heavenly weather feed is stale');
   }
   const sector = await loadResortSectorTerrain(resort.id);
-  const activeCal = await readActiveCloudCalibration(db);
+  const [activeCal, stationBias] = await Promise.all([
+    readActiveCloudCalibration(db),
+    readActiveStationBiasCalibration(db),
+  ]);
   applyRuntimeCalibration(activeCal);
+  if (stationBias) applyRuntimeStationBiases(stationBias);
   return db.transaction(async connection => {
     const previous = await readBetaForecast(connection);
     const prior = previous && JSON.parse(previous);

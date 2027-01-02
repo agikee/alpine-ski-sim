@@ -11,6 +11,7 @@ import { feedbackTransaction, insertFeedbackBatches, queryFeedback } from './fee
 import { feedbackHoldout, issuedBefore, matchedReports, replayable, trainCalibration } from './train-feedback.mjs';
 import { closedDayEvidence } from './daily-validation.mjs';
 import { shiftDate } from './opening-journal.mjs';
+import { readActiveStationBiasCalibration, readRollingStationScorecard } from './station-bias-calibration.mjs';
 
 export const calibrationPromotionSchema = `
   CREATE TABLE IF NOT EXISTS calibration_promotions (
@@ -250,8 +251,12 @@ export async function runNightlyCloudCalibration(
 }
 
 export async function buildModelStatusReport(db, { now = new Date(), fleet = null } = {}) {
-  const active = await readActiveCloudCalibration(db);
-  const promotions = await readPromotionHistory(db, 5);
+  const [active, promotions, stationValidation, stationBiasCalibration] = await Promise.all([
+    readActiveCloudCalibration(db),
+    readPromotionHistory(db, 5),
+    readRollingStationScorecard(db, now),
+    readActiveStationBiasCalibration(db),
+  ]);
 
   let evaluation = null;
   let liveReportCount = 0;
@@ -358,5 +363,7 @@ export async function buildModelStatusReport(db, { now = new Date(), fleet = nul
       reason: evaluation?.reason ?? 'Collecting verified skier reports matched to pre-opening forecasts for automatic self-calibration.',
     },
     fleet,
+    stationValidation,
+    stationBiasCalibration,
   };
 }

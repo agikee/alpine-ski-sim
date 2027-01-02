@@ -133,6 +133,14 @@ export async function buildSystemHealthReport(db, now = new Date(), resortIds = 
     fleet,
     engineVersion: modelStatus.engineVersion,
     activeCalibration: modelStatus.activeCalibration,
+    stationValidation: modelStatus.stationValidation,
+    stationBiasCalibration: modelStatus.stationBiasCalibration
+      ? {
+          version: modelStatus.stationBiasCalibration.version,
+          generatedAt: modelStatus.stationBiasCalibration.generatedAt,
+          summary: modelStatus.stationBiasCalibration.summary,
+        }
+      : null,
     learning: {
       status: modelStatus.learning.status,
       receivedReports: modelStatus.learning.receivedReports,
