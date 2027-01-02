@@ -2715,24 +2715,38 @@ dialog.resort-picker-dialog[open] {
   .atlas-key-slot .quality-lens-legend { padding-top: 8px; }
   .atlas-key-slot .quality-lens-legend ul { gap: 3px 5px; margin-top: 5px; }
 }
-@media (min-width: 960px) and (min-height: 600px) and (max-height: 740px) {
-  .hud-topbar { padding: 9px 14px 8px; gap: 5px; }
-  .atlas-mast { padding-bottom: 6px; }
-  .atlas-terrain svg { height: 52px; }
-  #btn-ride-self { min-height: 36px; padding: 5px 10px; }
-  .mountain-nav { padding-top: 5px; gap: 1px; }
-  .mountain-nav .hud-btn { min-height: 29px; }
-  .atlas-key-slot .quality-lens-legend { padding-top: 6px; }
-  .atlas-key-slot .quality-lens-legend ul { gap: 2px 5px; margin-top: 4px; }
-}
 @media (min-width: 960px) and (max-width: 1120px) and (min-height: 600px) {
   :root { --atlas-rail: 224px; }
+  .hud-topbar { padding: 10px 12px 9px; gap: 6px; }
+  .atlas-mast { padding-bottom: 6px; font-size: 16.5px; gap: 7px; white-space: nowrap; }
+  .atlas-mast img { width: 22px; height: 22px; }
+  .atlas-terrain { padding: 0 10px 8px; }
+  .atlas-terrain svg { height: 50px; }
+  .mountain-nav { padding-top: 5px; gap: 1px; }
+  .mountain-nav .hud-btn { min-height: 29px; padding-block: 3px; }
+  .atlas-key-slot .quality-lens-legend { padding-top: 6px; }
+  .atlas-key-slot .quality-lens-legend ul { gap: 2px 5px; margin-top: 4px; }
   .forecast-dock { grid-template-columns: 1fr; padding: 9px 14px 7px; gap: 5px; }
   .forecast-header, .forecast-header:has(#btn-jump-best-hour[hidden]) { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 16px; }
   .forecast-clock time { font-size: 26px; }
   .forecast-weather { justify-self: end; gap: 18px; }
   .forecast-controls { gap: 10px; }
   .view-settings, .lab-drawer, .trail-map-card { width: min(344px, calc(100% - 32px)); }
+}
+@media (min-width: 960px) and (min-height: 600px) and (max-height: 740px) {
+  .hud-topbar { padding: 8px 12px 7px; gap: 4px; }
+  .atlas-mast { padding-bottom: 5px; font-size: 16.5px; gap: 7px; white-space: nowrap; }
+  .atlas-mast img { width: 22px; height: 22px; }
+  .hud-topbar .brand-group { gap: 3px; }
+  .hud-topbar .brand-title { font-size: 26px; line-height: 1.02; }
+  .atlas-terrain { padding: 0 10px 7px; }
+  .atlas-terrain svg { height: 42px; }
+  .atlas-sector { gap: 1px; }
+  #btn-ride-self { min-height: 34px; padding: 4px 10px; }
+  .mountain-nav { padding-top: 4px; gap: 0; }
+  .mountain-nav .hud-btn { min-height: 27px; padding-block: 3px; }
+  .atlas-key-slot .quality-lens-legend { padding-top: 5px; }
+  .atlas-key-slot .quality-lens-legend ul { gap: 2px 5px; margin-top: 3px; }
 }
 
 /* Compact screens keep the location above the mountain and navigation under the timeline. */

@@ -390,3 +390,21 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Playwright: **`14/14` passed** (`regionLanding`, `mountainGraphics`, `offlineResilience`) + **`5/5` passed** (`simulator.e2e.mjs`: Tab/chooser, browse/search/home, Weather What-If/Share pick/hourly cells, Heavenly pilot, `june-ca`)
   - Live QA (`qa-cycle32.mjs`, detached server `http://localhost:5189/`): cold `/` **`forbidden: []`**, `0` console/page errors, `0` failed local requests, `0` horizontal overflow on desktop & mobile; `directory-region` populated (`54` options), `comparison-region` populated (`60` options), `"niseko"` search (`1 playable · 4 mapped`), Compare Hokkaido `Epic` filter (`Rusutsu Resort · 8.5/10`), Skier Inspector (`Ski Patrol #3 · Ski · 36 km/h · Corduroy`). Inspected `w2-c32-desktop-inspector.png`, `w2-c32-desktop-browse.png`, `w2-c32-desktop-compare-epic.png`, and `w2-c32-mobile-browse.png` via `read_file`.
 - **Bundle note**: **`alpine-hud-*.js`: `275.64 kB` (`70.59 kB` gzip) → `264.45 kB` (`66.67 kB` gzip, `-11.19 kB` / `-3.92 kB` gzip)** — cleanly **below the `265 kB` Wave 2 target** (`-18.85 kB` from Wave 2 start `283.30 kB`, `-47.57 kB` from Wave 1 peak `312.02 kB`), now with **`9` lazy UI chunks** (`ResortNetworkMap`, `AlpineTelemetryWidgets` `18K`, `CompareWidgets` `18K`, `ScaleGuideRenderer` `13K`, `DayPlanPanel` `4.8K`, `HourlyForecastChart` `4.8K`, `PassDirectory` `3.9K`, `ResortBrowseController` `3.4K`, `ForecastPilot` `3.0K`).
+
+
+### Cycle 33 — Narrow-Desktop Left-Rail Legend Fit & Web Interface Audit (`Track 1/4: Narrow-Desktop Craft & A11y`)
+- **Timestamp**: `2027-01-02 11:30 PST`
+- **What changed & why**:
+  - Updated `@media (min-width: 960px) and (max-width: 1120px) and (min-height: 600px)` and placed `@media (min-width: 960px) and (min-height: 600px) and (max-height: 740px)` strictly after it in `src/ui/mountain-atlas.css` so `Snow on the Slopes` renders on a single crisp line inside the `224px` rail (`16.5px`, `22px` icon, `white-space: nowrap`) and the `Predicted snow surface` legend fits completely above the fold on both `960×700` and `1024×768` without scrolling or clipping.
+  - Audited `src/ui/DayPlanPanel.ts`, `src/ui/ResortNetworkMap.ts`, `src/ui/TrailReportForm.ts`, `src/ui/trailReportMarkup.ts`, and `src/landing/landing.css` against `web-design-guidelines` — all clean (proper labels, `aria-live`, inline validation + focus, abort timeout, retry/offline hints, `autocomplete`/`spellcheck`, focus-visible replacement on search input, zero `transition: all`).
+- **Files**: `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build`
+  - Vitest (`productionCssOrder`): `2/2` passed
+  - Playwright (`regionLanding`, `mountainGraphics`): `11/11` passed
+  - Live QA (`qa-cycle33.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow across all 4 viewports:
+    - `960×700`: `tbScrollH: 700/700`, `legBottom: 693/700`, `legendClippedBottom: false`, `mastH: 28`, `mastOverflowsRail: false`
+    - `1024×768`: `tbScrollH: 768/768`, `legBottom: 759/768`, `legendClippedBottom: false`, `mastH: 29`, `mastOverflowsRail: false`
+    - `1280×800`: `tbScrollH: 800/800`, `legBottom: 790/800`, `legendClippedBottom: false`
+    - `390×844`: `overflowX: 0`
+  - Inspected `w2-c33-960x700.png`, `w2-c33-1024x768.png`, `w2-c33-1280x800.png`, and `w2-c33-390x844.png` via `read_file`.
