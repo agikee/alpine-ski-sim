@@ -5,8 +5,6 @@ import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts
 import {
   bindAspectRoseInteraction,
   renderAspectElevationRoses,
-  renderMorningTripBrief,
-  renderRegionalFiveDayMatrix,
   renderResortFiveDayStrip,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
@@ -34,7 +32,6 @@ import {
   computeConditionOutlook,
   computeElevationSnowProfile,
   computeExperienceReport,
-  computeHeadToHeadComparison,
   formatDepth,
   formatElev,
   formatHourLabel, SCENARIO_SOLAR_DAY,
@@ -626,6 +623,8 @@ export class AlpineHud {
   private readonly guideBodyEl: HTMLElement;
   private scaleGuideModule?: typeof import('./ScaleGuideRenderer.ts');
   private scaleGuidePromise?: Promise<typeof import('./ScaleGuideRenderer.ts')>;
+  private compareWidgetsModule?: typeof import('./CompareWidgets.ts');
+  private compareWidgetsPromise?: Promise<typeof import('./CompareWidgets.ts')>;
   private readonly guideUnitBadgeEl: HTMLElement;
   private readonly muteBtn: HTMLButtonElement;
   private readonly renderBtn: HTMLButtonElement;
@@ -2066,6 +2065,16 @@ export class AlpineHud {
         this.cb.onSkierCountChange(count);
       });
     });
+    const prefetchCompare = (): void => {
+      this.intentPrefetcher.schedule('chunk:compare-widgets', () => {
+        void this.ensureCompareWidgets().catch(() => undefined);
+      });
+    };
+    const cancelComparePrefetch = (): void => this.intentPrefetcher.cancel();
+    this.compareNavBtn.addEventListener('pointerenter', prefetchCompare);
+    this.compareNavBtn.addEventListener('focus', prefetchCompare);
+    this.compareNavBtn.addEventListener('pointerleave', cancelComparePrefetch);
+    this.compareNavBtn.addEventListener('blur', cancelComparePrefetch);
     this.compareNavBtn.addEventListener('click', () => {
       if (this.pickerOpen && this.pickerMode === 'compare') {
         this.setPickerOpen(false);
@@ -2076,6 +2085,10 @@ export class AlpineHud {
       }
       this.setPickerOpen(true, 'compare');
     });
+    this.pickerViewButton.addEventListener('pointerenter', prefetchCompare);
+    this.pickerViewButton.addEventListener('focus', prefetchCompare);
+    this.pickerViewButton.addEventListener('pointerleave', cancelComparePrefetch);
+    this.pickerViewButton.addEventListener('blur', cancelComparePrefetch);
     this.pickerViewButton.addEventListener('click', () => {
       this.setPickerMode(this.pickerMode === 'browse' ? 'compare' : 'browse', this.pickerMode === 'browse');
     });
@@ -3712,6 +3725,7 @@ export class AlpineHud {
     this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
     this.shareCompareBtn.hidden = mode !== 'compare';
     if (mode === 'compare') {
+      void this.ensureCompareWidgets().catch(() => undefined);
       if (fromBrowse) {
         this.compareSavedActive = false;
         this.syncCompareSavedUi();
@@ -3920,6 +3934,22 @@ export class AlpineHud {
       liveBadge.textContent = `Now: ${sizeText} · ${info.hudBadge}`;
       liveBadge.className = `guide-live-pill ${info.tier}`;
     }
+  }
+
+  private ensureCompareWidgets(): Promise<typeof import('./CompareWidgets.ts')> {
+    if (this.compareWidgetsModule) return Promise.resolve(this.compareWidgetsModule);
+    if (!this.compareWidgetsPromise) {
+      this.compareWidgetsPromise = import('./CompareWidgets.ts')
+        .then((mod) => {
+          this.compareWidgetsModule = mod;
+          return mod;
+        })
+        .catch((err) => {
+          this.compareWidgetsPromise = undefined;
+          throw err;
+        });
+    }
+    return this.compareWidgetsPromise;
   }
 
   private ensureScaleGuide(): Promise<typeof import('./ScaleGuideRenderer.ts')> {
@@ -4560,7 +4590,37 @@ export class AlpineHud {
     const regionName = this.compareSavedActive
       ? 'My Mountains'
       : getComparisonRegionSpec(this.selectedRegionId).name;
-    this.compareFiveDayPanelEl.innerHTML = renderRegionalFiveDayMatrix({
+    if (!this.compareWidgetsModule) {
+      const skelRows = Array.from({ length: Math.max(3, Math.min(resorts.length || 4, 5)) }, () => `
+        <div class="fiveday-skel-row">
+          <span class="skel-line skel-w-35"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+        </div>`).join('');
+      this.compareFiveDayPanelEl.innerHTML = `
+        <div class="fiveday-skeleton" role="status" aria-busy="true">
+          <p class="compare-skeleton-label">Loading 5-day storm outlook for ${escapeMapLabel(regionName)}…</p>
+          <div class="compare-skel-banner" aria-hidden="true">
+            <span class="skel-line skel-lg skel-w-55"></span>
+            <span class="skel-line skel-w-80"></span>
+          </div>
+          <div class="fiveday-skel-table" aria-hidden="true">${skelRows}</div>
+        </div>
+      `;
+      void this.ensureCompareWidgets()
+        .then(() => {
+          if (this.compareFiveDayActive) this.renderCompareFiveDayPanel();
+        })
+        .catch(() => {
+          if (!this.compareFiveDayActive) return;
+          this.compareFiveDayPanelEl.innerHTML = '<div class="fiveday-empty" role="status"><span>5-day outlook unavailable offline.</span><button type="button" class="hud-btn fiveday-retry-btn" data-fiveday-retry="true">Retry</button></div>';
+        });
+      return;
+    }
+    this.compareFiveDayPanelEl.innerHTML = this.compareWidgetsModule.renderRegionalFiveDayMatrix({
       regionName,
       resorts,
       feedsByResort: this.liveFeedsMap,
@@ -6147,21 +6207,22 @@ export class AlpineHud {
   }
 
   private renderRegionalHours(rec: RegionalRecommendation, activeResortId?: string): void {
-    const hours = this.regionalHours.checked
-      ? [...new Set(rec.rankings.flatMap(r => (r.hourlyScores ?? []).map(p => p.hour)))].sort((a, b) => a - b)
-      : [8, 12, 16];
-    const heads = hours.map(h => `<th scope="col">${formatHourLabel(h)}</th>`).join('');
-    const rows = rec.rankings.map(r => {
-      const isCurrent = Boolean(activeResortId && r.resort.id === activeResortId);
-      const cells = hours.map(h => {
-        const score = r.hourlyScores?.find(p => p.hour === h)?.score;
-        return score === undefined ? '<td aria-label="Unavailable">—</td>'
-          : `<td><button type="button" class="regional-hour-btn" data-jump-resort="${r.resort.id}" data-jump-hour-cell="${h}" title="Open ${escapeMapLabel(r.resort.name)} at ${formatHourLabel(h)}">${score.toFixed(1)}<span aria-hidden="true" style="--score:${score * 10}%"></span></button></td>`;
-      }).join('');
-      const viewingBadge = isCurrent ? ' <span class="regional-viewing-tag">Viewing</span>' : '';
-      return `<tr${isCurrent ? ' class="is-current-resort"' : ''}><th scope="row">${escapeMapLabel(r.resort.name)}${viewingBadge}</th>${cells}</tr>`;
-    }).join('');
-    this.regionalTable.innerHTML = `<thead><tr><th scope="col">Resort</th>${heads}</tr></thead><tbody>${rows}</tbody>`;
+    if (!this.compareWidgetsModule) {
+      void this.ensureCompareWidgets()
+        .then(() => {
+          if (this.pickerOpen && this.pickerMode === 'compare' && this.lastPickerRecRendered === rec) {
+            this.renderRegionalHours(rec, activeResortId);
+            this.regionalTable.dataset.activeResort = activeResortId ?? '';
+          }
+        })
+        .catch(() => undefined);
+      return;
+    }
+    this.regionalTable.innerHTML = this.compareWidgetsModule.renderRegionalHoursTableHtml({
+      rec,
+      allHours: this.regionalHours.checked,
+      activeResortId,
+    });
   }
 
   private refreshRecommendationsNow(): void {
@@ -6418,15 +6479,27 @@ export class AlpineHud {
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
     const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
-    const briefHtml = renderMorningTripBrief({
-      rec: pickerRec,
-      feedsByResort: this.liveFeedsMap,
-      units: u,
-      dayWord,
-      isWatchlist: Boolean(pickerRec.isWatchlist),
-    });
-    this.compareMorningBriefEl.hidden = !briefHtml;
-    if (briefHtml) this.compareMorningBriefEl.innerHTML = briefHtml;
+    const compareMod = this.compareWidgetsModule;
+    if (compareMod) {
+      const briefHtml = compareMod.renderMorningTripBrief({
+        rec: pickerRec,
+        feedsByResort: this.liveFeedsMap,
+        units: u,
+        dayWord,
+        isWatchlist: Boolean(pickerRec.isWatchlist),
+      });
+      this.compareMorningBriefEl.hidden = !briefHtml;
+      if (briefHtml) this.compareMorningBriefEl.innerHTML = briefHtml;
+    } else {
+      this.compareMorningBriefEl.hidden = true;
+      void this.ensureCompareWidgets()
+        .then(() => {
+          if (this.pickerOpen && this.pickerMode === 'compare' && this.lastSnap && this.lastPickerRecFull) {
+            this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
+          }
+        })
+        .catch(() => undefined);
+    }
     const passTag = this.comparePassFilter ? ` (${this.comparePassFilter})` : '';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
     this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}${passTag} ${dayWord}`;
@@ -6445,12 +6518,18 @@ export class AlpineHud {
     this.pickerWinnerGoBtn.hidden = allClosed;
     this.pickerWinnerGoBtn.disabled = allClosed || isPwActive;
 
-    if (this.lastPickerRecRendered !== pickerRec || this.regionalTable.dataset.activeResort !== snap.resort.id) {
-      this.renderRegionalHours(pickerRec, snap.resort.id);
-      this.regionalTable.dataset.activeResort = snap.resort.id;
+    if (this.compareWidgetsModule) {
+      if (
+        this.lastPickerRecRendered !== pickerRec ||
+        this.regionalTable.dataset.activeResort !== snap.resort.id ||
+        !this.regionalTable.firstElementChild
+      ) {
+        this.renderRegionalHours(pickerRec, snap.resort.id);
+        this.regionalTable.dataset.activeResort = snap.resort.id;
+      }
+      this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
     }
     this.lastPickerRecRendered = pickerRec;
-    this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
 
     const visibleIds = new Set(pickerRec.rankings.map((r) => r.resort.id));
     this.resortButtons.forEach((btn, id) => {
@@ -7011,49 +7090,25 @@ export class AlpineHud {
     this.pickerH2hSelA.value = this.h2hResortAId;
     this.pickerH2hSelB.value = this.h2hResortBId;
 
+    if (!this.compareWidgetsModule) {
+      void this.ensureCompareWidgets()
+        .then(() => {
+          if (this.pickerOpen && this.pickerMode === 'compare' && this.lastPickerRecRendered === pickerRec) {
+            this.renderHeadToHeadComparison(pickerRec, activeResortId);
+          }
+        })
+        .catch(() => undefined);
+      return;
+    }
     const rA = rankings.find((r) => r.resort.id === this.h2hResortAId) ?? rankings[0];
     const rB = rankings.find((r) => r.resort.id === this.h2hResortBId) ?? rankings[1];
-    const cmp = computeHeadToHeadComparison(rA, rB, this.riderProfile, this.units);
-    const sgn = (n: number, suffix = ''): string => `${n > 0 ? '+' : ''}${n}${suffix}`;
-    const spdVal =
-      this.units === 'imperial'
-        ? Math.round(cmp.avgSpeedKmhDelta * 0.621371)
-        : Math.round(cmp.avgSpeedKmhDelta);
-    const spdUnit = this.units === 'imperial' ? ' mph' : ' km/h';
-    const mogUnit = this.units === 'imperial' ? '"' : ' cm';
-    const mogVal =
-      this.units === 'imperial'
-        ? Math.round(cmp.mogulCmDelta / 2.54)
-        : cmp.mogulCmDelta;
-
-    const chipCls = (good: boolean, neutral: boolean): string =>
-      neutral ? 'h2h-chip' : good ? 'h2h-chip is-pos' : 'h2h-chip is-neg';
-    const mogBetter =
-      this.riderProfile === 'mogul_expert' ? cmp.mogulCmDelta > 0 : cmp.mogulCmDelta < 0;
-
-    const waitMins = cmp.liftWaitSecDelta === null ? 0 : Math.max(1, Math.round(Math.abs(cmp.liftWaitSecDelta) / 60));
-    const waitChipHtml = cmp.liftWaitSecDelta === null || Math.abs(cmp.liftWaitSecDelta) < 4
-      ? ''
-      : Math.abs(cmp.liftWaitSecDelta) >= 45
-        ? `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? `${waitMins} min shorter wait` : `+${waitMins} min wait`}</span>`
-        : `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? 'Faster lifts' : 'Busier lifts'}</span>`;
-
-    const liftRatioA = cmp.totalLiftsA > 0 ? cmp.openLiftsA / cmp.totalLiftsA : 1;
-    const liftRatioB = cmp.totalLiftsB > 0 ? cmp.openLiftsB / cmp.totalLiftsB : 1;
-    const liftNeutral = Math.abs(liftRatioA - liftRatioB) < 0.01;
-    const liftLabel =
-      liftRatioA >= 0.99 && liftRatioB >= 0.99
-        ? 'All lifts open'
-        : `${cmp.openLiftsA}/${cmp.totalLiftsA} vs ${cmp.openLiftsB}/${cmp.totalLiftsB} open`;
-
-    this.pickerH2hDeltasEl.innerHTML = `
-      <span class="${chipCls(cmp.scoreDelta > 0, Math.abs(cmp.scoreDelta) < 0.05)}">${sgn(Number(cmp.scoreDelta.toFixed(1)))} Score</span>
-      <span class="${chipCls(cmp.avgSpeedKmhDelta > 0, Math.abs(spdVal) < 1)}">${sgn(spdVal, spdUnit)} Glide</span>
-      <span class="${chipCls(cmp.scrapedIcePctDelta < 0, Math.abs(cmp.scrapedIcePctDelta) < 2)}">${sgn(cmp.scrapedIcePctDelta, '%')} Ice</span>
-      <span class="${chipCls(mogBetter, Math.abs(cmp.mogulCmDelta) < 2)}">${sgn(mogVal, mogUnit)} Bumps</span>
-      ${waitChipHtml}
-      <span class="${chipCls(liftRatioA > liftRatioB, liftNeutral)}">${liftLabel}</span>
-    `;
-    this.pickerH2hVerdictEl.textContent = cmp.verdictSummary;
+    const { deltasHtml, verdictSummary } = this.compareWidgetsModule.renderHeadToHeadHtml({
+      rA,
+      rB,
+      riderProfile: this.riderProfile,
+      units: this.units,
+    });
+    this.pickerH2hDeltasEl.innerHTML = deltasHtml;
+    this.pickerH2hVerdictEl.textContent = verdictSummary;
   }
 }

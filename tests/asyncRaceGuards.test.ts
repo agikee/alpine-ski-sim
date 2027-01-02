@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { getComparisonResorts } from '../src/sim/resorts/resortRegistry.ts';
 import type { LiveResortWeatherPayload } from '../src/sim/liveResortFeed.ts';
-import { renderRegionalFiveDayMatrix } from '../src/ui/AlpineTelemetryWidgets.ts';
+import { renderRegionalFiveDayMatrix } from '../src/ui/CompareWidgets.ts';
 
 describe('Async race guards & 5-state Compare/5-Day UI contracts', () => {
   it('renders loading skeleton, offline retry state, and populated 5-Day matrix cleanly', () => {

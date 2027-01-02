@@ -160,3 +160,14 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/landing/entry.ts`, `src/landing/landing.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Playwright `regionLanding.e2e.mjs` (`5/5`), live QA (`focusedAfterSlash: 'search'`, arrow nav across results and back to input, `Clear search` restored all `13` countries, `0` console/page errors, `0` failed local requests, `0` overflow); desktop (`1280×800`) and mobile (`390×844`) empty-search screenshots inspected via `read_file`.
 - **Bundle note**: `index-*.js` `57.89 KB` (gzip `14.56 KB`, `+0.37 KB` gzip); cold Landing Page still makes zero `/forecasts/`, `/resort-networks/`, Three.js, or `alpine-hud` requests.
+
+### Cycle 15 — Lazy-Load `CompareWidgets` Chunk with Intent Prefetching (`Speed & Bundle Hygiene`)
+- **Timestamp**: `2027-01-02 04:33 PST`
+- **What changed & why**:
+  - Extracted all 4 Compare-only renderers (`renderRegionalFiveDayMatrix`, `renderMorningTripBrief`, `renderRegionalHoursTableHtml`, `renderHeadToHeadHtml`) into a new lazy-loaded `src/ui/CompareWidgets.ts` chunk excluded from `alpine-hud` in `vite.config.ts`.
+  - Exported shared helpers (`escapeHtml`, `formatShortDayHeader`, `compactDepthLabel`) one-way from `src/ui/AlpineTelemetryWidgets.ts` so `alpine-hud` never pulls `CompareWidgets.ts` back in, and moved the `computeHeadToHeadComparison` import into `CompareWidgets.ts`.
+  - Wired cached `ensureCompareWidgets()` with promise reset on failure, hover/focus intent prefetching (`chunk:compare-widgets`) on `#btn-compare-resorts` and `#btn-picker-view`, eager kickoff in `setPickerMode('compare')`, inline `.fiveday-skeleton` / offline `Retry` state, and guarded `dataset.activeResort` re-render inside `applyRegionalRecommendationDom`.
+  - Updated `tests/asyncRaceGuards.test.ts` and added `tests/compareWidgets.test.ts` covering Morning Trip Brief, Regional Hours, Head-to-Head delta chips, and the `vite.config.ts` exclusion invariant.
+- **Files**: `src/ui/CompareWidgets.ts`, `src/ui/AlpineTelemetryWidgets.ts`, `src/ui/AlpineHud.ts`, `vite.config.ts`, `tests/asyncRaceGuards.test.ts`, `tests/compareWidgets.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`compareWidgets`, `asyncRaceGuards`, `productionCssOrder`, `scaleGuideRenderer` `10/10`), Playwright (`regionLanding.e2e.mjs` `5/5`, Compare E2E `2/2` after transient Vite config restart cleared). Live QA verified `loadedOnBoot: false`, `prefetchedOnHover: ['/src/ui/CompareWidgets.ts']`, `briefVisible: true`, `hoursRows: 4`, `h2hChips: 5`, `tableRows: 4`, `0` console/page errors, `0` failed local requests, `0` overflow; `c15-desktop-compare.png` and `c15-mobile-compare-5day.png` inspected via `read_file`.
+- **Bundle note**: **`alpine-hud` dropped from `302.49 KB` (gzip `80.87 KB`) → `295.72 KB` (gzip `78.17 KB`, `-6.77 KB` / `-2.70 KB` gzip; `-16.30 KB` from peak `312.02 KB`)**; `CompareWidgets` split cleanly into a `10 KB` lazy chunk (`main-*.css` `234 KiB`).
