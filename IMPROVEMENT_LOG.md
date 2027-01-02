@@ -408,3 +408,36 @@ Campaign Started: `2027-01-02 03:09 PST`
     - `1280×800`: `tbScrollH: 800/800`, `legBottom: 790/800`, `legendClippedBottom: false`
     - `390×844`: `overflowX: 0`
   - Inspected `w2-c33-960x700.png`, `w2-c33-1024x768.png`, `w2-c33-1280x800.png`, and `w2-c33-390x844.png` via `read_file`.
+
+
+## Wave 2 Summary (Cycles 26–33)
+
+**Branch**: `polish/autonomous-ux-perf-pass` (`05c3992`..`3916f06`, built on Wave 1 `1721f0e`; `main` & `dev` untouched, zero Vercel deploys)
+
+| Cycle | Commit | Track | Key Improvement |
+| --- | --- | --- | --- |
+| 26 | `05c3992` | Tablet & Narrow-Desktop Craft | Fixed `960–1120px` dock/trail-map layout (`56px` / `120px` clearance), compact left-rail rhythm, and `720–959px` tablet portrait Selected Slope Card (`388px`) |
+| 27 | `ffbbd26` | Worst-Case & Resilience | Ordered hazard severity before `Good` badge, guarded stale `windHoldActive`, fixed Compare pass-filter verdict leak, added Open-Meteo `fetchMissingBatchSafe()` dedupe/cooldown (`19–20` → `3` 429s, `0` during rapid switching) |
+| 28 | `d09774d` | Frame Budget & Motion | Cached `canvas.getBoundingClientRect()` on resize/scroll, painted first frame before rAF, memoized playback DOM writes (`#slope-card-hours`, `syncTomorrowPreviewUi`, `renderElevationSnowStrip`), finished `prefers-reduced-motion` |
+| 29 | `1980e4b` | Worker & HUD Diet (A) | Added `clientCatalogTrim()` to `worker.plugins` (`resortBenchmark.worker` `-35.10 kB`), extracted lazy `ResortBrowseController.ts` & moved Compare/Telemetry helpers (`alpine-hud` `-10.07 kB`) |
+| 30 | `f1db915` | CSS Diet (B) & Mid-Gate | Pruned `82` unconditionally shadowed declarations, `2` dead full rules, unused `@keyframes spinSync`, and shadowed slope-card width (`main-*.css` `-2.04 kB`) |
+| 31 | `bc2526b` | Decision Flow & CLS | Keyed Compare cache by `regionId|day|src|profile|wx|crowd` with immediate cross-day skeleton & `Tomorrow → Today` cache hit; locked `dialog.resort-picker-dialog[open]` height (**Mobile CLS `0.1213 → 0.018` (`-85%`), Desktop CLS `0.1929 → 0.0201` (`-90%`)**) |
+| 32 | `5e4009d` | HUD Diet (C) (`< 265 kB`) | Removed eager `resortTilesHtml`, lazy-loaded `ForecastPilot.ts` (`3.0K`) & `PassDirectory.ts` (`3.9K`), moved Skier Inspector & Run Complete formatters to `AlpineTelemetryWidgets.ts` (`alpine-hud` `264.45 kB` / `66.67 kB` gzip) |
+| 33 | `3916f06` | Narrow-Desktop & A11y | Kept `Snow on the Slopes` single-line inside `224px` rail and fitted `Predicted snow surface` legend completely above the fold at `960×700` (`693/700`) and `1024×768` (`759/768`); audited `DayPlanPanel`, `ResortNetworkMap`, `TrailReportForm`, and `landing.css` against `web-design-guidelines` |
+
+### Key Wave 2 Deltas
+- **`alpine-hud-*.js`**: `283.30 kB` (`73.30 kB` gzip) → **`264.45 kB` (`66.67 kB` gzip)** (**`-18.85 kB` / `-6.63 kB` gzip**; `-47.57 kB` from Wave 1 peak `312.02 kB`), now with **`9` lazy UI chunks** (`ResortNetworkMap` `30.79 kB`, `CompareWidgets` `18.25 kB`, `AlpineTelemetryWidgets` `18K`, `ScaleGuideRenderer` `13K`, `DayPlanPanel` `4.8K`, `HourlyForecastChart` `4.8K`, `PassDirectory` `3.9K`, `ResortBrowseController` `3.4K`, `ForecastPilot` `3.0K`).
+- **`resortBenchmark.worker-*.js`**: `626.12 kB` → **`591.02 kB` (`-35.10 kB`, `577K` on disk)** with catalog metadata trimmed.
+- **`main-*.css`**: `242.08 kB` (`43.81 kB` gzip) → **`240.04 kB` (`43.43 kB` gzip, `235K` on disk)**.
+- **Compare CLS**: Mobile **`0.1213 → 0.018` (`-85%`)**; Desktop **`0.1929 → 0.0201` (`-90%`)**.
+- **Open-Meteo 429s**: `19–20` duplicate 429s → **`3` total (`0` during rapid switching)**.
+
+### Final Wave 2 Verification Gate (`2027-01-02 11:37 PST`)
+- `npx tsc --noEmit && pnpm build`: **PASS**
+- `pnpm test` (Vitest): **`106/106` files, `762/762` tests passed** (`0` failures)
+- `pnpm self-check`: **`ok: true`**, `264` resorts, **`25,147/25,147` run alignments, `4,108/4,108` lift alignments** (`0` failed)
+- Full Playwright E2E suite (`regionLanding`, `mountainGraphics`, `snowReport`, `offlineResilience`, `publicMappedWeather`, `simulator`): **`150/150` passed (`3.7m`)** on detached server (`http://localhost:5189/`)
+- Final live visual QA (`qa-wave2-final.mjs`):
+  - Cold Landing (`1280×800`, `390×844`): **`forbidden: []`**, `overflowX: 0`, `0` console/page/local errors
+  - Simulator (`1280×800`, `768×1024`, `960×700`, `390×844`): `overflowX: 0`, `legendClippedBottom: false`, `0` console/page/local errors
+  - All 6 screenshots visually inspected via `read_file` (`w2-final-landing-desktop.png`, `w2-final-landing-mobile.png`, `w2-final-sim-desktop.png`, `w2-final-sim-tablet.png`, `w2-final-sim-narrow.png`, `w2-final-sim-mobile.png`).
