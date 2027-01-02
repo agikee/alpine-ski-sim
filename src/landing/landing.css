@@ -73,13 +73,15 @@
   display: block;
   height: clamp(92px, 16vw, 156px);
   background: #dfe4f3 url('/assets/ui/chairlift-print.webp') center 52% / cover;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(23, 24, 42, 0.08);
   margin-bottom: 24px;
 }
 
 #directory-shell h1 {
   font: 800 clamp(36px, 6.2vw, 60px)/0.98 var(--dir-font);
   letter-spacing: -0.045em;
+  text-wrap: balance;
   margin: 8px 0 12px;
   color: var(--dir-ink);
 }
@@ -143,8 +145,9 @@
   width: 100%;
   min-height: 50px;
   border: 1px solid #c3c5d3;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--dir-surface);
+  box-shadow: 0 2px 8px rgba(23, 24, 42, 0.04);
   text-overflow: ellipsis;
   color: var(--dir-ink);
   padding: 11px 16px 11px 44px;
@@ -710,6 +713,31 @@
 #directory-shell:not([hidden]) ~ #hud-root,
 #directory-shell:not([hidden]) ~ #alpine-canvas {
   visibility: hidden;
+}
+
+.directory-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dir-line);
+  font-size: 13px;
+  color: var(--dir-muted);
+}
+.directory-footer[hidden] { display: none; }
+.directory-status-link {
+  font-weight: 650;
+  color: var(--dir-blue) !important;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .directory-status-link:hover {
+    text-decoration: underline;
+  }
 }
 
 .terrain-guide {

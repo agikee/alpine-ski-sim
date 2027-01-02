@@ -430,11 +430,7 @@ export class ResortNetworkMap {
         <div class="zone-card-meta">${escapeZoneHtml(elevStr)} · ${escapeZoneHtml(dropStr)} drop · ${escapeZoneHtml(z.whyTag)}</div>
       `;
       const btn = card.querySelector<HTMLButtonElement>('.zone-sim-btn')!;
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        void this.simulateFeature(lift, btn);
-      };
-      card.onclick = () => {
+      btn.onclick = () => {
         if (!btn.disabled) void this.simulateFeature(lift, btn);
       };
       list.append(card);

@@ -13,6 +13,7 @@ import {
 } from './AlpineTelemetryWidgets.ts';
 import type { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
+import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { terrainRelief } from './terrainRelief.ts';
@@ -1059,7 +1060,7 @@ export class AlpineHud {
         <ol id="plan-legs" aria-label="Recommended runs"></ol>
         ${pilotMarkup}
         ${IS_SITES_DEMO ? '' : trailReportMarkup}
-        <footer class="plan-footer">Routes are simulated. <a id="plan-official-status" target="_blank" rel="noopener noreferrer">Check the resort’s lift and trail status</a><span id="plan-epic-app" hidden> or use <a href="https://www.epicpass.com/app.aspx" target="_blank" rel="noopener noreferrer">My Epic</a></span>. <a id="plan-official-map" target="_blank" rel="noopener noreferrer">Official trail map ↗</a></footer></div>
+        <footer class="plan-footer">Routes are simulated. <a id="plan-official-status" target="_blank" rel="noopener noreferrer">Check the resort’s lift and trail status</a><span id="plan-epic-app" hidden> or use <a href="https://www.epicpass.com/app.aspx" target="_blank" rel="noopener noreferrer">My Epic</a></span>. <a id="plan-official-cams" target="_blank" rel="noopener noreferrer" hidden>Live webcams ↗</a> <a id="plan-official-map" target="_blank" rel="noopener noreferrer">Official trail map ↗</a></footer></div>
       </aside>
 
       <aside class="view-settings glass-panel hud-interactive" id="view-settings" aria-labelledby="settings-heading" hidden>
@@ -1444,6 +1445,7 @@ export class AlpineHud {
                 <div class="cond-s" id="cond-vis-sub">Wet-bulb -2°C · 55% RH</div>
               </div>
             </div>
+            <div class="conditions-official-links" id="conditions-official-links" aria-label="Official live mountain links" hidden></div>
             <section class="aspect-rose-section" id="aspect-rose-section" aria-labelledby="aspect-rose-heading" hidden>
               <div class="aspect-rose-head">
                 <h3 id="aspect-rose-heading">Snow quality by aspect</h3>
@@ -3180,11 +3182,17 @@ export class AlpineHud {
     find('#plan-lift').textContent = assumptions.liftReturnVerified === false
       ? `Runs near ${planLift.name}`
       : `Lap ${planLift.name}`;
+    const officialLinks = getResortOfficialLinks(snap.resort);
     const statusLink = find('#plan-official-status');
-    const statusUrl = resortStatusPage(snap.resort.id);
+    const statusUrl = officialLinks.statusUrl ?? resortStatusPage(snap.resort.id);
     if (statusUrl) statusLink.setAttribute('href', statusUrl);
     else statusLink.removeAttribute('href');
     find('#plan-epic-app').hidden = !vailStatusPage(snap.resort.id);
+    const camsLink = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-cams');
+    if (camsLink) {
+      camsLink.hidden = !officialLinks.webcamsUrl;
+      if (officialLinks.webcamsUrl) camsLink.href = officialLinks.webcamsUrl;
+    }
     const map = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-map')!;
     map.hidden = !snap.resort.officialTrailMapUrl;
     if (snap.resort.officialTrailMapUrl) map.href = snap.resort.officialTrailMapUrl;
@@ -4616,6 +4624,24 @@ export class AlpineHud {
       this.trailOfficialLinkEl.setAttribute('aria-label', mapLabel);
     } else {
       this.trailOfficialLinkEl.hidden = true;
+    }
+    if (resortChanged) {
+      const linksEl = this.root.querySelector<HTMLElement>('#conditions-official-links');
+      if (linksEl) {
+        const official = getResortOfficialLinks(snap.resort);
+        const items: string[] = [];
+        if (official.webcamsUrl) {
+          items.push(`<a class="official-ops-link is-cam" href="${escapeMapLabel(official.webcamsUrl)}" target="_blank" rel="noopener noreferrer">Live webcams ↗</a>`);
+        }
+        if (official.statusUrl) {
+          items.push(`<a class="official-ops-link" href="${escapeMapLabel(official.statusUrl)}" target="_blank" rel="noopener noreferrer">Lift status ↗</a>`);
+        }
+        if (official.trailMapUrl) {
+          items.push(`<a class="official-ops-link" href="${escapeMapLabel(official.trailMapUrl)}" target="_blank" rel="noopener noreferrer">Trail map ↗</a>`);
+        }
+        linksEl.hidden = items.length === 0;
+        linksEl.innerHTML = items.join('');
+      }
     }
 
     this.resortButtons.forEach((btn, id) => {

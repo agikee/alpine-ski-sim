@@ -69,6 +69,7 @@
   color: var(--atlas-ink);
   font: 750 27px/.98 var(--atlas-font);
   letter-spacing: -.058em;
+  text-wrap: balance;
 }
 #btn-resort-picker .picker-region-tag {
   justify-self: start;
@@ -1644,6 +1645,47 @@ dialog.resort-picker-dialog {
   border-top: 1px solid #2f324d;
 }
 .conditions-five-day[hidden] { display: none; }
+.conditions-official-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+}
+.conditions-official-links[hidden] { display: none; }
+.official-ops-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #35395b;
+  background: #22253d;
+  color: #dce0f7;
+  font: 650 12px/1 var(--atlas-font);
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), color 140ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.official-ops-link.is-cam {
+  border-color: rgba(215, 247, 106, 0.42);
+  color: var(--atlas-lime);
+}
+.official-ops-link:active { transform: scale(0.97); }
+.official-ops-link:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .official-ops-link:hover {
+    background: #2d3152;
+    border-color: #7076b0;
+    color: #ffffff;
+  }
+  .official-ops-link.is-cam:hover {
+    background: rgba(215, 247, 106, 0.14);
+    border-color: var(--atlas-lime);
+    color: var(--atlas-lime);
+  }
+}
 .fday-head {
   display: flex;
   align-items: baseline;
@@ -2925,6 +2967,7 @@ dialog.resort-picker-dialog {
   gap: 6px;
 }
 .network-zone-card {
+  position: relative;
   display: grid;
   gap: 4px;
   width: 100%;
@@ -2935,7 +2978,6 @@ dialog.resort-picker-dialog {
   color: #f0f2fc;
   text-align: left;
   font-family: var(--atlas-font);
-  cursor: pointer;
   transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -2960,6 +3002,12 @@ dialog.resort-picker-dialog {
   white-space: nowrap;
   touch-action: manipulation;
   transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.zone-sim-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
 }
 .zone-sim-btn:active:not(:disabled) { transform: scale(0.96); }
 .zone-sim-btn:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 1px; }
@@ -6077,7 +6125,9 @@ body.is-placing-obstacle canvas {
   .card-star-btn:active,
   .fiveday-cta-btn:active,
   .fiveday-cell-btn:active,
-  .network-zone-card:active:not(:disabled) {
+  .network-zone-card:active:not(:disabled),
+  .zone-sim-btn:active:not(:disabled),
+  .official-ops-link:active {
     transform: none;
   }
 }

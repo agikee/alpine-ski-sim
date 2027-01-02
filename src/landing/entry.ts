@@ -108,6 +108,44 @@ function resortRow(resort: DirectoryResort) {
   row.append(text, element('span', action));
   return row;
 }
+function readCachedSnowSummary(resortId: string): string | null {
+  try {
+    const raw = localStorage.getItem(`alpine.publication.v1.${resortId}`);
+    if (!raw) return null;
+    const feed = JSON.parse(raw) as {
+      fetchedAtMs?: number;
+      currentBaseTempC?: number;
+      tomorrow?: { openingSnowpack?: { freshSnowCm?: number } };
+      dailyOutlook?: Array<{ freshSnowCm?: number }>;
+    };
+    if (!feed || typeof feed.fetchedAtMs !== 'number' || Date.now() - feed.fetchedAtMs > 48 * 3600_000) {
+      return null;
+    }
+    const imperial = (() => {
+      try {
+        return JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}').units === 'imperial';
+      } catch {
+        return false;
+      }
+    })();
+    const tmrwSnow = Math.max(
+      feed.tomorrow?.openingSnowpack?.freshSnowCm ?? 0,
+      feed.dailyOutlook?.[1]?.freshSnowCm ?? 0,
+    );
+    if (tmrwSnow >= 3) {
+      const depth = imperial ? `${Math.max(1, Math.round(tmrwSnow / 2.54))} in` : `${Math.round(tmrwSnow)} cm`;
+      return `+${depth} tmrw`;
+    }
+    if (typeof feed.currentBaseTempC === 'number' && Number.isFinite(feed.currentBaseTempC)) {
+      const t = imperial ? `${Math.round(feed.currentBaseTempC * 9 / 5 + 32)}°F` : `${Math.round(feed.currentBaseTempC)}°C`;
+      return `${t} base`;
+    }
+  } catch {
+    // Cached preview is optional and never triggers network fetches.
+  }
+  return null;
+}
+
 function buildWatchlistSection(onChanged: () => void): HTMLElement | null {
   let savedIds: string[] = [];
   try {
@@ -148,9 +186,11 @@ function buildWatchlistSection(onChanged: () => void): HTMLElement | null {
     const mainLink = link('', '?resort=' + encodeURIComponent(resort.id), 'watchlist-card-link');
     attachInPageResortNav(mainLink);
     const text = element('span');
+    const cachedTag = readCachedSnowSummary(resort.id);
+    const subParts = [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place;
     text.append(
       element('strong', resort.name),
-      element('small', [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place),
+      element('small', cachedTag ? `${subParts} · ${cachedTag}` : subParts),
     );
     mainLink.append(text);
 
@@ -193,7 +233,12 @@ function buildFeaturedSection(): HTMLElement | null {
     const card = link('', '?resort=' + encodeURIComponent(resort.id), 'featured-resort-card');
     attachInPageResortNav(card);
     const text = element('span');
-    text.append(element('strong', resort.name), element('small', [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place));
+    const cachedTag = readCachedSnowSummary(resort.id);
+    const subParts = [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place;
+    text.append(
+      element('strong', resort.name),
+      element('small', cachedTag ? `${subParts} · ${cachedTag}` : subParts),
+    );
     const cta = element('span', 'Ski in 3D');
     cta.className = 'featured-resort-cta';
     card.append(text, cta);
@@ -219,6 +264,16 @@ function buildCompareRegionsSection(): HTMLElement {
   }
   section.append(title, row);
   return section;
+}
+function buildDirectoryFooter(): HTMLElement {
+  const footer = element('footer');
+  footer.className = 'directory-footer';
+  const copy = element('span', 'Weather from Open-Meteo & SNOTEL · Trail geometry from OpenSkiMap & OpenStreetMap');
+  const statusLink = link('System status ↗', '/status.html', 'directory-status-link');
+  statusLink.target = '_blank';
+  statusLink.rel = 'noopener noreferrer';
+  footer.append(copy, statusLink);
+  return footer;
 }
 function directory() {
   const country = new URLSearchParams(location.search).get('country') ?? '';
@@ -270,11 +325,12 @@ function directory() {
   const watchlist = buildWatchlistSection(() => directory());
   const featured = buildFeaturedSection();
   const compareSection = buildCompareRegionsSection();
+  const footer = buildDirectoryFooter();
   const validCountry = countries.has(country);
   const titleEl = heading(validCountry ? country : 'Where are you skiing?');
   const subtitleEl = element(
     'p',
-    'Simulate tomorrow’s snow, weather, and lift crowds in 3D across 264 resorts — then compare mountains to pick where to ride.',
+    'Simulate tomorrow’s snow, weather, and lift crowds in 3D across 264 resorts, then compare mountains to pick where to ride.',
   );
   subtitleEl.className = 'directory-subtitle';
   back.addEventListener('click', (e) => {
@@ -286,13 +342,15 @@ function directory() {
   if (validCountry) body.replaceChildren(back, titleEl, searchWrap, summary, result);
   else {
     shell.classList.add('directory-home');
-    body.replaceChildren(...[titleEl, subtitleEl, searchWrap, home, watchlist, featured, compareSection, summary, result].filter((n): n is HTMLElement => !!n));
+    body.replaceChildren(...[titleEl, subtitleEl, searchWrap, home, watchlist, featured, compareSection, summary, result, footer].filter((n): n is HTMLElement => !!n));
   }
   const render = () => {
     result.replaceChildren();
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
+    if (watchlist) watchlist.hidden = validCountry || terms.length > 0;
     if (featured) featured.hidden = validCountry || terms.length > 0;
     compareSection.hidden = validCountry || terms.length > 0;
+    footer.hidden = validCountry || terms.length > 0;
     subtitleEl.hidden = validCountry || terms.length > 0;
     home.hidden = terms.length > 0;
     if (validCountry) {
