@@ -616,6 +616,8 @@ export class AlpineHud {
   private readonly hourButtons = new Map<number, HTMLButtonElement>();
   private readonly advBadgeEl: HTMLElement;
   private readonly resetWeatherBtn: HTMLButtonElement;
+  private activeQuickSim: string | null = null;
+  private lastQuickSimResortId = '';
 
   private readonly drawerEl: HTMLElement;
   private readonly drawerToggleBtn: HTMLButtonElement;
@@ -1978,6 +1980,7 @@ export class AlpineHud {
       if (day === 'today' || day === 'tomorrow') {
         this.activeCompareWxPreset = 'live';
         this.syncCompareWxButtons();
+    this.syncAdvBadge();
         this.cb.onForecastDayChange?.(day);
       }
     });
@@ -2042,6 +2045,7 @@ export class AlpineHud {
         if (!wx) return;
         this.activeCompareWxPreset = wx;
         this.syncCompareWxButtons();
+    this.syncAdvBadge();
         if (wx === 'live') {
           if (this.cb.onResetToLive) this.cb.onResetToLive();
           else this.cb.onRefreshLive();
@@ -2163,11 +2167,16 @@ export class AlpineHud {
       '.compare-wx-group',
       '#compare-pass-group',
       '#atlas-unit-toggle',
+      '.network-scopes',
+      '.trail-zone-jumps',
+      '.lab-mode-switch',
+      '.settings-cameras',
+      '#view-settings [role="group"][aria-label="Terrain color"]',
     ]) {
       const group = root.querySelector<HTMLElement>(selector);
       if (group) bindHorizontalArrowNav(group, 'button');
     }
-    root.querySelectorAll<HTMLElement>('.persona-seg-row').forEach((row) => {
+    root.querySelectorAll<HTMLElement>('.persona-seg-row, .quick-sim-strip').forEach((row) => {
       bindHorizontalArrowNav(row, 'button');
     });
     this.guideBodyEl = root.querySelector('#scale-guide-body')!;
@@ -2325,6 +2334,7 @@ export class AlpineHud {
           }
           this.activeCompareWxPreset = 'live';
           this.syncCompareWxButtons();
+    this.syncAdvBadge();
           this.cb.onForecastDayChange?.(day);
         }
       });
@@ -2362,7 +2372,11 @@ export class AlpineHud {
     this.reportWeatherObservationEl = root.querySelector('#report-weather-observed')!;
     this.weatherPreset = root.querySelector('#sel-weather-preset')!;
     this.reportTime = root.querySelector('#lbl-report-time')!;
-    this.weatherPreset.addEventListener('change', () => this.cb.onScenarioChange(this.weatherPreset.value as ScenarioId, true));
+    this.weatherPreset.addEventListener('change', () => {
+      this.activeQuickSim = null;
+      this.syncQuickSimChips();
+      this.cb.onScenarioChange(this.weatherPreset.value as ScenarioId, true);
+    });
     this.simpleMogulValueEl = root.querySelector('#lbl-simple-moguls')!;
     this.drawerFpsEl = root.querySelector('#lbl-drawer-fps')!;
     this.simpleSnowLayersEl = root.querySelector('#simple-snow-layers')!;
@@ -2777,6 +2791,8 @@ export class AlpineHud {
     });
 
     this.resetWeatherBtn.addEventListener('click', () => {
+      this.activeQuickSim = null;
+      this.syncQuickSimChips();
       const isLive =
         this.lastSnap?.dataSource === 'live_api' || this.lastSnap?.dataSource === 'live_modified';
       if (isLive) {
@@ -2784,6 +2800,14 @@ export class AlpineHud {
       } else {
         this.cb.onScenarioChange(this.lastSnap?.scenarioId ?? 'bluebird_corn', true);
       }
+    });
+    root.querySelectorAll<HTMLInputElement>('#mode-panel-pro input[type="range"]').forEach((slider) => {
+      slider.addEventListener('input', () => {
+        if (this.activeQuickSim !== null) {
+          this.activeQuickSim = null;
+          this.syncQuickSimChips();
+        }
+      });
     });
 
     this.depthSlider.addEventListener('input', () => {
@@ -2946,8 +2970,11 @@ export class AlpineHud {
       btn.addEventListener('click', () => this.labModeButtons.get('pro')?.click());
     });
     root.querySelectorAll<HTMLButtonElement>('[data-quick-sim]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', () => {
-        const preset = btn.dataset.quickSim;
+        const preset = btn.dataset.quickSim ?? null;
+        this.activeQuickSim = preset;
+        this.syncQuickSimChips();
         if (preset === 'storm') {
           this.cb.onWeatherChange({ overnightFreshCm: 25, snowfallCmHr: 2.5, cloudCover: 0.72, basePeakTempC: -3, rainMmHr: 0 });
         } else if (preset === 'bluebird') {
@@ -2964,6 +2991,8 @@ export class AlpineHud {
       });
     });
     this.syncLiveBtn.addEventListener('click', () => {
+      this.activeQuickSim = null;
+      this.syncQuickSimChips();
       this.cb.onRefreshLive();
     });
 
@@ -3532,10 +3561,26 @@ export class AlpineHud {
     }
   }
 
+  private syncQuickSimChips(): void {
+    this.root.querySelectorAll<HTMLButtonElement>('[data-quick-sim]').forEach((btn) => {
+      const active = btn.dataset.quickSim === this.activeQuickSim;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
   private syncAdvBadge(): void {
+    const snapResortId = this.lastSnap?.resort.id ?? '';
+    if (snapResortId && snapResortId !== this.lastQuickSimResortId) {
+      this.lastQuickSimResortId = snapResortId;
+      this.activeQuickSim = null;
+      this.syncQuickSimChips();
+    }
     const modified = this.lastSnap?.weatherEdited;
     const hasTool = this.activeTool !== 'inspect';
     const speedChanged = Math.abs(this.simFactors.simSpeed - 1.0) > 0.01;
+    const isDirty = Boolean(modified || this.lastSnap?.dataSource === 'live_modified');
+    this.resetWeatherBtn.classList.toggle('is-dirty', isDirty);
     this.advBadgeEl.hidden = !(modified || hasTool || this.customPhysicsDirty || speedChanged);
     this.advBadgeEl.textContent =
       hasTool && !modified
@@ -4723,6 +4768,7 @@ export class AlpineHud {
       this.activeCompareWxPreset = null;
     }
     this.syncCompareWxButtons();
+    this.syncAdvBadge();
     if (canForecastDays) {
       if (snap.dataSource === 'preset') {
         this.forecastDayButtons.forEach((btn) => {

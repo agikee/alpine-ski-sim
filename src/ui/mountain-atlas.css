@@ -423,6 +423,16 @@
     color: #ffffff;
   }
 }
+.quick-sim-chip.is-active {
+  background: #2d3266;
+  border-color: var(--atlas-lime);
+  color: #ffffff;
+}
+#btn-reset-weather.is-dirty {
+  background: #2d3266;
+  border-color: var(--atlas-lime);
+  color: #ffffff;
+}
 .quick-sim-chip.is-more {
   background: transparent;
   border-color: #54597c;
@@ -5378,6 +5388,7 @@ body.is-placing-obstacle canvas {
     .speed-caption,
     .forecast-clock label,
     .day-snow-badge,
+    .sim-override-pill,
     #btn-jump-best-hour
   ) {
     display: none;

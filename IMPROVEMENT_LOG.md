@@ -130,3 +130,14 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/style.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), Playwright (`mountainGraphics` + `regionLanding` `11/11`), live desktop (`1280×800`) + mobile (`390×844`) QA across Settings, Day Plan, Conditions, Trail Map, and Compare (`0` errors, `0` overflow, 2 screenshots inspected).
 - **Bundle note**: `src/style.css` `107,465 → 106,050 bytes` (`-1.38 KB` source; total source CSS pruned across Cycles 7+11 = `-19.5 KB`); `dist/assets/main-*.css` `239,210 bytes` (`233.6 KB`).
+
+### Cycle 12 — What-if Lab Active/Dirty Cues, Complete Roving Nav & Mobile Dock Overlap Fix (`Smooth UX` / `Reliability & a11y`)
+- **Timestamp**: `2027-01-02 04:23 PST`
+- **What changed & why**:
+  - Tracked `activeQuickSim` in `src/ui/AlpineHud.ts` and toggled `.is-active` + `aria-pressed` across `[data-quick-sim]` chips (auto-clearing on slider edits, preset selection, `Reset weather`, `Use live weather`, or resort switch).
+  - Added `.is-dirty` visual highlight on `#btn-reset-weather` inside `syncAdvBadge()` and called `syncAdvBadge()` inside `update(snap)` so weather overrides highlight `Reset weather` immediately.
+  - Extended `bindHorizontalArrowNav` to `.network-scopes`, `.trail-zone-jumps`, `.lab-mode-switch`, `.quick-sim-strip`, `.settings-cameras`, and `#view-settings [role="group"][aria-label="Terrain color"]`.
+  - Caught & fixed a real mobile overlap during screenshot QA: added `.sim-override-pill` to the compact portrait drawer-open `#forecast-dock` hide list so `Simulated · Reset to live` never collides with `Hourly forecast ▾` when Conditions is open.
+- **Files**: `src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`
+- **Verification**: `tsc --noEmit`, `pnpm build`, full Vitest (`101/102`, sole timeout was `tests/lapGates.test.mjs:38` under parallel load which passed `3/3` in `2.09s` standalone), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding`, `mountainGraphics`, `snowReport`, `offlineResilience`, `publicMappedWeather` `17/17`; `simulator.e2e.mjs` `131/133` — 2 failures are pre-existing Wave 3/4 locator drift at `:976` & `:1010`, queued for Cycle 13). Live QA verified `labModeArrowRight: pro`, `networkScopeArrowRight: sector`, `stormActive: { cls: true, pressed: 'true' }`, `resetDirty: true`, `simOverridePillVisibleOnMobileDrawer: false`, `0` errors, `0` overflow; desktop & mobile screenshots inspected.
+- **Bundle note**: `alpine-hud` `302.49 KB` (gzip `80.87 KB`); `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
