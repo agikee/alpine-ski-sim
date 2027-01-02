@@ -519,6 +519,14 @@ test('top-level Compare supports Weather What-If, Share pick links, and click-to
   await page.locator('#btn-compare-resorts').click();
   const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
   await expect(chooser.locator('#picker-compare')).toBeVisible();
+  await chooser.getByLabel('Comparison region').selectOption('lake_tahoe');
+  await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(4);
+  await chooser.locator('[data-compare-pass="Ikon"]').click();
+  await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(1);
+  await expect(chooser.locator('#picker-winner-title')).toContainText('Palisades Tahoe');
+  await chooser.locator('[data-compare-pass=""]').click();
+  await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(4);
+
   await chooser.getByLabel('Comparison region').selectOption('eastern_sierra');
   await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(2);
 
@@ -529,12 +537,14 @@ test('top-level Compare supports Weather What-If, Share pick links, and click-to
   const copied = await page.evaluate(() => window.copiedCompareUrl);
   expect(copied).toContain('compare=eastern_sierra');
 
-  // Click an hourly score cell to jump directly to June Mountain at 12:00
+  // Click an hourly score cell to jump directly to June Mountain at 12:00, then click 16:00 on the Selected Slope Card
   await chooser.locator('[data-jump-resort="june-ca"][data-jump-hour-cell="12"]').click();
   await expect(chooser).toBeHidden();
   await expect(page).toHaveURL(/resort=june-ca/);
   await expect(page.locator('#lbl-solar')).toHaveText('12:00');
   await expect(page.locator('#btn-sim-reset-live')).toBeVisible();
+  await page.locator('#slope-card-hours [data-slope-hour="16"]').click();
+  await expect(page.locator('#lbl-solar')).toHaveText('16:00');
 });
 
 async function mockHistoricalWeatherShare(page) {

@@ -474,9 +474,13 @@ export class AlpineHud {
   private readonly compareDaySwitchEl: HTMLElement;
   private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
   private readonly compareWxButtons: NodeListOf<HTMLButtonElement>;
+  private readonly comparePassGroupEl: HTMLElement;
+  private readonly comparePassButtons: NodeListOf<HTMLButtonElement>;
   private readonly shareCompareBtn: HTMLButtonElement;
   private readonly simResetLiveBtn: HTMLButtonElement;
   private activeCompareWxPreset: 'live' | 'storm' | 'wind' | 'warm' | null = 'live';
+  private comparePassFilter: '' | 'Epic' | 'Ikon' = '';
+  private lastPickerRecFull: RegionalRecommendation | null = null;
   private tomorrowPreview: { forecastDate: string; freshSnowCm: number; morningBaseTempC: number; windKmh: number } | null = null;
   private readonly directoryRegion: HTMLSelectElement;
   private readonly passFilter: HTMLSelectElement;
@@ -692,6 +696,8 @@ export class AlpineHud {
   private readonly slopeCardCondEl: HTMLElement;
   private readonly slopeCardSurfaceEl: HTMLElement;
   private readonly slopeCardHazardEl: HTMLElement;
+  private readonly slopeCardHoursEl: HTMLElement;
+  private readonly slopeCardBestBtn: HTMLButtonElement;
   private readonly slopeCardLenEl: HTMLElement;
   private readonly slopeCardVertEl: HTMLElement;
   private readonly slopeCardPitchEl: HTMLElement;
@@ -837,6 +843,8 @@ export class AlpineHud {
     const resortTilesHtml = RESORT_LIST.map((r, idx) => {
       const regionId = r.regionId ?? 'lake_tahoe';
       const mapHref = r.officialTrailMapUrl ?? '#';
+      const passes = passDestinations.get(r.id)?.passes ?? [];
+      const passBadge = passes.length ? `<span class="card-pass-pill">${escapeMapLabel(passes.join(' / '))}</span>` : '';
       return `
         <article class="picker-resort-card${idx === 0 ? ' active' : ''}" data-resort="${r.id}" data-resort-region="${regionId}" hidden>
           <div class="picker-rank-col">
@@ -845,6 +853,7 @@ export class AlpineHud {
           <div class="picker-card-left">
             <div class="picker-card-title-row">
               <span class="picker-card-name">${r.name}</span>
+              ${passBadge}
               <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
               <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
             </div>
@@ -961,6 +970,7 @@ export class AlpineHud {
               <select id="slope-card-select" aria-label="Switch slope"></select>
             </label>
             <button type="button" class="hud-btn slope-step-btn" id="btn-slope-card-next" aria-label="Next slope" title="Next slope">›</button>
+            <button type="button" class="hud-btn slope-best-btn" id="btn-slope-card-best" title="Jump to best slope for your riding style" hidden>★ Best</button>
           </div>
           <div class="slope-card-nav-right">
             <button type="button" class="hud-btn slope-card-toggle" id="btn-slope-card-toggle" aria-expanded="false" aria-controls="slope-card-details" aria-label="Show slope details" title="Show slope details"><span class="slope-toggle-chevron" aria-hidden="true">▾</span></button>
@@ -980,6 +990,7 @@ export class AlpineHud {
             <span class="slope-card-surface" id="slope-card-surface"></span>
           </div>
           <p class="slope-card-hazard" id="slope-card-hazard" hidden></p>
+          <div class="slope-card-hours" id="slope-card-hours" role="group" aria-label="Slope conditions through the day" hidden></div>
           <dl class="slope-card-stats">
             <div class="slope-stat"><dt>Length</dt><dd id="slope-card-len">–</dd></div>
             <div class="slope-stat"><dt>Vertical</dt><dd id="slope-card-vert">–</dd></div>
@@ -1010,7 +1021,7 @@ export class AlpineHud {
       <aside class="view-settings day-plan glass-panel hud-interactive" id="day-plan" aria-labelledby="day-plan-title" hidden>
         <header class="hud-panel-heading"><h2 id="day-plan-title">Day plan</h2><button type="button" class="hud-btn" id="btn-close-plan" aria-label="Close day plan">✕</button></header>
         <div id="network-plan" hidden><p>Day plans and trail reports are available in the resort’s original lift area.</p><button type="button" class="network-return">Open planning area</button></div>
-        <div class="plan-default"><button type="button" class="hud-btn plan-back-btn" id="btn-plan-back" hidden>← View Day plan</button><div class="plan-location"><h3 id="plan-resort"></h3><p id="plan-source"></p><p id="plan-depth-source"></p><button type="button" class="hud-btn" id="plan-point-forecast" hidden>Resort weather forecast</button></div>
+        <div class="plan-default"><button type="button" class="hud-btn plan-back-btn" id="btn-plan-back" hidden>← View Day plan</button><div class="plan-location"><h3 id="plan-resort"></h3><p id="plan-source"></p><p id="plan-depth-source"></p><div class="plan-location-actions"><button type="button" class="hud-btn" id="plan-point-forecast" hidden>Resort weather forecast</button><button type="button" class="hud-btn plan-compare-btn" id="btn-plan-compare">Compare nearby →</button></div></div>
         <div class="plan-filters">
           <label>Riding style<select id="plan-profile">${RIDER_PROFILE_TABS.map(p => `<option value="${p.id}">${p.label}</option>`).join('')}</select></label>
           <label>Hardest run<select id="plan-level">${TRAIL_LEVELS.map(level => `<option value="${level}"${level === 'intermediate' ? ' selected' : ''}>${level[0].toUpperCase() + level.slice(1)}</option>`).join('')}</select></label>
@@ -1210,12 +1221,20 @@ export class AlpineHud {
                 <button type="button" class="crowd-preset-btn" data-crowd-preset="460" aria-pressed="false">Busy</button>
               </div>
             </div>
-            <div class="compare-sim-row" role="group" aria-label="Simulate weather across region">
-              <span class="compare-crowd-label">Weather</span>
-              <button type="button" class="compare-wx-btn active" data-compare-wx="live" aria-pressed="true">Live</button>
-              <button type="button" class="compare-wx-btn" data-compare-wx="storm" aria-pressed="false">+25 cm storm</button>
-              <button type="button" class="compare-wx-btn" data-compare-wx="wind" aria-pressed="false">Windy</button>
-              <button type="button" class="compare-wx-btn" data-compare-wx="warm" aria-pressed="false">Warm</button>
+            <div class="compare-sim-row">
+              <div class="compare-wx-group" role="group" aria-label="Simulate weather across region">
+                <span class="compare-crowd-label">Weather</span>
+                <button type="button" class="compare-wx-btn active" data-compare-wx="live" aria-pressed="true">Live</button>
+                <button type="button" class="compare-wx-btn" data-compare-wx="storm" aria-pressed="false">+25 cm storm</button>
+                <button type="button" class="compare-wx-btn" data-compare-wx="wind" aria-pressed="false">Windy</button>
+                <button type="button" class="compare-wx-btn" data-compare-wx="warm" aria-pressed="false">Warm</button>
+              </div>
+              <div class="compare-pass-group" id="compare-pass-group" role="group" aria-label="Filter comparison by pass" hidden>
+                <span class="compare-crowd-label">Pass</span>
+                <button type="button" class="compare-pass-btn active" data-compare-pass="" aria-pressed="true">All</button>
+                <button type="button" class="compare-pass-btn" data-compare-pass="Epic" aria-pressed="false">Epic</button>
+                <button type="button" class="compare-pass-btn" data-compare-pass="Ikon" aria-pressed="false">Ikon</button>
+              </div>
             </div>
           </div>
           <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
@@ -1735,6 +1754,15 @@ export class AlpineHud {
     this.slopeCardCondEl = root.querySelector('#slope-card-condition')!;
     this.slopeCardSurfaceEl = root.querySelector('#slope-card-surface')!;
     this.slopeCardHazardEl = root.querySelector('#slope-card-hazard')!;
+    this.slopeCardHoursEl = root.querySelector('#slope-card-hours')!;
+    this.slopeCardBestBtn = root.querySelector('#btn-slope-card-best')!;
+    this.slopeCardBestBtn.addEventListener('click', () => this.cb.onSelectBestRun?.());
+    this.slopeCardHoursEl.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-slope-hour]');
+      if (!btn) return;
+      const hour = Number.parseFloat(btn.dataset.slopeHour ?? '');
+      if (Number.isFinite(hour)) this.selectHour(hour, false);
+    });
     this.slopeCardLenEl = root.querySelector('#slope-card-len')!;
     this.slopeCardVertEl = root.querySelector('#slope-card-vert')!;
     this.slopeCardPitchEl = root.querySelector('#slope-card-pitch')!;
@@ -1842,10 +1870,29 @@ export class AlpineHud {
     this.pickerCompare = root.querySelector('#picker-compare')!;
     this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
     this.pickerViewButton = root.querySelector('#btn-picker-view')!;
+    root.querySelector('#btn-plan-compare')?.addEventListener('click', () => {
+      this.setDayPlanOpen(false);
+      if (this.lastSnap) {
+        this.selectedRegionId = getComparisonRegionForResort(this.lastSnap.resort);
+      }
+      this.setPickerOpen(true, 'compare');
+    });
     this.compareNavBtn = root.querySelector('#btn-compare-resorts')!;
     this.compareDaySwitchEl = root.querySelector('#compare-day-switch')!;
     this.crowdPresetButtons = root.querySelectorAll<HTMLButtonElement>('[data-crowd-preset]');
     this.compareWxButtons = root.querySelectorAll<HTMLButtonElement>('[data-compare-wx]');
+    this.comparePassGroupEl = root.querySelector('#compare-pass-group')!;
+    this.comparePassButtons = root.querySelectorAll<HTMLButtonElement>('[data-compare-pass]');
+    this.comparePassButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextPass = (btn.dataset.comparePass ?? '') as '' | 'Epic' | 'Ikon';
+        if (this.comparePassFilter === nextPass) return;
+        this.comparePassFilter = nextPass;
+        if (this.lastSnap && this.lastPickerRecFull) {
+          this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
+        }
+      });
+    });
     this.shareCompareBtn = root.querySelector('#btn-share-compare')!;
     this.simResetLiveBtn = root.querySelector('#btn-sim-reset-live')!;
     this.simResetLiveBtn.addEventListener('click', () => {
@@ -4436,6 +4483,9 @@ export class AlpineHud {
         </div>
       `;
     }
+    if (this.selectedTrailIdx >= 0) {
+      this.syncSelectedSlopeCard(null);
+    }
   }
 
   public updateMogulPin(x: number, y: number, onScreen: boolean, reliefM: number): void {
@@ -5044,6 +5094,52 @@ export class AlpineHud {
       delete this.selectedSlopeCardEl.dataset.snowHazard;
     }
 
+    // Per-slope hourly evolution strip (08:00 / 12:00 / 16:00) using pre-solved hourly trailSnow
+    const hourlyPts = this.lastSnap?.hourly ?? [];
+    const anchorHours = [8, 12, 16];
+    const slopeHourCells: Array<{ hour: number; color: string; shortLabel: string; fullSurface: string }> = [];
+    for (const h of anchorHours) {
+      const pt = hourlyPts.find((p) => Math.round(p.hour) === h);
+      const ts = pt?.trailSnow?.[idx];
+      if (!ts) continue;
+      const cat = surfaceCategory[ts.surface] ?? 'mixed';
+      const color = SNOW_SURFACES[cat].color;
+      const shortLabel =
+        cat === 'powder' ? 'Powder'
+          : cat === 'groomed' ? 'Corduroy'
+            : cat === 'corn' ? 'Corn'
+              : cat === 'slush' ? 'Slush'
+                : cat === 'ice' ? 'Firm'
+                  : 'Mixed';
+      slopeHourCells.push({ hour: h, color, shortLabel, fullSurface: ts.surface });
+    }
+    if (slopeHourCells.length >= 2 && this.lastSnap) {
+      const selH = this.lastSnap.selectedHour;
+      let nearestHour = slopeHourCells[0].hour;
+      let nearestDist = Math.abs(selH - nearestHour);
+      for (const cell of slopeHourCells) {
+        const d = Math.abs(selH - cell.hour);
+        if (d < nearestDist) {
+          nearestDist = d;
+          nearestHour = cell.hour;
+        }
+      }
+      this.slopeCardHoursEl.hidden = false;
+      this.slopeCardHoursEl.innerHTML = slopeHourCells
+        .map((c) => {
+          const active = c.hour === nearestHour;
+          return `<button type="button" class="slope-hour-pill${active ? ' is-active' : ''}" data-slope-hour="${c.hour}" aria-pressed="${active}" title="Jump to ${formatHourLabel(c.hour)} (${c.fullSurface})"><span>${formatHourLabel(c.hour)}</span><strong><i aria-hidden="true" style="background:${c.color}"></i>${c.shortLabel}</strong></button>`;
+        })
+        .join('');
+    } else {
+      this.slopeCardHoursEl.hidden = true;
+    }
+
+    const isBestNow = this.bestTrailIdx >= 0 && this.bestTrailIdx === idx;
+    this.slopeCardBestBtn.hidden = this.bestTrailIdx < 0 || this.activeTrailSummaries.length <= 1;
+    this.slopeCardBestBtn.classList.toggle('is-best-active', isBestNow);
+    this.slopeCardBestBtn.setAttribute('aria-pressed', String(isBestNow));
+
     const lenStr =
       this.units === 'imperial'
         ? summary.lengthM * 3.28084 >= 5280
@@ -5457,6 +5553,8 @@ export class AlpineHud {
     card.className = 'picker-resort-card';
     card.dataset.resort = r.id;
     card.dataset.resortRegion = regionId;
+    const passes = passDestinations.get(r.id)?.passes ?? [];
+    const passBadge = passes.length ? `<span class="card-pass-pill">${escapeMapLabel(passes.join(' / '))}</span>` : '';
     card.innerHTML = `
       <div class="picker-rank-col">
         <span class="picker-rank-badge" data-resort-rank="${r.id}">#${rankIdx + 1}</span>
@@ -5464,6 +5562,7 @@ export class AlpineHud {
       <div class="picker-card-left">
         <div class="picker-card-title-row">
           <span class="picker-card-name">${escapeMapLabel(r.name)}</span>
+          ${passBadge}
           <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
           ${r.officialTrailMapUrl ? `<a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${escapeMapLabel(r.name)} official trail map in a new tab">Map ↗</a>` : ''}
         </div>
@@ -5651,20 +5750,61 @@ export class AlpineHud {
 
   private applyRegionalRecommendationDom(
     snap: MountainConditionsSnapshot,
-    pickerRec: RegionalRecommendation | null,
+    rawRec: RegionalRecommendation | null,
   ): void {
     const u = this.units;
 
-    if (!pickerRec || pickerRec.region.id !== this.selectedRegionId) return;
+    if (!rawRec || rawRec.region.id !== this.selectedRegionId) return;
     if ((!this.pickerOpen || this.pickerMode !== 'compare') && this.renderEnabled) return;
     this.showComparisonStatus(null);
+    this.lastPickerRecFull = rawRec;
+
+    // Season pass filter inside Compare (Epic / Ikon) — instant 0ms re-ranking on cached simulation
+    const hasEpic = rawRec.rankings.some((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes('Epic'));
+    const hasIkon = rawRec.rankings.some((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes('Ikon'));
+    this.comparePassGroupEl.hidden = !hasEpic && !hasIkon;
+    if ((this.comparePassFilter === 'Epic' && !hasEpic) || (this.comparePassFilter === 'Ikon' && !hasIkon)) {
+      this.comparePassFilter = '';
+    }
+    this.comparePassButtons.forEach((btn) => {
+      const val = (btn.dataset.comparePass ?? '') as '' | 'Epic' | 'Ikon';
+      btn.hidden = (val === 'Epic' && !hasEpic) || (val === 'Ikon' && !hasIkon);
+      const active = val === this.comparePassFilter;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    let pickerRec = rawRec;
+    if (this.comparePassFilter) {
+      const passName = this.comparePassFilter;
+      const filteredRankings = rawRec.rankings
+        .filter((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes(passName))
+        .map((r, i) => ({ ...r, rank: i + 1 }));
+      if (filteredRankings.length > 0) {
+        const win = filteredRankings[0];
+        const runner = filteredRankings[1];
+        const reason =
+          filteredRankings.length === 1
+            ? `Only ${passName} Pass resort in ${rawRec.region.name} · ${win.standoutTag} (${win.bestWindow ?? '09:00–12:00'}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind.`
+            : win.resort.id === rawRec.winner.resort.id
+              ? rawRec.winnerReason
+              : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runner.resort.shortName}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
+        pickerRec = {
+          region: rawRec.region,
+          winner: win,
+          winnerReason: reason,
+          rankings: filteredRankings,
+        };
+      }
+    }
 
     const pw = pickerRec.winner;
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
     const dayWord = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const passTag = this.comparePassFilter ? ` (${this.comparePassFilter})` : '';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
-    this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name} ${dayWord}`;
+    this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}${passTag} ${dayWord}`;
     this.pickerWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : pw.resort.name;
     const ratingSentence = pw.ratingLabel
       ? pw.ratingLabel.charAt(0).toUpperCase() + pw.ratingLabel.slice(1).toLowerCase()
@@ -5978,7 +6118,12 @@ export class AlpineHud {
     this.trailBestRunBtn.hidden = !best;
     if (best) {
       this.trailBestRunBtn.title = `Best run right now: ${best.name} (${best.reason})`;
+      this.slopeCardBestBtn.title = `Jump to best slope: ${best.name} (${best.reason})`;
     }
+    this.slopeCardBestBtn.hidden = !best || this.activeTrailSummaries.length <= 1;
+    const isBestNow = this.bestTrailIdx >= 0 && this.bestTrailIdx === this.selectedTrailIdx;
+    this.slopeCardBestBtn.classList.toggle('is-best-active', isBestNow);
+    this.slopeCardBestBtn.setAttribute('aria-pressed', String(isBestNow));
     this.trailMapChipBtns.forEach((btn, idx) => {
       btn.classList.toggle('is-best-run', idx === this.bestTrailIdx);
     });
@@ -6202,8 +6347,10 @@ export class AlpineHud {
     const rankings = pickerRec.rankings;
     if (rankings.length < 2) {
       this.pickerH2hCardEl.hidden = true;
+      this.pickerH2hDetailsEl.hidden = true;
       return;
     }
+    this.pickerH2hDetailsEl.hidden = false;
     this.pickerH2hCardEl.hidden = false;
 
     const ids = new Set(rankings.map((r) => r.resort.id));

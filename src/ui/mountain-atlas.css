@@ -251,6 +251,10 @@
 .forecast-day-switch.is-loading { opacity: 0.65; }
 .day-switch-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
   border: 0;
   background: transparent;
   color: #c8cada;
@@ -282,7 +286,6 @@
 }
 .day-snow-badge {
   display: inline-block;
-  margin-left: 4px;
   padding: 1px 5px;
   border-radius: 999px;
   background: rgba(56, 189, 248, 0.22);
@@ -1173,14 +1176,24 @@ dialog.resort-picker-dialog {
 #picker-compare .compare-sim-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 5px;
-  padding: 4px 6px 4px 10px;
+  gap: 8px;
+}
+#picker-compare .compare-wx-group,
+#picker-compare .compare-pass-group {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 5px 3px 10px;
   border-radius: 10px;
   background: #f2f2f8;
   border: 1px solid #d5d7e2;
 }
-#picker-compare .compare-wx-btn {
+#picker-compare .compare-pass-group[hidden] { display: none; }
+#picker-compare .compare-wx-btn,
+#picker-compare .compare-pass-btn {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
@@ -1192,18 +1205,141 @@ dialog.resort-picker-dialog {
   touch-action: manipulation;
   transition: background-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
 }
-#picker-compare .compare-wx-btn:active { transform: scale(0.97); }
-#picker-compare .compare-wx-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+#picker-compare .compare-pass-btn[hidden] { display: none; }
+#picker-compare .compare-wx-btn:active,
+#picker-compare .compare-pass-btn:active { transform: scale(0.97); }
+#picker-compare .compare-wx-btn:focus-visible,
+#picker-compare .compare-pass-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
 @media (hover: hover) and (pointer: fine) {
-  #picker-compare .compare-wx-btn:not(.active):hover {
+  #picker-compare .compare-wx-btn:not(.active):hover,
+  #picker-compare .compare-pass-btn:not(.active):hover {
     color: var(--atlas-ink);
     background: #dfe1ee;
   }
 }
-#picker-compare .compare-wx-btn.active {
+#picker-compare .compare-wx-btn.active,
+#picker-compare .compare-pass-btn.active {
   background: var(--atlas-blue);
   color: #ffffff;
   font-weight: 700;
+}
+.card-pass-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #eeedff;
+  border: 1px solid #cfcdf8;
+  color: #312cae;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.plan-location-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.plan-compare-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 8px;
+  background: #272a46;
+  border: 1px solid #484c73;
+  color: var(--atlas-lime);
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+.plan-compare-btn:active { transform: scale(0.97); }
+.plan-compare-btn:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .plan-compare-btn:hover {
+    background: #33375a;
+    border-color: var(--atlas-lime);
+  }
+}
+.slope-best-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid #d5d7e2;
+  background: #f4f5fa;
+  color: #312cae;
+  font: 700 11.5px/1 var(--atlas-font);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.slope-best-btn[hidden] { display: none; }
+.slope-best-btn:active { transform: scale(0.97); }
+.slope-best-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+.slope-best-btn.is-best-active {
+  background: #eeedff;
+  border-color: var(--atlas-blue);
+  color: var(--atlas-blue);
+}
+@media (hover: hover) and (pointer: fine) {
+  .slope-best-btn:hover {
+    background: #e9e8ff;
+    border-color: var(--atlas-blue);
+  }
+}
+.slope-card-hours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 2px;
+}
+.slope-card-hours[hidden] { display: none; }
+.slope-hour-pill {
+  appearance: none;
+  min-width: 0;
+  border: 1px solid #dfe1ec;
+  background: #f6f7fb;
+  border-radius: 8px;
+  padding: 5px 6px;
+  display: grid;
+  gap: 2px;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.slope-hour-pill:active { transform: scale(0.97); }
+.slope-hour-pill:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .slope-hour-pill:not(.is-active):hover {
+    background: #eef0fa;
+    border-color: #b7bad4;
+  }
+}
+.slope-hour-pill.is-active {
+  background: #eeedff;
+  border-color: var(--atlas-blue);
+}
+.slope-hour-pill span {
+  font: 600 10.5px/1.1 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--atlas-dim);
+}
+.slope-hour-pill strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 700 11.5px/1.15 var(--atlas-font);
+  color: var(--atlas-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slope-hour-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
 }
 .picker-footer-actions {
   display: flex;
@@ -2864,7 +3000,8 @@ dialog.resort-picker-dialog {
   }
   .selected-slope-card:not(.is-mobile-expanded) .slope-card-sub,
   .selected-slope-card:not(.is-mobile-expanded) .slope-card-details,
-  .selected-slope-card:not(.is-mobile-expanded) .slope-card-close {
+  .selected-slope-card:not(.is-mobile-expanded) .slope-card-close,
+  .selected-slope-card:not(.is-mobile-expanded) .slope-best-btn {
     display: none;
   }
   .selected-slope-card:not(.is-mobile-expanded) .slope-card-jump {
@@ -4867,7 +5004,11 @@ body.is-placing-obstacle canvas {
   .sim-override-pill:active,
   #picker-compare .crowd-preset-btn:active,
   #picker-compare .compare-wx-btn:active,
+  #picker-compare .compare-pass-btn:active,
   #picker-compare .regional-hour-btn:active,
+  .slope-best-btn:active,
+  .slope-hour-pill:active,
+  .plan-compare-btn:active,
   .resort-picker-dialog .picker-footer #btn-share-compare:active,
   .quick-sim-chip:active {
     transform: none;
