@@ -4893,9 +4893,11 @@ export class AlpineHud {
     const weatherSource = snap.weatherEdited
       ? 'Edited weather'
       : useLive ? forecastSource(snap) : 'Modeled weather';
-    this.liveMetaLabel.textContent = this.liveStatusOverride ?? (
+    const liveMetaText = this.liveStatusOverride ?? (
       useLive ? `${weatherSource} · ${snap.liveObservedAtLabel}` : weatherSource
     );
+    this.liveMetaLabel.textContent = liveMetaText;
+    this.liveMetaLabel.title = liveMetaText;
 
     const baseDepthStr = formatDepth(snap.baseDepthCm, u);
     const summitDepthStr = formatDepth(snap.summitDepthCm, u);

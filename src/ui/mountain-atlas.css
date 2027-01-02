@@ -355,6 +355,8 @@
   font: 600 11px/1.1 var(--atlas-font);
   padding: 4px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  width: fit-content;
   cursor: pointer;
   touch-action: manipulation;
   transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
@@ -945,14 +947,21 @@ input[type='range'].alpine-slider:focus-visible {
   text-overflow: clip;
 }
 .lab-source-row {
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px 10px;
+  gap: 8px;
+  min-height: 32px;
 }
 #lbl-live-meta {
-  white-space: normal;
-  overflow: visible;
-  text-overflow: clip;
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lab-source-row #btn-sync-live {
+  flex: none;
+  white-space: nowrap;
 }
 .lab-weather {
   border: 0;
@@ -3015,7 +3024,7 @@ dialog.resort-picker-dialog {
 }
 .network-scopes button { flex: 1; border-color: transparent; background: transparent; color: #d5d8eb; transition: none; }
 .network-scopes [aria-pressed="true"] { background: var(--atlas-blue); color: #ffffff; }
-#resort-network-map { display: grid; gap: 7px; min-width: 0; color: #eff1fb; font: 500 var(--atlas-fs-meta)/1.4 var(--atlas-font); }
+#resort-network-map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; min-width: 0; color: #eff1fb; font: 500 var(--atlas-fs-meta)/1.4 var(--atlas-font); }
 .network-summary { font-weight: 700; }
 #btn-whole-resort-3d {
   width: 100%;
@@ -3068,6 +3077,8 @@ dialog.resort-picker-dialog {
 .network-areas button:disabled, .network-explore:disabled { opacity: .6; cursor: wait; }
 .network-zones {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 7px;
   padding: 9px 10px;
   border-radius: 10px;
@@ -3081,6 +3092,7 @@ dialog.resort-picker-dialog {
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
 }
 .network-zones-head h3 {
   margin: 0;
@@ -3094,11 +3106,15 @@ dialog.resort-picker-dialog {
 }
 .network-zones-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 6px;
 }
 .network-zone-card {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 4px;
   width: 100%;
   padding: 8px 10px;
@@ -3157,6 +3173,7 @@ dialog.resort-picker-dialog {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 .zone-card-name {
   font-size: 13px;
