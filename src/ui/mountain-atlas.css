@@ -3788,7 +3788,7 @@ dialog.resort-picker-dialog[open] {
   #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #lbl-solar {
     font-size: 24px;
   }
-  #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, .forecast-meta-line, .forecast-details-row, .rider-position-key, .speed-caption) {
+  #hud-root.whole-resort-camera .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(#playback-date, .forecast-details-row, .rider-position-key, .speed-caption) {
     display: none;
   }
 }

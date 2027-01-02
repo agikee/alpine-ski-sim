@@ -496,3 +496,17 @@ Campaign Started: `2027-01-02 03:09 PST`
   - `npx tsc --noEmit && pnpm build`
   - Playwright (`regionLanding.e2e.mjs`): `5/5` passed (`5.9s`)
   - Live QA (detached server `http://localhost:5189/`): `forbidden: []`, `errs: []`, `overflowX: 0` on desktop (`1280×800`), tablet (`768×1024`), and mobile (`390×844`); empty search showed `pillCount: 6`; `Escape` cleared query and returned focus (`focused: true`). Inspected `w3-c37-watchlist-desktop.png`, `w3-c37-watchlist-tablet.png`, `w3-c37-watchlist-mobile.png`, `w3-c37-search-hangul.png`, `w3-c37-empty-desktop.png`, and `w3-c37-empty-mobile.png` via `read_file`.
+
+
+### Cycle 38 — Dead CSS Pruning, Silent-Catch Audit & Mid-Wave Full Gate (`Wave 3`)
+- **Timestamp**: `2027-01-02 12:09 PST`
+- **What changed & why**:
+  - **Pruned `21` verified dead CSS class selectors** (`-52` net lines across `src/style.css` and `src/ui/mountain-atlas.css`), after verifying zero literal or dynamic template-literal hits in `src/`, `tests/`, and `index.html`: `unit-toggle-btn`, `action-btn-primary`, `live-source-meta.is-modified`, `trail-map-card.is-collapsed`, `trail-step-btn`, `sim-speed-seg`, `best-pick-nudge`, `resort-picker-trigger.is-regional-winner`, `simple-more-summary`, `trail-mini-pins-btn`, `trail-collapse-btn`, `trail-pod-sub`, `simple-verdict.is-tier-{good,warn,low}`, `inline-help-link`, `adv-chevron`, and `forecast-meta-line`. (Preserved all dynamic prefixes `diff-*`, `tier-*`, `map-landmark-*`, and `is-*` used by `ResortNetworkMap.ts`.)
+  - **Audited all `13` non-storage `catch {}` blocks** across `src/main.ts`, `src/ui/AlpineHud.ts`, `src/ui/ReportSignIn.ts`, `src/ui/ResortNetworkMap.ts`, and `src/ui/pointForecastView.ts`: all already include proper user fallbacks (manual URL inputs, Retry buttons, offline detection, stale-generation guards, cached fallbacks). Zero unnecessary churn.
+- **Files**: `src/style.css`, `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification (Mid-Wave Full Gate)**:
+  - `npx tsc --noEmit && pnpm build` (`main-*.css`: `244.67 kB` / `44.11 kB` gzip; `239K` on disk)
+  - Full Vitest: **`106/106` files, `762/762` tests passed**
+  - `pnpm self-check`: **`ok: true`**, `264` resorts, **`25,147/25,147` run alignments, `4,108/4,108` lift alignments**
+  - Playwright: **`14/14` passed** (`regionLanding`, `mountainGraphics`, `offlineResilience`)
+  - Live QA: `desktop` & `mobile` `overflowX: 0`, `errs: []`; inspected `w3-c38-desktop.png` and `w3-c38-mobile.png` via `read_file`.
