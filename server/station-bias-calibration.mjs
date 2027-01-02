@@ -31,6 +31,12 @@ export async function ensureStationBiasTable(db) {
     db.exec(stationBiasSchema);
     return;
   }
+  try {
+    await db.query('SELECT 1 FROM station_bias_calibrations LIMIT 0');
+    return;
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
+  }
   await db.query(stationBiasSchema);
 }
 

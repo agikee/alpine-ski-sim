@@ -29,6 +29,12 @@ export async function ensureCalibrationPromotionsTable(db) {
     db.exec(calibrationPromotionSchema);
     return;
   }
+  try {
+    await db.query('SELECT 1 FROM calibration_promotions LIMIT 0');
+    return;
+  } catch (error) {
+    if (!isMissingTableError(error)) throw error;
+  }
   await db.query(calibrationPromotionSchema);
 }
 
