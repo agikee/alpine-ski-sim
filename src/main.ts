@@ -1,4 +1,4 @@
-import { fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
+import { ensureTomorrowForecast, fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
 import './style.css';
 import './ui/mountain-atlas.css';
 import * as THREE from 'three';
@@ -16,6 +16,7 @@ import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.
 import {
   getCachedLiveResortWeather,
   LIVE_CACHE_TTL_MS,
+  projectLiveFeedToDay,
   type LiveResortWeatherPayload,
 } from './sim/liveResortFeed.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
@@ -24,7 +25,7 @@ import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
-import type { ClickTool, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
+import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
@@ -214,9 +215,12 @@ export async function bootstrap(): Promise<void> {
   let lastTime = performance.now();
   let animateFrame: FrameRequestCallback | null = null;
   let liveModeActive = !IS_SITES_DEMO;
+  let selectedForecastDay: ForecastDay = 'today';
+  let userChoseForecastDay = false;
   let liveRequestSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
+  const baseLiveFeeds: Record<string, LiveResortWeatherPayload> = {};
   const liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
   let hud!: AlpineHud;
   let urlSyncReady = false;
@@ -391,16 +395,29 @@ export async function bootstrap(): Promise<void> {
     }
   };
 
+  const syncHudLiveFeeds = (): void => {
+    for (const [id, raw] of Object.entries(baseLiveFeeds)) {
+      liveFeedsMap[id] = projectLiveFeedToDay(raw, selectedForecastDay);
+    }
+    hud.setLiveFeedsMap({ ...liveFeedsMap });
+  };
+
   const updateLiveFeeds = (feeds: Record<string, LiveResortWeatherPayload>): void => {
     let changed = false;
     for (const [id, feed] of Object.entries(feeds)) {
-      const previous = liveFeedsMap[id];
+      const previous = baseLiveFeeds[id];
       if (previous &&
           (previous.fetchedAtMs > feed.fetchedAtMs ||
-            (previous.fetchedAtMs === feed.fetchedAtMs && previous.isStaleFallback === feed.isStaleFallback))) {
+            (previous.fetchedAtMs === feed.fetchedAtMs &&
+              previous.isStaleFallback === feed.isStaleFallback &&
+              (!feed.tomorrow || Boolean(previous.tomorrow))))) {
         continue;
       }
-      liveFeedsMap[id] = feed;
+      const merged = (!feed.tomorrow && previous?.tomorrow && previous.forecastDate === feed.forecastDate)
+        ? { ...feed, tomorrow: previous.tomorrow }
+        : feed;
+      baseLiveFeeds[id] = merged;
+      liveFeedsMap[id] = projectLiveFeedToDay(merged, selectedForecastDay);
       changed = true;
     }
     if (changed) hud.setLiveFeedsMap({ ...liveFeedsMap });
@@ -417,13 +434,72 @@ export async function bootstrap(): Promise<void> {
     return request;
   };
 
-  const applyCurrentLiveFeed = (feed: LiveResortWeatherPayload): void => {
+  const applyCurrentLiveFeed = (rawFeed: LiveResortWeatherPayload, forceDayHour?: number): void => {
     const currentFeed = sim.conditions.liveFeed;
-    if (currentFeed?.fetchedAtMs === feed.fetchedAtMs && currentFeed.isStaleFallback === feed.isStaleFallback) return;
+    const resort = sim.conditions.resort;
+    // Evening default: after 16:00 local resort time (when lifts are closing/closed) with no pinned ?hour=,
+    // automatically show Tomorrow at 09:00 so skiers immediately plan the next day's riding.
+    const shouldAutoTomorrow =
+      followLiveClock &&
+      !userChoseForecastDay &&
+      !currentFeed &&
+      selectedForecastDay === 'today' &&
+      rawFeed.localHour >= 16;
+    if (shouldAutoTomorrow) {
+      if (rawFeed.tomorrow?.hourlySlots?.length) {
+        selectedForecastDay = 'tomorrow';
+        syncHudLiveFeeds();
+        forceDayHour = 9.0;
+      } else if (typeof navigator === 'undefined' || navigator.onLine !== false) {
+        const autoResortId = resort.id;
+        void ensureTomorrowForecast(resort, rawFeed).then((enriched) => {
+          if (!enriched.tomorrow?.hourlySlots?.length) return;
+          updateLiveFeeds({ [autoResortId]: enriched });
+          if (
+            liveModeActive &&
+            followLiveClock &&
+            !userChoseForecastDay &&
+            sim.conditions.resort.id === autoResortId &&
+            selectedForecastDay === 'today'
+          ) {
+            selectedForecastDay = 'tomorrow';
+            syncHudLiveFeeds();
+            applyCurrentLiveFeed(enriched, 9.0);
+          }
+        }).catch(() => undefined);
+      }
+    } else if (
+      selectedForecastDay === 'tomorrow' &&
+      !rawFeed.tomorrow?.hourlySlots?.length &&
+      (typeof navigator === 'undefined' || navigator.onLine !== false)
+    ) {
+      const targetResortId = resort.id;
+      void ensureTomorrowForecast(resort, rawFeed).then((enriched) => {
+        if (!enriched.tomorrow?.hourlySlots?.length) return;
+        updateLiveFeeds({ [targetResortId]: enriched });
+        if (liveModeActive && selectedForecastDay === 'tomorrow' && sim.conditions.resort.id === targetResortId) {
+          applyCurrentLiveFeed(enriched, 9.0);
+        }
+      }).catch(() => undefined);
+    }
+
+    const projected = projectLiveFeedToDay(rawFeed, selectedForecastDay);
+    const projectedDay: ForecastDay = projected.targetDay ?? 'today';
+    const currentDay: ForecastDay = currentFeed?.targetDay ?? 'today';
+    if (
+      forceDayHour === undefined &&
+      currentFeed?.resortId === projected.resortId &&
+      currentFeed?.fetchedAtMs === projected.fetchedAtMs &&
+      currentFeed.isStaleFallback === projected.isStaleFallback &&
+      currentDay === projectedDay
+    ) {
+      return;
+    }
     // The first live observation can set the hour. Refreshes keep the current timeline position.
-    const hour = followLiveClock && !currentFeed ? undefined : sim.conditions.selectedHour;
+    const hour = forceDayHour ?? (followLiveClock && !currentFeed ? undefined : sim.conditions.selectedHour);
     const previousHour = sim.conditions.selectedHour;
-    const snap = sim.setLiveFeed(feed, hour);
+    const snap = sim.setLiveFeed(projected, hour);
+    hud.setForecastDayUi(projectedDay, false);
     if (snap.selectedHour !== previousHour) seekResortTime(snap.selectedHour, true);
     else syncAllConditionsToRender(snap);
     syncUrlToHistory();
@@ -449,7 +525,7 @@ export async function bootstrap(): Promise<void> {
     pendingActiveLiveSeq = reqSeq;
     const regionId = targetResort.regionId ?? 'lake_tahoe';
     const stillCurrent = () => liveModeActive && reqSeq === liveRequestSeq && sim.conditions.resort.id === targetResort.id;
-    const showLoading = forceRefresh || !liveFeedsMap[targetResort.id];
+    const showLoading = forceRefresh || !baseLiveFeeds[targetResort.id];
     if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}...`, true);
 
     try {
@@ -460,7 +536,7 @@ export async function bootstrap(): Promise<void> {
       const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
       hud.setOfflineState(isOffline);
       hud.setLiveStatusMessage(isOffline ? 'Offline · using cached forecast' : null);
-      applyCurrentLiveFeed(liveFeedsMap[targetResort.id] ?? activeFeed);
+      applyCurrentLiveFeed(baseLiveFeeds[targetResort.id] ?? activeFeed);
       // Warm peer resorts in the same region in the background when online for regional comparisons.
       if (!isOffline) {
         void loadRegionLiveFeeds(regionId, forceRefresh).then(updateLiveFeeds).catch(() => undefined);
@@ -470,8 +546,8 @@ export async function bootstrap(): Promise<void> {
       const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
       hud.setOfflineState(isOffline);
       const cachedFallback =
+        baseLiveFeeds[targetResort.id] ??
         (sim.conditions.liveFeed?.resortId === targetResort.id ? sim.conditions.liveFeed : undefined) ??
-        liveFeedsMap[targetResort.id] ??
         getCachedPublishedWeather(targetResort.id) ??
         getCachedLiveResortWeather(targetResort.id) ??
         undefined;
@@ -895,6 +971,55 @@ export async function bootstrap(): Promise<void> {
       followLiveClock = false;
       seekResortTime(hour);
       if (settled) syncUrlToHistory();
+    },
+    onForecastDayChange: (day) => {
+      userChoseForecastDay = true;
+      if (!liveModeActive) return;
+      const resort = sim.conditions.resort;
+      const raw = baseLiveFeeds[resort.id] ?? sim.conditions.liveFeed;
+      if (!raw) return;
+      if (day === 'tomorrow') {
+        if (raw.tomorrow?.hourlySlots?.length) {
+          selectedForecastDay = 'tomorrow';
+          syncHudLiveFeeds();
+          hud.setLiveStatusMessage(null, false);
+          applyCurrentLiveFeed(raw, 9.0);
+          return;
+        }
+        hud.setForecastDayUi(selectedForecastDay, true);
+        const switchSeq = ++liveRequestSeq;
+        void ensureTomorrowForecast(resort, raw).then((enriched) => {
+          if (switchSeq !== liveRequestSeq || sim.conditions.resort.id !== resort.id) return;
+          if (enriched.tomorrow?.hourlySlots?.length) {
+            selectedForecastDay = 'tomorrow';
+            updateLiveFeeds({ [resort.id]: enriched });
+            syncHudLiveFeeds();
+            hud.setLiveStatusMessage(null, false);
+            applyCurrentLiveFeed(enriched, 9.0);
+          } else {
+            hud.setForecastDayUi('today', false);
+            hud.setLiveStatusMessage(
+              typeof navigator !== 'undefined' && navigator.onLine === false
+                ? 'Tomorrow forecast unavailable offline'
+                : 'Tomorrow forecast unavailable right now',
+              false,
+            );
+          }
+        }).catch(() => {
+          if (switchSeq === liveRequestSeq) hud.setForecastDayUi('today', false);
+        });
+        return;
+      }
+      selectedForecastDay = 'today';
+      syncHudLiveFeeds();
+      hud.setLiveStatusMessage(null, false);
+      const todayHour =
+        raw.localHour < 8.0
+          ? 8.5
+          : raw.localHour > 16.0
+            ? 15.5
+            : Math.max(8, Math.min(16, Math.round(raw.localHour * 4) / 4));
+      applyCurrentLiveFeed(raw, todayHour);
     },
     onNightToggle: (night) => {
       isNight = night;
@@ -1354,9 +1479,10 @@ export async function bootstrap(): Promise<void> {
   window.addEventListener('offline', () => {
     hud.setOfflineState(true);
     const activeFeed = sim.conditions.liveFeed;
-    if (activeFeed && !activeFeed.isStaleFallback) {
-      const stale = { ...activeFeed, isStaleFallback: true };
-      updateLiveFeeds({ [activeFeed.resortId]: stale });
+    const rawFeed = activeFeed ? (baseLiveFeeds[activeFeed.resortId] ?? activeFeed) : null;
+    if (rawFeed && !rawFeed.isStaleFallback) {
+      const stale = { ...rawFeed, isStaleFallback: true };
+      updateLiveFeeds({ [rawFeed.resortId]: stale });
       applyCurrentLiveFeed(stale);
     } else {
       hud.refreshForecastTrust();

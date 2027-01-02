@@ -43,9 +43,13 @@ export interface WeatherOverrides {
   windDirectionDeg?: number;
 }
 
+export type ForecastDay = 'today' | 'tomorrow';
+
 export interface WeatherObservation {
   openingSnowfallIncomplete?: true;
   snowmakingCoverInferred?: true;
+  snowmakingCoverBasis?: 'operator' | 'seasonal_cold';
+  targetDay?: ForecastDay;
   openingDepth?: { kind: 'station'; name: string; observedAt: string } |
     { kind: 'weather'; forecastTimeLocal?: string } | { kind: 'fallback' };
   fetchedAtMs?: number;

@@ -36,7 +36,7 @@ await writeFile(join(output, 'config.json'), JSON.stringify({
   ],
   schedules: {
     'heavenly-publish': {
-      schedule: '*/15 5-18 * * *', timezone: 'America/Los_Angeles', function: '_vercel/heavenly-publish',
+      schedule: '*/15 * * * *', timezone: 'America/Los_Angeles', function: '_vercel/heavenly-publish',
     },
   },
 }, null, 2) + '\n');

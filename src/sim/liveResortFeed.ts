@@ -1,6 +1,6 @@
 import { stationHourMs } from './stationClock.ts';
 import { resortClock } from './trailReports.ts';
-import type { DepthStationSpec, HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
+import type { DepthStationSpec, ForecastDay, HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
 import type { OperationsObservation } from './forecastTrust.ts';
 import type { OpeningDepthAnchor } from './openingDepth.ts';
 
@@ -37,6 +37,17 @@ export interface LiveHourlySlot {
   elevationPrecip?: { baseSnow: number; summitSnow: number; baseRain: number; summitRain: number };
 }
 
+export interface LiveNextDayForecast {
+  forecastDate: string;
+  openingSurface?: { base: OpeningSurface; summit: OpeningSurface };
+  openingSnowpack: {
+    baseDepthCm: number;
+    summitDepthCm: number;
+    freshSnowCm: number;
+  };
+  hourlySlots: LiveHourlySlot[];
+}
+
 export interface LiveResortWeatherPayload {
   openingSnowfallIncomplete?: true;
   resortId: string;
@@ -56,6 +67,8 @@ export interface LiveResortWeatherPayload {
   sourceLabel: string;
   isStaleFallback?: boolean;
   forecastDate?: string;
+  targetDay?: ForecastDay;
+  tomorrow?: LiveNextDayForecast;
   completeForecast?: boolean;
   depthTrendAvailable?: boolean;
   operations?: OperationsObservation;
@@ -622,6 +635,7 @@ export function parseOpenMeteoResortPayload(
   let summitDepthCm = slots[0].summitSnowDepthCm;
   let sourceLabel = 'Open-Meteo Multi-Elev';
   let openingAnchor: OpeningDepthAnchor | undefined;
+  let stationAdjustmentCm = 0;
   if ((!targetDate || targetDate === localTimeIso.slice(0, 10)) && snotel && depthStation &&
     snotel.triplet === depthStation.id && Number.isFinite(snotel.snowDepthCm) &&
     snotel.snowDepthCm >= 0 && snotel.snowDepthCm < 1500 &&
@@ -633,6 +647,7 @@ export function parseOpenMeteoResortPayload(
     );
     const modeledDepth = baseDepthCm + fraction * (summitDepthCm - baseDepthCm);
     const adjustment = snotel.snowDepthCm - modeledDepth;
+    stationAdjustmentCm = adjustment;
     baseDepthCm = Math.max(0, baseDepthCm + adjustment);
     summitDepthCm = Math.max(0, summitDepthCm + adjustment);
     openingAnchor = { fraction, depthCm: snotel.snowDepthCm };
@@ -641,6 +656,72 @@ export function parseOpenMeteoResortPayload(
       : `Open-Meteo + ${depthStation.provider} ${snotel.triplet}`;
   } else {
     snotel = null;
+  }
+
+  // Extract tomorrow's ski window (08:00-16:00) from the same forecast_days=2 payload when available.
+  let tomorrow: LiveNextDayForecast | undefined;
+  if (!targetDate && !elevationTrial) {
+    const nextDate = shiftDateIso(datePrefix, 1);
+    const nextSlots: LiveHourlySlot[] = [];
+    let nextComplete = true;
+    for (let hour = 8; hour <= 16; hour++) {
+      const stamp = `${nextDate}T${String(hour).padStart(2, '0')}:00`;
+      const idx = bh.time.indexOf(stamp);
+      if (idx < 0 || sh.time![idx] !== stamp) {
+        nextComplete = false;
+        break;
+      }
+      const bTemp = numAt(bh.temperature_2m, idx, 0);
+      const sTemp = numAt(sh.temperature_2m, idx, bTemp - 6);
+      const rh = clamp(numAt(bh.relative_humidity_2m, idx, 60), 5, 100);
+      const sRh = clamp(numAt(sh.relative_humidity_2m, idx, rh), 5, 100);
+      const sf = Math.max(0, numAt(bh.snowfall, idx, 0), numAt(sh.snowfall, idx, 0));
+      const rain = Math.max(0, numAt(bh.rain, idx, 0));
+      const bDepth = Math.max(0, Math.round(numAt(bh.snow_depth, idx, 0.5) * 100));
+      const sDepth = Math.max(bDepth, Math.round(numAt(sh.snow_depth, idx, 0.8) * 100));
+      const wind = Math.max(0, numAt(sh.wind_speed_10m, idx, 20));
+      nextSlots.push({
+        hour,
+        baseTempC: bTemp,
+        summitTempC: sTemp,
+        relativeHumidityPct: rh,
+        wetBulbBaseC: numAt(bh.wet_bulb_temperature_2m, idx, computeWetBulbTempC(bTemp, rh)),
+        wetBulbSummitC: numAt(sh.wet_bulb_temperature_2m, idx, computeWetBulbTempC(sTemp, sRh)),
+        snowfallCmHr: sf,
+        rainMmHr: rain,
+        baseSnowDepthCm: bDepth,
+        summitSnowDepthCm: sDepth,
+        freezingLevelM: Math.max(0, numAt(bh.freezing_level_height, idx, resort.baseElevationM + bTemp / 0.0065)),
+        cloudCover: clamp(numAt(bh.cloud_cover, idx, 20) / 100, 0, 1),
+        visibilityKm: clamp(numAt(bh.visibility, idx, 16000) / 1000, 0.2, 25),
+        summitWindKmh: wind,
+        windGustKmh: Math.max(wind, numAt(sh.wind_gusts_10m, idx, wind * 1.35)),
+        windDirectionDeg: ((numAt(sh.wind_direction_10m, idx, 235) % 360) + 360) % 360,
+        shortwaveWm2: Math.max(0, numAt(sh.shortwave_radiation, idx, 0)),
+      });
+    }
+    if (nextComplete && nextSlots.length === 9) {
+      const nextOpenIdx = bh.time.indexOf(`${nextDate}T08:00`);
+      let nextFreshCm = 0;
+      for (let k = Math.max(0, nextOpenIdx - 23); k <= nextOpenIdx; k++) {
+        nextFreshCm += Math.max(0, numAt(bh.snowfall, k, 0), numAt(sh.snowfall, k, 0));
+      }
+      const nextContiguous = nextOpenIdx >= 23 && continuousOpening(bh.time, nextOpenIdx, resort);
+      const nextBaseSurf = nextContiguous ? openingSurface(bh, nextOpenIdx) : undefined;
+      const nextSumSurf = nextContiguous ? openingSurface(sh, nextOpenIdx) : undefined;
+      const nextBaseDepth = Math.max(0, Math.round(nextSlots[0].baseSnowDepthCm + stationAdjustmentCm));
+      const nextSumDepth = Math.max(nextBaseDepth, Math.round(nextSlots[0].summitSnowDepthCm + stationAdjustmentCm));
+      tomorrow = {
+        forecastDate: nextDate,
+        openingSurface: nextBaseSurf && nextSumSurf ? { base: nextBaseSurf, summit: nextSumSurf } : undefined,
+        openingSnowpack: {
+          baseDepthCm: nextBaseDepth,
+          summitDepthCm: nextSumDepth,
+          freshSnowCm: Math.round(nextFreshCm * 10) / 10,
+        },
+        hourlySlots: nextSlots,
+      };
+    }
   }
 
   if (elevationTrial && (!completeForecast || !baseSurface || !summitSurface || slots.some(slot => !slot.elevationPrecip))) {
@@ -690,6 +771,48 @@ export function parseOpenMeteoResortPayload(
     currentWindDirDeg,
     currentVisibilityKm,
     hourlySlots: slots,
+    ...(tomorrow ? { tomorrow } : {}),
+  };
+}
+
+/** Project a multi-day live weather payload onto today's or tomorrow's 08:00-16:00 ski window. */
+export function projectLiveFeedToDay(
+  feed: LiveResortWeatherPayload,
+  day: ForecastDay,
+): LiveResortWeatherPayload {
+  if (day !== 'tomorrow' || !feed.tomorrow?.hourlySlots?.length) {
+    return feed.targetDay === 'tomorrow' ? { ...feed, targetDay: 'today' } : feed;
+  }
+  const next = feed.tomorrow;
+  const morning = next.hourlySlots[1] ?? next.hourlySlots[0];
+  const openingAnchor = feed.openingSnowpack?.anchor;
+  const anchorDepthDelta = next.openingSnowpack.baseDepthCm - (feed.openingSnowpack?.baseDepthCm ?? feed.settledBaseCm);
+  return {
+    ...feed,
+    targetDay: 'tomorrow',
+    forecastDate: next.forecastDate,
+    publication: undefined,
+    operations: undefined,
+    openingGrooming: undefined,
+    openingSurface: next.openingSurface ?? feed.openingSurface,
+    openingSnowpack: {
+      source: feed.openingSnowpack?.source,
+      baseDepthCm: next.openingSnowpack.baseDepthCm,
+      summitDepthCm: next.openingSnowpack.summitDepthCm,
+      freshSnowCm: next.openingSnowpack.freshSnowCm,
+      ...(openingAnchor ? { anchor: { ...openingAnchor, depthCm: Math.max(0, Math.round(openingAnchor.depthCm + anchorDepthDelta)) } } : {}),
+    },
+    settledBaseCm: next.openingSnowpack.baseDepthCm,
+    summitSnowDepthCm: next.openingSnowpack.summitDepthCm,
+    past24hSnowCm: next.openingSnowpack.freshSnowCm,
+    currentBaseTempC: morning.baseTempC,
+    currentSummitTempC: morning.summitTempC,
+    currentRhPct: morning.relativeHumidityPct,
+    currentWindKmh: morning.summitWindKmh,
+    currentWindGustKmh: morning.windGustKmh,
+    currentWindDirDeg: morning.windDirectionDeg,
+    currentVisibilityKm: morning.visibilityKm,
+    hourlySlots: next.hourlySlots,
   };
 }
 

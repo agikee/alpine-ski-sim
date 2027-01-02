@@ -106,3 +106,25 @@ export async function fetchPublishedRegion(resorts: ResortProfile[], force = fal
   for (const result of results) if (result.status === 'fulfilled') feeds[result.value.resortId] = result.value;
   return feeds;
 }
+
+/**
+ * Ensures a live feed includes tomorrow's 08:00-16:00 hourly slots.
+ * Fresh publications include `.tomorrow` inline; older cached editions fall back to a
+ * single Open-Meteo `forecast_days=2` read so Tomorrow mode works immediately across all resorts.
+ */
+export async function ensureTomorrowForecast(
+  resort: ResortProfile,
+  feed: LiveResortWeatherPayload,
+): Promise<LiveResortWeatherPayload> {
+  if (feed.tomorrow?.hourlySlots?.length) return feed;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return feed;
+  try {
+    const fresh = await fetchLiveResortWeather(resort, false);
+    if (!fresh.tomorrow?.hourlySlots?.length) return feed;
+    const enriched: LiveResortWeatherPayload = { ...feed, tomorrow: fresh.tomorrow };
+    recent.set(resort.id, enriched);
+    return enriched;
+  } catch {
+    return feed;
+  }
+}

@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
 import { loadBakedSectorSpec } from '../src/sim/resorts/sectorLoader.ts';
 import { ResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { MountainConditionsEngine } from '../src/sim/MountainConditionsEngine.ts';
 import { SkierSimulation } from '../src/sim/SkierSimulation.ts';
 import { buildDayPlan, planTiming } from '../src/sim/dayPlan.ts';
-import { openingDepthDescription } from '../src/sim/forecastTrust.ts';
-import { parseOpenMeteoResortPayload } from '../src/sim/liveResortFeed.ts';
+import { forecastSource, openingDepthDescription } from '../src/sim/forecastTrust.ts';
+import { parseOpenMeteoResortPayload, projectLiveFeedToDay } from '../src/sim/liveResortFeed.ts';
 import type { OperationsObservation } from '../src/sim/forecastTrust.ts';
 
 function makeDryOpenMeteoPair(baseDepthM: number) {
@@ -147,5 +147,123 @@ describe('Batch 2 — 3D Scene Parity, Eastern Snowmaking Cover & Day Planner', 
     const vailTiming = planTiming(vailSector, undefined, 'intermediate');
     const vailPlan = buildDayPlan(vailSnap, vailSector, 'frontside_carver', 'intermediate', 8, undefined, vailTiming);
     expect(vailPlan[0]).toMatchObject({ pause: 'difficulty', reason: expect.stringContaining('advanced or harder') });
+  });
+
+  it('extracts and projects Tomorrow forecasts cleanly with 09:00 opening default and fresh provenance', async () => {
+    const resort = getResortProfile('heavenly-tahoe');
+    const sector = new ResortSectorTerrain(await loadBakedSectorSpec('heavenly-tahoe'));
+    const days = ['2026-12-27', '2026-12-28', '2026-12-29'];
+    const times = days.flatMap(d => Array.from({ length: 24 }, (_, h) => `${d}T${String(h).padStart(2, '0')}:00`));
+    const block = (tempOffset: number) => ({
+      utc_offset_seconds: -28800,
+      current: {
+        time: '2026-12-28T20:00',
+        temperature_2m: -2 + tempOffset,
+        relative_humidity_2m: 60,
+        cloud_cover: 40,
+        snowfall: 0,
+        rain: 0,
+        wind_speed_10m: 15,
+        wind_gusts_10m: 22,
+        wind_direction_2m: 260,
+        visibility: 16000,
+        snow_depth: 0.9,
+      },
+      hourly: {
+        time: times,
+        // Today warmer (-1°C), tomorrow noticeably colder (-6°C) with 12 cm overnight snow before 08:00
+        temperature_2m: times.map(t => (t.startsWith('2026-12-29') ? -6 : -1) + tempOffset),
+        relative_humidity_2m: times.map(() => 60),
+        cloud_cover: times.map(t => (t.startsWith('2026-12-29') ? 15 : 60)),
+        snowfall: times.map(t => (t >= '2026-12-29T00:00' && t <= '2026-12-29T05:00' ? 2.0 : 0)),
+        rain: times.map(() => 0),
+        wind_speed_10m: times.map(() => 14),
+        wind_gusts_10m: times.map(() => 20),
+        wind_direction_10m: times.map(() => 260),
+        visibility: times.map(() => 20000),
+        snow_depth: times.map(t => (t.startsWith('2026-12-29') ? 1.02 : 0.9)),
+        freezing_level_height: times.map(() => 1200),
+      },
+    });
+    const nowMs = Date.parse('2026-12-29T04:05:00Z'); // 20:05 PST on 2026-12-28
+    vi.useFakeTimers();
+    vi.setSystemTime(nowMs);
+    try {
+      const todayFeed = { ...parseOpenMeteoResortPayload(resort, [block(0), block(-4)]), fetchedAtMs: nowMs };
+      expect(todayFeed.forecastDate).toBe('2026-12-28');
+      expect(todayFeed.tomorrow?.forecastDate).toBe('2026-12-29');
+      expect(todayFeed.tomorrow?.hourlySlots).toHaveLength(9);
+      expect(todayFeed.tomorrow?.openingSnowpack.freshSnowCm).toBeGreaterThanOrEqual(10);
+
+      const tomorrowFeed = projectLiveFeedToDay(todayFeed, 'tomorrow');
+      expect(tomorrowFeed.targetDay).toBe('tomorrow');
+      expect(tomorrowFeed.forecastDate).toBe('2026-12-29');
+      expect(tomorrowFeed.hourlySlots[1].baseTempC).toBeLessThan(-4);
+
+      const snap = new MountainConditionsEngine(resort, sector).setLiveFeed(tomorrowFeed);
+      expect(snap.selectedHour).toBe(9);
+      expect(snap.weatherObservation?.targetDay).toBe('tomorrow');
+      expect(snap.weatherObservation?.forecastDate).toBe('2026-12-29');
+      expect(forecastSource(snap)).toBe('Weather forecast');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('infers seasonal cold-weather snowmaking cover on unmonitored Korean winter resorts and skips it in warm rain/spring weather', async () => {
+    const resort = getResortProfile('kr-phoenix-pyeongchang');
+    const sector = new ResortSectorTerrain(await loadBakedSectorSpec('kr-phoenix-pyeongchang'));
+    const times = Array.from({ length: 24 }, (_, h) => `2027-01-02T${String(h).padStart(2, '0')}:00`);
+    const makePair = (baseTempC: number, summitTempC: number) => [
+      {
+        utc_offset_seconds: 32400,
+        current: { time: '2027-01-02T10:00', temperature_2m: baseTempC, snow_depth: 0.01, wind_speed_10m: 12 },
+        hourly: {
+          time: times,
+          temperature_2m: times.map(() => baseTempC),
+          snow_depth: times.map(() => 0.01),
+          rain: times.map(() => 0),
+          snowfall: times.map(() => 0),
+          wind_speed_10m: times.map(() => 12),
+          cloud_cover: times.map(() => 20),
+        },
+      },
+      {
+        utc_offset_seconds: 32400,
+        current: { time: '2027-01-02T10:00', temperature_2m: summitTempC, snow_depth: 0.02, wind_speed_10m: 18 },
+        hourly: {
+          time: times,
+          temperature_2m: times.map(() => summitTempC),
+          snow_depth: times.map(() => 0.02),
+          rain: times.map(() => 0),
+          snowfall: times.map(() => 0),
+          wind_speed_10m: times.map(() => 18),
+          cloud_cover: times.map(() => 20),
+        },
+      },
+    ];
+
+    // Deep winter sub-freezing Pyeongchang (-9°C base, -12°C summit, 1 cm natural depth) -> snowmaking floor active
+    const coldFeed = {
+      ...parseOpenMeteoResortPayload(resort, makePair(-9, -12)),
+      fetchedAtMs: Date.parse('2027-01-02T01:00:00Z'),
+    };
+    const coldSnap = new MountainConditionsEngine(resort, sector).setLiveFeed(coldFeed, 10);
+    expect(coldSnap.weatherObservation?.snowmakingCoverInferred).toBe(true);
+    expect(coldSnap.weatherObservation?.snowmakingCoverBasis).toBe('seasonal_cold');
+    expect(coldSnap.baseDepthCm).toBeGreaterThanOrEqual(36);
+    expect(openingDepthDescription(coldSnap)).toContain('snowmaking');
+    const timing = planTiming(sector, undefined, 'intermediate');
+    const coldPlan = buildDayPlan(coldSnap, sector, 'frontside_carver', 'intermediate', 8, undefined, timing, 10);
+    expect(coldPlan.some(leg => leg.trail !== undefined)).toBe(true);
+
+    // Warm above-freezing temperatures (+5°C / +2°C, 1 cm natural depth) -> NO seasonal snowmaking floor
+    const warmFeed = {
+      ...parseOpenMeteoResortPayload(resort, makePair(5, 2)),
+      fetchedAtMs: Date.parse('2027-01-02T01:00:00Z'),
+    };
+    const warmSnap = new MountainConditionsEngine(resort, sector).setLiveFeed(warmFeed, 10);
+    expect(warmSnap.weatherObservation?.snowmakingCoverInferred).toBeUndefined();
+    expect(warmSnap.baseDepthCm).toBeLessThan(10);
   });
 });

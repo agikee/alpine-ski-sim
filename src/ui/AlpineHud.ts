@@ -58,6 +58,7 @@ import { DEFAULT_SIMULATION_FACTORS, SIMULATION_SPEEDS, type TrailLiveSummary, t
 import { MOGUL_RELIEF_M } from '../sim/SnowField.ts';
 import type {
   CameraMode,
+  ForecastDay,
   ClickTool,
   EquipmentMode,
   EquipmentType,
@@ -199,6 +200,7 @@ export interface HudCallbacks {
   onPlanPreview: (trailIdx: number, hour: number) => void;
   onUnitChange: (units: UnitSystem) => void;
   onTimeChange: (hour: number, settled?: boolean) => void;
+  onForecastDayChange?: (day: ForecastDay) => void;
   onNightToggle: (isNight: boolean) => void;
   onPlayDayToggle: (playing: boolean) => void;
   onMogulsToggle: (visible: boolean) => void;
@@ -576,6 +578,8 @@ export class AlpineHud {
   private lastPeakMogulCm = 0;
   private readonly playDayBtn: HTMLButtonElement;
   private readonly resortTimeEl: HTMLTimeElement;
+  private readonly forecastDaySwitchEl: HTMLElement;
+  private readonly forecastDayButtons: NodeListOf<HTMLButtonElement>;
   private readonly forecastBaseTempEl: HTMLElement;
   private readonly forecastWindEl: HTMLElement;
   private readonly pilot = new ForecastPilot();
@@ -1544,7 +1548,13 @@ export class AlpineHud {
       <section class="forecast-dock glass-panel hud-interactive" id="forecast-dock" aria-label="Time of day">
         <div class="forecast-header">
           <div class="forecast-clock">
-            <label for="rng-time">Resort time <span id="atlas-daypart"></span></label>
+            <div class="forecast-clock-top">
+              <label for="rng-time">Resort time <span id="atlas-daypart"></span></label>
+              <div class="forecast-day-switch" id="forecast-day-switch" role="group" aria-label="Forecast day" hidden>
+                <button type="button" class="day-switch-btn active" data-forecast-day="today" aria-pressed="true">Today</button>
+                <button type="button" class="day-switch-btn" data-forecast-day="tomorrow" aria-pressed="false">Tomorrow</button>
+              </div>
+            </div>
             <time id="lbl-solar"></time><small id="playback-date"></small>
           </div>
           <dl class="forecast-weather">
@@ -1929,6 +1939,14 @@ export class AlpineHud {
     root.querySelector('#btn-return-overview')!.addEventListener('click', () => this.cb.onReturnToOverview?.());
     this.playDayBtn = root.querySelector('#btn-play-day')!;
     this.resortTimeEl = root.querySelector('#lbl-solar')!;
+    this.forecastDaySwitchEl = root.querySelector('#forecast-day-switch')!;
+    this.forecastDayButtons = root.querySelectorAll<HTMLButtonElement>('[data-forecast-day]');
+    this.forecastDayButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const day = btn.dataset.forecastDay as ForecastDay | undefined;
+        if (day === 'today' || day === 'tomorrow') this.cb.onForecastDayChange?.(day);
+      });
+    });
     this.forecastBaseTempEl = root.querySelector('#forecast-base-temp')!;
     this.forecastWindEl = root.querySelector('#forecast-summit-wind')!;
     this.speedSelect = root.querySelector('#playback-speed')!;
@@ -3613,16 +3631,17 @@ export class AlpineHud {
       }
       return `${offlinePrefix}${source} · simulated day`;
     }
+    const tomorrowTag = obs.targetDay === 'tomorrow' && obs.forecastDate ? ` · Tomorrow (${obs.forecastDate})` : '';
     if (IS_HEAVENLY_BETA && hasPublishedForecastRoute(snap.resort.id) && obs.fetchedAtMs) {
       const published = new Date(obs.fetchedAtMs).toLocaleString(undefined, {
         timeZone: resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', new Date(obs.fetchedAtMs)), month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
       });
-      return `${offlinePrefix}${source} · Published ${published} resort time · Experimental surface estimates`;
+      return `${offlinePrefix}${source}${tomorrowTag} · Published ${published} resort time · Experimental surface estimates`;
     }
     const updated = obs.fetchedAtMs ? new Date(obs.fetchedAtMs).toLocaleTimeString(undefined, {
       timeZone: REGION_TIME_ZONES[snap.resort.regionId ?? 'lake_tahoe'], hour: '2-digit', minute: '2-digit', hour12: false,
     }) : '';
-    return `${offlinePrefix}${source} · ${obs.localTimeIso.replace('T', ' ')} local${updated ? ` · retrieved ${updated}` : ''}`;
+    return `${offlinePrefix}${source}${tomorrowTag} · ${obs.localTimeIso.replace('T', ' ')} local${updated ? ` · retrieved ${updated}` : ''}`;
   }
 
   public refreshForecastTrust(): void {
@@ -3878,6 +3897,16 @@ export class AlpineHud {
     }
   }
 
+  public setForecastDayUi(day: ForecastDay, loading = false): void {
+    this.forecastDaySwitchEl.classList.toggle('is-loading', loading);
+    this.forecastDayButtons.forEach((btn) => {
+      const active = btn.dataset.forecastDay === day;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.disabled = loading;
+    });
+  }
+
   public setLiveStatusMessage(msg: string | null, loading = false): void {
     this.syncLiveBtn.classList.toggle('spinning', loading);
     this.syncLiveBtn.disabled = loading;
@@ -3943,8 +3972,14 @@ export class AlpineHud {
     this.refreshRegionalRecommendations(snap, exp);
 
     const hrStr = formatHourLabel(snap.selectedHour);
+    const isTomorrow = snap.weatherObservation?.targetDay === 'tomorrow';
+    this.forecastDaySwitchEl.hidden = snap.dataSource !== 'live_api';
+    if (snap.dataSource === 'live_api') {
+      this.setForecastDayUi(isTomorrow ? 'tomorrow' : 'today', false);
+    }
     const date = snap.weatherObservation?.forecastDate ?? snap.weatherObservation?.localTimeIso.slice(0, 10);
-    const dayLabel = date ? `${snap.weatherEdited ? 'Edited forecast' : 'Forecast'} · ${date}`
+    const dayLabel = date
+      ? `${snap.weatherEdited ? 'Edited forecast' : isTomorrow ? 'Tomorrow' : 'Forecast'} · ${date}`
       : `Scenario · ${SCENARIO_SOLAR_DAY[snap.season].label}`;
     this.root.querySelector('#playback-date')!.textContent = dayLabel;
     this.root.querySelector('#chart-resort-date')!.textContent = `${dayLabel} · ${hrStr} resort time`;
@@ -4089,8 +4124,12 @@ export class AlpineHud {
     this.simpleSourceLblEl.textContent = weatherSource;
     this.reportWeatherObservationEl.hidden = !observation;
     if (observation) {
-      const prefix = snap.weatherEdited ? (observation.cached ? 'Based on cached weather from' : 'Based on weather from') : 'Weather forecast for';
-      this.reportWeatherObservationEl.textContent = `${prefix} ${observation.localTimeIso.replace('T', ' ')} resort time`;
+      if (observation.targetDay === 'tomorrow' && observation.forecastDate && !snap.weatherEdited) {
+        this.reportWeatherObservationEl.textContent = `Tomorrow's forecast (${observation.forecastDate}) · issued ${observation.localTimeIso.replace('T', ' ')} resort time`;
+      } else {
+        const prefix = snap.weatherEdited ? (observation.cached ? 'Based on cached weather from' : 'Based on weather from') : 'Weather forecast for';
+        this.reportWeatherObservationEl.textContent = `${prefix} ${observation.localTimeIso.replace('T', ' ')} resort time`;
+      }
     }
     this.depthSlider.value = String(snap.overrides.settledBaseCm);
     this.depthLabel.textContent = formatDepth(snap.overrides.settledBaseCm, u);

@@ -232,6 +232,53 @@
   border-radius: 14px;
   box-shadow: 0 5px 22px #10132531;
 }
+.forecast-clock-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+.forecast-day-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #25273e;
+  border: 1px solid #404362;
+}
+.forecast-day-switch[hidden] { display: none; }
+.forecast-day-switch.is-loading { opacity: 0.65; }
+.day-switch-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: #c8cada;
+  font: 600 11px/1 var(--atlas-font);
+  letter-spacing: 0.01em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+.day-switch-btn:active {
+  transform: scale(0.97);
+}
+.day-switch-btn:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .day-switch-btn:not(.active):hover {
+    color: #fafbff;
+    background: #323554;
+  }
+}
+.day-switch-btn.active {
+  background: var(--atlas-lime);
+  color: #161826;
+  font-weight: 700;
+}
 .forecast-clock label, .forecast-weather dt, .forecast-dock #forecast-provenance { color: #c8cada; }
 #atlas-daypart { margin-left: 4px; color: var(--atlas-lime); }
 .forecast-clock time { font: 680 34px/.97 var(--atlas-font); letter-spacing: -.055em; font-variant-numeric: tabular-nums; }

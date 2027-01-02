@@ -23,7 +23,9 @@ export function openingDepthDescription(snap: MountainConditionsSnapshot): strin
     }
   }
   if (observation?.snowmakingCoverInferred) {
-    return 'Natural weather depth is low, but resort status confirms open runs · on-piste cover reflects snowmaking (exact base unmeasured).';
+    return observation.snowmakingCoverBasis === 'seasonal_cold'
+      ? 'Natural weather depth is low, but sub-freezing winter temperatures support machine-made snowmaking on groomed runs (exact base unmeasured).'
+      : 'Natural weather depth is low, but resort status confirms open runs · on-piste cover reflects snowmaking (exact base unmeasured).';
   }
   if (input?.kind === 'weather') return input.forecastTimeLocal
     ? `Opening depth uses weather alone · ${input.forecastTimeLocal.slice(0, 16).replace('T', ' ')} resort time.`
@@ -62,9 +64,12 @@ export function forecastSource(snap: MountainConditionsSnapshot, now = new Date(
   const providerHour = /^\d{4}-\d\d-\d\dT\d\d:/.test(sourceTime) ? Number(sourceTime.slice(11, 13)) : NaN;
   const maxAge = publicForecastMaxAge(snap.resort.id, LIVE_CACHE_TTL_MS, snap.resort.regionId, local.hour);
   const maxHourLag = publicForecastMaxHourLag(snap.resort.id, snap.resort.regionId, local.hour);
+  const [y, m, d] = local.date.split('-').map(Number);
+  const nextLocalDate = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + 1)).toISOString().slice(0, 10);
+  const expectedDate = observation?.targetDay === 'tomorrow' ? nextLocalDate : local.date;
   if (!observation || sourceTime.slice(0, 10) !== local.date ||
       !Number.isFinite(providerHour) || providerHour > local.hour || local.hour - providerHour > maxHourLag || observation.cached || age < 0 || age >= maxAge ||
-      observation.forecastDate !== local.date) return 'Stale weather';
+      observation.forecastDate !== expectedDate) return 'Stale weather';
   return observation.complete ? 'Weather forecast' : 'Incomplete weather';
 }
 
