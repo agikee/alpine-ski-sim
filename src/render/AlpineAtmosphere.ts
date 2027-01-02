@@ -178,7 +178,7 @@ export class AlpineAtmosphere {
 
   constructor(scene: THREE.Scene, private readonly renderer: THREE.WebGLRenderer) {
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.shadowMap.needsUpdate = true;
 

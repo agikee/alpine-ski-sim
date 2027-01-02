@@ -54,6 +54,7 @@ import {
   RESORT_LIST,
   getComparisonRegionForResort,
   getComparisonRegionSpec,
+  getComparisonResorts,
   getResortsByRegion,
   getRegionSpec,
   getResortProfile,
@@ -3559,6 +3560,7 @@ export class AlpineHud {
   public setSelectedRegion(regionId: RegionId): void {
     this.selectedRegionId = regionId;
     this.syncComparisonRegions(regionId);
+    this.syncTomorrowPreviewUi();
     if (this.pickerOpen && this.pickerMode === 'compare') {
       this.pickerCompare.scrollTop = 0;
       const cached = this.lastPickerRecByRegion.get(regionId);
@@ -4144,6 +4146,7 @@ export class AlpineHud {
 
   public setLiveFeedsMap(feeds: Record<string, LiveResortWeatherPayload>): void {
     this.liveFeedsMap = feeds;
+    this.syncTomorrowPreviewUi();
     if (this.lastSnap) this.applyConditions(this.lastSnap);
   }
 
@@ -4175,14 +4178,34 @@ export class AlpineHud {
   private syncTomorrowPreviewUi(): void {
     const p = this.tomorrowPreview;
     const u = this.units;
-    const showSnow = Boolean(p && p.freshSnowCm >= 5);
-    const snowTag = showSnow && p ? `+${formatDepth(Math.round(p.freshSnowCm), u)}` : '';
-    const title = p
+    const activeSnowTag = p && p.freshSnowCm >= 5 ? `+${formatDepth(Math.round(p.freshSnowCm), u)}` : '';
+    const activeTitle = p
       ? `Tomorrow (${p.forecastDate}): ${formatTemp(p.morningBaseTempC, u)}${p.freshSnowCm >= 1 ? ` · +${formatDepth(Math.round(p.freshSnowCm), u)} new snow` : ''} · ${formatWind(p.windKmh, u)} wind`
       : 'View tomorrow’s forecast';
+
+    // Compare's Tomorrow badge reflects the selected comparison region rather than leaking the active resort's snow across continents.
+    const activeRegion = this.lastSnap ? getComparisonRegionForResort(this.lastSnap.resort) : null;
+    const regionResorts = getComparisonResorts(this.selectedRegionId);
+    let regionMaxFresh = activeRegion === this.selectedRegionId ? (p?.freshSnowCm ?? 0) : 0;
+    let regionForecastDate = activeRegion === this.selectedRegionId ? p?.forecastDate : undefined;
+    for (const r of regionResorts) {
+      const feed = this.liveFeedsMap[r.id];
+      const tmrw = feed?.tomorrow;
+      if (!tmrw) continue;
+      if (!regionForecastDate && tmrw.forecastDate) regionForecastDate = tmrw.forecastDate;
+      const fresh = Math.max(0, tmrw.openingSnowpack?.freshSnowCm ?? 0);
+      if (fresh > regionMaxFresh) regionMaxFresh = fresh;
+    }
+    const compareSnowTag = regionMaxFresh >= 5 ? `+${formatDepth(Math.round(regionMaxFresh), u)}` : '';
+    const compareTitle = regionForecastDate
+      ? `Tomorrow (${regionForecastDate})${regionMaxFresh >= 1 ? ` · up to +${formatDepth(Math.round(regionMaxFresh), u)} new snow in region` : ''}`
+      : 'View tomorrow’s regional forecast';
+
     this.forecastDayButtons.forEach((btn) => {
       if (btn.dataset.forecastDay !== 'tomorrow') return;
-      btn.title = title;
+      const inCompare = this.compareDaySwitchEl.contains(btn);
+      const snowTag = inCompare ? compareSnowTag : activeSnowTag;
+      btn.title = inCompare ? compareTitle : activeTitle;
       if (snowTag) {
         btn.innerHTML = `Tomorrow <span class="day-snow-badge">${snowTag}</span>`;
       } else {
