@@ -268,3 +268,27 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Note: Skipped planned Cycle 26 (deferring `renderTrailMapSvg`) because `tests/browser/mountainGraphics.e2e.mjs:26` intentionally asserts `[data-map-trail]` elements exist on boot.
 - **Files**: `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), Playwright (`mountainGraphics` + `regionLanding` `11/11`). Live offline QA verified `h2OutlineStyle: 'none'`, crisp `32px` light & dark `Retry` pills, `0` errors, `0` overflow; `c25-desktop-compare-offline.png` and `c25-mobile-conditions-offline.png` inspected via `read_file`.
+
+---
+
+## Final Campaign Summary (`aced4a5` → `polish/autonomous-ux-perf-pass`)
+- **Window**: `2027-01-02 03:09 PST → 05:20 PST` (`25` verified atomic cycles; Cycle 26 intentionally skipped to preserve `mountainGraphics.e2e.mjs:26` contract).
+- **Branch**: `polish/autonomous-ux-perf-pass` (never merged to `main`, never pushed to `main`, never deployed to Vercel).
+
+| Metric | Baseline / Peak | Final | Delta |
+| --- | --- | --- | --- |
+| `alpine-hud-*.js` | `295 kB` base / `312.02 kB` peak (`83.78 kB` gzip) | **`281.72 kB`** (`72.76 kB` gzip) | **`-30.30 kB`** (`-11.02 kB` gzip) vs peak |
+| Lazy UI chunks (intent-prefetched on hover/focus) | `1` (`ResortNetworkMap`) | **`6`** (`ScaleGuideRenderer` `13.16 kB`, `AlpineTelemetryWidgets` `12.16 kB`, `CompareWidgets` `10.73 kB`, `DayPlanPanel` `4.95 kB`, `HourlyForecastChart` `4.93 kB`, `ResortNetworkMap` `30.79 kB`) | **`+5`** lazy-loaded chunks |
+| `main-*.css` | `244 kB` base / `247 kB` pre-prune | **`240.68 kB`** (`43.58 kB` gzip; `-19.5 KB` dead/shadowed source CSS + `-71` duplicate compact-dock lines pruned) | Smaller with added skeletons, Undo toast, Retry pills, dark scheme & responsive guards |
+| Landing entry (`index-*.js`) | `54 kB` (`14.19 kB` gzip pre-C14) | **`57.90 kB`** (`14.56 kB` gzip) | Cold `/` makes **0** `/forecasts/`, `/resort-networks/`, `three-vendor`, or lazy-HUD requests |
+| Vitest suite | `96` files / `736` tests | **`105/105` files / `760/760` tests** | **`+9` files / `+24` tests, `0` failures** |
+| Playwright browser suite | `150` tests (2 stale Wave 3/4 locators) | **`150/150` passed (`3.6m`)** | **`0` failures, `0` retries** |
+| `pnpm self-check` map alignment | `25,147/25,147` runs, `4,108/4,108` lifts | **`25,147/25,147` runs, `4,108/4,108` lifts** | **`100%` intact (`0` failures)** |
+| WCAG AA contrast & GPU/DOM stability | Unaudited | **`0` contrast violations across 9 surfaces**; 10-resort switch `geomDelta: +1`, `texDelta: 0` | Verified |
+
+### Highlights Across All 5 Pillars
+1. **Smooth UX**: `UndoToast` over confirm modals, intent prefetching (`80ms` delay, offline/`Save-Data` guard), `My mountains` `40px` hit targets, mobile touch-target bumps (`30–38px`), What-if Lab active/dirty cues & `0px` row jump, `overscroll-behavior: contain`, roving arrow-key nav across segmented controls/strips/aspect rose/inspector/slope-card hours.
+2. **Speed & Bundle Hygiene**: 5 new lazy UI chunks (`ScaleGuideRenderer`, `CompareWidgets`, `DayPlanPanel`, `AlpineTelemetryWidgets`, `HourlyForecastChart`), `widgetFormat.ts` circular-dep decoupling, offscreen Conditions SVG skip, layout-matching skeletons (`200ms` delay), `content-visibility: auto`, font preload (`bricolage-grotesque.woff2`), dead/shadowed CSS pruning + compact-dock dedupe.
+3. **Forgiving Flows**: inline `<form novalidate>` validation, `Escape`-to-clear across Landing/`#resort-search`/Trail Map search, Landing `/` shortcut & empty-search `Clear search` CTA, URL-synced Compare share links (`compare`, `horizon=5day`, `pass=Epic|Ikon`), crisp offline `Retry` pills across all 6 lazy panels.
+4. **Visual Craft**: micro font-size tokens, `tabular-nums`, `text-wrap: balance`, `translate="no"` brand wordmark, `color-scheme: dark`, `-webkit-tap-highlight-color: transparent`, fixed `kr-phoenix-pyeongchang` Trail Map `75px` grid overflow, fixed `360px` dock clipping, fixed portrait mobile `.sim-override-pill` overlaps (Conditions + Inspector), single-line `844×390` landscape pill, `@media (hover: hover) and (pointer: fine)` touch hover gating across 13+ rules, removed focus box on non-interactive `#resort-picker-title`.
+5. **Reliability & Accessibility**: monotonic request guards (`fiveDayReqSeq`, `savedCompareReqSeq`, `liveRequestSeq`), `role="main"` & `#skip-to-controls`, `focusTrap.ts` on dialogs, 6-panel live offline recovery test (`pageErrors: []`), stabilized `lapGates.test.mjs`, updated 2 stale Wave 3/4 E2E assertions.
