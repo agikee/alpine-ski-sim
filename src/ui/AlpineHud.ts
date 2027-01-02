@@ -11,7 +11,9 @@ import {
   renderVerificationSection,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
+import { createFocusTrap, type FocusTrapController } from './focusTrap.ts';
 import { createIntentPrefetcher } from './intentPrefetch.ts';
+import { bindHorizontalArrowNav } from './rovingFocus.ts';
 import type { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
@@ -754,6 +756,8 @@ export class AlpineHud {
   private readonly slopeToolBannerEl: HTMLElement;
   private readonly slopeToolTextEl: HTMLElement;
   private readonly rideResultsEl: HTMLElement;
+  private rideResultsTrap?: FocusTrapController;
+  private guideTrap?: FocusTrapController;
   private readonly rideLapTitleEl: HTMLElement;
   private readonly rideLapStatsEl: HTMLElement;
   private readonly rideRetryBtn: HTMLButtonElement;
@@ -909,6 +913,7 @@ export class AlpineHud {
       .join('');
 
     root.innerHTML = `
+      <a class="skip-to-controls hud-interactive" href="#forecast-dock" id="skip-to-controls">Skip to forecast timeline</a>
       <div class="resort-load-error glass-panel" id="resort-load-error" role="alert" hidden>
         <span></span>
         <a class="hud-btn" hidden>Reload to retry</a>
@@ -1168,7 +1173,7 @@ export class AlpineHud {
         <button type="button" class="hud-btn chip-btn" id="btn-tool-banner-done">Done [Esc]</button>
       </div>
 
-      <section class="ride-results glass-panel hud-interactive" id="ride-results" role="dialog" aria-labelledby="ride-results-heading" aria-describedby="ride-lap-title ride-lap-stats" hidden>
+      <section class="ride-results glass-panel hud-interactive" id="ride-results" role="dialog" aria-modal="true" aria-labelledby="ride-results-heading" aria-describedby="ride-lap-title ride-lap-stats" hidden>
         <h2 id="ride-results-heading">
           ${hudIcon('flag')} Run complete
         </h2>
@@ -1336,7 +1341,7 @@ export class AlpineHud {
         </footer>
       </dialog>
 
-      <aside class="scale-guide-popover glass-panel hud-interactive hidden" id="scale-guide-popover" role="dialog" aria-label="Mountain Numbers &amp; Comfort Guide" hidden>
+      <aside class="scale-guide-popover glass-panel hud-interactive hidden" id="scale-guide-popover" role="dialog" aria-modal="true" aria-label="Mountain Numbers &amp; Comfort Guide" hidden>
         <div class="guide-header">
           <div class="guide-title-wrap">
             <span class="guide-title">Mountain Number Guide</span>
@@ -2131,6 +2136,29 @@ export class AlpineHud {
     this.drawerToggleBtn = root.querySelector('#btn-drawer')!;
     this.guideBtn = root.querySelector('#btn-guide')!;
     this.guidePopoverEl = root.querySelector('#scale-guide-popover')!;
+    this.guideTrap = createFocusTrap(this.guidePopoverEl, {
+      onEscape: () => this.setGuideOpen(false),
+      fallbackFocus: () => this.settingsButton,
+    });
+    const skipLink = root.querySelector<HTMLAnchorElement>('#skip-to-controls');
+    skipLink?.addEventListener('click', (e) => {
+      e.preventDefault();
+      (root.querySelector<HTMLElement>('#forecast-dock button:not([hidden]):not([disabled])')
+        ?? root.querySelector<HTMLElement>('#btn-play-day'))?.focus({ preventScroll: true });
+    });
+    for (const selector of [
+      '#compare-day-switch',
+      '.compare-crowd-group',
+      '.compare-wx-group',
+      '#compare-pass-group',
+      '#atlas-unit-toggle',
+    ]) {
+      const group = root.querySelector<HTMLElement>(selector);
+      if (group) bindHorizontalArrowNav(group, 'button');
+    }
+    root.querySelectorAll<HTMLElement>('.persona-seg-row').forEach((row) => {
+      bindHorizontalArrowNav(row, 'button');
+    });
     this.guideBodyEl = root.querySelector('#scale-guide-body')!;
     this.guideBodyEl.addEventListener('click', (event) => {
       if ((event.target as Element).closest('#btn-guide-report-snow')) {
@@ -2263,6 +2291,10 @@ export class AlpineHud {
     this.slopeToolBannerEl = root.querySelector('#slope-tool-banner')!;
     this.slopeToolTextEl = root.querySelector('#slope-tool-text')!;
     this.rideResultsEl = root.querySelector('#ride-results')!;
+    this.rideResultsTrap = createFocusTrap(this.rideResultsEl, {
+      onEscape: () => this.cb.onReturnToOverview?.(),
+      fallbackFocus: () => this.rideSelfBtn,
+    });
     this.rideLapTitleEl = root.querySelector('#ride-lap-title')!;
     this.rideLapStatsEl = root.querySelector('#ride-lap-stats')!;
     this.rideRetryBtn = root.querySelector('#btn-ride-retry')!;
@@ -2296,6 +2328,7 @@ export class AlpineHud {
     this.nightCheck = root.querySelector('#chk-night')!;
     this.hourlyChart = new HourlyForecastChart(this.forecastGraphWrapEl, (hour, dragging) => this.selectHour(hour, dragging));
     this.hourlyStripEl = root.querySelector('#hourly-strip')!;
+    bindHorizontalArrowNav(this.hourlyStripEl, 'button[data-hour]');
     this.resetPhysicsBtn = root.querySelector('#btn-reset-physics')!;
     this.physValSpeed = root.querySelector('#phys-v-speed')!;
     this.physValIce = root.querySelector('#phys-v-ice')!;
@@ -3509,6 +3542,7 @@ export class AlpineHud {
 
   public setGuideOpen(open: boolean): void {
     if (open) this.closeOtherPanels('guide');
+    const wasOpen = this.guideOpen;
     this.guideOpen = open;
     this.guideBtn.classList.toggle('active', open);
     this.guideBtn.setAttribute('aria-expanded', String(open));
@@ -3518,9 +3552,11 @@ export class AlpineHud {
     if (open) {
       this.renderScaleGuide();
       void fetchLiveModelStatus();
-      this.guidePopoverEl.querySelector<HTMLElement>('#btn-close-guide')?.focus({ preventScroll: true });
-    } else if (restoreFocus) {
-      this.settingsButton.focus({ preventScroll: true });
+      if (!wasOpen) {
+        this.guideTrap?.activate(this.guidePopoverEl.querySelector<HTMLElement>('#btn-close-guide'));
+      }
+    } else {
+      this.guideTrap?.deactivate(restoreFocus);
     }
   }
 
@@ -6704,6 +6740,7 @@ export class AlpineHud {
       this.mobileRideControlsEl.contains(document.activeElement) ||
       this.rideResultsEl.contains(document.activeElement))) this.rideSelfBtn.focus({ preventScroll: true });
     this.rideResultsEl.hidden = true;
+    this.rideResultsTrap?.deactivate(false);
     this.rideSelfBtn.classList.toggle('active', active);
     this.rideSelfBtn.setAttribute('aria-pressed', String(active));
     this.syncRideEntry();
@@ -6911,7 +6948,7 @@ export class AlpineHud {
     this.mobileRideControlsEl.classList.add('hidden');
     this.mobileRideControlsEl.querySelectorAll('.is-pressed').forEach((btn) => btn.classList.remove('is-pressed'));
     this.rideResultsEl.hidden = false;
-    this.rideRetryBtn.focus({ preventScroll: true });
+    this.rideResultsTrap?.activate(this.rideRetryBtn);
   }
 
   private renderElevationSnowStrip(snap: MountainConditionsSnapshot): void {

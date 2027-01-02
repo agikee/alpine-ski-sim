@@ -86,6 +86,7 @@ async function loadOpeningSector(resortId: string, area?: string) {
 
 export async function bootstrap(): Promise<void> {
   const canvas = document.getElementById('alpine-canvas') as HTMLCanvasElement;
+  canvas.setAttribute('role', 'main');
   const hudRoot = document.getElementById('hud-root') as HTMLElement;
   const bootSplash = document.getElementById('boot-splash');
   const bootStatusEl = document.getElementById('boot-status');

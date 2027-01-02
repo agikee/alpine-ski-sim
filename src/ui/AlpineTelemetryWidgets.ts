@@ -314,12 +314,44 @@ export function bindAspectRoseInteraction(container: HTMLElement, readoutEl: HTM
   container.addEventListener('focusin', e => activate(e.target));
   container.addEventListener('click', e => activate(e.target));
   container.addEventListener('keydown', e => {
+    const wedge = e.target instanceof Element ? e.target.closest<SVGPathElement>('.aspect-wedge') : null;
+    if (!wedge) return;
     if (e.key === 'Enter' || e.key === ' ') {
-      const wedge = e.target instanceof Element ? e.target.closest('.aspect-wedge') : null;
-      if (wedge) {
-        e.preventDefault();
-        activate(wedge);
-      }
+      e.preventDefault();
+      activate(wedge);
+      return;
+    }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
+      return;
+    }
+    const svg = wedge.closest('svg');
+    const octant = wedge.dataset.aspect;
+    const band = wedge.dataset.band as ElevationBandId | undefined;
+    if (!svg || !octant || !band) return;
+
+    const octIdx = OCTANTS.indexOf(octant as CompassOctant);
+    const bandIdx = BAND_ORDER.indexOf(band);
+    if (octIdx === -1 || bandIdx === -1) return;
+
+    let nextOctant = octant;
+    let nextBand: ElevationBandId = band;
+    if (e.key === 'ArrowRight') {
+      nextOctant = OCTANTS[(octIdx + 1) % OCTANTS.length];
+    } else if (e.key === 'ArrowLeft') {
+      nextOctant = OCTANTS[(octIdx + OCTANTS.length - 1) % OCTANTS.length];
+    } else if (e.key === 'ArrowUp') {
+      nextBand = BAND_ORDER[Math.max(0, bandIdx - 1)];
+    } else if (e.key === 'ArrowDown') {
+      nextBand = BAND_ORDER[Math.min(BAND_ORDER.length - 1, bandIdx + 1)];
+    }
+
+    const nextWedge = svg.querySelector<SVGPathElement>(
+      `.aspect-wedge[data-aspect="${nextOctant}"][data-band="${nextBand}"]`,
+    );
+    if (nextWedge) {
+      e.preventDefault();
+      nextWedge.focus({ preventScroll: true });
+      activate(nextWedge);
     }
   });
 }
