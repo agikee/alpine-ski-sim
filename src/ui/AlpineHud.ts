@@ -6589,7 +6589,32 @@ export class AlpineHud {
             this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
           }
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (!this.pickerOpen || this.pickerMode !== 'compare' || this.compareFiveDayActive) return;
+          if (!this.regionalTable.querySelector('tbody')) {
+            this.regionalTable.innerHTML = '';
+            const tbody = document.createElement('tbody');
+            const tr = document.createElement('tr');
+            const td = document.createElement('td');
+            td.colSpan = 4;
+            td.setAttribute('role', 'status');
+            td.append('Could not load hourly comparison offline. ');
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'hud-btn';
+            retry.textContent = 'Retry';
+            retry.onclick = () => {
+              if (this.lastSnap && this.lastPickerRecFull) {
+                this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
+              }
+            };
+            td.append(retry);
+            tr.append(td);
+            tbody.append(tr);
+            this.regionalTable.append(tbody);
+          }
+          this.pickerH2hVerdictEl.textContent = 'Offline — reconnect to compare simulated deltas.';
+        });
     }
     const passTag = this.comparePassFilter ? ` (${this.comparePassFilter})` : '';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
@@ -7188,7 +7213,11 @@ export class AlpineHud {
             this.renderHeadToHeadComparison(pickerRec, activeResortId);
           }
         })
-        .catch(() => undefined);
+        .catch(() => {
+          if (this.pickerOpen && this.pickerMode === 'compare') {
+            this.pickerH2hVerdictEl.textContent = 'Offline — reconnect to compare simulated deltas.';
+          }
+        });
       return;
     }
     const rA = rankings.find((r) => r.resort.id === this.h2hResortAId) ?? rankings[0];
