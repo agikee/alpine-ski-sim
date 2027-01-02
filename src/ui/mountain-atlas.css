@@ -1768,9 +1768,32 @@ dialog.resort-picker-dialog[open] {
 /* Compact 5-Day Snow & Wind Strip inside Conditions (#lab-drawer) */
 .conditions-five-day {
   display: grid;
-  gap: 6px;
-  padding-top: 8px;
+  gap: 5px;
+  padding-top: 6px;
   border-top: 1px solid #2f324d;
+}
+#lab-drawer {
+  padding: 10px 14px;
+  gap: 6px;
+}
+#lab-drawer .simple-verdict {
+  gap: 4px;
+  padding: 8px 11px;
+}
+#lab-drawer .quick-sim-strip {
+  margin: 2px 0;
+  gap: 5px;
+}
+#lab-drawer .vertical-telemetry-block {
+  padding: 6px 0;
+  gap: 10px;
+}
+#lab-drawer .vmt-profile-diagram {
+  min-height: 82px;
+}
+#lab-drawer .vmt-compass-svg {
+  width: 64px;
+  height: 64px;
 }
 .conditions-five-day[hidden] { display: none; }
 .conditions-official-links {
@@ -2699,7 +2722,7 @@ dialog.resort-picker-dialog[open] {
   .forecast-details-row, .forecast-graph-wrap { grid-column: 1/-1; }
   .forecast-details-row { border-top: 1px solid #414356; padding-top: 4px; }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover {
-    left: 16px; right: auto; top: 16px; max-height: calc(100dvh - var(--forecast-height,130px) - 48px);
+    left: 16px; right: auto; top: 16px; max-height: calc(100dvh - var(--forecast-height,130px) - 34px);
   }
   .view-settings, .lab-drawer { width: min(380px, calc(100% - 32px)); }
   .ride-self-banner { top: 16px; }
@@ -3022,15 +3045,178 @@ dialog.resort-picker-dialog[open] {
 @media (max-width:540px) {
   dialog.resort-picker-dialog { padding: 12px; }
   .picker-head-title { font-size: 21px; }
+  #lab-drawer {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+  #lab-drawer .lab-mode-switch .hud-btn {
+    min-height: 36px;
+    padding-block: 5px;
+  }
+  #lab-drawer .simple-verdict {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  #lab-drawer .verdict-headline {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+  #lab-drawer .quick-sim-chip {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  #lab-drawer .vertical-telemetry-block {
+    padding: 5px 0;
+    gap: 8px;
+  }
+  #lab-drawer .vmt-profile-diagram {
+    min-height: 78px;
+  }
+  #lab-drawer .vmt-compass-svg {
+    width: 60px;
+    height: 60px;
+  }
+  #lab-drawer .conditions-five-day {
+    padding-top: 5px;
+    gap: 4px;
+  }
+  #view-settings {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+  #view-settings .settings-section {
+    gap: 5px;
+    padding-block: 6px 0;
+  }
+  #view-settings .settings-section + .settings-section {
+    padding-top: 7px;
+  }
+  #view-settings .settings-section h3 {
+    margin: 0;
+    font-size: 12px;
+  }
+  #view-settings .hud-btn {
+    min-height: 38px;
+    padding-block: 5px;
+  }
 }
 @media (max-height:540px) and (orientation:landscape) {
-  #hud-root { --forecast-bottom: 8px; }
+  #hud-root { --forecast-bottom: 6px; }
   .render-off-backdrop { padding-block-start: 56px; }
   .hud-topbar { height: 48px; }
   .mountain-nav { position: static; display: flex; border: 0; padding: 0; }
   .mountain-nav .hud-btn { min-height: 36px; padding: 3px 5px; }
   .atlas-top-controls { top: 53px; }
-  .forecast-dock { max-height: calc(100dvh - 64px); }
+  .forecast-dock { max-height: calc(100dvh - 58px); }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 5px 10px 5px;
+    gap: 3px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(
+    #playback-date,
+    #forecast-provenance,
+    .speed-caption,
+    .forecast-clock label,
+    .rider-position-key,
+    .day-snow-badge,
+    .sim-override-pill,
+    #btn-jump-best-hour
+  ) {
+    display: none;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock-top {
+    display: flex;
+    align-items: center;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
+    font-size: 21px;
+    line-height: 1;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .day-switch-btn {
+    min-height: 24px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-weather {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-weather > div {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-weather dt {
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-weather dd {
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback .play-day-btn {
+    min-height: 28px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .play-target {
+    display: none;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-speed {
+    min-height: 28px;
+    padding: 2px 6px;
+    font-size: 11.5px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline {
+    flex: 1;
+    min-width: 0;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline .hour-tick {
+    min-height: 20px;
+    padding-block: 1px;
+    font-size: 10px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-row {
+    border-top: 0;
+    padding-top: 0;
+    min-height: 0;
+    justify-content: flex-end;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions {
+    gap: 8px;
+  }
+  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions :is(button, a) {
+    min-height: 24px;
+    padding: 2px 8px;
+    font-size: 11px;
+  }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover { top: 55px; max-height: calc(100dvh - 65px); }
   .ride-self-banner { top: 55px; }
 }

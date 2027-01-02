@@ -441,3 +441,17 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Cold Landing (`1280×800`, `390×844`): **`forbidden: []`**, `overflowX: 0`, `0` console/page/local errors
   - Simulator (`1280×800`, `768×1024`, `960×700`, `390×844`): `overflowX: 0`, `legendClippedBottom: false`, `0` console/page/local errors
   - All 6 screenshots visually inspected via `read_file` (`w2-final-landing-desktop.png`, `w2-final-landing-mobile.png`, `w2-final-sim-desktop.png`, `w2-final-sim-tablet.png`, `w2-final-sim-narrow.png`, `w2-final-sim-mobile.png`).
+
+
+### Cycle 34 — Short Landscape 3D Viewport Rescue + Conditions & Settings Fold Craft (`Wave 3`)
+- **Timestamp**: `2027-01-02 11:55 PST`
+- **What changed & why**:
+  - **Short landscape phone (`@media (max-height:540px) and (orientation:landscape)`)** (`src/ui/mountain-atlas.css`): collapsed `#forecast-dock` onto a compact single-row header (`Today/Tomorrow`, `08:30`, `Base temp`, `Summit wind` inline) with compact playback, tick labels, and details row, cutting dock height from **`184px → 128px` (`-56px`)** and expanding visible 3D mountain height from **`92px → 208px`** on `844×390` (`193px` on `667×375`) with zero overlap and zero horizontal overflow.
+  - **Conditions → Report (`#lab-drawer`) fold craft** (`src/ui/mountain-atlas.css`): tightened vertical spacing/padding on desktop & mobile (`<=540px`) and increased desktop drawer `max-height` breathing room (`calc(100dvh - var(--forecast-height,130px) - 34px)`) so the entire **`5-day snow & wind outlook`** strip (all 5 days, snowfall totals, min/max temps, and `Wind`/`Rain` badges) fits completely above the fold on both `1280×800` and `390×844`.
+  - **Mobile Settings drawer (`#view-settings` on `<=540px`)**: tightened section padding/gaps while keeping controls `>=38px` so `Save snapshot`, `Units & scoring guide`, and `Night lighting` all sit completely visible above the bottom fold without clipping.
+- **Files**: `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build`
+  - Vitest (`productionCssOrder`): `2/2` passed
+  - Playwright (`regionLanding`, `mountainGraphics`): `11/11` passed
+  - Live QA (`qa-cycle34.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow across `844×390` (`fdH: 128`, `visibleCanvasH: 208`, `overlapScFd: false`), `667×375` (`fdH: 128`, `visibleCanvasH: 193`, `overlapScFd: false`), `1280×800`, and `390×844`. Visually inspected `w3-c34-landscape-844x390.png`, `w3-c34-landscape-667x375.png`, `w3-c34-desktop-conditions.png`, `w3-c34-mobile-conditions.png`, and `w3-c34-mobile-settings.png` via `read_file`.
