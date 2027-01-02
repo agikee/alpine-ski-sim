@@ -268,7 +268,12 @@ export interface HudCallbacks {
   onTouchRideControl?: (control: 'left' | 'right' | 'tuck' | 'brake' | 'jump', pressed: boolean) => void;
   onExportSnapshot?: () => Promise<boolean> | boolean;
   onShareScenario?: () => string;
-  onShareCompare?: (regionId: RegionId, winnerResortId?: string) => string;
+  onShareCompare?: (opts: {
+    compare: RegionId | 'saved';
+    winnerResortId?: string;
+    horizon?: '5day';
+    pass?: '' | 'Epic' | 'Ikon';
+  }) => string;
   onHomeResortChange?: (resortId: string | undefined) => void;
 }
 
@@ -2006,7 +2011,12 @@ export class AlpineHud {
     });
     let shareCompareTimer: number | undefined;
     this.shareCompareBtn.addEventListener('click', async () => {
-      const shareUrl = this.cb.onShareCompare?.(this.selectedRegionId, this.lastWinnerResortId || undefined) ?? window.location.href;
+      const shareUrl = this.cb.onShareCompare?.({
+        compare: this.compareSavedActive ? 'saved' : this.selectedRegionId,
+        winnerResortId: this.lastWinnerResortId || undefined,
+        horizon: this.compareFiveDayActive ? '5day' : undefined,
+        pass: this.comparePassFilter || undefined,
+      }) ?? window.location.href;
       window.clearTimeout(shareCompareTimer);
       try {
         await navigator.clipboard.writeText(shareUrl);
@@ -4499,7 +4509,37 @@ export class AlpineHud {
     }
   }
 
-  private setCompareFiveDayActive(active: boolean): void {
+  public setComparePassFilter(pass: '' | 'Epic' | 'Ikon'): void {
+    this.comparePassFilter = pass;
+    this.comparePassButtons.forEach((b) => {
+      const active = (b.dataset.comparePass ?? '') === pass;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (this.compareFiveDayActive) {
+      this.renderCompareFiveDayPanel();
+    } else if (this.lastSnap && this.lastPickerRecFull) {
+      this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
+    }
+  }
+
+  private syncComparePassControls(resorts: ReadonlyArray<{ id: string }>): void {
+    const hasEpic = resorts.some((r) => (passDestinations.get(r.id)?.passes ?? []).includes('Epic'));
+    const hasIkon = resorts.some((r) => (passDestinations.get(r.id)?.passes ?? []).includes('Ikon'));
+    this.comparePassGroupEl.hidden = !hasEpic && !hasIkon;
+    if ((this.comparePassFilter === 'Epic' && !hasEpic) || (this.comparePassFilter === 'Ikon' && !hasIkon)) {
+      this.comparePassFilter = '';
+    }
+    this.comparePassButtons.forEach((btn) => {
+      const val = (btn.dataset.comparePass ?? '') as '' | 'Epic' | 'Ikon';
+      btn.hidden = (val === 'Epic' && !hasEpic) || (val === 'Ikon' && !hasIkon);
+      const active = val === this.comparePassFilter;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  public setCompareFiveDayActive(active: boolean): void {
     this.compareFiveDayActive = active;
     this.compareFiveDayBtn.classList.toggle('active', active);
     this.compareFiveDayBtn.setAttribute('aria-pressed', String(active));
@@ -4547,11 +4587,13 @@ export class AlpineHud {
       this.showSavedCompareEmptyState();
       return;
     }
-    let resorts = this.compareSavedActive
+    const baseResorts = this.compareSavedActive
       ? this.savedResortIds
           .map((id) => getResortProfile(id))
           .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i)
       : getComparisonResorts(this.selectedRegionId);
+    this.syncComparePassControls(baseResorts);
+    let resorts = baseResorts;
     if (this.comparePassFilter) {
       const passName = this.comparePassFilter;
       const filtered = resorts.filter((r) => (passDestinations.get(r.id)?.passes ?? []).includes(passName));
@@ -6386,19 +6428,7 @@ export class AlpineHud {
     this.lastPickerRecFull = rawRec;
 
     // Season pass filter inside Compare (Epic / Ikon) — instant 0ms re-ranking on cached simulation
-    const hasEpic = rawRec.rankings.some((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes('Epic'));
-    const hasIkon = rawRec.rankings.some((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes('Ikon'));
-    this.comparePassGroupEl.hidden = !hasEpic && !hasIkon;
-    if ((this.comparePassFilter === 'Epic' && !hasEpic) || (this.comparePassFilter === 'Ikon' && !hasIkon)) {
-      this.comparePassFilter = '';
-    }
-    this.comparePassButtons.forEach((btn) => {
-      const val = (btn.dataset.comparePass ?? '') as '' | 'Epic' | 'Ikon';
-      btn.hidden = (val === 'Epic' && !hasEpic) || (val === 'Ikon' && !hasIkon);
-      const active = val === this.comparePassFilter;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
+    this.syncComparePassControls(rawRec.rankings.map((r) => r.resort));
 
     let pickerRec = rawRec;
     if (this.comparePassFilter) {

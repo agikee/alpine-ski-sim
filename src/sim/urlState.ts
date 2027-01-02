@@ -16,6 +16,9 @@ export interface SimUrlState {
   crowd?: number;
   mix?: SkillMixPreset;
   weather?: SharedWeather;
+  compare?: string;
+  horizon?: '5day';
+  pass?: 'Epic' | 'Ikon';
 }
 
 const VALID_PROFILES = new Set<RiderProfile>([
@@ -138,11 +141,54 @@ export function parseSimUrlState(search: string): SimUrlState {
     }
   }
 
+  const compare = params.get('compare');
+  if (compare === 'saved' || (compare && /^[a-z0-9_]{2,40}$/.test(compare))) {
+    out.compare = compare;
+  }
+
+  const horizon = params.get('horizon');
+  if (horizon === '5day') {
+    out.horizon = '5day';
+  }
+
+  const passRaw = params.get('pass')?.toLowerCase();
+  if (passRaw === 'epic') out.pass = 'Epic';
+  else if (passRaw === 'ikon') out.pass = 'Ikon';
+
   return out;
 }
 
+export function applyCompareShareParams(
+  url: URL,
+  opts: {
+    compare: string;
+    winnerResortId?: string;
+    horizon?: '5day';
+    pass?: '' | 'Epic' | 'Ikon';
+  },
+): URL {
+  if (opts.winnerResortId && Object.hasOwn(SIMULATOR_REGISTRY, opts.winnerResortId)) {
+    url.searchParams.set('resort', opts.winnerResortId);
+  }
+  url.searchParams.set('compare', opts.compare);
+  url.searchParams.delete('area');
+  if (opts.horizon === '5day') {
+    url.searchParams.set('horizon', '5day');
+    url.searchParams.delete('day');
+    url.searchParams.delete('hour');
+  } else {
+    url.searchParams.delete('horizon');
+  }
+  if (opts.pass === 'Epic' || opts.pass === 'Ikon') {
+    url.searchParams.set('pass', opts.pass);
+  } else {
+    url.searchParams.delete('pass');
+  }
+  return url;
+}
+
 export function buildSimUrlSearch(
-  state: Required<Omit<SimUrlState, 'weather' | 'area' | 'hour' | 'day'>> & Pick<SimUrlState, 'weather' | 'area' | 'hour' | 'day'>,
+  state: Required<Omit<SimUrlState, 'weather' | 'area' | 'hour' | 'day' | 'compare' | 'horizon' | 'pass'>> & Pick<SimUrlState, 'weather' | 'area' | 'hour' | 'day'>,
   baseSearch = '',
 ): string {
   const cleanBase = baseSearch.startsWith('?') ? baseSearch.slice(1) : baseSearch;

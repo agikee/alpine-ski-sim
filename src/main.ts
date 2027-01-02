@@ -28,7 +28,7 @@ import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSector
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getComparisonRegionForResort, getComparisonResorts, getResortProfile } from './sim/resorts/resortRegistry.ts';
 import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem, WeatherOverrides } from './sim/types.ts';
-import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
+import { applyCompareShareParams, buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch, toggleSavedResort } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
 import { showUndoToast } from './ui/UndoToast.ts';
@@ -94,7 +94,7 @@ export async function bootstrap(): Promise<void> {
   const savedPrefs = loadUserPreferences();
   const initialResortId = urlInit.resort ?? savedPrefs.homeResortId ?? HEAVENLY_TAHOE_PROFILE.id;
   const requestedId = new URLSearchParams(window.location.search).get('resort');
-  const initialCompareRegion = new URLSearchParams(window.location.search).get('compare');
+  const initialCompareRegion = urlInit.compare;
   let directoryEntry = !IS_SITES_DEMO && !IS_HEAVENLY_BETA && !urlInit.resort && requestedId && passDestinations.has(requestedId)
     ? requestedId : undefined;
   let followLiveClock = urlInit.hour === undefined;
@@ -1610,13 +1610,7 @@ export async function bootstrap(): Promise<void> {
       void loadBakedSectorSpec(resortId).catch(() => undefined);
     },
     onShareScenario: () => getShareUrl().href,
-    onShareCompare: (regionId, winnerResortId) => {
-      const url = getShareUrl(!followLiveClock);
-      if (winnerResortId) url.searchParams.set('resort', winnerResortId);
-      url.searchParams.set('compare', regionId);
-      url.searchParams.delete('area');
-      return url.href;
-    },
+    onShareCompare: (opts) => applyCompareShareParams(getShareUrl(!followLiveClock), opts).href,
     onExportSnapshot: async () => {
       const { exportSnapshotCard } = await import('./render/SnapshotCardExporter.ts');
       const focus = cameraRig.getLookFocusXZ(sim);
@@ -1775,6 +1769,7 @@ export async function bootstrap(): Promise<void> {
   void fetchLiveModelStatus();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   else if (initialCompareRegion) {
+    if (urlInit.pass) hud.setComparePassFilter(urlInit.pass);
     if (initialCompareRegion === 'saved') {
       hud.setPickerOpen(true, 'compare');
       hud.setCompareSavedActive(true);
@@ -1785,8 +1780,13 @@ export async function bootstrap(): Promise<void> {
       hud.setSelectedRegion(validRegion);
       hud.setPickerOpen(true, 'compare');
     }
+    if (urlInit.horizon === '5day') {
+      hud.setCompareFiveDayActive(true);
+    }
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('compare');
+    cleanUrl.searchParams.delete('horizon');
+    cleanUrl.searchParams.delete('pass');
     window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
   }
   const checkLiveWeatherAge = (forceOnReconnect = false): void => {

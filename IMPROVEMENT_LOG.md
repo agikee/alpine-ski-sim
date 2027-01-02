@@ -68,3 +68,16 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/focusTrap.ts`, `src/ui/rovingFocus.ts`, `src/ui/AlpineHud.ts`, `src/ui/AlpineTelemetryWidgets.ts`, `src/main.ts`, `src/ui/mountain-atlas.css`, `tests/accessibilityHelpers.test.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`accessibilityHelpers.test.ts`, `intentPrefetch.test.ts` `7/7`), Playwright (`regionLanding.e2e.mjs` `5/5`, targeted `simulator.e2e.mjs` `4/4` including untouched `Tab reaches the simulator`), live desktop (`1280×800`) + mobile (`390×844`) QA verified `tab1: #alpine-canvas (role="main")`, `tab2: #skip-to-controls` → `Enter` enters `#forecast-dock`, `guideTrapEscaped: false`, `restoredFocusId: btn-forecast-verification`, `compareArrowNav: Tomorrow +19 cm -> 5-Day`, `aspectRoseNav: N:top -> NE:mid` with live readout update, and all screenshots inspected (`0` errors, `0` overflow).
 - **Bundle note**: `index` unchanged (`56.83 KB`, gzip `14.19 KB`); `main` `46.24 KB` (`+0.08 KB`); `alpine-hud` `311.33 KB` (`+4.5 KB`).
+
+### Cycle 6 — URL-Synced Compare Share Links (`Forgiving Flows`)
+- **Timestamp**: `2027-01-02 03:36 PST`
+- **What changed & why**:
+  - Extended `SimUrlState` and `parseSimUrlState` in `src/sim/urlState.ts` with optional `compare` (`'saved'` or region slug), `horizon` (`'5day'`), and `pass` (`'Epic' | 'Ikon'`, case-insensitive normalization), ignoring invalid values safely.
+  - Exported `applyCompareShareParams` from `src/sim/urlState.ts` (stripping `area`, and stripping `day`/`hour` for `5-Day` multi-day links) while keeping `buildSimUrlSearch` backwards-compatible.
+  - Updated `HudCallbacks.onShareCompare` and `#btn-share-compare` in `src/ui/AlpineHud.ts` to encode the active Compare scope (`saved` vs region), `horizon=5day`, and `pass` filter; extracted `syncComparePassControls` and called it in both Today/Tomorrow and 5-Day Matrix views; added public `setComparePassFilter` and made `setCompareFiveDayActive` public.
+  - Updated `src/main.ts` boot restoration to apply `pass`, `compare` (`saved` or validated region), and `horizon=5day` cleanly, then strip transient `compare`, `horizon`, `pass` query params via `history.replaceState`.
+  - Added `tests/compareUrlState.test.ts`.
+  - *Noted for Cycle 8*: on `390px` mobile `5-Day` matrix, add a subtle right-edge scroll fade/hint where `Tue` clips horizontally.
+- **Files**: `src/sim/urlState.ts`, `src/ui/AlpineHud.ts`, `src/main.ts`, `tests/compareUrlState.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`compareUrlState`, `batch3UrlAndEqualLeadShadow`, `goal10NextGenUpgrades`, `mappedResorts` `22/22`), Playwright (`regionLanding.e2e.mjs` `5/5`, Compare tests in `simulator.e2e.mjs` `2/2`). Live QA verified `?resort=heavenly-tahoe&compare=lake_tahoe&horizon=5day&pass=Epic` opens directly in 5-Day Matrix with only Kirkwood/Northstar/Heavenly (`hasPalisades: false`), `Share pick` copies full round-trip URL, `compare=saved&horizon=5day` handles both 0-saved empty state and 2-saved populated state, and desktop/mobile screenshots inspected (`0` errors, `0` overflow).
+- **Bundle note**: `index` unchanged (`56.83 KB`, gzip `14.19 KB`); `alpine-hud` `311.94 KB` (`+0.6 KB`); `sim-engine` `403.19 KB` (`+0.7 KB`).
