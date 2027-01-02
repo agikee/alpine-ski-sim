@@ -42,6 +42,7 @@ await writeFile(join(output, 'config.json'), JSON.stringify({
     { src: '^/assets/.*$', headers: { 'Cache-Control': 'public, max-age=31536000, immutable' }, continue: true },
     { src: '^/(?:index\\.html)?$', headers: { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' }, continue: true },
     { src: '^/$', dest: '/index.html' },
+    { src: '^/status$', headers: { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' }, dest: '/status.html' },
     { src: '^/api/health$', dest: '/api/health' },
     { src: '^/api/model-status$', dest: '/api/model-status' },
     { src: '^/forecasts/heavenly-tahoe/(latest|[a-f0-9]{24})\\.json$', dest: '/api/heavenly-weather?edition=$1' },

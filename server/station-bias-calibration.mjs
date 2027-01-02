@@ -278,3 +278,92 @@ export async function runNightlyStationBiasCalibration(db, { now = new Date(), w
     { lock: 'alpine-station-bias-calibration' },
   );
 }
+
+export async function detectStationAnomalies(db, now = new Date(), { silentHours = 72, depthMaeAlertCm = 12, tempMaeAlertC = 4.2 } = {}) {
+  if (!db) return [];
+  const anomalies = [];
+  const endDate = now.toISOString().slice(0, 10);
+  const weekStart = shiftDate(endDate, -7);
+  const silentCutoffDate = shiftDate(endDate, -Math.ceil(silentHours / 24));
+  const recentActiveStart = shiftDate(endDate, -30);
+
+  try {
+    // 1. Recently active gauges that went silent (> 72h with no new readings)
+    const silentRows = await queryFeedback(
+      db,
+      `SELECT resort, metric, max(date) AS last_date
+       FROM station_observations
+       WHERE date >= ?
+       GROUP BY resort, metric
+       HAVING max(date) < ?
+       ORDER BY last_date ASC
+       LIMIT 10`,
+      recentActiveStart,
+      silentCutoffDate,
+    );
+    for (const row of silentRows) {
+      anomalies.push({
+        type: 'silent-station',
+        resort: row.resort,
+        metric: row.metric,
+        lastDate: row.last_date,
+        severity: 'warn',
+      });
+    }
+
+    // 2. High 7-day rolling forecast error (catches ultrasonic sensor drift or severe model drift)
+    const activeBias = await readActiveStationBiasCalibration(db);
+    const errRows = await queryFeedback(
+      db,
+      `SELECT f.resort, f.metric, CAST(count(*) AS INTEGER) AS pairs,
+        avg(abs(f.value - o.value)) AS model_mae,
+        avg(f.value - o.value) AS model_bias
+       FROM station_forecasts f
+       JOIN station_observations o
+         ON o.resort=f.resort AND o.station=f.station AND o.date=f.date
+        AND o.hour=f.hour AND o.metric=f.metric AND o.observedAt > f.issuedAt
+       WHERE f.date BETWEEN ? AND ?
+       GROUP BY f.resort, f.metric
+       HAVING count(*) >= 18`,
+      weekStart,
+      endDate,
+    );
+    for (const row of errRows) {
+      const mae = Number(row.model_mae);
+      const bias = Number(row.model_bias);
+      if (!Number.isFinite(mae)) continue;
+      if (row.metric === 'depthCm' && mae > depthMaeAlertCm) {
+        anomalies.push({
+          type: 'high-depth-error',
+          resort: row.resort,
+          metric: 'depthCm',
+          pairs: Number(row.pairs),
+          mae: Math.round(mae * 100) / 100,
+          bias: Math.round(bias * 100) / 100,
+          severity: mae > 20 ? 'critical' : 'warn',
+        });
+      } else if (row.metric === 'tempC') {
+        const offset = activeBias?.resorts?.[row.resort]?.tempOffsetC ?? 0;
+        const effectiveMae = Math.max(0, mae - Math.min(Math.abs(offset), Math.abs(bias)));
+        if (effectiveMae > tempMaeAlertC) {
+          anomalies.push({
+            type: 'high-temp-error',
+            resort: row.resort,
+            metric: 'tempC',
+            pairs: Number(row.pairs),
+            mae: Math.round(effectiveMae * 100) / 100,
+            bias: Math.round(bias * 100) / 100,
+            severity: 'warn',
+          });
+        }
+      }
+    }
+  } catch (error) {
+    if (!isMissingTableError(error)) {
+      console.error('Station anomaly detection failed', error.code ?? error.message);
+    }
+  }
+
+  return anomalies;
+}
+

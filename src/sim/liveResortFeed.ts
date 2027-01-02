@@ -1089,8 +1089,20 @@ export async function fetchLiveResortsBatch(
     Object.assign(result, parsed);
     return result;
   } catch (err) {
+    // If the combined batch failed for a non-rate-limit reason, salvage healthy resorts individually.
+    if (!isWeatherRateLimitCoolingDown() && uncached.length <= 6) {
+      const settled = await Promise.allSettled(
+        uncached.map(async (r) => [r.id, await fetchSingleResortFromNetwork(r)] as const),
+      );
+      for (const item of settled) {
+        if (item.status === 'fulfilled') {
+          result[item.value[0]] = item.value[1];
+        }
+      }
+    }
     let anyMissing = false;
     for (const r of uncached) {
+      if (result[r.id]) continue;
       const cached = getWeatherCacheForResort(r);
       if (cached) {
         result[r.id] = toStaleFallbackPayload(cached);
@@ -1098,7 +1110,7 @@ export async function fetchLiveResortsBatch(
         anyMissing = true;
       }
     }
-    if (!anyMissing) return result;
+    if (!anyMissing || Object.keys(result).length > 0) return result;
     throw err;
   }
 }

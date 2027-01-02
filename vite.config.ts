@@ -3,7 +3,19 @@ import { landingDirectory } from './scripts/landing-directory.mjs';
 import { defineConfig } from 'vitest/config';
 import { runnerTimeout } from './tests/runnerTimeout.ts';
 export default defineConfig({
-  plugins: [clientCatalogTrim(), landingDirectory()],
+  plugins: [
+    clientCatalogTrim(),
+    landingDirectory(),
+    {
+      name: 'status-route',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/status') req.url = '/status.html';
+          next();
+        });
+      },
+    },
+  ],
   server: {
     port: 5189,
     strictPort: true,

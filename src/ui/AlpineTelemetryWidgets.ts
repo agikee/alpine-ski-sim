@@ -411,6 +411,7 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
         ${fleetLine}
         <div class="verify-actions-row">
           <button type="button" class="hud-btn guide-report-cta" id="btn-guide-report-snow">Report snow to improve model →</button>
+          <a class="guide-status-link" href="/status" target="_blank" rel="noopener">System status ↗</a>
         </div>
       </div>
       <div class="verify-scorecard" role="table" aria-label="Station snow depth validation results">

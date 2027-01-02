@@ -4194,7 +4194,28 @@ body.is-placing-obstacle canvas {
 .verify-actions-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
+}
+.guide-status-link {
+  color: #c2c6de;
+  font: 600 11.5px/1.2 var(--atlas-font);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(194, 198, 222, 0.45);
+  transition: color 150ms var(--atlas-ease);
+}
+.guide-status-link:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .guide-status-link:hover {
+    color: var(--atlas-lime);
+    text-decoration-color: var(--atlas-lime);
+  }
 }
 .guide-report-cta {
   padding: 5px 10px;

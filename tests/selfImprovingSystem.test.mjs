@@ -22,6 +22,7 @@ import {
   resetRuntimeStationBiasesForTest,
 } from '../src/sim/stationBiasCalibration.ts';
 import {
+  detectStationAnomalies,
   readActiveStationBiasCalibration,
   readRollingStationScorecard,
   runNightlyStationBiasCalibration,
@@ -343,6 +344,22 @@ describe('Oscillation-free holdout-gated station bias self-calibration', () => {
       });
       expect(getResortTempBiasOffset('furano-jp')).toBe(0);
       expect(getResortTempBiasOffset('epic-kicking-horse-bc')).toBe(1.8);
+
+      // Station anomaly detector catches silent gauges and high-error depth sensors
+      db.prepare('INSERT INTO station_observations VALUES (?,?,?,?,?,?,?)')
+        .run('northstar-tahoe', 'snotel-1', '2026-12-01', 10, 'depthCm', '2026-12-01T18:00:00Z', 120);
+      for (let day = 7; day <= 12; day++) {
+        const date = `2026-12-${String(day).padStart(2, '0')}`;
+        for (let hour = 8; hour <= 11; hour++) {
+          db.prepare('INSERT INTO station_forecasts VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            .run('june-ca', 'cdec-1', date, hour, 'depthCm', `${date}T06:00:00Z`, 'm/1', 'rev', 2200, 150, 140);
+          db.prepare('INSERT INTO station_observations VALUES (?,?,?,?,?,?,?)')
+            .run('june-ca', 'cdec-1', date, hour, 'depthCm', `${date}T18:00:00Z`, 125);
+        }
+      }
+      const anomalies = await detectStationAnomalies(db, new Date('2026-12-13T10:00:00Z'));
+      expect(anomalies.some((a) => a.type === 'silent-station' && a.resort === 'northstar-tahoe')).toBe(true);
+      expect(anomalies.some((a) => a.type === 'high-depth-error' && a.resort === 'june-ca' && a.severity === 'critical')).toBe(true);
     } finally {
       db.close();
     }

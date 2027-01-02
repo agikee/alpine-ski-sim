@@ -1723,4 +1723,8 @@ test('Model accuracy shows live self-calibration status and links straight into 
   await expect(page.locator('#scale-guide-popover')).toBeHidden();
   await expect(page.locator('#day-plan')).toBeVisible();
   await expect(page.locator('#day-plan-title')).toHaveText('Report snow');
+
+  await page.goto('/status');
+  await expect(page.locator('#overall-text')).not.toHaveText('Checking…');
+  await expect(page.locator('#kpi-fleet')).toContainText(/\d+\/\d+ fresh/);
 });

@@ -5,6 +5,7 @@ import { buildModelStatusReport } from './cloud-calibration.mjs';
 import { openPostgresFeedbackStore } from './feedback-postgres.mjs';
 import { queryFeedback } from './feedback-store.mjs';
 import { inspectPublicMappedFleet } from './fleet-health.mjs';
+import { detectStationAnomalies } from './station-bias-calibration.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
 const HEALTH_CACHE_CONTROL = 'public, max-age=15, s-maxage=30, stale-while-revalidate=60';
@@ -107,9 +108,10 @@ export function summarizeFleet(mappedStatuses, heavenlyStatus) {
 }
 
 export async function buildSystemHealthReport(db, now = new Date(), resortIds = publicResorts) {
-  const [heavenly, mappedStatuses] = await Promise.all([
+  const [heavenly, mappedStatuses, stationAnomalies] = await Promise.all([
     inspectHeavenlyStatus(db, now),
     inspectPublicMappedFleet(db, now, resortIds),
+    detectStationAnomalies(db, now),
   ]);
   const fleet = summarizeFleet(mappedStatuses, heavenly);
   const modelStatus = await buildModelStatusReport(db, { now, fleet });
@@ -141,6 +143,7 @@ export async function buildSystemHealthReport(db, now = new Date(), resortIds = 
           summary: modelStatus.stationBiasCalibration.summary,
         }
       : null,
+    stationAnomalies,
     learning: {
       status: modelStatus.learning.status,
       receivedReports: modelStatus.learning.receivedReports,
