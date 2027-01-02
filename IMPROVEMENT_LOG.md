@@ -34,3 +34,13 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/UndoToast.ts`, `src/ui/trailReportMarkup.ts`, `src/ui/TrailReportForm.ts`, `src/main.ts`, `src/landing/entry.ts`, `src/landing/landing.css`, `src/ui/mountain-atlas.css`, `vite.config.ts`, `tests/undoToast.test.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`undoToast.test.ts` + `sprint2ScaleAndRetention.test.ts` `7/7`), Playwright (`regionLanding.e2e.mjs` + `snowReport.e2e.mjs` `7/7`), live desktop (`1280×800`) & mobile (`390×844`) Undo toast screenshots verified (`0` console/page errors, `0` overflow, `toastBottom: 236 < dockTop: 511`).
 - **Bundle note**: `alpine-hud` unchanged (`304.8 KB`); `main` `+0.7 KB` (`45.96 KB`); `index` `+1.7 KB` (`56.83 KB`).
+
+### Cycle 3 — Async Race Guards & Structured Retry States (`Reliability`)
+- **Timestamp**: `2027-01-02 03:21 PST`
+- **What changed & why**:
+  - Added monotonic request sequence guards (`fiveDayReqSeq`, `savedCompareReqSeq`, and same-resort `liveRequestSeq` in `onOpenResortOnDay`) in `src/main.ts` so rapid Compare region switches or `My Mountains` toggles never let stale responses dismiss a newer skeleton or trigger redundant Open-Meteo calls.
+  - Updated `AlpineHud.showComparisonStatus` to accept `retryAction?: RegionId | (() => void)` and fixed `My Mountains` offline errors so they render an explicit `Retry` button (`() => this.refreshCompareSavedView()`) instead of accidentally rendering as a loading skeleton.
+  - Added `tests/asyncRaceGuards.test.ts` covering loading skeleton, offline retry state, populated 5-Day matrix, and monotonic sequence guards.
+- **Files**: `src/main.ts`, `src/ui/AlpineHud.ts`, `tests/asyncRaceGuards.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`asyncRaceGuards.test.ts`, `liveResortFeed.test.ts`, `offlineResilience.test.ts` `105/105`), Playwright (`Compare` + `Keystone atlas` `2/2`), live rapid switch (`Tahoe → Korea → French Alps` rendered all 5 French Alps rows) + offline BC Coast `Retry` button screenshots verified on desktop (`1280×800`) and mobile (`390×844`) with `0` console/page errors and `0` horizontal overflow.
+- **Bundle note**: `main` `46.16 KB` (`+0.2 KB`); `alpine-hud` `304.82 KB` (`+0.06 KB`).

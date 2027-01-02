@@ -6164,7 +6164,10 @@ export class AlpineHud {
             },
             () => {
               if (this.compareSavedActive && this.pickerOpen && this.pickerMode === 'compare') {
-                this.showComparisonStatus('Could not load My Mountains comparison offline.');
+                this.showComparisonStatus(
+                  'Could not load My Mountains comparison offline. ',
+                  () => this.refreshCompareSavedView(),
+                );
               }
             },
           );
@@ -6207,7 +6210,7 @@ export class AlpineHud {
     void activeExp;
   }
 
-  private showComparisonStatus(message: string | null, retryRegionId?: RegionId): void {
+  private showComparisonStatus(message: string | null, retryAction?: RegionId | (() => void)): void {
     window.clearTimeout(this.compareStatusDelayTimer);
     this.compareStatusDelayTimer = undefined;
     const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
@@ -6225,7 +6228,7 @@ export class AlpineHud {
       compareContent.hidden = false;
       return;
     }
-    const isLoadingState = !retryRegionId;
+    const isLoadingState = !retryAction;
     const renderStatus = (): void => {
       if (this.compareFiveDayActive) return;
       this.pickerCompareStatus.hidden = false;
@@ -6257,7 +6260,10 @@ export class AlpineHud {
         retry.type = 'button';
         retry.className = 'hud-btn';
         retry.textContent = 'Retry';
-        retry.onclick = () => this.setSelectedRegion(retryRegionId);
+        retry.onclick = () => {
+          if (typeof retryAction === 'function') retryAction();
+          else this.setSelectedRegion(retryAction);
+        };
         this.pickerCompareStatus.append(retry);
       }
       compareContent.hidden = true;

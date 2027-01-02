@@ -222,6 +222,8 @@ export async function bootstrap(): Promise<void> {
   let userChoseForecastDay = urlInit.day !== undefined;
   let activeWeatherDeltas: Partial<WeatherOverrides> | null = null;
   let liveRequestSeq = 0;
+  let fiveDayReqSeq = 0;
+  let savedCompareReqSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
   const baseLiveFeeds: Record<string, LiveResortWeatherPayload> = {};
@@ -1065,8 +1067,10 @@ export async function bootstrap(): Promise<void> {
         const raw = baseLiveFeeds[resortId] ?? sim.conditions.liveFeed;
         if (raw) {
           if (day === 'tomorrow' && !raw.tomorrow?.hourlySlots?.length) {
+            const reqSeq = ++liveRequestSeq;
             void ensureTomorrowForecast(sim.conditions.resort, raw).then((enriched) => {
               updateLiveFeeds({ [resortId]: enriched });
+              if (reqSeq !== liveRequestSeq || sim.conditions.resort.id !== resortId || selectedForecastDay !== day) return;
               applyCurrentLiveFeed(enriched, 9.0);
             });
           } else {
@@ -1104,6 +1108,7 @@ export async function bootstrap(): Promise<void> {
       });
     },
     onOpenFiveDayCompare: (regionId) => {
+      const seq = ++fiveDayReqSeq;
       const resorts = getComparisonResorts(regionId).filter((r) => liveWeatherAvailable(r.id));
       if (!resorts.length) {
         hud.setCompareFiveDayLoading(false);
@@ -1113,12 +1118,13 @@ export async function bootstrap(): Promise<void> {
         try {
           const feeds = await loadRegionLiveFeeds(regionId, false);
           if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          if (seq !== fiveDayReqSeq) return;
           const enriched = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
           if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
         } catch {
           // Keep any partial cached outlook rendered cleanly.
         } finally {
-          hud.setCompareFiveDayLoading(false);
+          if (seq === fiveDayReqSeq) hud.setCompareFiveDayLoading(false);
         }
       })();
     },
@@ -1138,6 +1144,7 @@ export async function bootstrap(): Promise<void> {
       }
     },
     onOpenSavedCompare: (resortIds) => {
+      const seq = ++savedCompareReqSeq;
       const resorts = resortIds
         .map((id) => getResortProfile(id))
         .filter((r, i, arr) => liveWeatherAvailable(r.id) && arr.findIndex((x) => x.id === r.id) === i);
@@ -1146,9 +1153,11 @@ export async function bootstrap(): Promise<void> {
         try {
           const feeds = await fetchPublishedRegion(resorts, false);
           if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          if (seq !== savedCompareReqSeq) return;
           if (selectedForecastDay === 'tomorrow') {
             const enrichedTmrw = await ensureTomorrowForRegion(resorts, baseLiveFeeds);
             if (Object.keys(enrichedTmrw).length > 0) updateLiveFeeds(enrichedTmrw);
+            if (seq !== savedCompareReqSeq) return;
           }
           const enriched5 = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
           if (Object.keys(enriched5).length > 0) updateLiveFeeds(enriched5);
@@ -1158,6 +1167,7 @@ export async function bootstrap(): Promise<void> {
       })();
     },
     onOpenFiveDaySavedCompare: (resortIds) => {
+      const seq = ++fiveDayReqSeq;
       const resorts = resortIds
         .map((id) => getResortProfile(id))
         .filter((r, i, arr) => liveWeatherAvailable(r.id) && arr.findIndex((x) => x.id === r.id) === i);
@@ -1169,12 +1179,13 @@ export async function bootstrap(): Promise<void> {
         try {
           const feeds = await fetchPublishedRegion(resorts, false);
           if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          if (seq !== fiveDayReqSeq) return;
           const enriched = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
           if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
         } catch {
           // Keep partial cached outlook rendered.
         } finally {
-          hud.setCompareFiveDayLoading(false);
+          if (seq === fiveDayReqSeq) hud.setCompareFiveDayLoading(false);
         }
       })();
     },
