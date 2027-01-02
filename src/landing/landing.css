@@ -268,8 +268,8 @@
 .watchlist-compare-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
-  padding: 6px 14px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 9px;
   background: var(--dir-blue);
   color: #ffffff !important;
@@ -332,8 +332,8 @@
 .watchlist-unstar-btn {
   appearance: none;
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border: 0;
   border-radius: 8px;
   background: transparent;

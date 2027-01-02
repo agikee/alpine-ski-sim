@@ -109,7 +109,7 @@ export class ResortNetworkMap {
       <div class="network-condition-key" hidden></div>
       <section class="network-zones" hidden aria-labelledby="network-zones-label"></section>
       <details class="map-surface-key network-surface-key"><summary>Predicted snow surface</summary><ul>${surfaceKeyMarkup}</ul><p>Surface markings cover modeled runs. Other lines show mapped terrain.</p></details>
-      <div class="network-search"><input type="search" aria-label="Find a run or lift" placeholder="Find a run or lift"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
+      <div class="network-search"><input type="search" autocomplete="off" spellcheck="false" aria-label="Find a run or lift" placeholder="Find a run or lift…"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
       <div class="network-detail" hidden></div><div class="network-results" aria-label="Trail and lift directory"></div>
       <p class="network-message" role="status"></p>
       <footer class="network-footer"><a class="network-official" target="_blank" rel="noopener noreferrer">Official trail map ↗</a>
@@ -126,6 +126,45 @@ export class ResortNetworkMap {
     this.message = root.querySelector('.network-message')!;
     new ResizeObserver(() => { if (this.svg.clientWidth) this.drawLabels(); }).observe(this.svg);
     this.input.oninput = () => { this.limit = 24; this.renderList(); };
+    this.input.onkeydown = (event) => {
+      if (event.key === 'Escape' && this.input.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.input.value = '';
+        this.limit = 24;
+        this.renderList();
+      } else if (event.key === 'ArrowDown') {
+        const first = this.results.querySelector<HTMLButtonElement>('button.network-row');
+        if (first) {
+          event.preventDefault();
+          first.focus();
+        }
+      } else if (event.key === 'Enter' && this.input.value.trim()) {
+        const rows = this.results.querySelectorAll<HTMLButtonElement>('button.network-row');
+        if (rows.length === 1) {
+          event.preventDefault();
+          rows[0].click();
+        }
+      }
+    };
+    this.results.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      const items = [...this.results.querySelectorAll<HTMLButtonElement>('button')];
+      const current = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('button') : null;
+      const idx = current ? items.indexOf(current) : -1;
+      if (idx === -1) return;
+      if (event.key === 'ArrowDown') {
+        const next = items[idx + 1];
+        if (next) {
+          event.preventDefault();
+          next.focus();
+        }
+      } else {
+        event.preventDefault();
+        if (idx === 0) this.input.focus();
+        else items[idx - 1].focus();
+      }
+    });
     root.querySelector('select')!.onchange = event => {
       this.filter = (event.target as HTMLSelectElement).value;
       this.select(undefined);

@@ -2768,6 +2768,13 @@ export class AlpineHud {
     });
     this.pickerSearch.addEventListener('input', () => this.updateBrowseResults());
     this.pickerSearch.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.pickerSearch.value) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.pickerSearch.value = '';
+        this.updateBrowseResults();
+        return;
+      }
       if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
       const visible = this.pickerBrowse.querySelectorAll<HTMLButtonElement>('[data-browse-group]:not([hidden]) [data-open-resort]:not([hidden]), details[open]:not([hidden]) [data-directory-resort]:not([hidden])');
       if (event.key === 'ArrowDown' && visible.length) {
