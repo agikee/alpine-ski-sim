@@ -2140,7 +2140,11 @@ export class AlpineHud {
     this.forecastDayButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
         const day = btn.dataset.forecastDay as ForecastDay | undefined;
-        if (day === 'today' || day === 'tomorrow') this.cb.onForecastDayChange?.(day);
+        if (day === 'today' || day === 'tomorrow') {
+          this.activeCompareWxPreset = 'live';
+          this.syncCompareWxButtons();
+          this.cb.onForecastDayChange?.(day);
+        }
       });
     });
     this.forecastBaseTempEl = root.querySelector('#forecast-base-temp')!;

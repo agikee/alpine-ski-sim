@@ -12,7 +12,7 @@ import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
 import { DEFAULT_TERRAIN_LAYER } from './render/terrainLayers.ts';
 import { InstancedMountainRenderer } from './render/InstancedMountainRenderer.ts';
 import type { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
-import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
+import { computeActiveWeatherDeltas, type MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
 import {
   getCachedLiveResortWeather,
   LIVE_CACHE_TTL_MS,
@@ -26,7 +26,7 @@ import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
 import { getComparisonRegionForResort, getComparisonResorts, getResortProfile } from './sim/resorts/resortRegistry.ts';
-import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
+import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem, WeatherOverrides } from './sim/types.ts';
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
@@ -218,6 +218,7 @@ export async function bootstrap(): Promise<void> {
   let liveModeActive = !IS_SITES_DEMO;
   let selectedForecastDay: ForecastDay = urlInit.day ?? 'today';
   let userChoseForecastDay = urlInit.day !== undefined;
+  let activeWeatherDeltas: Partial<WeatherOverrides> | null = null;
   let liveRequestSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
@@ -518,6 +519,8 @@ export async function bootstrap(): Promise<void> {
     const currentDay: ForecastDay = currentFeed?.targetDay ?? 'today';
     if (
       forceDayHour === undefined &&
+      !sim.conditions.snapshot.weatherEdited &&
+      !activeWeatherDeltas &&
       currentFeed?.resortId === projected.resortId &&
       currentFeed?.fetchedAtMs === projected.fetchedAtMs &&
       currentFeed.isStaleFallback === projected.isStaleFallback &&
@@ -528,7 +531,20 @@ export async function bootstrap(): Promise<void> {
     // The first live observation can set the hour. Refreshes keep the current timeline position.
     const hour = forceDayHour ?? (followLiveClock && !currentFeed ? undefined : sim.conditions.selectedHour);
     const previousHour = sim.conditions.selectedHour;
-    const snap = sim.setLiveFeed(projected, hour);
+    let snap = sim.setLiveFeed(projected, hour);
+    if (activeWeatherDeltas && Object.keys(activeWeatherDeltas).length > 0) {
+      const o = snap.overrides;
+      const d = activeWeatherDeltas;
+      snap = sim.setWeatherOverrides({
+        settledBaseCm: o.settledBaseCm + (d.settledBaseCm ?? 0),
+        overnightFreshCm: o.overnightFreshCm + (d.overnightFreshCm ?? 0),
+        basePeakTempC: o.basePeakTempC + (d.basePeakTempC ?? 0),
+        summitWindKmh: o.summitWindKmh + (d.summitWindKmh ?? 0),
+        snowfallCmHr: o.snowfallCmHr + (d.snowfallCmHr ?? 0),
+        rainMmHr: (o.rainMmHr ?? 0) + (d.rainMmHr ?? 0),
+        cloudCover: o.cloudCover + (d.cloudCover ?? 0),
+      });
+    }
     hud.setForecastDayUi(projectedDay, false);
     syncTomorrowPreviewForActive();
     if (snap.selectedHour !== previousHour) seekResortTime(snap.selectedHour, true);
@@ -1054,10 +1070,16 @@ export async function bootstrap(): Promise<void> {
     },
     onForecastDayChange: (day) => {
       userChoseForecastDay = true;
-      if (!liveModeActive) return;
       const resort = sim.conditions.resort;
+      if (!liveWeatherAvailable(resort.id)) return;
+      liveModeActive = true;
+      activeWeatherDeltas = null;
       const raw = baseLiveFeeds[resort.id] ?? sim.conditions.liveFeed;
-      if (!raw) return;
+      if (!raw) {
+        selectedForecastDay = day;
+        void applyLiveForActiveResort(false);
+        return;
+      }
       if (day === 'tomorrow') {
         if (raw.tomorrow?.hourlySlots?.length) {
           selectedForecastDay = 'tomorrow';
@@ -1123,6 +1145,7 @@ export async function bootstrap(): Promise<void> {
     onMogulsToggle: (visible) => { terrain.setMogulsVisible(visible); markSceneDirty(); },
     onScenarioChange: (scenario, resetBase) => {
       liveModeActive = false;
+      activeWeatherDeltas = null;
       liveRequestSeq++;
       hud.setLiveStatusMessage(null, false);
       syncAllConditionsToRender(sim.setScenario(scenario, resetBase));
@@ -1131,12 +1154,14 @@ export async function bootstrap(): Promise<void> {
     onRefreshLive: () => {
       if (!liveWeatherAvailable(sim.conditions.resort.id)) return;
       liveModeActive = true;
+      activeWeatherDeltas = null;
       void applyLiveForActiveResort(true);
     },
     onResetToLive: () => {
       const resortId = sim.conditions.resort.id;
       if (!liveWeatherAvailable(resortId)) return;
       liveModeActive = true;
+      activeWeatherDeltas = null;
       const cached = baseLiveFeeds[resortId];
       if (cached && !cached.isStaleFallback && Date.now() - cached.fetchedAtMs < LIVE_CACHE_TTL_MS) {
         hud.setLiveStatusMessage(null, false);
@@ -1148,7 +1173,10 @@ export async function bootstrap(): Promise<void> {
     onWeatherChange: (patch) => {
       liveRequestSeq++;
       hud.setLiveStatusMessage(null);
-      syncAllConditionsToRender(sim.setWeatherOverrides(patch));
+      const snap = sim.setWeatherOverrides(patch);
+      const deltas = computeActiveWeatherDeltas(snap, liveFeedsMap);
+      activeWeatherDeltas = Object.keys(deltas).length > 0 ? deltas : null;
+      syncAllConditionsToRender(snap);
       syncUrlToHistory();
     },
     onOverlayChange: (mode) => {

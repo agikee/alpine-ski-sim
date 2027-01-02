@@ -3293,6 +3293,11 @@ export function computeExperienceReport(
   if (snap.baseDepthCm < 25) {
     overall = Math.min(4.8, overall - clamp((25 - snap.baseDepthCm) * 0.1, 0.4, 2.0));
   }
+  const vertM = Math.max(0, snap.resort.summitElevationM - snap.resort.baseElevationM);
+  if (riderProfile !== 'family_beginner' && vertM < 180) {
+    const scalePenalty = riderProfile === 'frontside_carver' ? 0.55 : 0.75;
+    overall -= clamp(((180 - vertM) / 180) * scalePenalty, 0, 0.75);
+  }
   const overallScore = allLiftsClosed ? 1.2 : Number(clamp(overall, 1.2, 9.9).toFixed(1));
   const summaryLabel =
     overallScore >= 8.4
@@ -3665,6 +3670,28 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
   );
 
   const rankings = entries.map((e, i) => ({ ...e.row, rank: i + 1 }));
+  if (rankings.length === 0) {
+    const fallbackResort = opts.activeSnap?.resort ?? HEAVENLY_TAHOE_PROFILE;
+    const fallbackRow: RegionalResortRanking = {
+      rank: 1,
+      resort: fallbackResort,
+      score: 5.0,
+      tier: 'warn',
+      ratingLabel: 'Unavailable',
+      standoutTag: 'No resorts in region',
+      baseCm: 0,
+      freshCm: 0,
+      midTempC: 0,
+      windKmh: 0,
+      dataSource: 'preset',
+    };
+    return {
+      region,
+      winner: fallbackRow,
+      winnerReason: `No modeled resorts found for ${region.name}.`,
+      rankings: [],
+    };
+  }
   const winner = rankings[0];
   const winExp = entries[0].exp;
   const runnerUp = rankings[1];

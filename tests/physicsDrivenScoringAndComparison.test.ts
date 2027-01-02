@@ -220,3 +220,46 @@ it('reports a full wind closure and favors resorts with a lift running', () => {
   expect(rec.winner.resort.id).not.toBe(resort.id);
   expect(computeHeadToHeadComparison(rec.winner, closed).liftWaitSecDelta).toBeNull();
 });
+
+it('keeps full alpine mountains ahead of <180m micro-hills for carving while keeping beginner hills competitive for families', async () => {
+  const { loadRegionalPhysicsRecommendation } = await import('../src/sim/ResortPhysicsBenchmark.ts');
+  const { loadResortSectorTerrain } = await import('../src/sim/ResortSectorTerrain.ts');
+  const anchor = getResortProfile('kr-phoenix-pyeongchang');
+  const sector = await loadResortSectorTerrain(anchor.id);
+  const snap = new MountainConditionsEngine(anchor, sector).setScenario('bluebird_corn');
+
+  const carverRec = await loadRegionalPhysicsRecommendation({
+    regionId: 'south_korea_gangwon',
+    scenarioId: 'bluebird_corn',
+    season: snap.season,
+    selectedHour: 9.5,
+    equipmentMode: 'both',
+    riderProfile: 'frontside_carver',
+    skierCount: 140,
+    skillMix: 'balanced',
+    singlesLineOpen: true,
+    activeSnap: snap,
+    units: 'metric',
+  });
+  const high1 = carverRec.rankings.find((r) => r.resort.id === 'kr-high1')!;
+  const phoenix = carverRec.rankings.find((r) => r.resort.id === 'kr-phoenix-pyeongchang')!;
+  const welli = carverRec.rankings.find((r) => r.resort.id === 'kr-welli-hilli-park')!;
+  expect(high1.score).toBeGreaterThan(welli.score);
+  expect(phoenix.score).toBeGreaterThan(welli.score);
+
+  const familyRec = await loadRegionalPhysicsRecommendation({
+    regionId: 'south_korea_gangwon',
+    scenarioId: 'bluebird_corn',
+    season: snap.season,
+    selectedHour: 9.5,
+    equipmentMode: 'both',
+    riderProfile: 'family_beginner',
+    skierCount: 140,
+    skillMix: 'balanced',
+    singlesLineOpen: true,
+    activeSnap: snap,
+    units: 'metric',
+  });
+  const welliFamily = familyRec.rankings.find((r) => r.resort.id === 'kr-welli-hilli-park')!;
+  expect(welliFamily.score).toBeGreaterThanOrEqual(8.5);
+});
