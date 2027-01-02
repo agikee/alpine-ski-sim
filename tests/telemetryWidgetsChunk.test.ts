@@ -13,6 +13,8 @@ describe('AlpineTelemetryWidgets lazy chunk & widgetFormat', () => {
     expect(viteCfg).toContain("!id.includes('AlpineTelemetryWidgets.ts')");
     expect(viteCfg).toContain("!id.includes('HourlyForecastChart.ts')");
     expect(viteCfg).toContain("!id.includes('ResortBrowseController.ts')");
+    expect(viteCfg).toContain("!id.includes('ForecastPilot.ts')");
+    expect(viteCfg).toContain("!id.includes('PassDirectory.ts')");
     expect(viteCfg).toContain('plugins: () => [clientCatalogTrim()]');
   });
 

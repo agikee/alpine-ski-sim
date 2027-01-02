@@ -23,7 +23,7 @@ export interface DayPlanRenderParams {
   liveHour: number | undefined;
   queue: number | undefined;
   waitRange: readonly [number, number] | undefined;
-  pilot: ForecastPilot;
+  pilot: ForecastPilot | null;
   markPlanWindow: (hour: number) => void;
 }
 
@@ -48,7 +48,7 @@ export function renderDayPlanPanel(params: DayPlanRenderParams): void {
   const depthSource = openingDepthDescription(snap);
   const pilotPanel = find('#forecast-pilot');
   pilotPanel.hidden = IS_SITES_DEMO || IS_HEAVENLY_BETA || snap.resort.id !== PILOT_RESORT;
-  if (!pilotPanel.hidden) pilot.render(pilotPanel, sector.trailSummaries);
+  if (!pilotPanel.hidden && pilot) pilot.render(pilotPanel, sector.trailSummaries);
   find('#plan-resort').textContent = snap.resort.name;
   find('#plan-point-forecast').hidden = !hasMappedSlope(snap.resort.id) || IS_SITES_DEMO || IS_HEAVENLY_BETA;
   find('#plan-depth-source').textContent = depthSource;

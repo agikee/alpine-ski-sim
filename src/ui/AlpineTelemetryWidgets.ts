@@ -14,11 +14,16 @@ import type {
   AspectElevationRose,
   CompassOctant,
   ElevationBandId,
+  EquipmentType,
   ExperienceFactorId,
   ExperienceReport,
   ForecastDay,
+  PlayerLapSummary,
   RiderProfile,
   SimulationTelemetry,
+  SkierAgent,
+  SkierArchetype,
+  SkierState,
   UnitSystem,
   VerticalMountainTelemetry,
 } from '../sim/types.ts';
@@ -501,4 +506,123 @@ export function renderFactorTipHtml(params: {
     }
   }
   return `<span class="factor-tip-text">${copy}</span>${actionHtml}`;
+}
+
+export function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
+  if (equip === 'snowboard') {
+    switch (a) {
+      case 'beginner': return 'Falling-Leaf';
+      case 'carver': return 'Freeride';
+      case 'mogulist': return 'Bump Slasher';
+      case 'freestyler': return 'Park Rider';
+      case 'tucker': return 'Bomber';
+      case 'snake_leader': return 'Ride Coach';
+      case 'snake_kid': return 'Ride Student';
+      case 'group_member': return 'Friend Group';
+      case 'patrol': return 'Ski Patrol';
+    }
+  }
+  switch (a) {
+    case 'beginner': return 'Snowplow';
+    case 'carver': return 'Carver';
+    case 'mogulist': return 'Bump Zipper';
+    case 'freestyler': return 'Park Skier';
+    case 'tucker': return 'Speed Tucker';
+    case 'snake_leader': return 'Ski Coach';
+    case 'snake_kid': return 'Ski Student';
+    case 'group_member': return 'Friend Group';
+    case 'patrol': return 'Ski Patrol';
+  }
+}
+
+export function formatSkierState(s: SkierState): { text: string; cls: string } {
+  switch (s) {
+    case 'skiing': return { text: 'Carving', cls: '' };
+    case 'hesitating': return { text: 'Crest Freeze', cls: 'warn' };
+    case 'hockey_stop': return { text: 'Hockey Stop', cls: 'danger' };
+    case 'fallen': return { text: 'Wipeout', cls: 'danger' };
+    case 'waiting_friend': return { text: 'Waiting Friend', cls: 'warn' };
+    case 'resting': return { text: 'Catching Breath', cls: 'warn' };
+    case 'strapping_in': return { text: 'Binding Strap-In', cls: '' };
+    case 'queued': return { text: 'Lift Corral', cls: '' };
+    case 'riding_lift': return { text: 'Riding lift', cls: '' };
+    case 'unloading': return { text: 'Summit Unload', cls: '' };
+    case 'route_complete': return { text: 'Route complete', cls: '' };
+  }
+}
+
+export interface SkierInspectorView {
+  swatchHex: string;
+  nameText: string;
+  nameTitle: string;
+  stateText: string;
+  stateCls: string;
+  speedText: string;
+  leanText: string;
+  surfaceText: string;
+  ttcText: string;
+  sessionText: string;
+  fearPct: number;
+  fatiguePct: number;
+}
+
+export function formatSkierInspectorView(agent: SkierAgent, units: UnitSystem): SkierInspectorView {
+  const equipBadge = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
+  const fullEquip =
+    agent.equipment === 'snowboard'
+      ? agent.stance === 'regular'
+        ? 'Board (Regular)'
+        : 'Board (Goofy)'
+      : 'Ski';
+  const archetype = formatArchetype(agent.archetype, agent.equipment);
+  const st = agent.airborne ? { text: 'Airborne', cls: 'warn' } : formatSkierState(agent.state);
+  const kmh = agent.speed * 3.6;
+  const speedText = units === 'imperial' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
+  const leanDeg = Math.round((Math.abs(agent.carveLean) * 180) / Math.PI);
+  const leanText = agent.carveG && agent.carveG >= 1.05 ? `${leanDeg}° · ${agent.carveG.toFixed(1)}G` : `${leanDeg}°`;
+  const runs = agent.runsCompleted ?? 1;
+  const vertOut =
+    units === 'imperial'
+      ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084).toLocaleString()} ft vert`
+      : `${Math.round(agent.verticalMeters ?? 0).toLocaleString()} m vert`;
+  const topKmh = Math.max(agent.peakSpeedKmh ?? 0, kmh);
+  const topOut =
+    units === 'imperial' ? `Top ${Math.round(topKmh * 0.621371)} mph` : `Top ${Math.round(topKmh)} km/h`;
+  const airStr = (agent.airTimeSec ?? 0) >= 0.15 ? ` · Air ${(agent.airTimeSec ?? 0).toFixed(1)}s` : '';
+  return {
+    swatchHex: `#${agent.jacketColor.toString(16).padStart(6, '0')}`,
+    nameText: `${archetype} #${agent.id + 1} · ${equipBadge}`,
+    nameTitle: `${archetype} #${agent.id + 1} · ${fullEquip}`,
+    stateText: st.text,
+    stateCls: `state-badge ${st.cls}`.trim(),
+    speedText,
+    leanText,
+    surfaceText: agent.perceivedSurface,
+    ttcText: agent.nearestTtc < 12 ? `${agent.nearestTtc.toFixed(1)}s` : 'Clear',
+    sessionText: `Run ${runs} · ${vertOut} · ${topOut}${airStr}`,
+    fearPct: Math.round(agent.fear * 100),
+    fatiguePct: Math.round(agent.fatigue * 100),
+  };
+}
+
+export function buildPlayerLapStatRows(summary: PlayerLapSummary, units: UnitSystem): Array<[string, string]> {
+  const vertical = units === 'imperial'
+    ? `${Math.round(summary.verticalM * 3.28084).toLocaleString()} ft`
+    : `${Math.round(summary.verticalM).toLocaleString()} m`;
+  const totalSec = Math.max(0, Math.round(summary.durationSec));
+  const runTime = totalSec >= 60
+    ? `${Math.floor(totalSec / 60)}m ${String(totalSec % 60).padStart(2, '0')}s`
+    : `${totalSec} s`;
+  const topSpeed = units === 'imperial'
+    ? `${Math.round(summary.peakSpeedKmh * 0.621371)} mph`
+    : `${Math.round(summary.peakSpeedKmh)} km/h`;
+  const rows: Array<[string, string]> = [
+    ['Run time', runTime],
+    ['Vertical', vertical],
+    ['Top speed', topSpeed],
+    ['Peak carve', `${summary.peakCarveG.toFixed(1)} G`],
+    ['Snow surface', summary.dominantSurface],
+  ];
+  if (summary.airTimeSec >= 0.15) rows.push(['Air time', `${summary.airTimeSec.toFixed(1)} s`]);
+  return rows;
 }

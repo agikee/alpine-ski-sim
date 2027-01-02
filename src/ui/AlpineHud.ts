@@ -10,11 +10,10 @@ import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { terrainRelief } from './terrainRelief.ts';
-import { addDirectoryRegions, linkedAreas, memberAreas, hasMappedSlope, passDestinations } from './PassDirectory.ts';
 import type { TrailReportForm } from './TrailReportForm.ts';
 import { trailReportMarkup } from './trailReportMarkup.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
-import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
+import type { ForecastPilot } from './ForecastPilot.ts';
 import { currentOperations, forecastSource, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
 import { REGION_TIME_ZONES, resortClock, resortTimeZone } from '../sim/trailReports.ts';
 import { recommendedTripHour, TRAIL_LEVELS } from '../sim/dayPlan.ts';
@@ -60,7 +59,6 @@ import type {
   ForecastDay,
   ClickTool,
   EquipmentMode,
-  EquipmentType,
   ExperienceFactorId,
   ExperienceReport,
   GroomingMode,
@@ -76,8 +74,6 @@ import type {
   SimulationTelemetry,
   SkillMixPreset,
   SkierAgent,
-  SkierArchetype,
-  SkierState,
   SkierTypeCategory,
   TrailDifficulty,
   UnitSystem,
@@ -381,49 +377,6 @@ function buildSectorContourPaths(
   };
 }
 
-function formatArchetype(a: SkierArchetype, equip: EquipmentType): string {
-  if (equip === 'snowboard') {
-    switch (a) {
-      case 'beginner': return 'Falling-Leaf';
-      case 'carver': return 'Freeride';
-      case 'mogulist': return 'Bump Slasher';
-      case 'freestyler': return 'Park Rider';
-      case 'tucker': return 'Bomber';
-      case 'snake_leader': return 'Ride Coach';
-      case 'snake_kid': return 'Ride Student';
-      case 'group_member': return 'Friend Group';
-      case 'patrol': return 'Ski Patrol';
-    }
-  }
-  switch (a) {
-    case 'beginner': return 'Snowplow';
-    case 'carver': return 'Carver';
-    case 'mogulist': return 'Bump Zipper';
-    case 'freestyler': return 'Park Skier';
-    case 'tucker': return 'Speed Tucker';
-    case 'snake_leader': return 'Ski Coach';
-    case 'snake_kid': return 'Ski Student';
-    case 'group_member': return 'Friend Group';
-    case 'patrol': return 'Ski Patrol';
-  }
-}
-
-function formatState(s: SkierState): { text: string; cls: string } {
-  switch (s) {
-    case 'skiing': return { text: 'Carving', cls: '' };
-    case 'hesitating': return { text: 'Crest Freeze', cls: 'warn' };
-    case 'hockey_stop': return { text: 'Hockey Stop', cls: 'danger' };
-    case 'fallen': return { text: 'Wipeout', cls: 'danger' };
-    case 'waiting_friend': return { text: 'Waiting Friend', cls: 'warn' };
-    case 'resting': return { text: 'Catching Breath', cls: 'warn' };
-    case 'strapping_in': return { text: 'Binding Strap-In', cls: '' };
-    case 'queued': return { text: 'Lift Corral', cls: '' };
-    case 'riding_lift': return { text: 'Riding lift', cls: '' };
-    case 'unloading': return { text: 'Summit Unload', cls: '' };
-    case 'route_complete': return { text: 'Route complete', cls: '' };
-  }
-}
-
 export class AlpineHud {
   private units: UnitSystem = 'metric';
   private pinsVisible = false;
@@ -607,7 +560,10 @@ export class AlpineHud {
   private readonly forecastDayButtons: NodeListOf<HTMLButtonElement>;
   private readonly forecastBaseTempEl: HTMLElement;
   private readonly forecastWindEl: HTMLElement;
-  private readonly pilot = new ForecastPilot();
+  private pilot: ForecastPilot | null = null;
+  private pilotPromise?: Promise<ForecastPilot>;
+  private passDirModule?: typeof import('./PassDirectory.ts');
+  private passDirPromise?: Promise<typeof import('./PassDirectory.ts')>;
   private readonly forecastProvenance: HTMLElement;
   private readonly bestHourTimeEl: HTMLElement;
   private readonly jumpHourButtons: NodeListOf<HTMLButtonElement>;
@@ -850,42 +806,6 @@ export class AlpineHud {
         </section>`;
     }).join('');
 
-    const resortTilesHtml = RESORT_LIST.map((r, idx) => {
-      const regionId = r.regionId ?? 'lake_tahoe';
-      const mapHref = r.officialTrailMapUrl ?? '#';
-      const passes = passDestinations.get(r.id)?.passes ?? [];
-      const passBadge = passes.length ? `<span class="card-pass-pill">${escapeMapLabel(passes.join(' / '))}</span>` : '';
-      return `
-        <article class="picker-resort-card${idx === 0 ? ' active' : ''}" data-resort="${r.id}" data-resort-region="${regionId}" hidden>
-          <div class="picker-rank-col">
-            <span class="picker-rank-badge" data-resort-rank="${r.id}">#${idx + 1}</span>
-          </div>
-          <div class="picker-card-left">
-            <div class="picker-card-title-row">
-              <span class="picker-card-name">${r.name}</span>
-              ${passBadge}
-              <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
-              <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
-            </div>
-            <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeMapLabel(r.characterTag ?? r.region)}</div>
-            <div class="picker-card-pod">${escapeMapLabel(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
-            <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
-            <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
-            <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
-          </div>
-          <div class="picker-card-right">
-            <div class="picker-score-col">
-              <span class="resort-score" data-resort-score="${r.id}">--</span>
-              <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
-            </div>
-            <div class="picker-card-links">
-              <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${r.name} head-to-head with active resort">Compare</button>
-              <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${r.name}">Open</button>
-            </div>
-          </div>
-        </article>`;
-    }).join('');
-
     const scenarioOptionsHtml = Object.values(DEFAULT_FORECAST_SCENARIOS)
       .map((scenario) => `<option value="${scenario.id}">${scenario.label}</option>`)
       .join('');
@@ -1045,7 +965,7 @@ export class AlpineHud {
           <p id="plan-strategy"></p>
         </details>
         <ol id="plan-legs" aria-label="Recommended runs"></ol>
-        ${pilotMarkup}
+        <details class="forecast-pilot" id="forecast-pilot" hidden><summary>Heavenly day-plan accuracy</summary><div id="pilot-evidence"></div></details>
         ${IS_SITES_DEMO ? '' : trailReportMarkup}
         <footer class="plan-footer">Routes are simulated. <a id="plan-official-status" target="_blank" rel="noopener noreferrer">Check the resort’s lift and trail status</a><span id="plan-epic-app" hidden> or use <a href="https://www.epicpass.com/app.aspx" target="_blank" rel="noopener noreferrer">My Epic</a></span>. <a id="plan-official-cams" target="_blank" rel="noopener noreferrer" hidden>Live webcams ↗</a> <a id="plan-official-map" target="_blank" rel="noopener noreferrer">Official trail map ↗</a></footer></div>
       </aside>
@@ -1293,9 +1213,7 @@ export class AlpineHud {
                 <div class="picker-h2h-verdict" id="picker-h2h-verdict">Select two regional resorts to inspect simulated deltas.</div>
               </div>
             </details>
-            <div class="picker-resort-list" id="picker-resort-list">
-              ${resortTilesHtml}
-            </div>
+            <div class="picker-resort-list" id="picker-resort-list"></div>
           </div>
         </div>
         <footer class="picker-footer">
@@ -1920,7 +1838,7 @@ export class AlpineHud {
     this.pickerSearch = root.querySelector('#resort-search')!;
     this.pickerBrowse = root.querySelector('#picker-browse')!;
     this.directoryRegion = root.querySelector('#directory-region')!;
-    addDirectoryRegions(this.directoryRegion, !IS_SITES_DEMO);
+    void this.ensurePassDirectory().catch(() => undefined);
     this.passFilter = root.querySelector('#resort-pass')!;
     this.pickerCompare = root.querySelector('#picker-compare')!;
     this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
@@ -2729,7 +2647,6 @@ export class AlpineHud {
     });
     this.comparisonRegions = root.querySelectorAll('[data-comparison-region]');
     for (const select of this.comparisonRegions) {
-      addDirectoryRegions(select, false);
       select.addEventListener('change', () => {
         if (this.compareSavedActive) {
           this.compareSavedActive = false;
@@ -2742,11 +2659,6 @@ export class AlpineHud {
       if (this.lastWinnerResortId) this.openPickedResort(this.lastWinnerResortId);
     });
 
-    root.querySelectorAll<HTMLElement>('[data-resort]').forEach((card) => {
-      const id = card.dataset.resort!;
-      this.resortButtons.set(id, card);
-      this.resortScoreEls.set(id, card.querySelector<HTMLElement>('[data-resort-score]')!);
-    });
     this.pickerPopoverEl.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
       button.addEventListener('click', () => this.openPickedResort(button.dataset.openResort!));
     });
@@ -2761,13 +2673,17 @@ export class AlpineHud {
     });
     const weather = this.pickerPopoverEl.querySelector<HTMLElement>('#picker-weather')!;
     const openDirectoryEntry = (id: string) => {
-      if (Object.hasOwn(memberAreas, id) || (!hasMappedSlope(id) && !RESORT_LIST.some(r => r.id === id))) {
-        this.openDirectoryDetail(id);
-        return;
-      }
-      const link = linkedAreas[id];
-      this.cb.onResortChange(link?.resortId ?? id, link?.featureId);
-      this.setPickerOpen(false);
+      const go = (pd: typeof import('./PassDirectory.ts')) => {
+        if (Object.hasOwn(pd.memberAreas, id) || (!pd.hasMappedSlope(id) && !RESORT_LIST.some(r => r.id === id))) {
+          this.openDirectoryDetail(id);
+          return;
+        }
+        const link = pd.linkedAreas[id];
+        this.cb.onResortChange(link?.resortId ?? id, link?.featureId);
+        this.setPickerOpen(false);
+      };
+      if (this.passDirModule) go(this.passDirModule);
+      else void this.ensurePassDirectory().then(go).catch(() => this.openDirectoryDetail(id));
     };
     this.pickerBrowse.addEventListener('click', event => {
       const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-directory-resort]');
@@ -3400,7 +3316,7 @@ export class AlpineHud {
     else if (this.reportPanelEl) void this.ensureReportForm();
     this.planProfile.value = this.riderProfile;
     const sourceLine = this.forecastDescription(snap);
-    const operations = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const operations = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot?.data?.operations), snap);
     const liveHour = operations ? resortClock(snap.resort.regionId, new Date()).hour : undefined;
     const startButton = this.planPanel.querySelector<HTMLButtonElement>('#plan-start')!;
     const start = this.planFromSelectedTime ? snap.selectedHour : 8;
@@ -3769,15 +3685,27 @@ export class AlpineHud {
     if (open) {
       this.pickerReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       const active = this.lastSnap?.resort;
-      const destination = active && passDestinations.get(active.id);
-      this.browseRegion = active && hasMappedSlope(active.id) ? destination?.subdivision ?? destination?.country ?? 'all' : active?.regionId ?? 'all';
-      // A state can also be a named ski region in the same country.
-      const option = Array.from(this.directoryRegion.options).find(item => item.value === this.browseRegion || item.text === this.browseRegion);
-      this.browseRegion = option?.value ?? 'all';
+      const resolveBrowseRegion = (pd: typeof import('./PassDirectory.ts')): void => {
+        const destination = active && pd.passDestinations.get(active.id);
+        this.browseRegion = active && pd.hasMappedSlope(active.id) ? destination?.subdivision ?? destination?.country ?? 'all' : active?.regionId ?? 'all';
+        // A state can also be a named ski region in the same country.
+        const option = Array.from(this.directoryRegion.options).find(item => item.value === this.browseRegion || item.text === this.browseRegion);
+        this.browseRegion = option?.value ?? 'all';
+        this.directoryRegion.value = this.browseRegion;
+        this.updateBrowseResults();
+      };
       this.passFilter.value = '';
       this.pickerPopoverEl.querySelector<HTMLDetailsElement>('#resort-options')!.open = false;
       this.pickerSearch.value = '';
-      this.updateBrowseResults();
+      if (this.passDirModule) {
+        resolveBrowseRegion(this.passDirModule);
+      } else {
+        this.browseRegion = active?.regionId ?? 'all';
+        this.updateBrowseResults();
+        void this.ensurePassDirectory().then((pd) => {
+          if (this.pickerOpen) resolveBrowseRegion(pd);
+        }).catch(() => undefined);
+      }
       this.closeOtherPanels('resorts');
     }
     this.pickerTriggerBtn.classList.toggle('active', open && mode === 'browse');
@@ -3983,6 +3911,49 @@ export class AlpineHud {
     }
   }
 
+  private ensureForecastPilot(): Promise<ForecastPilot> {
+    if (this.pilot) return Promise.resolve(this.pilot);
+    if (!this.pilotPromise) {
+      this.pilotPromise = import('./ForecastPilot.ts')
+        .then((mod) => {
+          this.pilot = new mod.ForecastPilot();
+          return this.pilot;
+        })
+        .catch((err) => {
+          this.pilotPromise = undefined;
+          throw err;
+        });
+    }
+    return this.pilotPromise;
+  }
+
+  private ensurePassDirectory(): Promise<typeof import('./PassDirectory.ts')> {
+    if (this.passDirModule) return Promise.resolve(this.passDirModule);
+    if (!this.passDirPromise) {
+      this.passDirPromise = import('./PassDirectory.ts')
+        .then((mod) => {
+          this.passDirModule = mod;
+          if (!this.directoryRegion.options.length || this.directoryRegion.options.length <= 1) {
+            mod.addDirectoryRegions(this.directoryRegion, !IS_SITES_DEMO);
+            this.directoryRegion.value = this.browseRegion;
+          }
+          for (const select of this.comparisonRegions) {
+            if (!select.querySelector('optgroup') && select.options.length <= 1) {
+              select.replaceChildren();
+              mod.addDirectoryRegions(select, false);
+              select.value = this.selectedRegionId;
+            }
+          }
+          return mod;
+        })
+        .catch((err) => {
+          this.passDirPromise = undefined;
+          throw err;
+        });
+    }
+    return this.passDirPromise;
+  }
+
   private ensureCompareWidgets(): Promise<typeof import('./CompareWidgets.ts')> {
     if (this.compareWidgetsModule) return Promise.resolve(this.compareWidgetsModule);
     if (!this.compareWidgetsPromise) {
@@ -4159,18 +4130,24 @@ export class AlpineHud {
   public refreshForecastTrust(): void {
     const snap = this.lastSnap;
     if (!snap) return;
-    if (!IS_SITES_DEMO && !IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT) this.pilot.refresh(() => {
-      this.planLastHour = undefined;
-      if (this.lastSnap) this.syncBestHour(this.lastSnap);
-      this.renderDayPlan();
-    });
+    if (!IS_SITES_DEMO && !IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT) {
+      void this.ensureForecastPilot()
+        .then((pilot) => {
+          pilot.refresh(() => {
+            this.planLastHour = undefined;
+            if (this.lastSnap) this.syncBestHour(this.lastSnap);
+            this.renderDayPlan();
+          });
+        })
+        .catch(() => undefined);
+    }
     this.syncBestHour(snap);
     this.renderDayPlan();
   }
 
   private syncBestHour(snap: MountainConditionsSnapshot): void {
     const source = forecastSource(snap);
-    const ops = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const ops = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot?.data?.operations), snap);
     const hour = this.activeSector && !isExploredArea(this.activeSector.spec) ? recommendedTripHour(snap, this.activeSector, this.riderProfile,
       this.planLevel.value as TrailDifficulty, ops) : null;
     this.bestHourBtn.hidden = hour === null;
@@ -4368,6 +4345,13 @@ export class AlpineHud {
   public setInspectorVisible(visible: boolean): void {
     this.inspectorOpen = visible;
     this.inspectorEl.hidden = !visible;
+    if (visible && !this.telemetryWidgetsModule) {
+      void this.ensureTelemetryWidgets()
+        .then(() => {
+          if (this.inspectorOpen && this.lastInspectedAgent) this.updateInspector(this.lastInspectedAgent);
+        })
+        .catch(() => undefined);
+    }
   }
 
   public isInspectorVisible(): boolean {
@@ -4564,9 +4548,12 @@ export class AlpineHud {
     }
   }
 
-  private syncComparePassControls(resorts: ReadonlyArray<{ id: string }>): void {
-    const hasEpic = resorts.some((r) => (passDestinations.get(r.id)?.passes ?? []).includes('Epic'));
-    const hasIkon = resorts.some((r) => (passDestinations.get(r.id)?.passes ?? []).includes('Ikon'));
+  private syncComparePassControls(
+    resorts: ReadonlyArray<{ id: string }>,
+    getPasses: (id: string) => readonly string[],
+  ): void {
+    const hasEpic = resorts.some((r) => getPasses(r.id).includes('Epic'));
+    const hasIkon = resorts.some((r) => getPasses(r.id).includes('Ikon'));
     this.comparePassGroupEl.hidden = !hasEpic && !hasIkon;
     if ((this.comparePassFilter === 'Epic' && !hasEpic) || (this.comparePassFilter === 'Ikon' && !hasIkon)) {
       this.comparePassFilter = '';
@@ -4633,18 +4620,12 @@ export class AlpineHud {
           .map((id) => getResortProfile(id))
           .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i)
       : getComparisonResorts(this.selectedRegionId);
-    this.syncComparePassControls(baseResorts);
-    let resorts = baseResorts;
-    if (this.comparePassFilter) {
-      const passName = this.comparePassFilter;
-      const filtered = resorts.filter((r) => (passDestinations.get(r.id)?.passes ?? []).includes(passName));
-      if (filtered.length > 0) resorts = filtered;
-    }
     const regionName = this.compareSavedActive
       ? 'My Mountains'
       : getComparisonRegionSpec(this.selectedRegionId).name;
-    if (!this.compareWidgetsModule) {
-      const skelRows = Array.from({ length: Math.max(3, Math.min(resorts.length || 4, 5)) }, () => `
+    const compareMod = this.compareWidgetsModule;
+    if (!compareMod) {
+      const skelRows = Array.from({ length: Math.max(3, Math.min(baseResorts.length || 4, 5)) }, () => `
         <div class="fiveday-skel-row">
           <span class="skel-line skel-w-35"></span>
           <span class="skel-pill"></span>
@@ -4673,7 +4654,14 @@ export class AlpineHud {
         });
       return;
     }
-    this.compareFiveDayPanelEl.innerHTML = this.compareWidgetsModule.renderRegionalFiveDayMatrix({
+    this.syncComparePassControls(baseResorts, compareMod.getResortPasses);
+    let resorts = baseResorts;
+    if (this.comparePassFilter) {
+      const passName = this.comparePassFilter;
+      const filtered = resorts.filter((r) => compareMod.getResortPasses(r.id).includes(passName));
+      if (filtered.length > 0) resorts = filtered;
+    }
+    this.compareFiveDayPanelEl.innerHTML = compareMod.renderRegionalFiveDayMatrix({
       regionName,
       resorts,
       feedsByResort: this.liveFeedsMap,
@@ -6143,7 +6131,7 @@ export class AlpineHud {
 
   public updateTrailConditionDots(tiers: ReadonlyArray<TrailRideCondition>): void {
     const snap = this.lastSnap;
-    const operations = snap && currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
+    const operations = snap && currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot?.data?.operations), snap);
     if (operations && snap) {
       const liveHour = resortClock(snap.resort.regionId, new Date()).hour;
       tiers = tiers.map(info => {
@@ -6248,7 +6236,7 @@ export class AlpineHud {
     card.innerHTML = compareMod.buildResortComparisonCardInnerHtml({
       resort: r,
       rankIdx,
-      passes: passDestinations.get(r.id)?.passes ?? [],
+      passes: compareMod.getResortPasses(r.id),
       isSaved: this.savedResortIds.includes(r.id),
       units: this.units,
     });
@@ -6584,9 +6572,6 @@ export class AlpineHud {
     this.showComparisonStatus(null);
     this.lastPickerRecFull = rawRec;
 
-    // Season pass filter inside Compare (Epic / Ikon) — instant 0ms re-ranking on cached simulation
-    this.syncComparePassControls(rawRec.rankings.map((r) => r.resort));
-
     const compareMod = this.compareWidgetsModule;
     if (!compareMod) {
       this.compareMorningBriefEl.hidden = true;
@@ -6625,11 +6610,14 @@ export class AlpineHud {
       return;
     }
 
+    // Season pass filter inside Compare (Epic / Ikon) — instant 0ms re-ranking on cached simulation
+    this.syncComparePassControls(rawRec.rankings.map((r) => r.resort), compareMod.getResortPasses);
+
     const pickerRec = this.comparePassFilter
       ? compareMod.computePassFilteredRecommendation(
           rawRec,
           this.comparePassFilter,
-          (id) => passDestinations.get(id)?.passes ?? [],
+          compareMod.getResortPasses,
           u,
         )
       : rawRec;
@@ -6828,46 +6816,28 @@ export class AlpineHud {
   public updateInspector(agent: SkierAgent | null): void {
     this.lastInspectedAgent = agent;
     if (!this.inspectorOpen || !agent) return;
-    this.inspSwatch.style.backgroundColor = `#${agent.jacketColor.toString(16).padStart(6, '0')}`;
-    const equipBadge = agent.equipment === 'snowboard' ? 'Board' : 'Ski';
-    const fullEquip =
-      agent.equipment === 'snowboard'
-        ? agent.stance === 'regular'
-          ? 'Board (Regular)'
-          : 'Board (Goofy)'
-        : 'Ski';
-    this.inspName.textContent = `${formatArchetype(agent.archetype, agent.equipment)} #${agent.id + 1} · ${equipBadge}`;
-    this.inspName.title = `${formatArchetype(agent.archetype, agent.equipment)} #${agent.id + 1} · ${fullEquip}`;
-    if (agent.airborne) {
-      this.inspState.textContent = 'Airborne';
-      this.inspState.className = 'state-badge warn';
-    } else {
-      const st = formatState(agent.state);
-      this.inspState.textContent = st.text;
-      this.inspState.className = `state-badge ${st.cls}`;
+    const mod = this.telemetryWidgetsModule;
+    if (!mod) {
+      void this.ensureTelemetryWidgets()
+        .then(() => {
+          if (this.inspectorOpen && this.lastInspectedAgent) this.updateInspector(this.lastInspectedAgent);
+        })
+        .catch(() => undefined);
+      return;
     }
-    const kmh = agent.speed * 3.6;
-    this.inspSpeed.textContent =
-      this.units === 'imperial' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`;
-    const leanDeg = Math.round((Math.abs(agent.carveLean) * 180) / Math.PI);
-    this.inspLean.textContent =
-      agent.carveG && agent.carveG >= 1.05 ? `${leanDeg}° · ${agent.carveG.toFixed(1)}G` : `${leanDeg}°`;
-    this.inspSurface.textContent = agent.perceivedSurface;
-    this.inspTtc.textContent = agent.nearestTtc < 12 ? `${agent.nearestTtc.toFixed(1)}s` : 'Clear';
-    const runs = agent.runsCompleted ?? 1;
-    const vertOut =
-      this.units === 'imperial'
-        ? `${Math.round((agent.verticalMeters ?? 0) * 3.28084).toLocaleString()} ft vert`
-        : `${Math.round(agent.verticalMeters ?? 0).toLocaleString()} m vert`;
-    const topKmh = Math.max(agent.peakSpeedKmh ?? 0, kmh);
-    const topOut =
-      this.units === 'imperial'
-        ? `Top ${Math.round(topKmh * 0.621371)} mph`
-        : `Top ${Math.round(topKmh)} km/h`;
-    const airStr = (agent.airTimeSec ?? 0) >= 0.15 ? ` · Air ${(agent.airTimeSec ?? 0).toFixed(1)}s` : '';
-    this.inspSessionEl.textContent = `Run ${runs} · ${vertOut} · ${topOut}${airStr}`;
-    this.inspFearBar.style.width = `${Math.round(agent.fear * 100)}%`;
-    this.inspFatigueBar.style.width = `${Math.round(agent.fatigue * 100)}%`;
+    const view = mod.formatSkierInspectorView(agent, this.units);
+    this.inspSwatch.style.backgroundColor = view.swatchHex;
+    this.inspName.textContent = view.nameText;
+    this.inspName.title = view.nameTitle;
+    this.inspState.textContent = view.stateText;
+    this.inspState.className = view.stateCls;
+    this.inspSpeed.textContent = view.speedText;
+    this.inspLean.textContent = view.leanText;
+    this.inspSurface.textContent = view.surfaceText;
+    this.inspTtc.textContent = view.ttcText;
+    this.inspSessionEl.textContent = view.sessionText;
+    this.inspFearBar.style.width = `${view.fearPct}%`;
+    this.inspFatigueBar.style.width = `${view.fatiguePct}%`;
   }
 
   public setRideTrail(name = ''): void {
@@ -7039,24 +7009,18 @@ export class AlpineHud {
   }
 
   private renderPlayerLapStats(summary: PlayerLapSummary): void {
-    const u = this.units;
-    const vertical = u === 'imperial'
-      ? `${Math.round(summary.verticalM * 3.28084).toLocaleString()} ft`
-      : `${Math.round(summary.verticalM).toLocaleString()} m`;
-    const totalSec = Math.max(0, Math.round(summary.durationSec));
-    const runTime = totalSec >= 60
-      ? `${Math.floor(totalSec / 60)}m ${String(totalSec % 60).padStart(2, '0')}s`
-      : `${totalSec} s`;
-    const stats = [
-      ['Run time', runTime],
-      ['Vertical', vertical],
-      ['Top speed', this.formatSimSpeed(summary.peakSpeedKmh)],
-      ['Peak carve', `${summary.peakCarveG.toFixed(1)} G`],
-      ['Snow surface', summary.dominantSurface],
-    ];
-    if (summary.airTimeSec >= 0.15) stats.push(['Air time', `${summary.airTimeSec.toFixed(1)} s`]);
     this.rideLapTitleEl.textContent = formatDisplayTrailName(summary.trailName);
     this.rideLapTitleEl.title = summary.trailName;
+    const mod = this.telemetryWidgetsModule;
+    if (!mod) {
+      void this.ensureTelemetryWidgets()
+        .then(() => {
+          if (this.lastPlayerLapSummary === summary) this.renderPlayerLapStats(summary);
+        })
+        .catch(() => undefined);
+      return;
+    }
+    const stats = mod.buildPlayerLapStatRows(summary, this.units);
     this.rideLapStatsEl.replaceChildren(...stats.map(([label, value]) => {
       const cell = document.createElement('div');
       const term = document.createElement('dt');

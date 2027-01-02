@@ -1,4 +1,5 @@
 import type { LiveDailyOutlookDay, LiveResortWeatherPayload } from '../sim/liveResortFeed.ts';
+import { passDestinations } from './PassDirectory.ts';
 import {
   computeHeadToHeadComparison,
   formatDepth,
@@ -32,6 +33,10 @@ export interface RegionalFiveDayParams {
   units: UnitSystem;
   loading?: boolean;
   passFilter?: string;
+}
+
+export function getResortPasses(resortId: string): string[] {
+  return passDestinations.get(resortId)?.passes ? [...passDestinations.get(resortId)!.passes] : [];
 }
 
 /**

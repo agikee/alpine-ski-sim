@@ -72,7 +72,9 @@ export default defineConfig({
             !id.includes('DayPlanPanel.ts') &&
             !id.includes('AlpineTelemetryWidgets.ts') &&
             !id.includes('HourlyForecastChart.ts') &&
-            !id.includes('ResortBrowseController.ts')
+            !id.includes('ResortBrowseController.ts') &&
+            !id.includes('ForecastPilot.ts') &&
+            !id.includes('PassDirectory.ts')
           ) {
             return 'alpine-hud';
           }
