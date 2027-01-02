@@ -8,7 +8,6 @@ import {
   renderMorningTripBrief,
   renderRegionalFiveDayMatrix,
   renderResortFiveDayStrip,
-  renderVerificationSection,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
 import { createFocusTrap, type FocusTrapController } from './focusTrap.ts';
@@ -623,6 +622,8 @@ export class AlpineHud {
   private readonly guideBtn: HTMLButtonElement;
   private readonly guidePopoverEl: HTMLElement;
   private readonly guideBodyEl: HTMLElement;
+  private scaleGuideModule?: typeof import('./ScaleGuideRenderer.ts');
+  private scaleGuidePromise?: Promise<typeof import('./ScaleGuideRenderer.ts')>;
   private readonly guideUnitBadgeEl: HTMLElement;
   private readonly muteBtn: HTMLButtonElement;
   private readonly renderBtn: HTMLButtonElement;
@@ -2535,6 +2536,19 @@ export class AlpineHud {
         if (unitId && unitId !== this.units) this.setUnits(unitId, false);
       });
     });
+    const wireGuidePrefetch = (el: HTMLElement): void => {
+      const onEnter = (): void => {
+        this.intentPrefetcher.schedule('chunk:scale-guide', () => {
+          void this.ensureScaleGuide().catch(() => undefined);
+        });
+      };
+      const onLeave = (): void => this.intentPrefetcher.cancel();
+      el.addEventListener('pointerenter', onEnter);
+      el.addEventListener('focus', onEnter);
+      el.addEventListener('pointerleave', onLeave);
+      el.addEventListener('blur', onLeave);
+    };
+    wireGuidePrefetch(this.verifyGuideBtn);
     this.verifyGuideBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       this.setGuideOpen(true);
@@ -2964,6 +2978,16 @@ export class AlpineHud {
     root.querySelector('#btn-close-drawer')!.addEventListener('click', () => this.setDrawerOpen(false));
     this.settingsButton.addEventListener('click', () => this.setSettingsOpen(this.settingsPanel.hidden));
     root.querySelector('#btn-close-settings')!.addEventListener('click', () => this.setSettingsOpen(false));
+    const prefetchGuide = (): void => {
+      this.intentPrefetcher.schedule('chunk:scale-guide', () => {
+        void this.ensureScaleGuide().catch(() => undefined);
+      });
+    };
+    const cancelGuidePrefetch = (): void => this.intentPrefetcher.cancel();
+    this.guideBtn.addEventListener('pointerenter', prefetchGuide);
+    this.guideBtn.addEventListener('focus', prefetchGuide);
+    this.guideBtn.addEventListener('pointerleave', cancelGuidePrefetch);
+    this.guideBtn.addEventListener('blur', cancelGuidePrefetch);
     this.guideBtn.addEventListener('click', () => {
       this.setGuideOpen(!this.guideOpen);
     });
@@ -2971,6 +2995,10 @@ export class AlpineHud {
       this.setGuideOpen(false);
     });
     root.querySelectorAll<HTMLButtonElement>('[data-open-guide]').forEach((btn) => {
+      btn.addEventListener('pointerenter', prefetchGuide);
+      btn.addEventListener('focus', prefetchGuide);
+      btn.addEventListener('pointerleave', cancelGuidePrefetch);
+      btn.addEventListener('blur', cancelGuidePrefetch);
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         this.setGuideOpen(true);
@@ -3849,171 +3877,56 @@ export class AlpineHud {
     }
   }
 
+  private ensureScaleGuide(): Promise<typeof import('./ScaleGuideRenderer.ts')> {
+    if (this.scaleGuideModule) return Promise.resolve(this.scaleGuideModule);
+    if (!this.scaleGuidePromise) {
+      this.scaleGuidePromise = import('./ScaleGuideRenderer.ts')
+        .then((mod) => {
+          this.scaleGuideModule = mod;
+          return mod;
+        })
+        .catch((err) => {
+          this.scaleGuidePromise = undefined;
+          throw err;
+        });
+    }
+    return this.scaleGuidePromise;
+  }
+
   private renderScaleGuide(): void {
     const imp = this.units === 'imperial';
     this.guideUnitBadgeEl.textContent = imp ? 'in · °F · mph' : 'cm · °C · km/h';
-    const mogulNow = classifyMogulScale(this.lastPeakMogulCm);
-    const mogulSizeNow = formatDepth(this.lastPeakMogulCm, this.units);
-
-    const mogulRanges = imp
-      ? [
-          { band: 0, tier: 'smooth', range: '< 5 in', label: 'Smooth · Easy', desc: 'Flat corduroy — effortless cruising for everyone' },
-          { band: 1, tier: 'comfy', range: '5–9 in', label: 'Comfy · Easy', desc: 'Ankle-high soft rollers — comfortable, forgiving' },
-          { band: 2, tier: 'medium', range: '10–15 in', label: 'Moderate · Int', desc: 'Knee-high bumps — active effort & line choice' },
-          { band: 3, tier: 'deep', range: '16–21 in', label: 'Hard · Expert', desc: 'Deep moguls — tiring, technical lines for experts' },
-          { band: 4, tier: 'deep', range: '22+ in', label: 'Very Hard · Expert', desc: 'Thigh-deep 24–28 in troughs — steep, punishing bumps' },
-        ]
-      : [
-          { band: 0, tier: 'smooth', range: '< 12 cm', label: 'Smooth · Easy', desc: 'Flat corduroy — effortless cruising for everyone' },
-          { band: 1, tier: 'comfy', range: '12–24 cm', label: 'Comfy · Easy', desc: 'Ankle-high soft rollers — comfortable, forgiving' },
-          { band: 2, tier: 'medium', range: '25–39 cm', label: 'Moderate · Int', desc: 'Knee-high bumps — active effort & line choice' },
-          { band: 3, tier: 'deep', range: '40–54 cm', label: 'Hard · Expert', desc: 'Deep moguls — tiring, technical lines for experts' },
-          { band: 4, tier: 'deep', range: '55+ cm', label: 'Very Hard · Expert', desc: 'Thigh-deep 60–70 cm troughs — steep, punishing bumps' },
-        ];
-
-    const mogulRowsHtml = mogulRanges
-      .map(
-        (r) => `
-          <div class="guide-row${r.band === mogulNow.bandIndex ? ' is-current' : ''}">
-            <span class="guide-range">${r.range}</span>
-            <span class="guide-badge ${r.tier}">${r.label}</span>
-            <span class="guide-desc">${r.desc}</span>
-          </div>`,
-      )
-      .join('');
-
-    const depthItems = imp
-      ? [
-          { range: '< 14 in', label: 'Thin', desc: 'Rock/shark hazard' },
-          { range: '14–43 in', label: 'Good', desc: 'Groomers covered' },
-          { range: '43+ in', label: 'Deep', desc: 'Bowls filled in' },
-        ]
-      : [
-          { range: '< 35 cm', label: 'Thin', desc: 'Rock/shark hazard' },
-          { range: '35–110 cm', label: 'Good', desc: 'Groomers covered' },
-          { range: '110+ cm', label: 'Deep', desc: 'Bowls filled in' },
-        ];
-
-    const freshItems = imp
-      ? [
-          { range: '0.5–2 in', label: 'Dusting', desc: 'Surface refresh' },
-          { range: '2.5–6 in', label: 'Refill', desc: 'Soft carving' },
-          { range: '6–12+ in', label: 'Pow Day', desc: 'Floaty tracks' },
-        ]
-      : [
-          { range: '1–5 cm', label: 'Dusting', desc: 'Surface refresh' },
-          { range: '6–15 cm', label: 'Refill', desc: 'Soft carving' },
-          { range: '16–30+ cm', label: 'Pow Day', desc: 'Floaty tracks' },
-        ];
-
-    const tempItems = imp
-      ? [
-          { range: '< 27°F', label: 'Cold Pow', desc: 'Dry & fast grip' },
-          { range: '32–39°F', label: 'Hero Corn', desc: 'Soft spring sun' },
-          { range: '> 41°F', label: 'Slush', desc: 'Slow wet drag' },
-        ]
-      : [
-          { range: '< -3°C', label: 'Cold Pow', desc: 'Dry & fast grip' },
-          { range: '0 to +4°C', label: 'Hero Corn', desc: 'Soft spring sun' },
-          { range: '> +5°C', label: 'Slush', desc: 'Slow wet drag' },
-        ];
-
-    const windItems = imp
-      ? [
-          { range: '< 19 mph', label: 'Calm', desc: 'Full speed lifts' },
-          { range: '19–33 mph', label: 'Breezy', desc: 'Light ridge drift' },
-          { range: '34–46 mph', label: 'Lift Slow', desc: 'Chairs slowed' },
-          { range: '47+ mph', label: 'Hold Risk', desc: 'Summit wind hold' },
-        ]
-      : [
-          { range: '< 30 km/h', label: 'Calm', desc: 'Full speed lifts' },
-          { range: '30–54 km/h', label: 'Breezy', desc: 'Light ridge drift' },
-          { range: '55–74 km/h', label: 'Lift Slow', desc: 'Chairs slowed' },
-          { range: '75+ km/h', label: 'Hold Risk', desc: 'Summit wind hold' },
-        ];
-
-    const renderCompactGrid = (items: Array<{ range: string; label: string; desc: string }>): string =>
-      items
-        .map(
-          (i) => `
-          <div class="guide-row compact">
-            <span class="guide-range">${i.range}</span>
-            <span class="guide-tag">${i.label}</span>
-            <span class="guide-desc">${i.desc}</span>
-          </div>`,
-        )
-        .join('');
-
-    this.guideBodyEl.innerHTML = `
-      ${renderVerificationSection(getCachedModelStatus(), this.lastSnap?.resort.id)}
-      <div class="guide-section">
-        <div class="guide-sec-head">
-          <span>Mogul Bumps (Peak Crest Height)</span>
-          <span class="guide-live-pill ${mogulNow.tier}" id="guide-now-mogul">Now: ${mogulSizeNow} · ${mogulNow.hudBadge}</span>
-        </div>
-        ${mogulRowsHtml}
-        <div class="guide-tip">Soft spring corn or powder absorbs easier than frozen morning bumps. Press <strong>[G]</strong> or click <strong>Groom runs</strong> in <strong>Conditions → What-if Lab</strong> to flatten all slopes.</div>
-      </div>
-
-      <div class="guide-two-col">
-        <div class="guide-section">
-          <div class="guide-sec-head"><span>Base Snow Depth</span></div>
-          ${renderCompactGrid(depthItems)}
-        </div>
-
-        <div class="guide-section">
-          <div class="guide-sec-head"><span>24h Fresh New Snow</span></div>
-          ${renderCompactGrid(freshItems)}
-        </div>
-      </div>
-
-      <div class="guide-two-col">
-        <div class="guide-section">
-          <div class="guide-sec-head"><span>Temp &amp; Wet-Bulb Line</span></div>
-          ${renderCompactGrid(tempItems)}
-          <div class="guide-tip">Wet-bulb &lt; <strong>${imp ? '32°F' : '0°C'}</strong> keeps snow falling even in dry ${imp ? '34–36°F' : '+1–2°C'} air.</div>
-        </div>
-
-        <div class="guide-section">
-          <div class="guide-sec-head"><span>Summit Wind &amp; Lifts</span></div>
-          ${renderCompactGrid(windItems)}
-        </div>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-sec-head"><span>Daily Ride Score (1–10)</span></div>
-        <div class="guide-score-pills">
-          <span class="guide-score-chip good">8.0+ Prime Go</span>
-          <span class="guide-score-chip good">6.0–7.9 Solid</span>
-          <span class="guide-score-chip warn">4.5–5.9 Firm/Tech</span>
-          <span class="guide-score-chip low">&lt;4.5 Caution</span>
-        </div>
-      </div>
-
-      <div class="guide-section">
-        <div class="guide-sec-head"><span>Keyboard Shortcuts</span></div>
-        <div class="guide-keys-grid">
-          <span><b>1–5</b> Camera views</span>
-          <span><b>P</b> Ride mountain</span>
-          <span><b>Space</b> Play / Ollie</span>
-          <span><b>A/D/W/S</b> Carve / Brake</span>
-          <span><b>G</b> Re-Groom</span>
-          <span><b>H</b> Clean Zen view</span>
-          <span><b>M</b> Sound</span>
-          <span><b>[ / ]</b> Sim speed</span>
-        </div>
-      </div>
-
-      <div class="guide-section guide-legal-section" style="border-bottom:none;padding-bottom:0;">
-        <div class="guide-sec-head"><span>Data Sources &amp; Safety Notice</span></div>
-        <div class="guide-legal-copy">
-          Trail &amp; lift geometry &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> (ODbL) · Elevation DEM &copy; Mapzen / AWS Terrain Tiles · Live weather via <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0).
-        </div>
-        <div class="guide-legal-warn">
-          Simulated snow physics &amp; modeled conditions for exploration and entertainment only — not official ski patrol, lift status, or avalanche forecasts. Always verify official resort &amp; avalanche center advisories before skiing.
-        </div>
-      </div>
-    `;
+    if (this.scaleGuideModule) {
+      const rendered = this.scaleGuideModule.renderScaleGuideHtml({
+        units: this.units,
+        peakMogulCm: this.lastPeakMogulCm,
+        modelStatus: getCachedModelStatus(),
+        activeResortId: this.lastSnap?.resort.id,
+      });
+      this.guideUnitBadgeEl.textContent = rendered.unitBadgeText;
+      this.guideBodyEl.innerHTML = rendered.bodyHtml;
+      return;
+    }
+    this.guideBodyEl.innerHTML = '<p class="guide-tip" role="status">Loading mountain guide…</p>';
+    void this.ensureScaleGuide()
+      .then(() => {
+        if (this.guideOpen) this.renderScaleGuide();
+      })
+      .catch(() => {
+        if (!this.guideOpen) return;
+        this.guideBodyEl.innerHTML = '';
+        const msg = document.createElement('p');
+        msg.className = 'guide-tip';
+        msg.setAttribute('role', 'status');
+        msg.append('Could not load mountain guide offline. ');
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'hud-btn';
+        retry.textContent = 'Retry';
+        retry.onclick = () => this.renderScaleGuide();
+        msg.append(retry);
+        this.guideBodyEl.append(msg);
+      });
   }
 
   public cancelTimeScrub(): void {

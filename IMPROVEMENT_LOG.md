@@ -112,3 +112,13 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, full Vitest (`101/101` files, `750/750` tests — up from `96/736` baseline), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding` + `mountainGraphics` + `snowReport` `13/13`). 10-resort mixed legacy+mapped stress test (`heavenly-tahoe → palisades-tahoe → kr-phoenix-pyeongchang → niseko-jp → epic-verbier-ch → whistler-bc → epic-vail-co → kirkwood-tahoe → northstar-tahoe → heavenly-tahoe`, opening Trail Map, Conditions, Day Plan, and Compare along the way): **`geomDelta: +1` (`48 → 49`), `texDelta: 0` (`13 → 13`)**, DOM nodes stabilized after one-time lazy Compare mount (`4635 → 4724 → 4782 → 4738`), `0` console/page errors, `0` failed local requests, `0` overflow; desktop & mobile final screenshots inspected via `read_file`.
 - **Bundle note**: `main-*.css` `235 KB` (down from `247 KB` pre-pruning / `244 KB` baseline); `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
+
+### Cycle 10 — Lazy-Load `ScaleGuideRenderer` Chunk with Intent Prefetching (`Speed & Bundle Hygiene`)
+- **Timestamp**: `2027-01-02 04:05 PST`
+- **What changed & why**:
+  - Extracted `renderScaleGuide` (~165 lines from `src/ui/AlpineHud.ts`) and `renderVerificationSection` (~110 lines from `src/ui/AlpineTelemetryWidgets.ts`) into a dedicated `src/ui/ScaleGuideRenderer.ts` chunk excluded from `alpine-hud` in `vite.config.ts`.
+  - Added cached `ensureScaleGuide()` with offline inline `Retry` fallback and wired hover/focus intent prefetching on `#btn-forecast-verification`, `#btn-guide`, and `[data-open-guide]` so opening the guide feels instant while initial 3D boot skips parsing it completely.
+  - Added `tests/scaleGuideRenderer.test.ts`.
+- **Files**: `src/ui/ScaleGuideRenderer.ts`, `src/ui/AlpineHud.ts`, `src/ui/AlpineTelemetryWidgets.ts`, `vite.config.ts`, `tests/scaleGuideRenderer.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`scaleGuideRenderer`, `productionCssOrder`, `accessibilityHelpers` `7/7`), Playwright (`regionLanding.e2e.mjs` `5/5`). Live QA confirmed `loadedOnBoot: false`, `prefetchedOnHover: ['/src/ui/ScaleGuideRenderer.ts']`, `guideUnits: cm · °C · km/h -> in · °F · mph`, `0` console/page errors, `0` overflow; desktop & mobile guide screenshots inspected via `read_file`.
+- **Bundle note**: **`alpine-hud` dropped from `312.02 KB` (gzip `83.78 KB`) → `301.25 KB` (gzip `80.54 KB`, `-10.77 KB` / `-3.24 KB` gzip)**; `ScaleGuideRenderer` split cleanly into a `13 KB` lazy chunk; `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
