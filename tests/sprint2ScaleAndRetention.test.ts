@@ -13,10 +13,14 @@ import {
 import { HEAVENLY_TAHOE_PROFILE } from '../src/sim/resorts/heavenlyTahoe.ts';
 import {
   clearUserPreferences,
+  getSavedResortIds,
+  isResortSaved,
   loadUserPreferences,
   saveUserPreferencesPatch,
+  toggleSavedResort,
   type StorageLike,
 } from '../src/sim/userPreferences.ts';
+import { computeRegionalRecommendation } from '../src/sim/MountainConditionsEngine.ts';
 
 function createMemStorage(): StorageLike {
   const map = new Map<string, string>();
@@ -113,6 +117,50 @@ describe('Sprint 2 Scale & Retention: Edge Weather Proxy, User Preferences & Sna
 
     clearUserPreferences(store);
     expect(loadUserPreferences(store)).toEqual({});
+  });
+
+  it('toggles, deduplicates, and compares saved watchlist mountains across regions', () => {
+    const store = createMemStorage();
+    expect(getSavedResortIds(store)).toEqual([]);
+    expect(isResortSaved('heavenly-tahoe', store)).toBe(false);
+
+    const r1 = toggleSavedResort('heavenly-tahoe', store);
+    expect(r1.saved).toBe(true);
+    expect(r1.savedResortIds).toEqual(['heavenly-tahoe']);
+
+    toggleSavedResort('niseko-jp', store);
+    toggleSavedResort('kr-phoenix-pyeongchang', store);
+    expect(getSavedResortIds(store)).toEqual([
+      'kr-phoenix-pyeongchang',
+      'niseko-jp',
+      'heavenly-tahoe',
+    ]);
+    expect(isResortSaved('niseko-jp', store)).toBe(true);
+
+    // Invalid IDs are ignored
+    expect(toggleSavedResort('not-a-real-resort', store).saved).toBe(false);
+
+    // Cross-region comparison ranks saved mountains cleanly under My Mountains
+    const rec = computeRegionalRecommendation({
+      regionId: 'lake_tahoe',
+      customResortIds: getSavedResortIds(store),
+      customRegionName: 'My Mountains',
+      scenarioId: 'bluebird_corn',
+      season: 'jan',
+      units: 'metric',
+    });
+    expect(rec.isWatchlist).toBe(true);
+    expect(rec.region.name).toBe('My Mountains');
+    expect(rec.rankings.map((r) => r.resort.id).sort()).toEqual([
+      'heavenly-tahoe',
+      'kr-phoenix-pyeongchang',
+      'niseko-jp',
+    ]);
+
+    // Removing a saved mountain works cleanly
+    const removed = toggleSavedResort('niseko-jp', store);
+    expect(removed.saved).toBe(false);
+    expect(removed.savedResortIds).toEqual(['kr-phoenix-pyeongchang', 'heavenly-tahoe']);
   });
 
   it('generates clean dated snapshot filenames', () => {

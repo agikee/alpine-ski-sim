@@ -247,6 +247,114 @@
   }
 }
 
+/* Saved Watchlist ("My mountains") strip on home */
+.directory-watchlist {
+  margin-top: 24px;
+}
+.directory-watchlist-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.directory-watchlist-head h2 {
+  margin: 0 !important;
+}
+.watchlist-compare-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 9px;
+  background: var(--dir-blue);
+  color: #ffffff !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--dir-ease), transform 130ms var(--dir-ease);
+}
+.watchlist-compare-btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .watchlist-compare-btn:hover { background: var(--dir-blue-dark); }
+}
+.directory-watchlist-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+.watchlist-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dir-line);
+  background: var(--dir-surface);
+  transition: border-color 150ms var(--dir-ease), background-color 150ms var(--dir-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .watchlist-card:hover {
+    border-color: var(--dir-blue);
+    background: var(--dir-hover);
+  }
+}
+.watchlist-card-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 7px 0;
+  text-decoration: none;
+  color: var(--dir-ink) !important;
+}
+.watchlist-card-link strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watchlist-card-link small {
+  display: block;
+  font-size: 12.5px;
+  color: var(--dir-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watchlist-unstar-btn {
+  appearance: none;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dir-blue);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--dir-ease), color 140ms var(--dir-ease), transform 130ms var(--dir-ease);
+}
+.watchlist-unstar-btn:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) {
+  .watchlist-unstar-btn:hover {
+    background: rgba(68, 63, 229, 0.12);
+    color: var(--dir-blue-dark);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .watchlist-compare-btn:active,
+  .watchlist-unstar-btn:active {
+    transform: none;
+  }
+}
+
 /* Featured 3D mountains quick-launch strip on home */
 .directory-featured {
   margin-top: 28px;

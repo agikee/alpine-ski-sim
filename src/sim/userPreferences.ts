@@ -2,9 +2,11 @@ import { SIMULATOR_REGISTRY } from './resorts/resortRegistry.ts';
 import type { PerformanceMode, RiderProfile, UnitSystem } from './types.ts';
 
 export const USER_PREFS_STORAGE_KEY = 'alpineski_user_prefs_v1';
+export const MAX_SAVED_RESORTS = 12;
 
 export interface UserPreferences {
   homeResortId?: string;
+  savedResortIds?: string[];
   units?: UnitSystem;
   riderProfile?: RiderProfile;
   performanceMode?: PerformanceMode;
@@ -44,6 +46,20 @@ function sanitizePrefs(raw: unknown): UserPreferences {
 
   if (typeof obj.homeResortId === 'string' && VALID_RESORT_IDS.has(obj.homeResortId)) {
     out.homeResortId = obj.homeResortId;
+  }
+  if (Array.isArray(obj.savedResortIds)) {
+    const deduped: string[] = [];
+    const seen = new Set<string>();
+    for (const entry of obj.savedResortIds) {
+      if (typeof entry === 'string' && VALID_RESORT_IDS.has(entry) && !seen.has(entry)) {
+        seen.add(entry);
+        deduped.push(entry);
+        if (deduped.length >= MAX_SAVED_RESORTS) break;
+      }
+    }
+    if (deduped.length > 0) {
+      out.savedResortIds = deduped;
+    }
   }
   if (typeof obj.units === 'string' && VALID_UNITS.has(obj.units as UnitSystem)) {
     out.units = obj.units as UnitSystem;
@@ -99,4 +115,36 @@ export function clearUserPreferences(storage: StorageLike | null = getDefaultSto
   } catch {
     // Ignore storage errors
   }
+}
+
+export function getSavedResortIds(storage: StorageLike | null = getDefaultStorage()): string[] {
+  return loadUserPreferences(storage).savedResortIds ?? [];
+}
+
+export function isResortSaved(
+  resortId: string,
+  storage: StorageLike | null = getDefaultStorage(),
+): boolean {
+  return getSavedResortIds(storage).includes(resortId);
+}
+
+export function toggleSavedResort(
+  resortId: string,
+  storage: StorageLike | null = getDefaultStorage(),
+): { saved: boolean; savedResortIds: string[] } {
+  if (!VALID_RESORT_IDS.has(resortId)) {
+    const current = getSavedResortIds(storage);
+    return { saved: false, savedResortIds: current };
+  }
+  const current = getSavedResortIds(storage);
+  const exists = current.includes(resortId);
+  const next = exists
+    ? current.filter((id) => id !== resortId)
+    : [resortId, ...current].slice(0, MAX_SAVED_RESORTS);
+  const updated = saveUserPreferencesPatch(
+    { savedResortIds: next.length > 0 ? next : undefined },
+    storage,
+  );
+  const finalList = updated.savedResortIds ?? [];
+  return { saved: finalList.includes(resortId), savedResortIds: finalList };
 }

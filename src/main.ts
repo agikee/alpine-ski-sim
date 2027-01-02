@@ -28,7 +28,7 @@ import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimu
 import { getComparisonRegionForResort, getComparisonResorts, getResortProfile } from './sim/resorts/resortRegistry.ts';
 import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem, WeatherOverrides } from './sim/types.ts';
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
-import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
+import { loadUserPreferences, saveUserPreferencesPatch, toggleSavedResort } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
 
 const FAST_MODE_RIDERS = 160;
@@ -1121,6 +1121,51 @@ export async function bootstrap(): Promise<void> {
         }
       })();
     },
+    onToggleSavedResort: (resortId) => {
+      const { savedResortIds } = toggleSavedResort(resortId);
+      hud.setSavedResortIds(savedResortIds);
+    },
+    onOpenSavedCompare: (resortIds) => {
+      const resorts = resortIds
+        .map((id) => getResortProfile(id))
+        .filter((r, i, arr) => liveWeatherAvailable(r.id) && arr.findIndex((x) => x.id === r.id) === i);
+      if (!resorts.length) return;
+      void (async () => {
+        try {
+          const feeds = await fetchPublishedRegion(resorts, false);
+          if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          if (selectedForecastDay === 'tomorrow') {
+            const enrichedTmrw = await ensureTomorrowForRegion(resorts, baseLiveFeeds);
+            if (Object.keys(enrichedTmrw).length > 0) updateLiveFeeds(enrichedTmrw);
+          }
+          const enriched5 = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
+          if (Object.keys(enriched5).length > 0) updateLiveFeeds(enriched5);
+        } catch {
+          // Keep cached / preset feeds visible if offline.
+        }
+      })();
+    },
+    onOpenFiveDaySavedCompare: (resortIds) => {
+      const resorts = resortIds
+        .map((id) => getResortProfile(id))
+        .filter((r, i, arr) => liveWeatherAvailable(r.id) && arr.findIndex((x) => x.id === r.id) === i);
+      if (!resorts.length) {
+        hud.setCompareFiveDayLoading(false);
+        return;
+      }
+      void (async () => {
+        try {
+          const feeds = await fetchPublishedRegion(resorts, false);
+          if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          const enriched = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
+          if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
+        } catch {
+          // Keep partial cached outlook rendered.
+        } finally {
+          hud.setCompareFiveDayLoading(false);
+        }
+      })();
+    },
     onPlanPreview: (trailIdx, hour) => {
       if (sim.isPlayerRiding()) exitRideSelfMode(false);
       setPlayback('paused');
@@ -1595,6 +1640,7 @@ export async function bootstrap(): Promise<void> {
   if (savedPrefs.homeResortId) {
     hud.setHomeResortId(savedPrefs.homeResortId);
   }
+  hud.setSavedResortIds(savedPrefs.savedResortIds ?? []);
   const initialProfile = urlInit.profile ?? savedPrefs.riderProfile;
   if (initialProfile) {
     hud.setRiderProfile(initialProfile, true);
@@ -1677,11 +1723,16 @@ export async function bootstrap(): Promise<void> {
   void fetchLiveModelStatus();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   else if (initialCompareRegion) {
-    const validRegion = getComparisonResorts(initialCompareRegion as RegionId).length > 0
-      ? (initialCompareRegion as RegionId)
-      : getComparisonRegionForResort(sim.conditions.resort);
-    hud.setSelectedRegion(validRegion);
-    hud.setPickerOpen(true, 'compare');
+    if (initialCompareRegion === 'saved') {
+      hud.setPickerOpen(true, 'compare');
+      hud.setCompareSavedActive(true);
+    } else {
+      const validRegion = getComparisonResorts(initialCompareRegion as RegionId).length > 0
+        ? (initialCompareRegion as RegionId)
+        : getComparisonRegionForResort(sim.conditions.resort);
+      hud.setSelectedRegion(validRegion);
+      hud.setPickerOpen(true, 'compare');
+    }
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('compare');
     window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);

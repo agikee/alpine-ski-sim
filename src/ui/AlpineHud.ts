@@ -5,6 +5,7 @@ import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts
 import {
   bindAspectRoseInteraction,
   renderAspectElevationRoses,
+  renderMorningTripBrief,
   renderRegionalFiveDayMatrix,
   renderResortFiveDayStrip,
   renderVerificationSection,
@@ -208,6 +209,9 @@ export interface HudCallbacks {
   onOpenResortAtHour?: (resortId: string, hour: number) => void;
   onOpenResortOnDay?: (resortId: string, day: ForecastDay) => void;
   onOpenFiveDayCompare?: (regionId: RegionId) => void;
+  onToggleSavedResort?: (resortId: string) => void;
+  onOpenSavedCompare?: (resortIds: string[]) => void;
+  onOpenFiveDaySavedCompare?: (resortIds: string[]) => void;
   onPlanPreview: (trailIdx: number, hour: number) => void;
   onUnitChange: (units: UnitSystem) => void;
   onTimeChange: (hour: number, settled?: boolean) => void;
@@ -477,10 +481,17 @@ export class AlpineHud {
   private readonly pickerCompareStatus: HTMLElement;
   private readonly pickerViewButton: HTMLButtonElement;
   private readonly compareNavBtn: HTMLButtonElement;
+  private readonly saveResortBtn: HTMLButtonElement;
+  private readonly compareSavedBtn: HTMLButtonElement;
+  private readonly compareSavedCountEl: HTMLElement;
+  private readonly compareMorningBriefEl: HTMLElement;
   private readonly compareDaySwitchEl: HTMLElement;
   private readonly compareFiveDayBtn: HTMLButtonElement;
   private readonly compareFiveDayPanelEl: HTMLElement;
   private readonly conditionsFiveDayEl: HTMLElement;
+  private savedResortIds: string[] = [];
+  private compareSavedActive = false;
+  private lastSavedRec: RegionalRecommendation | null = null;
   private compareFiveDayActive = false;
   private compareFiveDayLoading = false;
   private lastConditionsFiveDaySig = '';
@@ -929,6 +940,7 @@ export class AlpineHud {
               <span class="brand-title" id="lbl-resort-title">Heavenly</span></span>
             <span class="picker-region-tag">Change<span class="resort-word"> resort</span> <span aria-hidden="true">▾</span></span>
           </button>
+          <button type="button" class="save-resort-btn" id="btn-save-resort" aria-pressed="false" title="Save mountain to My Mountains watchlist"><span class="save-star" aria-hidden="true">☆</span><span class="save-label">Save</span></button>
         </div>
 
         <button type="button" class="atlas-terrain" id="atlas-terrain" aria-label="Open the modeled sector on the trail map" aria-controls="trail-map-card">
@@ -1220,7 +1232,10 @@ export class AlpineHud {
         </section>
         <div id="picker-compare" class="picker-compare" hidden>
           <div class="compare-top-bar">
-            <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
+            <div class="compare-scope-row">
+              <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
+              <button type="button" class="compare-saved-btn" id="btn-compare-saved" aria-pressed="false" title="Compare your saved mountains across any region">★ My Mountains <span id="compare-saved-count">0</span></button>
+            </div>
             <div class="compare-controls-row">
               <div class="forecast-day-switch" id="compare-day-switch" role="group" aria-label="Comparison day" hidden>
                 <button type="button" class="day-switch-btn active" data-forecast-day="today" aria-pressed="true">Today</button>
@@ -1254,6 +1269,7 @@ export class AlpineHud {
           <section id="compare-five-day-panel" class="compare-five-day-panel" aria-label="5-day regional storm outlook" hidden></section>
           <div id="picker-compare-content" class="picker-compare-content" hidden>
             <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
+            <section class="compare-morning-brief" id="compare-morning-brief" aria-label="Morning trip brief" hidden></section>
             <div class="picker-winner-banner" id="picker-winner-banner">
               <div class="picker-winner-top">
                 <span class="picker-winner-kicker" id="picker-winner-kicker">Best pick in Lake Tahoe today</span>
@@ -1896,10 +1912,26 @@ export class AlpineHud {
       this.setPickerOpen(true, 'compare');
     });
     this.compareNavBtn = root.querySelector('#btn-compare-resorts')!;
+    this.saveResortBtn = root.querySelector('#btn-save-resort')!;
+    this.compareSavedBtn = root.querySelector('#btn-compare-saved')!;
+    this.compareSavedCountEl = root.querySelector('#compare-saved-count')!;
+    this.compareMorningBriefEl = root.querySelector('#compare-morning-brief')!;
     this.compareDaySwitchEl = root.querySelector('#compare-day-switch')!;
     this.compareFiveDayBtn = root.querySelector('[data-compare-horizon="5day"]')!;
     this.compareFiveDayPanelEl = root.querySelector('#compare-five-day-panel')!;
     this.conditionsFiveDayEl = root.querySelector('#conditions-five-day')!;
+    this.saveResortBtn.addEventListener('click', () => {
+      const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+      if (activeId) this.cb.onToggleSavedResort?.(activeId);
+    });
+    this.compareSavedBtn.addEventListener('click', () => {
+      this.setCompareSavedActive(!this.compareSavedActive);
+    });
+    this.compareMorningBriefEl.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('[data-open-fiveday]')) {
+        this.setCompareFiveDayActive(true);
+      }
+    });
     this.compareFiveDayBtn.addEventListener('click', () => {
       this.setCompareFiveDayActive(true);
     });
@@ -2530,7 +2562,13 @@ export class AlpineHud {
     this.comparisonRegions = root.querySelectorAll('[data-comparison-region]');
     for (const select of this.comparisonRegions) {
       addDirectoryRegions(select, false);
-      select.addEventListener('change', () => this.setSelectedRegion(select.value as RegionId));
+      select.addEventListener('change', () => {
+        if (this.compareSavedActive) {
+          this.compareSavedActive = false;
+          this.syncCompareSavedUi();
+        }
+        this.setSelectedRegion(select.value as RegionId);
+      });
     }
     this.pickerWinnerGoBtn.addEventListener('click', () => {
       if (this.lastWinnerResortId) this.openPickedResort(this.lastWinnerResortId);
@@ -3482,10 +3520,18 @@ export class AlpineHud {
     this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
     this.shareCompareBtn.hidden = mode !== 'compare';
     if (mode === 'compare') {
-      const targetRegion = fromBrowse
-        ? (this.browseComparisonRegion ?? this.selectedRegionId)
-        : this.selectedRegionId;
-      this.setSelectedRegion(targetRegion);
+      if (fromBrowse) {
+        this.compareSavedActive = false;
+        this.syncCompareSavedUi();
+      }
+      if (this.compareSavedActive) {
+        this.refreshCompareSavedView();
+      } else {
+        const targetRegion = fromBrowse
+          ? (this.browseComparisonRegion ?? this.selectedRegionId)
+          : this.selectedRegionId;
+        this.setSelectedRegion(targetRegion);
+      }
     }
   }
 
@@ -4217,6 +4263,133 @@ export class AlpineHud {
     if (this.compareFiveDayActive) this.renderCompareFiveDayPanel();
   }
 
+  public setSavedResortIds(ids: string[]): void {
+    this.savedResortIds = [...ids];
+    this.lastSavedRec = null;
+    this.syncSavedButtonsUi();
+    this.syncCompareSavedUi();
+    this.syncTomorrowPreviewUi();
+    if (this.compareSavedActive && this.pickerOpen && this.pickerMode === 'compare') {
+      this.refreshCompareSavedView();
+    }
+  }
+
+  public setCompareSavedActive(active: boolean): void {
+    this.compareSavedActive = active;
+    this.syncCompareSavedUi();
+    this.syncTomorrowPreviewUi();
+    if (active) {
+      this.refreshCompareSavedView();
+    } else if (this.compareFiveDayActive) {
+      this.compareFiveDayLoading = true;
+      this.renderCompareFiveDayPanel();
+      this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
+    } else if (this.lastSnap) {
+      const cached = this.lastPickerRecByRegion.get(this.selectedRegionId);
+      this.showComparisonStatus(cached ? null : `Checking conditions in ${getComparisonRegionSpec(this.selectedRegionId).name}…`);
+      this.refreshRegionalRecommendations(
+        this.lastSnap,
+        computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile),
+      );
+    }
+  }
+
+  private syncSavedButtonsUi(): void {
+    const savedSet = new Set(this.savedResortIds);
+    const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+    const isSaved = Boolean(activeId && savedSet.has(activeId));
+    this.saveResortBtn.classList.toggle('is-saved', isSaved);
+    this.saveResortBtn.setAttribute('aria-pressed', String(isSaved));
+    const starEl = this.saveResortBtn.querySelector('.save-star');
+    const lblEl = this.saveResortBtn.querySelector('.save-label');
+    if (starEl) starEl.textContent = isSaved ? '★' : '☆';
+    if (lblEl) lblEl.textContent = isSaved ? 'Saved' : 'Save';
+    const activeName = this.lastSnap?.resort.name ?? 'this mountain';
+    this.saveResortBtn.title = isSaved
+      ? `Remove ${activeName} from My Mountains`
+      : `Save ${activeName} to My Mountains`;
+    this.saveResortBtn.setAttribute('aria-label', this.saveResortBtn.title);
+
+    this.pickerResortListEl.querySelectorAll<HTMLButtonElement>('[data-save-resort]').forEach((btn) => {
+      const id = btn.dataset.saveResort ?? '';
+      const starred = savedSet.has(id);
+      const rName = btn.dataset.saveName ?? 'mountain';
+      btn.classList.toggle('is-saved', starred);
+      btn.setAttribute('aria-pressed', String(starred));
+      btn.textContent = starred ? '★' : '☆';
+      const label = starred ? `Remove ${rName} from My Mountains` : `Save ${rName} to My Mountains`;
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    });
+  }
+
+  private syncCompareSavedUi(): void {
+    this.compareSavedCountEl.textContent = String(this.savedResortIds.length);
+    this.compareSavedBtn.classList.toggle('active', this.compareSavedActive);
+    this.compareSavedBtn.setAttribute('aria-pressed', String(this.compareSavedActive));
+    const regionLabel = this.pickerCompare.querySelector<HTMLElement>('.comparison-location');
+    if (regionLabel) regionLabel.classList.toggle('is-dimmed', this.compareSavedActive);
+  }
+
+  private showSavedCompareEmptyState(): void {
+    const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
+    compareContent.hidden = true;
+    this.compareFiveDayPanelEl.hidden = true;
+    this.pickerCompareStatus.hidden = false;
+    this.pickerCompareStatus.classList.remove('is-loading');
+    this.pickerCompareStatus.replaceChildren();
+    const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+    const activeName = this.lastSnap?.resort.name.replace(/ Mountain Resort| Resort/i, '') ?? '';
+    const count = this.savedResortIds.length;
+    const msg = count === 0
+      ? 'Save at least 2 mountains (with ☆ Save in the sidebar or on any resort card) to compare them side by side across Today, Tomorrow, and 5-Day forecasts.'
+      : 'Save 1 more mountain to compare your personal watchlist side by side across regions.';
+    const p = document.createElement('span');
+    p.className = 'saved-empty-copy';
+    p.textContent = msg;
+    const actions = document.createElement('div');
+    actions.className = 'saved-empty-actions';
+    if (activeId && !this.savedResortIds.includes(activeId)) {
+      const addBtn = document.createElement('button');
+      addBtn.type = 'button';
+      addBtn.className = 'fiveday-cta-btn';
+      addBtn.textContent = `☆ Save ${activeName || 'current mountain'}`;
+      addBtn.onclick = () => this.cb.onToggleSavedResort?.(activeId);
+      actions.append(addBtn);
+    }
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'hud-btn';
+    backBtn.textContent = `Browse ${getComparisonRegionSpec(this.selectedRegionId).name}`;
+    backBtn.onclick = () => this.setCompareSavedActive(false);
+    actions.append(backBtn);
+    this.pickerCompareStatus.append(p, actions);
+  }
+
+  private refreshCompareSavedView(): void {
+    if (!this.compareSavedActive) return;
+    if (this.savedResortIds.length < 2) {
+      this.showSavedCompareEmptyState();
+      return;
+    }
+    if (this.compareFiveDayActive) {
+      this.pickerCompareStatus.hidden = true;
+      this.compareFiveDayPanelEl.hidden = false;
+      this.compareFiveDayLoading = true;
+      this.renderCompareFiveDayPanel();
+      this.cb.onOpenFiveDaySavedCompare?.(this.savedResortIds);
+      return;
+    }
+    this.cb.onOpenSavedCompare?.(this.savedResortIds);
+    this.showComparisonStatus(this.lastSavedRec ? null : 'Checking conditions across your saved mountains…');
+    if (this.lastSnap) {
+      this.refreshRegionalRecommendations(
+        this.lastSnap,
+        computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile),
+      );
+    }
+  }
+
   private setCompareFiveDayActive(active: boolean): void {
     this.compareFiveDayActive = active;
     this.compareFiveDayBtn.classList.toggle('active', active);
@@ -4236,6 +4409,10 @@ export class AlpineHud {
     const wxGroup = this.pickerCompare.querySelector<HTMLElement>('.compare-wx-group');
     if (simRow) simRow.hidden = active;
     if (wxGroup) wxGroup.hidden = active;
+    if (this.compareSavedActive && this.savedResortIds.length < 2) {
+      this.showSavedCompareEmptyState();
+      return;
+    }
     this.compareFiveDayPanelEl.hidden = !active;
     const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
     if (active) {
@@ -4243,7 +4420,13 @@ export class AlpineHud {
       this.pickerCompareStatus.hidden = true;
       this.compareFiveDayLoading = true;
       this.renderCompareFiveDayPanel();
-      this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
+      if (this.compareSavedActive) {
+        this.cb.onOpenFiveDaySavedCompare?.(this.savedResortIds);
+      } else {
+        this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
+      }
+    } else if (this.compareSavedActive) {
+      this.refreshCompareSavedView();
     } else {
       compareContent.hidden = !this.pickerCompareStatus.hidden;
     }
@@ -4251,15 +4434,25 @@ export class AlpineHud {
 
   private renderCompareFiveDayPanel(): void {
     if (!this.compareFiveDayActive) return;
-    let resorts = getComparisonResorts(this.selectedRegionId);
+    if (this.compareSavedActive && this.savedResortIds.length < 2) {
+      this.showSavedCompareEmptyState();
+      return;
+    }
+    let resorts = this.compareSavedActive
+      ? this.savedResortIds
+          .map((id) => getResortProfile(id))
+          .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i)
+      : getComparisonResorts(this.selectedRegionId);
     if (this.comparePassFilter) {
       const passName = this.comparePassFilter;
       const filtered = resorts.filter((r) => (passDestinations.get(r.id)?.passes ?? []).includes(passName));
       if (filtered.length > 0) resorts = filtered;
     }
-    const spec = getComparisonRegionSpec(this.selectedRegionId);
+    const regionName = this.compareSavedActive
+      ? 'My Mountains'
+      : getComparisonRegionSpec(this.selectedRegionId).name;
     this.compareFiveDayPanelEl.innerHTML = renderRegionalFiveDayMatrix({
-      regionName: spec.name,
+      regionName,
       resorts,
       feedsByResort: this.liveFeedsMap,
       activeResortId: this.lastSnap?.resort.id ?? this.lastResortId,
@@ -4319,11 +4512,17 @@ export class AlpineHud {
       ? `Tomorrow (${p.forecastDate}): ${formatTemp(p.morningBaseTempC, u)}${p.freshSnowCm >= 1 ? ` · +${formatDepth(Math.round(p.freshSnowCm), u)} new snow` : ''} · ${formatWind(p.windKmh, u)} wind`
       : 'View tomorrow’s forecast';
 
-    // Compare's Tomorrow badge reflects the selected comparison region rather than leaking the active resort's snow across continents.
+    // Compare's Tomorrow badge reflects the selected comparison scope (My Mountains or region) rather than leaking across continents.
     const activeRegion = this.lastSnap ? getComparisonRegionForResort(this.lastSnap.resort) : null;
-    const regionResorts = getComparisonResorts(this.selectedRegionId);
-    let regionMaxFresh = activeRegion === this.selectedRegionId ? (p?.freshSnowCm ?? 0) : 0;
-    let regionForecastDate = activeRegion === this.selectedRegionId ? p?.forecastDate : undefined;
+    const inSavedScope = this.compareSavedActive && this.savedResortIds.length >= 2;
+    const regionResorts = inSavedScope
+      ? this.savedResortIds.map((id) => getResortProfile(id))
+      : getComparisonResorts(this.selectedRegionId);
+    const activeInScope = inSavedScope
+      ? Boolean(this.lastSnap && this.savedResortIds.includes(this.lastSnap.resort.id))
+      : activeRegion === this.selectedRegionId;
+    let regionMaxFresh = activeInScope ? (p?.freshSnowCm ?? 0) : 0;
+    let regionForecastDate = activeInScope ? p?.forecastDate : undefined;
     for (const r of regionResorts) {
       const feed = this.liveFeedsMap[r.id];
       const tmrw = feed?.tomorrow;
@@ -4394,6 +4593,7 @@ export class AlpineHud {
     }
     this.renderDayPlan();
     this.syncHomePinButton();
+    this.syncSavedButtonsUi();
     const pt = snap.currentPoint;
     const u = this.units;
 
@@ -5784,10 +5984,15 @@ export class AlpineHud {
           <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
         </div>
         <div class="picker-card-links">
+          <button type="button" class="card-star-btn${this.savedResortIds.includes(r.id) ? ' is-saved' : ''}" data-save-resort="${r.id}" data-save-name="${escapeMapLabel(r.name)}" aria-pressed="${this.savedResortIds.includes(r.id)}" title="${this.savedResortIds.includes(r.id) ? `Remove ${escapeMapLabel(r.name)} from My Mountains` : `Save ${escapeMapLabel(r.name)} to My Mountains`}" aria-label="${this.savedResortIds.includes(r.id) ? `Remove ${escapeMapLabel(r.name)} from My Mountains` : `Save ${escapeMapLabel(r.name)} to My Mountains`}">${this.savedResortIds.includes(r.id) ? '★' : '☆'}</button>
           <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${escapeMapLabel(r.name)} head-to-head with active resort">Compare</button>
           <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${escapeMapLabel(r.name)}">Open</button>
         </div>
       </div>`;
+    card.querySelector<HTMLButtonElement>('[data-save-resort]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.cb.onToggleSavedResort?.(r.id);
+    });
     card.querySelector<HTMLButtonElement>('[data-open-resort]')?.addEventListener('click', () => {
       this.openPickedResort(r.id);
     });
@@ -5900,7 +6105,34 @@ export class AlpineHud {
         },
       );
 
-      if (this.selectedRegionId !== activeRegionId &&
+      if (this.compareSavedActive && this.pickerOpen && this.pickerMode === 'compare') {
+        if (this.savedResortIds.length < 2) {
+          this.showSavedCompareEmptyState();
+        } else {
+          const savedSnapshot = [...this.savedResortIds];
+          const savedKey = savedSnapshot.join(',');
+          scheduleRegionalPhysicsRecommendation(
+            'picker',
+            {
+              ...benchmarkCtx,
+              regionId: this.selectedRegionId,
+              customResortIds: savedSnapshot,
+              customRegionName: 'My Mountains',
+            },
+            (savedRec) => {
+              this.lastSavedRec = savedRec;
+              if (this.compareSavedActive && this.savedResortIds.join(',') === savedKey && this.lastSnap) {
+                this.applyRegionalRecommendationDom(this.lastSnap, savedRec);
+              }
+            },
+            () => {
+              if (this.compareSavedActive && this.pickerOpen && this.pickerMode === 'compare') {
+                this.showComparisonStatus('Could not load My Mountains comparison offline.');
+              }
+            },
+          );
+        }
+      } else if (this.selectedRegionId !== activeRegionId &&
         ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
         const requestedRegionId = this.selectedRegionId;
         scheduleRegionalPhysicsRecommendation(
@@ -5967,8 +6199,14 @@ export class AlpineHud {
   ): void {
     const u = this.units;
 
-    if (!rawRec || rawRec.region.id !== this.selectedRegionId) return;
+    if (!rawRec) return;
+    if (this.compareSavedActive) {
+      if (!rawRec.isWatchlist) return;
+    } else if (rawRec.isWatchlist || rawRec.region.id !== this.selectedRegionId) {
+      return;
+    }
     if ((!this.pickerOpen || this.pickerMode !== 'compare') && this.renderEnabled) return;
+    if (this.compareFiveDayActive) return;
     this.showComparisonStatus(null);
     this.lastPickerRecFull = rawRec;
 
@@ -6007,6 +6245,7 @@ export class AlpineHud {
           winner: win,
           winnerReason: reason,
           rankings: filteredRankings,
+          isWatchlist: rawRec.isWatchlist,
         };
       }
     }
@@ -6014,7 +6253,16 @@ export class AlpineHud {
     const pw = pickerRec.winner;
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
-    const dayWord = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const briefHtml = renderMorningTripBrief({
+      rec: pickerRec,
+      feedsByResort: this.liveFeedsMap,
+      units: u,
+      dayWord,
+      isWatchlist: Boolean(pickerRec.isWatchlist),
+    });
+    this.compareMorningBriefEl.hidden = !briefHtml;
+    if (briefHtml) this.compareMorningBriefEl.innerHTML = briefHtml;
     const passTag = this.comparePassFilter ? ` (${this.comparePassFilter})` : '';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
     this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}${passTag} ${dayWord}`;

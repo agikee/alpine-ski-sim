@@ -7,11 +7,12 @@ import type { LiveResortWeatherPayload } from './liveResortFeed.ts';
 import { getResortSectorTerrain } from './ResortSectorTerrain.ts';
 import { loadBakedSectorSpec } from './resorts/sectorLoader.ts';
 import { DEFAULT_SIMULATION_FACTORS, SkierSimulation } from './SkierSimulation.ts';
-import { getComparisonResorts } from './resorts/resortRegistry.ts';
+import { getComparisonResorts, getResortProfile } from './resorts/resortRegistry.ts';
 import type {
   EquipmentMode,
   RegionId,
   RegionalRecommendation,
+  ResortProfile,
   RiderProfile,
   ScenarioId,
   SeasonId,
@@ -23,6 +24,8 @@ import type {
 
 export interface BenchmarkComparisonContext {
   regionId: RegionId;
+  customResortIds?: string[];
+  customRegionName?: string;
   scenarioId: ScenarioId;
   season: SeasonId;
   selectedHour: number;
@@ -36,6 +39,17 @@ export interface BenchmarkComparisonContext {
   activeSnap?: MountainConditionsSnapshot;
   activeTelemetry?: SimulationTelemetry;
   units?: UnitSystem;
+}
+
+function resolveBenchmarkResorts(
+  opts: Pick<BenchmarkComparisonContext, 'regionId' | 'customResortIds'>,
+): ResortProfile[] {
+  if (opts.customResortIds && opts.customResortIds.length > 0) {
+    return Array.from(new Set(opts.customResortIds))
+      .map((id) => getResortProfile(id))
+      .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i);
+  }
+  return getComparisonResorts(opts.regionId);
 }
 
 let benchmarkSim: SkierSimulation | null = null;
@@ -55,7 +69,7 @@ export function evaluateRegionalPhysicsRecommendation(
     benchmarkSim = new SkierSimulation();
   }
 
-  const resorts = getComparisonResorts(opts.regionId);
+  const resorts = resolveBenchmarkResorts(opts);
   const skierCount = opts.skierCount ?? opts.activeTelemetry?.totalSkiers ?? 280;
   const skillMix: SkillMixPreset = opts.skillMix ?? 'balanced';
   const singlesOpen = opts.singlesLineOpen ?? true;
@@ -110,6 +124,8 @@ export function evaluateRegionalPhysicsRecommendation(
 
   return computeRegionalRecommendation({
     regionId: opts.regionId,
+    customResortIds: opts.customResortIds,
+    customRegionName: opts.customRegionName,
     scenarioId: opts.scenarioId,
     season: opts.season,
     equipmentMode: opts.equipmentMode,
@@ -126,7 +142,7 @@ export function evaluateRegionalPhysicsRecommendation(
 // Both the worker and the main-thread fallback must use the actual sector of
 // every ranked resort. A failed import leaves the last successful comparison visible.
 export async function loadRegionalPhysicsRecommendation(ctx: BenchmarkComparisonContext): Promise<RegionalRecommendation> {
-  await Promise.all(getComparisonResorts(ctx.regionId).map(resort => loadBakedSectorSpec(resort.id)));
+  await Promise.all(resolveBenchmarkResorts(ctx).map(resort => loadBakedSectorSpec(resort.id)));
   return evaluateRegionalPhysicsRecommendation(ctx);
 }
 

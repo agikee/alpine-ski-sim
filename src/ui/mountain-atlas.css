@@ -78,6 +78,43 @@
   font-size: var(--atlas-fs-meta);
   font-weight: 650;
 }
+.save-resort-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #cfd2e0;
+  background: #ffffff;
+  color: var(--atlas-dim);
+  font: 650 12px/1 var(--atlas-font);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.save-resort-btn .save-star { font-size: 13px; line-height: 1; }
+.save-resort-btn.is-saved {
+  background: #eef0ff;
+  border-color: var(--atlas-blue);
+  color: var(--atlas-blue);
+}
+.save-resort-btn:active { transform: scale(0.96); }
+.save-resort-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .save-resort-btn:hover {
+    border-color: var(--atlas-blue);
+    color: var(--atlas-ink);
+    background: #f3f4fc;
+  }
+  .save-resort-btn.is-saved:hover {
+    background: #e4e6ff;
+    color: var(--atlas-blue);
+  }
+}
 .atlas-terrain {
   position: relative;
   width: 100%;
@@ -1143,6 +1180,159 @@ dialog.resort-picker-dialog {
 #picker-compare .compare-top-bar {
   display: grid;
   gap: 8px;
+}
+#picker-compare .compare-scope-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#picker-compare .compare-scope-row .comparison-location {
+  flex: 1 1 260px;
+  margin: 0;
+  transition: opacity 150ms var(--atlas-ease);
+}
+#picker-compare .compare-scope-row .comparison-location.is-dimmed {
+  opacity: 0.62;
+}
+#picker-compare .compare-saved-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 13px;
+  border-radius: 9px;
+  border: 1px solid #cfd2e0;
+  background: #ffffff;
+  color: var(--atlas-ink);
+  font: 650 13px/1 var(--atlas-font);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+#picker-compare .compare-saved-btn span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ececf6;
+  color: var(--atlas-dim);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#picker-compare .compare-saved-btn.active {
+  background: var(--atlas-blue);
+  border-color: var(--atlas-blue);
+  color: #ffffff;
+}
+#picker-compare .compare-saved-btn.active span {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+#picker-compare .compare-saved-btn:active { transform: scale(0.97); }
+#picker-compare .compare-saved-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  #picker-compare .compare-saved-btn:not(.active):hover {
+    border-color: var(--atlas-blue);
+    background: #f3f4fc;
+  }
+}
+.saved-empty-copy {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--atlas-ink);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.saved-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compare-morning-brief {
+  display: grid;
+  gap: 6px;
+  padding: 11px 14px;
+  border-radius: 11px;
+  background: #f5f5fc;
+  border: 1px solid #d6d8ea;
+  border-left: 3px solid var(--atlas-blue);
+  color: var(--atlas-ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.compare-morning-brief[hidden] { display: none; }
+.compare-morning-brief .brief-lead {
+  margin: 0;
+  font-weight: 500;
+}
+.compare-morning-brief .brief-lead strong {
+  font-weight: 750;
+  color: var(--atlas-ink);
+}
+.compare-morning-brief .brief-notes {
+  display: grid;
+  gap: 4px;
+  font-size: 12.2px;
+  color: var(--atlas-dim);
+}
+.compare-morning-brief .brief-item.is-wind {
+  color: #9a3412;
+  font-weight: 600;
+}
+.compare-morning-brief .brief-item.is-storm {
+  color: #2f2ab5;
+  font-weight: 600;
+}
+.brief-5day-link {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 2px;
+  color: var(--atlas-blue);
+  font: 700 12.2px/1.2 var(--atlas-font);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.brief-5day-link:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; border-radius: 3px; }
+.card-star-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid #cfd2e0;
+  background: #ffffff;
+  color: var(--atlas-dim);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.card-star-btn.is-saved {
+  background: #eef0ff;
+  border-color: var(--atlas-blue);
+  color: var(--atlas-blue);
+}
+.card-star-btn:active { transform: scale(0.94); }
+.card-star-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .card-star-btn:hover {
+    border-color: var(--atlas-blue);
+    color: var(--atlas-blue);
+    background: #f3f4fc;
+  }
 }
 #picker-compare .compare-controls-row {
   display: flex;
@@ -2269,7 +2459,7 @@ dialog.resort-picker-dialog {
   }
   .hud-topbar.zen-hidden { display: none; }
   .atlas-mast { flex: none; padding-bottom: 15px; border-bottom: 1px solid var(--atlas-line); }
-  .hud-topbar .brand-group { display: block; overflow: visible; flex: none; }
+  .hud-topbar .brand-group { display: grid; gap: 6px; justify-items: start; overflow: visible; flex: none; }
   #btn-resort-picker { width: 100%; gap: 9px; }
   .resort-nameplate { gap: 5px; }
   .resort-nameplate .brand-title { font-size: clamp(29px,2.8vw,43px); white-space: normal; overflow-wrap: anywhere; }
@@ -2360,7 +2550,10 @@ dialog.resort-picker-dialog {
     padding: 6px max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));
     border: 0; border-bottom: 1px solid var(--atlas-line); border-radius: 0; box-shadow: none;
   }
-  .brand-group { flex: 1; min-width: 0; overflow: hidden; }
+  .brand-group { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 6px; }
+  .brand-group #btn-resort-picker { flex: 1 1 auto; min-width: 0; }
+  .brand-group .save-resort-btn { flex: none; width: 32px; height: 32px; padding: 0; border-radius: 8px; }
+  .brand-group .save-resort-btn .save-label { display: none; }
   #btn-resort-picker { grid-template-columns: minmax(0,auto) auto; align-items: center; justify-content: start; gap: 1px 7px; }
   .resort-nameplate { display: contents; }
   .atlas-region { grid-row: 1; grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -5711,7 +5904,12 @@ body.is-placing-obstacle canvas {
   .plan-compare-btn:active,
   .guide-report-cta:active,
   .resort-picker-dialog .picker-footer #btn-share-compare:active,
-  .quick-sim-chip:active {
+  .quick-sim-chip:active,
+  .save-resort-btn:active,
+  #picker-compare .compare-saved-btn:active,
+  .card-star-btn:active,
+  .fiveday-cta-btn:active,
+  .fiveday-cell-btn:active {
     transform: none;
   }
 }

@@ -273,6 +273,7 @@ export interface RegionalRecommendation {
   winner: RegionalResortRanking;
   winnerReason: string;
   rankings: RegionalResortRanking[];
+  isWatchlist?: boolean;
 }
 
 export type SkierArchetype =

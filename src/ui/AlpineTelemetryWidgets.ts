@@ -16,6 +16,7 @@ import type {
   CompassOctant,
   ElevationBandId,
   ForecastDay,
+  RegionalRecommendation,
   ResortProfile,
   UnitSystem,
   VerticalMountainTelemetry,
@@ -615,8 +616,11 @@ export function renderRegionalFiveDayMatrix(params: RegionalFiveDayParams): stri
     hasMeaningfulSnow && peakDay && peakDay.freshSnowCm >= 3
       ? `Peak storm: ${peakResort.name} · ${peakHdr.short} ${peakHdr.sub} (+${formatDepth(Math.round(peakDay.freshSnowCm), units).replace(' ', '\u00A0')})`
       : `Best 5-day window: ${peakResort.name} · ${peakHdr.short} ${peakHdr.sub}`;
+  const totalLeader = rows[0];
   const calloutSub = peakDay
-    ? `${peakResort.name} leads ${regionName}${passSuffix} with ${peakTotal >= 1 ? `${formatDepth(Math.round(peakTotal), units)} 5-day snow` : 'the cleanest dry-snow stretch'} · ${formatTemp(Math.round(peakDay.baseTempMaxC), units)} base high, ${formatWind(peakDay.maxWindKmh, units)} peak wind.`
+    ? peakResort.id !== totalLeader.resort.id && totalLeader.totalSnowCm > peakTotal
+      ? `Biggest single-day storm in ${regionName}${passSuffix} · ${totalLeader.resort.name} leads the 5-day total at ${formatDepth(Math.round(totalLeader.totalSnowCm), units)} · ${formatTemp(Math.round(peakDay.baseTempMaxC), units)} base high, ${formatWind(peakDay.maxWindKmh, units)} peak wind.`
+      : `${peakResort.name} leads ${regionName}${passSuffix} with ${peakTotal >= 1 ? `${formatDepth(Math.round(peakTotal), units)} 5-day snow` : 'the cleanest dry-snow stretch'} · ${formatTemp(Math.round(peakDay.baseTempMaxC), units)} base high, ${formatWind(peakDay.maxWindKmh, units)} peak wind.`
     : '';
   const ctaDay: ForecastDay = peakDayIdx === 1 ? 'tomorrow' : 'today';
   const ctaLabel =
@@ -706,5 +710,80 @@ export function renderRegionalFiveDayMatrix(params: RegionalFiveDayParams): stri
       </table>
     </div>
     <p class="fiveday-footnote">24h snowfall ends 16:00 resort time (overnight + ski day). Click Today or Tmrw on any resort to inspect it in 3D.${loadingNote}</p>
+  `;
+}
+
+export interface MorningBriefParams {
+  rec: RegionalRecommendation;
+  feedsByResort: Record<string, LiveResortWeatherPayload>;
+  units: UnitSystem;
+  dayWord: 'today' | 'tomorrow';
+  isWatchlist: boolean;
+}
+
+/**
+ * Concise OpenSnow-style Morning Trip Brief inside Compare summarizing the #1 pick,
+ * any wind-hold risk, and the strongest 5-day storm lookahead across compared mountains.
+ */
+export function renderMorningTripBrief(params: MorningBriefParams): string {
+  const { rec, feedsByResort, units, dayWord, isWatchlist } = params;
+  if (!rec.rankings.length) return '';
+  const winner = rec.winner;
+  if (winner.simTelemetry?.openLiftsCount === 0) return '';
+
+  const shortName = (name: string) =>
+    name.replace(/ Mountain Resort| Snow Park| Ski Resort| Resort| California| Mountain/i, '');
+  const scopeLabel = isWatchlist ? 'your saved mountains' : rec.region.name;
+  const runnerUp = rec.rankings[1];
+  const winWin = winner.bestWindow ?? '09:00–12:00';
+  const winName = shortName(winner.resort.name);
+
+  let lead = '';
+  if (winner.freshCm >= 8) {
+    lead = `Fresh snow favors <strong>${escapeHtml(winName)}</strong> ${dayWord} (+${escapeHtml(formatDepth(winner.freshCm, units))}, ${winner.score.toFixed(1)}/10 · best ${escapeHtml(winWin)}).`;
+  } else if (runnerUp && winner.score - runnerUp.score >= 0.4) {
+    lead = `<strong>${escapeHtml(winName)}</strong> leads ${escapeHtml(scopeLabel)} ${dayWord} at ${winner.score.toFixed(1)}/10 (+${(winner.score - runnerUp.score).toFixed(1)} vs ${escapeHtml(shortName(runnerUp.resort.name))}), peaking ${escapeHtml(winWin)}.`;
+  } else {
+    lead = `Close call across ${escapeHtml(scopeLabel)} ${dayWord}: <strong>${escapeHtml(winName)}</strong> edges ahead at ${winner.score.toFixed(1)}/10 (best ${escapeHtml(winWin)}).`;
+  }
+
+  const windy = rec.rankings.filter((r) => r.windHoldActive || r.windKmh >= 60);
+  const windAlert =
+    windy.length > 0
+      ? (() => {
+          const maxW = Math.max(...windy.map((w) => w.windKmh));
+          const names = windy.slice(0, 2).map((w) => shortName(w.resort.name)).join(' & ');
+          return `<span class="brief-item is-wind">Wind watch: ${escapeHtml(names)} (${escapeHtml(formatWind(maxW, units))} summit) — stick to sheltered lifts.</span>`;
+        })()
+      : '';
+
+  let bestStormCm = 0;
+  let bestStormResort = '';
+  let bestStormDay: LiveDailyOutlookDay | null = null;
+  let bestStormIdx = 0;
+  for (const row of rec.rankings) {
+    const days = feedsByResort[row.resort.id]?.dailyOutlook;
+    if (!days?.length) continue;
+    days.slice(0, 5).forEach((d, idx) => {
+      if (d.freshSnowCm > bestStormCm) {
+        bestStormCm = d.freshSnowCm;
+        bestStormResort = shortName(row.resort.name);
+        bestStormDay = d;
+        bestStormIdx = idx;
+      }
+    });
+  }
+  const stormAlert =
+    bestStormDay && bestStormCm >= 8
+      ? (() => {
+          const hdr = formatShortDayHeader((bestStormDay as LiveDailyOutlookDay).date, bestStormIdx);
+          return `<span class="brief-item is-storm">5-day storm: up to +${escapeHtml(formatDepth(Math.round(bestStormCm), units))} at ${escapeHtml(bestStormResort)} (${escapeHtml(hdr.short)} ${escapeHtml(hdr.sub)}). <button type="button" class="brief-5day-link" data-open-fiveday="true">5-Day matrix →</button></span>`;
+        })()
+      : '';
+
+  const details = [windAlert, stormAlert].filter(Boolean).join('');
+  return `
+    <p class="brief-lead">${lead}</p>
+    ${details ? `<div class="brief-notes">${details}</div>` : ''}
   `;
 }

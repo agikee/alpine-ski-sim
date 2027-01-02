@@ -108,6 +108,77 @@ function resortRow(resort: DirectoryResort) {
   row.append(text, element('span', action));
   return row;
 }
+function buildWatchlistSection(onChanged: () => void): HTMLElement | null {
+  let savedIds: string[] = [];
+  try {
+    const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
+    if (Array.isArray(prefs.savedResortIds)) {
+      savedIds = prefs.savedResortIds.filter((id: unknown): id is string => typeof id === 'string');
+    }
+  } catch {
+    return null;
+  }
+  const savedResorts = savedIds
+    .map(id => byId.get(id))
+    .filter((r): r is DirectoryResort => Boolean(r));
+  if (savedResorts.length === 0) return null;
+
+  const section = element('section');
+  section.className = 'directory-watchlist';
+  section.setAttribute('aria-labelledby', 'watchlist-title');
+
+  const head = element('div');
+  head.className = 'directory-watchlist-head';
+  const title = element('h2', 'My mountains');
+  title.id = 'watchlist-title';
+  head.append(title);
+
+  if (savedResorts.length >= 2) {
+    const compareHref = `?resort=${encodeURIComponent(savedResorts[0].id)}&compare=saved`;
+    const compareBtn = link(`Compare my ${savedResorts.length} mountains →`, compareHref, 'watchlist-compare-btn');
+    attachInPageResortNav(compareBtn);
+    head.append(compareBtn);
+  }
+
+  const grid = element('div');
+  grid.className = 'directory-watchlist-grid';
+  for (const resort of savedResorts) {
+    const item = element('div');
+    item.className = 'watchlist-card';
+    const mainLink = link('', '?resort=' + encodeURIComponent(resort.id), 'watchlist-card-link');
+    attachInPageResortNav(mainLink);
+    const text = element('span');
+    text.append(
+      element('strong', resort.name),
+      element('small', [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place),
+    );
+    mainLink.append(text);
+
+    const removeBtn = element('button', '★');
+    removeBtn.type = 'button';
+    removeBtn.className = 'watchlist-unstar-btn';
+    removeBtn.title = `Remove ${resort.name} from My Mountains`;
+    removeBtn.setAttribute('aria-label', `Remove ${resort.name} from My Mountains`);
+    removeBtn.addEventListener('click', () => {
+      try {
+        const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
+        const next = (Array.isArray(prefs.savedResortIds) ? prefs.savedResortIds : []).filter(
+          (id: unknown) => id !== resort.id,
+        );
+        if (next.length > 0) prefs.savedResortIds = next;
+        else delete prefs.savedResortIds;
+        localStorage.setItem('alpineski_user_prefs_v1', JSON.stringify(prefs));
+      } catch { /* Storage optional */ }
+      onChanged();
+    });
+
+    item.append(mainLink, removeBtn);
+    grid.append(item);
+  }
+
+  section.append(head, grid);
+  return section;
+}
 function buildFeaturedSection(): HTMLElement | null {
   const picks = FEATURED_3D_IDS.map(id => byId.get(id)).filter((r): r is DirectoryResort => !!r && r.kind === 'mountain');
   if (!picks.length) return null;
@@ -196,6 +267,7 @@ function directory() {
       home.append(row);
     }
   } catch { /* Browsing also works without storage. */ }
+  const watchlist = buildWatchlistSection(() => directory());
   const featured = buildFeaturedSection();
   const compareSection = buildCompareRegionsSection();
   const validCountry = countries.has(country);
@@ -214,7 +286,7 @@ function directory() {
   if (validCountry) body.replaceChildren(back, titleEl, searchWrap, summary, result);
   else {
     shell.classList.add('directory-home');
-    body.replaceChildren(...[titleEl, subtitleEl, searchWrap, home, featured, compareSection, summary, result].filter((n): n is HTMLElement => !!n));
+    body.replaceChildren(...[titleEl, subtitleEl, searchWrap, home, watchlist, featured, compareSection, summary, result].filter((n): n is HTMLElement => !!n));
   }
   const render = () => {
     result.replaceChildren();

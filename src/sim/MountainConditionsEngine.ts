@@ -28,6 +28,7 @@ import {
   RESORT_LIST,
   getComparisonRegionSpec,
   getComparisonResorts,
+  getResortProfile,
 } from './resorts/resortRegistry.ts';
 import {
   computeWetBulbTempC,
@@ -3370,6 +3371,8 @@ export function computeResortComparisonScores(
 
 export interface RegionalRecommendationOptions {
   regionId: RegionId;
+  customResortIds?: string[];
+  customRegionName?: string;
   scenarioId: ScenarioId;
   season: SeasonId;
   equipmentMode?: EquipmentMode;
@@ -3540,8 +3543,16 @@ function computeResortHourlyScores(
  */
 export function computeRegionalRecommendation(opts: RegionalRecommendationOptions): RegionalRecommendation {
   const units = opts.units ?? 'metric';
-  const region = getComparisonRegionSpec(opts.regionId);
-  const resorts = getComparisonResorts(opts.regionId);
+  const isWatchlist = Boolean(opts.customResortIds && opts.customResortIds.length > 0);
+  const baseRegion = getComparisonRegionSpec(opts.regionId);
+  const region = isWatchlist
+    ? { ...baseRegion, name: opts.customRegionName ?? 'My Mountains' }
+    : baseRegion;
+  const resorts = isWatchlist
+    ? Array.from(new Set(opts.customResortIds!))
+      .map((id) => getResortProfile(id))
+      .filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i)
+    : getComparisonResorts(opts.regionId);
   const targetHour = opts.activeSnap?.selectedHour ?? 10.5;
   const qHour = Math.round(targetHour * 4) / 4;
   const equipMode = opts.equipmentMode ?? 'both';
@@ -3690,6 +3701,7 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
       winner: fallbackRow,
       winnerReason: `No modeled resorts found for ${region.name}.`,
       rankings: [],
+      ...(isWatchlist ? { isWatchlist: true } : {}),
     };
   }
   const winner = rankings[0];
@@ -3755,6 +3767,7 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
     winner,
     winnerReason,
     rankings,
+    ...(isWatchlist ? { isWatchlist: true } : {}),
   };
 }
 
