@@ -964,6 +964,81 @@ dialog.resort-picker-dialog {
 .resort-picker-dialog .resort-browse-row:focus-visible { outline-color: var(--atlas-blue); }
 
 /* Unified alpine-paper Compare Conditions view inside #resort-picker-popover */
+#picker-compare .compare-top-bar {
+  display: grid;
+  gap: 8px;
+}
+#picker-compare .compare-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#picker-compare .forecast-day-switch {
+  background: #ececf4;
+  border-color: #d5d7e2;
+  padding: 2px;
+}
+#picker-compare .day-switch-btn {
+  color: var(--atlas-dim);
+  padding: 5px 10px;
+  font-size: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  #picker-compare .day-switch-btn:not(.active):hover {
+    color: var(--atlas-ink);
+    background: #dfe1ee;
+  }
+}
+#picker-compare .day-switch-btn.active {
+  background: var(--atlas-blue);
+  color: #ffffff;
+}
+#picker-compare .compare-crowd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 3px 2px 9px;
+  border-radius: 999px;
+  background: #ececf4;
+  border: 1px solid #d5d7e2;
+}
+#picker-compare .compare-crowd-label {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--atlas-dim);
+  margin-right: 4px;
+}
+#picker-compare .crowd-preset-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--atlas-dim);
+  font: 600 12px/1 var(--atlas-font);
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 150ms var(--atlas-ease), color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+#picker-compare .crowd-preset-btn:active {
+  transform: scale(0.97);
+}
+#picker-compare .crowd-preset-btn:focus-visible {
+  outline: 2px solid var(--atlas-blue);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  #picker-compare .crowd-preset-btn:not(.active):hover {
+    color: var(--atlas-ink);
+    background: #dfe1ee;
+  }
+}
+#picker-compare .crowd-preset-btn.active {
+  background: var(--atlas-blue);
+  color: #ffffff;
+  font-weight: 700;
+}
 #resort-picker-popover .comparison-location {
   color: var(--atlas-ink);
   font-size: var(--atlas-fs-meta);

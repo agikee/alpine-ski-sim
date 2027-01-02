@@ -1,4 +1,4 @@
-import { fetchLiveResortWeather, isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
+import { fetchLiveResortsBatch, fetchLiveResortWeather, isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
 import type { ResortProfile } from './types.ts';
 import { publicForecastMaxAge } from './publicForecastCadence.ts';
 import { resortClock } from './trailReports.ts';
@@ -126,5 +126,34 @@ export async function ensureTomorrowForecast(
     return enriched;
   } catch {
     return feed;
+  }
+}
+
+/**
+ * Hydrates `.tomorrow` for all resorts in a comparison region missing it using a single
+ * batched Open-Meteo call so multi-mountain Tomorrow comparisons stay fast and rate-limit safe.
+ */
+export async function ensureTomorrowForRegion(
+  resorts: ResortProfile[],
+  feeds: Record<string, LiveResortWeatherPayload>,
+): Promise<Record<string, LiveResortWeatherPayload>> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return {};
+  const missing = resorts.filter((r) => feeds[r.id] && !feeds[r.id].tomorrow?.hourlySlots?.length);
+  if (missing.length === 0) return {};
+  try {
+    const batch = await fetchLiveResortsBatch(missing, false);
+    const updates: Record<string, LiveResortWeatherPayload> = {};
+    for (const resort of missing) {
+      const fresh = batch[resort.id];
+      const base = feeds[resort.id];
+      if (fresh?.tomorrow?.hourlySlots?.length && base) {
+        const enriched: LiveResortWeatherPayload = { ...base, tomorrow: fresh.tomorrow };
+        recent.set(resort.id, enriched);
+        updates[resort.id] = enriched;
+      }
+    }
+    return updates;
+  } catch {
+    return {};
   }
 }

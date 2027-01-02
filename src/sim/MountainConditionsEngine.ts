@@ -25,8 +25,8 @@ import { HEAVENLY_TAHOE_PROFILE, HEAVENLY_TAHOE_SCENARIOS } from './resorts/heav
 import {
   DEFAULT_FORECAST_SCENARIOS,
   RESORT_LIST,
-  getRegionSpec,
-  getResortsByRegion,
+  getComparisonRegionSpec,
+  getComparisonResorts,
 } from './resorts/resortRegistry.ts';
 import {
   computeWetBulbTempC,
@@ -3434,6 +3434,33 @@ const RIDER_PROFILE_LABELS: Record<RiderProfile, string> = {
   mogul_expert: 'Mogul Expert',
 };
 
+/** Human-friendly summary of simulated slope feel & lift lines (replaces raw telemetry strings). */
+export function formatSkierSimSummary(st: SimulationTelemetry, units: UnitSystem = 'metric'): string {
+  const bumps =
+    st.peakMogulReliefCm >= 26
+      ? `${formatDepth(st.peakMogulReliefCm, units)} moguls`
+      : st.peakMogulReliefCm >= 12
+        ? 'light bumps'
+        : 'smooth groomers';
+  const grip =
+    st.scrapedIcePct >= 26
+      ? `${Math.round(st.scrapedIcePct)}% icy patches`
+      : st.scrapedIcePct >= 10
+        ? 'firm snow'
+        : 'clean grip';
+  const lift =
+    st.openLiftsCount === 0
+      ? 'lifts closed'
+      : st.liftWaitAvgSec >= 45
+        ? `~${Math.max(1, Math.round(st.liftWaitAvgSec / 60))} min lift lines`
+        : st.totalSkiers >= 360
+          ? 'busy lift lines'
+          : st.totalSkiers >= 200
+            ? 'short lift lines'
+            : 'walk-on lifts';
+  return `${bumps}, ${grip}, ${lift}`;
+}
+
 function computeResortHourlyScores(
   snap: MountainConditionsSnapshot,
   curScore: number,
@@ -3459,9 +3486,18 @@ function computeResortHourlyScores(
     return { hour: Math.round(p.hour), raw: clamp(p.rideScore + mod, 1.2, 9.9) };
   });
 
+  // Anchor the hourly curve to the multi-factor headline score (curScore) at snap.selectedHour
+  // so the hourly table and the Overall X.X/10 ranking badge always agree on the same scale.
+  const selH = clamp(snap.selectedHour, rawByHour[0].hour, rawByHour[rawByHour.length - 1].hour);
+  const loIdx = clamp(Math.floor(selH - rawByHour[0].hour), 0, rawByHour.length - 1);
+  const hiIdx = clamp(loIdx + 1, 0, rawByHour.length - 1);
+  const frac = clamp(selH - rawByHour[loIdx].hour, 0, 1);
+  const rawAtSelected = rawByHour[loIdx].raw + (rawByHour[hiIdx].raw - rawByHour[loIdx].raw) * frac;
+  const anchorShift = curScore - rawAtSelected;
+
   const hourlyScores = rawByHour.map(({ hour, raw }) => ({
     hour,
-    score: Number(raw.toFixed(1)),
+    score: Number(clamp(raw + anchorShift, 1.0, 9.9).toFixed(1)),
   }));
 
   let bestStartIdx = 0;
@@ -3491,8 +3527,8 @@ function computeResortHourlyScores(
  */
 export function computeRegionalRecommendation(opts: RegionalRecommendationOptions): RegionalRecommendation {
   const units = opts.units ?? 'metric';
-  const region = getRegionSpec(opts.regionId);
-  const resorts = getResortsByRegion(opts.regionId);
+  const region = getComparisonRegionSpec(opts.regionId);
+  const resorts = getComparisonResorts(opts.regionId);
   const targetHour = opts.activeSnap?.selectedHour ?? 10.5;
   const qHour = Math.round(targetHour * 4) / 4;
   const equipMode = opts.equipmentMode ?? 'both';
@@ -3523,7 +3559,7 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
       const tProv = opts.terrainsByResort?.[resort.id] ?? DEFAULT_BOWL_TERRAIN_PROVIDER;
       const livePayload = opts.liveFeeds?.[resort.id];
       dataSourceTag = livePayload ? 'live' : 'preset';
-      const evalKey = `${resort.id}|${tProv.id}|${opts.scenarioId}|${opts.season}|${equipMode}|${opts.riderProfile ?? 'all'}|${qHour}|${units}|${livePayload ? livePayload.fetchedAtMs : 'preset'}`;
+      const evalKey = `${resort.id}|${tProv.id}|${opts.scenarioId}|${opts.season}|${equipMode}|${opts.riderProfile ?? 'all'}|${qHour}|${units}|${livePayload ? `${livePayload.fetchedAtMs}:${livePayload.targetDay ?? 'today'}:${livePayload.forecastDate ?? ''}` : 'preset'}`;
       const cached = REGIONAL_EVAL_CACHE.get(evalKey);
       if (cached) {
         snap = cached.snap;
@@ -3577,6 +3613,18 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
 
     const { hourlyScores, bestWindow } = computeResortHourlyScores(snap, exp.overallScore, opts.riderProfile);
 
+    const ratingLabel = simTelem?.openLiftsCount === 0
+      ? 'Lifts Closed'
+      : exp.overallScore < 5.8
+        ? (simTelem?.scrapedIcePct ?? 0) >= 26
+          ? 'Firm / Icy'
+          : windHoldActive
+            ? 'Wind Hold'
+            : 'Challenging'
+        : exp.overallScore < 7.2 && /^prime go$/i.test(snap.verdict.ratingLabel)
+          ? 'Fair Conditions'
+          : snap.verdict.ratingLabel;
+
     entries.push({
       exp,
       row: {
@@ -3584,7 +3632,7 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
         rank: 1,
         score: exp.overallScore,
         tier: exp.tier,
-        ratingLabel: simTelem?.openLiftsCount === 0 ? 'Lifts Closed' : snap.verdict.ratingLabel,
+        ratingLabel,
         freshCm,
         baseCm,
         windKmh,
@@ -3659,11 +3707,7 @@ export function computeRegionalRecommendation(opts: RegionalRecommendationOption
           : '';
     const simTelem = winner.simTelemetry;
     const simProof = simTelem
-      ? ` — Sim: ${
-          units === 'imperial'
-            ? `${Math.round(simTelem.avgSpeedKmh * 0.621371)} mph`
-            : `${Math.round(simTelem.avgSpeedKmh)} km/h`
-        } avg, ${formatDepth(simTelem.peakMogulReliefCm, units)} bumps, ${Math.round(simTelem.scrapedIcePct)}% ice, ${Math.round(simTelem.liftWaitAvgSec)}s lift`
+      ? ` · ${formatSkierSimSummary(simTelem, units)}`
       : '';
     winnerReason =
       Number(delta) >= 0.1

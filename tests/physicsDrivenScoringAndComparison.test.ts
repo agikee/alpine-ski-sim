@@ -9,7 +9,11 @@ import {
 import { evaluateRegionalPhysicsRecommendation } from '../src/sim/ResortPhysicsBenchmark.ts';
 import { getResortSectorTerrain } from '../src/sim/ResortSectorTerrain.ts';
 import { DEFAULT_SIMULATION_FACTORS, SkierSimulation } from '../src/sim/SkierSimulation.ts';
-import { getResortProfile } from '../src/sim/resorts/resortRegistry.ts';
+import {
+  getComparisonRegionForResort,
+  getComparisonResorts,
+  getResortProfile,
+} from '../src/sim/resorts/resortRegistry.ts';
 import type { SimulationTelemetry } from '../src/sim/types.ts';
 
 describe('Physics-driven live scoring & multi-resort comparison', () => {
@@ -97,13 +101,34 @@ describe('Physics-driven live scoring & multi-resort comparison', () => {
     });
 
     expect(rec.rankings).toHaveLength(4);
-    expect(rec.winnerReason).toContain('— Sim:');
+    expect(rec.winnerReason).not.toContain('— Sim:');
+    expect(rec.winnerReason).toMatch(/lift|grip|groomers|moguls|bumps/i);
     for (const r of rec.rankings) {
       expect(r.simTelemetry).toBeDefined();
       expect(r.simTelemetry!.activeSkiers).toBeGreaterThan(0);
       expect(r.simTelemetry!.avgSpeedKmh).toBeGreaterThan(0);
       expect(r.simTelemetry!.avgSpeedRatio!).toBeGreaterThan(0);
+      // Hourly score at selected hour (11:00) must reconcile with the headline Overall score
+      const h11 = r.hourlyScores?.find((p) => p.hour === 11)?.score;
+      expect(h11).toBeDefined();
+      expect(Math.abs((h11 ?? 0) - r.score)).toBeLessThanOrEqual(0.15);
     }
+  });
+
+  it('provides multi-resort comparison regions for South Korea, European Alps, and nearby fallback for solo regions', () => {
+    const gangwon = getComparisonResorts('south_korea_gangwon');
+    expect(gangwon.length).toBeGreaterThanOrEqual(5);
+    expect(gangwon.some((r) => r.id === 'kr-phoenix-pyeongchang')).toBe(true);
+    expect(getComparisonRegionForResort(gangwon[0])).toBe('south_korea_gangwon');
+
+    const swiss = getComparisonResorts('swiss_alps');
+    expect(swiss.length).toBeGreaterThanOrEqual(4);
+    expect(swiss.some((r) => r.id === 'epic-verbier-ch')).toBe(true);
+
+    // Solo scheduled region (Tohoku / Zao Onsen) expands to nearby Japanese resorts for comparison
+    const tohokuCompare = getComparisonResorts('tohoku');
+    expect(tohokuCompare.length).toBeGreaterThanOrEqual(2);
+    expect(tohokuCompare[0].id).toBe('zao-onsen-jp');
   });
 
   it('propagates crowd, singles-line, and warm What-If overrides into non-active sibling resorts via physics benchmarks', () => {

@@ -33,6 +33,7 @@ import {
   formatElev,
   formatHourLabel, SCENARIO_SOLAR_DAY,
   formatPrecipRain,
+  formatSkierSimSummary,
   formatSnowRate,
   formatTemp,
   formatVisibility,
@@ -50,6 +51,8 @@ import {
   DEFAULT_FORECAST_SCENARIOS,
   REGION_LIST,
   RESORT_LIST,
+  getComparisonRegionForResort,
+  getComparisonRegionSpec,
   getResortsByRegion,
   getRegionSpec,
   getResortProfile,
@@ -70,6 +73,7 @@ import type {
   PlayerLapSummary,
   RegionId,
   RegionalRecommendation,
+  ResortProfile,
   RiderProfile,
   ScenarioId,
   SimulationFactors,
@@ -260,6 +264,7 @@ const HOURLY_SKY: Record<'sun' | 'partly' | 'cloud' | 'snow' | 'wind', string> =
 
 const HUD_ICON_PATHS = {
   plan: '<path d="M4 17c-2 0-2-4 1-4h6c3 0 3-4 0-4H8"/><circle cx="5" cy="17" r="1.5"/><path d="M8 10V3l6 2-6 2"/>',
+  compare: '<path d="M3 16h14M5 16V9m5 7V5m5 11v-5"/>',
   map: '<path d="m2 5 5-2 6 2 5-2v12l-5 2-6-2-5 2zM7 3v12m6-10v12"/>',
   snow: '<path d="M10 2v16M3 6l14 8M3 14l14-8M8 4l2 2 2-2m-4 12 2-2 2 2M3 9l3-1V5m8 10v-3l3-1M3 11l3 1v3m8-10v3l3 1"/>',
   report: '<path d="M13 3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M11 3l5 5m-5-5v5h5M7 11h5m-5 3h3"/>',
@@ -462,6 +467,9 @@ export class AlpineHud {
   private readonly pickerCompare: HTMLElement;
   private readonly pickerCompareStatus: HTMLElement;
   private readonly pickerViewButton: HTMLButtonElement;
+  private readonly compareNavBtn: HTMLButtonElement;
+  private readonly compareDaySwitchEl: HTMLElement;
+  private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
   private readonly directoryRegion: HTMLSelectElement;
   private readonly passFilter: HTMLSelectElement;
   private browseRegion = 'all';
@@ -917,6 +925,7 @@ export class AlpineHud {
           <span id="ride-entry-trail" hidden></span>
         </button>
         <nav class="mountain-nav" aria-label="Mountain controls">
+          <button type="button" class="hud-btn" id="btn-compare-resorts" aria-expanded="false" aria-controls="resort-picker-popover">${hudIcon('compare')}<span>Compare</span></button>
           <button type="button" class="hud-btn" id="btn-day-plan" aria-expanded="false" aria-controls="day-plan">${hudIcon('plan')}<span>Day plan</span></button>
           <button type="button" class="hud-btn" id="btn-trail-collapse" aria-expanded="false" aria-controls="trail-map-card">${hudIcon('map')}<span>Trail map</span></button>
           <button type="button" class="hud-btn" id="btn-drawer" aria-expanded="false" aria-controls="lab-drawer">${hudIcon('snow')}<span>Conditions</span></button>
@@ -1179,7 +1188,21 @@ export class AlpineHud {
           <p class="resort-browse-pod">Locations from Ikon Pass, <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a> and <a href="https://openskistats.org/ski-areas/" target="_blank" rel="noopener">OpenSkiStats / OpenSkiMap</a>, © OpenStreetMap contributors.</p>
         </section>
         <div id="picker-compare" class="picker-compare" hidden>
-          <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
+          <div class="compare-top-bar">
+            <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
+            <div class="compare-controls-row">
+              <div class="forecast-day-switch" id="compare-day-switch" role="group" aria-label="Comparison day" hidden>
+                <button type="button" class="day-switch-btn active" data-forecast-day="today" aria-pressed="true">Today</button>
+                <button type="button" class="day-switch-btn" data-forecast-day="tomorrow" aria-pressed="false">Tomorrow</button>
+              </div>
+              <div class="compare-crowd-group" role="group" aria-label="Simulated crowd level">
+                <span class="compare-crowd-label">Crowd</span>
+                <button type="button" class="crowd-preset-btn" data-crowd-preset="120" aria-pressed="false">Quiet</button>
+                <button type="button" class="crowd-preset-btn active" data-crowd-preset="260" aria-pressed="true">Normal</button>
+                <button type="button" class="crowd-preset-btn" data-crowd-preset="460" aria-pressed="false">Busy</button>
+              </div>
+            </div>
+          </div>
           <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
           <div id="picker-compare-content" class="picker-compare-content" hidden>
             <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
@@ -1786,8 +1809,29 @@ export class AlpineHud {
     this.pickerCompare = root.querySelector('#picker-compare')!;
     this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
     this.pickerViewButton = root.querySelector('#btn-picker-view')!;
+    this.compareNavBtn = root.querySelector('#btn-compare-resorts')!;
+    this.compareDaySwitchEl = root.querySelector('#compare-day-switch')!;
+    this.crowdPresetButtons = root.querySelectorAll<HTMLButtonElement>('[data-crowd-preset]');
+    this.crowdPresetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const count = Number.parseInt(btn.dataset.crowdPreset ?? '260', 10);
+        if (!Number.isFinite(count)) return;
+        this.setCrowdCountUi(count);
+        this.cb.onSkierCountChange(count);
+      });
+    });
+    this.compareNavBtn.addEventListener('click', () => {
+      if (this.pickerOpen && this.pickerMode === 'compare') {
+        this.setPickerOpen(false);
+        return;
+      }
+      if (this.lastSnap) {
+        this.selectedRegionId = getComparisonRegionForResort(this.lastSnap.resort);
+      }
+      this.setPickerOpen(true, 'compare');
+    });
     this.pickerViewButton.addEventListener('click', () => {
-      this.setPickerMode(this.pickerMode === 'browse' ? 'compare' : 'browse');
+      this.setPickerMode(this.pickerMode === 'browse' ? 'compare' : 'browse', this.pickerMode === 'browse');
     });
     this.pickerPopoverEl = root.querySelector('#resort-picker-popover')!;
     this.pickerWinnerBadgeEl = root.querySelector('#picker-winner-kicker')!;
@@ -3147,11 +3191,13 @@ export class AlpineHud {
       this.updateBrowseResults();
       this.closeOtherPanels('resorts');
     }
-    this.pickerTriggerBtn.classList.toggle('active', open);
-    this.pickerTriggerBtn.setAttribute('aria-expanded', String(open));
+    this.pickerTriggerBtn.classList.toggle('active', open && mode === 'browse');
+    this.pickerTriggerBtn.setAttribute('aria-expanded', String(open && mode === 'browse'));
+    this.compareNavBtn.classList.toggle('active', open && mode === 'compare');
+    this.compareNavBtn.setAttribute('aria-expanded', String(open && mode === 'compare'));
     const focusWasInside = this.pickerPopoverEl.contains(document.activeElement);
     if (open) {
-      this.setPickerMode(mode);
+      this.setPickerMode(mode, false);
       this.pickerPopoverEl.showModal();
       const focusSearch = mode === 'browse' && window.matchMedia('(pointer: fine)').matches;
       const initialFocus = focusSearch
@@ -3168,19 +3214,28 @@ export class AlpineHud {
     }
   }
 
-  private setPickerMode(mode: 'browse' | 'compare'): void {
+  private setPickerMode(mode: 'browse' | 'compare', fromBrowse = false): void {
     const weather = this.pickerPopoverEl.querySelector<HTMLElement>('#picker-weather')!;
     weather.hidden = true;
     delete weather.dataset.id;
     this.pickerMode = mode;
     this.pickerBrowse.hidden = mode !== 'browse';
     this.pickerCompare.hidden = mode !== 'compare';
+    this.pickerTriggerBtn.classList.toggle('active', this.pickerOpen && mode === 'browse');
+    this.pickerTriggerBtn.setAttribute('aria-expanded', String(this.pickerOpen && mode === 'browse'));
+    this.compareNavBtn.classList.toggle('active', this.pickerOpen && mode === 'compare');
+    this.compareNavBtn.setAttribute('aria-expanded', String(this.pickerOpen && mode === 'compare'));
     const pickerTitle = this.pickerPopoverEl.querySelector<HTMLElement>('#resort-picker-title');
     if (pickerTitle) pickerTitle.textContent = mode === 'compare' ? 'Compare conditions' : 'Choose a resort';
     this.pickerViewButton.textContent = mode === 'browse' ? 'Compare conditions' : 'Browse resorts';
     this.pickerViewButton.setAttribute('aria-controls', mode === 'browse' ? 'picker-compare' : 'picker-browse');
     this.pickerViewButton.hidden = mode === 'browse' && !this.browseComparisonRegion;
-    if (mode === 'compare') this.setSelectedRegion(this.browseComparisonRegion ?? this.selectedRegionId);
+    if (mode === 'compare') {
+      const targetRegion = fromBrowse
+        ? (this.browseComparisonRegion ?? this.selectedRegionId)
+        : this.selectedRegionId;
+      this.setSelectedRegion(targetRegion);
+    }
   }
 
   private openPickedResort(id: string): void {
@@ -3294,7 +3349,7 @@ export class AlpineHud {
     for (const select of this.comparisonRegions) {
       select.querySelector('option[data-current-area]')?.remove();
       if (!Array.from(select.options).some(option => option.value === regionId)) {
-        const current = new Option(getRegionSpec(regionId).name, regionId);
+        const current = new Option(getComparisonRegionSpec(regionId).name, regionId);
         current.dataset.currentArea = '';
         select.add(current);
       }
@@ -3308,7 +3363,7 @@ export class AlpineHud {
     if (this.pickerOpen && this.pickerMode === 'compare') {
       this.pickerCompare.scrollTop = 0;
       const cached = this.lastPickerRecByRegion.get(regionId);
-      this.showComparisonStatus(cached ? null : `Checking conditions in ${getRegionSpec(regionId).name}…`);
+      this.showComparisonStatus(cached ? null : `Checking conditions in ${getComparisonRegionSpec(regionId).name}…`);
     }
     this.cb.onRegionSelect?.(regionId);
     if (this.lastSnap) {
@@ -3695,6 +3750,12 @@ export class AlpineHud {
     this.simSkierCount = count;
     this.skierSlider.value = String(count);
     this.skierCountLabel.textContent = String(count);
+    const activePreset = count <= 170 ? '120' : count >= 360 ? '460' : '260';
+    this.crowdPresetButtons.forEach((btn) => {
+      const active = btn.dataset.crowdPreset === activePreset;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
     if (changed) this.refreshRecommendationsNow();
   }
 
@@ -3899,6 +3960,7 @@ export class AlpineHud {
 
   public setForecastDayUi(day: ForecastDay, loading = false): void {
     this.forecastDaySwitchEl.classList.toggle('is-loading', loading);
+    this.compareDaySwitchEl.classList.toggle('is-loading', loading);
     this.forecastDayButtons.forEach((btn) => {
       const active = btn.dataset.forecastDay === day;
       btn.classList.toggle('active', active);
@@ -3922,9 +3984,10 @@ export class AlpineHud {
       this.lastTelemetry = null;
     }
     this.lastResortId = snap.resort.id;
-    if (resortChanged && snap.resort.regionId) {
-      this.selectedRegionId = snap.resort.regionId;
-      this.syncComparisonRegions(snap.resort.regionId);
+    if (resortChanged) {
+      const compareRegion = getComparisonRegionForResort(snap.resort);
+      this.selectedRegionId = compareRegion;
+      this.syncComparisonRegions(compareRegion);
     }
     this.lastSnap = snap;
     if (resortChanged && snap.resort.id === PILOT_RESORT) this.refreshForecastTrust();
@@ -3974,6 +4037,7 @@ export class AlpineHud {
     const hrStr = formatHourLabel(snap.selectedHour);
     const isTomorrow = snap.weatherObservation?.targetDay === 'tomorrow';
     this.forecastDaySwitchEl.hidden = snap.dataSource !== 'live_api';
+    this.compareDaySwitchEl.hidden = snap.dataSource !== 'live_api';
     if (snap.dataSource === 'live_api') {
       this.setForecastDayUi(isTomorrow ? 'tomorrow' : 'today', false);
     }
@@ -5215,8 +5279,70 @@ export class AlpineHud {
   }
 
   private formatSimBenchmarkLine(st: SimulationTelemetry, sep = ' · '): string {
-    const lift = st.openLiftsCount === 0 ? 'Lifts closed' : `${Math.round(st.liftWaitAvgSec)}s lift`;
-    return `Sim ${this.formatSimSpeed(st.avgSpeedKmh)}${sep}${formatDepth(st.peakMogulReliefCm, this.units)} bumps${sep}${Math.round(st.scrapedIcePct)}% ice${sep}${lift}`;
+    const raw = formatSkierSimSummary(st, this.units);
+    return raw
+      .split(', ')
+      .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : part))
+      .join(sep);
+  }
+
+  private ensureResortComparisonCard(r: ResortProfile, rankIdx: number): HTMLElement {
+    const existing = this.resortButtons.get(r.id);
+    if (existing) return existing;
+    const regionId = getComparisonRegionForResort(r);
+    const mapHref = r.officialTrailMapUrl ?? '#';
+    const card = document.createElement('article');
+    card.className = 'picker-resort-card';
+    card.dataset.resort = r.id;
+    card.dataset.resortRegion = regionId;
+    card.innerHTML = `
+      <div class="picker-rank-col">
+        <span class="picker-rank-badge" data-resort-rank="${r.id}">#${rankIdx + 1}</span>
+      </div>
+      <div class="picker-card-left">
+        <div class="picker-card-title-row">
+          <span class="picker-card-name">${escapeMapLabel(r.name)}</span>
+          <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
+          ${r.officialTrailMapUrl ? `<a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${escapeMapLabel(r.name)} official trail map in a new tab">Map ↗</a>` : ''}
+        </div>
+        <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeMapLabel(formatCharacterTag(r.characterTag, r.region, this.units))}</div>
+        <div class="picker-card-pod">${escapeMapLabel(r.modeledPodLabel ?? r.region)}</div>
+        <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
+        <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
+        <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
+      </div>
+      <div class="picker-card-right">
+        <div class="picker-score-col">
+          <span class="resort-score" data-resort-score="${r.id}">--</span>
+          <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
+        </div>
+        <div class="picker-card-links">
+          <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${escapeMapLabel(r.name)} head-to-head with active resort">Compare</button>
+          <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${escapeMapLabel(r.name)}">Open</button>
+        </div>
+      </div>`;
+    card.querySelector<HTMLButtonElement>('[data-open-resort]')?.addEventListener('click', () => {
+      this.openPickedResort(r.id);
+    });
+    card.querySelector<HTMLButtonElement>('[data-compare-resort]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const activeId = this.lastSnap?.resort.id ?? this.lastResortId;
+      const rankings = this.lastPickerRecRendered?.rankings ?? [];
+      const other = rankings.find(({ resort }) => resort.id === activeId && resort.id !== r.id)
+        ?? rankings.find(({ resort }) => resort.id !== r.id);
+      this.h2hResortAId = other?.resort.id ?? '';
+      this.h2hResortBId = r.id;
+      this.pickerH2hDetailsEl.open = true;
+      if (this.lastPickerRecRendered) {
+        this.renderHeadToHeadComparison(this.lastPickerRecRendered, activeId);
+      }
+      this.pickerH2hSelB.focus();
+      this.pickerH2hDetailsEl.scrollIntoView({ block: 'nearest' });
+    });
+    this.pickerResortListEl.append(card);
+    this.resortButtons.set(r.id, card);
+    this.resortScoreEls.set(r.id, card.querySelector<HTMLElement>('[data-resort-score]')!);
+    return card;
   }
 
   private renderRegionalHours(rec: RegionalRecommendation): void {
@@ -5247,7 +5373,7 @@ export class AlpineHud {
     if (this.renderEnabled && (!this.pickerOpen || this.pickerMode !== 'compare')) return;
     this.lastRecBenchmarkAt = performance.now();
     const u = this.units;
-    const activeRegionId: RegionId = snap.resort.regionId ?? 'lake_tahoe';
+    const activeRegionId: RegionId = getComparisonRegionForResort(snap.resort);
     const isLiveAny = snap.dataSource === 'live_api' || snap.dataSource === 'live_modified';
     const liveFeedsArg = isLiveAny && Object.keys(this.liveFeedsMap).length > 0 ? this.liveFeedsMap : undefined;
 
@@ -5287,7 +5413,7 @@ export class AlpineHud {
           this.lastActiveRec = activeRec;
           this.lastPickerRecByRegion.set(activeRegionId, activeRec);
           const curSnap = this.lastSnap ?? snap;
-          const curActiveRegion: RegionId = curSnap.resort.regionId ?? 'lake_tahoe';
+          const curActiveRegion: RegionId = getComparisonRegionForResort(curSnap.resort);
           const pickerRec =
             this.selectedRegionId === curActiveRegion
               ? activeRec
@@ -5298,7 +5424,7 @@ export class AlpineHud {
           if (this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(activeRegionId) &&
               this.pickerOpen && this.pickerMode === 'compare') {
             this.showComparisonStatus(
-              `Could not load ${getRegionSpec(activeRegionId).name} comparison offline. `,
+              `Could not load ${getComparisonRegionSpec(activeRegionId).name} comparison offline. `,
               activeRegionId,
             );
           }
@@ -5324,7 +5450,7 @@ export class AlpineHud {
             if (this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(requestedRegionId) &&
                 this.pickerOpen && this.pickerMode === 'compare') {
               this.showComparisonStatus(
-                `Could not load ${getRegionSpec(requestedRegionId).name} comparison offline. `,
+                `Could not load ${getComparisonRegionSpec(requestedRegionId).name} comparison offline. `,
                 requestedRegionId,
               );
             }
@@ -5334,7 +5460,7 @@ export class AlpineHud {
     }).catch(() => {
       if (this.pickerOpen && this.pickerMode === 'compare') {
         this.showComparisonStatus(
-          `Could not load ${getRegionSpec(this.selectedRegionId).name} comparison offline. `,
+          `Could not load ${getComparisonRegionSpec(this.selectedRegionId).name} comparison offline. `,
           this.selectedRegionId,
         );
       }
@@ -5374,8 +5500,9 @@ export class AlpineHud {
     const pw = pickerRec.winner;
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
+    const dayWord = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
-    this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}`;
+    this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name} ${dayWord}`;
     this.pickerWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : pw.resort.name;
     const ratingSentence = pw.ratingLabel
       ? pw.ratingLabel.charAt(0).toUpperCase() + pw.ratingLabel.slice(1).toLowerCase()
@@ -5401,8 +5528,15 @@ export class AlpineHud {
     });
     for (let rankIdx = 0; rankIdx < pickerRec.rankings.length; rankIdx++) {
       const r = pickerRec.rankings[rankIdx];
-      const btn = this.resortButtons.get(r.resort.id);
-      if (!btn) continue;
+      const btn = this.ensureResortComparisonCard(r.resort, rankIdx);
+      btn.hidden = false;
+      const isCurrentResort = r.resort.id === snap.resort.id;
+      btn.classList.toggle('active', isCurrentResort);
+      const openButton = btn.querySelector<HTMLButtonElement>('[data-open-resort]');
+      if (openButton) {
+        openButton.textContent = isCurrentResort ? 'Viewing' : 'Open';
+        openButton.disabled = isCurrentResort;
+      }
       btn.classList.toggle('is-winner', r.rank === 1);
       const rankEl = btn.querySelector<HTMLElement>(`[data-resort-rank="${r.resort.id}"]`);
       const srcEl = btn.querySelector<HTMLElement>(`[data-resort-src="${r.resort.id}"]`);
@@ -5453,7 +5587,8 @@ export class AlpineHud {
 
     // Center Zero-GPU Render Off Morning Advisor (skip DOM innerHTML rebuild while 3D is active)
     if (!this.renderEnabled) {
-      this.heroWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : `★ Go to ${pw.resort.name} Today (${personaTag}) · ${pw.score.toFixed(1)}/10`;
+      const heroDayWord = snap.weatherObservation?.targetDay === 'tomorrow' ? 'Tomorrow' : 'Today';
+      this.heroWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : `★ Go to ${pw.resort.name} ${heroDayWord} (${personaTag}) · ${pw.score.toFixed(1)}/10`;
       this.heroWinnerReasonEl.textContent = pickerRec.winnerReason;
       this.heroRegionListEl.innerHTML = pickerRec.rankings
         .map((r) => {

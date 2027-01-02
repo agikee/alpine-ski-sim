@@ -2,7 +2,7 @@ import { IS_HEAVENLY_BETA, IS_SITES_DEMO } from '../deployment.ts';
 import { renderPointForecast } from './pointForecastView.ts';
 import coverage from '../../config/mapped-resorts.json' with { type: 'json' };
 import destinations from '../sim/resorts/destinations.mjs';
-import { REGION_LIST, RESORT_LIST, SIMULATOR_REGISTRY } from '../sim/resorts/resortRegistry.ts';
+import { GLOBAL_COMPARISON_REGIONS, REGION_LIST, RESORT_LIST, SIMULATOR_REGISTRY } from '../sim/resorts/resortRegistry.ts';
 import type { UnitSystem } from '../sim/types.ts';
 
 export const passDestinations = new Map(destinations.map(d => [d.id, d]));
@@ -27,6 +27,11 @@ export function addDirectoryRegions(select: HTMLSelectElement, includeDirectory:
     if (!region) continue;
     const country = passDestinations.get(resort.id)?.country ?? 'Ski regions';
     add(country, region.name, region.id);
+  }
+  if (!includeDirectory) {
+    for (const group of GLOBAL_COMPARISON_REGIONS) {
+      add(group.country, group.name, group.id);
+    }
   }
   for (const [country, areas] of [...groups].sort(([a], [b]) => a.localeCompare(b))) {
     if (areas.size === 1 && areas.has(country)) {

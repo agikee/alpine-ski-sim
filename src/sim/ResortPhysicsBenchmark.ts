@@ -7,7 +7,7 @@ import type { LiveResortWeatherPayload } from './liveResortFeed.ts';
 import { getResortSectorTerrain } from './ResortSectorTerrain.ts';
 import { loadBakedSectorSpec } from './resorts/sectorLoader.ts';
 import { DEFAULT_SIMULATION_FACTORS, SkierSimulation } from './SkierSimulation.ts';
-import { getResortsByRegion } from './resorts/resortRegistry.ts';
+import { getComparisonResorts } from './resorts/resortRegistry.ts';
 import type {
   EquipmentMode,
   RegionId,
@@ -55,7 +55,7 @@ export function evaluateRegionalPhysicsRecommendation(
     benchmarkSim = new SkierSimulation();
   }
 
-  const resorts = getResortsByRegion(opts.regionId);
+  const resorts = getComparisonResorts(opts.regionId);
   const skierCount = opts.skierCount ?? opts.activeTelemetry?.totalSkiers ?? 280;
   const skillMix: SkillMixPreset = opts.skillMix ?? 'balanced';
   const singlesOpen = opts.singlesLineOpen ?? true;
@@ -80,7 +80,7 @@ export function evaluateRegionalPhysicsRecommendation(
     }
 
     const livePayload = opts.liveFeeds?.[resort.id];
-    const cacheKey = `${resort.id}|${opts.scenarioId}|${opts.season}|${qHour}|${opts.equipmentMode}|${qCrowd}|${skillMix}|${singlesOpen ? 1 : 0}|${factorKey}|${livePayload ? livePayload.fetchedAtMs : 'preset'}|${deltaKey}`;
+    const cacheKey = `${resort.id}|${opts.scenarioId}|${opts.season}|${qHour}|${opts.equipmentMode}|${qCrowd}|${skillMix}|${singlesOpen ? 1 : 0}|${factorKey}|${livePayload ? `${livePayload.fetchedAtMs}:${livePayload.targetDay ?? 'today'}:${livePayload.forecastDate ?? ''}` : 'preset'}|${deltaKey}`;
     let res = BENCHMARK_RESULT_CACHE.get(cacheKey);
     if (!res) {
       const sector = getResortSectorTerrain(resort.id);
@@ -126,7 +126,7 @@ export function evaluateRegionalPhysicsRecommendation(
 // Both the worker and the main-thread fallback must use the actual sector of
 // every ranked resort. A failed import leaves the last successful comparison visible.
 export async function loadRegionalPhysicsRecommendation(ctx: BenchmarkComparisonContext): Promise<RegionalRecommendation> {
-  await Promise.all(getResortsByRegion(ctx.regionId).map(resort => loadBakedSectorSpec(resort.id)));
+  await Promise.all(getComparisonResorts(ctx.regionId).map(resort => loadBakedSectorSpec(resort.id)));
   return evaluateRegionalPhysicsRecommendation(ctx);
 }
 

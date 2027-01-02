@@ -1,4 +1,4 @@
-import { ensureTomorrowForecast, fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
+import { ensureTomorrowForRegion, ensureTomorrowForecast, fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
 import './style.css';
 import './ui/mountain-atlas.css';
 import * as THREE from 'three';
@@ -24,7 +24,7 @@ import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.
 import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
-import { getResortProfile, getResortsByRegion } from './sim/resorts/resortRegistry.ts';
+import { getComparisonRegionForResort, getComparisonResorts, getResortProfile } from './sim/resorts/resortRegistry.ts';
 import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode, RegionId, RiderProfile, UnitSystem } from './sim/types.ts';
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch } from './sim/userPreferences.ts';
@@ -424,7 +424,7 @@ export async function bootstrap(): Promise<void> {
   };
 
   const loadRegionLiveFeeds = (regionId: RegionId, forceRefresh: boolean) => {
-    const resorts = getResortsByRegion(regionId).filter(resort => liveWeatherAvailable(resort.id));
+    const resorts = getComparisonResorts(regionId).filter(resort => liveWeatherAvailable(resort.id));
     if (forceRefresh) return fetchPublishedRegion(resorts, true);
     const pending = pendingRegionalFeeds.get(regionId);
     if (pending) return pending;
@@ -508,7 +508,13 @@ export async function bootstrap(): Promise<void> {
   const ensureRegionLiveFeed = async (regionId: RegionId): Promise<void> => {
     if (!liveModeActive) return;
     try {
-      updateLiveFeeds(await loadRegionLiveFeeds(regionId, false));
+      const feeds = await loadRegionLiveFeeds(regionId, false);
+      updateLiveFeeds(feeds);
+      if (selectedForecastDay === 'tomorrow') {
+        const resorts = getComparisonResorts(regionId).filter(resort => liveWeatherAvailable(resort.id));
+        const enriched = await ensureTomorrowForRegion(resorts, baseLiveFeeds);
+        if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
+      }
     } catch {
       // Unavailable comparison feeds fall back to preset conditions.
     }
@@ -523,7 +529,7 @@ export async function bootstrap(): Promise<void> {
       return;
     }
     pendingActiveLiveSeq = reqSeq;
-    const regionId = targetResort.regionId ?? 'lake_tahoe';
+    const regionId = getComparisonRegionForResort(targetResort);
     const stillCurrent = () => liveModeActive && reqSeq === liveRequestSeq && sim.conditions.resort.id === targetResort.id;
     const showLoading = forceRefresh || !baseLiveFeeds[targetResort.id];
     if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}...`, true);
@@ -537,9 +543,17 @@ export async function bootstrap(): Promise<void> {
       hud.setOfflineState(isOffline);
       hud.setLiveStatusMessage(isOffline ? 'Offline · using cached forecast' : null);
       applyCurrentLiveFeed(baseLiveFeeds[targetResort.id] ?? activeFeed);
-      // Warm peer resorts in the same region in the background when online for regional comparisons.
+      // Warm peer resorts in the same comparison region in the background when online.
       if (!isOffline) {
-        void loadRegionLiveFeeds(regionId, forceRefresh).then(updateLiveFeeds).catch(() => undefined);
+        void loadRegionLiveFeeds(regionId, forceRefresh).then((feeds) => {
+          updateLiveFeeds(feeds);
+          if (selectedForecastDay === 'tomorrow') {
+            const peers = getComparisonResorts(regionId).filter(r => liveWeatherAvailable(r.id));
+            void ensureTomorrowForRegion(peers, baseLiveFeeds).then((enriched) => {
+              if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
+            }).catch(() => undefined);
+          }
+        }).catch(() => undefined);
       }
     } catch {
       if (!stillCurrent()) return;
@@ -984,6 +998,7 @@ export async function bootstrap(): Promise<void> {
           syncHudLiveFeeds();
           hud.setLiveStatusMessage(null, false);
           applyCurrentLiveFeed(raw, 9.0);
+          void ensureRegionLiveFeed(getComparisonRegionForResort(resort));
           return;
         }
         hud.setForecastDayUi(selectedForecastDay, true);
@@ -996,6 +1011,7 @@ export async function bootstrap(): Promise<void> {
             syncHudLiveFeeds();
             hud.setLiveStatusMessage(null, false);
             applyCurrentLiveFeed(enriched, 9.0);
+            void ensureRegionLiveFeed(getComparisonRegionForResort(resort));
           } else {
             hud.setForecastDayUi('today', false);
             hud.setLiveStatusMessage(
