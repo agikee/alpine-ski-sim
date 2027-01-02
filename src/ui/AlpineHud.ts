@@ -2,12 +2,6 @@ import type { LiftPath } from '../sim/LiftPath.ts';
 import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
 import { hasPublishedForecastRoute, IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
 import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
-import {
-  bindAspectRoseInteraction,
-  renderAspectElevationRoses,
-  renderResortFiveDayStrip,
-  renderVerticalTelemetry,
-} from './AlpineTelemetryWidgets.ts';
 import { createFocusTrap, type FocusTrapController } from './focusTrap.ts';
 import { createIntentPrefetcher } from './intentPrefetch.ts';
 import { bindHorizontalArrowNav } from './rovingFocus.ts';
@@ -626,6 +620,9 @@ export class AlpineHud {
   private compareWidgetsPromise?: Promise<typeof import('./CompareWidgets.ts')>;
   private dayPlanModule?: typeof import('./DayPlanPanel.ts');
   private dayPlanPromise?: Promise<typeof import('./DayPlanPanel.ts')>;
+  private telemetryWidgetsModule?: typeof import('./AlpineTelemetryWidgets.ts');
+  private telemetryWidgetsPromise?: Promise<typeof import('./AlpineTelemetryWidgets.ts')>;
+  private aspectRoseBound = false;
   private readonly guideUnitBadgeEl: HTMLElement;
   private readonly muteBtn: HTMLButtonElement;
   private readonly renderBtn: HTMLButtonElement;
@@ -2604,7 +2601,6 @@ export class AlpineHud {
       this.setGuideOpen(true);
       this.guidePopoverEl.scrollTop = 0;
     });
-    bindAspectRoseInteraction(this.aspectRoseBodyEl, this.aspectRoseReadoutEl);
 
     root.querySelectorAll<HTMLButtonElement>('[data-lab-mode]').forEach((btn) => {
       const modeId = btn.dataset.labMode as 'simple' | 'pro';
@@ -3046,6 +3042,16 @@ export class AlpineHud {
       this.syncAdvBadge();
       this.cb.onClickToolChange('inspect');
     });
+    const prefetchTelemetry = (): void => {
+      this.intentPrefetcher.schedule('chunk:telemetry-widgets', () => {
+        void this.ensureTelemetryWidgets().catch(() => undefined);
+      });
+    };
+    const cancelTelemetryPrefetch = (): void => this.intentPrefetcher.cancel();
+    this.drawerToggleBtn.addEventListener('pointerenter', prefetchTelemetry);
+    this.drawerToggleBtn.addEventListener('focus', prefetchTelemetry);
+    this.drawerToggleBtn.addEventListener('pointerleave', cancelTelemetryPrefetch);
+    this.drawerToggleBtn.addEventListener('blur', cancelTelemetryPrefetch);
     this.drawerToggleBtn.addEventListener('click', () => this.setDrawerOpen(!this.drawerOpen));
     root.querySelector('#btn-close-drawer')!.addEventListener('click', () => this.setDrawerOpen(false));
     this.settingsButton.addEventListener('click', () => this.setSettingsOpen(this.settingsPanel.hidden));
@@ -3428,13 +3434,62 @@ export class AlpineHud {
     else if (restoreFocus) this.settingsButton.focus({ preventScroll: true });
   }
 
+  private ensureTelemetryWidgets(): Promise<typeof import('./AlpineTelemetryWidgets.ts')> {
+    if (this.telemetryWidgetsModule) return Promise.resolve(this.telemetryWidgetsModule);
+    if (!this.telemetryWidgetsPromise) {
+      this.telemetryWidgetsPromise = import('./AlpineTelemetryWidgets.ts')
+        .then((mod) => {
+          this.telemetryWidgetsModule = mod;
+          if (!this.aspectRoseBound) {
+            this.aspectRoseBound = true;
+            mod.bindAspectRoseInteraction(this.aspectRoseBodyEl, this.aspectRoseReadoutEl);
+          }
+          return mod;
+        })
+        .catch((err) => {
+          this.telemetryWidgetsPromise = undefined;
+          throw err;
+        });
+    }
+    return this.telemetryWidgetsPromise;
+  }
+
   public setDrawerOpen(open: boolean): void {
     if (open) this.closeOtherPanels('conditions');
     const restoreFocus = !open && this.drawerEl.contains(document.activeElement);
     this.drawerOpen = open;
     this.drawerEl.hidden = !open;
-    if (open) this.drawerEl.querySelector<HTMLElement>('#btn-close-drawer')?.focus({ preventScroll: true });
-    else if (restoreFocus) this.drawerToggleBtn.focus({ preventScroll: true });
+    if (open) {
+      this.drawerEl.querySelector<HTMLElement>('#btn-close-drawer')?.focus({ preventScroll: true });
+      if (this.telemetryWidgetsModule) {
+        if (this.lastSnap) this.renderConditionsTelemetry(this.lastSnap);
+      } else {
+        this.verticalTelemetryEl.hidden = false;
+        this.verticalTelemetryEl.innerHTML = '<p class="guide-tip" role="status">Loading telemetry…</p>';
+        this.lastVerticalSignature = '';
+        void this.ensureTelemetryWidgets()
+          .then(() => {
+            if (this.drawerOpen && this.lastSnap) this.renderConditionsTelemetry(this.lastSnap);
+          })
+          .catch(() => {
+            if (!this.drawerOpen) return;
+            this.verticalTelemetryEl.innerHTML = '';
+            const msg = document.createElement('p');
+            msg.className = 'guide-tip';
+            msg.setAttribute('role', 'status');
+            msg.append('Could not load telemetry offline. ');
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'hud-btn';
+            retry.textContent = 'Retry';
+            retry.onclick = () => {
+              this.setDrawerOpen(true);
+            };
+            msg.append(retry);
+            this.verticalTelemetryEl.append(msg);
+          });
+      }
+    } else if (restoreFocus) this.drawerToggleBtn.focus({ preventScroll: true });
     this.guidePopoverEl.classList.toggle('drawer-collapsed', !open);
     this.drawerToggleBtn.classList.toggle('active', open);
     this.drawerToggleBtn.setAttribute('aria-expanded', String(open));
@@ -4601,6 +4656,7 @@ export class AlpineHud {
   }
 
   private renderConditionsFiveDayStrip(snap: MountainConditionsSnapshot): void {
+    if (!this.drawerOpen || !this.telemetryWidgetsModule) return;
     const feed = this.liveFeedsMap[snap.resort.id];
     const days = feed?.dailyOutlook;
     if (!days || days.length < 2) {
@@ -4613,7 +4669,55 @@ export class AlpineHud {
     this.conditionsFiveDayEl.hidden = false;
     if (sig !== this.lastConditionsFiveDaySig) {
       this.lastConditionsFiveDaySig = sig;
-      this.conditionsFiveDayEl.innerHTML = renderResortFiveDayStrip(days, this.units, activeDay);
+      this.conditionsFiveDayEl.innerHTML = this.telemetryWidgetsModule.renderResortFiveDayStrip(days, this.units, activeDay);
+    }
+  }
+
+  private renderConditionsTelemetry(snap: MountainConditionsSnapshot): void {
+    const mod = this.telemetryWidgetsModule;
+    if (!this.drawerOpen || !mod) return;
+    const u = this.units;
+    if (snap.verticalTelemetry) {
+      const vt = snap.verticalTelemetry;
+      const vSig = [
+        snap.resort.id, u,
+        Math.round(vt.baseTempC * 10), Math.round(vt.midTempC * 10), Math.round(vt.summitTempC * 10),
+        Math.round(vt.freezingLevelM), Math.round(vt.dayMinFreezeM), Math.round(vt.dayMaxFreezeM),
+        vt.inversionActive ? 1 : 0, vt.inversionStartHour ?? '', vt.inversionHours,
+        Math.round(vt.windSpeedKmh), Math.round(vt.windGustKmh), Math.round(vt.windDirectionDeg),
+        snap.hourly.length,
+      ].join('|');
+      this.verticalTelemetryEl.hidden = false;
+      if (vSig !== this.lastVerticalSignature) {
+        this.lastVerticalSignature = vSig;
+        this.verticalTelemetryEl.innerHTML = mod.renderVerticalTelemetry(vt, snap.hourly, u);
+      }
+    } else {
+      this.verticalTelemetryEl.hidden = true;
+      this.lastVerticalSignature = '';
+    }
+
+    this.renderConditionsFiveDayStrip(snap);
+
+    if (snap.aspectRose) {
+      const ar = snap.aspectRose;
+      const rSig = [
+        snap.resort.id, u,
+        ar.morning.modeledWedges, ar.afternoon.modeledWedges,
+        Math.round(snap.baseDepthCm), Math.round(snap.summitDepthCm),
+        ar.morning.cells.map(c => c.surface ?? '-').join(','),
+        ar.afternoon.cells.map(c => c.surface ?? '-').join(','),
+      ].join('|');
+      this.aspectRoseSectionEl.hidden = false;
+      if (rSig !== this.lastRoseSignature) {
+        this.lastRoseSignature = rSig;
+        this.aspectRoseBodyEl.innerHTML = mod.renderAspectElevationRoses(ar, u);
+        this.aspectRoseReadoutEl.textContent = 'Tap or hover a sector';
+        this.aspectRoseReadoutEl.classList.remove('is-active');
+      }
+    } else {
+      this.aspectRoseSectionEl.hidden = true;
+      this.lastRoseSignature = '';
     }
   }
 
@@ -4902,51 +5006,8 @@ export class AlpineHud {
     this.condVisMain.textContent = formatVisibility(visKm, u);
     this.condVisSub.textContent = `Wet-bulb ${formatTemp(wbVal, u)} · ${rhVal}% RH`;
 
-    // Widget A: Vertical mountain profile, freeze line & wind compass
-    if (snap.verticalTelemetry) {
-      const vt = snap.verticalTelemetry;
-      const vSig = [
-        snap.resort.id, u,
-        Math.round(vt.baseTempC * 10), Math.round(vt.midTempC * 10), Math.round(vt.summitTempC * 10),
-        Math.round(vt.freezingLevelM), Math.round(vt.dayMinFreezeM), Math.round(vt.dayMaxFreezeM),
-        vt.inversionActive ? 1 : 0, vt.inversionStartHour ?? '', vt.inversionHours,
-        Math.round(vt.windSpeedKmh), Math.round(vt.windGustKmh), Math.round(vt.windDirectionDeg),
-        snap.hourly.length,
-      ].join('|');
-      this.verticalTelemetryEl.hidden = false;
-      if (vSig !== this.lastVerticalSignature) {
-        this.lastVerticalSignature = vSig;
-        this.verticalTelemetryEl.innerHTML = renderVerticalTelemetry(vt, snap.hourly, u);
-      }
-    } else {
-      this.verticalTelemetryEl.hidden = true;
-      this.lastVerticalSignature = '';
-    }
-
-    // Widget A2: Compact 5-day snow & wind strip inside Conditions
-    this.renderConditionsFiveDayStrip(snap);
-
-    // Widget B: Aspect x Elevation Snow-Quality Rose (10:00 vs 14:00)
-    if (snap.aspectRose) {
-      const ar = snap.aspectRose;
-      const rSig = [
-        snap.resort.id, u,
-        ar.morning.modeledWedges, ar.afternoon.modeledWedges,
-        Math.round(snap.baseDepthCm), Math.round(snap.summitDepthCm),
-        ar.morning.cells.map(c => c.surface ?? '-').join(','),
-        ar.afternoon.cells.map(c => c.surface ?? '-').join(','),
-      ].join('|');
-      this.aspectRoseSectionEl.hidden = false;
-      if (rSig !== this.lastRoseSignature) {
-        this.lastRoseSignature = rSig;
-        this.aspectRoseBodyEl.innerHTML = renderAspectElevationRoses(ar, u);
-        this.aspectRoseReadoutEl.textContent = 'Tap or hover a sector';
-        this.aspectRoseReadoutEl.classList.remove('is-active');
-      }
-    } else {
-      this.aspectRoseSectionEl.hidden = true;
-      this.lastRoseSignature = '';
-    }
+    // Conditions drawer SVG widgets (skipped when drawer is closed or lazy chunk not yet loaded)
+    this.renderConditionsTelemetry(snap);
 
     // Sync the report and hourly forecast.
     const v = snap.verdict;

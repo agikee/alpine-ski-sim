@@ -17,6 +17,7 @@ import type {
   UnitSystem,
   VerticalMountainTelemetry,
 } from '../sim/types.ts';
+import { compactDepthLabel, escapeHtml, formatShortDayHeader } from './widgetFormat.ts';
 
 const OCTANTS: readonly CompassOctant[] = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
@@ -29,14 +30,6 @@ const BAND_RADII: Record<ElevationBandId, { r0: number; r1: number; label: strin
 const BAND_ORDER: readonly ElevationBandId[] = ['top', 'mid', 'base'];
 
 type SurfaceKey = keyof typeof SNOW_SURFACES;
-
-export function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -350,32 +343,6 @@ export function bindAspectRoseInteraction(container: HTMLElement, readoutEl: HTM
       activate(nextWedge);
     }
   });
-}
-
-export function formatShortDayHeader(dateIso: string, dayIdx: number): { short: string; sub: string } {
-  if (dayIdx === 0) return { short: 'Today', sub: formatMonthDay(dateIso) };
-  if (dayIdx === 1) return { short: 'Tmrw', sub: formatMonthDay(dateIso) };
-  const ms = Date.parse(`${dateIso}T12:00:00Z`);
-  if (!Number.isFinite(ms)) return { short: dateIso.slice(5), sub: '' };
-  const d = new Date(ms);
-  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] ?? '';
-  return { short: weekday, sub: formatMonthDay(dateIso) };
-}
-
-function formatMonthDay(dateIso: string): string {
-  const parts = dateIso.split('-').map((n) => Number.parseInt(n, 10));
-  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return '';
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `${months[parts[1] - 1] ?? ''} ${parts[2]}`;
-}
-
-export function compactDepthLabel(cm: number, units: UnitSystem): string {
-  if (cm < 0.8) return '—';
-  if (units === 'imperial') {
-    const inches = cm / 2.54;
-    return inches < 1 ? '+<1"' : `+${Math.round(inches)}"`;
-  }
-  return `+${Math.round(cm)} cm`;
 }
 
 function weatherGlyphSvg(day: LiveDailyOutlookDay): string {

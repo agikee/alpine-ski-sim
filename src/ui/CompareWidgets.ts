@@ -17,7 +17,7 @@ import {
   compactDepthLabel,
   escapeHtml,
   formatShortDayHeader,
-} from './AlpineTelemetryWidgets.ts';
+} from './widgetFormat.ts';
 
 export interface RegionalFiveDayParams {
   regionName: string;
