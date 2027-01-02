@@ -67,7 +67,8 @@ export default defineConfig({
             !id.includes('ScaleGuideRenderer.ts') &&
             !id.includes('CompareWidgets.ts') &&
             !id.includes('DayPlanPanel.ts') &&
-            !id.includes('AlpineTelemetryWidgets.ts')
+            !id.includes('AlpineTelemetryWidgets.ts') &&
+            !id.includes('HourlyForecastChart.ts')
           ) {
             return 'alpine-hud';
           }

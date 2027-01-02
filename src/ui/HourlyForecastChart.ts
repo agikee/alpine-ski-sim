@@ -1,33 +1,13 @@
 import { formatHourLabel, type ConditionOutlook, type MountainConditionsSnapshot } from '../sim/MountainConditionsEngine.ts';
 import type { UnitSystem } from '../sim/types.ts';
+import { HOURLY_CHART_METRICS as metrics } from './widgetFormat.ts';
 
-const metrics = {
-  quality: { label: 'Ride quality', heading: 'Predicted ride quality' },
-  temperature: { label: 'Temperature', heading: 'Mid-mountain temperature' },
-  snowfall: { label: 'Snowfall', heading: 'New snow per hour' },
-} as const;
 type Metric = keyof typeof metrics;
 interface ForecastData {
   snap: MountainConditionsSnapshot;
   units: UnitSystem;
   outlook: ConditionOutlook;
 }
-
-export const hourlyChartMarkup = `
-  <div class="forecast-metrics" role="group" aria-label="Forecast measure">
-    ${Object.entries(metrics).map(([id, m]) => `<button type="button" data-metric="${id}" aria-pressed="${id === 'quality'}">${m.label}</button>`).join('')}
-  </div>
-  <div class="forecast-chart-heading"><h3 id="fg-heading"></h3><span id="fg-live-readout"></span></div>
-  <p id="fg-summary"></p>
-  <div class="forecast-plot">
-    <div class="forecast-scale" aria-hidden="true"></div>
-    <div class="forecast-series">
-      <svg id="forecast-graph-svg" viewBox="0 0 400 64" preserveAspectRatio="none" tabindex="0" role="slider"
-        aria-label="Forecast hour" aria-describedby="fg-heading fg-summary fg-instruction" aria-valuemin="8" aria-valuemax="16"></svg>
-      <div class="forecast-hours" aria-hidden="true"><span>08:00</span><span>12:00</span><span>16:00</span></div>
-    </div>
-  </div>
-  <p id="fg-instruction">Select an hour to view it on the mountain.</p>`;
 
 // The first and last points are inset so their bars and selection markers fit.
 const plotX = (hour: number) => 6 + (hour - 8) / 8 * 388;

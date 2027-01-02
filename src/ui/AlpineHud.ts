@@ -1,7 +1,7 @@
 import type { LiftPath } from '../sim/LiftPath.ts';
 import { surfaceKeyMarkup } from './snowSurfaceKey.ts';
 import { hasPublishedForecastRoute, IS_HEAVENLY_BETA, IS_SITES_DEMO, liveWeatherAvailable, trailReportingAvailable } from '../deployment.ts';
-import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts';
+import { hourlyChartMarkup } from './widgetFormat.ts';
 import { createFocusTrap, type FocusTrapController } from './focusTrap.ts';
 import { createIntentPrefetcher } from './intentPrefetch.ts';
 import { bindHorizontalArrowNav } from './rovingFocus.ts';
@@ -646,7 +646,8 @@ export class AlpineHud {
   private readonly forecastGraphWrapEl: HTMLElement;
   private readonly timeSlider: HTMLInputElement;
   private readonly nightCheck: HTMLInputElement;
-  private readonly hourlyChart: HourlyForecastChart;
+  private hourlyChart?: import('./HourlyForecastChart.ts').HourlyForecastChart;
+  private hourlyChartPromise?: Promise<import('./HourlyForecastChart.ts').HourlyForecastChart>;
   private readonly hourlyStripEl: HTMLElement;
   private forecastChartOpen = false;
   private readonly wearRateSlider: HTMLInputElement;
@@ -2380,7 +2381,6 @@ export class AlpineHud {
     this.timeSlider = root.querySelector('#rng-time')!;
     this.jumpHourButtons = root.querySelectorAll('[data-jump-hour]');
     this.nightCheck = root.querySelector('#chk-night')!;
-    this.hourlyChart = new HourlyForecastChart(this.forecastGraphWrapEl, (hour, dragging) => this.selectHour(hour, dragging));
     this.hourlyStripEl = root.querySelector('#hourly-strip')!;
     bindHorizontalArrowNav(this.hourlyStripEl, 'button[data-hour]');
     this.resetPhysicsBtn = root.querySelector('#btn-reset-physics')!;
@@ -2646,6 +2646,16 @@ export class AlpineHud {
       this.cb.onSimFactorsChange?.({ simSpeed: Number(this.speedSelect.value) });
     });
 
+    const prefetchHourlyChart = (): void => {
+      this.intentPrefetcher.schedule('chunk:hourly-chart', () => {
+        void this.ensureHourlyChart().catch(() => undefined);
+      });
+    };
+    const cancelHourlyPrefetch = (): void => this.intentPrefetcher.cancel();
+    this.chartToggleBtn.addEventListener('pointerenter', prefetchHourlyChart);
+    this.chartToggleBtn.addEventListener('focus', prefetchHourlyChart);
+    this.chartToggleBtn.addEventListener('pointerleave', cancelHourlyPrefetch);
+    this.chartToggleBtn.addEventListener('blur', cancelHourlyPrefetch);
     this.chartToggleBtn.addEventListener('click', () => {
       const open = !this.forecastChartOpen;
       if (open && this.isNarrowLayout()) this.closeOtherPanels();
@@ -3265,17 +3275,63 @@ export class AlpineHud {
     return window.matchMedia('(max-width: 640px)').matches;
   }
 
+  private ensureHourlyChart(): Promise<import('./HourlyForecastChart.ts').HourlyForecastChart> {
+    if (this.hourlyChart) return Promise.resolve(this.hourlyChart);
+    if (!this.hourlyChartPromise) {
+      this.hourlyChartPromise = import('./HourlyForecastChart.ts')
+        .then(({ HourlyForecastChart }) => {
+          const chart = new HourlyForecastChart(this.forecastGraphWrapEl, (hour, dragging) => this.selectHour(hour, dragging));
+          this.hourlyChart = chart;
+          return chart;
+        })
+        .catch((err) => {
+          this.hourlyChartPromise = undefined;
+          throw err;
+        });
+    }
+    return this.hourlyChartPromise;
+  }
+
   private setHourlyOpen(open: boolean): void {
     if (this.forecastChartOpen === open) return;
     this.forecastChartOpen = open;
     this.forecastGraphWrapEl.hidden = !open;
     if (open && this.lastSnap) {
-      const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
-      this.hourlyChart.render(
-        this.lastSnap,
-        this.units,
-        computeConditionOutlook(this.lastSnap, this.riderProfile, exp.overallScore),
-      );
+      if (this.hourlyChart) {
+        const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
+        this.hourlyChart.render(
+          this.lastSnap,
+          this.units,
+          computeConditionOutlook(this.lastSnap, this.riderProfile, exp.overallScore),
+        );
+      } else {
+        const summary = this.forecastGraphWrapEl.querySelector<HTMLElement>('#fg-summary');
+        if (summary) summary.textContent = 'Loading hourly forecast…';
+        void this.ensureHourlyChart()
+          .then((chart) => {
+            if (!this.forecastChartOpen || !this.lastSnap) return;
+            const exp = computeExperienceReport(this.lastSnap, this.lastTelemetry ?? undefined, this.units, this.riderProfile);
+            chart.render(
+              this.lastSnap,
+              this.units,
+              computeConditionOutlook(this.lastSnap, this.riderProfile, exp.overallScore),
+            );
+          })
+          .catch(() => {
+            if (!this.forecastChartOpen || !summary) return;
+            summary.textContent = '';
+            summary.append('Could not load hourly chart offline. ');
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'hud-btn';
+            retry.textContent = 'Retry';
+            retry.onclick = () => {
+              this.forecastChartOpen = false;
+              this.setHourlyOpen(true);
+            };
+            summary.append(retry);
+          });
+      }
     }
     this.chartToggleBtn.classList.toggle('active', open);
     this.chartToggleBtn.setAttribute('aria-expanded', String(open));
@@ -5070,7 +5126,7 @@ export class AlpineHud {
         : v.gearTip;
 
     // Hourly Conditions Graph + Forecast Strip (with surface state tag, score & Best Window highlight)
-    if (this.forecastChartOpen) this.hourlyChart.render(snap, this.units, outlook);
+    if (this.forecastChartOpen && this.hourlyChart) this.hourlyChart.render(snap, this.units, outlook);
     const nearestWholeHour = Math.min(16, Math.max(8, Math.round(snap.selectedHour)));
     const outlookByHour = new Map(outlook.hourly.map((it) => [it.hour, it]));
     for (const hPt of snap.hourly) {

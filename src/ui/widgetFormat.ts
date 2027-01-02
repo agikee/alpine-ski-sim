@@ -33,3 +33,25 @@ export function compactDepthLabel(cm: number, units: UnitSystem): string {
   }
   return `+${Math.round(cm)} cm`;
 }
+
+export const HOURLY_CHART_METRICS = {
+  quality: { label: 'Ride quality', heading: 'Predicted ride quality' },
+  temperature: { label: 'Temperature', heading: 'Mid-mountain temperature' },
+  snowfall: { label: 'Snowfall', heading: 'New snow per hour' },
+} as const;
+
+export const hourlyChartMarkup = `
+  <div class="forecast-metrics" role="group" aria-label="Forecast measure">
+    ${Object.entries(HOURLY_CHART_METRICS).map(([id, m]) => `<button type="button" data-metric="${id}" aria-pressed="${id === 'quality'}">${m.label}</button>`).join('')}
+  </div>
+  <div class="forecast-chart-heading"><h3 id="fg-heading"></h3><span id="fg-live-readout"></span></div>
+  <p id="fg-summary"></p>
+  <div class="forecast-plot">
+    <div class="forecast-scale" aria-hidden="true"></div>
+    <div class="forecast-series">
+      <svg id="forecast-graph-svg" viewBox="0 0 400 64" preserveAspectRatio="none" tabindex="0" role="slider"
+        aria-label="Forecast hour" aria-describedby="fg-heading fg-summary fg-instruction" aria-valuemin="8" aria-valuemax="16"></svg>
+      <div class="forecast-hours" aria-hidden="true"><span>08:00</span><span>12:00</span><span>16:00</span></div>
+    </div>
+  </div>
+  <p id="fg-instruction">Select an hour to view it on the mountain.</p>`;

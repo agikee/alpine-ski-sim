@@ -8,9 +8,10 @@ import {
 } from '../src/ui/widgetFormat.ts';
 
 describe('AlpineTelemetryWidgets lazy chunk & widgetFormat', () => {
-  it('excludes AlpineTelemetryWidgets.ts from the alpine-hud manual chunk in vite.config.ts', () => {
+  it('excludes AlpineTelemetryWidgets.ts and HourlyForecastChart.ts from alpine-hud in vite.config.ts', () => {
     const viteCfg = fs.readFileSync('vite.config.ts', 'utf8');
     expect(viteCfg).toContain("!id.includes('AlpineTelemetryWidgets.ts')");
+    expect(viteCfg).toContain("!id.includes('HourlyForecastChart.ts')");
   });
 
   it('escapes HTML, formats short day headers, and formats compact snow depth labels', () => {
