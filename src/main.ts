@@ -1994,6 +1994,13 @@ export async function bootstrap(): Promise<void> {
   canvas.addEventListener('pointerleave', clearSlopeHover);
   canvas.addEventListener('wheel', clearSlopeHover, { passive: true });
 
+  let cachedCanvasRect: DOMRect | null = null;
+  const invalidateCanvasRect = (): void => { cachedCanvasRect = null; };
+  const getCanvasRect = (): DOMRect => {
+    if (!cachedCanvasRect) cachedCanvasRect = canvas.getBoundingClientRect();
+    return cachedCanvasRect;
+  };
+
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || e.buttons !== 0 || !renderEnabled || sim.isPlayerRiding() ||
         clickTool !== 'inspect' || cameraRig.getMode() === 'whole_resort' || hud.isZenMode()) {
@@ -2012,7 +2019,7 @@ export async function bootstrap(): Promise<void> {
       const ev = lastHoverEvent;
       lastHoverEvent = null;
       if (!ev || !sim.sectorTerrain || sim.isPlayerRiding() || clickTool !== 'inspect') return;
-      const rect = canvas.getBoundingClientRect();
+      const rect = getCanvasRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
@@ -2039,7 +2046,7 @@ export async function bootstrap(): Promise<void> {
   canvas.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
     if (sim.isPlayerRiding()) return;
-    const rect = canvas.getBoundingClientRect();
+    const rect = getCanvasRect();
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
@@ -2082,7 +2089,7 @@ export async function bootstrap(): Promise<void> {
 
   canvas.addEventListener('dblclick', (e) => {
     if (sim.isPlayerRiding() || clickTool !== 'inspect' || cameraRig.getMode() === 'whole_resort') return;
-    const rect = canvas.getBoundingClientRect();
+    const rect = getCanvasRect();
     ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(ndc, camera);
@@ -2101,6 +2108,7 @@ export async function bootstrap(): Promise<void> {
   });
 
   const resizeViewport = (): void => {
+    invalidateCanvasRect();
     const width = hudRoot.clientWidth;
     const height = hudRoot.clientHeight;
     const dpr = scenePixelRatio(width, height);
@@ -2118,6 +2126,7 @@ export async function bootstrap(): Promise<void> {
   };
   new ResizeObserver(resizeViewport).observe(hudRoot);
   window.addEventListener('resize', resizeViewport);
+  window.addEventListener('scroll', invalidateCanvasRect, { passive: true });
 
   // Expose debug handle for automated checks
   (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, get postPipeline() { return postPipeline; }, resortClockHour, get landscape() { return landscape; } };
@@ -2370,5 +2379,9 @@ export async function bootstrap(): Promise<void> {
   };
 
   animateFrame = animate;
+  if (renderEnabled) {
+    markSceneDirty();
+    renderSceneFrame();
+  }
   rafId = requestAnimationFrame(animate);
 }

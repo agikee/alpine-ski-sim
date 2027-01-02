@@ -755,6 +755,8 @@ export class AlpineHud {
   private hoveredSlopeIdx = -1;
   private lastSelectedSlopeTelemetry: TrailLiveSummary | null = null;
   private lastSelectedSlopeTelemetryIdx = -1;
+  private lastSlopeCardHoursSig = '';
+  private lastSnowLayersHtml = '';
   private readonly trailMapListEl: HTMLElement;
   private readonly trailRunsCountEl: HTMLElement;
   private readonly simpleSnowLayersEl: HTMLElement;
@@ -4841,7 +4843,11 @@ export class AlpineHud {
       if (btn.dataset.forecastDay !== 'tomorrow') return;
       const inCompare = this.compareDaySwitchEl.contains(btn);
       const snowTag = inCompare ? compareSnowTag : activeSnowTag;
-      btn.title = inCompare ? compareTitle : activeTitle;
+      const nextTitle = inCompare ? compareTitle : activeTitle;
+      const sig = `${snowTag}|${nextTitle}`;
+      if (btn.dataset.tomorrowSig === sig) return;
+      btn.dataset.tomorrowSig = sig;
+      btn.title = nextTitle;
       if (snowTag) {
         btn.innerHTML = `Tomorrow <span class="day-snow-badge">${snowTag}</span>`;
       } else {
@@ -5843,14 +5849,19 @@ export class AlpineHud {
         }
       }
       this.slopeCardHoursEl.hidden = false;
-      this.slopeCardHoursEl.innerHTML = slopeHourCells
-        .map((c) => {
-          const active = c.hour === nearestHour;
-          return `<button type="button" class="slope-hour-pill${active ? ' is-active' : ''}" data-slope-hour="${c.hour}" aria-pressed="${active}" title="Jump to ${formatHourLabel(c.hour)} (${c.fullSurface})"><span>${formatHourLabel(c.hour)}</span><strong><i aria-hidden="true" style="background:${c.color}"></i>${c.shortLabel}</strong></button>`;
-        })
-        .join('');
+      const hoursSig = `${nearestHour}|${slopeHourCells.map((c) => `${c.hour}:${c.shortLabel}:${c.color}`).join(',')}`;
+      if (hoursSig !== this.lastSlopeCardHoursSig) {
+        this.slopeCardHoursEl.innerHTML = slopeHourCells
+          .map((c) => {
+            const active = c.hour === nearestHour;
+            return `<button type="button" class="slope-hour-pill${active ? ' is-active' : ''}" data-slope-hour="${c.hour}" aria-pressed="${active}" title="Jump to ${formatHourLabel(c.hour)} (${c.fullSurface})"><span>${formatHourLabel(c.hour)}</span><strong><i aria-hidden="true" style="background:${c.color}"></i>${c.shortLabel}</strong></button>`;
+          })
+          .join('');
+        this.lastSlopeCardHoursSig = hoursSig;
+      }
     } else {
       this.slopeCardHoursEl.hidden = true;
+      this.lastSlopeCardHoursSig = '';
     }
 
     const isBestNow = this.bestTrailIdx >= 0 && this.bestTrailIdx === idx;
@@ -6582,12 +6593,15 @@ export class AlpineHud {
       if (filteredRankings.length > 0) {
         const win = filteredRankings[0];
         const runner = filteredRankings[1];
+        const runnerName = runner
+          ? runner.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort/i, '')
+          : '';
         const reason =
           filteredRankings.length === 1
             ? `Only ${passName} Pass resort in ${rawRec.region.name} · ${win.standoutTag} (${win.bestWindow ?? '09:00–12:00'}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind.`
             : win.resort.id === rawRec.winner.resort.id && runner?.resort.id === rawRec.rankings[1]?.resort.id
               ? rawRec.winnerReason
-              : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runner.resort.shortName}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
+              : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runnerName}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
         pickerRec = {
           region: rawRec.region,
           winner: win,
@@ -7197,7 +7211,10 @@ export class AlpineHud {
         </div>
         <span class="freeze-rail-val">${frzLabel}</span>
       </div>`;
-    this.simpleSnowLayersEl.innerHTML = html;
+    if (html !== this.lastSnowLayersHtml) {
+      this.simpleSnowLayersEl.innerHTML = html;
+      this.lastSnowLayersHtml = html;
+    }
   }
 
   private renderHeadToHeadComparison(pickerRec: RegionalRecommendation, activeResortId?: string): void {
