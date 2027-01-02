@@ -566,9 +566,31 @@ export function renderRegionalFiveDayMatrix(params: RegionalFiveDayParams): stri
 
   const populated = rows.filter((r) => r.days.length >= 2);
   if (populated.length === 0) {
+    if (loading) {
+      const skelRows = Array.from({ length: Math.max(3, Math.min(resorts.length || 4, 5)) }, () => `
+        <div class="fiveday-skel-row">
+          <span class="skel-line skel-w-35"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+          <span class="skel-pill"></span>
+        </div>`).join('');
+      return `
+        <div class="fiveday-skeleton" role="status" aria-busy="true">
+          <p class="compare-skeleton-label">Loading 5-day storm outlook for ${escapeHtml(regionName)}…</p>
+          <div class="compare-skel-banner" aria-hidden="true">
+            <span class="skel-line skel-lg skel-w-55"></span>
+            <span class="skel-line skel-w-80"></span>
+          </div>
+          <div class="fiveday-skel-table" aria-hidden="true">${skelRows}</div>
+        </div>
+      `;
+    }
     return `
       <div class="fiveday-empty" role="status">
-        ${loading ? `Loading 5-day storm outlook for ${escapeHtml(regionName)}…` : `5-day outlook unavailable offline for ${escapeHtml(regionName)}.`}
+        <span>5-day outlook unavailable offline for ${escapeHtml(regionName)}.</span>
+        <button type="button" class="hud-btn fiveday-retry-btn" data-fiveday-retry="true">Retry</button>
       </div>
     `;
   }

@@ -495,6 +495,7 @@ export class AlpineHud {
   private lastSavedRec: RegionalRecommendation | null = null;
   private compareFiveDayActive = false;
   private compareFiveDayLoading = false;
+  private compareStatusDelayTimer: number | undefined;
   private lastConditionsFiveDaySig = '';
   private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
   private readonly compareWxButtons: NodeListOf<HTMLButtonElement>;
@@ -1938,6 +1939,14 @@ export class AlpineHud {
       this.setCompareFiveDayActive(true);
     });
     this.compareFiveDayPanelEl.addEventListener('click', (event) => {
+      const retryBtn = (event.target as Element).closest<HTMLButtonElement>('[data-fiveday-retry]');
+      if (retryBtn) {
+        this.compareFiveDayLoading = true;
+        this.renderCompareFiveDayPanel();
+        if (this.compareSavedActive) this.cb.onOpenFiveDaySavedCompare?.(this.savedResortIds);
+        else this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
+        return;
+      }
       const btn = (event.target as Element).closest<HTMLButtonElement>('[data-fiveday-open]');
       if (!btn) return;
       const resortId = btn.dataset.fivedayOpen;
@@ -6199,17 +6208,51 @@ export class AlpineHud {
   }
 
   private showComparisonStatus(message: string | null, retryRegionId?: RegionId): void {
+    window.clearTimeout(this.compareStatusDelayTimer);
+    this.compareStatusDelayTimer = undefined;
+    const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
     if (this.compareFiveDayActive) {
       this.pickerCompareStatus.hidden = true;
-      this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!.hidden = true;
+      this.pickerCompareStatus.removeAttribute('aria-busy');
+      compareContent.hidden = true;
       return;
     }
-    this.pickerCompareStatus.hidden = message === null;
-    this.pickerCompareStatus.classList.toggle('is-loading', message !== null && !retryRegionId);
-    this.pickerCompareStatus.replaceChildren();
-    if (message !== null) {
-      this.pickerCompareStatus.append(message);
-      if (retryRegionId) {
+    if (message === null) {
+      this.pickerCompareStatus.hidden = true;
+      this.pickerCompareStatus.classList.remove('is-loading');
+      this.pickerCompareStatus.removeAttribute('aria-busy');
+      this.pickerCompareStatus.replaceChildren();
+      compareContent.hidden = false;
+      return;
+    }
+    const isLoadingState = !retryRegionId;
+    const renderStatus = (): void => {
+      if (this.compareFiveDayActive) return;
+      this.pickerCompareStatus.hidden = false;
+      this.pickerCompareStatus.classList.toggle('is-loading', isLoadingState);
+      this.pickerCompareStatus.replaceChildren();
+      if (isLoadingState) {
+        this.pickerCompareStatus.setAttribute('aria-busy', 'true');
+        const label = document.createElement('p');
+        label.className = 'compare-skeleton-label';
+        label.textContent = message;
+        const skel = document.createElement('div');
+        skel.className = 'compare-skeleton';
+        skel.setAttribute('aria-hidden', 'true');
+        skel.innerHTML = `
+          <div class="compare-skel-banner">
+            <span class="skel-line skel-w-40"></span>
+            <span class="skel-line skel-lg skel-w-55"></span>
+            <span class="skel-line skel-w-85"></span>
+          </div>
+          <div class="compare-skel-card"><span class="skel-line skel-w-45"></span><span class="skel-line skel-w-75"></span></div>
+          <div class="compare-skel-card"><span class="skel-line skel-w-38"></span><span class="skel-line skel-w-68"></span></div>
+          <div class="compare-skel-card"><span class="skel-line skel-w-42"></span><span class="skel-line skel-w-72"></span></div>
+        `;
+        this.pickerCompareStatus.append(label, skel);
+      } else {
+        this.pickerCompareStatus.removeAttribute('aria-busy');
+        this.pickerCompareStatus.append(message);
         const retry = document.createElement('button');
         retry.type = 'button';
         retry.className = 'hud-btn';
@@ -6217,8 +6260,15 @@ export class AlpineHud {
         retry.onclick = () => this.setSelectedRegion(retryRegionId);
         this.pickerCompareStatus.append(retry);
       }
+      compareContent.hidden = true;
+    };
+
+    // Delay pure loading skeletons by 200ms so fast cached/worker responses never flash.
+    if (isLoadingState && !compareContent.hidden) {
+      this.compareStatusDelayTimer = window.setTimeout(renderStatus, 200);
+    } else {
+      renderStatus();
     }
-    this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!.hidden = message !== null;
   }
 
   private applyRegionalRecommendationDom(

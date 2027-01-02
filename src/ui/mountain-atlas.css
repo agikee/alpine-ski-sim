@@ -1437,11 +1437,92 @@ dialog.resort-picker-dialog {
 }
 .compare-five-day-panel[hidden] { display: none; }
 .fiveday-empty {
-  padding: 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 22px 14px;
   text-align: center;
   color: var(--atlas-dim);
   font-size: 13px;
 }
+.fiveday-retry-btn {
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid #cfd2e0;
+  background: #ffffff;
+  color: var(--atlas-ink);
+  font: 650 12.5px/1 var(--atlas-font);
+  cursor: pointer;
+}
+.compare-skeleton-label {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--atlas-dim);
+}
+.compare-skeleton,
+.fiveday-skeleton {
+  display: grid;
+  gap: 10px;
+}
+.compare-skel-banner {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #f5f5fc;
+  border: 1px solid #dfe1ee;
+}
+.compare-skel-card {
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid #e3e5ef;
+}
+.fiveday-skel-table {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--atlas-line);
+}
+.fiveday-skel-row {
+  display: grid;
+  grid-template-columns: 1.8fr repeat(5, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--atlas-line);
+}
+@keyframes atlas-skel-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.skel-line,
+.skel-pill {
+  display: block;
+  height: 11px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #e7e9f3 25%, #f3f4fb 50%, #e7e9f3 75%);
+  background-size: 200% 100%;
+  animation: atlas-skel-shimmer 1.35s linear infinite;
+}
+.skel-line.skel-lg { height: 16px; border-radius: 7px; }
+.skel-pill { height: 26px; border-radius: 7px; }
+.skel-w-35 { width: 72%; }
+.skel-w-38 { width: 38%; }
+.skel-w-40 { width: 40%; }
+.skel-w-42 { width: 42%; }
+.skel-w-45 { width: 45%; }
+.skel-w-55 { width: 55%; }
+.skel-w-68 { width: 68%; }
+.skel-w-72 { width: 72%; }
+.skel-w-75 { width: 75%; }
+.skel-w-80 { width: 80%; }
+.skel-w-85 { width: 85%; }
 .fiveday-callout {
   display: flex;
   align-items: center;
@@ -3116,6 +3197,15 @@ dialog.resort-picker-dialog {
   box-shadow: 0 0 0 1px var(--atlas-lime);
 }
 .network-map-frame { position: relative; overflow: hidden; border-radius: 8px; background: #2e3748; }
+.network-map-frame.is-loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.08) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: atlas-skel-shimmer 1.35s linear infinite;
+}
 .network-traces { display: block; width: 100%; height: clamp(145px, 25dvh, 230px); touch-action: none; cursor: grab; }
 .is-expanded .network-traces { height: clamp(160px, 39dvh, 420px); }
 .network-traces path { stroke: #eff8e7; fill: none; stroke-width: 1.25px; cursor: pointer; }
@@ -5818,25 +5908,13 @@ body.is-placing-obstacle canvas {
   to { transform: rotate(360deg); }
 }
 #picker-compare .picker-compare-status.is-loading {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 12px;
-  border-radius: 10px;
-  background: #ffffff;
-  border: 1px solid var(--atlas-line);
-  color: var(--atlas-ink);
+  display: grid;
+  gap: 8px;
+  padding: 2px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--atlas-dim);
   font-weight: 600;
-}
-#picker-compare .picker-compare-status.is-loading::before {
-  content: '';
-  flex: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #d4d6e8;
-  border-top-color: var(--atlas-blue);
-  animation: atlas-spin 0.75s linear infinite;
 }
 
 /* Ride banner telemetry divider, exit clarity & Mountain Atlas mobile touch controls */
@@ -5946,7 +6024,10 @@ body.is-placing-obstacle canvas {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #picker-compare .picker-compare-status.is-loading::before {
+  #picker-compare .picker-compare-status.is-loading::before,
+  .skel-line,
+  .skel-pill,
+  .network-map-frame.is-loading::after {
     animation: none;
   }
   :is(

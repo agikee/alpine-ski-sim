@@ -75,7 +75,9 @@ export class ResortNetworkMap {
   private limit = 24;
   private filter = 'all';
   private readonly svg: SVGSVGElement;
+  private readonly mapFrame: HTMLElement;
   private readonly input: HTMLInputElement;
+  private mapLoadDelayTimer: number | undefined;
   private readonly results: HTMLElement;
   private readonly detail: HTMLElement;
   private readonly summary: HTMLElement;
@@ -113,6 +115,7 @@ export class ResortNetworkMap {
       <footer class="network-footer"><a class="network-official" target="_blank" rel="noopener noreferrer">Official trail map ↗</a>
         <span>Routes from <a href="https://www.openskidata.org/" target="_blank" rel="noopener">OpenSkiData</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>), <a href="https://openskimap.org/" target="_blank" rel="noopener">OpenSkiMap</a>, <a href="https://skimap.org/" target="_blank" rel="noopener">Skimap.org</a>, <a href="https://whosonfirst.org/" target="_blank" rel="noopener">Who’s On First</a>, © <a href="https://mapterhorn.com/" target="_blank" rel="noopener">Mapterhorn</a>. Relief from <a class="network-relief" target="_blank" rel="noopener">Terrain Tiles</a>.</span></footer>`;
     this.svg = root.querySelector('svg')!;
+    this.mapFrame = root.querySelector('.network-map-frame')!;
     this.input = root.querySelector('input')!;
     this.summary = root.querySelector('.network-summary')!;
     this.areas = root.querySelector('.network-areas')!;
@@ -175,6 +178,10 @@ export class ResortNetworkMap {
     this.detail.hidden = true; this.selected = this.feature = undefined;
     this.filter = 'all'; this.root.querySelector('select')!.value = 'all'; this.limit = 24;
     this.loading = false;
+    window.clearTimeout(this.mapLoadDelayTimer);
+    this.mapLoadDelayTimer = undefined;
+    this.mapFrame.classList.remove('is-loading');
+    this.mapFrame.removeAttribute('aria-busy');
     const official = this.root.querySelector<HTMLAnchorElement>('.network-official')!;
     official.hidden = !officialUrl; if (officialUrl) official.href = officialUrl;
     const relief = this.root.querySelector<HTMLAnchorElement>('.network-relief')!;
@@ -189,6 +196,13 @@ export class ResortNetworkMap {
     this.loading = true;
     delete this.root.dataset.loadError;
     this.summary.textContent = this.network ? 'Loading elevation data…' : 'Loading resort map…';
+    window.clearTimeout(this.mapLoadDelayTimer);
+    this.mapLoadDelayTimer = window.setTimeout(() => {
+      if (version === this.loadVersion && this.loading) {
+        this.mapFrame.classList.add('is-loading');
+        this.mapFrame.setAttribute('aria-busy', 'true');
+      }
+    }, 200);
     try {
       let data = this.network;
       if (!data) {
@@ -233,7 +247,15 @@ export class ResortNetworkMap {
         this.summary.textContent = 'Elevation data unavailable. The trail map is still usable. ';
         this.summary.append(retry);
       }
-    } finally { if (version === this.loadVersion) this.loading = false; }
+    } finally {
+      if (version === this.loadVersion) {
+        this.loading = false;
+        window.clearTimeout(this.mapLoadDelayTimer);
+        this.mapLoadDelayTimer = undefined;
+        this.mapFrame.classList.remove('is-loading');
+        this.mapFrame.removeAttribute('aria-busy');
+      }
+    }
   }
 
   setOperations(operations: OperationsObservation | undefined, timeZone: string | undefined) {
