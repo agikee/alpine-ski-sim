@@ -58,4 +58,4 @@ it('enforces slow-zone approach braking on mappedReturn segments without stallin
   const meanSpeed = approachSpeeds.reduce((s, v) => s + v, 0) / approachSpeeds.length;
   expect(meanSpeed).toBeGreaterThan(2.5);
   expect(meanSpeed).toBeLessThan(5.2);
-});
+}, 15_000);

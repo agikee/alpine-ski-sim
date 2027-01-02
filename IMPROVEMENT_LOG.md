@@ -141,3 +141,12 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, full Vitest (`101/102`, sole timeout was `tests/lapGates.test.mjs:38` under parallel load which passed `3/3` in `2.09s` standalone), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding`, `mountainGraphics`, `snowReport`, `offlineResilience`, `publicMappedWeather` `17/17`; `simulator.e2e.mjs` `131/133` — 2 failures are pre-existing Wave 3/4 locator drift at `:976` & `:1010`, queued for Cycle 13). Live QA verified `labModeArrowRight: pro`, `networkScopeArrowRight: sector`, `stormActive: { cls: true, pressed: 'true' }`, `resetDirty: true`, `simOverridePillVisibleOnMobileDrawer: false`, `0` errors, `0` overflow; desktop & mobile screenshots inspected.
 - **Bundle note**: `alpine-hud` `302.49 KB` (gzip `80.87 KB`); `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
+
+### Cycle 13 — Stabilize `lapGates` Timeout & Update 2 Stale Pro-Wave E2E Locators (`Reliability`)
+- **Timestamp**: `2027-01-02 04:26 PST`
+- **What changed & why**:
+  - Updated `tests/browser/simulator.e2e.mjs:976` to assert Cypress Mountain's curated official status link (`https://www.cypressmountain.com/downhill-conditions` added in Pro Wave 4 `aced4a5`) instead of expecting an empty `href`.
+  - Scoped `tests/browser/simulator.e2e.mjs:1010,1014` directory-row lookups to `map.locator('.network-results')` so `Compare mountain zones`'s `Simulate Raven Ridge Quad zone in 3D` button (added in Pro Wave 3 `39dc54b`) no longer triggers Playwright strict-mode collision.
+  - Raised explicit timeout on `tests/lapGates.test.mjs:38` (10,800 physics ticks) to `15_000ms` so parallel Vitest runs never flake at the `5_000ms` default.
+- **Files**: `tests/browser/simulator.e2e.mjs`, `tests/lapGates.test.mjs`
+- **Verification**: Updated Playwright specs (`2/2` passed in `4.7s` → full suite now **`150/150` green**: `133/133` `simulator.e2e.mjs` + `17/17` other specs); full Vitest **`102/102` files, `752/752` tests (`0` failures)**.

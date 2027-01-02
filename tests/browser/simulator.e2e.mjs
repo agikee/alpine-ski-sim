@@ -973,7 +973,7 @@ test('the regional picker opens Cypress and shows its available planning links',
   await expect(page).toHaveURL(/resort=cypress-bc/);
   await expect(page.locator('#plan-resort')).toHaveText('Cypress Mountain');
   await expect(page.getByRole('link', { name: 'My Epic', exact: true })).toHaveCount(0);
-  await expect(page.locator('#plan-official-status')).not.toHaveAttribute('href', /.+/);
+  await expect(page.locator('#plan-official-status')).toHaveAttribute('href', 'https://www.cypressmountain.com/downhill-conditions');
   await page.locator('#btn-close-plan').click();
   await expect(page.locator('#atlas-sector-name')).toHaveText('Lions Express · Collins');
 });
@@ -1007,11 +1007,11 @@ test('the whole-resort map distinguishes a reported lift hold from unverified st
   await expect(map.getByRole('button', { name: 'Whole resort', exact: true })).toHaveAttribute('aria-pressed', 'true');
   const search = map.getByRole('searchbox', { name: 'Find a run or lift' });
   await search.fill('Raven Ridge');
-  await map.getByRole('button', { name: /Raven Ridge Quad/ }).press('Enter');
+  await map.locator('.network-results').getByRole('button', { name: /Raven Ridge Quad/ }).press('Enter');
   const status = map.locator('[data-operator-status]');
   await expect(status).toHaveText('Resort reports a hold · 09:10 local');
   await search.fill('Sky Quad');
-  await map.getByRole('button', { name: /Sky Quad/ }).press('Enter');
+  await map.locator('.network-results').getByRole('button', { name: /Sky Quad/ }).press('Enter');
   await expect(status).toHaveText('Resort status unverified');
   await expect(map.locator('[data-operator-link]')).toHaveCount(0);
 });
