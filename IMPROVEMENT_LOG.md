@@ -483,3 +483,16 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Vitest (`productionCssOrder`): `2/2` passed
   - Playwright (`snowReport`, `mountainGraphics`): `8/8` passed
   - Live QA (`qa-cycle36.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow across desktop (`1280×800`), mobile (`390×844`), and short landscape (`844×390`); `dockH: 0` during riding & results on all 3 viewports; `statCells: 6` on frame 0; landscape `LANDSCAPE_RESULTS: {"tbB":48,"rrTop":143,"rrB":291,"vpH":390,"fits":true}`. Inspected `w3-c36-ride-landscape.png`, `w3-c36-results-landscape.png`, `w3-c36-results-desktop.png`, `w3-c36-results-mobile.png`, and `w3-c36-report-desktop.png` via `read_file`.
+
+
+### Cycle 37 — Landing Page Empty-Search Recovery & Results-List `Escape` UX (`Wave 3`)
+- **Timestamp**: `2027-01-02 12:05 PST`
+- **What changed & why**:
+  - **Added 1-tap region recovery to Landing Page zero-results search** (`src/landing/entry.ts`): extracted `buildCompareRegionsGrid()` (avoiding duplicate heading IDs) and rendered `"Or compare a region"` with all 6 region pills (`Lake Tahoe`, `Colorado`, `Pyeongchang & Gangwon`, `Hokkaido`, `Swiss Alps`, `French Alps`) directly below `Clear search` when a search yields 0 matches.
+  - **Added `Escape` key handler inside search results** (`src/landing/entry.ts`): pressing `Escape` while focused on a search result or `Clear search` clears the query, re-renders, and restores focus cleanly to the search input.
+  - Audited `My mountains` (`5–6` saved resorts via `alpineski_user_prefs_v1`), Hangul search (`"평창"` → `Phoenix Pyeongchang Snow Park`), `/` shortcut, and `40×40px` `.watchlist-unstar-btn` targets across `1280×800`, `768×1024`, and `390×844`.
+- **Files**: `src/landing/entry.ts`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build`
+  - Playwright (`regionLanding.e2e.mjs`): `5/5` passed (`5.9s`)
+  - Live QA (detached server `http://localhost:5189/`): `forbidden: []`, `errs: []`, `overflowX: 0` on desktop (`1280×800`), tablet (`768×1024`), and mobile (`390×844`); empty search showed `pillCount: 6`; `Escape` cleared query and returned focus (`focused: true`). Inspected `w3-c37-watchlist-desktop.png`, `w3-c37-watchlist-tablet.png`, `w3-c37-watchlist-mobile.png`, `w3-c37-search-hangul.png`, `w3-c37-empty-desktop.png`, and `w3-c37-empty-mobile.png` via `read_file`.

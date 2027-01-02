@@ -259,12 +259,7 @@ function buildFeaturedSection(): HTMLElement | null {
   section.append(title, grid);
   return section;
 }
-function buildCompareRegionsSection(): HTMLElement {
-  const section = element('section');
-  section.className = 'directory-compare';
-  section.setAttribute('aria-labelledby', 'compare-regions-title');
-  const title = element('h2', 'Compare mountains by region');
-  title.id = 'compare-regions-title';
+function buildCompareRegionsGrid(): HTMLElement {
   const row = element('div');
   row.className = 'directory-compare-grid';
   for (const item of COMPARE_REGION_SHORTCUTS) {
@@ -274,7 +269,15 @@ function buildCompareRegionsSection(): HTMLElement {
     pill.append(element('strong', item.label), element('small', item.sub));
     row.append(pill);
   }
-  section.append(title, row);
+  return row;
+}
+function buildCompareRegionsSection(): HTMLElement {
+  const section = element('section');
+  section.className = 'directory-compare';
+  section.setAttribute('aria-labelledby', 'compare-regions-title');
+  const title = element('h2', 'Compare mountains by region');
+  title.id = 'compare-regions-title';
+  section.append(title, buildCompareRegionsGrid());
   return section;
 }
 function buildDirectoryFooter(): HTMLElement {
@@ -407,7 +410,10 @@ function directory() {
         render();
         search.focus();
       });
-      result.append(clearBtn);
+      const recovery = element('section');
+      recovery.className = 'directory-compare';
+      recovery.append(element('h2', 'Or compare a region'), buildCompareRegionsGrid());
+      result.append(clearBtn, recovery);
       return;
     }
     result.append(...matches.map(resortRow));
@@ -427,6 +433,15 @@ function directory() {
     }
   });
   result.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      if (search.value) {
+        search.value = '';
+        render();
+      }
+      search.focus();
+      return;
+    }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const items = Array.from(result.querySelectorAll<HTMLElement>('a.resort-entry, button'));
     const target = e.target instanceof Element ? e.target.closest<HTMLElement>('a.resort-entry, button') : null;
