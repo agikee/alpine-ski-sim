@@ -510,3 +510,16 @@ Campaign Started: `2027-01-02 03:09 PST`
   - `pnpm self-check`: **`ok: true`**, `264` resorts, **`25,147/25,147` run alignments, `4,108/4,108` lift alignments**
   - Playwright: **`14/14` passed** (`regionLanding`, `mountainGraphics`, `offlineResilience`)
   - Live QA: `desktop` & `mobile` `overflowX: 0`, `errs: []`; inspected `w3-c38-desktop.png` and `w3-c38-mobile.png` via `read_file`.
+
+
+### Cycle 39 — Mobile H2H Selector Stack & Scale Guide Clearance (`Wave 3`)
+- **Timestamp**: `2027-01-02 12:14 PST`
+- **What changed & why**:
+  - **Stacked mobile Head-to-Head selectors** (`src/ui/mountain-atlas.css` inside `@media (max-width: 540px)`): changed `#picker-h2h-card .picker-h2h-sels` to a clean full-width single column with centered `vs` label and `36px` tap height so names like `#3 Palisades Tahoe` never truncate mid-word on `390×844` phones.
+  - **Added bottom dock clearance on desktop `#scale-guide-popover`** (`src/ui/mountain-atlas.css`): set `max-height: calc(100dvh - var(--forecast-height,130px) - 44px)` so the Model accuracy modal clears `#forecast-dock` cleanly without touching its top edge (while keeping `#lab-drawer` at `-34px` so all 5-day Conditions pills remain visible).
+  - Audited Hourly Forecast Chart (`Temperature` tab + expanded `Hourly breakdown`), `My Mountains` (`5` live-seeded resorts across Lake Tahoe, Whistler, Niseko), `5-Day` matrix, and `Scale Guide` across `1280×800`, `768×1024`, and `390×844`.
+- **Files**: `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build`
+  - Vitest (`productionCssOrder`): `2/2` passed
+  - Live QA (`qa-cycle39-audit.mjs`, detached server `http://localhost:5189/`): `0` errors, `0` failed local requests, `0` horizontal overflow across desktop (`1280×800`), tablet (`768×1024`), and mobile (`390×844`). Inspected `w3-c39-hourly-desktop.png`, `w3-c39-hourly-mobile.png`, `w3-c39-compare-saved-tablet.png`, `w3-c39-compare-saved-mobile.png`, `w3-c39-5day-saved-tablet.png`, `w3-c39-5day-saved-mobile.png`, `w3-c39-scale-guide-desktop.png`, and `w3-c39-scale-guide-mobile.png` via `read_file`.
