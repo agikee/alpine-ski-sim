@@ -1737,15 +1737,18 @@ export class AlpineHud {
       });
     }
     this.reportButton = root.querySelector('#btn-report-snow')!;
-    const openReport = (trail?: string) => {
-      if (!trail && !this.planPanel.hidden && this.dayPlanReportFocus) {
+    const openReport = (trail?: string, allowToggleClose = false) => {
+      if (allowToggleClose && !this.planPanel.hidden && this.dayPlanReportFocus) {
         this.setDayPlanOpen(false);
         return;
       }
       this.setDayPlanOpen(true, true);
       void this.ensureReportForm().then(form => form?.open(trail));
     };
-    this.reportButton.onclick = () => openReport();
+    this.reportButton.onclick = () => {
+      const selectedTrailId = this.selectedTrailIdx >= 0 ? this.activeTrailSummaries[this.selectedTrailIdx]?.id : undefined;
+      openReport(selectedTrailId, true);
+    };
     root.querySelector<HTMLButtonElement>('#btn-report-trail')!.onclick = () => openReport(this.activeTrailSummaries[this.trailActiveIdx]?.id);
     root.querySelector<HTMLButtonElement>('#btn-plan-back')!.onclick = () => this.setDayPlanOpen(true, false);
     this.selectedSlopeCardEl = root.querySelector('#selected-slope-card')!;
@@ -5869,7 +5872,7 @@ export class AlpineHud {
       btn.classList.toggle('active', isCurrentResort);
       const openButton = btn.querySelector<HTMLButtonElement>('[data-open-resort]');
       if (openButton) {
-        openButton.textContent = isCurrentResort ? 'Viewing' : 'Open';
+        openButton.textContent = isCurrentResort ? '✓ Viewing' : 'Open';
         openButton.disabled = isCurrentResort;
       }
       btn.classList.toggle('is-winner', r.rank === 1);
@@ -6435,11 +6438,20 @@ export class AlpineHud {
     const mogBetter =
       this.riderProfile === 'mogul_expert' ? cmp.mogulCmDelta > 0 : cmp.mogulCmDelta < 0;
 
+    const waitMins = cmp.liftWaitSecDelta === null ? 0 : Math.max(1, Math.round(Math.abs(cmp.liftWaitSecDelta) / 60));
     const waitChipHtml = cmp.liftWaitSecDelta === null || Math.abs(cmp.liftWaitSecDelta) < 4
       ? ''
       : Math.abs(cmp.liftWaitSecDelta) >= 45
-        ? `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? '−' : '+'}~${Math.max(1, Math.round(Math.abs(cmp.liftWaitSecDelta) / 60))} min Wait</span>`
+        ? `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? `${waitMins} min shorter wait` : `+${waitMins} min wait`}</span>`
         : `<span class="${chipCls(cmp.liftWaitSecDelta < 0, false)}">${cmp.liftWaitSecDelta < 0 ? 'Faster lifts' : 'Busier lifts'}</span>`;
+
+    const liftRatioA = cmp.totalLiftsA > 0 ? cmp.openLiftsA / cmp.totalLiftsA : 1;
+    const liftRatioB = cmp.totalLiftsB > 0 ? cmp.openLiftsB / cmp.totalLiftsB : 1;
+    const liftNeutral = Math.abs(liftRatioA - liftRatioB) < 0.01;
+    const liftLabel =
+      liftRatioA >= 0.99 && liftRatioB >= 0.99
+        ? 'All lifts open'
+        : `${cmp.openLiftsA}/${cmp.totalLiftsA} vs ${cmp.openLiftsB}/${cmp.totalLiftsB} open`;
 
     this.pickerH2hDeltasEl.innerHTML = `
       <span class="${chipCls(cmp.scoreDelta > 0, Math.abs(cmp.scoreDelta) < 0.05)}">${sgn(Number(cmp.scoreDelta.toFixed(1)))} Score</span>
@@ -6447,7 +6459,7 @@ export class AlpineHud {
       <span class="${chipCls(cmp.scrapedIcePctDelta < 0, Math.abs(cmp.scrapedIcePctDelta) < 2)}">${sgn(cmp.scrapedIcePctDelta, '%')} Ice</span>
       <span class="${chipCls(mogBetter, Math.abs(cmp.mogulCmDelta) < 2)}">${sgn(mogVal, mogUnit)} Bumps</span>
       ${waitChipHtml}
-      <span class="${chipCls(cmp.openLiftsA > cmp.openLiftsB, cmp.openLiftsA === cmp.openLiftsB)}">${cmp.openLiftsA}/${cmp.totalLiftsA} vs ${cmp.openLiftsB}/${cmp.totalLiftsB} Lifts</span>
+      <span class="${chipCls(liftRatioA > liftRatioB, liftNeutral)}">${liftLabel}</span>
     `;
     this.pickerH2hVerdictEl.textContent = cmp.verdictSummary;
   }

@@ -683,12 +683,54 @@ input[type='range'].alpine-slider:focus-visible {
   border-top: 1px solid #353752;
   padding-top: 10px;
 }
+#trail-report form > p:first-child {
+  margin: 0;
+  font-size: 13.5px;
+}
+#trail-report .report-fields {
+  padding: 2px 0;
+  gap: 5px;
+}
+#trail-report .report-fields [data-observation] {
+  display: grid;
+  gap: 5px;
+}
+#trail-report .report-fields label {
+  gap: 3px;
+  color: #c7cbdf;
+}
+#trail-report .report-fields :is(input, select) {
+  height: 34px;
+  border: 1px solid #4d5175;
+  border-radius: 7px;
+  background: #23263e;
+  color: #f4f6fc;
+}
+#trail-report .report-fields :is(input, select):focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 1px;
+  border-color: var(--atlas-lime);
+}
+#trail-report .report-surfaces {
+  gap: 4px;
+}
+#trail-report .report-surfaces legend {
+  padding: 2px 0 3px;
+  font-size: 12.5px;
+  color: #f4f6fc;
+}
 #trail-report .report-surfaces label {
+  min-height: 32px;
+  padding: 4px 8px;
   border: 1px solid #434663;
   background: #22243a;
   color: #eef0fa;
-  font-size: var(--atlas-fs-meta);
+  font-size: 12.5px;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
+}
+#trail-report .report-account {
+  margin: 5px 0 6px;
+  gap: 4px;
 }
 #trail-report .report-surfaces label:has(:checked) {
   background: #2e2c6b;
@@ -1716,6 +1758,13 @@ dialog.resort-picker-dialog {
   border-color: var(--atlas-blue);
   color: #ffffff;
 }
+#picker-resort-list .picker-open-btn:disabled {
+  background: #eeedff;
+  border-color: #cfcdf8;
+  color: #312cae;
+  opacity: 1;
+  cursor: default;
+}
 #picker-resort-list .card-factor-bars {
   font-family: var(--atlas-font);
   margin-top: 3px;
@@ -1804,6 +1853,11 @@ dialog.resort-picker-dialog {
   }
   #picker-compare #regional-score-key {
     font-size: 11.5px;
+  }
+  #picker-compare .regional-viewing-tag {
+    margin-inline-start: 4px;
+    padding: 1px 5px;
+    font-size: 9.5px;
   }
   .resort-picker-dialog .picker-footer {
     padding-top: 8px;

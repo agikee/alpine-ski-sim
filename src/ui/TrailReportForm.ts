@@ -18,6 +18,7 @@ export class TrailReportForm {
   private readonly status: HTMLElement;
   private readonly submit: HTMLButtonElement;
   private readonly observation: HTMLElement;
+  private readonly contextRow: HTMLElement;
   private readonly context: HTMLElement;
   private busy = false;
 
@@ -30,10 +31,12 @@ export class TrailReportForm {
     this.status = panel.querySelector('[role=status]')!;
     this.submit = panel.querySelector('[type=submit]')!;
     this.observation = panel.querySelector('[data-observation]')!;
+    this.contextRow = panel.querySelector('.report-context')!;
     this.context = panel.querySelector('[data-context]')!;
     this.signIn = new ReportSignIn(panel, () => this.sync());
     panel.querySelector<HTMLButtonElement>('[data-change]')!.onclick = () => {
       this.observation.hidden = !this.observation.hidden && this.validContext();
+      this.contextRow.hidden = !this.observation.hidden;
       if (!this.observation.hidden) this.trail.focus();
     };
     panel.querySelector('[data-google-button]')!.addEventListener('click', () => this.saveDraft(), { capture:true });
@@ -118,6 +121,7 @@ export class TrailReportForm {
     const trail = this.trail.selectedOptions[0]?.text;
     this.context.textContent = [this.trail.value && trail, this.date.value, this.hour.value && this.hour.selectedOptions[0]?.text + ' resort time'].filter(Boolean).join(' · ');
     if (!this.validContext()) this.observation.hidden = false;
+    this.contextRow.hidden = !this.observation.hidden;
   }
   private setHours(selected: string) {
     if (!this.resort) return;
