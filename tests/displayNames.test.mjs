@@ -34,4 +34,11 @@ describe('Display trail & sector name formatter', () => {
     expect(formatDisplaySectorName('Grand Hirafu · Ace Gondola')).toBe('Grand Hirafu · Ace Gondola');
     expect(formatDisplaySectorName('Canyon & Ridge Sector')).toBe('Canyon & Ridge Sector');
   });
+
+  it('strips unnamed lift prefixes and simplifies bilingual Korean/English OSM labels', () => {
+    expect(formatDisplaySectorName('Unnamed chair lift · Techno')).toBe('Techno');
+    expect(formatDisplaySectorName('팔콘리프트 · 듀크(중급), Duke → 도도(초급), Dodo')).toBe('팔콘리프트 · Duke → Dodo');
+    expect(formatDisplaySectorName('크루저, Cruiser · 레이더스 하단 → 루키힐')).toBe('Cruiser · 레이더스 하단 → 루키힐');
+    expect(formatDisplaySectorName('Green Valley · Green Valley')).toBe('Green Valley · Green Valley');
+  });
 });

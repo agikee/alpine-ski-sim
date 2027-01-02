@@ -3231,9 +3231,12 @@ export function computeExperienceReport(
   const brakingPen = clamp(effBrakingShare * 0.06, 0, 1.2);
   const windHoldFlowPen = liveTelemetry?.windHoldActive ? 1.1 : snap.patrolDelayActive ? 0.75 : 0;
   const allLiftsClosed = liveTelemetry?.openLiftsCount === 0;
+  // Piecewise lift-line penalty: walk-on (<25s) stays >8.5, normal 1–2 min lines stay ~7–8,
+  // and crowded 5–10+ min queues drop steeply without equating a 2-min line to closed lifts.
+  const liftWaitPen = Math.min(5.8, waitSec <= 25 ? waitSec * 0.035 : 0.875 + (waitSec - 25) * 0.018);
   const flowScore = allLiftsClosed ? 1.8 : round1(
     clamp(
-      9.6 - waitSec * 0.065 - trackedPct * 0.028 - Math.min(1.5, nearMiss * 0.01) - brakingPen - windHoldFlowPen,
+      9.6 - liftWaitPen - trackedPct * 0.028 - Math.min(1.5, nearMiss * 0.01) - brakingPen - windHoldFlowPen,
       1.8,
       9.8,
     ),

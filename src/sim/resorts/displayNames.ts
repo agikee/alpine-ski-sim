@@ -3,12 +3,15 @@ const TOUR_RELATION_RE =
 
 const GENERIC_UNNAMED_RE = /^unnamed\s+mapped\s+(?:run|piste|trail|lift)$/i;
 
+const NON_LATIN_RE = /[^\u0000-\u024F\u1E00-\u1EFF]/;
+const HAS_LATIN_LETTER_RE = /[A-Za-z]/;
+
 function normKey(s: string): string {
   return s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
 
@@ -43,6 +46,14 @@ function cleanCommaSegment(segment: string, allowTourFallback: boolean): string 
       .every((partKey) => deduped.slice(1).some((d) => normKey(d) === partKey));
   if (restContainParts) {
     return deduped[1];
+  }
+
+  // When OSM joins a local non-Latin alias with an English/Latin alias (e.g. "듀크(중급), Duke"),
+  // prefer the clean Latin alias for scannability in the English HUD.
+  const hasNonLatin = deduped.some((d) => NON_LATIN_RE.test(d));
+  if (hasNonLatin) {
+    const pureLatin = deduped.find((d) => HAS_LATIN_LETTER_RE.test(d) && !NON_LATIN_RE.test(d));
+    if (pureLatin) return pureLatin;
   }
 
   // Prefer the cleanest single specific run name when multiple aliases are comma-joined
@@ -92,15 +103,23 @@ export function formatDisplayTrailName(rawName: string): string {
   return joined;
 }
 
+const UNNAMED_LIFT_PREFIX_RE =
+  /^unnamed\s+(?:chair\s*lift|drag\s*lift|t-bar|platter|rope\s*tow|magic\s*carpet|gondola|cable\s*car|mapped\s+lift|lift)\s*·\s*/i;
+
 /**
  * Formats a lift/sector pod header cleanly (handling "Lift · Trail" composites and OSM relation names).
  */
 export function formatDisplaySectorName(rawName: string): string {
-  const trimmed = rawName.trim();
+  const trimmed = rawName.trim().replace(UNNAMED_LIFT_PREFIX_RE, '');
   if (!trimmed) return '';
   if (trimmed.includes(' · ')) {
     const [left, ...rest] = trimmed.split(' · ');
-    return `${formatDisplayTrailName(left)} · ${formatDisplayTrailName(rest.join(' · '))}`;
+    const leftClean = formatDisplayTrailName(left);
+    const rightClean = formatDisplayTrailName(rest.join(' · '));
+    if (!leftClean || /^unnamed\s+(?:chair\s*lift|drag\s*lift|t-bar|platter|rope\s*tow|magic\s*carpet|gondola|cable\s*car|mapped\s+lift|lift)$/i.test(leftClean)) {
+      return rightClean;
+    }
+    return rightClean ? `${leftClean} · ${rightClean}` : leftClean;
   }
   return formatDisplayTrailName(trimmed);
 }

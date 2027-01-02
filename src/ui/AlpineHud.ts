@@ -833,7 +833,7 @@ export class AlpineHud {
             <button type="button" class="resort-browse-row" data-open-resort="${resort.id}">
               <span class="resort-browse-text">
                 <span class="resort-browse-name">${escapeMapLabel(resort.name)}</span>
-                ${resort.modeledPodLabel ? `<span class="resort-browse-pod">${escapeMapLabel(resort.modeledPodLabel)}</span>` : ''}
+                ${resort.modeledPodLabel ? `<span class="resort-browse-pod">${escapeMapLabel(formatDisplaySectorName(resort.modeledPodLabel))}</span>` : ''}
               </span>
               <span class="resort-browse-home" hidden>Home</span>
               <span class="resort-browse-action">Play in 3D</span>
@@ -859,7 +859,7 @@ export class AlpineHud {
               <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
             </div>
             <div class="picker-card-sub" data-resort-meta="${r.id}">${formatCharacterTag(r.characterTag, r.region, this.units)}</div>
-            <div class="picker-card-pod">${r.modeledPodLabel ?? r.region}</div>
+            <div class="picker-card-pod">${escapeMapLabel(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
             <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
             <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
             <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
@@ -1980,7 +1980,9 @@ export class AlpineHud {
     });
     this.regionalHours = root.querySelector('#regional-all-hours')!;
     this.regionalHours.addEventListener('change', () => {
-      if (this.lastPickerRecRendered) this.renderRegionalHours(this.lastPickerRecRendered);
+      if (this.lastPickerRecRendered) {
+        this.renderRegionalHours(this.lastPickerRecRendered, this.lastSnap?.resort.id ?? this.lastResortId);
+      }
     });
     this.pickerH2hCardEl = root.querySelector('#picker-h2h-card')!;
     this.pickerH2hSelA = root.querySelector('#sel-h2h-a')!;
@@ -4406,6 +4408,9 @@ export class AlpineHud {
     this.simpleHeadlineEl.title = `${v.headline}`;
     this.renderElevationSnowStrip(snap);
     this.simpleSourceLblEl.textContent = weatherSource;
+    this.simpleSourceLblEl.hidden = Boolean(
+      observation && !snap.weatherEdited && weatherSource === 'Weather forecast',
+    );
     this.reportWeatherObservationEl.hidden = !observation;
     if (observation) {
       if (observation.targetDay === 'tomorrow' && observation.forecastDate && !snap.weatherEdited) {
@@ -5578,7 +5583,7 @@ export class AlpineHud {
           ${r.officialTrailMapUrl ? `<a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${escapeMapLabel(r.name)} official trail map in a new tab">Map ↗</a>` : ''}
         </div>
         <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeMapLabel(formatCharacterTag(r.characterTag, r.region, this.units))}</div>
-        <div class="picker-card-pod">${escapeMapLabel(r.modeledPodLabel ?? r.region)}</div>
+        <div class="picker-card-pod">${escapeMapLabel(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
         <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
         <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
         <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
@@ -5617,18 +5622,20 @@ export class AlpineHud {
     return card;
   }
 
-  private renderRegionalHours(rec: RegionalRecommendation): void {
+  private renderRegionalHours(rec: RegionalRecommendation, activeResortId?: string): void {
     const hours = this.regionalHours.checked
       ? [...new Set(rec.rankings.flatMap(r => (r.hourlyScores ?? []).map(p => p.hour)))].sort((a, b) => a - b)
       : [8, 12, 16];
     const heads = hours.map(h => `<th scope="col">${formatHourLabel(h)}</th>`).join('');
     const rows = rec.rankings.map(r => {
+      const isCurrent = Boolean(activeResortId && r.resort.id === activeResortId);
       const cells = hours.map(h => {
         const score = r.hourlyScores?.find(p => p.hour === h)?.score;
         return score === undefined ? '<td aria-label="Unavailable">—</td>'
           : `<td><button type="button" class="regional-hour-btn" data-jump-resort="${r.resort.id}" data-jump-hour-cell="${h}" title="Open ${escapeMapLabel(r.resort.name)} at ${formatHourLabel(h)}">${score.toFixed(1)}<span aria-hidden="true" style="--score:${score * 10}%"></span></button></td>`;
       }).join('');
-      return `<tr><th scope="row">${escapeMapLabel(r.resort.name)}</th>${cells}</tr>`;
+      const viewingBadge = isCurrent ? ' <span class="regional-viewing-tag">Viewing</span>' : '';
+      return `<tr${isCurrent ? ' class="is-current-resort"' : ''}><th scope="row">${escapeMapLabel(r.resort.name)}${viewingBadge}</th>${cells}</tr>`;
     }).join('');
     this.regionalTable.innerHTML = `<thead><tr><th scope="col">Resort</th>${heads}</tr></thead><tbody>${rows}</tbody>`;
   }
@@ -5831,7 +5838,10 @@ export class AlpineHud {
     this.pickerWinnerGoBtn.hidden = allClosed;
     this.pickerWinnerGoBtn.disabled = allClosed || isPwActive;
 
-    if (this.lastPickerRecRendered !== pickerRec) this.renderRegionalHours(pickerRec);
+    if (this.lastPickerRecRendered !== pickerRec || this.regionalTable.dataset.activeResort !== snap.resort.id) {
+      this.renderRegionalHours(pickerRec, snap.resort.id);
+      this.regionalTable.dataset.activeResort = snap.resort.id;
+    }
     this.lastPickerRecRendered = pickerRec;
     this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
 
@@ -5913,7 +5923,8 @@ export class AlpineHud {
           const srcTag = r.dataSource === 'live' ? (this.liveFeedsMap[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
           const srcCls = r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : '';
           const mapHref = r.resort.officialTrailMapUrl ?? '#';
-          const podText = r.resort.modeledPodLabel ? `${r.resort.modeledPodLabel} · ` : '';
+          const podLabel = r.resort.modeledPodLabel ? formatDisplaySectorName(r.resort.modeledPodLabel) : '';
+          const podText = podLabel ? `${podLabel} · ` : '';
           const simSub = r.simTelemetry
             ? ` · ${this.formatSimBenchmarkLine(r.simTelemetry, ', ')}`
             : '';

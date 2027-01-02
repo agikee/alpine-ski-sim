@@ -982,6 +982,7 @@ dialog.resort-picker-dialog {
 }
 .picker-head { align-items: center; }
 .picker-head-title { font: 760 28px/1.1 var(--atlas-font); letter-spacing: -.045em; color: var(--atlas-ink); }
+#resort-picker-title:focus { outline: none; }
 #btn-close-picker {
   background: #ececf4;
   color: var(--atlas-ink);
@@ -1453,6 +1454,24 @@ dialog.resort-picker-dialog {
 #picker-compare .regional-outlook table { color: var(--atlas-ink); font-size: var(--atlas-fs-meta); }
 #picker-compare .regional-outlook :is(td, th) { border-bottom-color: var(--atlas-line); }
 #picker-compare .regional-outlook th:first-child { background: var(--atlas-paper); color: var(--atlas-ink); }
+#picker-compare .regional-outlook tr.is-current-resort { background: #f2f1ff; }
+#picker-compare .regional-outlook tr.is-current-resort th:first-child {
+  background: #f2f1ff;
+  color: var(--atlas-blue);
+  font-weight: 700;
+}
+#picker-compare .regional-viewing-tag {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e4e2ff;
+  color: #312cae;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
 #picker-compare .regional-outlook thead { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
 #picker-compare .regional-outlook td span { background: #e2e4ee; }
 #picker-compare .regional-outlook td span::before { background: var(--atlas-blue); }
@@ -1699,21 +1718,93 @@ dialog.resort-picker-dialog {
   margin-top: 3px;
 }
 @media (max-width: 540px) {
+  .resort-picker-dialog .picker-head {
+    margin-bottom: 4px;
+  }
+  .resort-picker-dialog #btn-close-picker {
+    min-width: 34px;
+    min-height: 34px;
+  }
+  #picker-compare .compare-top-bar {
+    gap: 5px;
+  }
+  #picker-compare .comparison-location {
+    gap: 8px;
+    font-size: 12px;
+  }
+  #picker-compare .comparison-location select {
+    min-height: 36px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  #picker-compare .compare-controls-row,
+  #picker-compare .compare-sim-row {
+    gap: 5px;
+  }
+  #picker-compare .day-switch-btn,
+  #picker-compare .crowd-preset-btn,
+  #picker-compare .compare-wx-btn,
+  #picker-compare .compare-pass-btn {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  #picker-compare .compare-crowd-group,
+  #picker-compare .compare-wx-group,
+  #picker-compare .compare-pass-group {
+    padding: 2px 3px 2px 8px;
+    gap: 2px;
+  }
+  #picker-compare .compare-crowd-label {
+    font-size: 10.5px;
+    margin-right: 2px;
+  }
+  #picker-compare .persona-seg-row {
+    padding: 2px;
+  }
+  #picker-compare .persona-seg-row .hud-btn {
+    min-height: 32px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  #picker-winner-banner {
+    padding: 10px 12px;
+    gap: 5px;
+  }
+  #picker-winner-title {
+    font-size: 17px;
+  }
+  #picker-winner-reason {
+    font-size: 12px;
+    line-height: 1.32;
+  }
   #picker-winner-banner .picker-winner-top {
     flex-wrap: wrap;
-    gap: 4px 10px;
+    gap: 3px 8px;
   }
   #picker-winner-kicker {
     flex: 1 1 100%;
+    font-size: 11.5px;
   }
   #picker-winner-banner .picker-winner-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 7px;
   }
   #picker-winner-banner #btn-pick-winner {
     width: 100%;
+    min-height: 32px;
+    padding: 4px 10px;
     justify-content: center;
+  }
+  #picker-compare .regional-outlook h3 {
+    font-size: 15px;
+  }
+  #picker-compare #regional-score-key {
+    font-size: 11.5px;
+  }
+  .resort-picker-dialog .picker-footer {
+    padding-top: 8px;
+    gap: 6px;
   }
   #picker-resort-list .picker-resort-card {
     grid-template-columns: 28px minmax(0, 1fr);
@@ -2139,8 +2230,8 @@ dialog.resort-picker-dialog {
   }
 }
 @media (max-width:540px) {
-  dialog.resort-picker-dialog { padding: 13px; }
-  .picker-head-title { font-size: 25px; }
+  dialog.resort-picker-dialog { padding: 12px; }
+  .picker-head-title { font-size: 21px; }
 }
 @media (max-height:540px) and (orientation:landscape) {
   #hud-root { --forecast-bottom: 8px; }
@@ -2259,8 +2350,31 @@ dialog.resort-picker-dialog {
 .network-north { left: 7px; color: white; text-shadow: 0 1px 3px #14211e; font-weight: 700; }
 .network-zoom { right: 5px; display: flex; gap: 3px; }
 .network-zoom button { padding: 4px 8px; background: #191b2ee6; }
-.network-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; }
-.network-search input, .network-search select, .network-detail select { min-width: 0; padding: 6px 8px; background: #f9f9f5; border-radius: 6px; border: 1px solid #a7abbd; color: var(--atlas-ink); font: inherit; }
+.trail-map-card .trail-map-lift {
+  color: #b8bedc;
+  font-size: 12px;
+  font-weight: 500;
+}
+.network-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
+.network-search input, .network-search select, .network-detail select {
+  min-width: 0;
+  padding: 7px 10px;
+  background: #23263e;
+  border-radius: 7px;
+  border: 1px solid #4d5175;
+  color: #f4f6fc;
+  color-scheme: dark;
+  font: inherit;
+  transition: border-color 150ms var(--atlas-ease), background-color 150ms var(--atlas-ease);
+}
+.network-search input::placeholder { color: #9fa5c4; }
+.network-search input:focus-visible,
+.network-search select:focus-visible,
+.network-detail select:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 1px;
+  border-color: var(--atlas-lime);
+}
 .network-results { max-height: min(16dvh,150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 6px 4px; background: transparent; border: 0; border-bottom: 1px solid #3a3d56; color: inherit; font: inherit; cursor: pointer; }
 .network-row span, .network-detail strong { overflow-wrap: anywhere; }
@@ -4328,21 +4442,114 @@ body.is-placing-obstacle canvas {
   }
 }
 
-/* Priority 1: Short-screen portrait phones compact #forecast-dock when a primary drawer is open
-   so drawers gain ~215px of usable vertical room while keeping time controls & Hourly forecast tappable. */
+/* Portrait phones compact #forecast-dock whenever a primary drawer is open
+   so Conditions, Day plan, Trail map, and Settings get full breathing room without clipping charts/compasses,
+   while keeping time, Today/Tomorrow, playback, and Hourly forecast immediately tappable. */
+@media (max-width: 959px) and (orientation: portrait) {
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px 8px;
+    padding: 6px 10px 6px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(
+    .quality-lens-legend,
+    .quality-lens-restore,
+    #forecast-provenance,
+    .dock-verify-link,
+    #playback-date,
+    .forecast-weather,
+    .rider-position-key,
+    .speed-caption,
+    .forecast-clock label,
+    .day-snow-badge,
+    #btn-jump-best-hour
+  ) {
+    display: none;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-header {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    padding: 0;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 6px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock-top {
+    gap: 4px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .day-switch-btn {
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
+    font-size: 18px;
+    line-height: 1;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-row {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    border-top: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions {
+    width: auto;
+    justify-content: flex-end;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #btn-toggle-chart {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-controls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-items: center;
+    gap: 7px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback .play-day-btn {
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-speed {
+    min-height: 30px;
+    padding: 2px 6px;
+  }
+  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover):not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline .hour-tick {
+    min-height: 24px;
+    gap: 2px;
+  }
+}
+
+/* Short-screen portrait phones also compact #forecast-dock when the selected slope card is expanded. */
 @media (max-width: 959px) and (max-height: 700px) and (orientation: portrait) {
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
     gap: 4px 8px;
     padding: 6px 10px 5px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock :is(
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) :is(
     .quality-lens-legend,
     #forecast-provenance,
     .dock-verify-link,
     #playback-date,
+    .forecast-day-switch,
     .forecast-weather,
     .rider-position-key,
     .speed-caption,
@@ -4351,18 +4558,18 @@ body.is-placing-obstacle canvas {
   ) {
     display: none;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-header {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-header {
     grid-column: 1;
     grid-row: 1;
     display: flex;
     align-items: center;
     padding: 0;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-clock time {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-clock time {
     font-size: 19px;
     line-height: 1;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-details-row {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-row {
     grid-column: 2;
     grid-row: 1;
     justify-content: flex-end;
@@ -4370,36 +4577,36 @@ body.is-placing-obstacle canvas {
     padding: 0;
     margin: 0;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-details-actions {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-details-actions {
     width: auto;
     justify-content: flex-end;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock #btn-toggle-chart {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #btn-toggle-chart {
     min-height: 28px;
     padding: 3px 9px;
     font-size: 12px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-controls {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-controls {
     grid-column: 1 / -1;
     grid-row: 2;
     align-items: center;
     gap: 7px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .timeline-playback {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback {
     display: inline-flex;
     align-items: center;
     gap: 4px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .timeline-playback .play-day-btn {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .timeline-playback .play-day-btn {
     min-height: 30px;
     padding: 3px 8px;
     font-size: 12px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock #playback-speed {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) #playback-speed {
     min-height: 30px;
     padding: 2px 6px;
   }
-  #hud-root:has(:is(.lab-drawer, .day-plan, .trail-map-card, .view-settings, .scale-guide-popover, .selected-slope-card.is-mobile-expanded):not([hidden])) .forecast-dock .forecast-timeline .hour-tick {
+  #hud-root:has(.selected-slope-card.is-mobile-expanded:not([hidden])) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) .forecast-timeline .hour-tick {
     min-height: 24px;
     gap: 2px;
   }

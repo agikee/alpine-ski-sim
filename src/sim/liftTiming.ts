@@ -87,6 +87,6 @@ export function liftTiming(resortId: string, name: string, suppliedRideSec?: num
     const slowerMeters = Math.min(500, cableMeters);
     seconds = slowerMeters / 2.6 + (cableMeters - slowerMeters) / 4.2 + 8;
   }
-  const estimatedDispatchSec = type === 'chair_lift' ? 15 : type === 'gondola' || type === 'mixed_lift' ? 20 : undefined;
+  const estimatedDispatchSec = type === 'chair_lift' ? 10 : type === 'gondola' || type === 'mixed_lift' ? 14 : undefined;
   return { nominalRideSec: Math.max(10, Math.round(seconds)), source: 'estimated', seats: inferredSeats, estimatedDispatchSec };
 }
