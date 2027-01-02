@@ -42,9 +42,13 @@ export class TrailReportForm {
     panel.querySelector('[data-google-button]')!.addEventListener('click', () => this.saveDraft(), { capture:true });
     this.form.addEventListener('input', e => {
       if (e.target === this.date) this.setHours('');
+      this.clearValidation();
       this.setStatus('');
       this.saveDraft();
       this.sync();
+    });
+    this.form.addEventListener('change', () => {
+      this.clearValidation();
     });
     this.panel.addEventListener('toggle', () => {
       if (this.panel.open && !this.panel.hidden) {
@@ -141,8 +145,49 @@ export class TrailReportForm {
     if (tone) this.status.dataset.statusTone = tone;
     else delete this.status.dataset.statusTone;
   }
+  private clearValidation() {
+    for (const el of this.form.querySelectorAll<HTMLElement>('[aria-invalid="true"], .is-field-invalid')) {
+      el.removeAttribute('aria-invalid');
+      el.classList.remove('is-field-invalid');
+    }
+  }
+  private validateInline(): boolean {
+    this.clearValidation();
+    const markInvalid = (el: HTMLElement, msg: string, focusEl: HTMLElement = el): false => {
+      el.setAttribute('aria-invalid', 'true');
+      el.classList.add('is-field-invalid');
+      this.setStatus(msg, 'error');
+      focusEl.focus({ preventScroll: true });
+      return false;
+    };
+    if (!this.trail.value) {
+      this.observation.hidden = false;
+      this.contextRow.hidden = true;
+      return markInvalid(this.trail, 'Choose a trail before sending.');
+    }
+    if (!this.date.value) {
+      this.observation.hidden = false;
+      this.contextRow.hidden = true;
+      return markInvalid(this.date, 'Choose the date you skied.');
+    }
+    if (this.hour.value === '') {
+      this.observation.hidden = false;
+      this.contextRow.hidden = true;
+      return markInvalid(this.hour, 'Choose the resort hour you skied.');
+    }
+    if (!this.surface.value) {
+      const surfacesGroup = this.form.querySelector<HTMLElement>('.report-surfaces');
+      const firstRadio = this.form.querySelector<HTMLElement>('input[name="surface"]');
+      if (surfacesGroup && firstRadio) {
+        return markInvalid(surfacesGroup, 'Pick the snow surface you skied.', firstRadio);
+      }
+      this.setStatus('Pick the snow surface you skied.', 'error');
+      return false;
+    }
+    return true;
+  }
   private async send() {
-    if (!this.resort || this.busy || !this.signIn.authenticated || !this.form.reportValidity()) return;
+    if (!this.resort || this.busy || !this.signIn.authenticated || !this.validateInline()) return;
     const generation = this.generation;
     const resortId = this.resort.id;
     const payload = {resortId, trail:this.trail.value, date:this.date.value, hour:Number(this.hour.value), surface:this.surface.value};

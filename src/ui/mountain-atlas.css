@@ -6173,6 +6173,48 @@ body.is-placing-obstacle canvas {
   font-size: 11px;
 }
 
+#trail-report .is-field-invalid {
+  border-color: #f87171 !important;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.28);
+}
+#trail-report fieldset.is-field-invalid {
+  padding: 6px 8px;
+  border: 1px solid #f87171;
+  border-radius: 9px;
+}
+#directory-shell[hidden] ~ .atlas-undo-toast {
+  top: 16px;
+  bottom: auto;
+  left: 50%;
+  transform: translate(-50%, -8px);
+}
+#directory-shell[hidden] ~ .atlas-undo-toast.is-visible {
+  transform: translate(-50%, 0);
+}
+@media (max-width: 959px), (max-height: 599px) {
+  #directory-shell[hidden] ~ .atlas-undo-toast {
+    top: 178px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    transform: translateY(-8px);
+  }
+  #directory-shell[hidden] ~ .atlas-undo-toast.is-visible {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #directory-shell[hidden] ~ .atlas-undo-toast {
+    transform: translate(-50%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 959px), (prefers-reduced-motion: reduce) and (max-height: 599px) {
+  #directory-shell[hidden] ~ .atlas-undo-toast {
+    transform: none;
+  }
+}
+
 /* Tactile press feedback on slope controls */
 .slope-step-btn,
 .slope-card-close,

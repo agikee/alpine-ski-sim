@@ -30,6 +30,7 @@ import type { ClickTool, ForecastDay, GroomingMode, OverlayMode, PerformanceMode
 import { buildSimUrlSearch, parseSimUrlState } from './sim/urlState.ts';
 import { loadUserPreferences, saveUserPreferencesPatch, toggleSavedResort } from './sim/userPreferences.ts';
 import { AlpineHud } from './ui/AlpineHud.ts';
+import { showUndoToast } from './ui/UndoToast.ts';
 
 const FAST_MODE_RIDERS = 160;
 
@@ -1122,8 +1123,19 @@ export async function bootstrap(): Promise<void> {
       })();
     },
     onToggleSavedResort: (resortId) => {
-      const { savedResortIds } = toggleSavedResort(resortId);
+      const prevIds = loadUserPreferences().savedResortIds ?? [];
+      const { saved, savedResortIds } = toggleSavedResort(resortId);
       hud.setSavedResortIds(savedResortIds);
+      if (!saved && prevIds.includes(resortId)) {
+        const name = getResortProfile(resortId).name.replace(/ Mountain Resort| Resort/i, '');
+        showUndoToast({
+          message: `Removed ${name} from My Mountains`,
+          onUndo: () => {
+            saveUserPreferencesPatch({ savedResortIds: prevIds });
+            hud.setSavedResortIds(prevIds);
+          },
+        });
+      }
     },
     onOpenSavedCompare: (resortIds) => {
       const resorts = resortIds
@@ -1278,15 +1290,30 @@ export async function bootstrap(): Promise<void> {
     onResetToLive: () => {
       const resortId = sim.conditions.resort.id;
       if (!liveWeatherAvailable(resortId)) return;
+      const prevEdited = sim.conditions.snapshot.weatherEdited;
+      const prevOverrides = { ...sim.conditions.snapshot.overrides };
+      const prevDeltas = activeWeatherDeltas ? { ...activeWeatherDeltas } : null;
+      const restoreCustom = (): void => {
+        activeWeatherDeltas = prevDeltas;
+        const snap = sim.setWeatherOverrides(prevOverrides);
+        syncAllConditionsToRender(snap);
+        syncUrlToHistory();
+      };
       liveModeActive = true;
       activeWeatherDeltas = null;
       const cached = baseLiveFeeds[resortId];
       if (cached && !cached.isStaleFallback && Date.now() - cached.fetchedAtMs < LIVE_CACHE_TTL_MS) {
         hud.setLiveStatusMessage(null, false);
         applyCurrentLiveFeed(cached, sim.conditions.selectedHour);
-        return;
+      } else {
+        void applyLiveForActiveResort(false);
       }
-      void applyLiveForActiveResort(false);
+      if (prevEdited) {
+        showUndoToast({
+          message: 'Returned to live weather forecast',
+          onUndo: restoreCustom,
+        });
+      }
     },
     onWeatherChange: (patch) => {
       liveRequestSeq++;
@@ -1427,7 +1454,16 @@ export async function bootstrap(): Promise<void> {
       clickTool = tool;
     },
     onClearObstacles: () => {
+      const removed = sim.obstacles.map((o) => ({ type: o.type, x: o.x, z: o.z, yaw: o.yaw }));
       sim.clearObstacles();
+      if (removed.length > 0) {
+        showUndoToast({
+          message: `Cleared ${removed.length} slope ${removed.length === 1 ? 'obstacle' : 'obstacles'}`,
+          onUndo: () => {
+            for (const o of removed) sim.addObstacle(o.type, o.x, o.z, o.yaw);
+          },
+        });
+      }
     },
     onMuteToggle: () => {
       toggleAudioMute();

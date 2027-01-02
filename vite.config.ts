@@ -62,7 +62,8 @@ export default defineConfig({
             !id.includes('ResortNetworkMap.ts') &&
             !id.includes('TrailReportForm.ts') &&
             !id.includes('ReportSignIn.ts') &&
-            !id.includes('pointForecastView.ts')
+            !id.includes('pointForecastView.ts') &&
+            !id.includes('UndoToast.ts')
           ) {
             return 'alpine-hud';
           }

@@ -740,6 +740,76 @@
   }
 }
 
+.atlas-undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 24px));
+  padding: 10px 10px 10px 15px;
+  border-radius: 11px;
+  background: #191b2e;
+  border: 1px solid #44486b;
+  color: #f4f5fc;
+  font: 550 13.5px/1.35 'Bricolage Grotesque', system-ui, sans-serif;
+  box-shadow: 0 14px 36px rgba(10, 12, 24, 0.36);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.atlas-undo-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.atlas-undo-toast-msg {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.atlas-undo-toast-btn {
+  appearance: none;
+  flex: none;
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: #d7f76a;
+  color: #17182a;
+  font: 750 12.5px/1 'Bricolage Grotesque', system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+.atlas-undo-toast-btn:active { transform: scale(0.96); }
+.atlas-undo-toast-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .atlas-undo-toast-btn:hover { background: #e6ff8a; }
+}
+.atlas-undo-toast-close {
+  appearance: none;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #b4b9d4;
+  font-size: 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.atlas-undo-toast-close:focus-visible { outline: 2px solid #d7f76a; outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .atlas-undo-toast-close:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas-undo-toast { transition: none; transform: translate(-50%, 0); }
+  .atlas-undo-toast-btn:active { transform: none; }
+}
+
 .terrain-guide {
   margin: 16px 0;
 }

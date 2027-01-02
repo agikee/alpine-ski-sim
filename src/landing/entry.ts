@@ -1,4 +1,5 @@
 import resorts, { type DirectoryResort } from 'virtual:resort-directory';
+import { showUndoToast } from '../ui/UndoToast.ts';
 import './landing.css';
 
 const FEATURED_3D_IDS = ['heavenly-tahoe', 'niseko-jp', 'epic-bruson-ch', 'whistler-bc'];
@@ -200,16 +201,27 @@ function buildWatchlistSection(onChanged: () => void): HTMLElement | null {
     removeBtn.title = `Remove ${resort.name} from My Mountains`;
     removeBtn.setAttribute('aria-label', `Remove ${resort.name} from My Mountains`);
     removeBtn.addEventListener('click', () => {
+      let prevSaved: string[] = [];
       try {
         const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
-        const next = (Array.isArray(prefs.savedResortIds) ? prefs.savedResortIds : []).filter(
-          (id: unknown) => id !== resort.id,
-        );
+        prevSaved = Array.isArray(prefs.savedResortIds) ? [...prefs.savedResortIds] : [];
+        const next = prevSaved.filter((id: unknown) => id !== resort.id);
         if (next.length > 0) prefs.savedResortIds = next;
         else delete prefs.savedResortIds;
         localStorage.setItem('alpineski_user_prefs_v1', JSON.stringify(prefs));
       } catch { /* Storage optional */ }
       onChanged();
+      showUndoToast({
+        message: `Removed ${resort.name} from My Mountains`,
+        onUndo: () => {
+          try {
+            const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
+            prefs.savedResortIds = prevSaved;
+            localStorage.setItem('alpineski_user_prefs_v1', JSON.stringify(prefs));
+          } catch { /* Storage optional */ }
+          onChanged();
+        },
+      });
     });
 
     item.append(mainLink, removeBtn);

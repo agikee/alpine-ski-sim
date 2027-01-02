@@ -3,7 +3,7 @@ import { SURFACES } from '../sim/trailReports.ts';
 export const trailReportMarkup = `
   <details id="trail-report" class="plan-explanation">
     <summary>Report snow</summary>
-    <form>
+    <form novalidate>
       <p><strong data-report-resort></strong></p>
       <fieldset class="report-fields">
         <div class="report-context"><span data-context></span><button type="button" data-change>Change</button></div>

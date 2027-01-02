@@ -23,3 +23,14 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Added a `200ms`-delayed subtle shimmer state on `.network-map-frame.is-loading` during uncached Trail Map / DEM loads, honoring `@media (prefers-reduced-motion: reduce)`.
 - **Files**: `src/ui/AlpineHud.ts`, `src/ui/AlpineTelemetryWidgets.ts`, `src/ui/ResortNetworkMap.ts`, `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Playwright Compare + Keystone E2E (`2/2` passed), live desktop (`1280×800`) & mobile (`390×844`) skeleton + hydrated screenshots verified (`0` console/page errors, `0` horizontal overflow).
+
+### Cycle 2 — Non-Blocking Undo Toasts & Inline Form Validation (`Forgiving Flows`)
+- **Timestamp**: `2027-01-02 03:19 PST`
+- **What changed & why**:
+  - Added accessible `UndoToast.ts` (role=`status`, `aria-live="polite"`, pause on hover/focus, `Escape` dismissal, `prefers-reduced-motion`) excluded from `alpine-hud` chunk so the cold Landing Page stays lightweight.
+  - Wired non-blocking **Undo** actions for unstarring a mountain from **My Mountains** (Landing Page & 3D sidebar), resetting custom weather overrides to live forecast, and clearing placed slope obstacles (`sim.addObstacle` restore).
+  - Positioned simulator Undo toast cleanly in open sky (`top: 16px` desktop, `top: 178px` mobile full-width) after catching dark-on-dark `.forecast-dock` overlap and mobile shrink-wrap during screenshot QA.
+  - Replaced native browser `reportValidity()` popups in `TrailReportForm.ts` / `trailReportMarkup.ts` (`<form novalidate>`) with inline non-blocking validation that sets `aria-invalid`, highlights the offending field/group, focuses it, and clears immediately on edit.
+- **Files**: `src/ui/UndoToast.ts`, `src/ui/trailReportMarkup.ts`, `src/ui/TrailReportForm.ts`, `src/main.ts`, `src/landing/entry.ts`, `src/landing/landing.css`, `src/ui/mountain-atlas.css`, `vite.config.ts`, `tests/undoToast.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`undoToast.test.ts` + `sprint2ScaleAndRetention.test.ts` `7/7`), Playwright (`regionLanding.e2e.mjs` + `snowReport.e2e.mjs` `7/7`), live desktop (`1280×800`) & mobile (`390×844`) Undo toast screenshots verified (`0` console/page errors, `0` overflow, `toastBottom: 236 < dockTop: 511`).
+- **Bundle note**: `alpine-hud` unchanged (`304.8 KB`); `main` `+0.7 KB` (`45.96 KB`); `index` `+1.7 KB` (`56.83 KB`).
