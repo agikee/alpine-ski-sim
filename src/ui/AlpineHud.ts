@@ -6891,6 +6891,7 @@ export class AlpineHud {
     this.rideActiveTrailEl.textContent = formatDisplayTrailName(trailName);
     this.rideActiveTrailEl.title = trailName;
     if (active) {
+      void this.ensureTelemetryWidgets().catch(() => undefined);
       this.closeOtherPanels();
       this.setHourlyOpen(false);
     }

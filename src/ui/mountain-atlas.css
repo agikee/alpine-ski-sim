@@ -3121,7 +3121,11 @@ dialog.resort-picker-dialog[open] {
   .mountain-nav .hud-btn { min-height: 36px; padding: 3px 5px; }
   .atlas-top-controls { top: 53px; }
   .forecast-dock { max-height: calc(100dvh - 58px); }
-  .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
+  #hud-root.is-riding .forecast-dock,
+  #hud-root:has(#ride-results:not([hidden])) .forecast-dock {
+    display: none;
+  }
+  #hud-root:not(.is-riding):not(:has(#ride-results:not([hidden]))) .forecast-dock:not(:has(#forecast-graph-wrap:not([hidden]))) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     padding: 5px 10px 5px;
@@ -3232,6 +3236,10 @@ dialog.resort-picker-dialog[open] {
   }
   .view-settings, .lab-drawer, .trail-map-card, .scale-guide-popover { top: 55px; max-height: calc(100dvh - 65px); }
   .ride-self-banner { top: 55px; }
+  .ride-results { top: calc(50% + 22px); padding: 12px 16px; max-height: calc(100dvh - 60px); overflow: auto; }
+  #ride-lap-title { padding: 2px 0 7px; font-size: 26px; }
+  #ride-lap-stats div { padding: 6px 8px; }
+  .ride-run-actions .hud-btn { min-height: 36px; padding-block: 6px; }
 }
 
 @container forecast (max-width: 448px) {
@@ -6060,6 +6068,9 @@ body.is-placing-obstacle canvas {
   outline: 2px solid var(--atlas-lime);
   outline-offset: 2px;
   border-radius: 4px;
+}
+#trail-report {
+  margin-bottom: 10px;
 }
 #trail-report form > button[type="submit"] {
   min-height: 36px;

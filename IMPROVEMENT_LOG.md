@@ -468,3 +468,18 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Vitest (`dayPlanPanel`, `productionCssOrder`): `2/2` files, `4/4` tests passed
   - Playwright (`regionLanding`, `mountainGraphics`, `offlineResilience`): `14/14` passed
   - Live QA (`qa-cycle35.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow on desktop & mobile; Day Plan `#plan-resort` populated immediately (`"Palisades Tahoe"`), loaded `4` legs with `aria-busy` cleared; Whole-Resort Trail Map **`firstZoneFits: true`** on desktop (`566 <= 624`) and mobile (`629 <= 667`). Inspected `w3-c35-desktop-day-plan.png`, `w3-c35-desktop-trail-map.png`, `w3-c35-mobile-day-plan.png`, and `w3-c35-mobile-trail-map.png` via `read_file`.
+
+
+### Cycle 36 — Fix Short-Landscape Riding Dock Collision, Prefetch `Run complete` Stats & Modal Fit (`Wave 3`)
+- **Timestamp**: `2027-01-02 12:03 PST`
+- **What changed & why**:
+  - **Fixed short-landscape `Ski a run` dock collision** (`src/ui/mountain-atlas.css`): Cycle 34's landscape rule overrode `.is-riding .forecast-dock { display: none; }`, leaving `#forecast-dock` visible underneath touch controls (`◄`/`►` over `Pause`/`1×`, `Brake`/`Tuck`/`Jump` over `Model accuracy`/`Hourly forecast`). Scoped the rule with `#hud-root:not(.is-riding):not(:has(#ride-results:not([hidden])))` and explicitly hid `.forecast-dock` when riding or showing `#ride-results` in short landscape.
+  - **Centered & fitted `Run complete` modal (`#ride-results`) in short landscape** (`src/ui/mountain-atlas.css`): shifted `top: calc(50% + 22px)` with compact padding (`#ride-lap-title`, `#ride-lap-stats div`, `.ride-run-actions .hud-btn`) so all 6 stats and all 3 action buttons clear the `48px` top bar and fit inside `844×390` (`fits: true`).
+  - **Prefetched `AlpineTelemetryWidgets.ts` on entering `Ski a run`** (`src/ui/AlpineHud.ts`): ensures `showPlayerLapSummary()` renders all 6 stat cells (`Run time`, `Vertical`, `Top speed`, `Peak carve`, `Snow surface`, `Air time`) on frame 0 with zero blank flash.
+  - Added `#trail-report { margin-bottom: 10px; }` for breathing room above `"Routes are simulated."`.
+- **Files**: `src/ui/mountain-atlas.css`, `src/ui/AlpineHud.ts`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build`
+  - Vitest (`productionCssOrder`): `2/2` passed
+  - Playwright (`snowReport`, `mountainGraphics`): `8/8` passed
+  - Live QA (`qa-cycle36.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow across desktop (`1280×800`), mobile (`390×844`), and short landscape (`844×390`); `dockH: 0` during riding & results on all 3 viewports; `statCells: 6` on frame 0; landscape `LANDSCAPE_RESULTS: {"tbB":48,"rrTop":143,"rrB":291,"vpH":390,"fits":true}`. Inspected `w3-c36-ride-landscape.png`, `w3-c36-results-landscape.png`, `w3-c36-results-desktop.png`, `w3-c36-results-mobile.png`, and `w3-c36-report-desktop.png` via `read_file`.
