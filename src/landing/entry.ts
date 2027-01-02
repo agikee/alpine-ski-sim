@@ -295,7 +295,8 @@ function directory() {
   searchWrap.className = 'directory-search-wrap';
   const search = element('input');
   search.type = 'search';
-  search.placeholder = 'Search by resort, country, or region…';
+  search.name = 'q';
+  search.placeholder = 'Search resorts, country, or region…';
   search.autocomplete = 'off';
   search.spellcheck = false;
   search.setAttribute('aria-label', 'Search all resorts');

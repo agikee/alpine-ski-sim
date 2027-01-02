@@ -667,7 +667,9 @@ input[type='range'].alpine-slider:focus-visible {
   outline: 2px solid var(--atlas-lime);
   outline-offset: 2px;
 }
-.hud-panel-heading h2, .plan-location h3, .trail-map-title { font-family: var(--atlas-font); letter-spacing: -.035em; }
+.hud-panel-heading h2, .plan-location h3, .trail-map-title { font-family: var(--atlas-font); letter-spacing: -.035em; text-wrap: balance; }
+:is(#lab-drawer, #day-plan, #view-settings, #trail-map-card, #forecast-dock) { color-scheme: dark; }
+#hud-root :is(button, a, summary) { -webkit-tap-highlight-color: transparent; }
 #plan-legs li[data-start-hour] { position: relative; padding: 2px 2px 2px 21px; border: 0; }
 #plan-legs li[data-start-hour]::before { content: ''; position: absolute; top: 0; bottom: 0; left: 7px; width: 1px; background: #676682; }
 #plan-legs li:first-child::before { top: 24px; }
@@ -1080,7 +1082,7 @@ dialog.resort-picker-dialog {
 }
 .picker-head { align-items: center; }
 .picker-head-title { font: 760 28px/1.1 var(--atlas-font); letter-spacing: -.045em; color: var(--atlas-ink); }
-#resort-picker-title:focus { outline: none; }
+#resort-picker-title:focus:not(:focus-visible) { outline: none; }
 #btn-close-picker {
   background: #ececf4;
   color: var(--atlas-ink);

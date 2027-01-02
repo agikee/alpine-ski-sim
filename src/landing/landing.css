@@ -171,6 +171,10 @@
   text-underline-offset: 3px;
 }
 
+#directory-shell :is(a, button) {
+  -webkit-tap-highlight-color: transparent;
+}
+
 #directory-shell :focus-visible {
   outline: 2px solid var(--dir-blue);
   outline-offset: 3px;

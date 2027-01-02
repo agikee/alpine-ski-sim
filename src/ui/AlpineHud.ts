@@ -948,7 +948,7 @@ export class AlpineHud {
       <div class="slope-hover-tip" id="slope-hover-tip" aria-hidden="true" hidden></div>
 
       <header class="hud-topbar glass-panel hud-interactive">
-        <div class="atlas-mast"><img src="/favicon.svg" alt="" width="30" height="30"><span>Snow on the Slopes</span></div>
+        <div class="atlas-mast"><img src="/favicon.svg" alt="" width="30" height="30"><span translate="no">Snow on the Slopes</span></div>
         <div class="brand-group">
           <span class="visually-hidden" id="resort-loading-status" role="status"></span>
           <button type="button" class="hud-btn resort-picker-trigger" id="btn-resort-picker" aria-expanded="false" aria-haspopup="dialog" aria-controls="resort-picker-popover" aria-label="Change resort, currently Heavenly" title="Change resort">
@@ -1203,7 +1203,7 @@ export class AlpineHud {
           <div class="resort-search-tools">
             <div class="resort-search-field">
               <span class="resort-search-icon" aria-hidden="true"></span>
-              <input type="search" id="resort-search" placeholder="Search resorts in any region" aria-label="Search all resorts" autocomplete="off" spellcheck="false">
+              <input type="search" id="resort-search" name="q" placeholder="Search resorts in any region…" aria-label="Search all resorts" autocomplete="off" spellcheck="false">
               <button type="button" id="btn-clear-resort-search" class="hud-btn" aria-label="Clear resort search" hidden>✕</button>
             </div>
           </div>

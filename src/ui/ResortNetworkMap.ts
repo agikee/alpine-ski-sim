@@ -109,7 +109,7 @@ export class ResortNetworkMap {
       <div class="network-condition-key" hidden></div>
       <section class="network-zones" hidden aria-labelledby="network-zones-label"></section>
       <details class="map-surface-key network-surface-key"><summary>Predicted snow surface</summary><ul>${surfaceKeyMarkup}</ul><p>Surface markings cover modeled runs. Other lines show mapped terrain.</p></details>
-      <div class="network-search"><input type="search" autocomplete="off" spellcheck="false" aria-label="Find a run or lift" placeholder="Find a run or lift…"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
+      <div class="network-search"><input type="search" name="q" autocomplete="off" spellcheck="false" aria-label="Find a run or lift" placeholder="Find a run or lift…"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
       <div class="network-detail" hidden></div><div class="network-results" aria-label="Trail and lift directory"></div>
       <p class="network-message" role="status"></p>
       <footer class="network-footer"><a class="network-official" target="_blank" rel="noopener noreferrer">Official trail map ↗</a>
