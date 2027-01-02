@@ -242,3 +242,12 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), Playwright (`mountainGraphics` + `regionLanding` `11/11`). Live QA confirmed `mobile: { overflow: false, pillDisplay: 'none', inspBtnH: 38 }`, `desktop: { overflow: false, pillDisplay: 'block' }`, `0` console/page errors, `0` failed local requests; `c22-mobile-inspector-fixed.png` and `c22-desktop-inspector.png` inspected via `read_file`.
 - **Bundle note**: **`main-*.css` dropped from `234 KiB → 232 KiB`** (`-71` lines of duplicate compact-dock CSS).
+
+### Cycle 23 — Complete Roving Keyboard Nav & Gate Remaining Touch `:hover` Rules (`Smooth UX` / `a11y`)
+- **Timestamp**: `2027-01-02 05:02 PST`
+- **What changed & why**:
+  - Extended `bindHorizontalArrowNav` in `src/ui/AlpineHud.ts` to `.slope-card-hours` (`08:00` / `12:00` / `16:00`), `.insp-actions` (`Ride | Follow | Next | Muted`), and `.ride-run-actions` (`One more lap | Pick another run | Return to overview`).
+  - Confirmed `#btn-tool-banner-clear` already routes straight through `this.cb.onClearObstacles()` (sharing the UndoToast rollback flow with `#btn-clear-obs`).
+  - Gated all `13` remaining interactive ungated button `:hover` rules in `src/ui/mountain-atlas.css` behind `@media (hover: hover) and (pointer: fine)` so touch devices never suffer sticky hover states while `:focus-visible` stays intact.
+- **Files**: `src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`accessibilityHelpers`, `undoToast`, `productionCssOrder` `7/7`), Playwright (`mountainGraphics` + `regionLanding` `11/11`). Live QA confirmed `focusedHourAfterRight: '12:00Mixed'`, `focusedInspAfterRight: 'btn-insp-follow'`, `desktopOverflow: false`, `mobileOverflow: false`, `errors: []`; `c23-desktop-slope-card.png` and `c23-mobile-slope-card.png` inspected via `read_file`.

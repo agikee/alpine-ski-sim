@@ -2206,6 +2206,9 @@ export class AlpineHud {
       '.lab-mode-switch',
       '.settings-cameras',
       '#view-settings [role="group"][aria-label="Terrain color"]',
+      '.slope-card-hours',
+      '.insp-actions',
+      '.ride-run-actions',
     ]) {
       const group = root.querySelector<HTMLElement>(selector);
       if (group) bindHorizontalArrowNav(group, 'button');

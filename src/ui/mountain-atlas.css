@@ -230,9 +230,11 @@
   white-space: nowrap;
   transition: none;
 }
-.atlas-unit-toggle button:hover:not([aria-pressed="true"]) {
-  color: var(--atlas-ink);
-  background: rgba(23, 24, 42, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  .atlas-unit-toggle button:hover:not([aria-pressed="true"]) {
+    color: var(--atlas-ink);
+    background: rgba(23, 24, 42, 0.06);
+  }
 }
 .atlas-unit-toggle button[aria-pressed="true"] {
   background: var(--atlas-ink);
@@ -2665,9 +2667,11 @@ dialog.resort-picker-dialog {
     cursor: pointer;
     white-space: nowrap;
   }
-  .atlas-key-slot #btn-quality-legend-on:hover {
-    background: #e1e1f2;
-    border-color: #b5b7cf;
+  @media (hover: hover) and (pointer: fine) {
+    .atlas-key-slot #btn-quality-legend-on:hover {
+      background: #e1e1f2;
+      border-color: #b5b7cf;
+    }
   }
   .atlas-key-slot #btn-quality-legend-on:focus-visible {
     outline: 2px solid var(--atlas-blue);
@@ -3041,10 +3045,12 @@ dialog.resort-picker-dialog {
   cursor: pointer;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
-#btn-whole-resort-3d:hover {
-  background: #333658;
-  border-color: #656994;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  #btn-whole-resort-3d:hover {
+    background: #333658;
+    border-color: #656994;
+    color: #ffffff;
+  }
 }
 #btn-whole-resort-3d:focus-visible {
   outline: 2px solid var(--atlas-lime);
@@ -3063,7 +3069,9 @@ dialog.resort-picker-dialog {
   background: #292b47; color: #f4f5fc; font: inherit; cursor: pointer;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), color 160ms var(--atlas-ease);
 }
-.network-areas button:hover { background: #363960; border-color: #7c80b4; }
+@media (hover: hover) and (pointer: fine) {
+  .network-areas button:hover { background: #363960; border-color: #7c80b4; }
+}
 .network-areas button[aria-pressed="true"],
 .network-areas button.is-active {
   background: var(--atlas-blue);
@@ -3071,10 +3079,12 @@ dialog.resort-picker-dialog {
   color: #ffffff;
   font-weight: 650;
 }
-.network-areas button[aria-pressed="true"]:hover,
-.network-areas button.is-active:hover {
-  background: #3833d1;
-  border-color: #5b57ee;
+@media (hover: hover) and (pointer: fine) {
+  .network-areas button[aria-pressed="true"]:hover,
+  .network-areas button.is-active:hover {
+    background: #3833d1;
+    border-color: #5b57ee;
+  }
 }
 .network-areas button:disabled, .network-explore:disabled { opacity: .6; cursor: wait; }
 .network-zones {
@@ -3381,8 +3391,10 @@ dialog.resort-picker-dialog {
   color: #d5d8eb; border: 1px solid transparent; border-radius: 6px; background: transparent; cursor: pointer;
   transition: none;
 }
-.forecast-metrics button:hover:not([aria-pressed="true"]) {
-  background: rgba(255, 255, 255, 0.06); color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .forecast-metrics button:hover:not([aria-pressed="true"]) {
+    background: rgba(255, 255, 255, 0.06); color: #ffffff;
+  }
 }
 .forecast-metrics button[aria-pressed="true"] {
   background: var(--atlas-blue); border-color: var(--atlas-blue); color: #ffffff;
@@ -4342,9 +4354,11 @@ dialog.resort-picker-dialog {
   place-items: center;
   font-size: 12px;
 }
-#skier-inspector #btn-close-insp:hover {
-  background: #303352;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  #skier-inspector #btn-close-insp:hover {
+    background: #303352;
+    color: #ffffff;
+  }
 }
 #skier-inspector .insp-cell {
   background: #23253a;
@@ -4392,8 +4406,10 @@ dialog.resort-picker-dialog {
   font-size: 12px;
   font-weight: 650;
 }
-#skier-inspector .insp-actions .hud-btn:hover {
-  background: #303352;
+@media (hover: hover) and (pointer: fine) {
+  #skier-inspector .insp-actions .hud-btn:hover {
+    background: #303352;
+  }
 }
 #skier-inspector .insp-actions #btn-insp-follow.active,
 #skier-inspector .insp-actions #btn-insp-follow[aria-pressed='true'] {
@@ -4488,9 +4504,11 @@ body.is-placing-obstacle canvas {
   color: #161826;
   font-weight: 750;
 }
-#skier-inspector .insp-actions #btn-insp-ride.ride-takeover-btn:hover {
-  background: #e3fc8d;
-  color: #161826;
+@media (hover: hover) and (pointer: fine) {
+  #skier-inspector .insp-actions #btn-insp-ride.ride-takeover-btn:hover {
+    background: #e3fc8d;
+    color: #161826;
+  }
 }
 #skier-inspector .insp-actions #btn-insp-audio.active-amber {
   background: #25273e;
@@ -4663,10 +4681,12 @@ body.is-placing-obstacle canvas {
   border-color: #7c80b4;
   color: #ffffff;
 }
-.trail-map-card .trail-active-controls #btn-trail-dropin:hover {
-  background: #3833d1;
-  border-color: #5b57ee;
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .trail-map-card .trail-active-controls #btn-trail-dropin:hover {
+    background: #3833d1;
+    border-color: #5b57ee;
+    color: #ffffff;
+  }
 }
 .trail-map-card .trail-focus-meta {
   font-size: 12px;
@@ -5651,9 +5671,11 @@ body.is-placing-obstacle canvas {
   color: #ffffff;
   padding: 5px 12px;
 }
-#resort-network-map[data-load-error="true"] .network-summary button:hover {
-  background: #3833d1;
-  border-color: #5b57ee;
+@media (hover: hover) and (pointer: fine) {
+  #resort-network-map[data-load-error="true"] .network-summary button:hover {
+    background: #3833d1;
+    border-color: #5b57ee;
+  }
 }
 .network-error-hint {
   flex-basis: 100%;
@@ -5692,9 +5714,11 @@ body.is-placing-obstacle canvas {
   cursor: pointer;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
 }
-#trail-report .report-account [data-google-button]:hover {
-  background: #333658;
-  border-color: #656994;
+@media (hover: hover) and (pointer: fine) {
+  #trail-report .report-account [data-google-button]:hover {
+    background: #333658;
+    border-color: #656994;
+  }
 }
 #trail-report .report-account [data-google-button]:focus-visible,
 #trail-report .report-account [data-google-retry]:focus-visible,
@@ -5791,9 +5815,11 @@ body.is-placing-obstacle canvas {
   cursor: pointer;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease), opacity 160ms var(--atlas-ease);
 }
-#trail-report form > button[type="submit"]:hover:not(:disabled) {
-  background: #e1ff8a;
-  border-color: #e1ff8a;
+@media (hover: hover) and (pointer: fine) {
+  #trail-report form > button[type="submit"]:hover:not(:disabled) {
+    background: #e1ff8a;
+    border-color: #e1ff8a;
+  }
 }
 #trail-report form > button[type="submit"]:disabled {
   background: #25273e;
