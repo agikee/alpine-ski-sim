@@ -179,6 +179,8 @@ export class InstancedMountainRenderer {
   private dioramaKit!: ReturnType<typeof buildProceduralDioramaKit>;
   private readonly sectorPropsGroup = new THREE.Group();
   private readonly trailHighlightGroup = new THREE.Group();
+  private readonly trailHoverGroup = new THREE.Group();
+  private hoveredTrailKey = '';
 
   private gazeConesMesh!: THREE.InstancedMesh;
   private readonly skierShadowMesh: THREE.InstancedMesh;
@@ -592,6 +594,7 @@ export class InstancedMountainRenderer {
     this.dioramaKit = kit;
     this.scene.add(this.sectorPropsGroup);
     this.scene.add(this.trailHighlightGroup);
+    this.scene.add(this.trailHoverGroup);
 
     // A. Procedural Expressive Skier & Snowboarder Figure Meshes (contact shadows handled by skierShadowMesh; castShadow toggled only in High mode)
     this.skierTorso = buildInstancedGroup(this.scene, kit.skierTorso, MAX_SKIERS, false, false, true);
@@ -639,6 +642,7 @@ export class InstancedMountainRenderer {
     this.chaletWindowMats.length = 0;
     this.liftBullwheels.length = 0;
     this.setHighlightedTrail(null, -1);
+    this.setHoveredTrail(null, -1);
     this.clearSnowTracks();
     this.sectorPropsGroup.traverse((obj) => {
       if (obj instanceof THREE.InstancedMesh) obj.dispose();
@@ -1291,10 +1295,9 @@ export class InstancedMountainRenderer {
     this.gazeConesMesh.visible = visible;
   }
 
-  /** Render a terrain-draped translucent corridor ribbon & boundary rails along the selected run. */
-  public setHighlightedTrail(sector: ResortSectorTerrain | null, trailIdx: number): void {
+  private clearRibbonGroup(group: THREE.Group): void {
     const mats = new Set<THREE.Material>();
-    this.trailHighlightGroup.traverse((obj) => {
+    group.traverse((obj) => {
       if (obj instanceof THREE.Mesh) {
         obj.geometry?.dispose();
         if (Array.isArray(obj.material)) {
@@ -1305,7 +1308,18 @@ export class InstancedMountainRenderer {
       }
     });
     mats.forEach((m) => m.dispose());
-    this.trailHighlightGroup.clear();
+    group.clear();
+  }
+
+  private buildTrailRibbonGroup(
+    group: THREE.Group,
+    sector: ResortSectorTerrain | null,
+    trailIdx: number,
+    fillOpacity: number,
+    railOpacity: number,
+    yLiftOffset = 0,
+  ): void {
+    this.clearRibbonGroup(group);
 
     if (!sector || trailIdx < 0 || trailIdx >= sector.compiledTrails.length) {
       return;
@@ -1364,24 +1378,37 @@ export class InstancedMountainRenderer {
     const fillMat = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.14,
+      opacity: fillOpacity,
       depthWrite: false,
       side: THREE.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -2,
     });
-    const fillMesh = new THREE.Mesh(buildRibbonGeo((hw) => [-hw, hw], 0.30), fillMat);
-    this.trailHighlightGroup.add(fillMesh);
+    const fillMesh = new THREE.Mesh(buildRibbonGeo((hw) => [-hw, hw], 0.30 + yLiftOffset), fillMat);
+    group.add(fillMesh);
 
     const railMat = new THREE.MeshBasicMaterial({
       color,
       transparent: true,
-      opacity: 0.78,
+      opacity: railOpacity,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    this.trailHighlightGroup.add(new THREE.Mesh(buildRibbonGeo((hw) => [-hw - 0.45, -hw + 0.45], 0.36), railMat));
-    this.trailHighlightGroup.add(new THREE.Mesh(buildRibbonGeo((hw) => [hw - 0.45, hw + 0.45], 0.36), railMat));
+    group.add(new THREE.Mesh(buildRibbonGeo((hw) => [-hw - 0.45, -hw + 0.45], 0.36 + yLiftOffset), railMat));
+    group.add(new THREE.Mesh(buildRibbonGeo((hw) => [hw - 0.45, hw + 0.45], 0.36 + yLiftOffset), railMat));
+  }
+
+  /** Render a terrain-draped translucent corridor ribbon & boundary rails along the selected run. */
+  public setHighlightedTrail(sector: ResortSectorTerrain | null, trailIdx: number): void {
+    this.buildTrailRibbonGroup(this.trailHighlightGroup, sector, trailIdx, 0.14, 0.78, 0);
+  }
+
+  /** Render a subtle preview corridor along a hovered 3D slope (rebuilt only when hover changes). */
+  public setHoveredTrail(sector: ResortSectorTerrain | null, trailIdx: number): void {
+    const key = sector && trailIdx >= 0 ? `${sector.id}:${trailIdx}` : '';
+    if (key === this.hoveredTrailKey) return;
+    this.hoveredTrailKey = key;
+    this.buildTrailRibbonGroup(this.trailHoverGroup, sector, trailIdx, 0.08, 0.42, -0.04);
   }
 
   public update(
@@ -1496,8 +1523,10 @@ export class InstancedMountainRenderer {
       commitGroup(this.rfidArmGroup, this.rfidGateBases.length);
     }
 
-    // Hide the floating 3D trail corridor ribbon in close-up Ride/Follow/POV cameras for pure natural snow immersion
-    this.trailHighlightGroup.visible = overview && !sim.isPlayerRiding() && povAgentId < 0;
+    // Hide the floating 3D trail corridor ribbons in close-up Ride/Follow/POV cameras for pure natural snow immersion
+    const showCorridors = overview && !sim.isPlayerRiding() && povAgentId < 0;
+    this.trailHighlightGroup.visible = showCorridors;
+    this.trailHoverGroup.visible = showCorridors;
 
     // 2. Update All Riders (Grounded Skiers & Snowboarders + Seated Chair Riders + Contact Shadows)
     let skiBladeCount = 0;

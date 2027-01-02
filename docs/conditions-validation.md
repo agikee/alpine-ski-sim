@@ -665,3 +665,12 @@ Read-only audit of `coverage.sqlite` and Neon (`2026-12-15T17:20Z`) confirmed st
 - **`june-ca` `MHP` guard live confirmation:** `0` bogus `MHP` depth rows recorded in `depth_inputs` across the entire Dec 17 midday window since `646eb81` deployed (`2026-12-17T15:45Z`).
 - **Rolling regional weather shadows (`08:11Z`) & field trial:** US NWS (`2,205` paired hrs): `1.84 °C` adj vs. **`1.55 °C`** Open-Meteo; CA BC ECCC (`189`h): `2.19 °C` adj vs. **`1.89 °C`** Open-Meteo; JP JMA `daily_max_c` (`28`d / `21` paired): **`0.96 °C`** adj vs. `1.00 °C` Open-Meteo (`12` better / `9` worse). Open-Meteo remains default; Neon `reports` count remains `0`.
 
+#### January 2, 2027 full-fleet validation & delivery checkpoint (`04:48Z`)
+
+- **Opening & station health (`2027-01-02T00:45Z` daily close):** **`55 / 55` timely openings** (`0` missed, `0` pending, `0` unmonitored), **`24,795` cumulative station observations** through `2027-01-02T04:00Z`. Pooled snow depth MAE **`4.09 cm`** vs. **`25.63 cm`** weather-only baseline (e.g. Heavenly `1.65` vs `25.01 cm`, Whistler `2.21` vs `68.11 cm`, Cypress `2.29` vs `158.52 cm`); pooled temperature MAE **`1.57 °C`** (matching Open-Meteo baseline).
+- **7-day rolling regional weather shadows vs. paired Open-Meteo:**
+  - **US NOAA/NWS (`35` resorts, `n=2,199` paired hrs):** `2.46 °C` raw → **`1.75 °C`** elev-adj vs. **`1.50 °C`** Open-Meteo (`935` better / `1,254` worse / `10` tied).
+  - **Canada BC ECCC (`3` temp resorts, `n=189` paired hrs):** `2.47 °C` raw → `3.61 °C` elev-adj vs. **`3.07 °C`** Open-Meteo (`71` better / `117` worse / `1` tied).
+  - **Japan JMA (`4` resorts, `n=28` daily max / `n=21` paired):** `1.42 °C` raw → `1.03 °C` adj overall; paired `1.15 °C` adj vs. **`0.86 °C`** Open-Meteo.
+- **Field trial (`pnpm feedback:pipeline --summary`):** Processed through `2026-12-31` (`264` resorts assessed, `newReports: 0`, Neon `reports: 0`, `status: waiting-for-evidence`). Open-Meteo remains the default public weather feed.
+

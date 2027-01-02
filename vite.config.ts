@@ -24,7 +24,11 @@ export default defineConfig({
           // (`./style.css` followed by `./ui/mountain-atlas.css`) is never inverted.
           if (/\.css(?:$|\?)/.test(id)) return undefined;
           if (id.includes('vite/preload-helper')) return 'vite-preload';
-          if (id.includes('node_modules/three')) return 'three-vendor';
+          if (
+            id.includes('node_modules/three') &&
+            !id.includes('examples/jsm/postprocessing') &&
+            !id.includes('examples/jsm/shaders')
+          ) return 'three-vendor';
           if (id.includes('src/sim/resorts/bakedSectors')) return 'resort-sectors-all';
           if (
             id.includes('src/sim/resorts/generated/imported-resorts.json') ||
@@ -36,6 +40,7 @@ export default defineConfig({
           if (
             id.includes('/src/render/') &&
             !id.includes('MappedMountain.ts') &&
+            !id.includes('PostProcessingPipeline.ts') &&
             !id.includes('SnapshotCardExporter.ts')
           ) {
             return 'render-engine';

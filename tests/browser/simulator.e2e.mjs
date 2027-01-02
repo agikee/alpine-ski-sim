@@ -800,7 +800,8 @@ test('the map colors the runs by current conditions and names the rating on keyb
   await page.keyboard.press('Enter');
   await expect(map.locator('#trail-active-rating')).toHaveText('Poor · Wind Hold');
   await expect(runs.first()).toHaveAttribute('aria-label', /Poor.*Wind Hold/);
-  await map.locator('#trail-runs-disclosure summary').click();
+  const runsDisclosure = map.locator('#trail-runs-disclosure');
+  if (!await runsDisclosure.evaluate(el => el.open)) await runsDisclosure.locator('summary').click();
   await expect(map.locator('.trail-chip-rating').first()).toHaveText('Poor');
 });
 

@@ -100,6 +100,20 @@ describe('offline trip planning & network resilience', () => {
     expect(recovered.isStaleFallback).toBeUndefined();
     expect(recovered.publication?.revision).toBe('2'.repeat(24));
     expect(superseded.isStaleFallback).toBe(true);
+
+    // 5. When navigator.onLine === false, returns cached stale edition immediately with zero network fetch
+    const origNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', { value: { onLine: false }, configurable: true });
+    try {
+      const callsBefore = fetchMock.mock.calls.length;
+      const instantOffline = await fetchPublishedWeather(resort, true);
+      expect(fetchMock.mock.calls.length).toBe(callsBefore);
+      expect(instantOffline.isStaleFallback).toBe(true);
+      expect(instantOffline.publication?.revision).toBe('2'.repeat(24));
+    } finally {
+      if (origNav) Object.defineProperty(globalThis, 'navigator', origNav);
+      else delete (globalThis as { navigator?: unknown }).navigator;
+    }
   });
 
   it('fetchPublishedRegion preserves cached resorts during partial regional outages', async () => {

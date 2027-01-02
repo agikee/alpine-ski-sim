@@ -53,6 +53,21 @@ Splitting non-startup features behind dynamic `import()` (`heavenly-tahoe.ts`, `
 
 Browser builds (`pnpm build` / `pnpm build:beta`) previously bundled server-only and importer-only JSON keys inside `dist/assets/resort-catalog-*.js` (`config/mapped-resorts.json` `areas[*].areaIds` 40-char SHA-1 hash arrays + `snapshot`, `imported-resorts.json` non-UI `operations` polling configs, server-only `station` fields, and `catalog.mapId`/`geoNamesId`). Stripping those dead client fields via a build-only Vite plugin (`scripts/client-catalog-trim.mjs`, verified 100% semantically identical across all 287 resorts in `tests/clientCatalogTrim.test.mjs` while keeping on-disk JSON files and server/Vitest inputs byte-for-byte unchanged) cuts `resort-catalog-*.js` from **`317.9 KB` raw (`76.9 KB` gz) → `279.9 KB` raw (`61.1 KB` gz)** (**−38.0 KB raw / −15.8 KB gz, −20.5% gz**).
 
+### January 2, 2027 cold mountain-entry optimization (SPA transition, lazy postprocessing, deferred landscape)
+
+Four startup-path cuts reduced cold Kirkwood selection-to-interactive-mountain latency and transfer volume under the standard throttled benchmark (`scripts/benchmark-entry.mjs`, 150 ms latency, 1.6 Mbps shared wire, 4× CPU slowdown, 3 paired desktop & mobile visits):
+- In-page SPA transition from the `/` resort directory into `?resort=<id>` (`src/landing/entry.ts`), eliminating the duplicate HTML/JS/CSS/font reload on resort selection.
+- Lazy dynamic `import()` for `PostProcessingPipeline.ts` and Three.js `postprocessing`/`shaders` modules (`vite.config.ts`, `src/main.ts`), splitting `21.5 kB` raw (`5.5 kB` gz) and multi-pass bloom GPU allocation off the cold `fast`/`balanced` startup path.
+- Overlapping sector loading (`loadOpeningSector`) with WebGL context setup, fetching only the active resort's forecast first (deferring regional peers), deferring distant whole-resort `loadLandscape` until after first frames, and removing a redundant cold-boot `syncAllConditionsToRender` pass.
+
+| Kirkwood cold visit (paired 3-visit median) | Before (`7486297`) | After | Delta |
+| --- | ---: | ---: | ---: |
+| Desktop, selection to interactive mountain | 6,792 ms | **6,105 ms** | **−687 ms (−10.1%)** |
+| Mobile, selection to interactive mountain | 6,573 ms | **5,908 ms** | **−665 ms (−10.1%)** |
+| Cold mountain-entry requests | 29 | **14** | **−15 (−51.7%)** |
+| Cold mountain-entry compressed bytes | 741,784 B | **666,183 B** | **−75.6 kB (−10.2%)** |
+| Landing bytes through first choice | 16,179 B | **16,287 B** | +108 B |
+
 ## Mountain graphics and playback
 
 Both views use six shared surface categories. On the map, patterns indicate modeled snow, shields indicate difficulty, and text identifies operating status. The three camera scenes cover morning light, afternoon shade and low visibility with red-green color vision deficiency emulation. The panoramic and close views use the same simulation coordinates. On a phone, the six-item key fits above the single-row navigation bar. The station platform has a contrasting deck edge. [Surface palette](../src/render/terrainLayers.ts) · [Camera and clock checks](../tests/browser/mountainGraphics.e2e.mjs)

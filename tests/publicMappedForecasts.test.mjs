@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { memoryForecastStore, mirrorCurrentEdition } from '../server/forecast-archive.mjs';
 import { readArchivedEdition } from '../server/forecast-edition.mjs';
 import { mappedWeatherHandler } from '../server/public-mapped-forecasts.mjs';
+import { betaWeatherHandler } from '../server/heavenly-beta-http.mjs';
 import { fetchPublishedWeather, clearPublishedWeatherCache } from '../src/sim/publishedWeather.ts';
 import { forecastSource } from '../src/sim/forecastTrust.ts';
 import { publicForecastMaxAge, publicForecastMaxHourLag, isAfterHoursLocalHour, isPublisherAfterHoursLocalHour } from '../src/sim/publicForecastCadence.ts';
@@ -122,22 +123,57 @@ it('verifies the exact immutable bytes before moving the shared pointer; retries
   await expect(mirrorCurrentEdition(store,id,Buffer.from(JSON.stringify(feed(id,Date.now()+60000))))).rejects.toThrow('future');
 });
 
-it('serves only the two public feeds, caches success and leaves failures retryable', async () => {
+it('serves only the two public feeds, caches success with SWR/ETag 304 and leaves failures retryable', async () => {
   const bytes = Buffer.from('exact publication');
   const read = vi.fn().mockResolvedValue({ bytes, revision });
-  async function call(url, method = 'GET') {
+  async function call(url, method = 'GET', headers = {}) {
     const res = { writeHead: vi.fn(), end: vi.fn() };
-    await mappedWeatherHandler({ url, method },res,read);
-    const [status, headers] = res.writeHead.mock.calls[0];
-    return { status, cache: headers['Cache-Control'], body: res.end.mock.calls[0][0] };
+    await mappedWeatherHandler({ url, method, headers }, res, read);
+    const [status, resHeaders] = res.writeHead.mock.calls[0];
+    return { status, cache: resHeaders['Cache-Control'], etag: resHeaders.ETag, location: resHeaders.Location, body: res.end.mock.calls[0][0] };
   }
-  const base = '/forecasts/'+resorts[0]+'/';
-  expect(await call('/api/mapped-weather?resort=weather&edition=latest')).toMatchObject({status:404});
-  expect(await call(base+'latest.json','POST')).toMatchObject({status:405});
+  const base = '/forecasts/' + resorts[0] + '/';
+  expect(await call('/api/mapped-weather?resort=weather&edition=latest')).toMatchObject({ status: 404 });
+  expect(await call(base + 'latest.json', 'POST')).toMatchObject({ status: 405 });
+  expect(await call(base + 'latest.json?bust=1')).toMatchObject({ status: 308, location: base + 'latest.json' });
   expect(read).not.toHaveBeenCalled();
-  expect(await call(base+'latest.json')).toEqual({status:200,cache:'public, max-age=30, s-maxage=60',body:bytes});
-  expect(await call(base+revision+'.json','HEAD')).toMatchObject({status:200,cache:expect.stringContaining('immutable'),body:undefined});
+  expect(await call(base + 'latest.json')).toEqual({
+    status: 200,
+    cache: 'public, max-age=30, s-maxage=60, stale-while-revalidate=300, stale-if-error=3600',
+    etag: '"' + revision + '"',
+    location: undefined,
+    body: bytes,
+  });
+  expect(await call(base + 'latest.json', 'GET', { 'if-none-match': '"' + revision + '"' })).toMatchObject({
+    status: 304,
+    etag: '"' + revision + '"',
+    body: undefined,
+  });
+  expect(await call(base + revision + '.json', 'HEAD')).toMatchObject({ status: 200, cache: expect.stringContaining('immutable'), body: undefined });
   read.mockResolvedValue(undefined);
-  expect(await call(base+'latest.json')).toMatchObject({status:503,cache:'no-store'});
-  expect(await call(base+revision+'.json')).toMatchObject({status:404,cache:'no-store'});
+  expect(await call(base + 'latest.json')).toMatchObject({ status: 503, cache: 'no-store' });
+  expect(await call(base + revision + '.json')).toMatchObject({ status: 404, cache: 'no-store' });
+
+  // Verify Heavenly beta handler parity: SWR/SIE, ETag/304, canonical 308 redirect, and retryable 503
+  const betaRead = vi.fn().mockResolvedValue({ bytes, revision });
+  async function callBeta(url, method = 'GET', headers = {}) {
+    const res = { writeHead: vi.fn(), end: vi.fn() };
+    await betaWeatherHandler({ url, method, headers }, res, betaRead);
+    const [status, resHeaders] = res.writeHead.mock.calls[0];
+    return { status, cache: resHeaders['Cache-Control'], etag: resHeaders.ETag, location: resHeaders.Location, body: res.end.mock.calls[0][0] };
+  }
+  expect(await callBeta('/forecasts/heavenly-tahoe/latest.json?rand=42')).toMatchObject({ status: 308, location: '/forecasts/heavenly-tahoe/latest.json' });
+  expect(await callBeta('/forecasts/heavenly-tahoe/latest.json')).toMatchObject({
+    status: 200,
+    cache: 'public, max-age=30, s-maxage=60, stale-while-revalidate=300, stale-if-error=3600',
+    etag: '"' + revision + '"',
+    body: bytes,
+  });
+  expect(await callBeta('/forecasts/heavenly-tahoe/latest.json', 'GET', { 'if-none-match': 'W/"' + revision + '"' })).toMatchObject({
+    status: 304,
+    etag: '"' + revision + '"',
+    body: undefined,
+  });
+  betaRead.mockResolvedValue(undefined);
+  expect(await callBeta('/forecasts/heavenly-tahoe/latest.json')).toMatchObject({ status: 503, cache: 'no-store' });
 });

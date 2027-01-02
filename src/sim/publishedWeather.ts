@@ -53,6 +53,11 @@ export async function fetchPublishedWeather(resort: ResortProfile, force = false
   const saved = cached(id);
   const previous = saved && saved.fetchedAtMs <= Date.now() ? saved : undefined;
   const age = previous ? Date.now() - previous.fetchedAtMs : Infinity;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false && previous) {
+    const fallback = { ...previous, isStaleFallback: true };
+    recent.set(id, fallback);
+    return fallback;
+  }
   if (!force && previous && age >= 0 && age < LIVE_CACHE_TTL_MS && !previous.isStaleFallback) return previous;
   const pending = requests.get(id);
   if (pending) {

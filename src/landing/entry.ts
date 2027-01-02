@@ -8,8 +8,25 @@ const countries = new Map<string, number>();
 for (const resort of resorts) countries.set(resort.country, (countries.get(resort.country) ?? 0) + 1);
 const shell = document.querySelector<HTMLElement>('#directory-shell')!;
 const body = document.querySelector<HTMLElement>('#directory-body')!;
-const url = new URL(location.href);
 const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+let bootedSimulator = false;
+
+function handleDirectoryPopstate() {
+  if (bootedSimulator) {
+    location.reload();
+    return;
+  }
+  void enter();
+}
+
+function attachInPageResortNav(anchor: HTMLAnchorElement) {
+  anchor.addEventListener('click', (e) => {
+    if (bootedSimulator || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    history.pushState(null, '', anchor.href);
+    void enter();
+  });
+}
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string) {
   const node = document.createElement(tag);
@@ -75,6 +92,7 @@ function ridgeSvg(): SVGSVGElement {
 function resortRow(resort: DirectoryResort) {
   const row = link('', '?resort=' + encodeURIComponent(resort.id), 'resort-entry');
   row.dataset.resort = resort.id;
+  attachInPageResortNav(row);
   const text = element('span');
   text.append(element('strong', resort.name), element('small', [resort.localName, resort.place].filter(Boolean).join(' · ')));
   const action = resort.kind === 'group' ? 'Choose ski area' : resort.gap?.terrain ? 'Explore terrain' : resort.kind === 'weather' ? 'Resort guide' : 'Ski in 3D';
@@ -93,6 +111,7 @@ function buildFeaturedSection(): HTMLElement | null {
   grid.className = 'directory-featured-grid';
   for (const resort of picks) {
     const card = link('', '?resort=' + encodeURIComponent(resort.id), 'featured-resort-card');
+    attachInPageResortNav(card);
     const text = element('span');
     text.append(element('strong', resort.name), element('small', [resort.region, resort.country].filter(Boolean).join(' · ') || resort.place));
     const cta = element('span', 'Ski in 3D');
@@ -124,7 +143,11 @@ function directory() {
   try {
     const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
     const resort = byId.get(prefs.homeResortId ?? localStorage.getItem('alpine.last-resort') ?? '');
-    if (resort) home.append(link('Return to ' + resort.name, '?resort=' + encodeURIComponent(resort.id), 'directory-return-link'));
+    if (resort) {
+      const returnLink = link('Return to ' + resort.name, '?resort=' + encodeURIComponent(resort.id), 'directory-return-link');
+      attachInPageResortNav(returnLink);
+      home.append(returnLink);
+    }
   } catch { /* Browsing also works without storage. */ }
   const featured = buildFeaturedSection();
   const validCountry = countries.has(country);
@@ -297,11 +320,11 @@ function renderLoadingStage(selected?: DirectoryResort) {
   body.replaceChildren(stage);
 }
 async function enter() {
+  const url = new URL(location.href);
   const id = url.searchParams.get('resort');
   const selected = byId.get(id ?? '');
   const sharedSettings = ['wx', 'hour', 'area', 'profile', 'crowd', 'mix', 'weather'].some(key => url.searchParams.has(key));
   if (!id && !sharedSettings && !location.hash.startsWith('#report') && location.hash !== '#trail-report') {
-    window.addEventListener('popstate', directory);
     return directory();
   }
   if (id && !selected) {
@@ -318,13 +341,17 @@ async function enter() {
   splash.hidden = false;
   try {
     const { bootstrap } = await import('../main.ts');
+    bootedSimulator = true;
     await bootstrap();
     shell.hidden = true;
     if (selected) try { localStorage.setItem('alpine.last-resort', selected.id); } catch { /* Private browsing. */ }
   } catch (err) {
+    bootedSimulator = false;
+    splash.hidden = true;
     console.error('Mountain unavailable', err);
     if (fallback) details(fallback, 'The 3D mountain could not open. Check the resort details or choose another mountain.');
     else directory();
   }
 }
+window.addEventListener('popstate', handleDirectoryPopstate);
 void enter();

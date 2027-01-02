@@ -76,11 +76,12 @@ test('Day plan stays usable offline with cached live weather, recovers on reconn
   await expect(page.locator('#aspect-rose-section')).toBeVisible();
   await page.locator('button[data-lab-mode="pro"]').click();
 
-  // Go offline and force a refresh: cached forecast degrades honestly to Stale weather and Day plan stays usable
+  // Go offline: provenance immediately marks Offline · Stale weather without wiping cached forecast, and force refresh preserves it
   offline = true;
   await context.setOffline(true);
+  await expect(page.locator('#forecast-provenance')).toContainText('Offline · Stale weather');
   await page.locator('#btn-sync-live').click();
-  await expect(page.locator('#forecast-provenance')).toContainText('Stale weather');
+  await expect(page.locator('#forecast-provenance')).toContainText('Offline · Stale weather');
 
   await page.locator('#btn-day-plan').click();
   await expect(page.locator('#day-plan')).toBeVisible();

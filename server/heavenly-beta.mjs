@@ -22,11 +22,16 @@ export const betaSchema = `
   );
 `;
 
-export async function readBetaForecast(db, edition = 'latest') {
+export async function readBetaForecastRecord(db, edition = 'latest') {
   const [row] = edition === 'latest'
-    ? await queryFeedback(db, 'SELECT payload FROM heavenly_beta_editions ORDER BY fetched_at DESC LIMIT 1')
-    : await queryFeedback(db, 'SELECT payload FROM heavenly_beta_editions WHERE revision=?', edition);
-  return row && gunzipSync(row.payload);
+    ? await queryFeedback(db, 'SELECT revision, payload FROM heavenly_beta_editions ORDER BY fetched_at DESC LIMIT 1')
+    : await queryFeedback(db, 'SELECT revision, payload FROM heavenly_beta_editions WHERE revision=?', edition);
+  return row && { revision: row.revision, bytes: gunzipSync(row.payload) };
+}
+
+export async function readBetaForecast(db, edition = 'latest') {
+  const record = await readBetaForecastRecord(db, edition);
+  return record?.bytes;
 }
 
 export async function heavenlyWeather() {

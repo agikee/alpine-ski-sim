@@ -1,4 +1,4 @@
-import { fetchPublishedRegion } from './sim/publishedWeather.ts';
+import { fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
 import './style.css';
 import './ui/mountain-atlas.css';
 import * as THREE from 'three';
@@ -11,9 +11,10 @@ import { AlpineCameraRig } from './render/AlpineCameraRig.ts';
 import { BowlTerrainMesh } from './render/BowlTerrainMesh.ts';
 import { DEFAULT_TERRAIN_LAYER } from './render/terrainLayers.ts';
 import { InstancedMountainRenderer } from './render/InstancedMountainRenderer.ts';
-import { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
+import type { PostProcessingPipeline } from './render/PostProcessingPipeline.ts';
 import type { MountainConditionsSnapshot } from './sim/MountainConditionsEngine.ts';
 import {
+  getCachedLiveResortWeather,
   LIVE_CACHE_TTL_MS,
   type LiveResortWeatherPayload,
 } from './sim/liveResortFeed.ts';
@@ -94,9 +95,10 @@ export async function bootstrap(): Promise<void> {
   const initialLiveEligible = !IS_SITES_DEMO && (!urlInit.wx || urlInit.wx === 'live') && !urlInit.weather && liveWeatherAvailable(initialResortId);
   const initialResortProfile = getResortProfile(initialResortId);
   const initialRegionId: RegionId = initialResortProfile.regionId ?? 'lake_tahoe';
-  // Start the live forecast fetch immediately in parallel with sector & 3D asset boot.
-  const prefetchedInitialRegion = initialLiveEligible
-    ? fetchPublishedRegion(getResortsByRegion(initialRegionId).filter(resort => liveWeatherAvailable(resort.id)))
+  // Start only the active resort's live forecast fetch in parallel with sector & 3D asset boot
+  // so cold startup doesn't contend with peer-resort fetches.
+  const prefetchedInitialFeed = initialLiveEligible
+    ? fetchPublishedWeather(initialResortProfile)
     : undefined;
   const setBootStatus = (msg: string): void => {
     if (bootStatusEl) bootStatusEl.textContent = msg;
@@ -106,6 +108,10 @@ export async function bootstrap(): Promise<void> {
     bootSplash.classList.add('is-hidden');
     window.setTimeout(() => bootSplash.remove(), 340);
   };
+
+  // Start loading the opening sector in parallel with WebGL context initialization.
+  setBootStatus('Loading resort terrain and lifts…');
+  const openingPromise = loadOpeningSector(initialResortId, urlInit.area);
 
   const renderer = new THREE.WebGLRenderer({
     canvas, antialias: true, powerPreference: 'high-performance',
@@ -117,13 +123,34 @@ export async function bootstrap(): Promise<void> {
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = 1.02;
 
-  setBootStatus('Loading resort terrain and lifts…');
-  const opening = await loadOpeningSector(initialResortId, urlInit.area);
+  const opening = await openingPromise;
   setBootStatus('Preparing snow and riders…');
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(48, viewportWidth / viewportHeight, 0.8, 2200);
-  const postPipeline = new PostProcessingPipeline(renderer, scene, camera);
+  let postPipeline: PostProcessingPipeline | undefined;
+  let postPipelinePromise: Promise<PostProcessingPipeline> | undefined;
+  const ensurePostPipeline = (): Promise<PostProcessingPipeline> => {
+    if (postPipeline) return Promise.resolve(postPipeline);
+    if (!postPipelinePromise) {
+      postPipelinePromise = import('./render/PostProcessingPipeline.ts').then(({ PostProcessingPipeline: Ctor }) => {
+        const instance = new Ctor(renderer, scene, camera);
+        instance.setPixelRatio(scenePixelRatio());
+        instance.resize(viewportWidth, viewportHeight);
+        instance.setCloudGrade(sim.conditions.snapshot.currentPoint.cloudCover, isNight);
+        postPipeline = instance;
+        if (renderEnabled && urlSyncReady && activePerformanceMode === 'high') {
+          markSceneDirty();
+          renderSceneFrame();
+        }
+        return instance;
+      }).catch(err => {
+        postPipelinePromise = undefined;
+        throw err;
+      });
+    }
+    return postPipelinePromise;
+  };
 
   const atmosphere = new AlpineAtmosphere(scene, renderer);
   const sim = new SkierSimulation({
@@ -190,12 +217,6 @@ export async function bootstrap(): Promise<void> {
   let liveRequestSeq = 0;
   let pendingActiveLiveSeq: number | null = null;
   const pendingRegionalFeeds = new Map<RegionId, Promise<Record<string, LiveResortWeatherPayload>>>();
-  if (prefetchedInitialRegion) {
-    const tracked = prefetchedInitialRegion.finally(() => {
-      if (pendingRegionalFeeds.get(initialRegionId) === tracked) pendingRegionalFeeds.delete(initialRegionId);
-    });
-    pendingRegionalFeeds.set(initialRegionId, tracked);
-  }
   const liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
   let hud!: AlpineHud;
   let urlSyncReady = false;
@@ -267,7 +288,7 @@ export async function bootstrap(): Promise<void> {
         snap.resort.summitElevationM,
         activeUnits === 'imperial',
       );
-      postPipeline.setCloudGrade(snap.currentPoint.cloudCover, isNight);
+      postPipeline?.setCloudGrade(snap.currentPoint.cloudCover, isNight);
       terrain.syncTextures(0, true);
     }
     hud.applyConditions(snap);
@@ -312,10 +333,10 @@ export async function bootstrap(): Promise<void> {
     if (landscape && cameraRig.getMode() === 'whole_resort') {
       renderer.render(landscape.scene, camera);
       updateStationLabels();
-    } else if (activePerformanceMode !== 'high') {
-      renderer.render(scene, camera);
-    } else {
+    } else if (activePerformanceMode === 'high' && postPipeline) {
       postPipeline.render(sim.simTime);
+    } else {
+      renderer.render(scene, camera);
     }
   };
 
@@ -331,7 +352,8 @@ export async function bootstrap(): Promise<void> {
     activeMaxDpr = mode === 'fast' ? 1.0 : mode === 'balanced' ? 1.6 : 2.0;
     const dpr = scenePixelRatio();
     renderer.setPixelRatio(dpr);
-    postPipeline.setPixelRatio(dpr);
+    postPipeline?.setPixelRatio(dpr);
+    if (mode === 'high') void ensurePostPipeline();
     atmosphere.setPerformanceQuality(mode);
     mountainRenderer.setRiderCastShadows(mode === 'high');
     (terrain.mesh.material as THREE.Material).needsUpdate = true;
@@ -431,18 +453,38 @@ export async function bootstrap(): Promise<void> {
     if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}...`, true);
 
     try {
-      const regionFeeds = await loadRegionLiveFeeds(regionId, forceRefresh);
-      updateLiveFeeds(regionFeeds);
-      if (!regionFeeds[targetResort.id]) throw new Error('No published weather for this resort');
+      // Fetch the active resort first so cold boot and single-resort refreshes don't wait on peer resorts.
+      const activeFeed = await fetchPublishedWeather(targetResort, forceRefresh);
+      updateLiveFeeds({ [targetResort.id]: activeFeed });
       if (!stillCurrent()) return;
-      const feed = liveFeedsMap[targetResort.id];
-      hud.setLiveStatusMessage(null);
-      applyCurrentLiveFeed(feed);
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      hud.setOfflineState(isOffline);
+      hud.setLiveStatusMessage(isOffline ? 'Offline · using cached forecast' : null);
+      applyCurrentLiveFeed(liveFeedsMap[targetResort.id] ?? activeFeed);
+      // Warm peer resorts in the same region in the background when online for regional comparisons.
+      if (!isOffline) {
+        void loadRegionLiveFeeds(regionId, forceRefresh).then(updateLiveFeeds).catch(() => undefined);
+      }
     } catch {
       if (!stillCurrent()) return;
-      hud.setLiveStatusMessage('Live forecast unavailable · showing preset');
-      syncAllConditionsToRender(sim.setLiveFeed(null));
-      syncUrlToHistory();
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      hud.setOfflineState(isOffline);
+      const cachedFallback =
+        (sim.conditions.liveFeed?.resortId === targetResort.id ? sim.conditions.liveFeed : undefined) ??
+        liveFeedsMap[targetResort.id] ??
+        getCachedPublishedWeather(targetResort.id) ??
+        getCachedLiveResortWeather(targetResort.id) ??
+        undefined;
+      if (cachedFallback) {
+        const stale = cachedFallback.isStaleFallback ? cachedFallback : { ...cachedFallback, isStaleFallback: true };
+        updateLiveFeeds({ [targetResort.id]: stale });
+        hud.setLiveStatusMessage(isOffline ? 'Offline · using cached forecast' : 'Live refresh failed · using cached forecast');
+        applyCurrentLiveFeed(stale);
+      } else {
+        hud.setLiveStatusMessage(isOffline ? 'Offline · forecast unavailable, showing preset' : 'Live forecast unavailable · showing preset');
+        syncAllConditionsToRender(sim.setLiveFeed(null));
+        syncUrlToHistory();
+      }
     } finally {
       if (pendingActiveLiveSeq === reqSeq) pendingActiveLiveSeq = null;
     }
@@ -461,6 +503,8 @@ export async function bootstrap(): Promise<void> {
     const valid = sector && trailIdx >= 0 && trailIdx < sector.compiledTrails.length ? trailIdx : -1;
     selectedTrailIdx = valid;
     mountainRenderer.setHighlightedTrail(sector, valid);
+    mountainRenderer.setHoveredTrail(null, -1);
+    hud.setHoveredSlope(-1, 0, 0);
     hud.setSelectedTrail(valid);
     if (moveCamera && sector) {
       hud.setActiveCamera('drone');
@@ -620,13 +664,31 @@ export async function bootstrap(): Promise<void> {
     });
   };
 
-  const showSector = (sector: ResortSectorTerrain, snap: MountainConditionsSnapshot): void => {
+  let landscapeDeferredTimer = 0;
+  const scheduleLandscape = (sector: ResortSectorTerrain): void => {
+    if (landscapeDeferredTimer) {
+      window.clearTimeout(landscapeDeferredTimer);
+      landscapeDeferredTimer = 0;
+    }
+    const id = sector.spec.resortId;
+    if (landscape?.network.resortId === id || openWholeOnArrival || cameraRig.getMode() === 'whole_resort') {
+      loadLandscape(sector);
+      return;
+    }
+    terrain.setMapReference();
+    landscapeDeferredTimer = window.setTimeout(() => {
+      landscapeDeferredTimer = 0;
+      if (sim.sectorTerrain?.spec.resortId === id) loadLandscape(sim.sectorTerrain);
+    }, 1200);
+  };
+
+  const showSector = (sector: ResortSectorTerrain, snap: MountainConditionsSnapshot, syncRender = true): void => {
     pickedLine = undefined;
     if (cameraRig.getMode() === 'whole_resort') {
       hud.setActiveCamera('drone');
       cameraRig.setMode('drone', sim);
     }
-    loadLandscape(sector);
+    scheduleLandscape(sector);
     atmosphere.rebuildFloodlights(sector);
     atmosphere.fitShadowBounds(
       sector.snowBounds,
@@ -637,9 +699,11 @@ export async function bootstrap(): Promise<void> {
     hud.setTrailCallouts(sector.trailCallouts);
     const camMode = cameraRig.getMode();
     if (camMode === 'drone' || camMode === 'crest_cctv') cameraRig.setMode(camMode, sim);
-    syncAllConditionsToRender(snap);
-    syncSkierCountsHud();
-    if (renderEnabled && urlSyncReady) renderSceneFrame();
+    if (syncRender) {
+      syncAllConditionsToRender(snap);
+      syncSkierCountsHud();
+      if (renderEnabled && urlSyncReady) renderSceneFrame();
+    }
   };
 
   const applyResortSector = async (resortId: string, spec?: BakedSectorSpec, preserveWeather = false, mappedLiftId?: string): Promise<MountainConditionsSnapshot | null> => {
@@ -1209,7 +1273,7 @@ export async function bootstrap(): Promise<void> {
     hud.setRiderProfile(initialProfile, true);
   }
   applyPerformanceMode(savedPrefs.performanceMode ?? activePerformanceMode);
-  showSector(opening.sector, sim.conditions.snapshot);
+  showSector(opening.sector, sim.conditions.snapshot, false);
   hud.setCrowdCountUi(sim.targetSkierCount);
   if (opening.notice) hud.showResortLoadError(opening.notice.text, opening.notice.retryUrl);
   if (opening.selectedTrail) {
@@ -1247,16 +1311,22 @@ export async function bootstrap(): Promise<void> {
     else if (sim.sectorTerrain) loadLandscape(sim.sectorTerrain);
   }
   urlSyncReady = true;
-  if (liveModeActive && prefetchedInitialRegion) {
-    // If the parallel forecast fetch already arrived (or completes within 180 ms), apply it before
-    // lifting the boot splash so visitors see live conditions immediately without a preset flash.
-    const fastFeeds = await Promise.race([
-      prefetchedInitialRegion.catch(() => null),
+  if (liveModeActive && prefetchedInitialFeed) {
+    // If the active resort's parallel forecast fetch already arrived (or completes within 180 ms),
+    // apply it before lifting the boot splash so visitors see live (or cached offline) conditions immediately.
+    const fastFeed = await Promise.race([
+      prefetchedInitialFeed.catch(() => null),
       new Promise<null>(resolve => window.setTimeout(() => resolve(null), 180)),
     ]);
-    if (fastFeeds && fastFeeds[sim.conditions.resort.id]) {
-      updateLiveFeeds(fastFeeds);
-      applyCurrentLiveFeed(fastFeeds[sim.conditions.resort.id]);
+    if (fastFeed && fastFeed.resortId === sim.conditions.resort.id) {
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      hud.setOfflineState(isOffline);
+      if (isOffline) hud.setLiveStatusMessage('Offline · using cached forecast');
+      updateLiveFeeds({ [fastFeed.resortId]: fastFeed });
+      applyCurrentLiveFeed(fastFeed);
+      if (!isOffline) {
+        window.setTimeout(() => { void ensureRegionLiveFeed(initialRegionId); }, 1200);
+      }
     } else {
       syncUrlToHistory();
       void applyLiveForActiveResort();
@@ -1281,9 +1351,24 @@ export async function bootstrap(): Promise<void> {
     lastTime = performance.now();
     checkLiveWeatherAge(false);
   });
+  window.addEventListener('offline', () => {
+    hud.setOfflineState(true);
+    const activeFeed = sim.conditions.liveFeed;
+    if (activeFeed && !activeFeed.isStaleFallback) {
+      const stale = { ...activeFeed, isStaleFallback: true };
+      updateLiveFeeds({ [activeFeed.resortId]: stale });
+      applyCurrentLiveFeed(stale);
+    } else {
+      hud.refreshForecastTrust();
+    }
+  });
   window.addEventListener('online', () => {
+    hud.setOfflineState(false);
     checkLiveWeatherAge(true);
   });
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    hud.setOfflineState(true);
+  }
 
   // Keyboard shortcuts: 1-5 Camera views, P Ride Yourself, A/D/W/S/Space Playable carve/tuck/brake, E Swap ski/board, [/] Speed, G Groom, M Mute, R Render, Esc Exit/Clear
   window.addEventListener('keydown', (e) => {
@@ -1433,10 +1518,69 @@ export async function bootstrap(): Promise<void> {
     }
   };
 
+  let hoverRafId = 0;
+  let lastHoverEvent: PointerEvent | null = null;
+  const clearSlopeHover = (): void => {
+    lastHoverEvent = null;
+    if (hoverRafId !== 0) {
+      cancelAnimationFrame(hoverRafId);
+      hoverRafId = 0;
+    }
+    mountainRenderer.setHoveredTrail(null, -1);
+    hud.setHoveredSlope(-1, 0, 0);
+    if (canvas.style.cursor === 'pointer') canvas.style.cursor = '';
+  };
+
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus({ preventScroll: true });
     downX = e.clientX;
     downY = e.clientY;
+    clearSlopeHover();
+  });
+
+  canvas.addEventListener('pointerleave', clearSlopeHover);
+  canvas.addEventListener('wheel', clearSlopeHover, { passive: true });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || e.buttons !== 0 || !renderEnabled || sim.isPlayerRiding() ||
+        clickTool !== 'inspect' || cameraRig.getMode() === 'whole_resort' || hud.isZenMode()) {
+      clearSlopeHover();
+      return;
+    }
+    const camMode = cameraRig.getMode();
+    if (camMode !== 'drone' && camMode !== 'crest_cctv') {
+      clearSlopeHover();
+      return;
+    }
+    lastHoverEvent = e;
+    if (hoverRafId !== 0) return;
+    hoverRafId = requestAnimationFrame(() => {
+      hoverRafId = 0;
+      const ev = lastHoverEvent;
+      lastHoverEvent = null;
+      if (!ev || !sim.sectorTerrain || sim.isPlayerRiding() || clickTool !== 'inspect') return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      ndc.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+      ndc.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hits = raycaster.intersectObject(terrain.mesh, false);
+      if (hits.length > 0) {
+        const pt = hits[0].point;
+        const nearIdx = sim.sectorTerrain.findNearestTrail(pt.x, pt.z, 18);
+        if (nearIdx >= 0) {
+          mountainRenderer.setHoveredTrail(sim.sectorTerrain, nearIdx === selectedTrailIdx ? -1 : nearIdx);
+          hud.setHoveredSlope(nearIdx, ev.clientX, ev.clientY);
+          canvas.style.cursor = 'pointer';
+          markSceneDirty();
+          return;
+        }
+      }
+      mountainRenderer.setHoveredTrail(null, -1);
+      hud.setHoveredSlope(-1, 0, 0);
+      if (canvas.style.cursor === 'pointer') canvas.style.cursor = '';
+      markSceneDirty();
+    });
   });
 
   canvas.addEventListener('pointerup', (e) => {
@@ -1515,15 +1659,15 @@ export async function bootstrap(): Promise<void> {
     if (landscape && cameraRig.getMode() === 'whole_resort') cameraRig.frameResort(landscape.bounds, northUp ? undefined : landscape.baseDirection);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width, height, false);
-    postPipeline.setPixelRatio(dpr);
-    postPipeline.resize(width, height);
+    postPipeline?.setPixelRatio(dpr);
+    postPipeline?.resize(width, height);
     if (renderEnabled && urlSyncReady) renderSceneFrame();
   };
   new ResizeObserver(resizeViewport).observe(hudRoot);
   window.addEventListener('resize', resizeViewport);
 
   // Expose debug handle for automated checks
-  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, postPipeline, resortClockHour, get landscape() { return landscape; } };
+  (window as unknown as { __alpineApp?: unknown }).__alpineApp = { sim, cameraRig, terrain, renderer, hud, audio, mountainRenderer, get postPipeline() { return postPipeline; }, resortClockHour, get landscape() { return landscape; } };
 
   let hudTimer = 0;
   let lastCamX = Number.NaN;

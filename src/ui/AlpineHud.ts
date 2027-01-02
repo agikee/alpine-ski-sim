@@ -623,6 +623,7 @@ export class AlpineHud {
   private readonly gustLabel: HTMLElement;
   private liveFeedsMap: Record<string, LiveResortWeatherPayload> = {};
   private liveStatusOverride: string | null = null;
+  private isOffline = false;
 
   private readonly verdictWindowEl: HTMLElement;
   private readonly verdictZoneEl: HTMLElement;
@@ -688,6 +689,8 @@ export class AlpineHud {
   private readonly slopeCardSelectEl: HTMLSelectElement;
   private readonly slopeCardPrevBtn: HTMLButtonElement;
   private readonly slopeCardNextBtn: HTMLButtonElement;
+  private readonly slopeHoverTipEl: HTMLElement;
+  private hoveredSlopeIdx = -1;
   private lastSelectedSlopeTelemetry: TrailLiveSummary | null = null;
   private lastSelectedSlopeTelemetryIdx = -1;
   private readonly trailMapListEl: HTMLElement;
@@ -874,6 +877,7 @@ export class AlpineHud {
         <div class="zone-pin" id="pin-base"></div>
       </div>
       <div class="mogul-pin" id="mogul-pin" hidden>Moguls</div>
+      <div class="slope-hover-tip" id="slope-hover-tip" aria-hidden="true" hidden></div>
 
       <header class="hud-topbar glass-panel hud-interactive">
         <div class="atlas-mast"><img src="/favicon.svg" alt="" width="30" height="30"><span>Snow on the Slopes</span></div>
@@ -1293,7 +1297,7 @@ export class AlpineHud {
             <div id="trail-active-rating" hidden></div>
             <div class="trail-focus-meta" id="trail-focus-meta">Click any run on the map or pick below</div>
           </div>
-          <details class="trail-runs-disclosure" id="trail-runs-disclosure">
+          <details class="trail-runs-disclosure" id="trail-runs-disclosure" open>
             <summary class="trail-runs-summary"><span>Runs (<span id="trail-runs-count">8</span>)</span><span class="trail-runs-chev">▾</span></summary>
             <div class="trail-map-list" id="trail-map-list"></div>
           </details>
@@ -1682,6 +1686,7 @@ export class AlpineHud {
     this.slopeCardSelectEl = root.querySelector('#slope-card-select')!;
     this.slopeCardPrevBtn = root.querySelector('#btn-slope-card-prev')!;
     this.slopeCardNextBtn = root.querySelector('#btn-slope-card-next')!;
+    this.slopeHoverTipEl = root.querySelector('#slope-hover-tip')!;
     const setSlopeCardExpanded = (expanded: boolean): void => {
       this.selectedSlopeCardEl.classList.toggle('is-mobile-expanded', expanded);
       this.slopeCardToggleBtn.setAttribute('aria-expanded', String(expanded));
@@ -3600,18 +3605,24 @@ export class AlpineHud {
   private forecastDescription(snap: MountainConditionsSnapshot): string {
     const source = forecastSource(snap);
     const obs = snap.weatherObservation;
-    if (!obs) return this.liveStatusOverride === 'Live forecast unavailable · showing preset'
-      ? this.liveStatusOverride : `${source} · simulated day`;
+    const offlinePrefix = this.isOffline ? 'Offline · ' : '';
+    if (!obs) {
+      if (this.liveStatusOverride === 'Live forecast unavailable · showing preset' ||
+          this.liveStatusOverride === 'Offline · forecast unavailable, showing preset') {
+        return this.liveStatusOverride;
+      }
+      return `${offlinePrefix}${source} · simulated day`;
+    }
     if (IS_HEAVENLY_BETA && hasPublishedForecastRoute(snap.resort.id) && obs.fetchedAtMs) {
       const published = new Date(obs.fetchedAtMs).toLocaleString(undefined, {
         timeZone: resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', new Date(obs.fetchedAtMs)), month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
       });
-      return `${source} · Published ${published} resort time · Experimental surface estimates`;
+      return `${offlinePrefix}${source} · Published ${published} resort time · Experimental surface estimates`;
     }
     const updated = obs.fetchedAtMs ? new Date(obs.fetchedAtMs).toLocaleTimeString(undefined, {
       timeZone: REGION_TIME_ZONES[snap.resort.regionId ?? 'lake_tahoe'], hour: '2-digit', minute: '2-digit', hour12: false,
     }) : '';
-    return `${source} · ${obs.localTimeIso.replace('T', ' ')} local${updated ? ` · retrieved ${updated}` : ''}`;
+    return `${offlinePrefix}${source} · ${obs.localTimeIso.replace('T', ' ')} local${updated ? ` · retrieved ${updated}` : ''}`;
   }
 
   public refreshForecastTrust(): void {
@@ -3855,6 +3866,16 @@ export class AlpineHud {
   public setLiveFeedsMap(feeds: Record<string, LiveResortWeatherPayload>): void {
     this.liveFeedsMap = feeds;
     if (this.lastSnap) this.applyConditions(this.lastSnap);
+  }
+
+  public setOfflineState(offline: boolean): void {
+    if (this.isOffline === offline) return;
+    this.isOffline = offline;
+    this.root.classList.toggle('is-offline', offline);
+    if (this.lastSnap) {
+      this.syncBestHour(this.lastSnap);
+      this.renderDayPlan();
+    }
   }
 
   public setLiveStatusMessage(msg: string | null, loading = false): void {
@@ -4226,6 +4247,7 @@ export class AlpineHud {
     this.slopeCardToggleBtn.setAttribute('aria-expanded', 'false');
     this.slopeCardToggleBtn.setAttribute('aria-label', 'Show slope details');
     this.slopeCardToggleBtn.title = 'Show slope details';
+    this.setHoveredSlope(-1, 0, 0);
     this.populateSlopeSwitchers();
     this.ungroomedTrails.clear();
 
@@ -4567,6 +4589,37 @@ export class AlpineHud {
 
     svgEl.addEventListener('pointerup', handleSvgPointerUp);
     svgEl.addEventListener('pointercancel', handleSvgPointerUp);
+  }
+
+  public setHoveredSlope(trailIdx: number, clientX: number, clientY: number): void {
+    const summary = trailIdx >= 0 ? this.activeTrailSummaries[trailIdx] ?? null : null;
+    if (!summary) {
+      if (this.hoveredSlopeIdx !== -1 || !this.slopeHoverTipEl.hidden) {
+        this.hoveredSlopeIdx = -1;
+        this.slopeHoverTipEl.hidden = true;
+      }
+      return;
+    }
+    if (this.hoveredSlopeIdx !== trailIdx) {
+      this.hoveredSlopeIdx = trailIdx;
+      const rating = this.trailRatings[trailIdx];
+      const tierBadge = rating
+        ? `<span class="slope-hover-tier" data-tier="${rating.tier}">${RIDE_CONDITION[rating.tier]}</span>`
+        : '';
+      const hint = trailIdx === this.selectedTrailIdx ? 'Selected' : 'Click to inspect';
+      this.slopeHoverTipEl.innerHTML =
+        `<span class="slope-hover-diff diff-${summary.difficulty}">${TRAIL_DIFF_SYM[summary.difficulty]}</span>` +
+        `<strong class="slope-hover-name">${escapeMapLabel(formatDisplayTrailName(summary.name))}</strong>` +
+        `<span class="slope-hover-meta">${summary.avgSlopeDeg}°</span>` +
+        tierBadge +
+        `<span class="slope-hover-hint">${hint}</span>`;
+    }
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const tipX = Math.min(Math.max(12, clientX + 14), Math.max(12, vw - 260));
+    const tipY = Math.min(Math.max(12, clientY - 38), Math.max(12, vh - 44));
+    this.slopeHoverTipEl.style.transform = `translate3d(${Math.round(tipX)}px, ${Math.round(tipY)}px, 0)`;
+    this.slopeHoverTipEl.hidden = false;
   }
 
   public setSelectedTrail(trailIdx: number): void {

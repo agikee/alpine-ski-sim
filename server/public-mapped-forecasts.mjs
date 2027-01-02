@@ -45,6 +45,16 @@ export async function readPublicEdition(resort, edition) {
   return row && { revision: row.revision, bytes: gunzipSync(row.payload) };
 }
 
+const LATEST_CACHE_CONTROL = 'public, max-age=30, s-maxage=60, stale-while-revalidate=300, stale-if-error=3600';
+const IMMUTABLE_CACHE_CONTROL = 'public, max-age=31536000, immutable';
+
+function etagMatches(ifNoneMatch, etag) {
+  if (!ifNoneMatch || !etag) return false;
+  return String(ifNoneMatch)
+    .split(',')
+    .some(tag => tag.trim().replace(/^W\//, '') === etag);
+}
+
 export async function mappedWeatherHandler(req, res, read = readPublicEdition) {
   const error = (status, extra = {}) => { res.writeHead(status, { 'Cache-Control': 'no-store', ...extra }); res.end(); };
   if (!['GET', 'HEAD'].includes(req.method)) return error(405, { Allow: 'GET, HEAD' });
@@ -65,9 +75,15 @@ export async function mappedWeatherHandler(req, res, read = readPublicEdition) {
   try {
     const record = await read(resort, edition);
     if (!record) return error(edition === 'latest' ? 503 : 404);
+    const cache = edition === 'latest' ? LATEST_CACHE_CONTROL : IMMUTABLE_CACHE_CONTROL;
+    const etag = '"' + record.revision + '"';
+    if (etagMatches(req.headers?.['if-none-match'], etag)) {
+      res.writeHead(304, { ETag: etag, 'Cache-Control': cache });
+      res.end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': record.bytes.length,
-      ETag: '"' + record.revision + '"', 'Cache-Control': edition === 'latest'
-        ? 'public, max-age=30, s-maxage=60' : 'public, max-age=31536000, immutable' });
+      ETag: etag, 'Cache-Control': cache });
     res.end(req.method === 'HEAD' ? undefined : record.bytes);
   } catch (err) {
     console.error('Public forecast read unavailable', err.code ?? err.name);
