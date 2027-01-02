@@ -1084,7 +1084,7 @@ dialog.resort-picker-dialog {
 }
 .picker-head { align-items: center; }
 .picker-head-title { font: 760 28px/1.1 var(--atlas-font); letter-spacing: -.045em; color: var(--atlas-ink); }
-#resort-picker-title:focus:not(:focus-visible) { outline: none; }
+#resort-picker-title:focus { outline: none; }
 #btn-close-picker {
   background: #ececf4;
   color: var(--atlas-ink);
@@ -6306,7 +6306,80 @@ body.is-placing-obstacle canvas {
   .fiveday-cell-btn:active,
   .network-zone-card:active:not(:disabled),
   .zone-sim-btn:active:not(:disabled),
-  .official-ops-link:active {
+  .official-ops-link:active,
+  #picker-compare-status .hud-btn:active,
+  #regional-hourly-table td[role="status"] .hud-btn:active,
+  #scale-guide-body .guide-tip .hud-btn:active,
+  #picker-weather .hud-btn:active,
+  #vertical-telemetry-block .guide-tip .hud-btn:active,
+  #plan-legs .plan-pause .hud-btn:active,
+  #fg-summary .hud-btn:active {
     transform: none;
+  }
+}
+
+/* Inline offline Retry buttons: light alpine-paper & dark obsidian surfaces */
+:is(#picker-compare-status, #regional-hourly-table td[role="status"], #scale-guide-body .guide-tip, #picker-weather) .hud-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  margin-left: 8px;
+  border-radius: 8px;
+  border: 1px solid #c3c5d3;
+  background: #ffffff;
+  color: var(--atlas-blue);
+  font-size: var(--atlas-fs-caption);
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+:is(#picker-compare-status, #regional-hourly-table td[role="status"], #scale-guide-body .guide-tip, #picker-weather) .hud-btn:active {
+  transform: scale(0.97);
+}
+:is(#picker-compare-status, #regional-hourly-table td[role="status"], #scale-guide-body .guide-tip, #picker-weather) .hud-btn:focus-visible {
+  outline: 2px solid var(--atlas-blue);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(#picker-compare-status, #regional-hourly-table td[role="status"], #scale-guide-body .guide-tip, #picker-weather) .hud-btn:hover {
+    background: #eef0fa;
+    border-color: var(--atlas-blue);
+  }
+}
+
+:is(#vertical-telemetry-block .guide-tip, #plan-legs .plan-pause, #fg-summary):has(.hud-btn) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+:is(#vertical-telemetry-block .guide-tip, #plan-legs .plan-pause, #fg-summary) .hud-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid #525785;
+  background: #292c49;
+  color: var(--atlas-lime);
+  font-size: var(--atlas-fs-caption);
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+:is(#vertical-telemetry-block .guide-tip, #plan-legs .plan-pause, #fg-summary) .hud-btn:active {
+  transform: scale(0.97);
+}
+:is(#vertical-telemetry-block .guide-tip, #plan-legs .plan-pause, #fg-summary) .hud-btn:focus-visible {
+  outline: 2px solid var(--atlas-lime);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(#vertical-telemetry-block .guide-tip, #plan-legs .plan-pause, #fg-summary) .hud-btn:hover {
+    background: #34385c;
+    border-color: var(--atlas-lime);
   }
 }
