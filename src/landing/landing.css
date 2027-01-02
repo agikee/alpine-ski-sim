@@ -520,6 +520,11 @@
   transition: background-color 150ms var(--dir-ease);
 }
 
+#directory-shell .resort-entry {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
+}
+
 #directory-shell .resort-entry:hover,
 .countries button:hover {
   background: var(--dir-hover);

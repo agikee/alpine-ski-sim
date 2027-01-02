@@ -22,6 +22,7 @@ import {
 import { fetchLiveModelStatus, subscribeModelStatus } from './sim/liveCalibration.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
 import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.ts';
+import { loadBakedSectorSpec } from './sim/resorts/sectorLoader.ts';
 import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
 import { ResortSectorTerrain, loadResortSectorTerrain } from './sim/ResortSectorTerrain.ts';
 import { SECONDS_PER_RESORT_HOUR, SIMULATION_SPEEDS, getSkierCategory, SkierSimulation } from './sim/SkierSimulation.ts';
@@ -1603,6 +1604,9 @@ export async function bootstrap(): Promise<void> {
     },
     onHomeResortChange: (resortId) => {
       saveUserPreferencesPatch({ homeResortId: resortId });
+    },
+    onPrefetchResort: (resortId) => {
+      void loadBakedSectorSpec(resortId).catch(() => undefined);
     },
     onShareScenario: () => getShareUrl().href,
     onShareCompare: (regionId, winnerResortId) => {

@@ -190,6 +190,12 @@ export class ResortNetworkMap {
     if (!this.root.hidden && !this.root.closest('[hidden]')) void this.show();
   }
 
+  public prefetch(): void {
+    if (!this.resortId || this.network || this.loading) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    void loadNetwork(this.resortId).catch(() => undefined);
+  }
+
   async show() {
     if (!this.resortId || (this.network && this.terrain) || this.loading) return;
     const id = this.resortId, version = this.loadVersion;

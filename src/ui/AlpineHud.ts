@@ -11,6 +11,7 @@ import {
   renderVerificationSection,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
+import { createIntentPrefetcher } from './intentPrefetch.ts';
 import type { ResortNetworkMap } from './ResortNetworkMap.ts';
 import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
@@ -207,6 +208,7 @@ export interface HudCallbacks {
   onNetworkAreaChange: (spec?: BakedSectorSpec) => Promise<void>;
   onPickerClosed?: () => void;
   onResortChange: (resortId: string, mappedLiftId?: string) => void;
+  onPrefetchResort?: (resortId: string) => void;
   onOpenResortAtHour?: (resortId: string, hour: number) => void;
   onOpenResortOnDay?: (resortId: string, day: ForecastDay) => void;
   onOpenFiveDayCompare?: (regionId: RegionId) => void;
@@ -527,6 +529,7 @@ export class AlpineHud {
   private readonly pickerH2hDeltasEl: HTMLElement;
   private readonly pickerH2hVerdictEl: HTMLElement;
   private readonly pickerResortListEl: HTMLElement;
+  private readonly intentPrefetcher = createIntentPrefetcher();
   private h2hResortAId = '';
   private h2hResortBId = '';
   private lastPickerRecRendered: RegionalRecommendation | null = null;
@@ -2085,6 +2088,31 @@ export class AlpineHud {
     this.pickerH2hDeltasEl = root.querySelector('#picker-h2h-deltas')!;
     this.pickerH2hVerdictEl = root.querySelector('#picker-h2h-verdict')!;
     this.pickerResortListEl = root.querySelector('#picker-resort-list')!;
+    const wireSectorPrefetch = (container: HTMLElement, attr: string): void => {
+      const selector = `[${attr}]`;
+      const onEnter = (event: Event): void => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
+        if (!target) return;
+        const id = target.getAttribute(attr) ?? '';
+        if (!id || id === (this.lastSnap?.resort.id ?? this.lastResortId)) return;
+        this.intentPrefetcher.schedule(`sector:${id}`, () => {
+          this.cb.onPrefetchResort?.(id);
+        });
+      };
+      const onLeave = (event: Event): void => {
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>(selector) : null;
+        if (!target) return;
+        const related = (event as PointerEvent | FocusEvent).relatedTarget;
+        if (related instanceof Node && target.contains(related)) return;
+        this.intentPrefetcher.cancel();
+      };
+      container.addEventListener('pointerover', onEnter);
+      container.addEventListener('focusin', onEnter);
+      container.addEventListener('pointerout', onLeave);
+      container.addEventListener('focusout', onLeave);
+    };
+    wireSectorPrefetch(this.pickerResortListEl, 'data-resort');
+    wireSectorPrefetch(this.pickerBrowse, 'data-open-resort');
     this.heroWinnerTitleEl = root.querySelector('#hero-winner-title')!;
     this.heroWinnerReasonEl = root.querySelector('#hero-winner-reason')!;
     this.heroRegionListEl = root.querySelector('#hero-region-list')!;
@@ -2159,7 +2187,23 @@ export class AlpineHud {
     };
     placeSnowKey();
     wideAtlas.addEventListener('change', placeSnowKey);
-    root.querySelector('#atlas-terrain')!.addEventListener('click', () => { this.setMapScope('sector'); this.setTrailMapCollapsed(false); });
+    const atlasTerrainBtn = root.querySelector<HTMLElement>('#atlas-terrain')!;
+    atlasTerrainBtn.addEventListener('click', () => { this.setMapScope('sector'); this.setTrailMapCollapsed(false); });
+    const wireNetworkPrefetch = (el: HTMLElement): void => {
+      const onEnter = (): void => {
+        const activeId = this.pendingNetworkResort?.id;
+        if (!activeId) return;
+        this.intentPrefetcher.schedule(`network:${activeId}`, () => {
+          void this.ensureNetworkMap().then((map) => map.prefetch()).catch(() => undefined);
+        });
+      };
+      const onLeave = (): void => this.intentPrefetcher.cancel();
+      el.addEventListener('pointerenter', onEnter);
+      el.addEventListener('focus', onEnter);
+      el.addEventListener('pointerleave', onLeave);
+      el.addEventListener('blur', onLeave);
+    };
+    wireNetworkPrefetch(atlasTerrainBtn);
     new ResizeObserver(([entry]) => {
       root.style.setProperty('--forecast-height', `${entry.borderBoxSize[0].blockSize}px`);
     }).observe(this.forecastDockEl);
@@ -2366,6 +2410,17 @@ export class AlpineHud {
     this.trailAllBtn = root.querySelector('#btn-trail-all')!;
     this.trailExpandBtn = root.querySelector('#btn-trail-expand')!;
     this.trailCollapseBtn = root.querySelector('#btn-trail-collapse')!;
+    const scheduleActiveNetworkPrefetch = (): void => {
+      const activeId = this.pendingNetworkResort?.id;
+      if (!activeId) return;
+      this.intentPrefetcher.schedule(`network:${activeId}`, () => {
+        void this.ensureNetworkMap().then((map) => map.prefetch()).catch(() => undefined);
+      });
+    };
+    this.trailCollapseBtn.addEventListener('pointerenter', scheduleActiveNetworkPrefetch);
+    this.trailCollapseBtn.addEventListener('focus', scheduleActiveNetworkPrefetch);
+    this.trailCollapseBtn.addEventListener('pointerleave', () => this.intentPrefetcher.cancel());
+    this.trailCollapseBtn.addEventListener('blur', () => this.intentPrefetcher.cancel());
     this.trailMapSvgWrap = root.querySelector('#trail-map-svg-wrap')!;
     this.trailRatingEl = root.querySelector('#trail-active-rating')!;
     this.trailRatingTime = root.querySelector('#trail-rating-time')!;

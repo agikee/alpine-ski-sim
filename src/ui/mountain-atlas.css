@@ -1093,6 +1093,8 @@ dialog.resort-picker-dialog {
   min-height: 48px;
   border-bottom: 1px solid var(--atlas-line);
   border-radius: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 48px;
   transition: background-color 150ms var(--atlas-ease);
 }
 .resort-picker-dialog .resort-browse-row.is-current { background: #eeedff; border-radius: 7px; }
@@ -3243,7 +3245,7 @@ dialog.resort-picker-dialog {
   border-color: var(--atlas-lime);
 }
 .network-results { max-height: min(16dvh,150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 6px 4px; background: transparent; border: 0; border-bottom: 1px solid #3a3d56; color: inherit; font: inherit; cursor: pointer; }
+.network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 6px 4px; background: transparent; border: 0; border-bottom: 1px solid #3a3d56; color: inherit; font: inherit; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 40px; }
 .network-row span, .network-detail strong { overflow-wrap: anywhere; }
 .network-row small { flex: none; color: #c8cbd6; }
 .network-row[aria-pressed="true"], .network-row:hover { background: #2c2f4a; }

@@ -44,3 +44,15 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/main.ts`, `src/ui/AlpineHud.ts`, `tests/asyncRaceGuards.test.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`asyncRaceGuards.test.ts`, `liveResortFeed.test.ts`, `offlineResilience.test.ts` `105/105`), Playwright (`Compare` + `Keystone atlas` `2/2`), live rapid switch (`Tahoe → Korea → French Alps` rendered all 5 French Alps rows) + offline BC Coast `Retry` button screenshots verified on desktop (`1280×800`) and mobile (`390×844`) with `0` console/page errors and `0` horizontal overflow.
 - **Bundle note**: `main` `46.16 KB` (`+0.2 KB`); `alpine-hud` `304.82 KB` (`+0.06 KB`).
+
+### Cycle 4 — Intent Prefetching & `content-visibility: auto` (`Speed` / `Smooth UX`)
+- **Timestamp**: `2027-01-02 03:29 PST`
+- **What changed & why**:
+  - Added `src/ui/intentPrefetch.ts` (`createIntentPrefetcher`) with `80ms` intent delay, pointer-leave cancellation, per-key deduplication, and offline / `Save-Data` guards (simulator-only; zero overhead on cold Landing Page).
+  - Added silent `ResortNetworkMap.prefetch()` (warms `loadNetwork(id)` without mutating DOM or triggering loading states) and wired hover/focus intent prefetching in `AlpineHud.ts` for Compare cards (`[data-resort]`), Browse rows (`[data-open-resort]`), `#btn-trail-collapse`, and `#atlas-terrain`.
+  - Added `onPrefetchResort` in `src/main.ts` calling `loadBakedSectorSpec(resortId)`.
+  - Added `content-visibility: auto` + `contain-intrinsic-size` on `#directory-shell .resort-entry` (`54px`), `.resort-picker-dialog .resort-browse-row` (`48px`), and `.network-row` (`40px`) for faster layout/paint on long resort and trail lists.
+  - Added `tests/intentPrefetch.test.ts` covering delay, cancel, replace, dedupe, and offline / `Save-Data` gating.
+- **Files**: `src/ui/intentPrefetch.ts`, `src/ui/ResortNetworkMap.ts`, `src/ui/AlpineHud.ts`, `src/main.ts`, `src/landing/landing.css`, `src/ui/mountain-atlas.css`, `tests/intentPrefetch.test.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, full Vitest (`99/99` files, `744/744` tests), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding` + `mountainGraphics` `11/11`). Live QA verified `coldBad: []`, hover prefetch of `ResortNetworkMap.ts` + `heavenly-tahoe.json` and `palisades-tahoe.ts`, `contentVisibility: auto` on `287` landing rows / browse rows / `24` trail map rows, and desktop/mobile screenshots (`0` errors, `0` overflow).
+- **Bundle note**: `index` unchanged (`56.83 KB`, gzip `14.19 KB`); `ResortNetworkMap` stayed lazy (`29 KB`); `alpine-hud` `306.83 KB` (`+2.0 KB`).
