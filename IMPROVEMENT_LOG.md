@@ -232,3 +232,13 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Tightened `#resort-picker-title:focus` to `:focus:not(:focus-visible)`, added `text-wrap: balance;` on panel/dialog headings, set `color-scheme: dark;` across all dark obsidian panels (`#lab-drawer`, `#day-plan`, `#view-settings`, `#trail-map-card`, `#forecast-dock`), and set `-webkit-tap-highlight-color: transparent;` across interactive links/buttons.
 - **Files**: `index.html`, `src/landing/entry.ts`, `src/landing/landing.css`, `src/ui/ResortNetworkMap.ts`, `src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder`, `accessibilityHelpers` `5/5`), Playwright (`mountainGraphics` + `regionLanding` `11/11`). Live QA confirmed `coldBad: []`, `preload: true`, `translateNo: true`, `colorScheme: 'dark'`, `tapHighlight: 'rgba(0, 0, 0, 0)'`, `0` console/page errors, `0` failed local requests, `0` overflow; `c21-mobile-landing.png` and `c21-desktop-settings.png` inspected via `read_file`.
+
+### Cycle 22 — Fix Mobile Inspector Dock Overlap, Deduplicate Compact-Dock CSS & Bump Inspector Targets (`Visual Craft` / `Smooth UX`)
+- **Timestamp**: `2027-01-02 05:00 PST`
+- **What changed & why**:
+  - Merged `#skier-inspector, #slope-tool-banner` into the single portrait compact-dock rule in `src/ui/mountain-atlas.css` and deleted the redundant `~71`-line duplicate `#skier-inspector` compact-dock block. Eliminated the real mobile overlap caught in `wH-probe-mobile-inspector.png` where `Hourly forecast ▾` collided with `Simulated · Reset to live`.
+  - Added `.sim-override-pill` and `.quality-lens-restore` to the short-screen portrait (`max-height: 700px`) expanded slope card hide list.
+  - Bumped mobile `#skier-inspector .insp-actions .hud-btn` from `32px → 38px` (`padding: 5px 8px`) for comfortable thumb tapping.
+- **Files**: `src/ui/mountain-atlas.css`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), Playwright (`mountainGraphics` + `regionLanding` `11/11`). Live QA confirmed `mobile: { overflow: false, pillDisplay: 'none', inspBtnH: 38 }`, `desktop: { overflow: false, pillDisplay: 'block' }`, `0` console/page errors, `0` failed local requests; `c22-mobile-inspector-fixed.png` and `c22-desktop-inspector.png` inspected via `read_file`.
+- **Bundle note**: **`main-*.css` dropped from `234 KiB → 232 KiB`** (`-71` lines of duplicate compact-dock CSS).
