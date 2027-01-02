@@ -141,8 +141,8 @@ export class ChairliftSystem {
     } else if (this.timing) {
       // Lifts with supplied/published ride durations or surface-lift estimates without
       // rated hourly capacity still scale carriers with cable loop length so long lifts
-      // maintain realistic headways (<=18s on secondary lifts, <=28s on long primary lifts).
-      const targetHeadwaySec = this.liftIndex > 0 ? 18 : 28;
+      // maintain realistic alpine headways (~7.5s for quads/triples, ~10s for 6-packs/gondolas).
+      const targetHeadwaySec = this.seatsPerChair >= 6 ? 10 : 7.5;
       count = Math.max(count, Math.min(MAX_ESTIMATED_CARRIERS, Math.ceil(this.getLoopSec() / targetHeadwaySec)));
     }
     if (count !== this.chairs.length || this.chairs[0]?.riders.length !== this.seatsPerChair) {

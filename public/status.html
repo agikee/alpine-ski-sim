@@ -54,7 +54,14 @@
         padding-bottom: 14px;
         border-bottom: 1px solid var(--line);
       }
-      .brand-col { display: grid; gap: 4px; }
+      .brand-col { display: grid; gap: 3px; }
+      .brand-kicker {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--lime);
+      }
       .brand-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
       h1 {
         margin: 0;
@@ -281,8 +288,9 @@
     <main class="shell">
       <header class="topbar">
         <div class="brand-col">
+          <span class="brand-kicker">Snow on the Slopes</span>
           <div class="brand-row">
-            <h1>Snow on the Slopes · System Status</h1>
+            <h1>System Status</h1>
             <span class="status-pill" id="overall-pill" role="status"><i class="dot" aria-hidden="true"></i><span id="overall-text">Checking…</span></span>
           </div>
           <p class="subtitle" id="status-sub">Autonomous cloud forecast fleet, live mountain gauge accuracy, and nightly holdout-gated self-calibration.</p>
@@ -439,7 +447,7 @@
             for (const [id, r] of entries) {
               const tr = el('tr');
               const tdLink = el('td');
-              tdLink.append(el('a', { href: `/?resort=${encodeURIComponent(id)}` }, id));
+              tdLink.append(el('a', { href: `/?resort=${encodeURIComponent(id)}` }, r.name || id));
               tr.append(tdLink);
               const tdOff = el('td');
               tdOff.append(el('span', { class: 'offset-chip' }, `${r.tempOffsetC > 0 ? '+' : ''}${r.tempOffsetC.toFixed(1)}°C`));
@@ -470,7 +478,7 @@
               const detail = a.type === 'silent-station'
                 ? `Last reading ${a.lastDate}`
                 : `${a.mae} MAE across ${a.pairs} hrs`;
-              li.append(el('span', {}, `${a.resort} (${a.metric}) — ${detail}`), el('code', {}, a.type));
+              li.append(el('span', {}, `${a.resortName || a.resort} (${a.metric}) — ${detail}`), el('code', {}, a.type));
               list.append(li);
             }
             anomBody.append(list);

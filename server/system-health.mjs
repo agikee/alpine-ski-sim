@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import publicResorts from '../src/sim/publicForecastResorts.json' with { type: 'json' };
 import { PILOT_RESORT } from '../src/sim/forecastTrust.ts';
+import { RESORT_LIST } from '../src/sim/resorts/resortRegistry.ts';
 import { buildModelStatusReport } from './cloud-calibration.mjs';
 import { openPostgresFeedbackStore } from './feedback-postgres.mjs';
 import { queryFeedback } from './feedback-store.mjs';
@@ -8,6 +9,19 @@ import { inspectPublicMappedFleet } from './fleet-health.mjs';
 import { detectStationAnomalies } from './station-bias-calibration.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json; charset=utf-8' };
+const RESORT_NAME_BY_ID = new Map(RESORT_LIST.map((r) => [r.id, r.name]));
+
+function decorateStationBiasResorts(stationBiasCalibration) {
+  if (!stationBiasCalibration?.resorts) return stationBiasCalibration;
+  const resorts = {};
+  for (const [id, entry] of Object.entries(stationBiasCalibration.resorts)) {
+    resorts[id] = {
+      ...entry,
+      name: RESORT_NAME_BY_ID.get(id) ?? id,
+    };
+  }
+  return { ...stationBiasCalibration, resorts };
+}
 const HEALTH_CACHE_CONTROL = 'public, max-age=15, s-maxage=30, stale-while-revalidate=60';
 const MODEL_STATUS_CACHE_CONTROL = 'public, max-age=60, s-maxage=120, stale-while-revalidate=300';
 const NO_STORE = 'no-store';
@@ -143,7 +157,10 @@ export async function buildSystemHealthReport(db, now = new Date(), resortIds = 
           summary: modelStatus.stationBiasCalibration.summary,
         }
       : null,
-    stationAnomalies,
+    stationAnomalies: (stationAnomalies ?? []).map((a) => ({
+      ...a,
+      resortName: RESORT_NAME_BY_ID.get(a.resort) ?? a.resort,
+    })),
     learning: {
       status: modelStatus.learning.status,
       receivedReports: modelStatus.learning.receivedReports,
@@ -185,7 +202,11 @@ export async function modelStatusHandler(req, res, getDb = getPooledHealthDb) {
       inspectPublicMappedFleet(db),
     ]);
     const fleet = summarizeFleet(mappedStatuses, heavenly);
-    const report = await buildModelStatusReport(db, { fleet });
+    const rawReport = await buildModelStatusReport(db, { fleet });
+    const report = {
+      ...rawReport,
+      stationBiasCalibration: decorateStationBiasResorts(rawReport.stationBiasCalibration),
+    };
     if (req.method === 'HEAD') {
       res.writeHead(200, { ...JSON_HEADERS, 'Cache-Control': MODEL_STATUS_CACHE_CONTROL });
       res.end();

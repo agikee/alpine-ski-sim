@@ -126,4 +126,17 @@ describe('mapped lift timing', () => {
     expect(Math.abs(unloadedAt! - boardedAt! - rideSec)).toBeLessThanOrEqual(step);
     expect(sim.lift.getQueueCounts().total).toBe(0);
   });
+
+  it('maintains realistic alpine chair/gondola dispatch headways on international and supplied-timing lifts', async () => {
+    const sim = new SkierSimulation();
+    sim.setSkierCount(10);
+
+    sim.setResortWithSector(getResortProfile('kr-phoenix-pyeongchang'), await loadResortSectorTerrain('kr-phoenix-pyeongchang'));
+    sim.lift.windSpeedScale = 1;
+    expect(sim.lift.getChairIntervalSec()).toBeLessThanOrEqual(8);
+
+    sim.setResortWithSector(getResortProfile('niseko-jp'), await loadResortSectorTerrain('niseko-jp'));
+    sim.lift.windSpeedScale = 1;
+    expect(sim.lift.getChairIntervalSec()).toBeLessThanOrEqual(11);
+  });
 });

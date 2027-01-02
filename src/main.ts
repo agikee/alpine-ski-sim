@@ -1577,7 +1577,10 @@ export async function bootstrap(): Promise<void> {
   void fetchLiveModelStatus();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   else if (initialCompareRegion) {
-    hud.setSelectedRegion(initialCompareRegion as RegionId);
+    const validRegion = getComparisonResorts(initialCompareRegion as RegionId).length > 0
+      ? (initialCompareRegion as RegionId)
+      : getComparisonRegionForResort(sim.conditions.resort);
+    hud.setSelectedRegion(validRegion);
     hud.setPickerOpen(true, 'compare');
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('compare');
