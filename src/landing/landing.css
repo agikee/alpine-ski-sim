@@ -80,8 +80,19 @@
 #directory-shell h1 {
   font: 800 clamp(36px, 6.2vw, 60px)/0.98 var(--dir-font);
   letter-spacing: -0.045em;
-  margin: 8px 0 20px;
+  margin: 8px 0 12px;
   color: var(--dir-ink);
+}
+
+.directory-subtitle {
+  margin: 0 0 20px;
+  max-width: 60ch;
+  font: 450 clamp(15px, 2vw, 17px)/1.45 var(--dir-font);
+  color: var(--dir-muted);
+}
+
+.directory-subtitle[hidden] {
+  display: none;
 }
 
 #directory-shell h2 {
@@ -251,6 +262,66 @@
   font-weight: 650;
   color: var(--dir-blue);
   white-space: nowrap;
+}
+
+.directory-compare {
+  margin-top: 24px;
+}
+
+.directory-compare[hidden] {
+  display: none;
+}
+
+.directory-compare h2 {
+  margin: 0 0 10px;
+}
+
+.directory-compare-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.compare-region-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid var(--dir-line);
+  border-radius: 999px;
+  background: var(--dir-surface);
+  color: var(--dir-ink) !important;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--dir-ease), border-color 150ms var(--dir-ease), transform 140ms var(--dir-ease);
+}
+
+.compare-region-pill:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare-region-pill:active {
+    transform: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .compare-region-pill:hover {
+    background: var(--dir-hover);
+    border-color: var(--dir-blue);
+  }
+}
+
+.compare-region-pill strong {
+  font-size: 14px;
+  font-weight: 680;
+  color: var(--dir-ink);
+}
+
+.compare-region-pill small {
+  font-size: 12px;
+  color: var(--dir-muted);
 }
 
 .featured-resort-cta::after {

@@ -1476,8 +1476,16 @@ export async function bootstrap(): Promise<void> {
     syncUrlToHistory();
     if (liveModeActive) void applyLiveForActiveResort();
   }
+  const initialCompareRegion = new URLSearchParams(window.location.search).get('compare');
   dismissBootSplash();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
+  else if (initialCompareRegion) {
+    hud.setSelectedRegion(initialCompareRegion as RegionId);
+    hud.setPickerOpen(true, 'compare');
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('compare');
+    window.history.replaceState(null, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+  }
   const checkLiveWeatherAge = (forceOnReconnect = false): void => {
     if (!document.hidden) hud.refreshForecastTrust();
     const feed = sim.conditions.liveFeed;

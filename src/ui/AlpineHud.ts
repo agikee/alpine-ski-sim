@@ -929,7 +929,7 @@ export class AlpineHud {
           <button type="button" class="hud-btn" id="btn-day-plan" aria-expanded="false" aria-controls="day-plan">${hudIcon('plan')}<span>Day plan</span></button>
           <button type="button" class="hud-btn" id="btn-trail-collapse" aria-expanded="false" aria-controls="trail-map-card">${hudIcon('map')}<span>Trail map</span></button>
           <button type="button" class="hud-btn" id="btn-drawer" aria-expanded="false" aria-controls="lab-drawer">${hudIcon('snow')}<span>Conditions</span></button>
-          <button type="button" class="hud-btn" id="btn-report-snow" aria-expanded="false" aria-controls="day-plan" hidden>${hudIcon('report')}<span>Report snow</span></button>
+          <button type="button" class="hud-btn" id="btn-report-snow" aria-expanded="false" aria-controls="day-plan" hidden>${hudIcon('report')}<span>Report<span class="nav-word-extra"> snow</span></span></button>
           <button type="button" class="hud-btn" id="btn-settings" aria-expanded="false" aria-controls="view-settings">${hudIcon('settings')}<span>Settings</span></button>
         </nav>
         <div class="atlas-key-slot" id="atlas-key-slot"></div>
@@ -1347,6 +1347,12 @@ export class AlpineHud {
             <p id="report-weather-observed" hidden></p>
             <div class="verdict-top"><span class="verdict-score-pill" id="simple-verdict-badge"></span></div>
             <p id="simple-headline" class="verdict-headline"></p>
+            <div class="quick-sim-strip" role="group" aria-label="Try a quick simulation">
+              <span class="quick-sim-label">Simulate</span>
+              <button type="button" class="quick-sim-chip" data-quick-sim="storm">+25 cm storm</button>
+              <button type="button" class="quick-sim-chip" data-quick-sim="busy">Busy weekend</button>
+              <button type="button" class="quick-sim-chip is-more" data-open-whatif="true">More controls →</button>
+            </div>
             <section class="vertical-telemetry-block" id="vertical-telemetry-block" aria-label="Elevation profile and wind" hidden></section>
             <div class="conditions-grid">
               <div class="condition-card">
@@ -1406,6 +1412,13 @@ export class AlpineHud {
               <span class="live-source-meta" id="lbl-live-meta"></span>
               <button type="button" class="hud-btn" id="btn-sync-live"${IS_SITES_DEMO ? ' hidden' : ''}>Use live weather</button>
             </div>
+            <div class="quick-sim-strip is-lab" role="group" aria-label="Quick snow and crowd presets">
+              <button type="button" class="quick-sim-chip" data-quick-sim="storm">+25 cm storm</button>
+              <button type="button" class="quick-sim-chip" data-quick-sim="bluebird">Bluebird</button>
+              <button type="button" class="quick-sim-chip" data-quick-sim="slush">Warm slush</button>
+              <button type="button" class="quick-sim-chip" data-quick-sim="quiet">Quiet crowd</button>
+              <button type="button" class="quick-sim-chip" data-quick-sim="busy">Busy weekend</button>
+            </div>
             <div class="lab-preset-field">
               <label for="sel-weather-preset">Weather preset</label>
               <select id="sel-weather-preset" class="h2h-select">
@@ -1464,7 +1477,7 @@ export class AlpineHud {
                     <label for="rng-skiers" class="control-label">Number of riders</label>
                     <span class="control-sub" id="lbl-skier-count">280</span>
                   </div>
-                  <input type="range" min="80" max="350" step="10" value="280" class="alpine-slider" id="rng-skiers" />
+                  <input type="range" min="80" max="500" step="10" value="280" class="alpine-slider" id="rng-skiers" />
                 </div>
                 <div class="slider-pair">
                   <span class="control-label">Rider skill</span>
@@ -1628,9 +1641,10 @@ export class AlpineHud {
           <div class="quality-key-heading">
             <h3>Predicted snow surface</h3>
             <span class="freezing-key"><i aria-hidden="true" style="color:${FREEZING_LINE_COLOR}"></i>Freezing level</span>
+            <button type="button" id="btn-mobile-snow-key" class="mobile-snow-key-btn" aria-expanded="false" aria-controls="quality-lens-list">Snow key ▾</button>
             <button type="button" id="btn-quality-legend-off" title="Switch to the natural terrain layer">Natural view</button>
           </div>
-          <ul>${surfaceKeyMarkup}</ul>
+          <ul id="quality-lens-list">${surfaceKeyMarkup}</ul>
           <p class="legend-thin-cover" id="legend-thin-cover" hidden><i aria-hidden="true" style="background:#7a563b"></i>Thin snow / bare patches</p>
         </section>
         <div class="quality-lens-restore" id="quality-lens-restore" hidden>
@@ -2566,6 +2580,34 @@ export class AlpineHud {
       this.cb.onWeatherChange({ windGustKmh: v });
     });
 
+    const mobileSnowKeyBtn = root.querySelector<HTMLButtonElement>('#btn-mobile-snow-key');
+    mobileSnowKeyBtn?.addEventListener('click', () => {
+      const expanded = !this.qualityLensLegendEl.classList.toggle('is-mobile-expanded');
+      const isOpen = !expanded;
+      mobileSnowKeyBtn.setAttribute('aria-expanded', String(isOpen));
+      mobileSnowKeyBtn.textContent = isOpen ? 'Hide key ▴' : 'Snow key ▾';
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-open-whatif]').forEach((btn) => {
+      btn.addEventListener('click', () => this.labModeButtons.get('pro')?.click());
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-quick-sim]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.quickSim;
+        if (preset === 'storm') {
+          this.cb.onWeatherChange({ overnightFreshCm: 25, snowfallCmHr: 2.5, cloudCover: 0.72, basePeakTempC: -3, rainMmHr: 0 });
+        } else if (preset === 'bluebird') {
+          this.cb.onWeatherChange({ overnightFreshCm: 0, snowfallCmHr: 0, rainMmHr: 0, cloudCover: 0.1, summitWindKmh: 14 });
+        } else if (preset === 'slush') {
+          this.cb.onWeatherChange({ basePeakTempC: 7, cloudCover: 0.25, snowfallCmHr: 0, rainMmHr: 0 });
+        } else if (preset === 'quiet') {
+          this.setCrowdCountUi(120);
+          this.cb.onSkierCountChange(120);
+        } else if (preset === 'busy') {
+          this.setCrowdCountUi(460);
+          this.cb.onSkierCountChange(460);
+        }
+      });
+    });
     this.syncLiveBtn.addEventListener('click', () => {
       this.cb.onRefreshLive();
     });
@@ -3691,7 +3733,7 @@ export class AlpineHud {
       const published = new Date(obs.fetchedAtMs).toLocaleString(undefined, {
         timeZone: resortTimeZone(snap.resort.regionId ?? 'lake_tahoe', new Date(obs.fetchedAtMs)), month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
       });
-      return `${offlinePrefix}${source}${tomorrowTag} · Published ${published} resort time · Experimental surface estimates`;
+      return `${offlinePrefix}${source}${tomorrowTag} · Published ${published} resort time`;
     }
     const updated = obs.fetchedAtMs ? new Date(obs.fetchedAtMs).toLocaleTimeString(undefined, {
       timeZone: REGION_TIME_ZONES[snap.resort.regionId ?? 'lake_tahoe'], hour: '2-digit', minute: '2-digit', hour12: false,

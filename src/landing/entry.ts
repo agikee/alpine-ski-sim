@@ -3,6 +3,15 @@ import './landing.css';
 
 const FEATURED_3D_IDS = ['heavenly-tahoe', 'niseko-jp', 'epic-bruson-ch', 'whistler-bc'];
 
+const COMPARE_REGION_SHORTCUTS: ReadonlyArray<{ label: string; sub: string; resortId: string; regionId: string }> = [
+  { label: 'Lake Tahoe', sub: '4 resorts', resortId: 'heavenly-tahoe', regionId: 'lake_tahoe' },
+  { label: 'Colorado', sub: '8 resorts', resortId: 'epic-vail-co', regionId: 'colorado' },
+  { label: 'Pyeongchang & Gangwon', sub: '6 resorts', resortId: 'kr-phoenix-pyeongchang', regionId: 'south_korea_gangwon' },
+  { label: 'Hokkaido', sub: '3 resorts', resortId: 'niseko-jp', regionId: 'hokkaido' },
+  { label: 'Swiss Alps', sub: '5 resorts', resortId: 'epic-verbier-ch', regionId: 'swiss_alps' },
+  { label: 'French Alps', sub: '5 resorts', resortId: 'epic-val-thorens-fr', regionId: 'french_alps' },
+];
+
 const byId = new Map(resorts.map(row => [row.id, row]));
 const countries = new Map<string, number>();
 for (const resort of resorts) countries.set(resort.country, (countries.get(resort.country) ?? 0) + 1);
@@ -122,6 +131,24 @@ function buildFeaturedSection(): HTMLElement | null {
   section.append(title, grid);
   return section;
 }
+function buildCompareRegionsSection(): HTMLElement {
+  const section = element('section');
+  section.className = 'directory-compare';
+  section.setAttribute('aria-labelledby', 'compare-regions-title');
+  const title = element('h2', 'Compare mountains by region');
+  title.id = 'compare-regions-title';
+  const row = element('div');
+  row.className = 'directory-compare-grid';
+  for (const item of COMPARE_REGION_SHORTCUTS) {
+    const href = `?resort=${encodeURIComponent(item.resortId)}&compare=${encodeURIComponent(item.regionId)}`;
+    const pill = link('', href, 'compare-region-pill');
+    attachInPageResortNav(pill);
+    pill.append(element('strong', item.label), element('small', item.sub));
+    row.append(pill);
+  }
+  section.append(title, row);
+  return section;
+}
 function directory() {
   const country = new URLSearchParams(location.search).get('country') ?? '';
   shell.classList.remove('directory-home');
@@ -150,8 +177,14 @@ function directory() {
     }
   } catch { /* Browsing also works without storage. */ }
   const featured = buildFeaturedSection();
+  const compareSection = buildCompareRegionsSection();
   const validCountry = countries.has(country);
   const titleEl = heading(validCountry ? country : 'Where are you skiing?');
+  const subtitleEl = element(
+    'p',
+    'Simulate tomorrow’s snow, weather, and lift crowds in 3D across 264 resorts — then compare mountains to pick where to ride.',
+  );
+  subtitleEl.className = 'directory-subtitle';
   back.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
@@ -161,12 +194,14 @@ function directory() {
   if (validCountry) body.replaceChildren(back, titleEl, searchWrap, summary, result);
   else {
     shell.classList.add('directory-home');
-    body.replaceChildren(...[titleEl, searchWrap, home, featured, summary, result].filter((n): n is HTMLElement => !!n));
+    body.replaceChildren(...[titleEl, subtitleEl, searchWrap, home, featured, compareSection, summary, result].filter((n): n is HTMLElement => !!n));
   }
   const render = () => {
     result.replaceChildren();
     const terms = normalize(search.value).split(/\s+/).filter(Boolean);
     if (featured) featured.hidden = validCountry || terms.length > 0;
+    compareSection.hidden = validCountry || terms.length > 0;
+    subtitleEl.hidden = validCountry || terms.length > 0;
     home.hidden = terms.length > 0;
     if (validCountry) {
       titleEl.textContent = terms.length > 0 ? 'Search results' : country;
