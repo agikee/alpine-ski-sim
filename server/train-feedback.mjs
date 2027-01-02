@@ -157,14 +157,24 @@ export function trainCalibration(examples, active = activeCalibration, requested
   let scales = baseScales;
   const trainingBaseline = scoreScales(train, baseScales);
   let best = trainingBaseline;
-  for (const wetness of [1, 0.8, 1.2]) {
-    for (const powder of [1, 0.8, 1.2]) {
-      for (const ice of [1, 0.8, 1.2]) {
+  const driftFromUnit = s => Math.hypot(s.wetness - 1, s.powder - 1, (s.ice ?? 1) - 1);
+  let bestDrift = driftFromUnit(baseScales);
+  const grid = [1, 0.92, 1.08, 0.85, 1.16, 0.8, 1.2, 0.75, 1.25];
+  for (const wetness of grid) {
+    for (const powder of grid) {
+      for (const ice of grid) {
         const candidate = { wetness, powder, ice };
         const fit = scoreScales(train, candidate);
-        if (fit.correct > best.correct && fit.missedFirm <= trainingBaseline.missedFirm) {
+        if (fit.missedFirm > trainingBaseline.missedFirm) continue;
+        const drift = driftFromUnit(candidate);
+        const strictlyBetter =
+          fit.correct > best.correct ||
+          (fit.correct === best.correct && fit.missedFirm < best.missedFirm) ||
+          (fit.correct === best.correct && fit.missedFirm === best.missedFirm && drift + 1e-9 < bestDrift);
+        if (strictlyBetter) {
           scales = candidate;
           best = fit;
+          bestDrift = drift;
         }
       }
     }

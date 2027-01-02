@@ -19,6 +19,7 @@ import {
   projectLiveFeedToDay,
   type LiveResortWeatherPayload,
 } from './sim/liveResortFeed.ts';
+import { fetchLiveModelStatus, subscribeModelStatus } from './sim/liveCalibration.ts';
 import { HEAVENLY_TAHOE_PROFILE } from './sim/resorts/heavenlyTahoe.ts';
 import { isExploredArea, type BakedSectorSpec } from './sim/resorts/sectorTypes.ts';
 import type { NetworkFeature } from './sim/resorts/resortNetwork.ts';
@@ -1562,6 +1563,18 @@ export async function bootstrap(): Promise<void> {
   }
   const initialCompareRegion = new URLSearchParams(window.location.search).get('compare');
   dismissBootSplash();
+  // Sync cloud-promoted calibration & fleet status non-blockingly after first paint.
+  subscribeModelStatus((_status, calibrationUpgraded) => {
+    if (!calibrationUpgraded) return;
+    const raw = sim.conditions.liveFeed ? (baseLiveFeeds[sim.conditions.resort.id] ?? sim.conditions.liveFeed) : null;
+    if (raw) {
+      applyCurrentLiveFeed(raw, sim.conditions.selectedHour);
+    } else {
+      const snap = sim.conditions.solveAtHour(sim.conditions.selectedHour);
+      syncAllConditionsToRender(snap);
+    }
+  });
+  void fetchLiveModelStatus();
   if (directoryEntry) hud.openDirectoryDetail(directoryEntry);
   else if (initialCompareRegion) {
     hud.setSelectedRegion(initialCompareRegion as RegionId);

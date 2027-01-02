@@ -193,7 +193,7 @@ it('learns a shared correction only from older days, and requires improvement on
   expect(trainCalibration([]).eligible).toBe(false);
   const active = { version: 1, validatedThrough: '', scales: { wetness: 1, powder: 1 } };
   const trained = trainCalibration(examples, active);
-  expect(trained).toMatchObject({ eligible: true, model: { version: 2, scales: { wetness: 1.2, powder: 1 } },
+  expect(trained).toMatchObject({ eligible: true, model: { version: 2, scales: { wetness: 1.08, powder: 1 } },
     trainingWindows: 30, holdoutWindows: 10, current: { correct: 2 }, candidate: { correct: 10 } });
   expect(trainCalibration(examples, trained.model).eligible).toBe(false);
   const reversed = examples.map((row) => row.date < trained.firstHoldoutDate || row.hour === 8 ? row : { ...row, surface: 'firm' });
@@ -210,7 +210,7 @@ it('learns a shared correction only from older days, and requires improvement on
     }
   }
   const iceTrained = trainCalibration(iceExamples, { version: 1, validatedThrough: '', scales: { wetness: 1, powder: 1, ice: 1 } }, 'auto');
-  expect(iceTrained).toMatchObject({ eligible: true, holdoutResort: null, model: { version: 2, scales: { wetness: 1, powder: 1, ice: 1.2 } } });
+  expect(iceTrained).toMatchObject({ eligible: true, holdoutResort: null, model: { version: 2, scales: { wetness: 1, powder: 1, ice: 1.08 } } });
 });
 
 it('rejects connection URLs in openFeedbackStore so a Postgres URL can never create a local directory', () => {

@@ -55,16 +55,23 @@ export class TrailReportForm {
 
   setResort(resort: ResortProfile, sector: ResortSectorTerrain) {
     if (this.resort?.id === resort.id) return;
+    const hadPreviousResort = Boolean(this.resort);
+    const alreadyOpen = this.panel.open;
     this.generation++;
     this.busy = false;
     this.resort = resort;
-    this.panel.open = false;
+    if (hadPreviousResort) this.panel.open = false;
     this.panel.hidden = !trailReportingAvailable(resort.id);
     this.form.reset();
     this.setStatus('');
     this.panel.querySelector('[data-report-resort]')!.textContent = resort.name;
     this.trail.replaceChildren(new Option('Choose a trail', ''), ...sector.trailSummaries.map(t => new Option(t.name,t.id)));
     this.restore();
+    if (!hadPreviousResort && alreadyOpen && !this.panel.hidden) {
+      this.setHours(this.hour.value);
+      this.sync();
+      void this.signIn.prepare();
+    }
   }
 
   open(trailId?: string) {

@@ -1,7 +1,86 @@
 import active from './surface-calibration.json' with { type: 'json' };
 import type { PerceivedSurface } from './types.ts';
 
-export const activeCalibration = active;
+export interface SurfaceCalibrationScales {
+  wetness: number;
+  powder: number;
+  ice?: number;
+}
+
+export interface SurfaceCalibrationModel {
+  version: number;
+  validatedThrough: string;
+  scales: { wetness: number; powder: number; ice: number };
+  feedbackCandidateId?: string;
+}
+
+export const CALIBRATION_SCALE_MIN = 0.7;
+export const CALIBRATION_SCALE_MAX = 1.35;
+
+export const bundledCalibration: SurfaceCalibrationModel = {
+  version: active.version,
+  validatedThrough: active.validatedThrough,
+  scales: {
+    wetness: active.scales.wetness,
+    powder: active.scales.powder,
+    ice: active.scales.ice ?? 1,
+  },
+};
+
+export const activeCalibration: SurfaceCalibrationModel = {
+  version: bundledCalibration.version,
+  validatedThrough: bundledCalibration.validatedThrough,
+  scales: { ...bundledCalibration.scales },
+};
+
+export function isValidCalibrationModel(value: unknown): value is SurfaceCalibrationModel {
+  if (!value || typeof value !== 'object') return false;
+  const candidate = value as Partial<SurfaceCalibrationModel>;
+  const s = candidate.scales as Partial<SurfaceCalibrationScales> | undefined;
+  if (!Number.isInteger(candidate.version) || (candidate.version as number) < 1) return false;
+  if (typeof candidate.validatedThrough !== 'string') return false;
+  if (!s || typeof s !== 'object') return false;
+  const dims = [s.wetness, s.powder, s.ice ?? 1];
+  return dims.every(
+    (v) => typeof v === 'number' && Number.isFinite(v) && v >= CALIBRATION_SCALE_MIN && v <= CALIBRATION_SCALE_MAX,
+  );
+}
+
+/**
+ * Safely apply a cloud-validated calibration update at runtime without mutating
+ * the bundled JSON on disk. Enforces strict version monotonicity and physical scale bounds.
+ */
+export function applyRuntimeCalibration(candidate: unknown): boolean {
+  if (!isValidCalibrationModel(candidate)) return false;
+  if (candidate.version <= activeCalibration.version) return false;
+  activeCalibration.version = candidate.version;
+  activeCalibration.validatedThrough = candidate.validatedThrough;
+  activeCalibration.scales.wetness = candidate.scales.wetness;
+  activeCalibration.scales.powder = candidate.scales.powder;
+  activeCalibration.scales.ice = candidate.scales.ice ?? 1;
+  if (typeof candidate.feedbackCandidateId === 'string') {
+    activeCalibration.feedbackCandidateId = candidate.feedbackCandidateId;
+  }
+  return true;
+}
+
+export function getActiveCalibration(): SurfaceCalibrationModel {
+  return {
+    version: activeCalibration.version,
+    validatedThrough: activeCalibration.validatedThrough,
+    scales: { ...activeCalibration.scales },
+    ...(activeCalibration.feedbackCandidateId ? { feedbackCandidateId: activeCalibration.feedbackCandidateId } : {}),
+  };
+}
+
+export function resetRuntimeCalibrationForTest(): void {
+  activeCalibration.version = bundledCalibration.version;
+  activeCalibration.validatedThrough = bundledCalibration.validatedThrough;
+  activeCalibration.scales.wetness = bundledCalibration.scales.wetness;
+  activeCalibration.scales.powder = bundledCalibration.scales.powder;
+  activeCalibration.scales.ice = bundledCalibration.scales.ice;
+  delete activeCalibration.feedbackCandidateId;
+}
 export interface SurfaceInputs {
   temp: number;
   wetness: number;

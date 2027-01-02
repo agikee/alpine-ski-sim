@@ -42,6 +42,7 @@ import {
 } from '../sim/MountainConditionsEngine.ts';
 import type { CarveAudioDiagnostics } from '../audio/AlpineAudio.ts';
 import type { LiveResortWeatherPayload } from '../sim/liveResortFeed.ts';
+import { fetchLiveModelStatus, getCachedModelStatus, subscribeModelStatus } from '../sim/liveCalibration.ts';
 import {
   type ResortSectorTerrain,
   type TrailCallout,
@@ -2006,6 +2007,15 @@ export class AlpineHud {
     this.guideBtn = root.querySelector('#btn-guide')!;
     this.guidePopoverEl = root.querySelector('#scale-guide-popover')!;
     this.guideBodyEl = root.querySelector('#scale-guide-body')!;
+    this.guideBodyEl.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('#btn-guide-report-snow')) {
+        this.setGuideOpen(false);
+        this.setDayPlanOpen(true, true);
+      }
+    });
+    subscribeModelStatus(() => {
+      if (this.guideOpen) this.renderScaleGuide();
+    });
     this.guideUnitBadgeEl = root.querySelector('#lbl-guide-units')!;
     this.muteBtn = root.querySelector('#btn-mute')!;
     this.renderBtn = root.querySelector('#btn-render')!;
@@ -3323,6 +3333,7 @@ export class AlpineHud {
     this.guidePopoverEl.hidden = !open;
     if (open) {
       this.renderScaleGuide();
+      void fetchLiveModelStatus();
       this.guidePopoverEl.querySelector<HTMLElement>('#btn-close-guide')?.focus({ preventScroll: true });
     } else if (restoreFocus) {
       this.settingsButton.focus({ preventScroll: true });
@@ -3690,7 +3701,7 @@ export class AlpineHud {
         .join('');
 
     this.guideBodyEl.innerHTML = `
-      ${renderVerificationSection()}
+      ${renderVerificationSection(getCachedModelStatus())}
       <div class="guide-section">
         <div class="guide-sec-head">
           <span>Mogul Bumps (Peak Crest Height)</span>

@@ -1,0 +1,103 @@
+name: Autonomous self-maintenance & calibration sync
+
+on:
+  schedule:
+    # Run daily at 09:00 UTC (shortly after nightly 08:15 UTC cloud calibration)
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  self-maintain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ALPINE_SCHEDULE: '0'
+      ALPINE_PROD_ORIGIN: https://snow-on-the-slopes.vercel.app
+      ALPINE_REPORT_BACKEND_ORIGIN: https://snow-on-the-slopes-api.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Run local invariants & live production health check
+        id: health
+        continue-on-error: true
+        run: |
+          pnpm self-check --prod | tee "$RUNNER_TEMP/self-check.json"
+
+      - name: Sync any cloud-promoted calibration into repository
+        id: sync
+        run: |
+          pnpm self-check --skip-alignment --sync-calibration | tee "$RUNNER_TEMP/sync.json"
+          if ! git diff --quiet src/sim/surface-calibration.json; then
+            VERSION=$(node -e 'console.log(JSON.parse(require("fs").readFileSync("src/sim/surface-calibration.json","utf8")).version)')
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify build and full unit suite
+        run: |
+          pnpm build
+          pnpm test
+
+      - name: Open automated PR for newly validated cloud calibration
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CAL_VERSION: ${{ steps.sync.outputs.version }}
+        run: |
+          BRANCH="chore/auto-calibration-v${CAL_VERSION}"
+          git config user.name "snow-on-the-slopes-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add src/sim/surface-calibration.json
+          git commit -m "chore(calibration): sync cloud-validated surface calibration v${CAL_VERSION}"
+          git push --force origin "$BRANCH"
+          EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          CAL_JSON=$(cat src/sim/surface-calibration.json)
+          BODY=$(printf '## Autonomous Cloud Calibration Update\n\nA newer validated snow-surface calibration model passed nightly holdout checks in production and has been synced into `src/sim/surface-calibration.json`.\n\n- Verified locally with `pnpm build` and `pnpm test`.\n- Zero per-resort firm/icy regressions on unseen dates and held-out resort checks.\n\n```json\n%s\n```\n' "$CAL_JSON")
+          if [ -z "$EXISTING" ]; then
+            gh pr create --base main --head "$BRANCH" --title "chore(calibration): promote surface calibration v${CAL_VERSION}" --body "$BODY"
+          else
+            gh pr comment "$EXISTING" --body "Updated calibration candidate for v${CAL_VERSION} after verification."
+          fi
+
+      - name: Open or close deduplicated production health alert issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEALTH_OUTCOME: ${{ steps.health.outcome }}
+        run: |
+          TITLE="[Self-Maintain] Production health alert"
+          ISSUE_NUM=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ "$HEALTH_OUTCOME" != "success" ]; then
+            REPORT=$(cat "$RUNNER_TEMP/self-check.json" 2>/dev/null || echo "No diagnostic output")
+            BODY="Automated daily production health check reported a failure or degraded state on $(date -u +%Y-%m-%dT%H:%M:%SZ).
+
+          \`\`\`json
+          ${REPORT}
+          \`\`\`"
+            if [ -z "$ISSUE_NUM" ]; then
+              gh issue create --title "$TITLE" --body "$BODY"
+            else
+              gh issue comment "$ISSUE_NUM" --body "$BODY"
+            fi
+            exit 1
+          elif [ -n "$ISSUE_NUM" ]; then
+            gh issue close "$ISSUE_NUM" --comment "Production health check recovered cleanly on $(date -u +%Y-%m-%dT%H:%M:%SZ)."
+          fi

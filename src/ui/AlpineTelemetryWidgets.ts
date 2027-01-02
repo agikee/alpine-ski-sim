@@ -1,4 +1,6 @@
 import { FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory } from '../render/terrainLayers.ts';
+import type { LiveModelStatusPayload } from '../sim/liveCalibration.ts';
+import { getActiveCalibration } from '../sim/surfaceCalibration.ts';
 import {
   formatDepth,
   formatElev,
@@ -319,13 +321,62 @@ export function bindAspectRoseInteraction(container: HTMLElement, readoutEl: HTM
 }
 
 /**
- * Widget E: Honest "How forecasts are verified" scorecard inside #scale-guide-popover.
+ * Widget E: Honest "How forecasts are verified" scorecard + live self-calibration status inside #scale-guide-popover.
  */
-export function renderVerificationSection(): string {
+export function renderVerificationSection(modelStatus?: LiveModelStatusPayload | null): string {
+  const active = modelStatus?.activeCalibration ?? { ...getActiveCalibration(), source: 'bundled' as const, candidateId: null, promotedAt: null };
+  const learning = modelStatus?.learning;
+  const fleet = modelStatus?.fleet;
+
+  const isAutoCalibrated = active.source === 'cloud-promoted';
+  const scalesChanged =
+    Math.abs(active.scales.wetness - 1) > 0.005 ||
+    Math.abs(active.scales.powder - 1) > 0.005 ||
+    Math.abs((active.scales.ice ?? 1) - 1) > 0.005;
+  const scalesLabel = scalesChanged
+    ? `Wet ×${active.scales.wetness.toFixed(2)} · Pow ×${active.scales.powder.toFixed(2)} · Ice ×${(active.scales.ice ?? 1).toFixed(2)}`
+    : 'Baseline physics';
+
+  const statusBadgeText = isAutoCalibrated
+    ? `Auto-calibrated v${active.version}`
+    : `Model v${active.version} · Learning`;
+
+  const fitHours = learning?.fit.hours ?? 0;
+  const reqHours = Math.max(1, learning?.fit.requiredHours ?? 20);
+  const fitDates = learning?.fit.dates ?? 0;
+  const reqDates = Math.max(1, learning?.fit.requiredDates ?? 4);
+  const pct = Math.min(100, Math.round((fitHours / reqHours) * 100));
+
+  const accuracyLine = learning?.asIssuedAccuracy
+    ? `Verified trail accuracy: <strong>${Math.round(learning.asIssuedAccuracy.rate * 100)}%</strong> (${learning.asIssuedAccuracy.correct}/${learning.asIssuedAccuracy.total} matched trail-hours)`
+    : `Next auto-calibration: <strong>${fitHours}/${reqHours}</strong> matched trail-hours · <strong>${fitDates}/${reqDates}</strong> ski days${learning && learning.receivedReports > 0 ? ` · ${learning.receivedReports} reports received` : ''}`;
+
+  const fleetLine = fleet && fleet.totalResorts > 0
+    ? `<div class="verify-fleet-meta">
+        <span>Cloud forecasts: <strong>${fleet.freshCount}/${fleet.totalResorts}</strong> fresh</span>
+        <span>Tomorrow ready: <strong>${fleet.tomorrowReadyCount}/${fleet.totalResorts}</strong></span>
+        ${typeof fleet.heavenlyAgeMin === 'number' ? `<span>Heavenly: <strong>${fleet.heavenlyAgeMin}m ago</strong></span>` : ''}
+      </div>`
+    : '';
+
   return `
     <section class="guide-section guide-verification-section" id="guide-verification-section" aria-labelledby="guide-verify-heading">
       <div class="guide-sec-head">
         <h3 id="guide-verify-heading">How forecasts are verified</h3>
+      </div>
+      <div class="verify-self-improve" id="guide-live-model-status">
+        <div class="verify-status-row">
+          <span class="verify-cal-badge${isAutoCalibrated ? ' is-calibrated' : ''}">${escapeHtml(statusBadgeText)}</span>
+          <span class="verify-scales-meta">${escapeHtml(scalesLabel)}</span>
+        </div>
+        <p class="verify-learning-copy">${accuracyLine}</p>
+        <div class="verify-progress-track" role="progressbar" aria-label="Self-calibration evidence progress" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+          <div class="verify-progress-fill" style="width:${pct}%"></div>
+        </div>
+        ${fleetLine}
+        <div class="verify-actions-row">
+          <button type="button" class="hud-btn guide-report-cta" id="btn-guide-report-snow">Report snow to improve model →</button>
+        </div>
       </div>
       <div class="verify-scorecard" role="table" aria-label="Station snow depth validation results">
         <div class="verify-row verify-head" role="row">
@@ -350,7 +401,7 @@ export function renderVerificationSection(): string {
         </div>
       </div>
       <p class="verify-honesty-note">
-        Station snow depth is verified against SNOTEL, BC Snow Survey, and CDEC mountain gauges. Trail-level snow surfaces (corduroy, corn, crust, slush) are modeled from slope physics and await firsthand skier reports to calibrate locally.
+        Station snow depth is verified against SNOTEL, BC Snow Survey, and CDEC mountain gauges. Trail-level surfaces self-calibrate nightly from verified skier reports once holdout accuracy improves with zero firm/icy regressions.
       </p>
     </section>
   `;

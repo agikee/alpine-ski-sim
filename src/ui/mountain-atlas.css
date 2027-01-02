@@ -4124,6 +4124,97 @@ body.is-placing-obstacle canvas {
   font-weight: 700;
   color: #ffffff;
 }
+.verify-self-improve {
+  margin-top: 8px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: #22253c;
+  border: 1px solid #3c4063;
+  display: grid;
+  gap: 7px;
+}
+.verify-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.verify-cal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(203, 255, 88, 0.14);
+  border: 1px solid rgba(203, 255, 88, 0.4);
+  color: var(--atlas-lime);
+  font: 700 11px/1.2 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+}
+.verify-cal-badge.is-calibrated {
+  background: var(--atlas-lime);
+  border-color: var(--atlas-lime);
+  color: #161826;
+}
+.verify-scales-meta {
+  font: 600 11px/1.2 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  color: #aeb3cf;
+}
+.verify-learning-copy {
+  margin: 0;
+  font: 500 12px/1.35 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  color: #e4e7f7;
+}
+.verify-progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: #141625;
+  overflow: hidden;
+}
+.verify-progress-fill {
+  height: 100%;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--atlas-lime);
+  transition: width 240ms var(--atlas-ease);
+}
+.verify-fleet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font: 500 11.5px/1.3 var(--atlas-font);
+  font-variant-numeric: tabular-nums;
+  color: #c2c6de;
+}
+.verify-fleet-meta strong {
+  color: #ffffff;
+}
+.verify-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-report-cta {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: #2c3050;
+  border: 1px solid #4c517a;
+  color: var(--atlas-lime);
+  font: 650 12px/1.2 var(--atlas-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+.guide-report-cta:active { transform: scale(0.97); }
+.guide-report-cta:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .guide-report-cta:hover {
+    background: #363b62;
+    border-color: var(--atlas-lime);
+  }
+}
 .verify-scorecard {
   display: flex;
   flex-direction: column;
@@ -5009,6 +5100,7 @@ body.is-placing-obstacle canvas {
   .slope-best-btn:active,
   .slope-hour-pill:active,
   .plan-compare-btn:active,
+  .guide-report-cta:active,
   .resort-picker-dialog .picker-footer #btn-share-compare:active,
   .quick-sim-chip:active {
     transform: none;

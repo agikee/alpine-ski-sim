@@ -1700,3 +1700,27 @@ test('1-click slope switchers stay synchronized across rail, slope card, groomin
   await expect(page.locator('#atlas-slope-select')).toHaveValue('-1');
   expect(errors).toEqual([]);
 });
+
+test('Model accuracy shows live self-calibration status and links straight into Report snow', async ({ page, request }) => {
+  const healthRes = await request.get('/api/health');
+  expect(healthRes.status()).toBe(200);
+  const healthJson = await healthRes.json();
+  expect(healthJson).toHaveProperty('activeCalibration.version');
+  expect(healthJson).toHaveProperty('fleet.totalResorts');
+
+  const statusRes = await request.get('/api/model-status');
+  expect(statusRes.status()).toBe(200);
+  const statusJson = await statusRes.json();
+  expect(statusJson.activeCalibration.version).toBeGreaterThanOrEqual(1);
+  expect(statusJson.learning).toHaveProperty('fit.requiredHours');
+
+  await page.goto('/?resort=heavenly-tahoe');
+  await page.locator('#btn-forecast-verification').click();
+  await expect(page.locator('#scale-guide-popover')).toBeVisible();
+  await expect(page.locator('#guide-live-model-status')).toBeVisible();
+  await expect(page.locator('#guide-live-model-status')).toContainText(/Model v\d+|Auto-calibrated v\d+/);
+  await page.locator('#btn-guide-report-snow').click();
+  await expect(page.locator('#scale-guide-popover')).toBeHidden();
+  await expect(page.locator('#day-plan')).toBeVisible();
+  await expect(page.locator('#day-plan-title')).toHaveText('Report snow');
+});
