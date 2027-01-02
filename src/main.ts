@@ -1,4 +1,4 @@
-import { ensureTomorrowForRegion, ensureTomorrowForecast, fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
+import { ensureDailyOutlookForRegion, ensureTomorrowForRegion, ensureTomorrowForecast, fetchPublishedRegion, fetchPublishedWeather, getCachedPublishedWeather } from './sim/publishedWeather.ts';
 import './style.css';
 import './ui/mountain-atlas.css';
 import * as THREE from 'three';
@@ -91,6 +91,7 @@ export async function bootstrap(): Promise<void> {
   const savedPrefs = loadUserPreferences();
   const initialResortId = urlInit.resort ?? savedPrefs.homeResortId ?? HEAVENLY_TAHOE_PROFILE.id;
   const requestedId = new URLSearchParams(window.location.search).get('resort');
+  const initialCompareRegion = new URLSearchParams(window.location.search).get('compare');
   let directoryEntry = !IS_SITES_DEMO && !IS_HEAVENLY_BETA && !urlInit.resort && requestedId && passDestinations.has(requestedId)
     ? requestedId : undefined;
   let followLiveClock = urlInit.hour === undefined;
@@ -592,6 +593,11 @@ export async function bootstrap(): Promise<void> {
       applyCurrentLiveFeed(baseLiveFeeds[targetResort.id] ?? activeFeed);
       // Warm peer resorts in the same comparison region in the background when online.
       if (!isOffline) {
+        if (!activeFeed.dailyOutlook || activeFeed.dailyOutlook.length < 3) {
+          void ensureDailyOutlookForRegion([targetResort], baseLiveFeeds).then((enriched) => {
+            if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
+          }).catch(() => undefined);
+        }
         void loadRegionLiveFeeds(regionId, forceRefresh).then((feeds) => {
           updateLiveFeeds(feeds);
           if (selectedForecastDay === 'tomorrow') {
@@ -1047,6 +1053,73 @@ export async function bootstrap(): Promise<void> {
         window.clearTimeout(showOpening);
         if (seq === resortSwitchSeq) hud.setResortLoading(null);
       });
+    },
+    onOpenResortOnDay: (resortId, day) => {
+      userChoseForecastDay = true;
+      selectedForecastDay = day;
+      liveModeActive = true;
+      activeWeatherDeltas = null;
+      syncHudLiveFeeds();
+      if (resortId === sim.conditions.resort.id) {
+        const raw = baseLiveFeeds[resortId] ?? sim.conditions.liveFeed;
+        if (raw) {
+          if (day === 'tomorrow' && !raw.tomorrow?.hourlySlots?.length) {
+            void ensureTomorrowForecast(sim.conditions.resort, raw).then((enriched) => {
+              updateLiveFeeds({ [resortId]: enriched });
+              applyCurrentLiveFeed(enriched, 9.0);
+            });
+          } else {
+            applyCurrentLiveFeed(raw, day === 'tomorrow' ? 9.0 : undefined);
+          }
+        } else {
+          void applyLiveForActiveResort(false);
+        }
+        return;
+      }
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      setPlayback('paused');
+      followLiveClock = day === 'today';
+      const profile = getResortProfile(resortId);
+      const req = applyResortSector(resortId, undefined, false);
+      const seq = resortSwitchSeq;
+      const showOpening = window.setTimeout(() => {
+        if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
+      }, 180);
+      void req.then((applied) => {
+        if (!applied || seq !== resortSwitchSeq) return;
+        recordRecentResort(resortId);
+        liveRequestSeq++;
+        pendingActiveLiveSeq = null;
+        hud.setLiveStatusMessage(null, false);
+        syncTomorrowPreviewForActive();
+        syncUrlToHistory();
+        void applyLiveForActiveResort(false);
+      }).catch((error: unknown) => {
+        console.error('Resort day jump failed', error);
+        if (seq === resortSwitchSeq) hud.showResortLoadError(`Could not load ${profile.name}.`);
+      }).finally(() => {
+        window.clearTimeout(showOpening);
+        if (seq === resortSwitchSeq) hud.setResortLoading(null);
+      });
+    },
+    onOpenFiveDayCompare: (regionId) => {
+      const resorts = getComparisonResorts(regionId).filter((r) => liveWeatherAvailable(r.id));
+      if (!resorts.length) {
+        hud.setCompareFiveDayLoading(false);
+        return;
+      }
+      void (async () => {
+        try {
+          const feeds = await loadRegionLiveFeeds(regionId, false);
+          if (Object.keys(feeds).length > 0) updateLiveFeeds(feeds);
+          const enriched = await ensureDailyOutlookForRegion(resorts, baseLiveFeeds);
+          if (Object.keys(enriched).length > 0) updateLiveFeeds(enriched);
+        } catch {
+          // Keep any partial cached outlook rendered cleanly.
+        } finally {
+          hud.setCompareFiveDayLoading(false);
+        }
+      })();
     },
     onPlanPreview: (trailIdx, hour) => {
       if (sim.isPlayerRiding()) exitRideSelfMode(false);
@@ -1589,7 +1662,6 @@ export async function bootstrap(): Promise<void> {
     syncUrlToHistory();
     if (liveModeActive) void applyLiveForActiveResort();
   }
-  const initialCompareRegion = new URLSearchParams(window.location.search).get('compare');
   dismissBootSplash();
   // Sync cloud-promoted calibration & fleet status non-blockingly after first paint.
   subscribeModelStatus((_status, calibrationUpgraded) => {

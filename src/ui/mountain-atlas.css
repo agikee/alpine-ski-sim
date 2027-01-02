@@ -1234,7 +1234,319 @@ dialog.resort-picker-dialog {
   background: #f2f2f8;
   border: 1px solid #d5d7e2;
 }
+#picker-compare .compare-crowd-group[hidden],
+#picker-compare .compare-wx-group[hidden] { display: none; }
 #picker-compare .compare-pass-group[hidden] { display: none; }
+
+/* 5-Day Regional Storm & Powder Matrix inside Compare (#picker-compare) */
+.compare-five-day-panel {
+  display: grid;
+  gap: 12px;
+  padding-top: 2px;
+}
+.compare-five-day-panel[hidden] { display: none; }
+.fiveday-empty {
+  padding: 20px 14px;
+  text-align: center;
+  color: var(--atlas-dim);
+  font-size: 13px;
+}
+.fiveday-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f5f5fc;
+  border: 1px solid #d5d7e8;
+  border-left: 3px solid var(--atlas-blue);
+}
+.fiveday-callout-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.fiveday-callout-title {
+  margin: 0;
+  font: 720 15px/1.25 var(--atlas-font);
+  color: var(--atlas-ink);
+  letter-spacing: -0.02em;
+}
+.fiveday-callout-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.38;
+  color: var(--atlas-dim);
+}
+.fiveday-cta-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--atlas-blue);
+  border: 1px solid var(--atlas-blue);
+  color: #ffffff;
+  font-family: var(--atlas-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fiveday-cta-btn:hover {
+    background: #332ec8;
+    border-color: #332ec8;
+  }
+}
+.fiveday-cta-btn:active { transform: scale(0.97); }
+.fiveday-cta-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; }
+.fiveday-table-wrap {
+  overflow-x: auto;
+  border-top: 1px solid var(--atlas-line);
+}
+.fiveday-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  color: var(--atlas-ink);
+}
+.fiveday-table th,
+.fiveday-table td {
+  padding: 6.5px 5px;
+  border-bottom: 1px solid var(--atlas-line);
+  text-align: center;
+  vertical-align: middle;
+}
+.fiveday-table th:first-child {
+  text-align: left;
+  padding-left: 4px;
+  min-width: 132px;
+  font-size: 12.5px;
+  font-weight: 650;
+}
+@media (max-width: 540px) {
+  .fiveday-callout {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .fiveday-callout-title { font-size: 14px; }
+  .fiveday-cta-btn {
+    width: 100%;
+    min-height: 38px;
+  }
+  .fiveday-table th:first-child {
+    min-width: 108px;
+    font-size: 12px;
+  }
+  .fiveday-td { min-width: 54px; }
+  .fiveday-bar { width: 30px; }
+}
+.fiveday-table thead th {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--atlas-dim);
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.fiveday-col-hdr span { display: block; color: var(--atlas-ink); font-weight: 700; }
+.fiveday-col-hdr small { display: block; font-size: 10.5px; font-weight: 500; color: var(--atlas-dim); }
+.fiveday-table tr.is-current-resort { background: #f2f1ff; }
+.fiveday-table tr.is-current-resort th:first-child { color: var(--atlas-blue); font-weight: 700; }
+.fiveday-td { min-width: 64px; }
+.fiveday-cell-btn,
+.fiveday-cell-static {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 4px 3px;
+  border-radius: 7px;
+}
+.fiveday-cell-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.fiveday-cell-btn:active { transform: scale(0.97); }
+.fiveday-cell-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .fiveday-cell-btn:hover { background: #eceeff; }
+}
+.fiveday-snow {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--atlas-dim);
+  white-space: nowrap;
+}
+.fiveday-snow.is-fresh { color: #2a47b5; font-weight: 700; }
+.fiveday-snow.is-storm { color: #362fd9; font-weight: 780; }
+.fiveday-bar {
+  display: block;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: #e4e6f1;
+  overflow: hidden;
+}
+.fiveday-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--atlas-blue);
+}
+.fiveday-temp {
+  font-size: 10.5px;
+  color: var(--atlas-dim);
+}
+.fiveday-risk {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.fiveday-risk.is-wind { background: #fee2e2; color: #b91c1c; }
+.fiveday-risk.is-gust { background: #fef3c7; color: #92400e; }
+.fiveday-risk.is-rain { background: #fce7f3; color: #9d174d; }
+.fiveday-total-cell {
+  min-width: 68px;
+  text-align: right !important;
+  padding-right: 4px !important;
+}
+.fiveday-total-cell strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--atlas-ink);
+  white-space: nowrap;
+}
+.fiveday-total-cell strong.is-storm { color: var(--atlas-blue); }
+.fiveday-total-cell small {
+  display: block;
+  font-size: 10.5px;
+  color: var(--atlas-dim);
+}
+.fiveday-footnote {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--atlas-dim);
+}
+
+/* Compact 5-Day Snow & Wind Strip inside Conditions (#lab-drawer) */
+.conditions-five-day {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #2f324d;
+}
+.conditions-five-day[hidden] { display: none; }
+.fday-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.fday-head h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #eef0fa;
+}
+.fday-total {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--atlas-lime);
+  font-variant-numeric: tabular-nums;
+}
+.fday-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.fday-cell {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 3px;
+  padding: 7px 3px 6px;
+  border-radius: 9px;
+  background: #21243a;
+  border: 1px solid #323654;
+  color: #eef0fa;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.fday-cell.is-clickable {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+.fday-cell.is-clickable:active { transform: scale(0.97); }
+.fday-cell.is-clickable:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  .fday-cell.is-clickable:hover {
+    background: #2a2e4b;
+    border-color: #545985;
+  }
+}
+.fday-cell.is-active {
+  background: #2c2d5c;
+  border-color: #6d69f0;
+}
+.fday-cell.is-peak-col {
+  border-color: rgba(203, 255, 88, 0.55);
+}
+.fday-name {
+  font-size: 11px;
+  font-weight: 650;
+  color: #c5c9e0;
+}
+.fday-ico {
+  width: 16px;
+  height: 16px;
+  color: #c8cde6;
+}
+.fday-ico.is-snow { color: #7dd3fc; }
+.fday-ico.is-sun { color: #fde047; }
+.fday-ico.is-wind { color: #fca5a5; }
+.fday-ico.is-rain { color: #f472b6; }
+.fday-snow {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #a4a9c4;
+  white-space: nowrap;
+}
+.fday-snow.is-pow { color: #bae6fd; }
+.fday-snow.is-peak { color: var(--atlas-lime); }
+.fday-temp {
+  font-size: 10px;
+  color: #9ea3be;
+  white-space: nowrap;
+}
+.fday-flag {
+  padding: 0 4px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.fday-flag.is-wind { background: rgba(248, 113, 113, 0.22); color: #fecaca; }
+.fday-flag.is-gust { background: rgba(251, 191, 36, 0.2); color: #fde68a; }
+.fday-flag.is-rain { background: rgba(244, 114, 182, 0.22); color: #fbcfe8; }
 #picker-compare .compare-wx-btn,
 #picker-compare .compare-pass-btn {
   appearance: none;

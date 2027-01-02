@@ -5,6 +5,8 @@ import { HourlyForecastChart, hourlyChartMarkup } from './HourlyForecastChart.ts
 import {
   bindAspectRoseInteraction,
   renderAspectElevationRoses,
+  renderRegionalFiveDayMatrix,
+  renderResortFiveDayStrip,
   renderVerificationSection,
   renderVerticalTelemetry,
 } from './AlpineTelemetryWidgets.ts';
@@ -204,6 +206,8 @@ export interface HudCallbacks {
   onPickerClosed?: () => void;
   onResortChange: (resortId: string, mappedLiftId?: string) => void;
   onOpenResortAtHour?: (resortId: string, hour: number) => void;
+  onOpenResortOnDay?: (resortId: string, day: ForecastDay) => void;
+  onOpenFiveDayCompare?: (regionId: RegionId) => void;
   onPlanPreview: (trailIdx: number, hour: number) => void;
   onUnitChange: (units: UnitSystem) => void;
   onTimeChange: (hour: number, settled?: boolean) => void;
@@ -474,6 +478,12 @@ export class AlpineHud {
   private readonly pickerViewButton: HTMLButtonElement;
   private readonly compareNavBtn: HTMLButtonElement;
   private readonly compareDaySwitchEl: HTMLElement;
+  private readonly compareFiveDayBtn: HTMLButtonElement;
+  private readonly compareFiveDayPanelEl: HTMLElement;
+  private readonly conditionsFiveDayEl: HTMLElement;
+  private compareFiveDayActive = false;
+  private compareFiveDayLoading = false;
+  private lastConditionsFiveDaySig = '';
   private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
   private readonly compareWxButtons: NodeListOf<HTMLButtonElement>;
   private readonly comparePassGroupEl: HTMLElement;
@@ -1215,6 +1225,7 @@ export class AlpineHud {
               <div class="forecast-day-switch" id="compare-day-switch" role="group" aria-label="Comparison day" hidden>
                 <button type="button" class="day-switch-btn active" data-forecast-day="today" aria-pressed="true">Today</button>
                 <button type="button" class="day-switch-btn" data-forecast-day="tomorrow" aria-pressed="false">Tomorrow</button>
+                <button type="button" class="day-switch-btn" data-compare-horizon="5day" aria-pressed="false">5-Day</button>
               </div>
               <div class="compare-crowd-group" role="group" aria-label="Simulated crowd level">
                 <span class="compare-crowd-label">Crowd</span>
@@ -1240,6 +1251,7 @@ export class AlpineHud {
             </div>
           </div>
           <p id="picker-compare-status" class="picker-compare-status" role="status"></p>
+          <section id="compare-five-day-panel" class="compare-five-day-panel" aria-label="5-day regional storm outlook" hidden></section>
           <div id="picker-compare-content" class="picker-compare-content" hidden>
             <div class="persona-seg-row" role="group" aria-label="Best resort for rider persona">${buildPersonaButtonsHtml('frontside_carver')}</div>
             <div class="picker-winner-banner" id="picker-winner-banner">
@@ -1393,6 +1405,7 @@ export class AlpineHud {
               <button type="button" class="quick-sim-chip is-more" data-open-whatif="true">More controls →</button>
             </div>
             <section class="vertical-telemetry-block" id="vertical-telemetry-block" aria-label="Elevation profile and wind" hidden></section>
+            <section class="conditions-five-day" id="conditions-five-day" aria-label="5-day snow and wind outlook" hidden></section>
             <div class="conditions-grid">
               <div class="condition-card">
                 <div class="cond-k">Base / summit temperature</div>
@@ -1884,6 +1897,33 @@ export class AlpineHud {
     });
     this.compareNavBtn = root.querySelector('#btn-compare-resorts')!;
     this.compareDaySwitchEl = root.querySelector('#compare-day-switch')!;
+    this.compareFiveDayBtn = root.querySelector('[data-compare-horizon="5day"]')!;
+    this.compareFiveDayPanelEl = root.querySelector('#compare-five-day-panel')!;
+    this.conditionsFiveDayEl = root.querySelector('#conditions-five-day')!;
+    this.compareFiveDayBtn.addEventListener('click', () => {
+      this.setCompareFiveDayActive(true);
+    });
+    this.compareFiveDayPanelEl.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-fiveday-open]');
+      if (!btn) return;
+      const resortId = btn.dataset.fivedayOpen;
+      const day = (btn.dataset.fivedayTarget as ForecastDay | undefined) ?? 'today';
+      if (!resortId) return;
+      this.setCompareFiveDayActive(false);
+      this.setPickerOpen(false);
+      if (this.cb.onOpenResortOnDay) this.cb.onOpenResortOnDay(resortId, day);
+      else this.cb.onResortChange(resortId);
+    });
+    this.conditionsFiveDayEl.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-strip-day]');
+      if (!btn) return;
+      const day = btn.dataset.stripDay as ForecastDay | undefined;
+      if (day === 'today' || day === 'tomorrow') {
+        this.activeCompareWxPreset = 'live';
+        this.syncCompareWxButtons();
+        this.cb.onForecastDayChange?.(day);
+      }
+    });
     this.crowdPresetButtons = root.querySelectorAll<HTMLButtonElement>('[data-crowd-preset]');
     this.compareWxButtons = root.querySelectorAll<HTMLButtonElement>('[data-compare-wx]');
     this.comparePassGroupEl = root.querySelector('#compare-pass-group')!;
@@ -1893,6 +1933,14 @@ export class AlpineHud {
         const nextPass = (btn.dataset.comparePass ?? '') as '' | 'Epic' | 'Ikon';
         if (this.comparePassFilter === nextPass) return;
         this.comparePassFilter = nextPass;
+        this.comparePassButtons.forEach((b) => {
+          const active = (b.dataset.comparePass ?? '') === nextPass;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        if (this.compareFiveDayActive) {
+          this.renderCompareFiveDayPanel();
+        }
         if (this.lastSnap && this.lastPickerRecFull) {
           this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
         }
@@ -2142,6 +2190,9 @@ export class AlpineHud {
       btn.addEventListener('click', () => {
         const day = btn.dataset.forecastDay as ForecastDay | undefined;
         if (day === 'today' || day === 'tomorrow') {
+          if (this.compareDaySwitchEl.contains(btn) && this.compareFiveDayActive) {
+            this.setCompareFiveDayActive(false);
+          }
           this.activeCompareWxPreset = 'live';
           this.syncCompareWxButtons();
           this.cb.onForecastDayChange?.(day);
@@ -3561,6 +3612,11 @@ export class AlpineHud {
     this.selectedRegionId = regionId;
     this.syncComparisonRegions(regionId);
     this.syncTomorrowPreviewUi();
+    if (this.compareFiveDayActive) {
+      this.compareFiveDayLoading = true;
+      this.renderCompareFiveDayPanel();
+      this.cb.onOpenFiveDayCompare?.(regionId);
+    }
     if (this.pickerOpen && this.pickerMode === 'compare') {
       this.pickerCompare.scrollTop = 0;
       const cached = this.lastPickerRecByRegion.get(regionId);
@@ -4147,7 +4203,87 @@ export class AlpineHud {
   public setLiveFeedsMap(feeds: Record<string, LiveResortWeatherPayload>): void {
     this.liveFeedsMap = feeds;
     this.syncTomorrowPreviewUi();
-    if (this.lastSnap) this.applyConditions(this.lastSnap);
+    if (this.compareFiveDayActive) {
+      this.renderCompareFiveDayPanel();
+    }
+    if (this.lastSnap) {
+      this.renderConditionsFiveDayStrip(this.lastSnap);
+      this.applyConditions(this.lastSnap);
+    }
+  }
+
+  public setCompareFiveDayLoading(loading: boolean): void {
+    this.compareFiveDayLoading = loading;
+    if (this.compareFiveDayActive) this.renderCompareFiveDayPanel();
+  }
+
+  private setCompareFiveDayActive(active: boolean): void {
+    this.compareFiveDayActive = active;
+    this.compareFiveDayBtn.classList.toggle('active', active);
+    this.compareFiveDayBtn.setAttribute('aria-pressed', String(active));
+    this.compareDaySwitchEl.querySelectorAll<HTMLButtonElement>('[data-forecast-day]').forEach((btn) => {
+      if (active) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      } else {
+        const isToday = (this.lastSnap?.weatherObservation?.targetDay ?? 'today') === 'today';
+        const match = (btn.dataset.forecastDay === 'today') === isToday;
+        btn.classList.toggle('active', match);
+        btn.setAttribute('aria-pressed', String(match));
+      }
+    });
+    const simRow = this.pickerCompare.querySelector<HTMLElement>('.compare-crowd-group');
+    const wxGroup = this.pickerCompare.querySelector<HTMLElement>('.compare-wx-group');
+    if (simRow) simRow.hidden = active;
+    if (wxGroup) wxGroup.hidden = active;
+    this.compareFiveDayPanelEl.hidden = !active;
+    const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
+    if (active) {
+      compareContent.hidden = true;
+      this.pickerCompareStatus.hidden = true;
+      this.compareFiveDayLoading = true;
+      this.renderCompareFiveDayPanel();
+      this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
+    } else {
+      compareContent.hidden = !this.pickerCompareStatus.hidden;
+    }
+  }
+
+  private renderCompareFiveDayPanel(): void {
+    if (!this.compareFiveDayActive) return;
+    let resorts = getComparisonResorts(this.selectedRegionId);
+    if (this.comparePassFilter) {
+      const passName = this.comparePassFilter;
+      const filtered = resorts.filter((r) => (passDestinations.get(r.id)?.passes ?? []).includes(passName));
+      if (filtered.length > 0) resorts = filtered;
+    }
+    const spec = getComparisonRegionSpec(this.selectedRegionId);
+    this.compareFiveDayPanelEl.innerHTML = renderRegionalFiveDayMatrix({
+      regionName: spec.name,
+      resorts,
+      feedsByResort: this.liveFeedsMap,
+      activeResortId: this.lastSnap?.resort.id ?? this.lastResortId,
+      units: this.units,
+      loading: this.compareFiveDayLoading,
+      passFilter: this.comparePassFilter || undefined,
+    });
+  }
+
+  private renderConditionsFiveDayStrip(snap: MountainConditionsSnapshot): void {
+    const feed = this.liveFeedsMap[snap.resort.id];
+    const days = feed?.dailyOutlook;
+    if (!days || days.length < 2) {
+      this.conditionsFiveDayEl.hidden = true;
+      this.lastConditionsFiveDaySig = '';
+      return;
+    }
+    const activeDay: ForecastDay = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const sig = `${snap.resort.id}|${this.units}|${activeDay}|${days.map((d) => `${d.date}:${d.freshSnowCm}:${d.baseTempMaxC}:${d.windHoldRisk}`).join(',')}`;
+    this.conditionsFiveDayEl.hidden = false;
+    if (sig !== this.lastConditionsFiveDaySig) {
+      this.lastConditionsFiveDaySig = sig;
+      this.conditionsFiveDayEl.innerHTML = renderResortFiveDayStrip(days, this.units, activeDay);
+    }
   }
 
   public setOfflineState(offline: boolean): void {
@@ -4218,7 +4354,8 @@ export class AlpineHud {
     this.forecastDaySwitchEl.classList.toggle('is-loading', loading);
     this.compareDaySwitchEl.classList.toggle('is-loading', loading);
     this.forecastDayButtons.forEach((btn) => {
-      const active = btn.dataset.forecastDay === day;
+      const inCompare = this.compareDaySwitchEl.contains(btn);
+      const active = !(inCompare && this.compareFiveDayActive) && btn.dataset.forecastDay === day;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
       btn.disabled = loading;
@@ -4293,8 +4430,9 @@ export class AlpineHud {
     const hrStr = formatHourLabel(snap.selectedHour);
     const isTomorrow = snap.weatherObservation?.targetDay === 'tomorrow';
     const isLiveClean = snap.dataSource === 'live_api' && !snap.weatherEdited;
-    this.forecastDaySwitchEl.hidden = snap.dataSource !== 'live_api';
-    this.compareDaySwitchEl.hidden = snap.dataSource !== 'live_api';
+    const canForecastDays = !IS_SITES_DEMO && liveWeatherAvailable(snap.resort.id);
+    this.forecastDaySwitchEl.hidden = !canForecastDays;
+    this.compareDaySwitchEl.hidden = !canForecastDays;
     this.simResetLiveBtn.hidden = IS_SITES_DEMO || !liveWeatherAvailable(snap.resort.id) || isLiveClean;
     if (isLiveClean) {
       this.activeCompareWxPreset = 'live';
@@ -4302,8 +4440,15 @@ export class AlpineHud {
       this.activeCompareWxPreset = null;
     }
     this.syncCompareWxButtons();
-    if (snap.dataSource === 'live_api') {
-      this.setForecastDayUi(isTomorrow ? 'tomorrow' : 'today', false);
+    if (canForecastDays) {
+      if (snap.dataSource === 'preset') {
+        this.forecastDayButtons.forEach((btn) => {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+        });
+      } else {
+        this.setForecastDayUi(isTomorrow ? 'tomorrow' : 'today', false);
+      }
     }
     const date = snap.weatherObservation?.forecastDate ?? snap.weatherObservation?.localTimeIso.slice(0, 10);
     const dayLabel = date
@@ -4417,6 +4562,9 @@ export class AlpineHud {
       this.verticalTelemetryEl.hidden = true;
       this.lastVerticalSignature = '';
     }
+
+    // Widget A2: Compact 5-day snow & wind strip inside Conditions
+    this.renderConditionsFiveDayStrip(snap);
 
     // Widget B: Aspect x Elevation Snow-Quality Rose (10:00 vs 14:00)
     if (snap.aspectRose) {
@@ -5791,6 +5939,11 @@ export class AlpineHud {
   }
 
   private showComparisonStatus(message: string | null, retryRegionId?: RegionId): void {
+    if (this.compareFiveDayActive) {
+      this.pickerCompareStatus.hidden = true;
+      this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!.hidden = true;
+      return;
+    }
     this.pickerCompareStatus.hidden = message === null;
     this.pickerCompareStatus.classList.toggle('is-loading', message !== null && !retryRegionId);
     this.pickerCompareStatus.replaceChildren();

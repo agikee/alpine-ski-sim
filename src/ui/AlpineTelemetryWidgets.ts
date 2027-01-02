@@ -1,5 +1,6 @@
 import { FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory } from '../render/terrainLayers.ts';
 import type { LiveModelStatusPayload } from '../sim/liveCalibration.ts';
+import type { LiveDailyOutlookDay, LiveResortWeatherPayload } from '../sim/liveResortFeed.ts';
 import { getActiveCalibration } from '../sim/surfaceCalibration.ts';
 import {
   formatDepth,
@@ -14,6 +15,8 @@ import type {
   AspectElevationRose,
   CompassOctant,
   ElevationBandId,
+  ForecastDay,
+  ResortProfile,
   UnitSystem,
   VerticalMountainTelemetry,
 } from '../sim/types.ts';
@@ -437,5 +440,271 @@ export function renderVerificationSection(modelStatus?: LiveModelStatusPayload |
         Station snow depth and temperature are verified continuously against SNOTEL, BC Snow Survey, CDEC, and JMA mountain gauges. Per-resort temperature bias and trail-level snow surfaces self-calibrate nightly under strict holdout checks.
       </p>
     </section>
+  `;
+}
+
+function formatShortDayHeader(dateIso: string, dayIdx: number): { short: string; sub: string } {
+  if (dayIdx === 0) return { short: 'Today', sub: formatMonthDay(dateIso) };
+  if (dayIdx === 1) return { short: 'Tmrw', sub: formatMonthDay(dateIso) };
+  const ms = Date.parse(`${dateIso}T12:00:00Z`);
+  if (!Number.isFinite(ms)) return { short: dateIso.slice(5), sub: '' };
+  const d = new Date(ms);
+  const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] ?? '';
+  return { short: weekday, sub: formatMonthDay(dateIso) };
+}
+
+function formatMonthDay(dateIso: string): string {
+  const parts = dateIso.split('-').map((n) => Number.parseInt(n, 10));
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return '';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[parts[1] - 1] ?? ''} ${parts[2]}`;
+}
+
+function compactDepthLabel(cm: number, units: UnitSystem): string {
+  if (cm < 0.8) return '—';
+  if (units === 'imperial') {
+    const inches = cm / 2.54;
+    return inches < 1 ? '+<1"' : `+${Math.round(inches)}"`;
+  }
+  return `+${Math.round(cm)} cm`;
+}
+
+function weatherGlyphSvg(day: LiveDailyOutlookDay): string {
+  if (day.rainMm >= 2) {
+    return `<svg class="fday-ico is-rain" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 10.5h9a2.5 2.5 0 0 0 .3-4.98A4 4 0 0 0 6.1 4.8 3 3 0 0 0 4.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 13v2.4M9.5 13.4v2.4M12.5 13v2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+  if (day.freshSnowCm >= 2) {
+    return `<svg class="fday-ico is-snow" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2.5v13M3.4 5.75l11.2 6.5M14.6 5.75l-11.2 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+  if (day.windHoldRisk === 'high') {
+    return `<svg class="fday-ico is-wind" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 7h9.2a1.8 1.8 0 1 0-1.3-3M2.5 10.5h11.3a1.8 1.8 0 1 1-1.3 3M2.5 14h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+  if (day.avgCloudCover <= 0.38) {
+    return `<svg class="fday-ico is-sun" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 2.2v1.6M9 14.2v1.6M2.2 9h1.6M14.2 9h1.6M4.2 4.2l1.1 1.1M12.7 12.7l1.1 1.1M13.8 4.2l-1.1 1.1M5.3 12.7l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  }
+  return `<svg class="fday-ico is-cloud" viewBox="0 0 18 18" aria-hidden="true"><path d="M4.8 13h8.8a2.7 2.7 0 0 0 .3-5.38A4.2 4.2 0 0 0 6 6.8a3.2 3.2 0 0 0-1.2 6.2Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
+}
+
+/**
+ * Compact 5-day snow & wind forecast strip inside the Conditions drawer.
+ */
+export function renderResortFiveDayStrip(
+  days: LiveDailyOutlookDay[],
+  units: UnitSystem,
+  activeDay: ForecastDay,
+): string {
+  if (!days || days.length < 2) return '';
+  const slice = days.slice(0, 5);
+  const totalSnowCm = slice.reduce((acc, d) => acc + d.freshSnowCm, 0);
+  const peakSnowCm = slice.reduce((m, d) => Math.max(m, d.freshSnowCm), 0);
+  const totalLabel =
+    totalSnowCm >= 1 ? `5-day total ${formatDepth(Math.round(totalSnowCm), units)}` : 'Dry 5-day stretch';
+
+  const cols = slice
+    .map((d, i) => {
+      const hdr = formatShortDayHeader(d.date, i);
+      const isPeak = peakSnowCm >= 5 && d.freshSnowCm >= peakSnowCm - 0.5;
+      const snowText = compactDepthLabel(d.freshSnowCm, units);
+      const hi = formatTemp(Math.round(d.baseTempMaxC), units).replace(/°[CF]$/, '°');
+      const lo = formatTemp(Math.round(d.baseTempMinC), units);
+      const alertTag =
+        d.rainMm >= 2
+          ? '<span class="fday-flag is-rain">Rain</span>'
+          : d.windHoldRisk === 'high'
+            ? '<span class="fday-flag is-wind">Wind</span>'
+            : d.windHoldRisk === 'moderate'
+              ? '<span class="fday-flag is-gust">Gusty</span>'
+              : '';
+      const isCurrentDay = (i === 0 && activeDay === 'today') || (i === 1 && activeDay === 'tomorrow');
+      const interactive = i === 0 || i === 1;
+      const dayKey = i === 0 ? 'today' : 'tomorrow';
+      const inner = `
+        <span class="fday-name">${escapeHtml(hdr.short)}</span>
+        ${weatherGlyphSvg(d)}
+        <strong class="fday-snow${d.freshSnowCm >= 5 ? ' is-pow' : ''}${isPeak ? ' is-peak' : ''}">${escapeHtml(snowText)}</strong>
+        <span class="fday-temp">${escapeHtml(hi)}/${escapeHtml(lo)}</span>
+        ${alertTag}
+      `;
+      if (interactive) {
+        return `<button type="button" class="fday-cell is-clickable${isCurrentDay ? ' is-active' : ''}${isPeak ? ' is-peak-col' : ''}" data-strip-day="${dayKey}" aria-pressed="${isCurrentDay}" title="View ${hdr.short} (${d.date}) in 3D · ${snowText} snow · max wind ${formatWind(d.maxWindKmh, units)}">${inner}</button>`;
+      }
+      return `<div class="fday-cell${isPeak ? ' is-peak-col' : ''}" title="${hdr.short} (${d.date}) · ${snowText} snow · max wind ${formatWind(d.maxWindKmh, units)}">${inner}</div>`;
+    })
+    .join('');
+
+  return `
+    <div class="fday-head">
+      <h3>5-day snow &amp; wind outlook</h3>
+      <span class="fday-total">${escapeHtml(totalLabel)}</span>
+    </div>
+    <div class="fday-grid">${cols}</div>
+  `;
+}
+
+export interface RegionalFiveDayParams {
+  regionName: string;
+  resorts: ResortProfile[];
+  feedsByResort: Record<string, LiveResortWeatherPayload>;
+  activeResortId: string;
+  units: UnitSystem;
+  loading?: boolean;
+  passFilter?: string;
+}
+
+/**
+ * 5-Day Regional Storm & Powder Matrix inside Compare Conditions.
+ */
+export function renderRegionalFiveDayMatrix(params: RegionalFiveDayParams): string {
+  const { regionName, resorts, feedsByResort, activeResortId, units, loading, passFilter } = params;
+  const rows = resorts.map((resort) => {
+    const days = feedsByResort[resort.id]?.dailyOutlook?.slice(0, 5) ?? [];
+    const totalSnowCm = days.reduce((acc, d) => acc + d.freshSnowCm, 0);
+    const avgScore = days.length ? days.reduce((acc, d) => acc + d.outlookScore, 0) / days.length : 0;
+    return { resort, days, totalSnowCm, avgScore };
+  });
+
+  const populated = rows.filter((r) => r.days.length >= 2);
+  if (populated.length === 0) {
+    return `
+      <div class="fiveday-empty" role="status">
+        ${loading ? `Loading 5-day storm outlook for ${escapeHtml(regionName)}…` : `5-day outlook unavailable offline for ${escapeHtml(regionName)}.`}
+      </div>
+    `;
+  }
+
+  const maxSingleDaySnow = populated.reduce(
+    (m, r) => Math.max(m, ...r.days.map((d) => d.freshSnowCm)),
+    0,
+  );
+  const hasMeaningfulSnow = populated.some((r) => r.totalSnowCm >= 5);
+
+  rows.sort((a, b) => {
+    if (a.days.length === 0 && b.days.length > 0) return 1;
+    if (b.days.length === 0 && a.days.length > 0) return -1;
+    if (hasMeaningfulSnow) {
+      return b.totalSnowCm - a.totalSnowCm || b.avgScore - a.avgScore;
+    }
+    return b.avgScore - a.avgScore || b.totalSnowCm - a.totalSnowCm;
+  });
+
+  // Find the overall peak powder day (or best ski day on the top-ranked resort if dry)
+  let peakResort = rows[0].resort;
+  let peakDayIdx = 0;
+  let peakDay = rows[0].days[0];
+  let bestMetric = -Infinity;
+  const peakCandidates = hasMeaningfulSnow ? populated : [rows[0]];
+  for (const row of peakCandidates) {
+    row.days.forEach((d, idx) => {
+      const metric = hasMeaningfulSnow
+        ? d.freshSnowCm * 1.4 + d.outlookScore * 0.45 - (d.rainMm >= 2 ? 8 : 0) - (d.windHoldRisk === 'high' ? 4 : 0)
+        : d.outlookScore + d.freshSnowCm * 0.12;
+      if (metric > bestMetric) {
+        bestMetric = metric;
+        peakResort = row.resort;
+        peakDayIdx = idx;
+        peakDay = d;
+      }
+    });
+  }
+
+  const headerDays = (rows[0].days.length >= 2 ? rows[0].days : populated[0].days).slice(0, 5);
+  const peakHdr = peakDay ? formatShortDayHeader(peakDay.date, peakDayIdx) : { short: 'Soon', sub: '' };
+  const peakTotal = rows.find((r) => r.resort.id === peakResort.id)?.totalSnowCm ?? 0;
+  const passSuffix = passFilter ? ` (${passFilter})` : '';
+  const calloutTitle =
+    hasMeaningfulSnow && peakDay && peakDay.freshSnowCm >= 3
+      ? `Peak storm: ${peakResort.name} · ${peakHdr.short} ${peakHdr.sub} (+${formatDepth(Math.round(peakDay.freshSnowCm), units).replace(' ', '\u00A0')})`
+      : `Best 5-day window: ${peakResort.name} · ${peakHdr.short} ${peakHdr.sub}`;
+  const calloutSub = peakDay
+    ? `${peakResort.name} leads ${regionName}${passSuffix} with ${peakTotal >= 1 ? `${formatDepth(Math.round(peakTotal), units)} 5-day snow` : 'the cleanest dry-snow stretch'} · ${formatTemp(Math.round(peakDay.baseTempMaxC), units)} base high, ${formatWind(peakDay.maxWindKmh, units)} peak wind.`
+    : '';
+  const ctaDay: ForecastDay = peakDayIdx === 1 ? 'tomorrow' : 'today';
+  const ctaLabel =
+    peakDayIdx <= 1
+      ? `Open ${peakResort.name.replace(/ Mountain Resort| Resort| California| Mountain/i, '')} (${peakDayIdx === 0 ? 'Today' : 'Tomorrow'})`
+      : `Open ${peakResort.name.replace(/ Mountain Resort| Resort| California| Mountain/i, '')}`;
+
+  const thDays = headerDays
+    .map((d, i) => {
+      const h = formatShortDayHeader(d.date, i);
+      return `<th scope="col" class="fiveday-col-hdr"><span>${escapeHtml(h.short)}</span><small>${escapeHtml(h.sub)}</small></th>`;
+    })
+    .join('');
+
+  const bodyRows = rows
+    .map((row) => {
+      const isCurrent = row.resort.id === activeResortId;
+      const viewTag = isCurrent ? ' <span class="regional-viewing-tag">Viewing</span>' : '';
+      const cells = headerDays
+        .map((hdrDay, i) => {
+          const d = row.days[i] ?? row.days.find((x) => x.date === hdrDay.date);
+          if (!d) return '<td class="fiveday-td is-empty">—</td>';
+          const snowLabel = compactDepthLabel(d.freshSnowCm, units);
+          const pct = maxSingleDaySnow > 0 ? Math.min(100, Math.round((d.freshSnowCm / maxSingleDaySnow) * 100)) : 0;
+          const isStormCell = d.freshSnowCm >= 12;
+          const isFreshCell = d.freshSnowCm >= 4 && !isStormCell;
+          const flag =
+            d.rainMm >= 2
+              ? '<span class="fiveday-risk is-rain">Rain</span>'
+              : d.windHoldRisk === 'high'
+                ? '<span class="fiveday-risk is-wind">Wind</span>'
+                : d.windHoldRisk === 'moderate'
+                  ? '<span class="fiveday-risk is-gust">Gusty</span>'
+                  : `<span class="fiveday-temp">${escapeHtml(formatTemp(Math.round(d.baseTempMaxC), units))}</span>`;
+          const inner = `
+            <span class="fiveday-snow${isStormCell ? ' is-storm' : isFreshCell ? ' is-fresh' : ''}">${escapeHtml(snowLabel)}</span>
+            <span class="fiveday-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
+            ${flag}
+          `;
+          if (i === 0 || i === 1) {
+            const targetDay: ForecastDay = i === 0 ? 'today' : 'tomorrow';
+            return `<td class="fiveday-td"><button type="button" class="fiveday-cell-btn" data-fiveday-open="${escapeHtml(row.resort.id)}" data-fiveday-target="${targetDay}" title="Open ${escapeHtml(row.resort.name)} for ${targetDay === 'today' ? 'Today' : 'Tomorrow'} in 3D">${inner}</button></td>`;
+          }
+          return `<td class="fiveday-td"><div class="fiveday-cell-static">${inner}</div></td>`;
+        })
+        .join('');
+      const totalStr = row.days.length === 0
+        ? (loading ? '…' : '—')
+        : row.totalSnowCm >= 1
+          ? formatDepth(Math.round(row.totalSnowCm), units)
+          : 'Dry';
+      const avgStr = row.days.length ? `${row.avgScore.toFixed(1)} avg` : (loading ? 'Loading' : '—');
+      return `
+        <tr${isCurrent ? ' class="is-current-resort"' : ''}>
+          <th scope="row">${escapeHtml(row.resort.name)}${viewTag}</th>
+          ${cells}
+          <td class="fiveday-total-cell">
+            <strong class="${row.totalSnowCm >= 15 ? 'is-storm' : ''}">${escapeHtml(totalStr)}</strong>
+            <small>${escapeHtml(avgStr)}</small>
+          </td>
+        </tr>`;
+    })
+    .join('');
+
+  const loadingNote = loading && populated.length < rows.length
+    ? ' Loading remaining resorts…'
+    : '';
+
+  return `
+    <div class="fiveday-callout">
+      <div class="fiveday-callout-copy">
+        <h3 class="fiveday-callout-title">${escapeHtml(calloutTitle)}</h3>
+        <p class="fiveday-callout-sub">${escapeHtml(calloutSub)}</p>
+      </div>
+      <button type="button" class="fiveday-cta-btn" data-fiveday-open="${escapeHtml(peakResort.id)}" data-fiveday-target="${ctaDay}">${escapeHtml(ctaLabel)}</button>
+    </div>
+    <div class="fiveday-table-wrap" tabindex="0" role="region" aria-label="5-day snowfall and wind matrix"${loading ? ' data-loading="true"' : ''}>
+      <table class="fiveday-table">
+        <thead>
+          <tr>
+            <th scope="col">Resort</th>
+            ${thDays}
+            <th scope="col" class="fiveday-col-hdr"><span>5-Day</span><small>Total</small></th>
+          </tr>
+        </thead>
+        <tbody>${bodyRows}</tbody>
+      </table>
+    </div>
+    <p class="fiveday-footnote">24h snowfall ends 16:00 resort time (overnight + ski day). Click Today or Tmrw on any resort to inspect it in 3D.${loadingNote}</p>
   `;
 }

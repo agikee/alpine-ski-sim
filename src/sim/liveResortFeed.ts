@@ -1,4 +1,5 @@
 import { stationHourMs } from './stationClock.ts';
+import { getResortTempBiasOffset } from './stationBiasCalibration.ts';
 import { resortClock } from './trailReports.ts';
 import type { DepthStationSpec, ForecastDay, HourlyWeatherPoint, ResortProfile, WeatherObservation } from './types.ts';
 import type { OperationsObservation } from './forecastTrust.ts';
@@ -48,6 +49,26 @@ export interface LiveNextDayForecast {
   hourlySlots: LiveHourlySlot[];
 }
 
+export interface LiveDailyOutlookDay {
+  date: string;
+  /** 24h snowfall ending at 16:00 local (captures overnight storm + ski-day snow). */
+  freshSnowCm: number;
+  /** Snowfall falling specifically during 08:00–16:00 ski hours. */
+  skiHoursSnowCm: number;
+  /** Total base rain across the 24h window ending at 16:00 local (mm). */
+  rainMm: number;
+  baseTempMinC: number;
+  baseTempMaxC: number;
+  summitTempMaxC: number;
+  maxWindKmh: number;
+  maxGustKmh: number;
+  avgCloudCover: number;
+  minFreezingM: number;
+  maxFreezingM: number;
+  windHoldRisk: 'low' | 'moderate' | 'high';
+  outlookScore: number;
+}
+
 export interface LiveResortWeatherPayload {
   openingSnowfallIncomplete?: true;
   resortId: string;
@@ -69,6 +90,7 @@ export interface LiveResortWeatherPayload {
   forecastDate?: string;
   targetDay?: ForecastDay;
   tomorrow?: LiveNextDayForecast;
+  dailyOutlook?: LiveDailyOutlookDay[];
   completeForecast?: boolean;
   depthTrendAvailable?: boolean;
   operations?: OperationsObservation;
@@ -390,7 +412,7 @@ export function buildOpenMeteoBatchUrl(resorts: ResortProfile[]): string {
     hourly:
       'temperature_2m,wet_bulb_temperature_2m,relative_humidity_2m,precipitation,rain,snowfall,snow_depth,freezing_level_height,cloud_cover,visibility,wind_speed_10m,wind_gusts_10m,wind_direction_10m,shortwave_radiation',
     past_days: '1',
-    forecast_days: '2',
+    forecast_days: '5',
     timezone: 'auto',
   });
   return `${resolveWeatherForecastBaseUrl()}?${params.toString()}`;
@@ -724,6 +746,92 @@ export function parseOpenMeteoResortPayload(
     }
   }
 
+  // Extract compact 5-day storm & powder outlook (Today through Day +4) from the same forecast_days=5 payload.
+  const dailyOutlook: LiveDailyOutlookDay[] = [];
+  if (!targetDate && !elevationTrial) {
+    const tempBiasC = getResortTempBiasOffset(resort.id);
+    for (let dayOffset = 0; dayOffset < 5; dayOffset++) {
+      const dStr = shiftDateIso(datePrefix, dayOffset);
+      const idx08 = bh.time.indexOf(`${dStr}T08:00`);
+      const idx16 = bh.time.indexOf(`${dStr}T16:00`);
+      if (idx08 < 0 || idx16 < idx08 || idx16 >= bh.time.length) break;
+      const winStart = Math.max(0, idx16 - 23);
+      let freshSnowCm = 0;
+      let rainMm = 0;
+      for (let k = winStart; k <= idx16; k++) {
+        freshSnowCm += Math.max(0, numAt(bh.snowfall, k, 0), numAt(sh.snowfall, k, 0));
+        rainMm += Math.max(0, numAt(bh.rain, k, 0));
+      }
+      let skiHoursSnowCm = 0;
+      let baseTempMinC = Infinity;
+      let baseTempMaxC = -Infinity;
+      let summitTempMaxC = -Infinity;
+      let maxWindKmh = 0;
+      let maxGustKmh = 0;
+      let cloudSum = 0;
+      let minFreezingM = Infinity;
+      let maxFreezingM = 0;
+      let count = 0;
+      for (let k = idx08; k <= idx16; k++) {
+        const bT = numAt(bh.temperature_2m, k, 0) + tempBiasC;
+        const sT = numAt(sh.temperature_2m, k, bT - 6) + tempBiasC;
+        const wind = Math.max(0, numAt(sh.wind_speed_10m, k, 18));
+        const gust = Math.max(wind, numAt(sh.wind_gusts_10m, k, wind * 1.32));
+        const fl = Math.max(0, numAt(bh.freezing_level_height, k, resort.baseElevationM + bT / 0.0065));
+        skiHoursSnowCm += Math.max(0, numAt(bh.snowfall, k, 0), numAt(sh.snowfall, k, 0));
+        if (bT < baseTempMinC) baseTempMinC = bT;
+        if (bT > baseTempMaxC) baseTempMaxC = bT;
+        if (sT > summitTempMaxC) summitTempMaxC = sT;
+        if (wind > maxWindKmh) maxWindKmh = wind;
+        if (gust > maxGustKmh) maxGustKmh = gust;
+        if (fl < minFreezingM) minFreezingM = fl;
+        if (fl > maxFreezingM) maxFreezingM = fl;
+        cloudSum += clamp(numAt(bh.cloud_cover, k, 25) / 100, 0, 1);
+        count++;
+      }
+      if (count === 0) continue;
+      const avgCloudCover = Number((cloudSum / count).toFixed(2));
+      const windHoldRisk: LiveDailyOutlookDay['windHoldRisk'] =
+        maxWindKmh >= 65 || maxGustKmh >= 85
+          ? 'high'
+          : maxWindKmh >= 48 || maxGustKmh >= 65
+            ? 'moderate'
+            : 'low';
+      const freshR = Math.round(freshSnowCm * 10) / 10;
+      const rainR = Math.round(rainMm * 10) / 10;
+      const snowBonus = clamp(freshR / 10, 0, 2.3);
+      const rainPen = rainR >= 1 ? clamp(rainR * 0.45, 0.6, 3.2) : 0;
+      const warmPen = baseTempMaxC > 3 ? clamp((baseTempMaxC - 3) * 0.35, 0, 2.2) : 0;
+      const coldPen = summitTempMaxC < -20 ? clamp((-20 - summitTempMaxC) * 0.14, 0, 1.2) : 0;
+      const windPen =
+        windHoldRisk === 'high'
+          ? 2.8
+          : windHoldRisk === 'moderate'
+            ? 1.1
+            : clamp((maxWindKmh - 26) * 0.04, 0, 0.6);
+      const sunBonus = freshR < 3 && avgCloudCover < 0.35 ? 0.55 : avgCloudCover > 0.85 && freshR < 2 ? -0.35 : 0;
+      const outlookScore = Number(
+        clamp(7.5 + snowBonus + sunBonus - rainPen - warmPen - coldPen - windPen, 1.5, 9.9).toFixed(1),
+      );
+      dailyOutlook.push({
+        date: dStr,
+        freshSnowCm: freshR,
+        skiHoursSnowCm: Math.round(skiHoursSnowCm * 10) / 10,
+        rainMm: rainR,
+        baseTempMinC: Number(baseTempMinC.toFixed(1)),
+        baseTempMaxC: Number(baseTempMaxC.toFixed(1)),
+        summitTempMaxC: Number(summitTempMaxC.toFixed(1)),
+        maxWindKmh: Math.round(maxWindKmh),
+        maxGustKmh: Math.round(maxGustKmh),
+        avgCloudCover,
+        minFreezingM: Math.round(minFreezingM),
+        maxFreezingM: Math.round(maxFreezingM),
+        windHoldRisk,
+        outlookScore,
+      });
+    }
+  }
+
   if (elevationTrial && (!completeForecast || !baseSurface || !summitSurface || slots.some(slot => !slot.elevationPrecip))) {
     throw new Error('Incomplete elevation weather for ' + resort.id + ' on ' + datePrefix);
   }
@@ -772,6 +880,7 @@ export function parseOpenMeteoResortPayload(
     currentVisibilityKm,
     hourlySlots: slots,
     ...(tomorrow ? { tomorrow } : {}),
+    ...(dailyOutlook.length >= 2 ? { dailyOutlook } : {}),
   };
 }
 

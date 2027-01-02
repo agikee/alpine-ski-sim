@@ -210,8 +210,43 @@ describe('Live Resort API Feed & Coupled Snow/Weather Physics', () => {
     expect(decoded).toContain('wind_direction_10m');
     expect(decoded).toContain('shortwave_radiation');
     expect(decoded).toContain('past_days=1');
-    expect(decoded).toContain('forecast_days=2');
+    expect(decoded).toContain('forecast_days=5');
     expect(decoded).toContain('timezone=auto');
+  });
+
+  it('extracts a 5-day storm and powder dailyOutlook with wind-hold risk and rain warnings', () => {
+    const dates = ['2026-02-13', '2026-02-14', '2026-02-15', '2026-02-16', '2026-02-17', '2026-02-18'];
+    const times = dates.flatMap((d) => Array.from({ length: 24 }, (_, h) => `${d}T${String(h).padStart(2, '0')}:00`));
+    const makeBlock = (isSummit: boolean) => ({
+      utc_offset_seconds: -28800,
+      current: { time: '2026-02-14T09:00', temperature_2m: isSummit ? -8 : -2, snow_depth: 1.5 },
+      hourly: {
+        time: times,
+        temperature_2m: times.map((t) => (t.startsWith('2026-02-17') ? (isSummit ? 1 : 6) : (isSummit ? -9 : -3))),
+        relative_humidity_2m: times.map(() => 65),
+        rain: times.map((t) => (!isSummit && t.startsWith('2026-02-17') ? 1.5 : 0)),
+        snowfall: times.map((t) => (t.startsWith('2026-02-16') ? 1.2 : 0)),
+        snow_depth: times.map(() => 1.5),
+        freezing_level_height: times.map((t) => (t.startsWith('2026-02-17') ? 2700 : 1400)),
+        cloud_cover: times.map((t) => (t.startsWith('2026-02-15') ? 15 : 70)),
+        visibility: times.map(() => 18000),
+        wind_speed_10m: times.map((t) => (t.startsWith('2026-02-18') ? 72 : 18)),
+        wind_gusts_10m: times.map((t) => (t.startsWith('2026-02-18') ? 94 : 24)),
+        wind_direction_10m: times.map(() => 240),
+        shortwave_radiation: times.map(() => 260),
+      },
+    });
+    const parsed = parseOpenMeteoResortPayload(HEAVENLY_TAHOE_PROFILE, [makeBlock(false), makeBlock(true)]);
+    expect(parsed.dailyOutlook).toHaveLength(5);
+    expect(parsed.dailyOutlook![0].date).toBe('2026-02-14');
+    // Day 2 (2026-02-16) gets heavy storm snowfall
+    expect(parsed.dailyOutlook![2].freshSnowCm).toBeGreaterThanOrEqual(18);
+    expect(parsed.dailyOutlook![2].windHoldRisk).toBe('low');
+    // Day 3 (2026-02-17) flags base rain and scores lower than powder day
+    expect(parsed.dailyOutlook![3].rainMm).toBeGreaterThan(5);
+    expect(parsed.dailyOutlook![3].outlookScore).toBeLessThan(parsed.dailyOutlook![2].outlookScore);
+    // Day 4 (2026-02-18) flags high wind-hold risk
+    expect(parsed.dailyOutlook![4].windHoldRisk).toBe('high');
   });
 
   it('uses a timely station depth to initialize the opening snowpack at its elevation', () => {
