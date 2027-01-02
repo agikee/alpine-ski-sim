@@ -18,7 +18,7 @@ export async function buildPublicMaps(outDir) {
   }
   await build({ root: repo, configFile: join(repo, 'vite.config.ts'), publicDir: false, mode: 'heavenly-beta', build: { outDir } });
   const copyPublic = (path, options) => cp(join(repo, 'public', path), join(outDir, path), options);
-  for (const asset of ['assets', 'favicon.svg', 'og-preview.png']) await copyPublic(asset, { recursive: true });
+  for (const asset of ['assets', 'favicon.svg', 'og-preview.png', 'status.html']) await copyPublic(asset, { recursive: true });
   for (const [id, evidence] of Object.entries(coverage.unmapped)) {
     if (!evidence.terrainGuide) continue;
     if (!directory[id]?.catalog || !/^[a-z0-9-]+$/.test(id)) throw Error('Unregistered terrain guide ' + id);

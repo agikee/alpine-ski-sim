@@ -140,11 +140,16 @@ async function runProdProbes() {
     revision: heavenly.json?.publication?.revision?.slice(0, 8) ?? null,
   });
 
-  // 4. OG social preview image
+  // 4. OG social preview image & live /status dashboard
   const og = await fetch(`${prodOrigin}/og-preview.png`, { method: 'HEAD', signal: AbortSignal.timeout(10_000) });
   record('prod-og-image', og.ok && (og.headers.get('content-type') ?? '').includes('image/png'), {
     httpStatus: og.status,
     contentType: og.headers.get('content-type'),
+  });
+  const statusPage = await fetch(`${prodOrigin}/status`, { method: 'HEAD', signal: AbortSignal.timeout(10_000) });
+  record('prod-status-page', statusPage.ok && (statusPage.headers.get('content-type') ?? '').includes('text/html'), {
+    httpStatus: statusPage.status,
+    contentType: statusPage.headers.get('content-type'),
   });
 
   // 5. Reporting API auth health
