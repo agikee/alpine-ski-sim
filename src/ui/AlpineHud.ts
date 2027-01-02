@@ -413,6 +413,7 @@ export class AlpineHud {
   private compareFiveDayActive = false;
   private compareFiveDayLoading = false;
   private compareStatusDelayTimer: number | undefined;
+  private planSkelTimer: number | undefined;
   private lastConditionsFiveDaySig = '';
   private readonly crowdPresetButtons: NodeListOf<HTMLButtonElement>;
   private readonly compareWxButtons: NodeListOf<HTMLButtonElement>;
@@ -3278,7 +3279,12 @@ export class AlpineHud {
       this.planPanel.scrollTop = 0;
       closeBtn?.focus({ preventScroll: true });
     } else if (restoreFocus) {
+      window.clearTimeout(this.planSkelTimer);
+      this.planSkelTimer = undefined;
       (wasReportFocus && !this.reportButton.hidden ? this.reportButton : this.planButton).focus({ preventScroll: true });
+    } else {
+      window.clearTimeout(this.planSkelTimer);
+      this.planSkelTimer = undefined;
     }
   }
 
@@ -3332,17 +3338,31 @@ export class AlpineHud {
       return;
     }
     if (!this.dayPlanModule) {
+      const resortHeading = this.planPanel.querySelector<HTMLElement>('#plan-resort');
+      if (resortHeading) resortHeading.textContent = snap.resort.name;
       const list = this.planPanel.querySelector<HTMLElement>('#plan-legs')!;
-      const loading = document.createElement('li');
-      loading.className = 'plan-pause';
-      loading.setAttribute('role', 'status');
-      loading.textContent = 'Loading day plan…';
-      list.replaceChildren(loading);
+      window.clearTimeout(this.planSkelTimer);
+      this.planSkelTimer = window.setTimeout(() => {
+        if (this.planPanel.hidden || this.dayPlanModule) return;
+        list.setAttribute('aria-busy', 'true');
+        list.innerHTML = Array.from({ length: 3 }, () => `
+          <li class="plan-skel-row" aria-hidden="true">
+            <span class="skel-line is-dark skel-w-38"></span>
+            <span class="skel-line is-dark skel-lg skel-w-75"></span>
+            <span class="skel-line is-dark skel-w-55"></span>
+          </li>`).join('');
+      }, 150);
       void this.ensureDayPlanPanel()
         .then(() => {
+          window.clearTimeout(this.planSkelTimer);
+          this.planSkelTimer = undefined;
+          list.removeAttribute('aria-busy');
           if (!this.planPanel.hidden) this.renderDayPlan();
         })
         .catch(() => {
+          window.clearTimeout(this.planSkelTimer);
+          this.planSkelTimer = undefined;
+          list.removeAttribute('aria-busy');
           if (this.planPanel.hidden) return;
           const errItem = document.createElement('li');
           errItem.className = 'plan-pause';
@@ -3358,6 +3378,9 @@ export class AlpineHud {
         });
       return;
     }
+    window.clearTimeout(this.planSkelTimer);
+    this.planSkelTimer = undefined;
+    this.planPanel.querySelector<HTMLElement>('#plan-legs')?.removeAttribute('aria-busy');
     this.planLastFilter = filter;
     this.planLastHour = snap.hourly[0];
     this.dayPlanModule.renderDayPlanPanel({

@@ -455,3 +455,16 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Vitest (`productionCssOrder`): `2/2` passed
   - Playwright (`regionLanding`, `mountainGraphics`): `11/11` passed
   - Live QA (`qa-cycle34.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow across `844×390` (`fdH: 128`, `visibleCanvasH: 208`, `overlapScFd: false`), `667×375` (`fdH: 128`, `visibleCanvasH: 193`, `overlapScFd: false`), `1280×800`, and `390×844`. Visually inspected `w3-c34-landscape-844x390.png`, `w3-c34-landscape-667x375.png`, `w3-c34-desktop-conditions.png`, `w3-c34-mobile-conditions.png`, and `w3-c34-mobile-settings.png` via `read_file`.
+
+
+### Cycle 35 — Day Plan Layout-Matching Skeleton & Whole-Resort Trail Map Fold (`Wave 3`)
+- **Timestamp**: `2027-01-02 11:57 PST`
+- **What changed & why**:
+  - **Day Plan (`#day-plan`) immediate heading + delayed layout-matching skeleton** (`src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`): populated `#plan-resort` synchronously with `snap.resort.name` so the header never renders blank while `DayPlanPanel.ts` loads; replaced `"Loading day plan…"` with a 3-row dark-theme `.plan-skel-row` shimmer (reusing `atlas-skel-shimmer`, honoring `prefers-reduced-motion: reduce`), delayed by `150ms` via `planSkelTimer` (cleared on close, resolve, or error) with proper `aria-busy` toggling.
+  - **Whole-Resort Trail Map (`#trail-map-card`) above-the-fold polish** (`src/ui/mountain-atlas.css`): tightened vertical rhythm across `.network-scopes`, `#resort-network-map`, `#btn-whole-resort-3d`, `.network-areas button`, `.network-zones`, and non-expanded `.network-traces` (`clamp(138px, 21dvh, 178px)`) so the entire first `Compare mountain zones` card (`Aerial Tram` + metadata line) fits cleanly above the fold on both `1280×800` and `390×844` without clipping.
+- **Files**: `src/ui/AlpineHud.ts`, `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification**:
+  - `npx tsc --noEmit && pnpm build` (`alpine-hud`: `265.38 kB` / `66.89 kB` gzip)
+  - Vitest (`dayPlanPanel`, `productionCssOrder`): `2/2` files, `4/4` tests passed
+  - Playwright (`regionLanding`, `mountainGraphics`, `offlineResilience`): `14/14` passed
+  - Live QA (`qa-cycle35.mjs`, detached server `http://localhost:5189/`): `0` console/page errors, `0` failed local requests, `0` horizontal overflow on desktop & mobile; Day Plan `#plan-resort` populated immediately (`"Palisades Tahoe"`), loaded `4` legs with `aria-busy` cleared; Whole-Resort Trail Map **`firstZoneFits: true`** on desktop (`566 <= 624`) and mobile (`629 <= 667`). Inspected `w3-c35-desktop-day-plan.png`, `w3-c35-desktop-trail-map.png`, `w3-c35-mobile-day-plan.png`, and `w3-c35-mobile-trail-map.png` via `read_file`.
