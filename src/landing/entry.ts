@@ -169,11 +169,31 @@ function directory() {
   home.className = 'directory-return-wrap';
   try {
     const prefs = JSON.parse(localStorage.getItem('alpineski_user_prefs_v1') ?? '{}');
-    const resort = byId.get(prefs.homeResortId ?? localStorage.getItem('alpine.last-resort') ?? '');
+    const primaryId = prefs.homeResortId ?? localStorage.getItem('alpine.last-resort') ?? '';
+    const resort = byId.get(primaryId);
     if (resort) {
       const returnLink = link('Return to ' + resort.name, '?resort=' + encodeURIComponent(resort.id), 'directory-return-link');
       attachInPageResortNav(returnLink);
       home.append(returnLink);
+    }
+    const rawRecent: unknown = JSON.parse(localStorage.getItem('alpine.recent-resorts') ?? '[]');
+    const recentResorts = Array.isArray(rawRecent)
+      ? rawRecent
+        .filter((id): id is string => typeof id === 'string' && id !== primaryId)
+        .map(id => byId.get(id))
+        .filter((r): r is DirectoryResort => Boolean(r))
+        .slice(0, 3)
+      : [];
+    if (recentResorts.length > 0) {
+      const row = element('div');
+      row.className = 'directory-recent-row';
+      row.append(element('span', 'Recent:'));
+      for (const r of recentResorts) {
+        const chip = link(r.name, '?resort=' + encodeURIComponent(r.id), 'directory-recent-chip');
+        attachInPageResortNav(chip);
+        row.append(chip);
+      }
+      home.append(row);
     }
   } catch { /* Browsing also works without storage. */ }
   const featured = buildFeaturedSection();
@@ -379,7 +399,14 @@ async function enter() {
     bootedSimulator = true;
     await bootstrap();
     shell.hidden = true;
-    if (selected) try { localStorage.setItem('alpine.last-resort', selected.id); } catch { /* Private browsing. */ }
+    if (selected) {
+      try {
+        localStorage.setItem('alpine.last-resort', selected.id);
+        const raw: unknown = JSON.parse(localStorage.getItem('alpine.recent-resorts') ?? '[]');
+        const list = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string' && v !== selected.id) : [];
+        localStorage.setItem('alpine.recent-resorts', JSON.stringify([selected.id, ...list].slice(0, 4)));
+      } catch { /* Private browsing. */ }
+    }
   } catch (err) {
     bootedSimulator = false;
     splash.hidden = true;

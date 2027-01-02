@@ -508,6 +508,35 @@ test('comparison shows the requested region and keeps resort browsing one click 
   await expect(chooser.locator('#picker-compare')).toBeHidden();
 });
 
+test('top-level Compare supports Weather What-If, Share pick links, and click-to-open hourly cells', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (url) => { window.copiedCompareUrl = url; } },
+    });
+  });
+  await openMountain(page);
+  await page.locator('#btn-compare-resorts').click();
+  const chooser = page.getByRole('dialog', { name: 'Choose a resort' });
+  await expect(chooser.locator('#picker-compare')).toBeVisible();
+  await chooser.getByLabel('Comparison region').selectOption('eastern_sierra');
+  await expect(chooser.locator('#picker-resort-list article:visible')).toHaveCount(2);
+
+  // Trigger Weather What-If inside Compare and verify Share pick copies a regional compare link
+  await chooser.locator('[data-compare-wx="storm"]').click();
+  await expect(chooser.locator('[data-compare-wx="storm"]')).toHaveAttribute('aria-pressed', 'true');
+  await chooser.locator('#btn-share-compare').click();
+  const copied = await page.evaluate(() => window.copiedCompareUrl);
+  expect(copied).toContain('compare=eastern_sierra');
+
+  // Click an hourly score cell to jump directly to June Mountain at 12:00
+  await chooser.locator('[data-jump-resort="june-ca"][data-jump-hour-cell="12"]').click();
+  await expect(chooser).toBeHidden();
+  await expect(page).toHaveURL(/resort=june-ca/);
+  await expect(page.locator('#lbl-solar')).toHaveText('12:00');
+  await expect(page.locator('#btn-sim-reset-live')).toBeVisible();
+});
+
 async function mockHistoricalWeatherShare(page) {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {

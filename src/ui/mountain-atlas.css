@@ -280,6 +280,29 @@
   color: #161826;
   font-weight: 700;
 }
+.day-snow-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.22);
+  color: #7dd3fc;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.day-switch-btn.active .day-snow-badge {
+  background: rgba(22, 24, 38, 0.16);
+  color: #161826;
+}
+#picker-compare .day-snow-badge {
+  background: rgba(68, 63, 229, 0.14);
+  color: var(--atlas-blue);
+}
+#picker-compare .day-switch-btn.active .day-snow-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
 .sim-override-pill {
   appearance: none;
   border: 1px solid #6d774d;
@@ -1027,6 +1050,32 @@ dialog.resort-picker-dialog {
   font-weight: 650;
   transition: background-color 160ms var(--atlas-ease), border-color 160ms var(--atlas-ease);
 }
+.resort-picker-dialog .picker-footer #btn-share-compare {
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #c3c5d3;
+  color: var(--atlas-ink);
+  font-size: var(--atlas-fs-meta);
+  font-weight: 650;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--atlas-ease), border-color 150ms var(--atlas-ease), transform 140ms var(--atlas-ease);
+}
+.resort-picker-dialog .picker-footer #btn-share-compare:active {
+  transform: scale(0.97);
+}
+.resort-picker-dialog .picker-footer #btn-share-compare:focus-visible {
+  outline: 2px solid var(--atlas-blue);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .resort-picker-dialog .picker-footer #btn-share-compare:hover {
+    background: #eef0fa;
+    border-color: var(--atlas-blue);
+    color: var(--atlas-ink);
+  }
+}
 .resort-picker-dialog .picker-footer #resort-options summary {
   color: var(--atlas-dim);
   font-size: var(--atlas-fs-meta);
@@ -1271,6 +1320,28 @@ dialog.resort-picker-dialog {
 #picker-compare .regional-outlook thead { color: var(--atlas-dim); font-size: var(--atlas-fs-meta); }
 #picker-compare .regional-outlook td span { background: #e2e4ee; }
 #picker-compare .regional-outlook td span::before { background: var(--atlas-blue); }
+#picker-compare .regional-hour-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  width: 100%;
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), transform 130ms var(--atlas-ease);
+}
+#picker-compare .regional-hour-btn:active { transform: scale(0.97); }
+#picker-compare .regional-hour-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  #picker-compare .regional-hour-btn:hover { background: #eceeff; }
+}
 
 #picker-h2h-details {
   border: 0;
@@ -4796,6 +4867,8 @@ body.is-placing-obstacle canvas {
   .sim-override-pill:active,
   #picker-compare .crowd-preset-btn:active,
   #picker-compare .compare-wx-btn:active,
+  #picker-compare .regional-hour-btn:active,
+  .resort-picker-dialog .picker-footer #btn-share-compare:active,
   .quick-sim-chip:active {
     transform: none;
   }

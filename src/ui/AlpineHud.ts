@@ -201,6 +201,7 @@ export interface HudCallbacks {
   onNetworkAreaChange: (spec?: BakedSectorSpec) => Promise<void>;
   onPickerClosed?: () => void;
   onResortChange: (resortId: string, mappedLiftId?: string) => void;
+  onOpenResortAtHour?: (resortId: string, hour: number) => void;
   onPlanPreview: (trailIdx: number, hour: number) => void;
   onUnitChange: (units: UnitSystem) => void;
   onTimeChange: (hour: number, settled?: boolean) => void;
@@ -476,6 +477,7 @@ export class AlpineHud {
   private readonly shareCompareBtn: HTMLButtonElement;
   private readonly simResetLiveBtn: HTMLButtonElement;
   private activeCompareWxPreset: 'live' | 'storm' | 'wind' | 'warm' | null = 'live';
+  private tomorrowPreview: { forecastDate: string; freshSnowCm: number; morningBaseTempC: number; windKmh: number } | null = null;
   private readonly directoryRegion: HTMLSelectElement;
   private readonly passFilter: HTMLSelectElement;
   private browseRegion = 'all';
@@ -1235,7 +1237,7 @@ export class AlpineHud {
             <section class="regional-outlook" aria-labelledby="regional-outlook-title">
               <header><h3 id="regional-outlook-title">Ride quality by resort</h3>
                 <label><input type="checkbox" id="regional-all-hours"> Every hour</label></header>
-              <p id="regional-score-key">Scores run from 0 to 10. Higher means better riding for your style. Times are local.</p>
+              <p id="regional-score-key">Scores run from 0 to 10 for your style. Click any score to open that mountain at that hour.</p>
               <div class="regional-table-scroll" tabindex="0" role="region" aria-label="Hourly resort scores">
                 <table id="regional-hourly-table" aria-labelledby="regional-outlook-title" aria-describedby="regional-score-key"></table>
               </div>
@@ -1262,7 +1264,7 @@ export class AlpineHud {
         <footer class="picker-footer">
           <div class="picker-footer-actions">
             <button type="button" class="hud-btn share-link-btn" id="btn-picker-view" aria-controls="picker-compare">Compare conditions</button>
-            <button type="button" class="hud-btn share-link-btn" id="btn-share-compare" hidden>Share pick</button>
+            <button type="button" class="hud-btn" id="btn-share-compare" hidden>Share pick</button>
           </div>
           <details id="resort-options">
             <summary>Resort options</summary>
@@ -1918,6 +1920,16 @@ export class AlpineHud {
     this.pickerWinnerReasonEl = root.querySelector('#picker-winner-reason')!;
     this.pickerWinnerGoBtn = root.querySelector('#btn-pick-winner')!;
     this.regionalTable = root.querySelector('#regional-hourly-table')!;
+    this.regionalTable.addEventListener('click', (event) => {
+      const btn = (event.target as Element).closest<HTMLButtonElement>('[data-jump-resort]');
+      if (!btn) return;
+      const resortId = btn.dataset.jumpResort;
+      const hour = Number.parseFloat(btn.dataset.jumpHourCell ?? '');
+      if (!resortId || !Number.isFinite(hour)) return;
+      this.setPickerOpen(false);
+      if (this.cb.onOpenResortAtHour) this.cb.onOpenResortAtHour(resortId, hour);
+      else this.cb.onResortChange(resortId);
+    });
     this.regionalHours = root.querySelector('#regional-all-hours')!;
     this.regionalHours.addEventListener('change', () => {
       if (this.lastPickerRecRendered) this.renderRegionalHours(this.lastPickerRecRendered);
@@ -2839,6 +2851,7 @@ export class AlpineHud {
       btn.setAttribute('aria-pressed', String(btn.dataset.unitChoice === unitId));
     });
     if (this.freezeKeyEl) this.freezeKeyEl.textContent = unitId === 'imperial' ? '32°F' : '0°C';
+    this.syncTomorrowPreviewUi();
     if (!silent) {
       this.cb.onUnitChange(unitId);
     }
@@ -4070,6 +4083,32 @@ export class AlpineHud {
       const active = btn.dataset.compareWx === this.activeCompareWxPreset;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  public setTomorrowPreview(
+    preview: { forecastDate: string; freshSnowCm: number; morningBaseTempC: number; windKmh: number } | null,
+  ): void {
+    this.tomorrowPreview = preview;
+    this.syncTomorrowPreviewUi();
+  }
+
+  private syncTomorrowPreviewUi(): void {
+    const p = this.tomorrowPreview;
+    const u = this.units;
+    const showSnow = Boolean(p && p.freshSnowCm >= 5);
+    const snowTag = showSnow && p ? `+${formatDepth(Math.round(p.freshSnowCm), u)}` : '';
+    const title = p
+      ? `Tomorrow (${p.forecastDate}): ${formatTemp(p.morningBaseTempC, u)}${p.freshSnowCm >= 1 ? ` · +${formatDepth(Math.round(p.freshSnowCm), u)} new snow` : ''} · ${formatWind(p.windKmh, u)} wind`
+      : 'View tomorrow’s forecast';
+    this.forecastDayButtons.forEach((btn) => {
+      if (btn.dataset.forecastDay !== 'tomorrow') return;
+      btn.title = title;
+      if (snowTag) {
+        btn.innerHTML = `Tomorrow <span class="day-snow-badge">${snowTag}</span>`;
+      } else {
+        btn.textContent = 'Tomorrow';
+      }
     });
   }
 
@@ -5477,7 +5516,7 @@ export class AlpineHud {
       const cells = hours.map(h => {
         const score = r.hourlyScores?.find(p => p.hour === h)?.score;
         return score === undefined ? '<td aria-label="Unavailable">—</td>'
-          : `<td>${score.toFixed(1)}<span aria-hidden="true" style="--score:${score * 10}%"></span></td>`;
+          : `<td><button type="button" class="regional-hour-btn" data-jump-resort="${r.resort.id}" data-jump-hour-cell="${h}" title="Open ${escapeMapLabel(r.resort.name)} at ${formatHourLabel(h)}">${score.toFixed(1)}<span aria-hidden="true" style="--score:${score * 10}%"></span></button></td>`;
       }).join('');
       return `<tr><th scope="row">${escapeMapLabel(r.resort.name)}</th>${cells}</tr>`;
     }).join('');

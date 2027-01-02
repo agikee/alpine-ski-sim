@@ -205,6 +205,48 @@
   background: var(--dir-blue);
 }
 
+.directory-recent-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--dir-muted);
+}
+
+.directory-recent-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--dir-line);
+  background: var(--dir-surface);
+  color: var(--dir-ink) !important;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--dir-ease), border-color 150ms var(--dir-ease), transform 140ms var(--dir-ease);
+}
+
+.directory-recent-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .directory-recent-chip:hover {
+    background: var(--dir-hover);
+    border-color: var(--dir-blue);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .directory-recent-chip:active {
+    transform: none;
+  }
+}
+
 /* Featured 3D mountains quick-launch strip on home */
 .directory-featured {
   margin-top: 28px;

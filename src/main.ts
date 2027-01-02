@@ -396,6 +396,31 @@ export async function bootstrap(): Promise<void> {
     }
   };
 
+  const recordRecentResort = (resortId: string): void => {
+    try {
+      localStorage.setItem('alpine.last-resort', resortId);
+      const raw: unknown = JSON.parse(localStorage.getItem('alpine.recent-resorts') ?? '[]');
+      const list = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string' && v !== resortId) : [];
+      localStorage.setItem('alpine.recent-resorts', JSON.stringify([resortId, ...list].slice(0, 4)));
+    } catch { /* Private browsing. */ }
+  };
+
+  const syncTomorrowPreviewForActive = (): void => {
+    const raw = baseLiveFeeds[sim.conditions.resort.id];
+    const t = raw?.tomorrow;
+    if (!t?.hourlySlots?.length) {
+      hud.setTomorrowPreview(null);
+      return;
+    }
+    const morning = t.hourlySlots[1] ?? t.hourlySlots[0];
+    hud.setTomorrowPreview({
+      forecastDate: t.forecastDate,
+      freshSnowCm: t.openingSnowpack.freshSnowCm,
+      morningBaseTempC: morning.baseTempC,
+      windKmh: morning.summitWindKmh,
+    });
+  };
+
   const syncHudLiveFeeds = (): void => {
     for (const [id, raw] of Object.entries(baseLiveFeeds)) {
       liveFeedsMap[id] = projectLiveFeedToDay(raw, selectedForecastDay);
@@ -421,7 +446,10 @@ export async function bootstrap(): Promise<void> {
       liveFeedsMap[id] = projectLiveFeedToDay(merged, selectedForecastDay);
       changed = true;
     }
-    if (changed) hud.setLiveFeedsMap({ ...liveFeedsMap });
+    if (changed) {
+      hud.setLiveFeedsMap({ ...liveFeedsMap });
+      syncTomorrowPreviewForActive();
+    }
   };
 
   const loadRegionLiveFeeds = (regionId: RegionId, forceRefresh: boolean) => {
@@ -501,6 +529,7 @@ export async function bootstrap(): Promise<void> {
     const previousHour = sim.conditions.selectedHour;
     const snap = sim.setLiveFeed(projected, hour);
     hud.setForecastDayUi(projectedDay, false);
+    syncTomorrowPreviewForActive();
     if (snap.selectedHour !== previousHour) seekResortTime(snap.selectedHour, true);
     else syncAllConditionsToRender(snap);
     syncUrlToHistory();
@@ -940,10 +969,12 @@ export async function bootstrap(): Promise<void> {
         }, 180);
         void switchRequest.then((applied) => {
           if (!applied || seq !== resortSwitchSeq) return;
+          recordRecentResort(targetResortId);
           liveRequestSeq++;
           pendingActiveLiveSeq = null;
           hud.setLiveStatusMessage(null, false);
           hud.setDayPlanOpen(true);
+          syncTomorrowPreviewForActive();
           syncUrlToHistory();
           if (liveModeActive) void applyLiveForActiveResort();
         }).catch((error: unknown) => {
@@ -966,6 +997,39 @@ export async function bootstrap(): Promise<void> {
         });
       };
       switchResort(resortId, mappedLiftId);
+    },
+    onOpenResortAtHour: (resortId, hour) => {
+      if (sim.isPlayerRiding()) exitRideSelfMode(false);
+      setPlayback('paused');
+      followLiveClock = false;
+      if (resortId === sim.conditions.resort.id) {
+        seekResortTime(hour, true);
+        syncUrlToHistory();
+        return;
+      }
+      const profile = getResortProfile(resortId);
+      const req = applyResortSector(resortId, undefined, false);
+      const seq = resortSwitchSeq;
+      const showOpening = window.setTimeout(() => {
+        if (seq === resortSwitchSeq) hud.setResortLoading(profile.name);
+      }, 180);
+      void req.then((applied) => {
+        if (!applied || seq !== resortSwitchSeq) return;
+        recordRecentResort(resortId);
+        liveRequestSeq++;
+        pendingActiveLiveSeq = null;
+        hud.setLiveStatusMessage(null, false);
+        seekResortTime(hour, true);
+        syncTomorrowPreviewForActive();
+        syncUrlToHistory();
+        if (liveModeActive) void applyLiveForActiveResort();
+      }).catch((error: unknown) => {
+        console.error('Resort hour jump failed', error);
+        if (seq === resortSwitchSeq) hud.showResortLoadError(`Could not load ${profile.name}.`);
+      }).finally(() => {
+        window.clearTimeout(showOpening);
+        if (seq === resortSwitchSeq) hud.setResortLoading(null);
+      });
     },
     onPlanPreview: (trailIdx, hour) => {
       if (sim.isPlayerRiding()) exitRideSelfMode(false);
