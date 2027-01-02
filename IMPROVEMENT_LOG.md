@@ -190,3 +190,14 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/landing/landing.css`, `src/ui/ResortNetworkMap.ts`, `src/ui/AlpineHud.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Playwright (`regionLanding.e2e.mjs` `5/5`, `Tab reaches the simulator` + `Ballicas` `2/2`). Live QA confirmed `coldBad: []` with seeded `My mountains`, `unstar: 40×40`, `compareBtn: h=40`, `#resort-search` Esc cleared query & kept `<dialog>` open (2nd Esc closed), Trail Map search Esc cleared & kept card open, `ArrowDown`/`ArrowUp` cycled `.network-row` ↔ input, `0` console/page errors, `0` overflow; `c17-mobile-watchlist.png` and `c17-desktop-trail-search.png` inspected via `read_file`.
 - **Minor note**: On `390px` mobile, the landing search placeholder reads `"Search by resort, country, or regio..."` — shorten slightly to `"Search resorts, country, or region…"` in a future pass.
+
+### Cycle 18 — Lazy-Load `DayPlanPanel` Chunk & Periodic Full Gate (`Speed & Bundle Hygiene` / `Reliability`)
+- **Timestamp**: `2027-01-02 04:50 PST`
+- **What changed & why**:
+  - Extracted `renderDayPlanPanel` into a lazy-loaded `src/ui/DayPlanPanel.ts` chunk excluded from `alpine-hud` in `vite.config.ts`, removing 6 Day-Plan-only static imports (`resortStatusPage`, `vailStatusPage`, `openingDepthDescription`, `buildDayPlan`, `explainDayPlan`, `planTiming`) from `src/ui/AlpineHud.ts`.
+  - Kept `ForecastPilot` in `AlpineHud.ts` because `this.pilot.data?.operations` is read outside Day Plan (lines 4122, 4133, 6053).
+  - Wired cached `ensureDayPlanPanel()` (clears promise on rejection), hover/focus intent prefetching (`chunk:day-plan`) on `#btn-day-plan` and `#btn-report-snow`, eager kickoff in `setDayPlanOpen(true)`, and inline loading / offline `Retry` states in `#plan-legs`.
+  - Added `tests/dayPlanPanel.test.ts` verifying `vite.config.ts` exclusion and offline retry wiring.
+- **Files**: `src/ui/DayPlanPanel.ts`, `src/ui/AlpineHud.ts`, `vite.config.ts`, `tests/dayPlanPanel.test.ts`
+- **Verification**: Periodic full gate green — `tsc --noEmit`, `pnpm build`, full Vitest **`104/104` files (`758/758` tests)**, `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright `mountainGraphics` + `regionLanding` (`11/11`) and all 5 Day Plan E2E specs (`5/5`). Live QA confirmed `loadedOnBoot: false`, `prefetchedOnHover: ['/src/ui/DayPlanPanel.ts']`, `legCount: 4`, `currentWindow: '08:00–10:00'`, `0` console/page errors, `0` failed local requests, `0` overflow; `c18-desktop-dayplan.png` and `c18-mobile-dayplan.png` inspected via `read_file`.
+- **Bundle note**: **`alpine-hud` dropped from `295.72 kB` (gzip `78.17 kB`) → `293.43 kB` (gzip `76.82 kB`, `-2.29 kB` / `-1.35 kB` gzip; `-18.59 kB` / `-6.96 kB` gzip from peak `312.02 kB`)**; `DayPlanPanel` split cleanly into a `5.02 kB` (gzip `2.19 kB`) lazy chunk.

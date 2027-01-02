@@ -12,7 +12,6 @@ import { createFocusTrap, type FocusTrapController } from './focusTrap.ts';
 import { createIntentPrefetcher } from './intentPrefetch.ts';
 import { bindHorizontalArrowNav } from './rovingFocus.ts';
 import type { ResortNetworkMap } from './ResortNetworkMap.ts';
-import { resortStatusPage, vailStatusPage } from '../sim/resorts/importedResorts.ts';
 import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
@@ -22,9 +21,9 @@ import type { TrailReportForm } from './TrailReportForm.ts';
 import { trailReportMarkup } from './trailReportMarkup.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
 import { ForecastPilot, pilotMarkup } from './ForecastPilot.ts';
-import { currentOperations, forecastSource, openingDepthDescription, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
+import { currentOperations, forecastSource, operationAt, PILOT_RESORT } from '../sim/forecastTrust.ts';
 import { REGION_TIME_ZONES, resortClock, resortTimeZone } from '../sim/trailReports.ts';
-import { recommendedTripHour, buildDayPlan, explainDayPlan, planTiming, TRAIL_LEVELS } from '../sim/dayPlan.ts';
+import { recommendedTripHour, TRAIL_LEVELS } from '../sim/dayPlan.ts';
 import {
   classifyMogulScale,
   classifyWindImpact,
@@ -625,6 +624,8 @@ export class AlpineHud {
   private scaleGuidePromise?: Promise<typeof import('./ScaleGuideRenderer.ts')>;
   private compareWidgetsModule?: typeof import('./CompareWidgets.ts');
   private compareWidgetsPromise?: Promise<typeof import('./CompareWidgets.ts')>;
+  private dayPlanModule?: typeof import('./DayPlanPanel.ts');
+  private dayPlanPromise?: Promise<typeof import('./DayPlanPanel.ts')>;
   private readonly guideUnitBadgeEl: HTMLElement;
   private readonly muteBtn: HTMLButtonElement;
   private readonly renderBtn: HTMLButtonElement;
@@ -1793,6 +1794,16 @@ export class AlpineHud {
       this.setDayPlanOpen(true, true);
       void this.ensureReportForm().then(form => form?.open(trail));
     };
+    const prefetchDayPlan = (): void => {
+      this.intentPrefetcher.schedule('chunk:day-plan', () => {
+        void this.ensureDayPlanPanel().catch(() => undefined);
+      });
+    };
+    const cancelDayPlanPrefetch = (): void => this.intentPrefetcher.cancel();
+    this.reportButton.addEventListener('pointerenter', prefetchDayPlan);
+    this.reportButton.addEventListener('focus', prefetchDayPlan);
+    this.reportButton.addEventListener('pointerleave', cancelDayPlanPrefetch);
+    this.reportButton.addEventListener('blur', cancelDayPlanPrefetch);
     this.reportButton.onclick = () => {
       const selectedTrailId = this.selectedTrailIdx >= 0 ? this.activeTrailSummaries[this.selectedTrailIdx]?.id : undefined;
       openReport(selectedTrailId, true);
@@ -1885,6 +1896,18 @@ export class AlpineHud {
     this.planButton = root.querySelector('#btn-day-plan')!;
     this.planLevel = root.querySelector('#plan-level')!;
     this.planProfile = root.querySelector('#plan-profile')!;
+    this.planButton.addEventListener('pointerenter', () => {
+      this.intentPrefetcher.schedule('chunk:day-plan', () => {
+        void this.ensureDayPlanPanel().catch(() => undefined);
+      });
+    });
+    this.planButton.addEventListener('focus', () => {
+      this.intentPrefetcher.schedule('chunk:day-plan', () => {
+        void this.ensureDayPlanPanel().catch(() => undefined);
+      });
+    });
+    this.planButton.addEventListener('pointerleave', () => this.intentPrefetcher.cancel());
+    this.planButton.addEventListener('blur', () => this.intentPrefetcher.cancel());
     this.planButton.addEventListener('click', () => {
       if (!this.planPanel.hidden && this.dayPlanReportFocus) {
         this.setDayPlanOpen(true, false);
@@ -3283,12 +3306,29 @@ export class AlpineHud {
     this.reportButton.setAttribute('aria-expanded', String(focusReport));
     this.reportButton.classList.toggle('active', focusReport);
     if (open) {
+      void this.ensureDayPlanPanel().catch(() => undefined);
       this.renderDayPlan();
       this.planPanel.scrollTop = 0;
       closeBtn?.focus({ preventScroll: true });
     } else if (restoreFocus) {
       (wasReportFocus && !this.reportButton.hidden ? this.reportButton : this.planButton).focus({ preventScroll: true });
     }
+  }
+
+  private ensureDayPlanPanel(): Promise<typeof import('./DayPlanPanel.ts')> {
+    if (this.dayPlanModule) return Promise.resolve(this.dayPlanModule);
+    if (!this.dayPlanPromise) {
+      this.dayPlanPromise = import('./DayPlanPanel.ts')
+        .then((mod) => {
+          this.dayPlanModule = mod;
+          return mod;
+        })
+        .catch((err) => {
+          this.dayPlanPromise = undefined;
+          throw err;
+        });
+    }
+    return this.dayPlanPromise;
   }
 
   private renderDayPlan(): void {
@@ -3309,7 +3349,6 @@ export class AlpineHud {
     else if (this.reportPanelEl) void this.ensureReportForm();
     this.planProfile.value = this.riderProfile;
     const sourceLine = this.forecastDescription(snap);
-    const depthSource = openingDepthDescription(snap);
     const operations = currentOperations(isExploredArea(this.activeSector?.spec) ? undefined : (snap.operations ?? this.pilot.data?.operations), snap);
     const liveHour = operations ? resortClock(snap.resort.regionId, new Date()).hour : undefined;
     const startButton = this.planPanel.querySelector<HTMLButtonElement>('#plan-start')!;
@@ -3320,132 +3359,55 @@ export class AlpineHud {
     const sampledWait = this.lastTelemetry?.primaryLiftSampleWaitSec;
     const waitRange = this.lastTelemetry?.primaryLiftWaitRangeSec;
     const queue = sampledWait === undefined ? undefined : Math.round(sampledWait);
-    const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, depthSource, operations?.observedAt, liveHour, queue].join('|');
-    if (filter === this.planLastFilter && this.planLastHour === snap.hourly[0]) {
+    const filter = [snap.resort.id, this.riderProfile, this.planLevel.value, start, sourceLine, operations?.observedAt, liveHour, queue].join('|');
+    if (this.dayPlanModule && filter === this.planLastFilter && this.planLastHour === snap.hourly[0]) {
       this.markPlanWindow(snap.selectedHour);
+      return;
+    }
+    if (!this.dayPlanModule) {
+      const list = this.planPanel.querySelector<HTMLElement>('#plan-legs')!;
+      const loading = document.createElement('li');
+      loading.className = 'plan-pause';
+      loading.setAttribute('role', 'status');
+      loading.textContent = 'Loading day plan…';
+      list.replaceChildren(loading);
+      void this.ensureDayPlanPanel()
+        .then(() => {
+          if (!this.planPanel.hidden) this.renderDayPlan();
+        })
+        .catch(() => {
+          if (this.planPanel.hidden) return;
+          const errItem = document.createElement('li');
+          errItem.className = 'plan-pause';
+          errItem.setAttribute('role', 'status');
+          errItem.append('Could not load day plan offline. ');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'hud-btn';
+          retry.textContent = 'Retry';
+          retry.onclick = () => this.renderDayPlan();
+          errItem.append(retry);
+          list.replaceChildren(errItem);
+        });
       return;
     }
     this.planLastFilter = filter;
     this.planLastHour = snap.hourly[0];
-    const find = (id: string) => this.planPanel.querySelector<HTMLElement>(id)!;
-    const pilotPanel = find('#forecast-pilot');
-    pilotPanel.hidden = IS_SITES_DEMO || IS_HEAVENLY_BETA || snap.resort.id !== PILOT_RESORT;
-    if (!pilotPanel.hidden) this.pilot.render(pilotPanel, sector.trailSummaries);
-    find('#plan-resort').textContent = snap.resort.name;
-    find('#plan-point-forecast').hidden = !hasMappedSlope(snap.resort.id) || IS_SITES_DEMO || IS_HEAVENLY_BETA;
-    find('#plan-depth-source').textContent = depthSource;
-    const primaryLiftStatus = operations?.lift === 'closed' ? 'Primary lift reported closed'
-      : operations?.lift === 'open' ? 'Primary lift reported open' : '';
-    const verifiedHours = operations?.hours
-      ? `Verified lift hours ${formatHourLabel(operations.hours.open)}–${formatHourLabel(operations.hours.close)}` +
-        (operations.hours.close > 16 ? ' (snow model covers 08:00–16:00)' : '')
-      : '';
-    const statusParts = [primaryLiftStatus, verifiedHours].filter(Boolean);
-    const showBetaUnverified = IS_HEAVENLY_BETA && snap.resort.id === PILOT_RESORT && snap.weatherObservation && !statusParts.length;
-    const displayPodName = formatDisplaySectorName(sector.spec.podName);
-    find('#plan-source').textContent = [displayPodName, sourceLine, ...statusParts,
-      ...(showBetaUnverified ? ['Lift status unverified'] : [])].join(' · ');
-    find('#plan-source').title = sector.spec.podName;
-    if (hasMappedSlope(snap.resort.id)) find('#plan-source').append(sector.spec.returnToLift
-      ? (statusParts.length ? ' · Rider-tested lift return' : ' · Rider-tested lift return · Lift status unverified')
-      : ' · Mapped descent · Lift return unverified');
-    const source = forecastSource(snap);
-    find('#plan-context').textContent = source === 'Weather forecast'
-      ? 'Modeled lap windows · resort time' : 'Simulation preview · resort time';
-    const maximum = this.planLevel.value as TrailDifficulty;
-    const assumptions = planTiming(sector, queue, maximum);
-    const planLift = sector.podLifts[assumptions.liftIdx ?? 0];
-    if (assumptions.liftTimeSource) {
-      const minutes = Math.round(assumptions.liftSec / 30) / 2;
-      const duration = minutes > 0 ? `About ${minutes} min` : 'Under ½ min';
-      const source = { estimated: 'Map-based estimate', recorded: 'Timed lift ride', published: 'Operator ride time',
-        nominal: 'Nominal ride estimate', supplied: '' }[assumptions.liftTimeSource];
-      if (source) find('#plan-context').append(` · ${source}`);
-      find('#plan-context').append(` · ${duration} on the lift at normal speed, plus the queue and descent.`);
-    }
-    find('#plan-lift').textContent = assumptions.liftReturnVerified === false
-      ? `Runs near ${planLift.name}`
-      : `Lap ${planLift.name}`;
-    const officialLinks = getResortOfficialLinks(snap.resort);
-    const statusLink = find('#plan-official-status');
-    const statusUrl = officialLinks.statusUrl ?? resortStatusPage(snap.resort.id);
-    if (statusUrl) statusLink.setAttribute('href', statusUrl);
-    else statusLink.removeAttribute('href');
-    find('#plan-epic-app').hidden = !vailStatusPage(snap.resort.id);
-    const camsLink = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-cams');
-    if (camsLink) {
-      camsLink.hidden = !officialLinks.webcamsUrl;
-      if (officialLinks.webcamsUrl) camsLink.href = officialLinks.webcamsUrl;
-    }
-    const map = this.planPanel.querySelector<HTMLAnchorElement>('#plan-official-map')!;
-    map.hidden = !snap.resort.officialTrailMapUrl;
-    if (snap.resort.officialTrailMapUrl) map.href = snap.resort.officialTrailMapUrl;
-    const legs = buildDayPlan(snap, sector, this.riderProfile, maximum, start, operations, assumptions, liveHour);
-    find('#plan-why').hidden = !legs.length;
-    find('#plan-strategy').textContent = legs.length ? explainDayPlan(legs, this.riderProfile, maximum) : '';
-    const list = find('#plan-legs');
-    if (!legs.length) {
-      const message = document.createElement('li');
-      message.className = 'plan-pause';
-      message.textContent = operations?.hours && operations.hours.close > 16
-        ? `The modeled daylight snow window ends at 16:00. Verified primary lift hours run until ${formatHourLabel(operations.hours.close)}.`
-        : 'The modeled ski day ends at 16:00.';
-      list.replaceChildren(message);
-      return;
-    }
-    list.replaceChildren(...legs.map((leg) => {
-      const row = document.createElement('li');
-      row.dataset.startHour = String(leg.start);
-      row.dataset.endHour = String(leg.end);
-      const time = document.createElement('span');
-      time.className = 'plan-time';
-      time.textContent = `${formatHourLabel(leg.start)}–${formatHourLabel(leg.end)}`;
-      row.append(time);
-      if (leg.trail) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'plan-preview';
-        button.dataset.planTrail = String(leg.trail.trailIdx);
-        button.dataset.planHour = String(leg.start);
-        button.setAttribute('aria-label', `Preview ${formatDisplayTrailName(leg.trail.name)} at ${formatHourLabel(leg.start)}`);
-        const name = document.createElement('strong');
-        name.textContent = formatDisplayTrailName(leg.trail.name);
-        name.title = leg.trail.name;
-        const detail = document.createElement('span');
-        detail.append(`${leg.trail.difficulty} · ${leg.surface}`);
-        if (leg.timing) {
-          const skiTimeEl = document.createElement('span');
-          skiTimeEl.className = 'plan-ski-time';
-          skiTimeEl.textContent = ` · ~${Math.round(leg.timing.ridingMinutes)} min skiing`;
-          detail.append(skiTimeEl);
-        }
-        const arrow = document.createElement('span');
-        arrow.className = 'plan-arrow';
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.textContent = '→';
-        button.append(name, detail, arrow);
-        row.append(button);
-      } else {
-        const message = document.createElement('span');
-        message.className = 'plan-pause';
-        message.textContent = leg.pause === 'closed' ? 'Resort status or published lift hours rule out these laps.' : leg.pause === 'lift' ? 'Wait for the lift · modeled hold' : leg.pause === 'difficulty'
-          ? (leg.reason ? 'No lift-connected runs within your difficulty limit.' : 'No runs in this sector within your difficulty limit.')
-          : leg.pause === 'access' ? 'A lift connection is needed for the runs within your difficulty limit.'
-          : leg.pause === 'cover' ? 'No continuous snow cover forecast on these runs.' : 'Trail forecast unavailable.';
-        row.append(message);
-      }
-      if (leg.reason || leg.fallback || leg.timing) {
-        const reason = document.createElement('p');
-        reason.className = 'plan-reason';
-        const assumptions = leg.timing && (leg.timing.queueSec === undefined
-          ? 'Ski time estimate is before queue time.'
-          : `Includes simulated waiting. ${waitRange ? `Most recent riders waited ${Math.floor(waitRange[0])}–${Math.ceil(waitRange[1])} sec.` : 'Too few boardings for a typical range.'}`);
-        reason.textContent = [leg.reason, assumptions, leg.fallback].filter(Boolean).join(' ');
-        row.append(reason);
-      }
-      return row;
-    }));
-    this.markPlanWindow(snap.selectedHour);
+    this.dayPlanModule.renderDayPlanPanel({
+      planPanel: this.planPanel,
+      snap,
+      sector,
+      riderProfile: this.riderProfile,
+      maximum: this.planLevel.value as TrailDifficulty,
+      start,
+      sourceLine,
+      operations,
+      liveHour,
+      queue,
+      waitRange,
+      pilot: this.pilot,
+      markPlanWindow: (hour) => this.markPlanWindow(hour),
+    });
   }
 
   private markPlanWindow(hour: number): void {
