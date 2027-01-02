@@ -92,3 +92,14 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/style.css`, `src/ui/mountain-atlas.css`, `src/landing/landing.css`, `src/main.ts`, `src/ui/AlpineHud.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding` + `mountainGraphics` + `snowReport` `13/13`), live desktop (`1280×800`) + mobile (`390×844`) QA across Landing, 3D HUD, Compare, Trail Map, Conditions, and Day Plan (`0` errors, `0` overflow, 3 screenshots inspected).
 - **Bundle note**: `dist/assets/main-*.css` dropped from `247 KB` → **`239,111 bytes` (`233.5 KB`, `-13.5 KB` minified / `-18.1 KB` source)**; `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
+
+### Cycle 8 — Mobile `360px` Dock Clipping, `Speed` Label Alignment, Hit Targets & 5-Day Scroll Cue (`Visual Craft` / `Smooth UX`)
+- **Timestamp**: `2027-01-02 03:47 PST`
+- **What changed & why**:
+  - Fixed `360px` `#forecast-dock` right-edge clipping (`Summit wind 8 km/h`) via `@container forecast (max-width: 375px)` (`grid-template-columns: minmax(118px, 1.05fr) minmax(0, 1fr);` + `min-width: 0` on `.forecast-weather` and `.forecast-weather > div`).
+  - Fixed `"Speed"` label slipping under `Play` on mobile & short landscape (`grid-column: 2; justify-self: center;` when `.rider-position-key` is hidden).
+  - Upgraded undersized mobile touch hit-targets (`save-resort-btn` `32px → 38px`, `forecast-dock .day-switch-btn` `19px → 30px`, `play-day-btn` & `.atlas-unit-toggle button` `→ 36px`, Compare chips `22–24px → 34px`).
+  - Added pure-CSS horizontal scroll shadows on `.fiveday-table-wrap` plus mobile-only (`<=640px`) `.fiveday-swipe-hint` ("Swipe → for full 5-day snow & totals") in `src/ui/AlpineTelemetryWidgets.ts`.
+- **Files**: `src/ui/mountain-atlas.css`, `src/ui/AlpineTelemetryWidgets.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Playwright (`simulator.e2e.mjs` mobile/Compare `4/4`, `regionLanding.e2e.mjs` `5/5`). Live 5-viewport QA (`360×740`, `390×844` 5-Day & Hourly, `844×390` landscape, `1280×800`, `1440×900`): `wxRightInset: 11px`, `speedCenterDelta: 0px` on both `360px` and `844×390`, `dayBtnH: 30px`, `saveBtnH: 38px`, `hintVisible: true`, `chipH: 34px`, `0` console/page errors, `0` failed local requests, `0` overflow; all 5 screenshots inspected via `read_file`.
+- **Bundle note**: `main-*.css` `235 KB` (`+1.5 KB`); `index` unchanged (`56.83 KB`, gzip `14.19 KB`).

@@ -751,6 +751,7 @@ export function renderRegionalFiveDayMatrix(params: RegionalFiveDayParams): stri
       </div>
       <button type="button" class="fiveday-cta-btn" data-fiveday-open="${escapeHtml(peakResort.id)}" data-fiveday-target="${ctaDay}">${escapeHtml(ctaLabel)}</button>
     </div>
+    <p class="fiveday-swipe-hint">Swipe → for full 5-day snow &amp; totals</p>
     <div class="fiveday-table-wrap" tabindex="0" role="region" aria-label="5-day snowfall and wind matrix"${loading ? ' data-loading="true"' : ''}>
       <table class="fiveday-table">
         <thead>

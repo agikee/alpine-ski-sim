@@ -1581,9 +1581,27 @@ dialog.resort-picker-dialog {
 }
 .fiveday-cta-btn:active { transform: scale(0.97); }
 .fiveday-cta-btn:focus-visible { outline: 2px solid var(--atlas-blue); outline-offset: 2px; }
+.fiveday-swipe-hint {
+  display: none;
+  margin: 0 0 4px;
+  font-size: var(--atlas-fs-micro);
+  color: var(--atlas-dim);
+  text-align: right;
+}
 .fiveday-table-wrap {
   overflow-x: auto;
   border-top: 1px solid var(--atlas-line);
+  background:
+    linear-gradient(to right, #f9f9f5 30%, rgba(249, 249, 245, 0)),
+    linear-gradient(to right, rgba(249, 249, 245, 0), #f9f9f5 70%) 100% 0,
+    radial-gradient(farthest-side at 0 50%, rgba(23, 24, 42, 0.14), rgba(23, 24, 42, 0)),
+    radial-gradient(farthest-side at 100% 50%, rgba(23, 24, 42, 0.16), rgba(23, 24, 42, 0)) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 24px 100%, 24px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+@media (max-width: 640px) {
+  .fiveday-swipe-hint { display: block; }
 }
 .fiveday-table {
   width: 100%;
@@ -2676,7 +2694,7 @@ dialog.resort-picker-dialog {
   }
   .brand-group { flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; gap: 6px; }
   .brand-group #btn-resort-picker { flex: 1 1 auto; min-width: 0; }
-  .brand-group .save-resort-btn { flex: none; width: 32px; height: 32px; padding: 0; border-radius: 8px; }
+  .brand-group .save-resort-btn { flex: none; width: 38px; height: 38px; padding: 0; border-radius: 9px; }
   .brand-group .save-resort-btn .save-label { display: none; }
   #btn-resort-picker { grid-template-columns: minmax(0,auto) auto; align-items: center; justify-content: start; gap: 1px 7px; }
   .resort-nameplate { display: contents; }
@@ -2751,6 +2769,24 @@ dialog.resort-picker-dialog {
   }
   .forecast-dock .rider-position-key {
     display: none;
+  }
+  .timeline-playback .speed-caption {
+    grid-column: 2;
+    justify-self: center;
+  }
+  .forecast-dock .day-switch-btn {
+    min-height: 30px;
+    padding: 5px 10px;
+  }
+  .timeline-playback .play-day-btn {
+    min-height: 36px;
+  }
+  .atlas-unit-toggle button {
+    min-height: 36px;
+  }
+  #picker-compare :is(.day-switch-btn, .crowd-preset-btn, .compare-wx-btn, .compare-pass-btn) {
+    min-height: 34px;
+    padding: 6px 11px;
   }
   .inspector-card {
     bottom: auto;
@@ -2935,7 +2971,7 @@ dialog.resort-picker-dialog {
   .forecast-controls { display: flex; gap: 9px; }
   .timeline-playback { display: grid; grid-template-columns: auto auto; gap: 1px 4px; }
   .timeline-playback .speed-caption, .timeline-playback .rider-position-key, .timeline-playback #playback-speed { order: initial; }
-  .timeline-playback .speed-caption { margin: 0; }
+  .timeline-playback .speed-caption { margin: 0; grid-column: 2; justify-self: center; }
   .timeline-playback .rider-position-key { margin: 0; font-size: 9.5px; }
   .play-target { display: none; }
 }
@@ -5823,12 +5859,22 @@ body.is-placing-obstacle canvas {
   line-height: 1.4;
 }
 
-@container forecast (max-width: 330px) {
+@container forecast (max-width: 375px) {
   .forecast-header,
   .forecast-header:has(#btn-jump-best-hour[hidden]) {
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-    gap: 4px 10px;
+    grid-template-columns: minmax(118px, 1.05fr) minmax(0, 1fr);
+    gap: 6px 10px;
   }
+  .forecast-weather {
+    min-width: 0;
+    gap: 6px 10px;
+  }
+  .forecast-weather > div {
+    min-width: 0;
+  }
+}
+
+@container forecast (max-width: 330px) {
   #playback-date {
     white-space: nowrap;
     font-size: 11px;
