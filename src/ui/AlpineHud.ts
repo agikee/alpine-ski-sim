@@ -456,6 +456,7 @@ export class AlpineHud {
   private savedResortIds: string[] = [];
   private compareSavedActive = false;
   private lastSavedRec: RegionalRecommendation | null = null;
+  private lastSavedRecKey = '';
   private compareFiveDayActive = false;
   private compareFiveDayLoading = false;
   private compareStatusDelayTimer: number | undefined;
@@ -503,7 +504,9 @@ export class AlpineHud {
   private readonly profileButtons: HTMLButtonElement[] = [];
   private lastWinnerResortId = '';
   private lastActiveRec: RegionalRecommendation | null = null;
-  private readonly lastPickerRecByRegion = new Map<RegionId, RegionalRecommendation>();
+  private lastActiveRecKey = '';
+  private lastRenderedCompareDay: 'today' | 'tomorrow' | '' = '';
+  private readonly lastPickerRecByRegion = new Map<string, RegionalRecommendation>();
   private readonly unitToggleBtn: HTMLButtonElement;
   private readonly topUnitButtons: NodeListOf<HTMLButtonElement>;
   private readonly verifyGuideBtn: HTMLButtonElement;
@@ -3913,7 +3916,9 @@ export class AlpineHud {
     }
     if (this.pickerOpen && this.pickerMode === 'compare') {
       this.pickerCompare.scrollTop = 0;
-      const cached = this.lastPickerRecByRegion.get(regionId);
+      const cached = this.lastSnap
+        ? this.lastPickerRecByRegion.get(this.pickerRecCacheKey(regionId, this.lastSnap))
+        : undefined;
       this.showComparisonStatus(cached ? null : `Checking conditions in ${getComparisonRegionSpec(regionId).name}…`);
     }
     this.cb.onRegionSelect?.(regionId);
@@ -4415,6 +4420,7 @@ export class AlpineHud {
   public setSavedResortIds(ids: string[]): void {
     this.savedResortIds = [...ids];
     this.lastSavedRec = null;
+    this.lastSavedRecKey = '';
     this.syncSavedButtonsUi();
     this.syncCompareSavedUi();
     this.syncTomorrowPreviewUi();
@@ -4434,7 +4440,7 @@ export class AlpineHud {
       this.renderCompareFiveDayPanel();
       this.cb.onOpenFiveDayCompare?.(this.selectedRegionId);
     } else if (this.lastSnap) {
-      const cached = this.lastPickerRecByRegion.get(this.selectedRegionId);
+      const cached = this.lastPickerRecByRegion.get(this.pickerRecCacheKey(this.selectedRegionId, this.lastSnap));
       this.showComparisonStatus(cached ? null : `Checking conditions in ${getComparisonRegionSpec(this.selectedRegionId).name}…`);
       this.refreshRegionalRecommendations(
         this.lastSnap,
@@ -4530,7 +4536,12 @@ export class AlpineHud {
       return;
     }
     this.cb.onOpenSavedCompare?.(this.savedResortIds);
-    this.showComparisonStatus(this.lastSavedRec ? null : 'Checking conditions across your saved mountains…');
+    const hasCachedSaved = Boolean(
+      this.lastSnap &&
+      this.lastSavedRec &&
+      this.lastSavedRecKey === this.savedRecCacheKey(this.lastSnap),
+    );
+    this.showComparisonStatus(hasCachedSaved ? null : 'Checking conditions across your saved mountains…');
     if (this.lastSnap) {
       this.refreshRegionalRecommendations(
         this.lastSnap,
@@ -6296,11 +6307,49 @@ export class AlpineHud {
     );
   }
 
+  private pickerRecCacheKey(regionId: RegionId, snap: MountainConditionsSnapshot): string {
+    const dayKey = snap.weatherObservation?.targetDay === 'tomorrow'
+      ? 'tomorrow'
+      : snap.dataSource === 'preset'
+        ? `preset:${snap.scenarioId}`
+        : 'today';
+    const srcKey = snap.dataSource === 'live_api' || snap.dataSource === 'live_modified' ? 'live' : 'sim';
+    const wxKey = this.activeCompareWxPreset ?? 'custom';
+    const crowdBucket = Math.round(this.simSkierCount / 20);
+    return `${regionId}|${dayKey}|${srcKey}|${this.riderProfile}|${wxKey}|${crowdBucket}`;
+  }
+
+  private savedRecCacheKey(snap: MountainConditionsSnapshot): string {
+    const dayKey = snap.weatherObservation?.targetDay === 'tomorrow'
+      ? 'tomorrow'
+      : snap.dataSource === 'preset'
+        ? `preset:${snap.scenarioId}`
+        : 'today';
+    const srcKey = snap.dataSource === 'live_api' || snap.dataSource === 'live_modified' ? 'live' : 'sim';
+    const wxKey = this.activeCompareWxPreset ?? 'custom';
+    const crowdBucket = Math.round(this.simSkierCount / 20);
+    return `saved:${this.savedResortIds.join(',')}|${dayKey}|${srcKey}|${this.riderProfile}|${wxKey}|${crowdBucket}`;
+  }
+
+  private cachePickerRec(key: string, rec: RegionalRecommendation): void {
+    if (this.lastPickerRecByRegion.has(key)) this.lastPickerRecByRegion.delete(key);
+    this.lastPickerRecByRegion.set(key, rec);
+    if (this.lastPickerRecByRegion.size > 48) {
+      const oldest = this.lastPickerRecByRegion.keys().next().value;
+      if (oldest !== undefined) this.lastPickerRecByRegion.delete(oldest);
+    }
+  }
+
   private refreshRegionalRecommendations(snap: MountainConditionsSnapshot, activeExp: ExperienceReport): void {
     if (this.renderEnabled && (!this.pickerOpen || this.pickerMode !== 'compare')) return;
     this.lastRecBenchmarkAt = performance.now();
     const u = this.units;
     const activeRegionId: RegionId = getComparisonRegionForResort(snap.resort);
+    const requestedRegionId = this.selectedRegionId;
+    const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const activeKey = this.pickerRecCacheKey(activeRegionId, snap);
+    const pickerKey = this.pickerRecCacheKey(requestedRegionId, snap);
+    const savedKey = this.savedRecCacheKey(snap);
     const isLiveAny = snap.dataSource === 'live_api' || snap.dataSource === 'live_modified';
     const liveFeedsArg = isLiveAny && Object.keys(this.liveFeedsMap).length > 0 ? this.liveFeedsMap : undefined;
 
@@ -6320,13 +6369,27 @@ export class AlpineHud {
       units: u,
     };
 
-    const cachedActive = this.lastActiveRec?.region.id === activeRegionId ? this.lastActiveRec : null;
-    const cachedPicker =
-      this.selectedRegionId === activeRegionId
+    const cachedActive =
+      this.lastActiveRec && this.lastActiveRecKey === activeKey
+        ? this.lastActiveRec
+        : (this.lastPickerRecByRegion.get(activeKey) ?? null);
+    const cachedPicker = this.compareSavedActive
+      ? (this.lastSavedRec && this.lastSavedRecKey === savedKey ? this.lastSavedRec : null)
+      : requestedRegionId === activeRegionId
         ? cachedActive
-        : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
+        : (this.lastPickerRecByRegion.get(pickerKey) ?? null);
     if (cachedPicker) {
       this.applyRegionalRecommendationDom(snap, cachedPicker);
+    } else if (this.pickerOpen && this.pickerMode === 'compare' && !this.compareFiveDayActive) {
+      const dayChanged = this.lastRenderedCompareDay !== '' && this.lastRenderedCompareDay !== dayWord;
+      this.lastPickerRecFull = null;
+      const regionLabel = this.compareSavedActive
+        ? 'your saved mountains'
+        : getComparisonRegionSpec(requestedRegionId).name;
+      const msg = dayWord === 'tomorrow'
+        ? `Checking tomorrow’s conditions in ${regionLabel}…`
+        : `Checking conditions in ${regionLabel}…`;
+      this.showComparisonStatus(msg, undefined, dayChanged);
     }
 
     void import('../sim/ResortPhysicsBenchmark.ts').then(({ scheduleRegionalPhysicsRecommendation }) => {
@@ -6338,17 +6401,22 @@ export class AlpineHud {
         },
         (activeRec) => {
           this.lastActiveRec = activeRec;
-          this.lastPickerRecByRegion.set(activeRegionId, activeRec);
+          this.lastActiveRecKey = activeKey;
+          this.cachePickerRec(activeKey, activeRec);
           const curSnap = this.lastSnap ?? snap;
           const curActiveRegion: RegionId = getComparisonRegionForResort(curSnap.resort);
+          const curActiveKey = this.pickerRecCacheKey(curActiveRegion, curSnap);
+          const curPickerKey = this.pickerRecCacheKey(this.selectedRegionId, curSnap);
+          if (this.compareSavedActive) return;
           const pickerRec =
             this.selectedRegionId === curActiveRegion
-              ? activeRec
-              : (this.lastPickerRecByRegion.get(this.selectedRegionId) ?? null);
+              ? (curActiveKey === activeKey ? activeRec : (this.lastPickerRecByRegion.get(curActiveKey) ?? null))
+              : (this.lastPickerRecByRegion.get(curPickerKey) ?? null);
           this.applyRegionalRecommendationDom(curSnap, pickerRec);
         },
         () => {
-          if (this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(activeRegionId) &&
+          const curKey = this.lastSnap ? this.pickerRecCacheKey(activeRegionId, this.lastSnap) : activeKey;
+          if (!this.compareSavedActive && this.selectedRegionId === activeRegionId && !this.lastPickerRecByRegion.has(curKey) &&
               this.pickerOpen && this.pickerMode === 'compare') {
             this.showComparisonStatus(
               `Could not load ${getComparisonRegionSpec(activeRegionId).name} comparison offline. `,
@@ -6363,18 +6431,18 @@ export class AlpineHud {
           this.showSavedCompareEmptyState();
         } else {
           const savedSnapshot = [...this.savedResortIds];
-          const savedKey = savedSnapshot.join(',');
           scheduleRegionalPhysicsRecommendation(
             'picker',
             {
               ...benchmarkCtx,
-              regionId: this.selectedRegionId,
+              regionId: requestedRegionId,
               customResortIds: savedSnapshot,
               customRegionName: 'My Mountains',
             },
             (savedRec) => {
               this.lastSavedRec = savedRec;
-              if (this.compareSavedActive && this.savedResortIds.join(',') === savedKey && this.lastSnap) {
+              this.lastSavedRecKey = savedKey;
+              if (this.compareSavedActive && this.lastSnap && this.savedRecCacheKey(this.lastSnap) === savedKey) {
                 this.applyRegionalRecommendationDom(this.lastSnap, savedRec);
               }
             },
@@ -6388,9 +6456,8 @@ export class AlpineHud {
             },
           );
         }
-      } else if (this.selectedRegionId !== activeRegionId &&
+      } else if (requestedRegionId !== activeRegionId &&
         ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
-        const requestedRegionId = this.selectedRegionId;
         scheduleRegionalPhysicsRecommendation(
           'picker',
           {
@@ -6398,13 +6465,15 @@ export class AlpineHud {
             regionId: requestedRegionId,
           },
           (pickerRec) => {
-            this.lastPickerRecByRegion.set(requestedRegionId, pickerRec);
-            if (this.selectedRegionId === requestedRegionId && this.lastSnap) {
+            this.cachePickerRec(pickerKey, pickerRec);
+            if (!this.compareSavedActive && this.selectedRegionId === requestedRegionId && this.lastSnap &&
+                this.pickerRecCacheKey(requestedRegionId, this.lastSnap) === pickerKey) {
               this.applyRegionalRecommendationDom(this.lastSnap, pickerRec);
             }
           },
           () => {
-            if (this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(requestedRegionId) &&
+            const curKey = this.lastSnap ? this.pickerRecCacheKey(requestedRegionId, this.lastSnap) : pickerKey;
+            if (!this.compareSavedActive && this.selectedRegionId === requestedRegionId && !this.lastPickerRecByRegion.has(curKey) &&
                 this.pickerOpen && this.pickerMode === 'compare') {
               this.showComparisonStatus(
                 `Could not load ${getComparisonRegionSpec(requestedRegionId).name} comparison offline. `,
@@ -6426,7 +6495,11 @@ export class AlpineHud {
     void activeExp;
   }
 
-  private showComparisonStatus(message: string | null, retryAction?: RegionId | (() => void)): void {
+  private showComparisonStatus(
+    message: string | null,
+    retryAction?: RegionId | (() => void),
+    immediate = false,
+  ): void {
     window.clearTimeout(this.compareStatusDelayTimer);
     this.compareStatusDelayTimer = undefined;
     const compareContent = this.pickerCompare.querySelector<HTMLElement>('#picker-compare-content')!;
@@ -6485,8 +6558,9 @@ export class AlpineHud {
       compareContent.hidden = true;
     };
 
-    // Delay pure loading skeletons by 200ms so fast cached/worker responses never flash.
-    if (isLoadingState && !compareContent.hidden) {
+    // Delay pure loading skeletons by 200ms so fast cached/worker responses never flash,
+    // except on explicit cross-day switches where hiding the previous day's verdict prevents stale reads.
+    if (isLoadingState && !compareContent.hidden && !immediate) {
       this.compareStatusDelayTimer = window.setTimeout(renderStatus, 200);
     } else {
       renderStatus();
@@ -6564,6 +6638,7 @@ export class AlpineHud {
     const allClosed = pw.simTelemetry?.openLiftsCount === 0;
     this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
     const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    this.lastRenderedCompareDay = dayWord;
     const briefHtml = compareMod.renderMorningTripBrief({
       rec: pickerRec,
       feedsByResort: this.liveFeedsMap,

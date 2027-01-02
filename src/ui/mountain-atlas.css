@@ -1082,6 +1082,10 @@ dialog.resort-picker-dialog {
   background: var(--atlas-paper);
   color-scheme: light;
 }
+dialog.resort-picker-dialog[open] {
+  height: min(760px, calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
 .picker-head { align-items: center; }
 .picker-head-title { font: 760 28px/1.1 var(--atlas-font); letter-spacing: -.045em; color: var(--atlas-ink); }
 #resort-picker-title:focus { outline: none; }
@@ -2438,6 +2442,10 @@ dialog.resort-picker-dialog {
   margin-top: 3px;
 }
 @media (max-width: 540px) {
+  dialog.resort-picker-dialog[open] {
+    height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
   .resort-picker-dialog .picker-head {
     margin-bottom: 4px;
   }
