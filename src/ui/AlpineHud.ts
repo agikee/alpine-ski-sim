@@ -10,7 +10,7 @@ import { getResortOfficialLinks } from '../sim/resorts/officialLinks.ts';
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { terrainRelief } from './terrainRelief.ts';
-import { addDirectoryRegions, addDirectoryRows, linkedAreas, memberAreas, hasMappedSlope, passDestinations, searchText, showPointWeather } from './PassDirectory.ts';
+import { addDirectoryRegions, linkedAreas, memberAreas, hasMappedSlope, passDestinations } from './PassDirectory.ts';
 import type { TrailReportForm } from './TrailReportForm.ts';
 import { trailReportMarkup } from './trailReportMarkup.ts';
 import { DEFAULT_TERRAIN_LAYER, FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory, surfaceDash } from '../render/terrainLayers.ts';
@@ -23,13 +23,11 @@ import {
   classifyWindImpact,
   compassSector,
   computeConditionOutlook,
-  computeElevationSnowProfile,
   computeExperienceReport,
   formatDepth,
   formatElev,
   formatHourLabel, SCENARIO_SOLAR_DAY,
   formatPrecipRain,
-  formatSkierSimSummary,
   formatSnowRate,
   formatTemp,
   formatVisibility,
@@ -105,14 +103,6 @@ const HOURLY_CONDITIONS: Record<string, string> = {
   Cord: 'Groomed snow', Pow: 'Powder', Corn: 'Spring corn', Wind: 'Windy', Ice: 'Icy', Rain: 'Rain or wet snow', Chalk: 'Chalky snow',
 };
 
-const EXP_SHORT_LABELS: Record<ExperienceFactorId, string> = {
-  powder_base: 'Snow',
-  smoothness: 'Bump',
-  grip: 'Grip',
-  weather: 'Sky',
-  flow: 'Flow',
-};
-
 const RIDER_PROFILE_TABS: ReadonlyArray<{ id: RiderProfile; label: string; title: string }> = [
   { id: 'family_beginner', label: 'Family', title: 'Family & Beginner: favors smooth corduroy, mild temps & low crowds' },
   { id: 'frontside_carver', label: 'Carver', title: 'Frontside Carver: favors high-grip groomers & sustained edge hold' },
@@ -120,36 +110,11 @@ const RIDER_PROFILE_TABS: ReadonlyArray<{ id: RiderProfile; label: string; title
   { id: 'mogul_expert', label: 'Moguls', title: 'Moguls & Steep: rewards 20–35 cm bumps, steep pitch & vertical flow' },
 ];
 
-function formatCharacterTag(tag: string | undefined, fallback: string, units: UnitSystem): string {
-  const raw = tag ?? fallback;
-  if (units !== 'imperial') return raw;
-  return raw.replace(/\b(\d[\d,]*)\s*m\b/g, (_match, numStr: string) => {
-    const meters = Number(numStr.replace(/,/g, ''));
-    return Number.isFinite(meters) ? formatElev(meters, 'imperial') : _match;
-  });
-}
-
 function buildPersonaButtonsHtml(active: RiderProfile = 'frontside_carver'): string {
   return RIDER_PROFILE_TABS.map(
     (p) =>
       `<button type="button" class="hud-btn persona-btn${p.id === active ? ' active' : ''}" data-rider-profile="${p.id}" aria-pressed="${p.id === active}" title="${p.title}">${p.label}</button>`,
   ).join('');
-}
-
-function renderComparisonFactorMiniBarsHtml(
-  factors: ReadonlyArray<{ id: ExperienceFactorId; score: number; tier: 'good' | 'warn' | 'low' }>,
-  bestWindow?: string,
-  windHoldActive?: boolean,
-): string {
-  const bars = factors
-    .map((f) => {
-      const pct = Math.round(clampHud(f.score * 10, 10, 100));
-      return `<span class="mini-f-col" title="${EXP_SHORT_LABELS[f.id]} ${f.score.toFixed(1)}/10"><span class="mini-f-lbl">${EXP_SHORT_LABELS[f.id]}</span><span class="mini-f-track"><span class="mini-f-fill ${f.tier}" style="width:${pct}%"></span></span></span>`;
-    })
-    .join('');
-  const metaWin = bestWindow ? `<span class="mini-f-win">Modeled window ${bestWindow}</span>` : '';
-  const holdPill = windHoldActive ? `<span class="wind-hold-pill" title="Simulated wind hold">⚑ Hold</span>` : '';
-  return `<div class="card-factor-grid">${bars}</div><div class="card-factor-tags">${metaWin}${holdPill}</div>`;
 }
 
 function buildExpFactorRows(
@@ -622,6 +587,8 @@ export class AlpineHud {
   private dayPlanPromise?: Promise<typeof import('./DayPlanPanel.ts')>;
   private telemetryWidgetsModule?: typeof import('./AlpineTelemetryWidgets.ts');
   private telemetryWidgetsPromise?: Promise<typeof import('./AlpineTelemetryWidgets.ts')>;
+  private browseControllerModule?: typeof import('./ResortBrowseController.ts');
+  private browseControllerPromise?: Promise<typeof import('./ResortBrowseController.ts')>;
   private aspectRoseBound = false;
   private readonly guideUnitBadgeEl: HTMLElement;
   private readonly muteBtn: HTMLButtonElement;
@@ -897,7 +864,7 @@ export class AlpineHud {
               <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
               <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.name} official trail map in a new tab">Map ↗</a>
             </div>
-            <div class="picker-card-sub" data-resort-meta="${r.id}">${formatCharacterTag(r.characterTag, r.region, this.units)}</div>
+            <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeMapLabel(r.characterTag ?? r.region)}</div>
             <div class="picker-card-pod">${escapeMapLabel(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
             <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
             <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
@@ -1778,6 +1745,16 @@ export class AlpineHud {
 
     this.resortTitleEl = root.querySelector('#lbl-resort-title')!;
     this.pickerTriggerBtn = root.querySelector('#btn-resort-picker')!;
+    const prefetchBrowse = (): void => {
+      this.intentPrefetcher.schedule('chunk:browse-controller', () => {
+        void this.ensureBrowseController().catch(() => undefined);
+      });
+    };
+    const cancelBrowsePrefetch = (): void => this.intentPrefetcher.cancel();
+    this.pickerTriggerBtn.addEventListener('pointerenter', prefetchBrowse);
+    this.pickerTriggerBtn.addEventListener('focus', prefetchBrowse);
+    this.pickerTriggerBtn.addEventListener('pointerleave', cancelBrowsePrefetch);
+    this.pickerTriggerBtn.addEventListener('blur', cancelBrowsePrefetch);
     this.planPanel = root.querySelector('#day-plan')!;
     if (!IS_SITES_DEMO) {
       this.reportPanelEl = this.planPanel.querySelector<HTMLDetailsElement>('#trail-report') ?? undefined;
@@ -1945,6 +1922,10 @@ export class AlpineHud {
     this.pickerCompare = root.querySelector('#picker-compare')!;
     this.pickerCompareStatus = root.querySelector('#picker-compare-status')!;
     this.pickerViewButton = root.querySelector('#btn-picker-view')!;
+    this.pickerViewButton.addEventListener('pointerenter', prefetchBrowse);
+    this.pickerViewButton.addEventListener('focus', prefetchBrowse);
+    this.pickerViewButton.addEventListener('pointerleave', cancelBrowsePrefetch);
+    this.pickerViewButton.addEventListener('blur', cancelBrowsePrefetch);
     root.querySelector('#btn-plan-compare')?.addEventListener('click', () => {
       this.setDayPlanOpen(false);
       if (this.lastSnap) {
@@ -3523,14 +3504,20 @@ export class AlpineHud {
     if (open) {
       this.drawerEl.querySelector<HTMLElement>('#btn-close-drawer')?.focus({ preventScroll: true });
       if (this.telemetryWidgetsModule) {
-        if (this.lastSnap) this.renderConditionsTelemetry(this.lastSnap);
+        if (this.lastSnap) {
+          this.renderConditionsTelemetry(this.lastSnap);
+          this.renderElevationSnowStrip(this.lastSnap);
+        }
       } else {
         this.verticalTelemetryEl.hidden = false;
         this.verticalTelemetryEl.innerHTML = '<p class="guide-tip" role="status">Loading telemetry…</p>';
         this.lastVerticalSignature = '';
         void this.ensureTelemetryWidgets()
           .then(() => {
-            if (this.drawerOpen && this.lastSnap) this.renderConditionsTelemetry(this.lastSnap);
+            if (this.drawerOpen && this.lastSnap) {
+              this.renderConditionsTelemetry(this.lastSnap);
+              this.renderElevationSnowStrip(this.lastSnap);
+            }
           })
           .catch(() => {
             if (!this.drawerOpen) return;
@@ -3741,11 +3728,32 @@ export class AlpineHud {
     }
   }
 
+  private ensureBrowseController(): Promise<typeof import('./ResortBrowseController.ts')> {
+    if (this.browseControllerModule) return Promise.resolve(this.browseControllerModule);
+    if (!this.browseControllerPromise) {
+      this.browseControllerPromise = import('./ResortBrowseController.ts')
+        .then((mod) => {
+          this.browseControllerModule = mod;
+          return mod;
+        })
+        .catch((err) => {
+          this.browseControllerPromise = undefined;
+          throw err;
+        });
+    }
+    return this.browseControllerPromise;
+  }
+
   public openDirectoryDetail(id: string): void {
     this.setPickerOpen(true);
     this.pickerBrowse.hidden = true;
     const panel = this.pickerPopoverEl.querySelector<HTMLElement>('#picker-weather')!;
-    void showPointWeather(panel, id, this.units);
+    void this.ensureBrowseController()
+      .then((mod) => mod.openDirectoryWeatherDetail(panel, id, this.units))
+      .catch(() => {
+        panel.hidden = false;
+        panel.textContent = 'Resort weather details unavailable offline.';
+      });
     panel.querySelector('button')?.focus();
   }
 
@@ -3838,92 +3846,41 @@ export class AlpineHud {
   }
 
   private updateBrowseResults(): void {
-    const query = searchText(this.pickerSearch.value);
-    const pass = this.passFilter.value;
-    // Search covers the directory. Clearing it returns to the region the visitor was browsing.
-    const region = query ? 'all' : this.browseRegion;
-    const skiRegion = REGION_LIST.find(item => item.id === region);
-    const inRegion = (skiArea?: string, country?: string, subdivision?: string) =>
-      region === 'all' || region === skiArea || region === country || region === subdivision ||
-      (skiRegion !== undefined && skiRegion.name === subdivision);
-    this.directoryRegion.value = region;
-    this.pickerBrowse.querySelector('#browse-region-heading')!.textContent =
-      query ? 'Search results' : skiRegion?.name ?? (region === 'all' ? 'All resorts' : region);
-    this.pickerBrowse.querySelector<HTMLButtonElement>('#reset-resort-filters')!.hidden = !pass && region === 'all' && !query;
-    const terms = query.split(/\s+/);
-    this.browseComparisonRegion = undefined;
-    let playableCount = 0;
-    this.pickerBrowse.querySelectorAll<HTMLElement>('[data-browse-group]').forEach((group) => {
-      const groupRegion = group.dataset.browseGroup as RegionId;
-      group.querySelector('h5')!.hidden = region === groupRegion;
-      let groupCount = 0;
-      group.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
-        const resort = getResortProfile(button.dataset.openResort!);
-        const destination = passDestinations.get(resort.id);
-        const passes = destination?.passes ?? [];
-        const keywords = searchText([
-          ...passes, resort.name, destination?.localName, ...(destination?.aliases ?? []), destination?.place, destination?.country, destination?.subdivision,
-          resort.region, getRegionSpec(groupRegion).name, resort.modeledPodLabel,
-        ].join(' '));
-        const match = inRegion(groupRegion, destination?.country, destination?.subdivision) &&
-          (!pass || passes.includes(pass)) && terms.every(term => keywords.includes(term));
-        button.hidden = !match;
-        if (match) groupCount++;
-      });
-      group.hidden = groupCount === 0;
-      if (groupCount && (!this.browseComparisonRegion || groupRegion === this.selectedRegionId)) {
-        this.browseComparisonRegion = groupRegion;
-      }
-      playableCount += groupCount;
+    if (!this.browseControllerModule) {
+      const statusEl = this.pickerBrowse.querySelector('#resort-search-status')!;
+      void this.ensureBrowseController()
+        .then(() => {
+          this.updateBrowseResults();
+        })
+        .catch(() => {
+          statusEl.textContent = '';
+          statusEl.append('Resort directory unavailable offline. ');
+          const retry = document.createElement('button');
+          retry.type = 'button';
+          retry.className = 'hud-btn';
+          retry.textContent = 'Retry';
+          retry.onclick = () => this.updateBrowseResults();
+          statusEl.append(retry);
+        });
+      return;
+    }
+    const result = this.browseControllerModule.updateBrowseResultsDom({
+      pickerBrowse: this.pickerBrowse,
+      pickerSearch: this.pickerSearch,
+      passFilter: this.passFilter,
+      directoryRegion: this.directoryRegion,
+      pickerViewButton: this.pickerViewButton,
+      browseRegion: this.browseRegion,
+      selectedRegionId: this.selectedRegionId,
+      lastResortId: this.lastResortId,
+      homeResortId: this.homeResortId ?? null,
     });
-    this.pickerViewButton.hidden = !this.browseComparisonRegion;
-    const containers = Object.fromEntries(['mapped', 'group', 'weather'].map(kind =>
-      [kind, this.pickerBrowse.querySelector<HTMLElement>(`[data-directory-rows="${kind}"]`)!])) as Record<'mapped' | 'group' | 'weather', HTMLElement>;
-    if (!IS_SITES_DEMO && !containers.mapped.childElementCount && !containers.weather.childElementCount) {
-      addDirectoryRows(containers, new Set(RESORT_LIST.map(r => r.id)));
-      this.syncBrowseSelection();
-    }
-    const counts = { mapped: 0, group: 0, weather: 0 };
-    for (const kind of ['mapped', 'group', 'weather'] as const) {
-      const directory = containers[kind].closest('details')!;
-      containers[kind].querySelectorAll<HTMLButtonElement>('[data-directory-resort]').forEach(button => {
-        const dest = passDestinations.get(button.dataset.directoryResort!)!;
-        const match = inRegion(dest.region, dest.country, dest.subdivision) &&
-          (!pass || dest.passes.includes(pass)) && terms.every(term => button.dataset.keywords!.includes(term));
-        button.hidden = !match;
-        if (match) counts[kind]++;
-      });
-      directory.hidden = counts[kind] === 0;
-      directory.open = counts[kind] > 0 && (Boolean(query) || playableCount === 0);
-      directory.querySelector('[data-result-count]')!.textContent = String(counts[kind]);
-    }
-    this.pickerBrowse.querySelector<HTMLElement>('#playable-resorts')!.hidden = playableCount === 0;
-    this.pickerBrowse.querySelector<HTMLButtonElement>('#btn-clear-resort-search')!.hidden = !this.pickerSearch.value;
-    this.pickerBrowse.querySelector<HTMLElement>('#resort-search-empty')!.hidden = playableCount + counts.mapped + counts.group + counts.weather > 0;
-    this.pickerBrowse.querySelector('#resort-search-status')!.textContent = [
-      playableCount ? `${playableCount} playable` : '', counts.mapped ? `${counts.mapped} mapped` : '',
-      counts.group ? `${counts.group} group${counts.group === 1 ? '' : 's'}` : '', counts.weather ? `${counts.weather} forecast only` : '',
-    ].filter(Boolean).join(' · ') || '0 resorts';
-    this.pickerBrowse.querySelector('#resort-browse-results')!.scrollTop = 0;
+    this.browseComparisonRegion = result.browseComparisonRegion;
   }
 
   private syncBrowseSelection(): void {
-    this.pickerBrowse.querySelectorAll<HTMLButtonElement>('[data-directory-kind="mapped"]').forEach(button => {
-      const current = button.dataset.directoryResort === this.lastResortId;
-      button.classList.toggle('is-current', current);
-      if (current) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-      button.querySelector('.resort-browse-action')!.textContent = current ? 'Viewing in 3D' : 'Ski mapped slopes';
-    });
-    this.pickerBrowse.querySelectorAll<HTMLButtonElement>('[data-open-resort]').forEach((button) => {
-      const id = button.dataset.openResort;
-      const current = id === this.lastResortId;
-      button.classList.toggle('is-current', current);
-      if (current) button.setAttribute('aria-current', 'true');
-      else button.removeAttribute('aria-current');
-      button.querySelector<HTMLElement>('.resort-browse-home')!.hidden = id !== this.homeResortId;
-      button.querySelector('.resort-browse-action')!.textContent = current ? 'Viewing in 3D' : 'Play in 3D';
-    });
+    if (!this.browseControllerModule) return;
+    this.browseControllerModule.syncBrowseSelectionDom(this.pickerBrowse, this.lastResortId, this.homeResortId ?? null);
   }
 
   public setResortLoading(name: string | null): void {
@@ -6265,53 +6222,25 @@ export class AlpineHud {
       : `${Math.round(kmh)} km/h`;
   }
 
-  private formatSimBenchmarkLine(st: SimulationTelemetry, sep = ' · '): string {
-    const raw = formatSkierSimSummary(st, this.units);
-    return raw
-      .split(', ')
-      .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : part))
-      .join(sep);
-  }
-
-  private ensureResortComparisonCard(r: ResortProfile, rankIdx: number): HTMLElement {
+  private ensureResortComparisonCard(
+    r: ResortProfile,
+    rankIdx: number,
+    compareMod: typeof import('./CompareWidgets.ts'),
+  ): HTMLElement {
     const existing = this.resortButtons.get(r.id);
     if (existing) return existing;
     const regionId = getComparisonRegionForResort(r);
-    const mapHref = r.officialTrailMapUrl ?? '#';
     const card = document.createElement('article');
     card.className = 'picker-resort-card';
     card.dataset.resort = r.id;
     card.dataset.resortRegion = regionId;
-    const passes = passDestinations.get(r.id)?.passes ?? [];
-    const passBadge = passes.length ? `<span class="card-pass-pill">${escapeMapLabel(passes.join(' / '))}</span>` : '';
-    card.innerHTML = `
-      <div class="picker-rank-col">
-        <span class="picker-rank-badge" data-resort-rank="${r.id}">#${rankIdx + 1}</span>
-      </div>
-      <div class="picker-card-left">
-        <div class="picker-card-title-row">
-          <span class="picker-card-name">${escapeMapLabel(r.name)}</span>
-          ${passBadge}
-          <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
-          ${r.officialTrailMapUrl ? `<a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${escapeMapLabel(r.name)} official trail map in a new tab">Map ↗</a>` : ''}
-        </div>
-        <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeMapLabel(formatCharacterTag(r.characterTag, r.region, this.units))}</div>
-        <div class="picker-card-pod">${escapeMapLabel(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
-        <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
-        <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
-        <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
-      </div>
-      <div class="picker-card-right">
-        <div class="picker-score-col">
-          <span class="resort-score" data-resort-score="${r.id}">--</span>
-          <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
-        </div>
-        <div class="picker-card-links">
-          <button type="button" class="card-star-btn${this.savedResortIds.includes(r.id) ? ' is-saved' : ''}" data-save-resort="${r.id}" data-save-name="${escapeMapLabel(r.name)}" aria-pressed="${this.savedResortIds.includes(r.id)}" title="${this.savedResortIds.includes(r.id) ? `Remove ${escapeMapLabel(r.name)} from My Mountains` : `Save ${escapeMapLabel(r.name)} to My Mountains`}" aria-label="${this.savedResortIds.includes(r.id) ? `Remove ${escapeMapLabel(r.name)} from My Mountains` : `Save ${escapeMapLabel(r.name)} to My Mountains`}">${this.savedResortIds.includes(r.id) ? '★' : '☆'}</button>
-          <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${escapeMapLabel(r.name)} head-to-head with active resort">Compare</button>
-          <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${escapeMapLabel(r.name)}">Open</button>
-        </div>
-      </div>`;
+    card.innerHTML = compareMod.buildResortComparisonCardInnerHtml({
+      resort: r,
+      rankIdx,
+      passes: passDestinations.get(r.id)?.passes ?? [],
+      isSaved: this.savedResortIds.includes(r.id),
+      units: this.units,
+    });
     card.querySelector<HTMLButtonElement>('[data-save-resort]')?.addEventListener('click', (e) => {
       e.stopPropagation();
       this.cb.onToggleSavedResort?.(r.id);
@@ -6584,54 +6513,12 @@ export class AlpineHud {
     // Season pass filter inside Compare (Epic / Ikon) — instant 0ms re-ranking on cached simulation
     this.syncComparePassControls(rawRec.rankings.map((r) => r.resort));
 
-    let pickerRec = rawRec;
-    if (this.comparePassFilter) {
-      const passName = this.comparePassFilter;
-      const filteredRankings = rawRec.rankings
-        .filter((r) => (passDestinations.get(r.resort.id)?.passes ?? []).includes(passName))
-        .map((r, i) => ({ ...r, rank: i + 1 }));
-      if (filteredRankings.length > 0) {
-        const win = filteredRankings[0];
-        const runner = filteredRankings[1];
-        const runnerName = runner
-          ? runner.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort/i, '')
-          : '';
-        const reason =
-          filteredRankings.length === 1
-            ? `Only ${passName} Pass resort in ${rawRec.region.name} · ${win.standoutTag} (${win.bestWindow ?? '09:00–12:00'}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind.`
-            : win.resort.id === rawRec.winner.resort.id && runner?.resort.id === rawRec.rankings[1]?.resort.id
-              ? rawRec.winnerReason
-              : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runnerName}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
-        pickerRec = {
-          region: rawRec.region,
-          winner: win,
-          winnerReason: reason,
-          rankings: filteredRankings,
-          isWatchlist: rawRec.isWatchlist,
-        };
-      }
-    }
-
-    const pw = pickerRec.winner;
-    const allClosed = pw.simTelemetry?.openLiftsCount === 0;
-    this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
-    const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
     const compareMod = this.compareWidgetsModule;
-    if (compareMod) {
-      const briefHtml = compareMod.renderMorningTripBrief({
-        rec: pickerRec,
-        feedsByResort: this.liveFeedsMap,
-        units: u,
-        dayWord,
-        isWatchlist: Boolean(pickerRec.isWatchlist),
-      });
-      this.compareMorningBriefEl.hidden = !briefHtml;
-      if (briefHtml) this.compareMorningBriefEl.innerHTML = briefHtml;
-    } else {
+    if (!compareMod) {
       this.compareMorningBriefEl.hidden = true;
       void this.ensureCompareWidgets()
         .then(() => {
-          if (this.pickerOpen && this.pickerMode === 'compare' && this.lastSnap && this.lastPickerRecFull) {
+          if (this.lastSnap && this.lastPickerRecFull && ((this.pickerOpen && this.pickerMode === 'compare') || !this.renderEnabled)) {
             this.applyRegionalRecommendationDom(this.lastSnap, this.lastPickerRecFull);
           }
         })
@@ -6661,7 +6548,32 @@ export class AlpineHud {
           }
           this.pickerH2hVerdictEl.textContent = 'Offline — reconnect to compare simulated deltas.';
         });
+      return;
     }
+
+    const pickerRec = this.comparePassFilter
+      ? compareMod.computePassFilteredRecommendation(
+          rawRec,
+          this.comparePassFilter,
+          (id) => passDestinations.get(id)?.passes ?? [],
+          u,
+        )
+      : rawRec;
+
+    const pw = pickerRec.winner;
+    const allClosed = pw.simTelemetry?.openLiftsCount === 0;
+    this.lastWinnerResortId = allClosed ? '' : pw.resort.id;
+    const dayWord: 'today' | 'tomorrow' = snap.weatherObservation?.targetDay === 'tomorrow' ? 'tomorrow' : 'today';
+    const briefHtml = compareMod.renderMorningTripBrief({
+      rec: pickerRec,
+      feedsByResort: this.liveFeedsMap,
+      units: u,
+      dayWord,
+      isWatchlist: Boolean(pickerRec.isWatchlist),
+    });
+    this.compareMorningBriefEl.hidden = !briefHtml;
+    if (briefHtml) this.compareMorningBriefEl.innerHTML = briefHtml;
+
     const passTag = this.comparePassFilter ? ` (${this.comparePassFilter})` : '';
     const personaTag = RIDER_PROFILE_TABS.find((t) => t.id === this.riderProfile)?.label.toUpperCase() ?? 'CARVER';
     this.pickerWinnerBadgeEl.textContent = `Best for ${personaTag.toLowerCase()} in ${pickerRec.region.name}${passTag} ${dayWord}`;
@@ -6680,17 +6592,15 @@ export class AlpineHud {
     this.pickerWinnerGoBtn.hidden = allClosed;
     this.pickerWinnerGoBtn.disabled = allClosed || isPwActive;
 
-    if (this.compareWidgetsModule) {
-      if (
-        this.lastPickerRecRendered !== pickerRec ||
-        this.regionalTable.dataset.activeResort !== snap.resort.id ||
-        !this.regionalTable.firstElementChild
-      ) {
-        this.renderRegionalHours(pickerRec, snap.resort.id);
-        this.regionalTable.dataset.activeResort = snap.resort.id;
-      }
-      this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
+    if (
+      this.lastPickerRecRendered !== pickerRec ||
+      this.regionalTable.dataset.activeResort !== snap.resort.id ||
+      !this.regionalTable.firstElementChild
+    ) {
+      this.renderRegionalHours(pickerRec, snap.resort.id);
+      this.regionalTable.dataset.activeResort = snap.resort.id;
     }
+    this.renderHeadToHeadComparison(pickerRec, snap.resort.id);
     this.lastPickerRecRendered = pickerRec;
 
     const visibleIds = new Set(pickerRec.rankings.map((r) => r.resort.id));
@@ -6699,53 +6609,15 @@ export class AlpineHud {
     });
     for (let rankIdx = 0; rankIdx < pickerRec.rankings.length; rankIdx++) {
       const r = pickerRec.rankings[rankIdx];
-      const btn = this.ensureResortComparisonCard(r.resort, rankIdx);
-      btn.hidden = false;
-      const isCurrentResort = r.resort.id === snap.resort.id;
-      btn.classList.toggle('active', isCurrentResort);
-      const openButton = btn.querySelector<HTMLButtonElement>('[data-open-resort]');
-      if (openButton) {
-        openButton.textContent = isCurrentResort ? '✓ Viewing' : 'Open';
-        openButton.disabled = isCurrentResort;
-      }
-      btn.classList.toggle('is-winner', r.rank === 1);
-      const rankEl = btn.querySelector<HTMLElement>(`[data-resort-rank="${r.resort.id}"]`);
-      const srcEl = btn.querySelector<HTMLElement>(`[data-resort-src="${r.resort.id}"]`);
-      const metaEl = btn.querySelector<HTMLElement>(`[data-resort-meta="${r.resort.id}"]`);
-      const statsEl = btn.querySelector<HTMLElement>(`[data-resort-stats="${r.resort.id}"]`);
-      const simEl = btn.querySelector<HTMLElement>(`[data-resort-sim="${r.resort.id}"]`);
-      const meterEl = btn.querySelector<HTMLElement>(`[data-resort-meter="${r.resort.id}"]`);
-      const factorsEl = btn.querySelector<HTMLElement>(`[data-resort-factors="${r.resort.id}"]`);
-      const scoreEl = this.resortScoreEls.get(r.resort.id);
-      if (rankEl) rankEl.textContent = `#${r.rank}`;
-      if (srcEl) {
-        const srcTag = r.dataSource === 'live' ? (this.liveFeedsMap[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
-        srcEl.textContent = srcTag;
-        srcEl.className = `card-source-pill${r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : ''}`;
-      }
-      if (metaEl) metaEl.textContent = `${formatCharacterTag(r.resort.characterTag, r.resort.region, u)} · ${r.standoutTag}`;
-      if (statsEl) {
-        const freshPart =
-          r.freshCm >= 1
-            ? `${formatDepth(r.freshCm, u)} fresh · `
-            : '';
-        const elevSpan = `${formatElev(r.resort.baseElevationM, u)}–${formatElev(r.resort.summitElevationM, u)}`;
-        statsEl.textContent = `${freshPart}${formatDepth(r.baseCm, u)} base · ${formatTemp(r.midTempC, u)} mid · ${formatWind(r.windKmh, u)} · ${elevSpan}`;
-      }
-      if (simEl) {
-        simEl.hidden = !r.simTelemetry;
-        if (r.simTelemetry) simEl.textContent = this.formatSimBenchmarkLine(r.simTelemetry);
-      }
-      if (factorsEl && r.factors?.length) {
-        factorsEl.innerHTML = renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive);
-      }
-      if (scoreEl) {
-        scoreEl.textContent = r.score.toFixed(1);
-        scoreEl.className = `resort-score ${r.tier}`;
-      }
-      if (meterEl) {
-        meterEl.style.width = `${Math.max(4, Math.min(100, r.score * 10)).toFixed(0)}%`;
-      }
+      const btn = this.ensureResortComparisonCard(r.resort, rankIdx, compareMod);
+      compareMod.updateResortComparisonCardDom({
+        card: btn,
+        r,
+        isCurrentResort: r.resort.id === snap.resort.id,
+        isStaleFallback: Boolean(this.liveFeedsMap[r.resort.id]?.isStaleFallback),
+        units: u,
+        scoreEl: this.resortScoreEls.get(r.resort.id),
+      });
       if (this.pickerOpen && this.pickerMode === 'compare') {
         const before = this.pickerResortListEl.children[rankIdx];
         if (before !== btn) {
@@ -6761,38 +6633,12 @@ export class AlpineHud {
       const heroDayWord = snap.weatherObservation?.targetDay === 'tomorrow' ? 'Tomorrow' : 'Today';
       this.heroWinnerTitleEl.textContent = allClosed ? 'All lifts closed' : `★ Go to ${pw.resort.name} ${heroDayWord} (${personaTag}) · ${pw.score.toFixed(1)}/10`;
       this.heroWinnerReasonEl.textContent = pickerRec.winnerReason;
-      this.heroRegionListEl.innerHTML = pickerRec.rankings
-        .map((r) => {
-          const isCur = r.resort.id === snap.resort.id;
-          const freshPart =
-            r.freshCm >= 4 && !r.standoutTag.includes('fresh')
-              ? `${formatDepth(r.freshCm, u)} fresh · `
-              : '';
-          const srcTag = r.dataSource === 'live' ? (this.liveFeedsMap[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
-          const srcCls = r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : '';
-          const mapHref = r.resort.officialTrailMapUrl ?? '#';
-          const podLabel = r.resort.modeledPodLabel ? formatDisplaySectorName(r.resort.modeledPodLabel) : '';
-          const podText = podLabel ? `${podLabel} · ` : '';
-          const simSub = r.simTelemetry
-            ? ` · ${this.formatSimBenchmarkLine(r.simTelemetry, ', ')}`
-            : '';
-          const factorRow = r.factors?.length
-            ? `<div class="card-factor-bars">${renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive)}</div>`
-            : '';
-          return `
-            <div role="button" tabindex="0" class="hud-btn hero-resort-row${r.rank === 1 ? ' is-winner' : ''}${isCur ? ' active' : ''}" data-hero-resort="${r.resort.id}">
-              <div class="hero-row-left">
-                <span class="picker-rank-badge">#${r.rank}</span>
-                <div class="hero-row-copy">
-                  <div class="hero-row-name">${r.resort.name}${r.rank === 1 ? ' <span class="hero-pick-tag">#1 PICK</span>' : ''} <span class="card-source-pill${srcCls}">${srcTag}</span> <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.resort.name} official trail map">Official Map ↗</a></div>
-                  <div class="hero-row-sub">${podText}${r.standoutTag} · ${freshPart}${formatDepth(r.baseCm, u)} base · ${formatWind(r.windKmh, u)}${simSub}</div>
-                  ${factorRow}
-                </div>
-              </div>
-              <span class="resort-score ${r.tier}">${r.score.toFixed(1)}</span>
-            </div>`;
-        })
-        .join('');
+      this.heroRegionListEl.innerHTML = compareMod.renderHeroRegionRowsHtml({
+        rankings: pickerRec.rankings,
+        activeResortId: snap.resort.id,
+        feedsByResort: this.liveFeedsMap,
+        units: u,
+      });
       this.heroRegionListEl.querySelectorAll<HTMLElement>('[data-hero-resort]').forEach((row) => {
         const id = row.dataset.heroResort!;
         row.querySelectorAll<HTMLAnchorElement>('[data-official-link]').forEach((lnk) => {
@@ -7090,47 +6936,24 @@ export class AlpineHud {
       this.simpleFactorTipEl.classList.add('hidden');
       return;
     }
-    const t = this.lastTelemetry;
-    const snap = this.lastSnap;
-    let copy = `${f.detail} (${f.score.toFixed(1)}/10).`;
-    let actionHtml = '';
-    if (id === 'powder_base') {
-      const glidePct = Math.round((t?.avgSpeedRatio ?? 0.8) * 100);
-      copy = `Live glide efficiency is ${glidePct}% across ${snap ? formatDepth(snap.baseDepthCm, this.units) : '--'} base.`;
-      if (f.score < 7.0) {
-        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="snow">Try Snow Preset</button>`;
-      }
-    } else if (id === 'smoothness') {
-      const pCm = this.resolveActivePersonaMogulCm();
-      copy =
-        this.riderProfile === 'mogul_expert'
-          ? `Steep bump lines are ${formatDepth(pCm, this.units)} — sweet spot for moguls is 20–35 cm.`
-          : `Your terrain relief averages ${formatDepth(pCm, this.units)} (${f.detail}).`;
-      if (this.riderProfile !== 'mogul_expert' && pCm >= 8) {
-        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
-      }
-    } else if (id === 'grip') {
-      const icePct = Math.round(t?.scrapedIcePct ?? 0);
-      copy = `${icePct}% scraped hardpack/ice under active riders (${f.detail}).`;
-      if (icePct >= 18) {
-        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
-      }
-    } else if (id === 'weather') {
-      const windStr = snap ? formatWind(snap.currentPoint.summitWindKmh, this.units) : '--';
-      copy = `Summit wind ${windStr} · ${f.detail}.`;
-      if (f.score < 7.0) {
-        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
-      }
-    } else if (id === 'flow') {
-      const waitS = Math.round(t?.liftWaitAvgSec ?? 0);
-      copy = t?.openLiftsCount === 0
-        ? 'All simulated lifts are closed.'
-        : `Average corral wait is ${waitS}s with ${t?.openLiftsCount ?? 2}/${t?.totalLiftsCount ?? 2} lifts running.`;
-      if (t?.openLiftsCount === 0 || waitS >= 15) {
-        actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
-      }
+    const mod = this.telemetryWidgetsModule;
+    if (!mod) {
+      void this.ensureTelemetryWidgets()
+        .then(() => {
+          if (this.drawerOpen && this.activeFactorTipId === id) this.renderActiveFactorTip();
+        })
+        .catch(() => undefined);
+      return;
     }
-    this.simpleFactorTipEl.innerHTML = `<span class="factor-tip-text">${copy}</span>${actionHtml}`;
+    this.simpleFactorTipEl.innerHTML = mod.renderFactorTipHtml({
+      id,
+      factor: f,
+      telemetry: this.lastTelemetry,
+      snap: this.lastSnap,
+      riderProfile: this.riderProfile,
+      personaMogulCm: this.resolveActivePersonaMogulCm(),
+      units: this.units,
+    });
     this.simpleFactorTipEl.classList.remove('hidden');
     this.simpleFactorTipEl.querySelector<HTMLButtonElement>('[data-tip-action]')?.addEventListener('click', (e) => {
       const act = (e.currentTarget as HTMLButtonElement).dataset.tipAction;
@@ -7182,35 +7005,17 @@ export class AlpineHud {
   }
 
   private renderElevationSnowStrip(snap: MountainConditionsSnapshot): void {
-    const prof = computeElevationSnowProfile(snap);
-    const u = this.units;
-    const frzUnit = u === 'imperial' ? '32°F' : '0°C';
-    const frzLabel =
-      prof.freezingLevelM <= prof.baseElevM
-        ? `${frzUnit} Below Base`
-        : prof.freezingLevelM >= prof.summitElevM
-          ? `${frzUnit} Above Peak`
-          : `${frzUnit} ${formatElev(prof.freezingLevelM, u)}`;
-    const pct = Math.round(prof.freezingLevelFrac01 * 100);
-    const bandsHtml = prof.bands
-      .map(
-        (b) => `
-          <div class="snow-band-cell tier-${b.stateTier}" title="${b.title} (${formatElev(b.elevationM, u)}): ${b.surfaceLabel} at ${formatTemp(b.tempC, u)}">
-            <span class="snow-band-top"><span>${b.title}</span><strong>${formatTemp(b.tempC, u)}</strong></span>
-            <span class="snow-band-surf">${b.surfaceLabel}</span>
-          </div>`,
-      )
-      .join('');
-    const html = `
-      <div class="snow-band-grid">${bandsHtml}</div>
-      <div class="freeze-rail-row" title="Live ${frzUnit} Freezing Level (${formatElev(prof.freezingLevelM, u)}) relative to Base (${formatElev(prof.baseElevM, u)}) and Summit (${formatElev(prof.summitElevM, u)})">
-        <span class="freeze-rail-lbl">Base</span>
-        <div class="freeze-rail-track">
-          <div class="freeze-rail-warm" style="width:${pct}%"></div>
-          <span class="freeze-rail-pin" style="left:${pct}%"></span>
-        </div>
-        <span class="freeze-rail-val">${frzLabel}</span>
-      </div>`;
+    if (!this.drawerOpen) return;
+    const mod = this.telemetryWidgetsModule;
+    if (!mod) {
+      void this.ensureTelemetryWidgets()
+        .then(() => {
+          if (this.drawerOpen && this.lastSnap) this.renderElevationSnowStrip(this.lastSnap);
+        })
+        .catch(() => undefined);
+      return;
+    }
+    const html = mod.renderElevationSnowStripHtml(snap, this.units);
     if (html !== this.lastSnowLayersHtml) {
       this.simpleSnowLayersEl.innerHTML = html;
       this.lastSnowLayersHtml = html;

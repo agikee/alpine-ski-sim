@@ -1,6 +1,7 @@
 import { FREEZING_LINE_COLOR, SNOW_SURFACES, surfaceCategory } from '../render/terrainLayers.ts';
 import type { LiveDailyOutlookDay } from '../sim/liveResortFeed.ts';
 import {
+  computeElevationSnowProfile,
   formatDepth,
   formatElev,
   formatHourLabel,
@@ -13,7 +14,11 @@ import type {
   AspectElevationRose,
   CompassOctant,
   ElevationBandId,
+  ExperienceFactorId,
+  ExperienceReport,
   ForecastDay,
+  RiderProfile,
+  SimulationTelemetry,
   UnitSystem,
   VerticalMountainTelemetry,
 } from '../sim/types.ts';
@@ -415,4 +420,85 @@ export function renderResortFiveDayStrip(
     </div>
     <div class="fday-grid">${cols}</div>
   `;
+}
+
+export function renderElevationSnowStripHtml(snap: MountainConditionsSnapshot, units: UnitSystem): string {
+  const prof = computeElevationSnowProfile(snap);
+  const frzUnit = units === 'imperial' ? '32°F' : '0°C';
+  const frzLabel =
+    prof.freezingLevelM <= prof.baseElevM
+      ? `${frzUnit} Below Base`
+      : prof.freezingLevelM >= prof.summitElevM
+        ? `${frzUnit} Above Peak`
+        : `${frzUnit} ${formatElev(prof.freezingLevelM, units)}`;
+  const pct = Math.round(prof.freezingLevelFrac01 * 100);
+  const bandsHtml = prof.bands
+    .map(
+      (b) => `
+          <div class="snow-band-cell tier-${b.stateTier}" title="${b.title} (${formatElev(b.elevationM, units)}): ${b.surfaceLabel} at ${formatTemp(b.tempC, units)}">
+            <span class="snow-band-top"><span>${b.title}</span><strong>${formatTemp(b.tempC, units)}</strong></span>
+            <span class="snow-band-surf">${b.surfaceLabel}</span>
+          </div>`,
+    )
+    .join('');
+  return `
+      <div class="snow-band-grid">${bandsHtml}</div>
+      <div class="freeze-rail-row" title="Live ${frzUnit} Freezing Level (${formatElev(prof.freezingLevelM, units)}) relative to Base (${formatElev(prof.baseElevM, units)}) and Summit (${formatElev(prof.summitElevM, units)})">
+        <span class="freeze-rail-lbl">Base</span>
+        <div class="freeze-rail-track">
+          <div class="freeze-rail-warm" style="width:${pct}%"></div>
+          <span class="freeze-rail-pin" style="left:${pct}%"></span>
+        </div>
+        <span class="freeze-rail-val">${frzLabel}</span>
+      </div>`;
+}
+
+export function renderFactorTipHtml(params: {
+  id: ExperienceFactorId;
+  factor: ExperienceReport['factors'][number];
+  telemetry: SimulationTelemetry | null;
+  snap: MountainConditionsSnapshot | null;
+  riderProfile: RiderProfile;
+  personaMogulCm: number;
+  units: UnitSystem;
+}): string {
+  const { id, factor: f, telemetry: t, snap, riderProfile, personaMogulCm: pCm, units } = params;
+  let copy = `${f.detail} (${f.score.toFixed(1)}/10).`;
+  let actionHtml = '';
+  if (id === 'powder_base') {
+    const glidePct = Math.round((t?.avgSpeedRatio ?? 0.8) * 100);
+    copy = `Live glide efficiency is ${glidePct}% across ${snap ? formatDepth(snap.baseDepthCm, units) : '--'} base.`;
+    if (f.score < 7.0) {
+      actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="snow">Try Snow Preset</button>`;
+    }
+  } else if (id === 'smoothness') {
+    copy =
+      riderProfile === 'mogul_expert'
+        ? `Steep bump lines are ${formatDepth(pCm, units)} — sweet spot for moguls is 20–35 cm.`
+        : `Your terrain relief averages ${formatDepth(pCm, units)} (${f.detail}).`;
+    if (riderProfile !== 'mogul_expert' && pCm >= 8) {
+      actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
+    }
+  } else if (id === 'grip') {
+    const icePct = Math.round(t?.scrapedIcePct ?? 0);
+    copy = `${icePct}% scraped hardpack/ice under active riders (${f.detail}).`;
+    if (icePct >= 18) {
+      actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="regroom">Re-Groom [G]</button>`;
+    }
+  } else if (id === 'weather') {
+    const windStr = snap ? formatWind(snap.currentPoint.summitWindKmh, units) : '--';
+    copy = `Summit wind ${windStr} · ${f.detail}.`;
+    if (f.score < 7.0) {
+      actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
+    }
+  } else if (id === 'flow') {
+    const waitS = Math.round(t?.liftWaitAvgSec ?? 0);
+    copy = t?.openLiftsCount === 0
+      ? 'All simulated lifts are closed.'
+      : `Average corral wait is ${waitS}s with ${t?.openLiftsCount ?? 2}/${t?.totalLiftsCount ?? 2} lifts running.`;
+    if (t?.openLiftsCount === 0 || waitS >= 15) {
+      actionHtml = `<button type="button" class="hud-btn factor-tip-action" data-tip-action="picker">Compare Resorts</button>`;
+    }
+  }
+  return `<span class="factor-tip-text">${copy}</span>${actionHtml}`;
 }

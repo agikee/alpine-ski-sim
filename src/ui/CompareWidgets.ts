@@ -2,15 +2,20 @@ import type { LiveDailyOutlookDay, LiveResortWeatherPayload } from '../sim/liveR
 import {
   computeHeadToHeadComparison,
   formatDepth,
+  formatElev,
   formatHourLabel,
+  formatSkierSimSummary,
   formatTemp,
   formatWind,
 } from '../sim/MountainConditionsEngine.ts';
+import { formatDisplaySectorName } from '../sim/resorts/displayNames.ts';
 import type {
+  ExperienceFactorId,
   ForecastDay,
   RegionalRecommendation,
   ResortProfile,
   RiderProfile,
+  SimulationTelemetry,
   UnitSystem,
 } from '../sim/types.ts';
 import {
@@ -365,4 +370,209 @@ export function renderHeadToHeadHtml(params: {
     <span class="${chipCls(liftRatioA > liftRatioB, liftNeutral)}">${liftLabel}</span>
   `;
   return { deltasHtml, verdictSummary: cmp.verdictSummary };
+}
+
+const EXP_SHORT_LABELS: Record<ExperienceFactorId, string> = {
+  powder_base: 'Snow',
+  smoothness: 'Bump',
+  grip: 'Grip',
+  weather: 'Sky',
+  flow: 'Flow',
+};
+
+function clamp01to100(v: number): number {
+  return v < 10 ? 10 : v > 100 ? 100 : v;
+}
+
+export function formatCharacterTag(tag: string | undefined, fallback: string, units: UnitSystem): string {
+  const raw = tag ?? fallback;
+  if (units !== 'imperial') return raw;
+  return raw.replace(/\b(\d[\d,]*)\s*m\b/g, (_match, numStr: string) => {
+    const meters = Number(numStr.replace(/,/g, ''));
+    return Number.isFinite(meters) ? formatElev(meters, 'imperial') : _match;
+  });
+}
+
+export function renderComparisonFactorMiniBarsHtml(
+  factors: ReadonlyArray<{ id: ExperienceFactorId; score: number; tier: 'good' | 'warn' | 'low' }>,
+  bestWindow?: string,
+  windHoldActive?: boolean,
+): string {
+  const bars = factors
+    .map((f) => {
+      const pct = Math.round(clamp01to100(f.score * 10));
+      return `<span class="mini-f-col" title="${EXP_SHORT_LABELS[f.id]} ${f.score.toFixed(1)}/10"><span class="mini-f-lbl">${EXP_SHORT_LABELS[f.id]}</span><span class="mini-f-track"><span class="mini-f-fill ${f.tier}" style="width:${pct}%"></span></span></span>`;
+    })
+    .join('');
+  const metaWin = bestWindow ? `<span class="mini-f-win">Modeled window ${bestWindow}</span>` : '';
+  const holdPill = windHoldActive ? `<span class="wind-hold-pill" title="Simulated wind hold">⚑ Hold</span>` : '';
+  return `<div class="card-factor-grid">${bars}</div><div class="card-factor-tags">${metaWin}${holdPill}</div>`;
+}
+
+export function formatSimBenchmarkLine(st: SimulationTelemetry, units: UnitSystem, sep = ' · '): string {
+  const raw = formatSkierSimSummary(st, units);
+  return raw
+    .split(', ')
+    .map((part) => (part ? part.charAt(0).toUpperCase() + part.slice(1) : part))
+    .join(sep);
+}
+
+export function computePassFilteredRecommendation(
+  rawRec: RegionalRecommendation,
+  passName: string,
+  getPasses: (resortId: string) => string[],
+  units: UnitSystem,
+): RegionalRecommendation {
+  const filteredRankings = rawRec.rankings
+    .filter((r) => getPasses(r.resort.id).includes(passName))
+    .map((r, i) => ({ ...r, rank: i + 1 }));
+  if (filteredRankings.length === 0) return rawRec;
+  const win = filteredRankings[0];
+  const runner = filteredRankings[1];
+  const runnerName = runner
+    ? runner.resort.name.replace(/ Mountain Resort| Resort| California| Mountain| Snow Resort/i, '')
+    : '';
+  const reason =
+    filteredRankings.length === 1
+      ? `Only ${passName} Pass resort in ${rawRec.region.name} · ${win.standoutTag} (${win.bestWindow ?? '09:00–12:00'}) · ${formatDepth(win.baseCm, units)} base, ${formatWind(win.windKmh, units)} wind.`
+      : win.resort.id === rawRec.winner.resort.id && runner?.resort.id === rawRec.rankings[1]?.resort.id
+        ? rawRec.winnerReason
+        : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runnerName}) · ${formatDepth(win.baseCm, units)} base, ${formatWind(win.windKmh, units)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
+  return {
+    region: rawRec.region,
+    winner: win,
+    winnerReason: reason,
+    rankings: filteredRankings,
+    isWatchlist: rawRec.isWatchlist,
+  };
+}
+
+export function buildResortComparisonCardInnerHtml(params: {
+  resort: ResortProfile;
+  rankIdx: number;
+  passes: string[];
+  isSaved: boolean;
+  units: UnitSystem;
+}): string {
+  const { resort: r, rankIdx, passes, isSaved, units } = params;
+  const mapHref = r.officialTrailMapUrl ?? '#';
+  const passBadge = passes.length ? `<span class="card-pass-pill">${escapeHtml(passes.join(' / '))}</span>` : '';
+  const nameEsc = escapeHtml(r.name);
+  const saveLabel = isSaved ? `Remove ${nameEsc} from My Mountains` : `Save ${nameEsc} to My Mountains`;
+  return `
+      <div class="picker-rank-col">
+        <span class="picker-rank-badge" data-resort-rank="${r.id}">#${rankIdx + 1}</span>
+      </div>
+      <div class="picker-card-left">
+        <div class="picker-card-title-row">
+          <span class="picker-card-name">${nameEsc}</span>
+          ${passBadge}
+          <span class="card-source-pill" data-resort-src="${r.id}">Preset</span>
+          ${r.officialTrailMapUrl ? `<a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${nameEsc} official trail map in a new tab">Map ↗</a>` : ''}
+        </div>
+        <div class="picker-card-sub" data-resort-meta="${r.id}">${escapeHtml(formatCharacterTag(r.characterTag, r.region, units))}</div>
+        <div class="picker-card-pod">${escapeHtml(formatDisplaySectorName(r.modeledPodLabel ?? r.region))}</div>
+        <div class="picker-card-stats" data-resort-stats="${r.id}">--</div>
+        <div class="picker-card-sim" data-resort-sim="${r.id}" hidden></div>
+        <div class="card-factor-bars" data-resort-factors="${r.id}"></div>
+      </div>
+      <div class="picker-card-right">
+        <div class="picker-score-col">
+          <span class="resort-score" data-resort-score="${r.id}">--</span>
+          <span class="picker-score-meter" aria-hidden="true"><i data-resort-meter="${r.id}"></i></span>
+        </div>
+        <div class="picker-card-links">
+          <button type="button" class="card-star-btn${isSaved ? ' is-saved' : ''}" data-save-resort="${r.id}" data-save-name="${nameEsc}" aria-pressed="${isSaved}" title="${saveLabel}" aria-label="${saveLabel}">${isSaved ? '★' : '☆'}</button>
+          <button type="button" class="compare-mini-chip" data-compare-resort="${r.id}" title="Compare ${nameEsc} head-to-head with active resort">Compare</button>
+          <button type="button" class="hud-btn picker-open-btn" data-open-resort="${r.id}" aria-label="Open ${nameEsc}">Open</button>
+        </div>
+      </div>`;
+}
+
+export function updateResortComparisonCardDom(params: {
+  card: HTMLElement;
+  r: RegionalRecommendation['rankings'][number];
+  isCurrentResort: boolean;
+  isStaleFallback: boolean;
+  units: UnitSystem;
+  scoreEl?: HTMLElement;
+}): void {
+  const { card, r, isCurrentResort, isStaleFallback, units: u, scoreEl } = params;
+  card.hidden = false;
+  card.classList.toggle('active', isCurrentResort);
+  const openButton = card.querySelector<HTMLButtonElement>('[data-open-resort]');
+  if (openButton) {
+    openButton.textContent = isCurrentResort ? '✓ Viewing' : 'Open';
+    openButton.disabled = isCurrentResort;
+  }
+  card.classList.toggle('is-winner', r.rank === 1);
+  const rankEl = card.querySelector<HTMLElement>(`[data-resort-rank="${r.resort.id}"]`);
+  const srcEl = card.querySelector<HTMLElement>(`[data-resort-src="${r.resort.id}"]`);
+  const metaEl = card.querySelector<HTMLElement>(`[data-resort-meta="${r.resort.id}"]`);
+  const statsEl = card.querySelector<HTMLElement>(`[data-resort-stats="${r.resort.id}"]`);
+  const simEl = card.querySelector<HTMLElement>(`[data-resort-sim="${r.resort.id}"]`);
+  const meterEl = card.querySelector<HTMLElement>(`[data-resort-meter="${r.resort.id}"]`);
+  const factorsEl = card.querySelector<HTMLElement>(`[data-resort-factors="${r.resort.id}"]`);
+  if (rankEl) rankEl.textContent = `#${r.rank}`;
+  if (srcEl) {
+    const srcTag = r.dataSource === 'live' ? (isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
+    srcEl.textContent = srcTag;
+    srcEl.className = `card-source-pill${r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : ''}`;
+  }
+  if (metaEl) metaEl.textContent = `${formatCharacterTag(r.resort.characterTag, r.resort.region, u)} · ${r.standoutTag}`;
+  if (statsEl) {
+    const freshPart = r.freshCm >= 1 ? `${formatDepth(r.freshCm, u)} fresh · ` : '';
+    const elevSpan = `${formatElev(r.resort.baseElevationM, u)}–${formatElev(r.resort.summitElevationM, u)}`;
+    statsEl.textContent = `${freshPart}${formatDepth(r.baseCm, u)} base · ${formatTemp(r.midTempC, u)} mid · ${formatWind(r.windKmh, u)} · ${elevSpan}`;
+  }
+  if (simEl) {
+    simEl.hidden = !r.simTelemetry;
+    if (r.simTelemetry) simEl.textContent = formatSimBenchmarkLine(r.simTelemetry, u);
+  }
+  if (factorsEl && r.factors?.length) {
+    factorsEl.innerHTML = renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive);
+  }
+  if (scoreEl) {
+    scoreEl.textContent = r.score.toFixed(1);
+    scoreEl.className = `resort-score ${r.tier}`;
+  }
+  if (meterEl) {
+    meterEl.style.width = `${Math.max(4, Math.min(100, r.score * 10)).toFixed(0)}%`;
+  }
+}
+
+export function renderHeroRegionRowsHtml(params: {
+  rankings: RegionalRecommendation['rankings'];
+  activeResortId: string;
+  feedsByResort: Record<string, LiveResortWeatherPayload>;
+  units: UnitSystem;
+}): string {
+  const { rankings, activeResortId, feedsByResort, units: u } = params;
+  return rankings
+    .map((r) => {
+      const isCur = r.resort.id === activeResortId;
+      const freshPart = r.freshCm >= 4 && !r.standoutTag.includes('fresh') ? `${formatDepth(r.freshCm, u)} fresh · ` : '';
+      const srcTag = r.dataSource === 'live' ? (feedsByResort[r.resort.id]?.isStaleFallback ? 'Cached' : 'Live') : r.dataSource === 'modified' ? 'Custom' : 'Preset';
+      const srcCls = r.dataSource === 'live' ? ' is-live' : r.dataSource === 'modified' ? ' is-mod' : '';
+      const mapHref = r.resort.officialTrailMapUrl ?? '#';
+      const podLabel = r.resort.modeledPodLabel ? formatDisplaySectorName(r.resort.modeledPodLabel) : '';
+      const podText = podLabel ? `${podLabel} · ` : '';
+      const simSub = r.simTelemetry ? ` · ${formatSimBenchmarkLine(r.simTelemetry, u, ', ')}` : '';
+      const factorRow = r.factors?.length
+        ? `<div class="card-factor-bars">${renderComparisonFactorMiniBarsHtml(r.factors, r.bestWindow, r.windHoldActive)}</div>`
+        : '';
+      return `
+        <div role="button" tabindex="0" class="hud-btn hero-resort-row${r.rank === 1 ? ' is-winner' : ''}${isCur ? ' active' : ''}" data-hero-resort="${r.resort.id}">
+          <div class="hero-row-left">
+            <span class="picker-rank-badge">#${r.rank}</span>
+            <div class="hero-row-copy">
+              <div class="hero-row-name">${r.resort.name}${r.rank === 1 ? ' <span class="hero-pick-tag">#1 PICK</span>' : ''} <span class="card-source-pill${srcCls}">${srcTag}</span> <a class="official-map-chip" href="${mapHref}" target="_blank" rel="noopener noreferrer" data-official-link title="Open ${r.resort.name} official trail map">Official Map ↗</a></div>
+              <div class="hero-row-sub">${podText}${r.standoutTag} · ${freshPart}${formatDepth(r.baseCm, u)} base · ${formatWind(r.windKmh, u)}${simSub}</div>
+              ${factorRow}
+            </div>
+          </div>
+          <span class="resort-score ${r.tier}">${r.score.toFixed(1)}</span>
+        </div>`;
+    })
+    .join('');
 }

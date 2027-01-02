@@ -26,7 +26,10 @@ export default defineConfig({
     testTimeout: runnerTimeout(5_000, 30_000),
     setupFiles: ['./tests/setupSectors.ts'],
   },
-  worker: { format: 'es' },
+  worker: {
+    format: 'es',
+    plugins: () => [clientCatalogTrim()],
+  },
   build: {
     chunkSizeWarningLimit: 800,
     rollupOptions: {
@@ -68,7 +71,8 @@ export default defineConfig({
             !id.includes('CompareWidgets.ts') &&
             !id.includes('DayPlanPanel.ts') &&
             !id.includes('AlpineTelemetryWidgets.ts') &&
-            !id.includes('HourlyForecastChart.ts')
+            !id.includes('HourlyForecastChart.ts') &&
+            !id.includes('ResortBrowseController.ts')
           ) {
             return 'alpine-hud';
           }
