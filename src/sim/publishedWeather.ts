@@ -1,4 +1,11 @@
-import { fetchLiveResortsBatch, fetchLiveResortWeather, isValidPayloadShape, LIVE_CACHE_TTL_MS, type LiveResortWeatherPayload } from './liveResortFeed.ts';
+import {
+  fetchLiveResortsBatch,
+  fetchLiveResortWeather,
+  isValidPayloadShape,
+  isWeatherRateLimitCoolingDown,
+  LIVE_CACHE_TTL_MS,
+  type LiveResortWeatherPayload,
+} from './liveResortFeed.ts';
 import type { ResortProfile } from './types.ts';
 import { publicForecastMaxAge } from './publicForecastCadence.ts';
 import { resortClock } from './trailReports.ts';
@@ -12,7 +19,28 @@ interface PendingPublishedRequest {
 
 const requests = new Map<string, PendingPublishedRequest>();
 const recent = new Map<string, LiveResortWeatherPayload>();
+const inFlightBatchEnrich = new Map<string, Promise<Record<string, LiveResortWeatherPayload>>>();
 const storageKey = (id: string) => `alpine.publication.v1.${id}`;
+
+function fetchMissingBatchSafe(missing: ResortProfile[]): Promise<Record<string, LiveResortWeatherPayload>> {
+  if (
+    missing.length === 0 ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false) ||
+    isWeatherRateLimitCoolingDown()
+  ) {
+    return Promise.resolve({});
+  }
+  const key = missing.map((r) => r.id).sort().join(',');
+  const existing = inFlightBatchEnrich.get(key);
+  if (existing) return existing;
+  const job = fetchLiveResortsBatch(missing, false)
+    .catch(() => ({}))
+    .finally(() => {
+      inFlightBatchEnrich.delete(key);
+    });
+  inFlightBatchEnrich.set(key, job);
+  return job;
+}
 
 function cached(id: string) {
   if (recent.has(id)) return recent.get(id);
@@ -118,6 +146,7 @@ export async function ensureTomorrowForecast(
 ): Promise<LiveResortWeatherPayload> {
   if (feed.tomorrow?.hourlySlots?.length) return feed;
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return feed;
+  if (isWeatherRateLimitCoolingDown()) return feed;
   try {
     const fresh = await fetchLiveResortWeather(resort, false);
     if (!fresh.tomorrow?.hourlySlots?.length) return feed;
@@ -141,29 +170,24 @@ export async function ensureTomorrowForRegion(
   resorts: ResortProfile[],
   feeds: Record<string, LiveResortWeatherPayload>,
 ): Promise<Record<string, LiveResortWeatherPayload>> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return {};
   const missing = resorts.filter((r) => feeds[r.id] && !feeds[r.id].tomorrow?.hourlySlots?.length);
   if (missing.length === 0) return {};
-  try {
-    const batch = await fetchLiveResortsBatch(missing, true);
-    const updates: Record<string, LiveResortWeatherPayload> = {};
-    for (const resort of missing) {
-      const fresh = batch[resort.id];
-      const base = feeds[resort.id];
-      if (fresh?.tomorrow?.hourlySlots?.length && base) {
-        const enriched: LiveResortWeatherPayload = {
-          ...base,
-          tomorrow: fresh.tomorrow,
-          ...(fresh.dailyOutlook?.length ? { dailyOutlook: fresh.dailyOutlook } : {}),
-        };
-        recent.set(resort.id, enriched);
-        updates[resort.id] = enriched;
-      }
+  const batch = await fetchMissingBatchSafe(missing);
+  const updates: Record<string, LiveResortWeatherPayload> = {};
+  for (const resort of missing) {
+    const fresh = batch[resort.id];
+    const base = feeds[resort.id];
+    if (fresh?.tomorrow?.hourlySlots?.length && base) {
+      const enriched: LiveResortWeatherPayload = {
+        ...base,
+        tomorrow: fresh.tomorrow,
+        ...(fresh.dailyOutlook?.length ? { dailyOutlook: fresh.dailyOutlook } : {}),
+      };
+      recent.set(resort.id, enriched);
+      updates[resort.id] = enriched;
     }
-    return updates;
-  } catch {
-    return {};
   }
+  return updates;
 }
 
 /**
@@ -174,29 +198,24 @@ export async function ensureDailyOutlookForRegion(
   resorts: ResortProfile[],
   feeds: Record<string, LiveResortWeatherPayload>,
 ): Promise<Record<string, LiveResortWeatherPayload>> {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return {};
   const missing = resorts.filter((r) => !feeds[r.id]?.dailyOutlook || feeds[r.id].dailyOutlook!.length < 3);
   if (missing.length === 0) return {};
-  try {
-    const batch = await fetchLiveResortsBatch(missing, true);
-    const updates: Record<string, LiveResortWeatherPayload> = {};
-    for (const resort of missing) {
-      const fresh = batch[resort.id];
-      const base = feeds[resort.id];
-      if (fresh?.dailyOutlook?.length) {
-        const enriched: LiveResortWeatherPayload = base
-          ? {
-              ...base,
-              dailyOutlook: fresh.dailyOutlook,
-              ...(!base.tomorrow?.hourlySlots?.length && fresh.tomorrow ? { tomorrow: fresh.tomorrow } : {}),
-            }
-          : fresh;
-        recent.set(resort.id, enriched);
-        updates[resort.id] = enriched;
-      }
+  const batch = await fetchMissingBatchSafe(missing);
+  const updates: Record<string, LiveResortWeatherPayload> = {};
+  for (const resort of missing) {
+    const fresh = batch[resort.id];
+    const base = feeds[resort.id];
+    if (fresh?.dailyOutlook?.length) {
+      const enriched: LiveResortWeatherPayload = base
+        ? {
+            ...base,
+            dailyOutlook: fresh.dailyOutlook,
+            ...(!base.tomorrow?.hourlySlots?.length && fresh.tomorrow ? { tomorrow: fresh.tomorrow } : {}),
+          }
+        : fresh;
+      recent.set(resort.id, enriched);
+      updates[resort.id] = enriched;
     }
-    return updates;
-  } catch {
-    return {};
   }
+  return updates;
 }

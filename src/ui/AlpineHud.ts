@@ -5710,17 +5710,10 @@ export class AlpineHud {
     this.slopeCardSubEl.textContent = `${diffWord} · ${isGroomed ? 'Groomed' : 'Natural'}`;
 
     const rating = this.trailRatings[idx];
-    this.slopeCardCondEl.hidden = !rating;
     const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const surfaceNorm = live ? norm(live.surfaceLabel) : '';
     const shortStateNorm = rating?.shortState ? norm(rating.shortState) : '';
     const shortRepeatsSurface = !!shortStateNorm && !!surfaceNorm && (surfaceNorm.includes(shortStateNorm) || shortStateNorm.includes(surfaceNorm));
-    if (rating) {
-      this.slopeCardCondEl.dataset.tier = rating.tier;
-      this.slopeCardCondEl.textContent = rating.shortState && !shortRepeatsSurface
-        ? `${RIDE_CONDITION[rating.tier]} · ${rating.shortState}`
-        : RIDE_CONDITION[rating.tier];
-    }
     if (live) {
       const shortNamesBumps = shortStateNorm.includes('bump');
       const bumpTxt =
@@ -5732,6 +5725,12 @@ export class AlpineHud {
       this.slopeCardSurfaceEl.textContent = isGroomed ? 'Groomed run' : 'Natural snow';
     }
 
+    const windKmh = this.lastSnap?.currentPoint.summitWindKmh ?? 0;
+    const gustKmh = this.lastSnap?.currentPoint.windGustKmh ?? windKmh * 1.25;
+    const isSevereWind = windKmh >= 72 || gustKmh >= 90;
+    const isWindHold = isSevereWind || Boolean(this.lastTelemetry?.windHoldActive && (windKmh >= 50 || gustKmh >= 65));
+    const rainMmHr = this.lastSnap?.currentPoint.rainMmHr ?? 0;
+    const isHeavyRain = rainMmHr >= 2 && (this.lastSnap?.currentPoint.baseTempC ?? 0) >= 1;
     const baseDepthCm = this.lastSnap?.baseDepthCm;
     const snowmakingInferred = Boolean(this.lastSnap?.weatherObservation?.snowmakingCoverInferred);
     const isVeryThin = !snowmakingInferred && typeof baseDepthCm === 'number' && baseDepthCm < 15;
@@ -5741,9 +5740,16 @@ export class AlpineHud {
     const isPoor = rating?.tier === 'low';
     let hazardText = '';
     let hazardSeverity: 'critical' | 'warn' | '' = '';
-    if (snowmakingInferred && !isIcy && !isSlushy && !isPoor) {
+    let isSnowmakingNoticeOnly = false;
+    if (isWindHold) {
+      hazardText = isSevereWind
+        ? `Severe wind (${formatWind(windKmh, this.units)}, gusts ${formatWind(gustKmh, this.units)}) · lifts on wind hold`
+        : `High wind (${formatWind(windKmh, this.units)}, gusts ${formatWind(gustKmh, this.units)}) · some lifts on wind hold`;
+      hazardSeverity = 'critical';
+    } else if (snowmakingInferred && !isIcy && !isSlushy && !isPoor && !isHeavyRain) {
       hazardText = 'Snowmaking cover on open runs · natural off-piste cover is thin';
       hazardSeverity = 'warn';
+      isSnowmakingNoticeOnly = true;
     } else if (isVeryThin) {
       const depthStr = formatDepth(baseDepthCm, this.units);
       hazardText = isIcy
@@ -5751,6 +5757,9 @@ export class AlpineHud {
         : isSlushy
           ? `Very thin snow (${depthStr} base) · wet bare spots`
           : `Very thin snow (${depthStr} base) · bare patches & rocks`;
+      hazardSeverity = 'critical';
+    } else if (isHeavyRain) {
+      hazardText = `Rain on slope (${rainMmHr.toFixed(1)} mm/h) · wet & heavy snow`;
       hazardSeverity = 'critical';
     } else if (isThin) {
       const depthStr = formatDepth(baseDepthCm, this.units);
@@ -5769,6 +5778,29 @@ export class AlpineHud {
     } else if (isPoor) {
       hazardText = 'Poor snow surface · rough conditions';
       hazardSeverity = 'critical';
+    }
+    if (rating || hazardSeverity === 'critical') {
+      this.slopeCardCondEl.hidden = false;
+      const effectiveTier: 'good' | 'warn' | 'low' =
+        hazardSeverity === 'critical'
+          ? 'low'
+          : hazardSeverity === 'warn' && !isSnowmakingNoticeOnly && (rating?.tier ?? 'good') === 'good'
+            ? 'warn'
+            : rating?.tier ?? 'good';
+      this.slopeCardCondEl.dataset.tier = effectiveTier;
+      if (isWindHold) {
+        this.slopeCardCondEl.textContent = 'Wind hold';
+      } else if (hazardSeverity === 'critical' && rating?.tier !== 'low') {
+        this.slopeCardCondEl.textContent = RIDE_CONDITION.low;
+      } else if (rating) {
+        this.slopeCardCondEl.textContent = rating.shortState && !shortRepeatsSurface
+          ? `${RIDE_CONDITION[effectiveTier]} · ${rating.shortState}`
+          : RIDE_CONDITION[effectiveTier];
+      } else {
+        this.slopeCardCondEl.textContent = RIDE_CONDITION[effectiveTier];
+      }
+    } else {
+      this.slopeCardCondEl.hidden = true;
     }
     this.slopeCardHazardEl.hidden = !hazardText;
     this.slopeCardHazardEl.textContent = hazardText;
@@ -6553,7 +6585,7 @@ export class AlpineHud {
         const reason =
           filteredRankings.length === 1
             ? `Only ${passName} Pass resort in ${rawRec.region.name} · ${win.standoutTag} (${win.bestWindow ?? '09:00–12:00'}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind.`
-            : win.resort.id === rawRec.winner.resort.id
+            : win.resort.id === rawRec.winner.resort.id && runner?.resort.id === rawRec.rankings[1]?.resort.id
               ? rawRec.winnerReason
               : `Top ${passName} Pass pick in ${rawRec.region.name} (+${(win.score - runner.score).toFixed(1)} vs ${runner.resort.shortName}) · ${formatDepth(win.baseCm, u)} base, ${formatWind(win.windKmh, u)} wind (${win.bestWindow ?? '09:00–12:00'}).`;
         pickerRec = {
