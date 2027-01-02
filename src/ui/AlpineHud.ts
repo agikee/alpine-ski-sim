@@ -931,7 +931,7 @@ export class AlpineHud {
             <label class="comparison-location">Comparison region<select data-comparison-region></select></label>
             <div class="persona-seg-row" role="group" aria-label="Skier persona profile">${buildPersonaButtonsHtml('frontside_carver')}</div>
             <div class="render-off-title" id="hero-winner-title">Where to Ski Today</div>
-            <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice...</div>
+            <div class="render-off-sub" id="hero-winner-reason">Comparing regional snowpack, wind shelter &amp; ice…</div>
             <div class="hero-region-list" id="hero-region-list"></div>
           </div>
           <button class="hud-btn icon-btn active hud-interactive hero-resume-btn" id="btn-resume-render">Ski in 3D [R]</button>

@@ -585,7 +585,7 @@ export async function bootstrap(): Promise<void> {
     const regionId = getComparisonRegionForResort(targetResort);
     const stillCurrent = () => liveModeActive && reqSeq === liveRequestSeq && sim.conditions.resort.id === targetResort.id;
     const showLoading = forceRefresh || !baseLiveFeeds[targetResort.id];
-    if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}...`, true);
+    if (showLoading) hud.setLiveStatusMessage(`Syncing ${targetResort.shortName}…`, true);
 
     try {
       // Fetch the active resort first so cold boot and single-resort refreshes don't wait on peer resorts.

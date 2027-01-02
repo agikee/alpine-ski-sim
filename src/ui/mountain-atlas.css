@@ -17,6 +17,9 @@
   --atlas-fs-title: 17px;
   --atlas-fs-body: 14px;
   --atlas-fs-meta: 13px;
+  --atlas-fs-caption: 12px;
+  --atlas-fs-micro: 11px;
+  --atlas-fs-xs: 10.5px;
   --atlas-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 #hud-root, #alpine-canvas { left: var(--atlas-rail); width: calc(100% - var(--atlas-rail)); }
@@ -941,10 +944,6 @@ input[type='range'].alpine-slider:focus-visible {
   overflow: visible;
   text-overflow: clip;
 }
-.elev-snow-band-lbl {
-  text-transform: none;
-  letter-spacing: 0;
-}
 .lab-weather {
   border: 0;
   background: transparent;
@@ -1551,7 +1550,7 @@ dialog.resort-picker-dialog {
 }
 .fiveday-callout-sub {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--atlas-fs-caption);
   line-height: 1.38;
   color: var(--atlas-dim);
 }
@@ -1567,7 +1566,7 @@ dialog.resort-picker-dialog {
   border: 1px solid var(--atlas-blue);
   color: #ffffff;
   font-family: var(--atlas-font);
-  font-size: 12.5px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -1603,7 +1602,7 @@ dialog.resort-picker-dialog {
   text-align: left;
   padding-left: 4px;
   min-width: 132px;
-  font-size: 12.5px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 650;
 }
 @media (max-width: 540px) {
@@ -1618,20 +1617,20 @@ dialog.resort-picker-dialog {
   }
   .fiveday-table th:first-child {
     min-width: 108px;
-    font-size: 12px;
+    font-size: var(--atlas-fs-caption);
   }
   .fiveday-td { min-width: 54px; }
   .fiveday-bar { width: 30px; }
 }
 .fiveday-table thead th {
-  font-size: 12px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 650;
   color: var(--atlas-dim);
   padding-top: 7px;
   padding-bottom: 7px;
 }
 .fiveday-col-hdr span { display: block; color: var(--atlas-ink); font-weight: 700; }
-.fiveday-col-hdr small { display: block; font-size: 10.5px; font-weight: 500; color: var(--atlas-dim); }
+.fiveday-col-hdr small { display: block; font-size: var(--atlas-fs-xs); font-weight: 500; color: var(--atlas-dim); }
 .fiveday-table tr.is-current-resort { background: #f2f1ff; }
 .fiveday-table tr.is-current-resort th:first-child { color: var(--atlas-blue); font-weight: 700; }
 .fiveday-td { min-width: 64px; }
@@ -1660,7 +1659,7 @@ dialog.resort-picker-dialog {
   .fiveday-cell-btn:hover { background: #eceeff; }
 }
 .fiveday-snow {
-  font-size: 12.5px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 600;
   color: var(--atlas-dim);
   white-space: nowrap;
@@ -1682,7 +1681,7 @@ dialog.resort-picker-dialog {
   background: var(--atlas-blue);
 }
 .fiveday-temp {
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   color: var(--atlas-dim);
 }
 .fiveday-risk {
@@ -1711,12 +1710,12 @@ dialog.resort-picker-dialog {
 .fiveday-total-cell strong.is-storm { color: var(--atlas-blue); }
 .fiveday-total-cell small {
   display: block;
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   color: var(--atlas-dim);
 }
 .fiveday-footnote {
   margin: 0;
-  font-size: 11.5px;
+  font-size: var(--atlas-fs-micro);
   color: var(--atlas-dim);
 }
 
@@ -1777,12 +1776,12 @@ dialog.resort-picker-dialog {
 }
 .fday-head h3 {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 700;
   color: #eef0fa;
 }
 .fday-total {
-  font-size: 11.5px;
+  font-size: var(--atlas-fs-micro);
   font-weight: 600;
   color: var(--atlas-lime);
   font-variant-numeric: tabular-nums;
@@ -1826,7 +1825,7 @@ dialog.resort-picker-dialog {
   border-color: rgba(203, 255, 88, 0.55);
 }
 .fday-name {
-  font-size: 11px;
+  font-size: var(--atlas-fs-micro);
   font-weight: 650;
   color: #c5c9e0;
 }
@@ -1840,7 +1839,7 @@ dialog.resort-picker-dialog {
 .fday-ico.is-wind { color: #fca5a5; }
 .fday-ico.is-rain { color: #f472b6; }
 .fday-snow {
-  font-size: 11.5px;
+  font-size: var(--atlas-fs-micro);
   font-weight: 700;
   color: #a4a9c4;
   white-space: nowrap;
@@ -1901,7 +1900,7 @@ dialog.resort-picker-dialog {
   background: #eeedff;
   border: 1px solid #cfcdf8;
   color: #312cae;
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -1916,7 +1915,7 @@ dialog.resort-picker-dialog {
 }
 .plan-compare-btn {
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 650;
   border-radius: 8px;
   background: #272a46;
@@ -3132,24 +3131,14 @@ dialog.resort-picker-dialog {
   background: rgba(215, 247, 106, 0.16);
   border: 1px solid rgba(215, 247, 106, 0.45);
   color: var(--atlas-lime);
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   font-weight: 700;
   white-space: nowrap;
 }
-.zone-viewing-pill {
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #443fe5;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.zone-viewing-pill[hidden] { display: none; }
 .zone-score-pill {
   padding: 1px 6px;
   border-radius: 6px;
-  font-size: 11.5px;
+  font-size: var(--atlas-fs-micro);
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
@@ -3161,14 +3150,14 @@ dialog.resort-picker-dialog {
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 8px;
-  font-size: 11.5px;
+  font-size: var(--atlas-fs-micro);
   color: #d7daf0;
   font-variant-numeric: tabular-nums;
 }
 .zone-surface-pill {
   padding: 1px 6px;
   border-radius: 5px;
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   font-weight: 700;
 }
 .zone-surface-pill.is-good { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
@@ -3182,11 +3171,11 @@ dialog.resort-picker-dialog {
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
   color: #c7cbe3;
-  font-size: 10.5px;
+  font-size: var(--atlas-fs-xs);
   font-weight: 650;
 }
 .zone-card-meta {
-  font-size: 11px;
+  font-size: var(--atlas-fs-micro);
   color: #a5aac6;
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
@@ -3214,14 +3203,14 @@ dialog.resort-picker-dialog {
 .network-traces path.is-area { stroke-width: .6px; fill: #c6d0ff38; }
 .network-traces path[data-kind="lift"] { stroke: #ffcd83; stroke-width: 1.9px; stroke-dasharray: 4 2; }
 .network-traces path.selected-route, .network-traces path:hover { stroke: var(--atlas-lime); stroke-width: 3.5px; }
-.network-key { display: flex; gap: 12px; font-size: 12px; color: #c9cde2; }
+.network-key { display: flex; gap: 12px; font-size: var(--atlas-fs-caption); color: #c9cde2; }
 .network-north, .network-zoom { position: absolute; top: 5px; }
 .network-north { left: 7px; color: white; text-shadow: 0 1px 3px #14211e; font-weight: 700; }
 .network-zoom { right: 5px; display: flex; gap: 3px; }
 .network-zoom button { padding: 4px 8px; background: #191b2ee6; }
 .trail-map-card .trail-map-lift {
   color: #b8bedc;
-  font-size: 12px;
+  font-size: var(--atlas-fs-caption);
   font-weight: 500;
 }
 .network-search { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px; }
@@ -3248,12 +3237,15 @@ dialog.resort-picker-dialog {
 .network-row { width: 100%; display: flex; gap: 7px; justify-content: space-between; align-items: baseline; text-align: start; padding: 6px 4px; background: transparent; border: 0; border-bottom: 1px solid #3a3d56; color: inherit; font: inherit; cursor: pointer; content-visibility: auto; contain-intrinsic-size: auto 40px; }
 .network-row span, .network-detail strong { overflow-wrap: anywhere; }
 .network-row small { flex: none; color: #c8cbd6; }
-.network-row[aria-pressed="true"], .network-row:hover { background: #2c2f4a; }
+.network-row[aria-pressed="true"] { background: #2c2f4a; }
+@media (hover: hover) and (pointer: fine) {
+  .network-row:hover { background: #2c2f4a; }
+}
 .network-detail { padding: 8px 10px; border-inline-start: 3px solid var(--atlas-lime); background: #23263e; border-radius: 4px; }
 .network-detail span, .network-detail strong { display: block; }
 .network-detail button, .network-detail select { margin: 4px 4px 0 0; }
 .network-detail .network-explore { color: #ffffff; background: var(--atlas-blue); border-color: var(--atlas-blue); }
-.network-message, .network-footer { margin: 0; font-size: 12px; color: #bec5d0; }
+.network-message, .network-footer { margin: 0; font-size: var(--atlas-fs-caption); color: #bec5d0; }
 .network-footer span { display: block; margin-top: 3px; }
 .network-footer a,
 .network-detail a {
@@ -3262,9 +3254,11 @@ dialog.resort-picker-dialog {
   text-underline-offset: 2px;
   transition: color 150ms var(--atlas-ease);
 }
-.network-footer a:hover,
-.network-detail a:hover {
-  color: #ecffa6;
+@media (hover: hover) and (pointer: fine) {
+  .network-footer a:hover,
+  .network-detail a:hover {
+    color: #ecffa6;
+  }
 }
 .network-footer a:focus-visible,
 .network-detail a:focus-visible {
@@ -5995,7 +5989,7 @@ body.is-placing-obstacle canvas {
     min-width: 48px;
     height: 48px;
     padding: 0 11px;
-    font-size: 12.5px;
+    font-size: var(--atlas-fs-caption);
     border-radius: 12px;
   }
 }
@@ -6004,7 +5998,7 @@ body.is-placing-obstacle canvas {
     min-width: 44px;
     height: 46px;
     padding: 0 9px;
-    font-size: 12px;
+    font-size: var(--atlas-fs-caption);
   }
 }
 
@@ -6121,7 +6115,7 @@ body.is-placing-obstacle canvas {
   background: rgba(25, 27, 46, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #f6f7fc;
-  font-size: 12px;
+  font-size: var(--atlas-fs-caption);
   line-height: 1.2;
   white-space: nowrap;
   box-shadow: 0 8px 22px rgba(10, 12, 24, 0.34);
@@ -6142,7 +6136,7 @@ body.is-placing-obstacle canvas {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: var(--atlas-fs-micro);
   font-weight: 800;
   flex: none;
 }
@@ -6172,7 +6166,7 @@ body.is-placing-obstacle canvas {
 .slope-hover-tier[data-tier="low"] { background: #7f1d1d; color: #fecaca; }
 .slope-hover-hint {
   color: #9ca3c0;
-  font-size: 11px;
+  font-size: var(--atlas-fs-micro);
 }
 
 #trail-report .is-field-invalid {

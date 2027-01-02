@@ -81,3 +81,14 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Files**: `src/sim/urlState.ts`, `src/ui/AlpineHud.ts`, `src/main.ts`, `tests/compareUrlState.test.ts`
 - **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`compareUrlState`, `batch3UrlAndEqualLeadShadow`, `goal10NextGenUpgrades`, `mappedResorts` `22/22`), Playwright (`regionLanding.e2e.mjs` `5/5`, Compare tests in `simulator.e2e.mjs` `2/2`). Live QA verified `?resort=heavenly-tahoe&compare=lake_tahoe&horizon=5day&pass=Epic` opens directly in 5-Day Matrix with only Kirkwood/Northstar/Heavenly (`hasPalisades: false`), `Share pick` copies full round-trip URL, `compare=saved&horizon=5day` handles both 0-saved empty state and 2-saved populated state, and desktop/mobile screenshots inspected (`0` errors, `0` overflow).
 - **Bundle note**: `index` unchanged (`56.83 KB`, gzip `14.19 KB`); `alpine-hud` `311.94 KB` (`+0.6 KB`); `sim-engine` `403.19 KB` (`+0.7 KB`).
+
+### Cycle 7 — Dead CSS Pruning, Micro-Font Token Unification, Hover Gating & Ellipses (`Speed & Bundle Hygiene` / `Visual Craft`)
+- **Timestamp**: `2027-01-02 03:44 PST`
+- **What changed & why**:
+  - Safely pruned `156` verified-dead CSS rules (`153` in `src/style.css` = `-17.8 KB` / `-1,030+` lines; `3` in `src/ui/mountain-atlas.css` = `-0.3 KB`), skipping any functional pseudo-class (`:is`, `:where`, `:has`, `:not`) so zero active rules were touched and preserving zero whitespace churn and CSS cascade order.
+  - Defined `--atlas-fs-caption: 12px`, `--atlas-fs-micro: 11px`, and `--atlas-fs-xs: 10.5px` in `:root` and normalized `30` fractional/literal micro `font-size` declarations in the modern Mountain Atlas sections (`Compare`, `5-Day Matrix`, `Zone Cards`, `Trail Map`, `Toasts`).
+  - Gated remaining touch-sticky `:hover` states (`.resort-entry:hover`, `.countries button:hover`, `.network-row:hover`, `.network-footer a:hover`, `.network-detail a:hover`) behind `@media (hover: hover) and (pointer: fine)` while keeping `.network-row[aria-pressed="true"]` active.
+  - Replaced remaining user-facing ASCII `...` ellipses (`Syncing …` in `src/main.ts`, `Comparing regional snowpack, wind shelter & ice…` in `src/ui/AlpineHud.ts`) with proper `…`.
+- **Files**: `src/style.css`, `src/ui/mountain-atlas.css`, `src/landing/landing.css`, `src/main.ts`, `src/ui/AlpineHud.ts`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Vitest (`productionCssOrder.test.mjs` `2/2`), `pnpm self-check` (`25,147/25,147` runs, `4,108/4,108` lifts), Playwright (`regionLanding` + `mountainGraphics` + `snowReport` `13/13`), live desktop (`1280×800`) + mobile (`390×844`) QA across Landing, 3D HUD, Compare, Trail Map, Conditions, and Day Plan (`0` errors, `0` overflow, 3 screenshots inspected).
+- **Bundle note**: `dist/assets/main-*.css` dropped from `247 KB` → **`239,111 bytes` (`233.5 KB`, `-13.5 KB` minified / `-18.1 KB` source)**; `index` unchanged (`56.83 KB`, gzip `14.19 KB`).
