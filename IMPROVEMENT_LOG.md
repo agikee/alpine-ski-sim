@@ -346,3 +346,17 @@ Campaign Started: `2027-01-02 03:09 PST`
 - **Bundle note**:
   - `resortBenchmark.worker-*.js`: `626.12 kB` → **`591.02 kB`** (**`-35.10 kB`**, `geoNamesId: false`, `mapId: false`, `get-front.php: false`).
   - `alpine-hud-*.js`: `283.30 kB` (`73.30 kB` gzip) → **`273.23 kB`** (`70.05 kB` gzip, **`-10.07 kB` / `-3.25 kB` gzip**; `7` lazy UI chunks total: `ResortNetworkMap`, `CompareWidgets` `18.04 kB`, `AlpineTelemetryWidgets` `15.05 kB`, `ScaleGuideRenderer` `13.16 kB`, `DayPlanPanel` `4.95 kB`, `HourlyForecastChart` `4.93 kB`, `ResortBrowseController` `3.43 kB`). Target `< 265 kB` needs one more ~9 kB cut in Cycle 30.
+
+### Cycle 30 — Safe Shadowed-CSS Pruning & Periodic Full Gate (`Track 4B: CSS Diet & Full Verification`)
+- **Timestamp**: `2027-01-02 11:06 PST`
+- **What changed & why**:
+  - Audited top-level selector overlap between `src/style.css` and `src/ui/mountain-atlas.css` and pruned **`82` unconditionally shadowed declarations** + **`2` fully shadowed dead rules** (`.mobile-touch-btn.is-pressed, .mobile-touch-btn:active` and `#trail-report .report-surfaces label:has(:checked)`) + unused `@keyframes spinSync` from `src/style.css` (`-2,529` source bytes; zero syntax issues, zero `@media` / `prefers-reduced-*` rules touched).
+  - Removed the dead shadowed `.selected-slope-card { width: min(276px, ...) }` line left from Cycle 26 inside `src/ui/mountain-atlas.css` (later base rule keeps `304px` and `56px`/`120px` trail-map clearance).
+- **Files**: `src/style.css`, `src/ui/mountain-atlas.css`, `IMPROVEMENT_LOG.md`
+- **Verification (Periodic Full Gate)**:
+  - `npx tsc --noEmit && pnpm build`
+  - Full Vitest: **`106/106` files, `762/762` tests passed** (`0` failures)
+  - `pnpm self-check`: **`25,147/25,147` runs, `4,108/4,108` lifts** (`0` failures, `ok: true`)
+  - Playwright: **`14/14` passed** (`regionLanding`, `mountainGraphics`, `offlineResilience`)
+  - Live visual QA (`desktop 1280×800`, `960×700`, `mobile 390×844` + `Ski a run` touch controls): `0` console/page errors, `0` failed local requests, `0` horizontal overflow, `960` `gapX: 56`, `mobile` `touchBtns: 5`; inspected `desktop-sim.png`, `desktop-compare.png`, `960-trail-map.png`, `mobile-sim.png`, and `mobile-ride.png` via `read_file`.
+- **Bundle note**: **`main-*.css` dropped from `242.08 kB` (`43.81 kB` gzip) → `240.04 kB` (`43.43 kB` gzip, `-2.04 kB` / `-0.38 kB` gzip)** — now smaller than Wave 1 final (`240.68 kB`) while keeping all Wave 2 tablet & narrow-desktop responsive rules.

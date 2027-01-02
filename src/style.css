@@ -67,8 +67,6 @@ body {
 
 .glass-panel {
   background: var(--bg-glass);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border: 1px solid var(--border-subtle);
   border-radius: 14px;
   box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
@@ -208,9 +206,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 11px;
   border-radius: 999px;
-  font-size: 11px;
   white-space: nowrap;
 }
 
@@ -762,11 +758,6 @@ body {
 
 /* Conditions Overview Section */
 
-@keyframes spinSync {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
 .live-source-meta {
   font-size: 10px;
   color: var(--text-secondary);
@@ -986,9 +977,6 @@ input[type='range'].alpine-slider::-webkit-slider-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #e0f2fe;
-  border: 2px solid var(--accent-sky);
-  box-shadow: 0 2px 6px rgba(2, 6, 23, 0.5);
   transition: transform 120ms var(--ease-out);
 }
 
@@ -1002,8 +990,6 @@ input[type='range'].forecast-scrubber::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fef3c7;
-  border: 2px solid var(--accent-amber);
   box-shadow: 0 2px 6px rgba(2, 6, 23, 0.5);
   transition: transform 120ms var(--ease-out);
 }
@@ -1012,8 +998,6 @@ input[type='range'].forecast-scrubber::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fef3c7;
-  border: 2px solid var(--accent-amber);
   box-shadow: 0 2px 6px rgba(2, 6, 23, 0.5);
 }
 
@@ -1021,8 +1005,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #e0f2fe;
-  border: 2px solid var(--accent-sky);
 }
 
 /* Switch Controls */
@@ -1038,11 +1020,9 @@ input[type='range'].alpine-slider::-moz-range-thumb {
   width: 34px;
   height: 19px;
   border-radius: 999px;
-  background: rgba(51, 65, 85, 0.85);
   border: 1px solid var(--border-subtle);
   position: relative;
   cursor: pointer;
-  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
 }
 
 .toggle-switch input::after {
@@ -1053,8 +1033,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
   width: 13px;
   height: 13px;
   border-radius: 50%;
-  background: #e2e8f0;
-  transition: transform 180ms var(--ease-out);
 }
 
 .toggle-switch input:checked::after {
@@ -2058,13 +2036,9 @@ input[type='range'].alpine-slider::-moz-range-thumb {
 .hero-resort-row {
   width: 100%;
   display: flex;
-  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 6px 9px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-hairline);
-  border-radius: 9px;
   text-align: left;
 }
 
@@ -2091,8 +2065,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
 .hero-pick-tag {
   font-size: 9px;
   font-weight: 700;
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.18);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -2100,9 +2072,6 @@ input[type='range'].alpine-slider::-moz-range-thumb {
 .hero-row-sub {
   font-size: 10px;
   color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .hero-resume-btn {
@@ -2119,15 +2088,10 @@ dialog.resort-picker-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
-  width: min(640px, calc(100vw - 24px));
   max-width: none;
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  padding: 18px;
   overflow: auto;
   overscroll-behavior: contain;
-  color: var(--text-primary);
-  color-scheme: dark;
-  background: #0d1826;
 }
 .resort-picker-dialog:not([open]) { display: none; }
 .resort-picker-dialog[open] { display: flex; flex-direction: column; gap: 14px; }
@@ -2141,10 +2105,8 @@ dialog.resort-picker-dialog {
 }
 
 .picker-head-title {
-  color: var(--text-primary);
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.025em;
   line-height: 1.15;
 }
 
@@ -2684,18 +2646,12 @@ dialog.resort-picker-dialog {
 .render-off-pill {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #6ee7b7;
-  background: rgba(16, 185, 129, 0.16);
-  border: 1px solid rgba(16, 185, 129, 0.42);
   padding: 2px 9px;
   border-radius: 999px;
 }
 
 .render-off-title {
   font-size: 16px;
-  font-weight: 700;
-  color: var(--text-primary);
 }
 
 .render-off-sub {
@@ -2905,12 +2861,9 @@ dialog.resort-picker-dialog {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 28;
-  width: min(390px, calc(100% - 24px));
   max-height: 70dvh;
   overflow: auto;
-  padding: 20px;
   border-radius: 14px;
-  background: rgba(7, 13, 25, 0.96);
   border: 1px solid var(--border-hairline);
   box-shadow: 0 12px 38px rgba(2, 6, 23, 0.55);
 }
@@ -3370,8 +3323,6 @@ details[open] > summary .trail-runs-chev {
   border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  color: #e0f2fe;
-  border: 1px solid rgba(56, 189, 248, 0.45);
 }
 
 .zen-exit-pill.hidden {
@@ -4298,8 +4249,6 @@ input[type='range'].forecast-scrubber::-webkit-slider-thumb {
 
 .ride-self-banner {
   top: 64px;
-  padding: 6px 14px;
-  font-size: 12px;
   background: rgba(7, 13, 25, 0.94);
 }
 
@@ -4418,9 +4367,6 @@ summary {
 .mobile-ride-controls {
   display: none;
   position: fixed;
-  left: 14px;
-  right: 14px;
-  bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 29;
   justify-content: space-between;
   align-items: flex-end;
@@ -4439,25 +4385,8 @@ summary {
 }
 
 .mobile-touch-btn {
-  min-width: 56px;
-  height: 52px;
-  padding: 0 14px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 800;
-  color: #ffffff;
-  background: rgba(7, 13, 25, 0.86);
-  border: 1px solid rgba(168, 186, 210, 0.38);
-  box-shadow: 0 8px 20px rgba(2, 6, 23, 0.55);
   touch-action: none;
   user-select: none;
-}
-
-.mobile-touch-btn.is-pressed,
-.mobile-touch-btn:active {
-  transform: scale(0.94);
-  background: rgba(56, 189, 248, 0.38);
-  border-color: #38bdf8;
 }
 
 @media (max-width: 375px) {
@@ -4778,20 +4707,15 @@ summary {
 #btn-ride-self {
   justify-self: end;
   display: grid;
-  justify-items: center;
   line-height: 1.15;
   font-size: 13px;
-  color: #effdf7;
   border-color: #3c9277;
-  background: #164336;
 }
 
 #ride-entry-trail {
-  max-width: 15ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #a7e3cd;
   font-size: 11px;
   font-weight: 500;
 }
@@ -4919,9 +4843,7 @@ summary {
 
 .hud-disclosure > summary {
   cursor: pointer;
-  padding: 9px 10px;
   font-weight: 650;
-  color: var(--text-primary);
 }
 
 .hud-disclosure[open] > summary {
@@ -4953,8 +4875,6 @@ summary {
 
 #report-weather-observed {
   margin: 0;
-  color: var(--text-secondary);
-  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -5005,8 +4925,6 @@ summary {
   font-size: 32px;
   font-weight: 680;
   line-height: 1;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.04em;
 }
 
 .forecast-weather {
@@ -5234,7 +5152,7 @@ summary {
 .plan-course h3 { margin: 0; font-size: 14px; }
 #plan-legs { display: grid; padding: 0; margin: 0; list-style: none; }
 #plan-legs li { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; border-top: 1px solid #ffffff26; }
-.plan-time { color: #abdac9; font-variant-numeric: tabular-nums; font-size: 12px; }
+.plan-time { font-variant-numeric: tabular-nums; }
 .plan-preview { position: relative; display: grid; gap: 3px; align-content: center; min-height: 48px; background: transparent; border: 0; color: inherit; text-align: start; padding: 7px 18px 7px 4px; cursor: pointer; font: inherit; }
 .plan-preview:hover { background: #ffffff0d; }
 .plan-preview strong { font-size: 14px; }
@@ -5315,7 +5233,6 @@ summary {
 #trail-report .report-context button { color:inherit; background:transparent; border:0; text-decoration:underline; cursor:pointer; }
 #trail-report .report-surfaces { display:grid; grid-template-columns:1fr 1fr; gap:6px; border:0; padding:0; margin:0; }
 #trail-report .report-surfaces legend { padding:6px 0; font-weight:650; }
-#trail-report .report-surfaces label { display:flex; align-items:center; gap:6px; padding:8px; min-height:42px; border:1px solid #64796e; border-radius:6px; color:inherit; cursor:pointer; }
-#trail-report .report-surfaces label:has(:checked) { background:#205449; color:white; border-color:#9ec9ac; }
+#trail-report .report-surfaces label { display:flex; align-items:center; gap:6px; border-radius:6px; cursor:pointer; }
 #trail-report .report-surfaces input { width:16px; height:16px; margin:0; accent-color:#388b70; }
 #btn-report-snow[hidden],#btn-report-trail[hidden] { display:none; }

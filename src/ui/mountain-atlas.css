@@ -2725,7 +2725,6 @@ dialog.resort-picker-dialog {
   .forecast-weather { justify-self: end; gap: 18px; }
   .forecast-controls { gap: 10px; }
   .view-settings, .lab-drawer, .trail-map-card { width: min(344px, calc(100% - 32px)); }
-  .selected-slope-card { width: min(276px, calc(100vw - var(--atlas-rail) - 32px)); }
 }
 
 /* Compact screens keep the location above the mountain and navigation under the timeline. */
