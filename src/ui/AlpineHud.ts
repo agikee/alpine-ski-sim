@@ -3334,6 +3334,7 @@ export class AlpineHud {
         if (this.pendingNetworkArea) map.setArea(this.pendingNetworkArea);
         if (this.pendingNetworkOps) map.setOperations(this.pendingNetworkOps.ops, this.pendingNetworkOps.timeZone);
         if (this.pendingNetworkRatings) map.setRatings(this.pendingNetworkRatings.tiers, this.pendingNetworkRatings.hourLabel);
+        if (this.lastSnap) map.setConditions(this.lastSnap, this.units);
         return map;
       }).catch(err => {
         this.networkMapPromise = undefined;
@@ -4582,6 +4583,7 @@ export class AlpineHud {
       this.syncComparisonRegions(compareRegion);
     }
     this.lastSnap = snap;
+    this.networkMap?.setConditions(snap, this.units);
     if (resortChanged && snap.resort.id === PILOT_RESORT) this.refreshForecastTrust();
     this.trailRatingTime.textContent = `Modeled · ${formatHourLabel(snap.selectedHour)}`;
     const returnHash = window.location?.hash;

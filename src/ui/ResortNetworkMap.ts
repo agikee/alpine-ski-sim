@@ -9,8 +9,19 @@ import { areaDescent, buildNetworkSector, buildNetworkTransfer, courseSelection,
 import { isExploredArea, type BakedSectorSpec } from '../sim/resorts/sectorTypes.ts';
 import { formatDisplaySectorName, formatDisplayTrailName } from '../sim/resorts/displayNames.ts';
 import { resortStatusPage } from '../sim/resorts/importedResorts.ts';
+import {
+  formatElev,
+  formatTemp,
+  formatWind,
+  type MountainConditionsSnapshot,
+} from '../sim/MountainConditionsEngine.ts';
+import type { UnitSystem } from '../sim/types.ts';
+import { computeMountainZones } from '../sim/zoneComparison.ts';
 
 const ns = 'http://www.w3.org/2000/svg';
+function escapeZoneHtml(raw: string): string {
+  return raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 const operationLabel: Record<AtlasOperatingStatus, string> = {
   open: 'Resort reports open', closed: 'Resort reports closed', hold: 'Resort reports a hold', scheduled: 'Resort lists as scheduled',
 };
@@ -70,7 +81,12 @@ export class ResortNetworkMap {
   private readonly summary: HTMLElement;
   private readonly areas: HTMLElement;
   private readonly transfers: HTMLElement;
+  private readonly zonesEl: HTMLElement;
   private readonly message: HTMLElement;
+  private conditionsSnap?: MountainConditionsSnapshot;
+  private units: UnitSystem = 'metric';
+  private lastZonesSig = '';
+  private zoneButtons: Array<{ lift: NetworkFeature; button: HTMLButtonElement }> = [];
   private areaButtons: Array<{
     area?: NonNullable<ResortNetwork['areas']>[number];
     lift?: NetworkFeature;
@@ -89,6 +105,7 @@ export class ResortNetworkMap {
         <div class="network-zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="fit">Fit</button></div></div>
       <div class="network-key"><span>━ Unrated run</span><span>┄ Lift</span><span>▧ Piste area</span></div>
       <div class="network-condition-key" hidden></div>
+      <section class="network-zones" hidden aria-labelledby="network-zones-label"></section>
       <details class="map-surface-key network-surface-key"><summary>Predicted snow surface</summary><ul>${surfaceKeyMarkup}</ul><p>Surface markings cover modeled runs. Other lines show mapped terrain.</p></details>
       <div class="network-search"><input type="search" aria-label="Find a run or lift" placeholder="Find a run or lift"><select aria-label="Map feature type"><option value="all">All terrain</option><option value="run">Runs</option><option value="lift">Lifts</option></select></div>
       <div class="network-detail" hidden></div><div class="network-results" aria-label="Trail and lift directory"></div>
@@ -100,6 +117,7 @@ export class ResortNetworkMap {
     this.summary = root.querySelector('.network-summary')!;
     this.areas = root.querySelector('.network-areas')!;
     this.transfers = root.querySelector('.network-transfers')!;
+    this.zonesEl = root.querySelector('.network-zones')!;
     this.results = root.querySelector('.network-results')!;
     this.detail = root.querySelector('.network-detail')!;
     this.message = root.querySelector('.network-message')!;
@@ -151,6 +169,7 @@ export class ResortNetworkMap {
     this.entries = []; this.paths.clear(); this.svg.replaceChildren(); this.results.replaceChildren();
     this.areas.replaceChildren(); this.areas.hidden = true; this.areaButtons = [];
     this.transfers.replaceChildren(); this.transfers.hidden = true; this.transferButtons = [];
+    this.zonesEl.replaceChildren(); this.zonesEl.hidden = true; this.zoneButtons = []; this.lastZonesSig = '';
     this.summary.textContent = this.message.textContent = this.input.value = '';
     delete this.root.dataset.loadError;
     this.detail.hidden = true; this.selected = this.feature = undefined;
@@ -195,6 +214,7 @@ export class ResortNetworkMap {
       }
       this.renderAreas(data);
       this.renderTransfers(data, terrain);
+      this.renderZones();
       if (this.selected) this.drawDetails();
     } catch {
       if (version !== this.loadVersion) return;
@@ -333,6 +353,99 @@ export class ResortNetworkMap {
     }
   }
 
+  setConditions(snap: MountainConditionsSnapshot, units: UnitSystem) {
+    this.conditionsSnap = snap;
+    this.units = units;
+    if (this.network && this.terrain && this.network.resortId === snap.resort.id) {
+      this.renderZones();
+    }
+  }
+
+  private renderZones() {
+    const network = this.network;
+    const terrain = this.terrain;
+    const snap = this.conditionsSnap;
+    if (!network || !terrain || !snap || snap.resort.id !== network.resortId) {
+      this.zonesEl.hidden = true;
+      return;
+    }
+    const sig = `${network.resortId}|${this.units}|${Math.round(snap.selectedHour * 4)}|${Math.round(snap.currentPoint.baseTempC * 2)}|${Math.round(snap.currentPoint.summitWindKmh)}|${Math.round(snap.overrides.overnightFreshCm)}|${Math.round(snap.currentPoint.freezingLevelM / 40)}`;
+    if (sig === this.lastZonesSig && this.zoneButtons.length > 0) {
+      this.syncActiveAreaButtons();
+      return;
+    }
+    this.lastZonesSig = sig;
+    const zones = computeMountainZones(network, terrain, snap, 5);
+    this.zonesEl.replaceChildren();
+    this.zoneButtons = [];
+    if (zones.length < 2) {
+      this.zonesEl.hidden = true;
+      return;
+    }
+
+    const head = document.createElement('div');
+    head.className = 'network-zones-head';
+    const title = document.createElement('h3');
+    title.id = 'network-zones-label';
+    title.textContent = 'Compare mountain zones';
+    const freezeM = snap.currentPoint.freezingLevelM;
+    const freezeNote = freezeM <= snap.resort.baseElevationM
+      ? 'Freeze below base'
+      : `Freeze ${formatElev(Math.round(freezeM), this.units)}`;
+    const caption = document.createElement('span');
+    caption.className = 'network-zones-sub';
+    caption.textContent = `Summit ${formatWind(Math.round(snap.currentPoint.summitWindKmh), this.units)} · ${freezeNote}`;
+    head.append(title, caption);
+
+    const list = document.createElement('div');
+    list.className = 'network-zones-list';
+    const liftById = new Map(network.features.filter((f) => f.kind === 'lift').map((f) => [f.id, f]));
+
+    for (const z of zones) {
+      const lift = liftById.get(z.liftId);
+      if (!lift) continue;
+      const card = document.createElement('article');
+      card.className = 'network-zone-card';
+      card.dataset.zoneLift = z.liftId;
+      const elevStr = `${formatElev(z.baseElevM, this.units)}–${formatElev(z.topElevM, this.units)}`;
+      const dropStr = formatElev(z.verticalDropM, this.units);
+      const tempStr = formatTemp(Math.round(z.tempC), this.units);
+      const windStr = formatWind(z.windKmh, this.units);
+      const windCls = z.windStatus === 'exposed' ? ' is-exposed' : z.windStatus === 'moderate' ? ' is-mod' : ' is-sheltered';
+      card.innerHTML = `
+        <div class="zone-card-top">
+          <strong class="zone-card-name">${escapeZoneHtml(z.name)}</strong>
+          <span class="zone-card-badges">
+            ${z.isRecommended ? '<span class="zone-best-pill">★ Best now</span>' : ''}
+            <span class="zone-score-pill is-${z.surfaceTier}">${z.zoneScore.toFixed(1)}</span>
+            <button type="button" class="zone-sim-btn" aria-pressed="false" aria-label="Simulate ${escapeZoneHtml(z.name)} zone in 3D">Simulate</button>
+          </span>
+        </div>
+        <div class="zone-card-metrics">
+          <span class="zone-surface-pill is-${z.surfaceTier}">${escapeZoneHtml(z.surfaceLabel)}</span>
+          <span>${escapeZoneHtml(tempStr)}</span>
+          <span class="zone-wind-tag${windCls}">${z.windStatus === 'exposed' ? 'Windy ' : ''}${escapeZoneHtml(windStr)}</span>
+          <span class="zone-aspect-tag">${escapeZoneHtml(z.aspect)}</span>
+        </div>
+        <div class="zone-card-meta">${escapeZoneHtml(elevStr)} · ${escapeZoneHtml(dropStr)} drop · ${escapeZoneHtml(z.whyTag)}</div>
+      `;
+      const btn = card.querySelector<HTMLButtonElement>('.zone-sim-btn')!;
+      btn.onclick = (e) => {
+        e.stopPropagation();
+        void this.simulateFeature(lift, btn);
+      };
+      card.onclick = () => {
+        if (!btn.disabled) void this.simulateFeature(lift, btn);
+      };
+      list.append(card);
+      this.zoneButtons.push({ lift, button: btn });
+    }
+
+    this.zonesEl.append(head, list);
+    this.zonesEl.hidden = this.zoneButtons.length < 2;
+    this.syncActiveAreaButtons();
+  }
+
   private simulateFeature(feature: NetworkFeature, button: HTMLButtonElement) {
     const { network, terrain } = this;
     if (network && terrain) void this.simulate(() => buildNetworkSector(network, terrain, feature), button);
@@ -340,7 +453,7 @@ export class ResortNetworkMap {
 
   private async simulate(build: () => BakedSectorSpec, button: HTMLButtonElement) {
     const { loadVersion } = this;
-    const controls = [...this.root.querySelectorAll<HTMLButtonElement>('.network-areas button, .network-transfers button, .network-explore')];
+    const controls = [...this.root.querySelectorAll<HTMLButtonElement>('.network-areas button, .network-transfers button, .network-zones button, .network-explore')];
     for (const control of controls) control.disabled = true;
     button.dataset.loading = 'true';
     button.setAttribute('aria-busy', 'true');
@@ -413,6 +526,21 @@ export class ResortNetworkMap {
       const isActive = item === activeTransfer;
       item.button.setAttribute('aria-pressed', String(isActive));
       item.button.classList.toggle('is-active', isActive);
+    }
+    for (const item of this.zoneButtons) {
+      const isActive = Boolean(
+        sameResort &&
+        !sector!.mappedTransfer &&
+        (
+          (sector!.lift.sourceId && item.lift.id === sector!.lift.sourceId) ||
+          sector!.podId === 'network-' + item.lift.id ||
+          mapNameKey(sector!.lift.name) === mapNameKey(displayName(item.lift))
+        ),
+      );
+      item.button.setAttribute('aria-pressed', String(isActive));
+      item.button.classList.toggle('is-active', isActive);
+      item.button.textContent = isActive ? 'Viewing' : 'Simulate';
+      item.button.closest('.network-zone-card')?.classList.toggle('is-active', isActive);
     }
   }
   private linkRatings() {

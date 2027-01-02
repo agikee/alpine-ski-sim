@@ -2894,7 +2894,174 @@ dialog.resort-picker-dialog {
   border-color: #5b57ee;
 }
 .network-areas button:disabled, .network-explore:disabled { opacity: .6; cursor: wait; }
+.network-zones {
+  display: grid;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #171a2d;
+  border: 1px solid #2e3250;
+}
+.network-zones[hidden] { display: none; }
+.network-zones-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.network-zones-head h3 {
+  margin: 0;
+  font: 700 12.5px/1.2 var(--atlas-font);
+  color: #eef0fb;
+}
+.network-zones-sub {
+  font-size: 11px;
+  color: #a9aec8;
+  font-variant-numeric: tabular-nums;
+}
+.network-zones-list {
+  display: grid;
+  gap: 6px;
+}
+.network-zone-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid #303556;
+  background: #20243b;
+  color: #f0f2fc;
+  text-align: left;
+  font-family: var(--atlas-font);
+  cursor: pointer;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .network-zone-card:hover {
+    background: #282d4a;
+    border-color: #6b70aa;
+  }
+}
+.network-zone-card.is-active {
+  background: #262952;
+  border-color: #7c78ff;
+}
+.zone-sim-btn {
+  appearance: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid #525785;
+  background: #2c3152;
+  color: #eef0fb;
+  font: 650 11px/1.2 var(--atlas-font);
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--atlas-ease), border-color 140ms var(--atlas-ease), transform 120ms var(--atlas-ease);
+}
+.zone-sim-btn:active:not(:disabled) { transform: scale(0.96); }
+.zone-sim-btn:focus-visible { outline: 2px solid var(--atlas-lime); outline-offset: 1px; }
+.zone-sim-btn.is-active {
+  background: #443fe5;
+  border-color: #6f6bff;
+  color: #ffffff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .zone-sim-btn:not(.is-active):hover:not(:disabled) {
+    background: #3d4372;
+    border-color: #8489c4;
+  }
+}
+.zone-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.zone-card-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zone-card-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+.zone-best-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(215, 247, 106, 0.16);
+  border: 1px solid rgba(215, 247, 106, 0.45);
+  color: var(--atlas-lime);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.zone-viewing-pill {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #443fe5;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.zone-viewing-pill[hidden] { display: none; }
+.zone-score-pill {
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.zone-score-pill.is-good { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+.zone-score-pill.is-warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+.zone-score-pill.is-low { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+.zone-card-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 11.5px;
+  color: #d7daf0;
+  font-variant-numeric: tabular-nums;
+}
+.zone-surface-pill {
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.zone-surface-pill.is-good { background: rgba(56, 189, 248, 0.18); color: #bae6fd; }
+.zone-surface-pill.is-warn { background: rgba(251, 191, 36, 0.18); color: #fde68a; }
+.zone-surface-pill.is-low { background: rgba(248, 113, 113, 0.2); color: #fecaca; }
+.zone-wind-tag.is-exposed { color: #fca5a5; font-weight: 700; }
+.zone-wind-tag.is-mod { color: #fde68a; font-weight: 600; }
+.zone-wind-tag.is-sheltered { color: #86efac; }
+.zone-aspect-tag {
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #c7cbe3;
+  font-size: 10.5px;
+  font-weight: 650;
+}
+.zone-card-meta {
+  font-size: 11px;
+  color: #a5aac6;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
 .network-areas button[data-loading="true"],
+.network-zones button[data-loading="true"],
 .network-explore[data-loading="true"] {
   opacity: 1;
   border-color: var(--atlas-lime);
@@ -5909,7 +6076,8 @@ body.is-placing-obstacle canvas {
   #picker-compare .compare-saved-btn:active,
   .card-star-btn:active,
   .fiveday-cta-btn:active,
-  .fiveday-cell-btn:active {
+  .fiveday-cell-btn:active,
+  .network-zone-card:active:not(:disabled) {
     transform: none;
   }
 }
