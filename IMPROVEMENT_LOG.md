@@ -150,3 +150,13 @@ Campaign Started: `2027-01-02 03:09 PST`
   - Raised explicit timeout on `tests/lapGates.test.mjs:38` (10,800 physics ticks) to `15_000ms` so parallel Vitest runs never flake at the `5_000ms` default.
 - **Files**: `tests/browser/simulator.e2e.mjs`, `tests/lapGates.test.mjs`
 - **Verification**: Updated Playwright specs (`2/2` passed in `4.7s` → full suite now **`150/150` green**: `133/133` `simulator.e2e.mjs` + `17/17` other specs); full Vitest **`102/102` files, `752/752` tests (`0` failures)**.
+
+### Cycle 14 — Landing Page Keyboard Search Nav, `/` Shortcut & Empty-Search Clear CTA (`Smooth UX` / `Forgiving Flows` / `a11y`)
+- **Timestamp**: `2027-01-02 04:28 PST`
+- **What changed & why**:
+  - Added `autocomplete="off"`, `spellcheck="false"`, and typographic ellipsis placeholder (`Search by resort, country, or region…`) on the landing search input.
+  - Added an inline `.directory-clear-btn` (`Clear search`, `min-height: 40px`, `:focus-visible`, press scale `0.97`, hover media-query gating, reduced-motion support) inside the zero-match search state to restore the country grid and return focus to the search input in one click.
+  - Added `ArrowDown`/`ArrowUp` keyboard navigation between the search input and `a.resort-entry, button` results (returning focus to search from index `0`), plus a guarded global `/` shortcut (only when `!bootedSimulator && !shell.hidden` and outside form fields).
+- **Files**: `src/landing/entry.ts`, `src/landing/landing.css`
+- **Verification**: `tsc --noEmit`, `pnpm build`, Playwright `regionLanding.e2e.mjs` (`5/5`), live QA (`focusedAfterSlash: 'search'`, arrow nav across results and back to input, `Clear search` restored all `13` countries, `0` console/page errors, `0` failed local requests, `0` overflow); desktop (`1280×800`) and mobile (`390×844`) empty-search screenshots inspected via `read_file`.
+- **Bundle note**: `index-*.js` `57.89 KB` (gzip `14.56 KB`, `+0.37 KB` gzip); cold Landing Page still makes zero `/forecasts/`, `/resort-networks/`, Three.js, or `alpine-hud` requests.

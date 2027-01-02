@@ -843,3 +843,37 @@
   border-radius: 8px;
   font: inherit;
 }
+
+.directory-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  margin: 14px 0 4px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dir-line);
+  background: #ffffff;
+  color: var(--dir-blue);
+  font: 650 14px/1 var(--dir-font);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms var(--dir-ease), border-color 150ms var(--dir-ease), transform 140ms var(--dir-ease);
+}
+.directory-clear-btn:active {
+  transform: scale(0.97);
+}
+.directory-clear-btn:focus-visible {
+  outline: 2px solid var(--dir-blue);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .directory-clear-btn:hover {
+    background: var(--dir-hover);
+    border-color: var(--dir-blue);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .directory-clear-btn:active {
+    transform: none;
+  }
+}

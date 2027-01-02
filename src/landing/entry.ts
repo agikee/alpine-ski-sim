@@ -295,7 +295,9 @@ function directory() {
   searchWrap.className = 'directory-search-wrap';
   const search = element('input');
   search.type = 'search';
-  search.placeholder = 'Search by resort, country or region';
+  search.placeholder = 'Search by resort, country, or region…';
+  search.autocomplete = 'off';
+  search.spellcheck = false;
   search.setAttribute('aria-label', 'Search all resorts');
   searchWrap.append(searchIconSvg(), search);
   const result = element('div');
@@ -395,14 +397,50 @@ function directory() {
     summary.textContent = matches.length
       ? (validCountry && terms.length > 0 ? `${countLabel} across all regions` : countLabel)
       : 'No resorts found. Try another name or region.';
+    if (matches.length === 0) {
+      const clearBtn = element('button', 'Clear search');
+      clearBtn.type = 'button';
+      clearBtn.className = 'directory-clear-btn';
+      clearBtn.addEventListener('click', () => {
+        search.value = '';
+        render();
+        search.focus();
+      });
+      result.append(clearBtn);
+      return;
+    }
     result.append(...matches.map(resortRow));
   };
   search.addEventListener('input', render);
   search.addEventListener('keydown', e => {
     if (e.key === 'Enter') result.querySelector('a')?.click();
-    else if (e.key === 'Escape' && search.value) {
+    else if (e.key === 'ArrowDown') {
+      const first = result.querySelector<HTMLElement>('a.resort-entry, button');
+      if (first) {
+        e.preventDefault();
+        first.focus();
+      }
+    } else if (e.key === 'Escape' && search.value) {
       search.value = '';
       render();
+    }
+  });
+  result.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    const items = Array.from(result.querySelectorAll<HTMLElement>('a.resort-entry, button'));
+    const target = e.target instanceof Element ? e.target.closest<HTMLElement>('a.resort-entry, button') : null;
+    const idx = target ? items.indexOf(target) : -1;
+    if (idx === -1) return;
+    if (e.key === 'ArrowDown') {
+      const next = items[idx + 1];
+      if (next) {
+        e.preventDefault();
+        next.focus();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (idx === 0) search.focus();
+      else items[idx - 1].focus();
     }
   });
   render();
@@ -558,4 +596,14 @@ async function enter() {
   }
 }
 window.addEventListener('popstate', handleDirectoryPopstate);
+document.addEventListener('keydown', (e) => {
+  if (bootedSimulator || shell.hidden || e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+  const target = e.target as HTMLElement | null;
+  if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+  const searchInput = body.querySelector<HTMLInputElement>('input[type="search"]');
+  if (searchInput && !searchInput.hidden) {
+    e.preventDefault();
+    searchInput.focus();
+  }
+});
 void enter();
